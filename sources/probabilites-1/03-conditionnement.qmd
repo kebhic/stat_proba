@@ -1,0 +1,745 @@
+# Probabilités conditionnelles et formule de Bayes {#sec-conditionnement}
+
+Un test de dépistage détecte 90 % des personnes malades. Il se trompe sur 5 % des personnes saines. La maladie touche une personne sur cent. Vous êtes tiré au sort, on vous teste, et le résultat est positif. Quelle est la probabilité que vous soyez malade ?
+
+Beaucoup de gens répondent 90 %, ou 95 %. La réponse est **15 %**.
+
+Prenons 10 000 personnes. Parmi elles, 100 sont malades, et 90 d'entre elles ont un test positif. Les 9 900 autres sont saines, mais 5 % ont aussi un test positif : cela fait 495. Au total, 585 tests positifs, dont 90 seulement
+viennent de malades : $\frac{90}{585}\approx0{,}154$. (Les chiffres sont construits.)
+
+Le résultat du test est une **information**. Ce chapitre apprend à calculer ce qu'une information change. Il apprend aussi à ne pas confondre deux questions qui se ressemblent : « si je suis malade, le test est-il positif ? » et « si le test est positif, suis-je malade ? ».
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=38mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b,fill=peche](c) at (-5,0){\textbf{Conditionner}\\réduire l'univers};
+\node[b](p) at (0,0){\textbf{Multiplier}\\suivre une branche de l'arbre};
+\node[b](t) at (5,0){\textbf{Additionner}\\réunir toutes les branches};
+\node[b,fill=peche](b) at (5,-2.4){\textbf{Bayes}\\remonter de l'effet à la cause};
+\node[b](s) at (0,-2.4){\textbf{Simpson}\\se méfier des totaux};
+\node[b](n) at (-5,-2.4){\textbf{Classer}\\le classifieur bayésien};
+\draw[->](c)--(p);\draw[->](p)--(t);\draw[->](t)--(b);\draw[->](b)--(s);\draw[->](s)--(n);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Tout part d'une seule définition.
+:::
+
+::: {.reperes titre="des effets aux causes"}
+**23 décembre 1763.** Richard Price présente à la *Royal Society* de Londres un essai trouvé dans les papiers de son ami Thomas Bayes, mort deux ans plus tôt. Il paraît en 1764, dans le volume daté de 1763 [@stigler2013; @mactutor_bayes].
+
+**1774.** Laplace, dans l'un de ses premiers grands mémoires, traite la « probabilité des causes par les événements » [@stigler1986].
+
+**1951.** Edward Simpson analyse des tableaux où une association change quand on sépare la population en groupes. Udny Yule avait signalé un effet voisin en 1903. Le phénomène garde le nom de Simpson [@plato_simpson; @simpson1951].
+
+**1975.** Peter Bickel, Eugene Hammel et William O'Connell étudient les admissions de Berkeley. Leur table reste l'exemple le plus connu de ce paradoxe [@bickel1975].
+:::
+
+```{=latex}
+\begin{portrait}{le pasteur et son essai posthume}{TB}{\textbf{Thomas Bayes}\\1702–1761\\[3pt]Londres, Tunbridge Wells}\tcblower
+```
+
+Bayes est pasteur presbytérien à Tunbridge Wells, dans le Kent. Il est élu à la *Royal Society* en 1742, alors qu'aucun texte mathématique n'a paru sous son nom. On sait peu de choses de sa formation [@mactutor_bayes].
+
+**Dans ce chapitre.** L'essai qui l'a rendu célèbre est paru après sa mort, grâce à Price. La forme générale de la formule, avec plusieurs causes, doit beaucoup à Laplace.
+
+```{=latex}
+\end{portrait}
+```
+
+## Conditionner {#sec-conditionner}
+
+::: {#def-conditionnelle}
+## Probabilité conditionnelle
+
+Soit $B$ un événement tel que $P(B)>0$. La **probabilité de $A$ sachant $B$** est
+$$P(A\mid B)=\frac{P(A\cap B)}{P(B)}.$$
+:::
+
+On apprend que $B$ est réalisé. L'univers se réduit à $B$. On ne garde de $A$ que ce qui est dans $B$, et l'on divise par $P(B)$ pour que le total refasse 1. Quand les cas sont équiprobables, il suffit de compter dans $B$ : $P(A\mid B)=\frac{|A\cap B|}{|B|}$.
+
+::: {#prp-condprob}
+## Une nouvelle probabilité
+
+Si $P(B)>0$, l'application $A\mapsto P(A\mid B)$ est une probabilité sur $\Omega$.
+:::
+
+::: {.proof}
+Elle est positive, et $P(\Omega\mid B)=\frac{P(B)}{P(B)}=1$. Si les $A_k$ sont deux à deux incompatibles, les $A_k\cap B$ le sont aussi, et leur réunion est $\left(\bigcup A_k\right)\cap B$. Donc $P\left(\bigcup A_k\mid B\right)=\frac{\sum_kP(A_k\cap B)}{P(B)}=\sum_kP(A_k\mid B)$.
+:::
+
+Toutes les règles du chapitre 2 valent donc « sachant $B$ ». Par exemple, $P(A^c\mid B)=1-P(A\mid B)$. En revanche, rien de tel à **droite** de la barre : en général, $P(A\mid B^c)\ne1-P(A\mid B)$.
+
+::: {#prp-composees}
+## Probabilités composées
+
+Si $P(A_1\cap\dots\cap A_{n-1})>0$, alors
+$$P(A_1\cap\dots\cap A_n)=P(A_1)\,P(A_2\mid A_1)\,P(A_3\mid A_1\cap A_2)\cdots P(A_n\mid A_1\cap\dots\cap A_{n-1}).$$
+:::
+
+::: {.proof}
+Toutes les conditions ont une probabilité positive, car elles contiennent $A_1\cap\dots\cap A_{n-1}$. On remplace chaque facteur par sa définition : le numérateur de l'un est le dénominateur du suivant. Il reste $P(A_1\cap\dots\cap A_n)$.
+:::
+
+C'est la règle des **arbres** : le long d'une branche, on multiplie.
+
+::: {#exm-ampoules}
+## Deux tirages sans remise
+
+Un lot de 20 lampes en contient 4 défectueuses. On en prend deux, l'une après l'autre. Quelle est la probabilité que les deux soient défectueuses ? que la **seconde** le soit ?
+:::
+
+**Résolution.** Les deux : $\frac4{20}\times\frac3{19}=\frac{12}{380}\approx0{,}032$. La seconde : deux branches y mènent, $\frac4{20}\times\frac3{19}+\frac{16}{20}\times\frac4{19}=\frac{12+64}{380}=\frac15$. C'est la même probabilité que pour la première : tant que l'on ne sait rien du premier tirage, il ne change rien.
+
+## Les probabilités totales {#sec-totales}
+
+::: {#def-systeme}
+## Système complet
+
+Des événements $C_1,C_2,\dots$, en nombre fini ou dénombrable, forment un **système complet** s'ils sont deux à deux incompatibles, de réunion $\Omega$, et tous de probabilité strictement positive.
+:::
+
+::: {#thm-totales}
+## Formule des probabilités totales
+
+Si $C_1,C_2,\dots$ est un système complet, alors pour tout événement $A$,
+$$P(A)=\sum_kP(C_k)\,P(A\mid C_k).$$
+:::
+
+::: {.proof}
+$A$ est la réunion des $A\cap C_k$, deux à deux incompatibles. Donc $P(A)=\sum_kP(A\cap C_k)$, et $P(A\cap C_k)=P(C_k)\,P(A\mid C_k)$.
+:::
+
+$P(A)$ est donc une **moyenne pondérée** des $P(A\mid C_k)$. Elle est toujours comprise entre la plus petite et la plus grande.
+
+::: {#exm-machines}
+## Trois machines
+
+Une usine a trois machines. A fait 50 % de la production, avec 2 % de pièces défectueuses ; B, 30 %, avec 3 % ; C, 20 %, avec 5 %. Quelle est la proportion de pièces défectueuses ?
+:::
+
+::: {#fig-arbre}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},n/.style={draw=encre,line width=.7pt,minimum width=10mm,minimum height=7mm,font=\small,fill=white},l/.style={font=\small,fill=white,inner sep=1.5pt}]
+\node[n](o)at(0,0){};
+\foreach \m/\y/\p/\d/\s/\r in {A/2.1/{0,50}/{0,02}/{0,98}/{0,010},B/0/{0,30}/{0,03}/{0,97}/{0,009},C/-2.1/{0,20}/{0,05}/{0,95}/{0,010}}{
+ \node[n,fill=peche](\m)at(4,\y){\m};\draw[->](o)--node[l]{\p}(\m);
+ \node[n](d)at(8.3,\y+.55){$D$};\node[n](e)at(8.3,\y-.55){$D^c$};
+ \draw[->,orange2,line width=1pt](\m)--node[l]{\d}(d);\draw[->](\m)--node[l]{\s}(e);
+ \node[anchor=west,font=\small,orange2]at(9.2,\y+.55){\p\ $\times$ \d\ = \r};}
+\end{tikzpicture}
+```
+
+L'arbre des trois machines. On multiplie le long d'une branche, puis on additionne les trois branches qui mènent à $D$.
+:::
+
+**Résolution.** $P(D)=0{,}010+0{,}009+0{,}010=0{,}029$.
+
+### En matrices
+
+Rangeons les poids des causes dans une **ligne** $\pi=(0{,}5\;\;0{,}3\;\;0{,}2)$, et les probabilités conditionnelles dans une matrice $Q$ : une ligne par cause, une colonne par résultat ($D$, puis $D^c$).
+$$\pi Q=\begin{pmatrix}0{,}5&0{,}3&0{,}2\end{pmatrix}\begin{pmatrix}0{,}02&0{,}98\\0{,}03&0{,}97\\0{,}05&0{,}95\end{pmatrix}=\begin{pmatrix}0{,}029&0{,}971\end{pmatrix}.$$
+Chaque ligne de $Q$ a pour somme 1 : c'est une probabilité. On dit que $Q$ est **stochastique**. La formule des probabilités totales est un produit de matrices. Quand les résultats deviennent à leur tour des causes, on multiplie encore : c'est le principe des chaînes de Markov ([exercice @exr-emploi]).
+
+## La formule de Bayes {#sec-bayes}
+
+Une pièce est défectueuse. De quelle machine vient-elle ? On connaît $P(D\mid A)$, on veut $P(A\mid D)$. On **remonte** l'arbre.
+
+::: {#thm-bayes}
+## Formule de Bayes
+
+Soit $C_1,C_2,\dots$ un système complet et $E$ un événement tel que $P(E)>0$. Pour tout $i$,
+$$P(C_i\mid E)=\frac{P(C_i)\,P(E\mid C_i)}{\displaystyle\sum_kP(C_k)\,P(E\mid C_k)}.$$
+:::
+
+::: {.proof}
+$P(C_i\mid E)=\frac{P(C_i\cap E)}{P(E)}$. On écrit le numérateur $P(C_i)\,P(E\mid C_i)$, et le dénominateur par la formule des probabilités totales.
+:::
+
+::: {.pas titre="Les mots de la formule"}
+1. **L'a priori** $P(C_i)$ : ce que l'on pensait de la cause avant d'observer.
+2. **La vraisemblance** $P(E\mid C_i)$ : à quel point cette cause rend l'observation probable.
+3. **L'a posteriori** $P(C_i\mid E)$ : ce que l'on en pense après. Le dénominateur ne sert qu'à ramener la somme à 1.
+:::
+
+**Les machines.** $P(A\mid D)=\frac{0{,}010}{0{,}029}\approx0{,}345$, $P(B\mid D)\approx0{,}310$ et $P(C\mid D)\approx0{,}345$. La machine C ne fait qu'un cinquième des pièces, mais plus du tiers des pièces défectueuses.
+
+::: {#exm-test}
+## Le test de dépistage
+
+On note $M$ « malade » et $T$ « test positif », avec $P(M)=0{,}01$, $P(T\mid M)=0{,}90$ et $P(T\mid M^c)=0{,}05$. Calculer $P(M\mid T)$, puis $P(M^c\mid T^c)$.
+:::
+
+**Résolution.**
+$$P(M\mid T)=\frac{0{,}01\times0{,}90}{0{,}01\times0{,}90+0{,}99\times0{,}05}=\frac{0{,}0090}{0{,}0585}=\frac2{13}\approx0{,}154.$$
+$$P(M^c\mid T^c)=\frac{0{,}99\times0{,}95}{0{,}99\times0{,}95+0{,}01\times0{,}10}=\frac{0{,}9405}{0{,}9415}\approx0{,}999.$$
+Un résultat négatif rassure presque complètement. Un résultat positif ne prouve pas la maladie, mais il a changé la probabilité : elle est passée de 1 % à 15 %. Il justifie un second examen.
+
+::: {#fig-vpp}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=62mm,xmin=0,xmax=.52,ymin=0,ymax=1.04,xtick={0,.01,.1,.2,.3,.4,.5},xticklabels={0,,{10 \%},{20 \%},{30 \%},{40 \%},{50 \%}},ytick={0,.154,.5,.667,.947},yticklabels={0,{15 \%},{50 \%},{67 \%},{95 \%}},xlabel={proportion de malades dans la population testée},ylabel={$P(M\mid T)$}]
+\addplot[bleu,line width=1.5pt,domain=0:.5,samples=120]{.9*x/(.9*x+.05*(1-x))};
+\foreach \x/\y in {.01/.1538,.1/.6667,.5/.9474}{\edef\t{\noexpand\draw[orange2,dashed](axis cs:0,\y)--(axis cs:\x,\y)--(axis cs:\x,0);\noexpand\fill[orange2](axis cs:\x,\y)circle(2.2pt);}\t}
+\node[orange2,font=\small,anchor=west]at(axis cs:.02,.065){1 \% de malades};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le même test, dans des populations différentes. Le sens d'un résultat positif dépend de la fréquence de ce que l'on cherche.
+:::
+
+### En termes de cotes
+
+La **cote** d'un événement est $\frac{P(A)}{P(A^c)}$. Une probabilité de $0{,}75$ donne une cote de 3, « trois contre un ».
+
+::: {#prp-cotes}
+## Bayes multiplie les cotes
+
+Si $0<P(M)<1$ et $P(T\mid M^c)>0$, alors
+$$\frac{P(M\mid T)}{P(M^c\mid T)}=\frac{P(M)}{P(M^c)}\times\frac{P(T\mid M)}{P(T\mid M^c)}.$$
+Le dernier facteur s'appelle le **rapport de vraisemblance**.
+:::
+
+::: {.proof}
+On écrit la formule de Bayes pour $M$ et pour $M^c$, et l'on divise : le dénominateur commun disparaît.
+:::
+
+Pour le test, le rapport de vraisemblance est $\frac{0{,}90}{0{,}05}=18$. La cote passe de $\frac1{99}$ à $\frac{18}{99}=\frac2{11}$, soit la probabilité $\frac2{13}$. Une bonne information multiplie la cote par un grand nombre ; mais 18 fois « presque rien » reste peu.
+
+```r
+bayes <- function(prior, vrais) { p <- prior * vrais; p / sum(p) }
+round(bayes(c(A = .5, B = .3, C = .2), c(.02, .03, .05)), 3)
+round(c(positif = bayes(c(.01, .99), c(.90, .05))[1], negatif = bayes(c(.01, .99), c(.10, .95))[2]), 4)
+set.seed(1763)
+malade <- runif(1e6) < 0.01
+test <- runif(1e6) < ifelse(malade, 0.90, 0.05)
+round(c(positifs = mean(test), malades_parmi_positifs = mean(malade[test])), 3)
+#>     A     B     C
+#> 0.345 0.310 0.345
+#> positif negatif
+#>  0.1538  0.9989
+#>               positifs malades_parmi_positifs
+#>                  0.059                  0.153
+```
+
+```python
+from fractions import Fraction as F
+def bayes(prior, vrais):
+    p = [a * b for a, b in zip(prior, vrais)]
+    return [x / sum(p) for x in p]
+print(bayes([F(1, 100), F(99, 100)], [F(9, 10), F(1, 20)]))
+print([round(float(bayes([p, 1 - p], [F(9, 10), F(1, 20)])[0]), 3) for p in (F(1, 1000), F(1, 100), F(1, 10), F(1, 2))])
+#> [Fraction(2, 13), Fraction(11, 13)]
+#> [0.018, 0.154, 0.667, 0.947]
+```
+
+La simulation confirme : parmi les personnes au test positif, environ 15 % sont malades.
+
+::: {.application titre="fraude, défaut, alerte"}
+Le calcul est le même pour une transaction frauduleuse, un emprunteur en défaut ou une panne. L'événement cherché est rare ; le détecteur se trompe un peu ; donc la plupart des alertes sont fausses. Avant de juger un modèle sur son taux de réussite, on demande toujours : **quelle est la fréquence de base ?**
+:::
+
+## Trois pièges {#sec-pieges}
+
+**Renverser la condition.** « Un innocent sur cent mille a ce profil génétique. L'accusé l'a. Il y a donc une chance sur cent mille qu'il soit innocent. » On a confondu $P(\text{profil}\mid\text{innocent})$ avec $P(\text{innocent}\mid\text{profil})$. L'[exercice @exr-profil] montre l'ampleur de l'erreur.
+
+**Oublier comment on a su.** Une famille a deux enfants, filles et garçons étant équiprobables.
+
+::: {#exm-deuxfilles}
+## Deux questions qui se ressemblent
+
+1. L'aînée est une fille. Quelle est la probabilité que les deux enfants soient des filles ?
+2. On sait seulement qu'il y a au moins une fille. Même question.
+:::
+
+**Résolution.** L'univers est $\{FF,FG,GF,GG\}$, l'aîné d'abord. Dans le premier cas, on garde $FF$ et $FG$ : $\frac12$. Dans le second, on garde $FF$, $FG$ et $GF$ : $\frac13$. Les deux informations semblent proches ; elles n'éliminent pas les mêmes cas.
+
+**Oublier que quelqu'un a choisi.** Un jeu télévisé présente trois portes ; une voiture est derrière l'une d'elles. Vous choisissez la porte 1. L'animateur, qui sait où est la voiture, ouvre une **autre** porte, toujours perdante : la 3. Il vous propose de changer.
+
+::: {#exm-portes}
+## Faut-il changer de porte ?
+
+On suppose la voiture placée au hasard, et l'animateur sans préférence quand il a le choix. Calculer la probabilité que la voiture soit derrière la porte 2.
+:::
+
+**Résolution.** Soit $C_k$ « la voiture est derrière $k$ » et $O$ « l'animateur ouvre la 3 ». Si la voiture est en 1, il ouvre la 2 ou la 3 : $P(O\mid C_1)=\frac12$. Si elle est en 2, il est **obligé** d'ouvrir la 3 : $P(O\mid C_2)=1$. Et $P(O\mid C_3)=0$. Donc
+$$P(C_2\mid O)=\frac{\frac13\times1}{\frac13\times\frac12+\frac13\times1+0}=\frac23.$$
+Il faut changer : on double ses chances. L'animateur n'a rien appris sur la porte 1, qu'il ne pouvait pas ouvrir. Il en a dit beaucoup sur la 2, qu'il aurait pu ouvrir et n'a pas ouverte.
+
+::: {.retenir titre="la bonne question"}
+Ne pas demander seulement « qu'est-ce que je sais ? », mais « **comment** l'ai-je appris, et qu'aurais-je pu apprendre d'autre ? ». La vraisemblance porte sur l'observation telle qu'elle a été produite.
+:::
+
+## Le paradoxe de Simpson {#sec-simpson}
+
+À l'automne 1973, l'université de Berkeley admet 44,5 % des hommes et 30,4 % des femmes, dans ses six plus grands départements. La différence paraît nette. Regardons département par département [@bickel1975].
+
+::: {#tbl-berkeley tbl-colwidths="[26,16,14,16,14,14]"}
+
+| Département | Hommes candidats | admis (%) | Femmes candidates | admises (%) | Écart |
+|:--|--:|--:|--:|--:|--:|
+| A | 825 | 62,1 | 108 | 82,4 | F +20,3 |
+| B | 560 | 63,0 | 25 | 68,0 | F +5,0 |
+| C | 325 | 36,9 | 593 | 34,1 | H +2,9 |
+| D | 417 | 33,1 | 375 | 34,9 | F +1,8 |
+| E | 191 | 27,7 | 393 | 23,9 | H +3,8 |
+| F | 373 | 5,9 | 341 | 7,0 | F +1,1 |
+| **Ensemble** | **2 691** | **44,5** | **1 835** | **30,4** | **H +14,2** |
+
+Admissions en troisième cycle à Berkeley, automne 1973, six plus grands départements. Les écarts sont en points, calculés avant arrondi.
+:::
+
+Dans quatre départements sur six, les femmes sont admises **plus** souvent. Dans les deux autres, l'écart est faible. Et pourtant le total penche fortement de l'autre côté. Comment est-ce possible ?
+
+La formule des probabilités totales répond. Sachant « femme », tout le calcul du chapitre reste valable ([proposition @prp-condprob]) :
+$$P(\text{admis}\mid\text{femme})=\sum_dP(d\mid\text{femme})\;P(\text{admis}\mid d,\text{femme}).$$
+Les deux totaux sont des moyennes pondérées, mais avec des **poids différents**. Plus de la moitié des hommes se présentent en A et B, où l'on admet volontiers. Plus de 90 % des femmes se présentent ailleurs, où l'on refuse beaucoup de monde, hommes et femmes.
+
+::: {#prp-simpson}
+## À poids égaux, pas de renversement
+
+Soit $C_1,C_2,\dots$ un système complet, et deux groupes $H$ et $F$ tels que $P(A\mid C_k\cap F)\ge P(A\mid C_k\cap H)$ pour tout $k$. Si de plus $P(C_k\mid F)=P(C_k\mid H)$ pour tout $k$, alors $P(A\mid F)\ge P(A\mid H)$.
+:::
+
+::: {.proof}
+On soustrait les deux formules des probabilités totales, écrites sachant $F$ et sachant $H$. Les poids sont communs : $P(A\mid F)-P(A\mid H)=\sum_kP(C_k\mid F)\,\bigl[P(A\mid C_k\cap F)-P(A\mid C_k\cap H)\bigr]\ge0$.
+:::
+
+Le renversement exige donc que les deux groupes se répartissent différemment. Pour comparer à répartition égale, on donne aux deux groupes les **mêmes** poids, ceux de l'ensemble des candidats. On trouve 38,7 % pour les hommes et 43,0 % pour les femmes : le sens de l'écart s'est inversé. Cette correction s'appelle la **standardisation**.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+u <- UCBAdmissions
+round(100 * prop.table(apply(u, c(1, 2), sum), 2)["Admitted", ], 1)
+taux <- prop.table(u, c(2, 3))["Admitted", , ]
+round(100 * taux, 1)
+poids <- apply(u, 3, sum) / sum(u)
+round(100 * taux %*% poids, 1)
+#>   Male Female
+#>   44.5   30.4
+#>         Dept
+#> Gender      A    B    C    D    E    F
+#>   Male   62.1 63.0 36.9 33.1 27.7  5.9
+#>   Female 82.4 68.0 34.1 34.9 23.9  7.0
+#>
+#> Gender   [,1]
+#>   Male   38.7
+#>   Female 43.0
+```
+
+```python
+import numpy as np
+admis = np.array([[512, 353, 120, 138, 53, 22], [89, 17, 202, 131, 94, 24]])
+refus = np.array([[313, 207, 205, 279, 138, 351], [19, 8, 391, 244, 299, 317]])
+n = admis + refus
+print((100 * admis.sum(1) / n.sum(1)).round(1), (100 * (n / n.sum(1, keepdims=True))[:, :2].sum(1)).round(1))
+print((100 * (admis / n) @ (n.sum(0) / n.sum())).round(1))
+#> [44.5 30.4] [51.5  7.2]
+#> [38.7 43. ]
+```
+
+::: {.attention titre="faut-il toujours séparer ?"}
+Non. Séparer par département est utile ici, car le choix du département **précède** la décision d'admission. Mais séparer selon une variable qui est une **conséquence** de ce que l'on étudie peut créer une fausse association ([exercice @exr-berkson]). Et la table ne dit pas pourquoi les candidatures différaient. Le calcul montre où regarder ; il ne décide pas de la cause. Ce sera
+l'objet d'*Inférence causale*.
+:::
+
+::: {.application titre="contrôler une variable en économétrie"}
+Ajouter « département » comme variable de contrôle dans une régression fait le même travail que la standardisation : comparer des candidats semblables. Le paradoxe de Simpson est le cas où le coefficient **change de signe** quand on ajoute un contrôle. On l'appelle aussi biais de variable omise.
+:::
+
+## Un classifieur bayésien {#sec-naif}
+
+Un message arrive. Contient-il de la publicité indésirable ? On l'a appris sur 100 messages déjà classés (exemple construit) : 40 indésirables, 60 normaux.
+
+| | « gratuit » présent | « facture » présent |
+|:--|--:|--:|
+| Parmi les 40 indésirables | 24, soit 0,60 | 4, soit 0,10 |
+| Parmi les 60 normaux | 3, soit 0,05 | 18, soit 0,30 |
+
+::: {#exm-naif}
+## Un message contient « gratuit », mais pas « facture »
+
+Quelle est la probabilité qu'il soit indésirable ?
+:::
+
+**Résolution.** Il faudrait connaître la probabilité de cette **combinaison** de mots dans chaque classe. Avec deux mots, c'est possible ; avec 10 000 mots, il y a $2^{10\,000}$ combinaisons. On fait donc une hypothèse simplificatrice : **dans chaque classe**, la probabilité d'une combinaison est le produit des probabilités des mots. Elle est en général fausse, d'où le nom de classifieur bayésien **naïf**.
+
+- Indésirable : $0{,}40\times0{,}60\times(1-0{,}10)=0{,}216$.
+- Normal : $0{,}60\times0{,}05\times(1-0{,}30)=0{,}021$.
+
+$$P(\text{indésirable}\mid\text{message})=\frac{0{,}216}{0{,}216+0{,}021}\approx0{,}911.$$
+
+En pratique, on additionne des logarithmes, pour éviter des produits de milliers de nombres minuscules. Et l'on remplace les fréquences nulles par de petites valeurs : un mot jamais vu dans une classe ne doit pas, à lui seul, l'exclure.
+
+```r
+prior <- c(indesirable = .40, normal = .60)
+mots <- rbind(gratuit = c(.60, .05), facture = c(.10, .30))
+classe <- function(present) {
+  s <- log(prior) + colSums(log(mots * present + (1 - mots) * (1 - present)))
+  p <- exp(s - max(s)); unname(round(p / sum(p), 3))
+}
+classe(c(TRUE, FALSE)); classe(c(TRUE, TRUE)); classe(c(FALSE, TRUE))
+#> [1] 0.911 0.089
+#> [1] 0.727 0.273
+#> [1] 0.086 0.914
+```
+
+```python
+import numpy as np
+prior = np.array([.40, .60]); mots = np.array([[.60, .05], [.10, .30]])
+def classe(x):
+    x = np.array(x)[:, None]
+    s = np.log(prior) + np.log(np.where(x, mots, 1 - mots)).sum(axis=0)
+    p = np.exp(s - s.max()); return (p / p.sum()).round(3)
+for x in ([True, False], [True, True], [False, True]): print(classe(x))
+#> [0.911 0.089]
+#> [0.727 0.273]
+#> [0.086 0.914]
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Pour... | on... |
+|:--|:--|
+| calculer sachant une information | réduit l'univers et renormalise ([définition @def-conditionnelle]) |
+| traiter des étapes successives | multiplie le long de l'arbre ([proposition @prp-composees]) |
+| calculer une probabilité en séparant des cas | fait une moyenne pondérée ([théorème @thm-totales]) |
+| remonter de l'effet à la cause | applique Bayes ([théorème @thm-bayes]) |
+| faire le calcul de tête | raisonne sur 10 000 personnes, ou en cotes ([proposition @prp-cotes]) |
+| juger une alerte | demande la fréquence de base ([exemple @exm-test]) |
+| comparer deux groupes mélangés | leur donne les mêmes poids ([proposition @prp-simpson]) |
+| classer avec beaucoup d'indices | multiplie des vraisemblances, en logarithmes ([exemple @exm-naif]) |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices3}
+
+### Conditionner, additionner
+
+::: {#exr-trois3}
+## Avec trois nombres
+
+On donne $P(A)=0{,}5$, $P(B)=0{,}4$ et $P(A\cap B)=0{,}1$. Calculer $P(A\mid B)$, $P(B\mid A)$ et $P(A\mid B^c)$. A-t-on $P(A\mid B^c)=1-P(A\mid B)$ ?
+:::
+
+**Solution.** $\frac{0{,}1}{0{,}4}=0{,}25$ ; $\frac{0{,}1}{0{,}5}=0{,}20$ ; $\frac{0{,}5-0{,}1}{0{,}6}\approx0{,}667$. Non : $1-0{,}25=0{,}75$.
+
+::: {#exr-qcm}
+## Il sait ou il devine
+
+Dans un QCM à quatre choix, un étudiant connaît la réponse avec la probabilité $0{,}6$ ; sinon, il coche au hasard.
+
+1. Quelle est la probabilité que sa réponse soit juste ?
+2. Sa réponse est juste. Quelle est la probabilité qu'il ait su ?
+3. Même question avec deux choix. Conclure sur le nombre de choix.
+:::
+
+**Solution.**
+
+1. $0{,}6\times1+0{,}4\times\frac14=0{,}7$.
+2. $\frac{0{,}6}{0{,}7}\approx0{,}857$.
+3. $\frac{0{,}6}{0{,}6+0{,}2}=0{,}75$. Plus il y a de choix, plus une bonne réponse renseigne.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-polya}
+## Une urne qui se renforce
+
+Une urne contient une boule rouge et une bleue. On tire une boule ; on la remet avec une boule supplémentaire de la **même** couleur. On tire à nouveau.
+
+1. Quelle est la probabilité de deux rouges ? que la seconde soit rouge ?
+2. La seconde est rouge. Quelle est la probabilité que la première l'ait été ?
+:::
+
+**Solution.**
+
+1. $\frac12\times\frac23=\frac13$. La seconde : $\frac13+\frac12\times\frac13=\frac12$.
+2. $\frac{1/3}{1/2}=\frac23$. L'information remonte le temps, sans que l'effet précède la cause. Cette urne modélise les phénomènes où le succès attire le succès.
+
+::: {#exr-credit}
+## Un score de crédit
+
+Dans un portefeuille, 5 % des emprunteurs feront défaut. Un score donne l'alerte pour 80 % des futurs défauts, et pour 10 % des bons payeurs.
+
+1. Quelle est la probabilité d'une alerte ?
+2. Que vaut la probabilité de défaut sachant l'alerte ? sachant l'absence d'alerte ?
+3. Vérifier la formule des probabilités totales avec ces deux nombres.
+:::
+
+**Solution.**
+
+1. $0{,}05\times0{,}80+0{,}95\times0{,}10=0{,}135$.
+2. $\frac{0{,}040}{0{,}135}\approx0{,}296$ ; $\frac{0{,}010}{0{,}865}\approx0{,}0116$.
+3. $0{,}135\times0{,}2963+0{,}865\times0{,}0116\approx0{,}050$. Le score ne change pas le risque moyen : il le répartit entre deux groupes très différents.
+
+::: {#exr-secondtest}
+## Un second test
+
+Dans l'[exemple @exm-test], une personne au test positif passe un second test, du même type. On suppose que, pour une personne malade comme pour une personne saine, le résultat du second ne dépend pas de celui du premier.
+
+1. Quelle est la probabilité qu'elle soit malade si le second est aussi positif ? s'il est négatif ?
+2. L'hypothèse est-elle toujours raisonnable ?
+:::
+
+**Solution.**
+
+1. Le résultat du premier test devient l'a priori : cote $\frac2{11}$. Second positif : $\frac2{11}\times18=\frac{36}{11}$, soit $\frac{36}{47}\approx0{,}766$. Second négatif : $\frac2{11}\times\frac{0{,}10}{0{,}95}=\frac4{209}$, soit $\frac4{213}\approx0{,}019$.
+2. Non. Si le faux positif vient d'une particularité de la personne, le second test se trompera de la même façon. On préfère alors un test d'un **autre** type.
+
+### Déjouer les pièges
+
+::: {#exr-profil}
+## Le profil génétique
+
+Un crime est commis dans une ville de 500 001 habitants ; le coupable est l'un d'eux. On trouve un profil génétique qu'a le coupable, et que possède un innocent sur 100 000. On cherche au hasard dans un fichier de tous les habitants ; une personne a ce profil. Sans autre indice, quelle est la probabilité qu'elle soit coupable ?
+:::
+
+**Solution.** A priori, chaque habitant a la probabilité $\frac1{500\,001}$, soit la cote $\frac1{500\,000}$. Le rapport de vraisemblance est $100\,000$. La cote devient $\frac{100\,000}{500\,000}=\frac15$, et la probabilité $\frac16\approx0{,}17$. En effet, on attend cinq innocents avec ce profil, plus le coupable. D'autres indices peuvent tout changer ; le profil seul ne suffit pas.
+
+::: {#exr-dixportes}
+## Dix portes, puis un animateur distrait
+
+1. Le jeu a dix portes. Après votre choix, l'animateur en ouvre huit, toutes perdantes. Faut-il changer ?
+2. Retour à trois portes. Cette fois, l'animateur **ignore** où est la voiture ; il ouvre la 3 par hasard, et elle est perdante. Montrer que changer ne sert plus à rien.
+:::
+
+**Solution.**
+
+1. Votre porte garde sa probabilité $\frac1{10}$ ; l'autre porte fermée a $\frac9{10}$. On change.
+2. Soit $O$ « il ouvre la 3 et elle est perdante ». $P(O\mid C_1)=P(O\mid C_2)=\frac12$ et $P(O\mid C_3)=0$. Les a posteriori de $C_1$ et $C_2$ sont égaux à $\frac12$. On a **vu** la même chose, mais elle n'a pas été produite de la même façon.
+
+::: {#exr-formations}
+## Deux formations
+
+Deux formations préparent à un concours (exemple construit).
+
+| | Candidats débutants : reçus / inscrits | Candidats avancés : reçus / inscrits |
+|:--|--:|--:|
+| Formation A | 24 / 80 | 18 / 20 |
+| Formation B | 5 / 20 | 68 / 80 |
+
+1. Comparer les taux de réussite par niveau, puis au total.
+2. Standardiser avec les poids de l'ensemble.
+3. Quelle formation conseiller ?
+:::
+
+**Solution.**
+
+1. Débutants : 30 % contre 25 %. Avancés : 90 % contre 85 %. Au total : 42 % contre 73 %.
+2. Il y a 100 débutants et 100 avancés : A, $\frac{30+90}2=60\ \%$ ; B, $\frac{25+85}2=55\ \%$.
+3. À niveau égal, A réussit mieux. Son total est faible parce qu'elle accueille surtout des débutants. Un classement par taux brut la punirait pour cela.
+
+::: {#exr-confusion}
+## Lire une matrice de confusion
+
+Un classifieur, essayé sur 1 000 dossiers dont 100 positifs, donne 80 vrais positifs, 20 faux négatifs, 40 faux positifs et 860 vrais négatifs.
+
+1. Traduire en probabilités conditionnelles la **précision**, le **rappel** et la **spécificité**, puis les calculer.
+2. On l'emploie là où 1 % seulement des dossiers sont positifs. Lesquels de ces trois nombres changent ? Calculer la nouvelle précision.
+:::
+
+**Solution.**
+
+1. Précision : $P(\text{positif}\mid\text{alerte})=\frac{80}{120}\approx0{,}667$. Rappel : $P(\text{alerte}\mid\text{positif})=0{,}80$. Spécificité : $P(\text{pas d'alerte}\mid\text{négatif})=\frac{860}{900}\approx0{,}956$.
+2. Le rappel et la spécificité, conditionnels à la vraie classe, restent les mêmes si les dossiers se ressemblent. La précision change : $\frac{0{,}01\times0{,}80}{0{,}01\times0{,}80+0{,}99\times\frac{40}{900}}=\frac{0{,}008}{0{,}052}\approx0{,}154$. Une précision ne se transporte pas d'une population à l'autre.
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-logcote] | Logarithme | De Bayes à la régression logistique |
+| [-@exr-emploi] | Matrices stochastiques | Une chaîne de Markov et son équilibre |
+| [-@exr-ruine] | Probabilités totales, récurrence | La ruine du joueur |
+| [-@exr-succession] | Bayes, prévision | Prévoir après avoir observé |
+| [-@exr-berkson] | Conditionnement | Le biais de sélection |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-logcote}
+## Additionner les indices
+
+On note $\ell(p)=\ln\frac p{1-p}$ le logarithme de la cote.
+
+1. Écrire la [proposition @prp-cotes] avec $\ell$.
+2. On dispose de plusieurs indices $E_1,\dots,E_m$, et l'on fait l'hypothèse « naïve ». Montrer que $\ell(P(M\mid E_1,\dots,E_m))$ est une somme.
+3. En déduire que $P(M\mid E)=\frac1{1+e^{-z}}$, où $z$ est cette somme. Que reconnaît-on ?
+:::
+
+**Solution.**
+
+1. $\ell(P(M\mid T))=\ell(P(M))+\ln\frac{P(T\mid M)}{P(T\mid M^c)}$.
+2. Les vraisemblances se multiplient, leurs logarithmes s'ajoutent : $z=\ell(P(M))+\sum_{j=1}^m\ln\frac{P(E_j\mid M)}{P(E_j\mid M^c)}$.
+3. $\frac p{1-p}=e^z$ donne $p=\frac{e^z}{1+e^z}=\frac1{1+e^{-z}}$. C'est la fonction logistique : le modèle **logit** de l'économétrie, et la sortie d'un neurone. Le logit estime directement les poids de la somme, sans passer par l'hypothèse naïve.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-emploi}
+## Entre emploi et chômage
+
+D'un trimestre à l'autre, une personne en emploi perd son emploi avec la probabilité $0{,}04$ ; une personne au chômage en retrouve un avec la probabilité $0{,}30$ (exemple construit). Au départ, 12 % sont au chômage.
+
+1. Écrire la matrice stochastique $Q$, dans l'ordre emploi, chômage, et la situation après un trimestre.
+2. Quelle proportion de chômeurs reste inchangée d'un trimestre à l'autre ?
+3. Si le taux de retour à l'emploi double, que devient cet équilibre ?
+:::
+
+**Solution.**
+
+1. On multiplie : $$\begin{pmatrix}0{,}88&0{,}12\end{pmatrix}\begin{pmatrix}0{,}96&0{,}04\\0{,}30&0{,}70\end{pmatrix}=\begin{pmatrix}0{,}8808&0{,}1192\end{pmatrix}.$$
+2. Il faut autant d'entrées que de sorties : $0{,}04\,(1-c)=0{,}30\,c$, donc $c=\frac{0{,}04}{0{,}34}\approx11{,}8\ \%$.
+3. $\frac{0{,}04}{0{,}64}=6{,}25\ \%$. Le taux de chômage résume deux flux ; le même taux peut cacher des marchés très différents.
+
+::: {#exr-ruine}
+## La ruine du joueur
+
+Un joueur a $k$ dinars. À chaque tour, il gagne ou perd 1 dinar avec la probabilité $\frac12$. Il s'arrête à 0 ou à $N$. Soit $u_k$ la probabilité d'atteindre $N$.
+
+1. En conditionnant par le premier tour, montrer que $u_k=\frac{u_{k-1}+u_{k+1}}2$ pour $0<k<N$.
+2. En déduire $u_k$.
+3. Le joueur a 100 dinars et joue contre un casino qui en a 9 900. Quelle est la probabilité que ce soit le casino qui soit ruiné ?
+:::
+
+**Solution.**
+
+1. Après le premier tour, la partie recommence avec $k+1$ ou $k-1$ dinars. On applique la formule des probabilités totales.
+2. La relation s'écrit $u_{k+1}-u_k=u_k-u_{k-1}$ : les accroissements sont constants. Avec $u_0=0$ et $u_N=1$, on trouve $u_k=\frac kN$.
+3. $N=10\,000$ : $\frac{100}{10\,000}=1\ \%$. Même à un jeu équitable, le plus riche a presque toujours le dernier mot.
+
+::: {#exr-succession}
+## Prévoir le tirage suivant
+
+Trois urnes contiennent deux boules : l'urne 0 n'a aucune boule rouge, l'urne 1 en a une, l'urne 2 en a deux. On choisit une urne au hasard, puis on tire **avec remise**.
+
+1. La première boule est rouge. Quelles sont les probabilités des trois urnes ?
+2. Quelle est la probabilité que la suivante soit rouge ?
+3. Comparer à la probabilité avant tout tirage.
+:::
+
+**Solution.**
+
+1. Vraisemblances $0,\frac12,1$ ; a priori égaux. A posteriori : $0,\frac13,\frac23$.
+2. On fait la moyenne avec ces nouveaux poids : $\frac13\times\frac12+\frac23\times1=\frac56$.
+3. Elle était $\frac12$. On n'a pas choisi une urne : on a gardé toutes les hypothèses, pondérées par leur probabilité. C'est le principe de la prévision bayésienne, déjà chez Laplace.
+
+::: {#exr-berkson}
+## Un biais de sélection
+
+Dans une population, deux qualités $A$ et $B$ sont chacune présentes chez 10 % des personnes, et $P(A\cap B)=0{,}01$.
+
+1. Vérifier que $P(A\mid B)=P(A)$ : savoir $B$ n'apprend rien sur $A$.
+2. Une école n'admet que ceux qui ont au moins une des deux. Parmi les admis, calculer la probabilité de $A$, puis celle de $A$ sachant $B$.
+3. Un observateur étudie seulement les élèves de l'école. Que va-t-il croire ?
+:::
+
+**Solution.**
+
+1. $\frac{0{,}01}{0{,}10}=0{,}10$.
+2. $P(A\cup B)=0{,}19$, et $P(A\mid A\cup B)=\frac{0{,}10}{0{,}19}\approx0{,}526$. Sachant $B$, on est toujours admis : la probabilité de $A$ reste $0{,}10$.
+3. Que posséder $B$ rend $A$ bien moins fréquent, alors qu'il n'y a aucun lien dans la population. C'est la **sélection** qui a créé l'association (biais de Berkson). Une base de données ne montre souvent que les admis, les clients ou les survivants.
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. $P(A\mid B)=P(B\mid A)$ pour tous événements de probabilité positive.
+2. $P(A^c\mid B)=1-P(A\mid B)$.
+3. $P(A\mid B)+P(A\mid B^c)=1$.
+4. $P(A)$ est compris entre $P(A\mid B)$ et $P(A\mid B^c)$, si $0<P(B)<1$.
+5. Si un test est juste dans 95 % des cas pour les malades et pour les sains, un résultat positif signifie 95 % de chances d'être malade.
+6. Si $A\subset B$ et $P(B)>0$, alors $P(A\mid B)=\frac{P(A)}{P(B)}$.
+7. Si un taux est plus élevé dans chaque groupe, il est plus élevé au total.
+8. Dans le jeu des trois portes, changer donne une chance sur deux.
+
+**Corrigé.** 1. Faux : il faudrait $P(A)=P(B)$, ou $P(A\cap B)=0$. 2. Vrai : [proposition @prp-condprob]. 3. Faux : $0{,}25$ et $0{,}667$ dans l'[exercice @exr-trois3]. 4. Vrai : moyenne pondérée. 5. Faux : cela dépend de la fréquence de base. 6. Vrai : $A\cap B=A$. 7. Faux : Simpson. 8. Faux : $\frac23$.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une entreprise achète 70 % de ses composants au fournisseur 1, dont 1 % sont défectueux, et 30 % au fournisseur 2, dont 4 % sont défectueux.
+
+1. Dessiner l'arbre et calculer la probabilité qu'un composant soit défectueux. (7 points)
+2. Un composant est défectueux. Quelle est la probabilité qu'il vienne du fournisseur 2 ? (6 points)
+3. Il n'est pas défectueux. Même question. (4 points)
+4. Quel taux de défaut le fournisseur 2 devrait-il atteindre pour que l'information « défectueux » n'apprenne plus rien sur l'origine ? (3 points)
+
+**Corrigé.** 1. $0{,}007+0{,}012=0{,}019$. 2. $\frac{0{,}012}{0{,}019}\approx0{,}632$. 3. $\frac{0{,}30\times0{,}96}{0{,}981}=\frac{0{,}288}{0{,}981}\approx0{,}294$. 4. 1 % : le rapport de vraisemblance vaut alors 1.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** L'urne U contient 3 boules rouges et 1 bleue ; l'urne V, 1 rouge et 3 bleues. On choisit une urne à pile ou face, puis on y tire deux boules sans remise.
+
+1. Quelle est la probabilité que la première soit rouge ? (1,5 point)
+2. Elle est rouge. Quelle est la probabilité que l'urne soit U ? (2 points)
+3. Sachant que la première est rouge, quelle est la probabilité que la seconde le soit aussi ? (2,5 points)
+
+**Exercice 2 (7 points).**
+
+1. Énoncer et démontrer la formule des probabilités totales. (3 points)
+2. En déduire la formule de Bayes. (2 points)
+3. Démontrer que si $P(A\mid B)>P(A)$, alors $P(B\mid A)>P(B)$, avec $P(A)>0$ et $P(B)>0$. (2 points)
+
+**Exercice 3 (7 points).** Une banque estime que 0,2 % des transactions sont frauduleuses. Son système signale 95 % des fraudes et 1 % des transactions normales.
+
+1. Quelle proportion des transactions est signalée ? (2 points)
+2. Quelle est la probabilité qu'une transaction signalée soit frauduleuse ? (2 points)
+3. À quel taux faudrait-il ramener les fausses alertes pour que cette probabilité soit $\frac12$, sans changer la détection ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\frac12\cdot\frac34+\frac12\cdot\frac14=\frac12$. 2. $\frac{3/8}{1/2}=\frac34$. 3. Deux rouges : seulement avec U, $\frac12\cdot\frac34\cdot\frac23=\frac14$. Donc $\frac{1/4}{1/2}=\frac12$.
+
+*Exercice 2.* 1. Voir le [théorème @thm-totales]. 2. Voir le [théorème @thm-bayes]. 3. $P(A\mid B)>P(A)$ équivaut à $P(A\cap B)>P(A)P(B)$, relation symétrique en $A$ et $B$ ; on divise par $P(A)$.
+
+*Exercice 3.* 1. $0{,}002\times0{,}95+0{,}998\times0{,}01=0{,}0019+0{,}00998=0{,}01188$. 2. $\frac{0{,}0019}{0{,}01188}\approx0{,}16$. 3. Il faut $0{,}998\,x=0{,}0019$, soit $x\approx0{,}0019$ : 0,19 %, cinq fois moins de fausses alertes.
+
+### Problème : combien de tests ? {.unnumbered}
+
+Un test a une sensibilité $s=P(T\mid M)$ et un taux de faux positifs $f=P(T\mid M^c)$, avec $0<f<s\le1$. La proportion de malades est $p\in\left]0,1\right[$.
+
+1. Exprimer $v(p)=P(M\mid T)$. Montrer que $v(p)>p$, et que $v$ est croissante. On pourra passer par les cotes.
+2. Pour quelles valeurs de $p$ a-t-on $v(p)\ge\frac12$ ? Calculer ce seuil pour $s=0{,}90$ et $f=0{,}05$.
+3. On répète le test $k$ fois, avec la même hypothèse qu'à l'[exercice @exr-secondtest], et tous les résultats sont positifs. Exprimer la cote de $M$.
+4. Avec $p=0{,}01$, combien de résultats positifs faut-il pour dépasser une probabilité de $0{,}95$ ?
+5. Un laboratoire teste tout le monde, puis un autre ne teste que des personnes ayant des symptômes, parmi lesquelles 30 % sont malades. Comparer le sens d'un premier résultat positif.
+
+**Corrigé.**
+
+1. La cote passe de $c=\frac p{1-p}$ à $c\,\frac sf$, avec $\frac sf>1$ : elle augmente, donc la probabilité aussi, car $c\mapsto\frac c{1+c}$ est croissante. $c$ est elle-même une fonction croissante de $p$, donc $v$ est croissante. Explicitement, $v(p)=\frac{sp}{sp+f(1-p)}$.
+2. Il faut une cote d'au moins 1 : $sp\ge f(1-p)$, soit $p\ge\frac f{s+f}=\frac{0{,}05}{0{,}95}\approx5{,}3\ \%$.
+3. $\frac p{1-p}\left(\frac sf\right)^k$.
+4. Une probabilité de $0{,}95$ est une cote de 19. Il faut $\frac{18^k}{99}>19$, soit $18^k>1\,881$. $18^2=324$ et $18^3=5\,832$ : trois résultats positifs.
+5. Tout le monde : 15 %. Avec symptômes : cote $\frac{0{,}3}{0{,}7}\times18\approx7{,}71$, soit 89 %. Le même test, le même résultat, et deux conclusions différentes.
+
+```r
+v <- function(p, k = 1, s = .90, f = .05) { cote <- p / (1 - p) * (s / f)^k; cote / (1 + cote) }
+round(sapply(1:4, function(k) v(.01, k)), 4)
+round(c(seuil = .05 / .95, symptomes = v(.30)), 3)
+#> [1] 0.1538 0.7660 0.9833 0.9991
+#>     seuil symptomes
+#>     0.053     0.885
+```
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1774)
+n = 2_000_000
+malade = rng.random(n) < 0.01
+t = rng.random((3, n)) < np.where(malade, 0.90, 0.05)
+for k in (1, 2, 3): print(k, round(malade[t[:k].all(axis=0)].mean(), 3))
+#> 1 0.155
+#> 2 0.77
+#> 3 0.984
+```
