@@ -1,0 +1,807 @@
+# Dénombrement {#sec-denombrement}
+
+Le chevalier de Méré, joueur du dix-septième siècle, connaît un pari avantageux : obtenir au moins un six en quatre lancers d'un dé. Il en tire une règle. Avec deux dés, le double six est
+six fois plus rare ; il faut donc six fois plus de lancers, soit vingt-quatre. Or ce second pari est perdant [@apostol1969].
+
+Où est l'erreur ? On peut discuter longtemps du hasard. On peut aussi **compter**. Quatre lancers donnent $6^4=1\,296$ résultats, dont $5^4=625$ sans aucun six. Il en reste
+671, plus de la moitié. Avec deux dés et vingt-quatre lancers, il y a $36^{24}$ résultats, dont $35^{24}$ sans double six, et cette fois ceux-ci sont majoritaires : $50{,}9\ \%$.
+
+Personne ne peut écrire la liste de ces $36^{24}$ résultats : leur nombre a 38 chiffres. On les a pourtant comptés en une ligne. C'est tout l'art de ce chapitre : **compter sans énumérer**.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=37mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b,fill=peche,text width=60mm](a) at (0,0){\textbf{Deux règles}\\additionner les cas, multiplier les étapes};
+\node[b](l) at (-5,-2.4){\textbf{Listes}\\l'ordre compte, on répète};
+\node[b](r) at (0,-2.4){\textbf{Arrangements}\\l'ordre compte, sans répéter};
+\node[b](c) at (5,-2.4){\textbf{Combinaisons}\\l'ordre ne compte pas};
+\node[b](t) at (5,-4.7){\textbf{Triangle, binôme}\\compter des parties};
+\node[b](k) at (0,-4.7){\textbf{Crible}\\corriger les doubles comptes};
+\draw[->](a)--(l);\draw[->](a)--(r);\draw[->](a)--(c);\draw[->](c)--(t);\draw[->](t)--(k);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Deux questions suffisent presque toujours : l'ordre compte-t-il ? peut-on répéter ?
+:::
+
+::: {.reperes titre="compter, de Bassora à Paris"}
+**VIII^e^ siècle.** Al-Khalil ibn Ahmad, savant arabe, étudie les messages chiffrés. Selon des auteurs plus tardifs, son livre perdu employait permutations et combinaisons pour dresser la liste des mots possibles [@broemeling2011].
+
+**XII^e^–XIII^e^ siècles.** À Marrakech, Ibn Mun'im consacre un chapitre entier au nombre de mots que l'on peut former avec un alphabet. Plus tard, Ibn al-Banna donne une formule des combinaisons qui se passe du triangle [@djebbar_maghreb; @djebbar1985].
+
+**1654.** Pascal et Fermat échangent des lettres sur les jeux interrompus. Pascal écrit son *Traité du triangle arithmétique*, publié en 1665 [@edwards_pascal].
+:::
+
+```{=latex}
+\begin{portrait}{l’homme qui comptait les mots}{IM}{\textbf{Ibn Mun'im}\\mort en 1228\\[3pt]Dénia, Marrakech}\tcblower
+```
+
+Né à Dénia, sur la côte espagnole, Ibn Mun'im passe une grande partie de sa vie à Marrakech. Il est géomètre et spécialiste des nombres ; vers trente ans, il apprend aussi la médecine, et l'exerce.
+De ses livres, un seul nous est parvenu, *Fiqh al-hisab*. Il y explique le dénombrement avec des fils de **soie** de plusieurs couleurs [@djebbar_maghreb].
+
+**Dans ce chapitre.** Ses fils de soie ouvrent la [section @sec-combinaisons]. À la même époque, Béjaïa, alors Bougie, est un centre scientifique du Maghreb ; le jeune Fibonacci s'y forme [@djebbar_maghreb].
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux règles {#sec-regles}
+
+::: {#def-cardinal}
+## Ensemble fini, cardinal
+
+Un ensemble $E$ est **fini**, de **cardinal** $n$, si l'on peut numéroter ses éléments de 1 à $n$, sans en oublier et sans en répéter. On écrit $|E|=n$. Le cardinal de l'ensemble vide est 0.
+:::
+
+Deux ensembles finis ont le même cardinal si et seulement s'il existe une **bijection** entre eux : à chaque élément de l'un correspond exactement un élément de l'autre. Cette remarque est un outil puissant. Pour compter un ensemble difficile, on le met en correspondance avec un ensemble facile.
+
+::: {#prp-regles}
+## Règles de la somme et du produit
+
+1. **Somme.** Si $A$ et $B$ sont disjoints, $|A\cup B|=|A|+|B|$.
+2. **Complémentaire.** Si $A\subset E$, le nombre d'éléments de $E$ qui ne sont pas dans $A$ est $|E|-|A|$.
+3. **Produit.** Si un choix se fait en $p$ étapes, avec $n_1$ possibilités à la première, puis $n_2$ à la deuxième **quel que soit** le premier choix, et ainsi de suite, il y a $n_1n_2\cdots n_p$ choix au total.
+:::
+
+::: {.proof}
+*Somme.* On numérote $A$ de 1 à $|A|$, puis $B$ de $|A|+1$ à $|A|+|B|$. Aucun élément n'est numéroté deux fois, car $A$ et $B$ sont disjoints.
+
+*Complémentaire.* $E$ est la réunion disjointe de $A$ et de son complémentaire ; on applique la règle de la somme.
+
+*Produit.* Par récurrence sur $p$. Pour $p=1$, il n'y a rien à montrer. Si les $p-1$ premières étapes donnent $N=n_1\cdots n_{p-1}$ choix, on range les choix complets selon leur début : on obtient $N$ groupes disjoints de $n_p$ éléments chacun. Leur somme est $N\,n_p$.
+:::
+
+::: {.lecture titre="« ou » additionne, « et puis » multiplie"}
+Je prends le bus **ou** le train : on additionne. Je choisis une chemise **et puis** un pantalon : on multiplie. La règle du produit exige que le **nombre** de possibilités à chaque étape ne dépende pas des choix précédents ; les possibilités elles-mêmes peuvent changer.
+:::
+
+::: {#exm-mere}
+## Le premier pari de Méré
+
+On lance un dé quatre fois. Combien de résultats contiennent au moins un six ?
+:::
+
+**Résolution.** Un résultat est une liste de quatre chiffres : $6\times6\times6\times6=1\,296$. « Au moins un six » est difficile à compter directement, car il y a un, deux, trois ou quatre six. Son contraire, « aucun six », est facile : $5^4=625$. Il reste $1\,296-625=671$ résultats, soit $51{,}8\ \%$.
+
+::: {.retenir titre="« au moins un » : passer au contraire"}
+Quand une question contient « au moins un », on compte presque toujours les cas où il n'y en a **aucun**, et l'on soustrait du total.
+:::
+
+## Listes et arrangements {#sec-listes}
+
+::: {#def-liste}
+## Liste, arrangement, permutation
+
+Soit $E$ un ensemble à $n$ éléments et $p\ge1$ un entier.
+
+- Une **$p$-liste** de $E$ est une suite ordonnée $(x_1,\dots,x_p)$ d'éléments de $E$, distincts ou non.
+- Un **arrangement** de $p$ éléments de $E$ est une $p$-liste d'éléments **deux à deux distincts**.
+- Une **permutation** de $E$ est un arrangement de ses $n$ éléments.
+:::
+
+::: {#def-factorielle}
+## Factorielle
+
+Pour $n\ge1$, $n!=1\times2\times\dots\times n$ ; par convention, $0!=1$.
+:::
+
+::: {#thm-listes}
+## Compter avec ordre
+
+Soit $E$ un ensemble à $n$ éléments.
+
+1. Il y a $n^p$ $p$-listes.
+2. Il y a $A_n^p=n(n-1)\cdots(n-p+1)=\dfrac{n!}{(n-p)!}$ arrangements de $p$ éléments, si $p\le n$ ; aucun si $p>n$.
+3. Il y a $n!$ permutations.
+:::
+
+::: {.proof}
+1. À chacune des $p$ étapes, on a $n$ choix.
+2. À la première étape, $n$ choix ; à la deuxième, $n-1$, car un élément est déjà pris, quel qu'il soit ; à l'étape $k$, $n-k+1$. Le produit a $p$ facteurs. On le multiplie et on le divise par $(n-p)!$ pour obtenir la seconde écriture. Si $p>n$, on manque d'éléments.
+3. C'est le cas $p=n$, avec $0!=1$.
+:::
+
+::: {#exm-tirage48}
+## Cinq wilayas, dans l'ordre
+
+Un journal publie chaque jour, du dimanche au jeudi, le portrait d'une des 48 wilayas de 2008. Combien de programmes possibles pour une semaine, (a) si l'on peut répéter une wilaya ? (b) si l'on ne répète pas ?
+:::
+
+**Résolution.** (a) $48^5=254\,803\,968$. (b) $48\times47\times46\times45\times44=205\,476\,480$. Environ un programme sur cinq contient donc une répétition, alors qu'il n'y a que cinq jours.
+
+::: {#exm-anniversaires}
+## Vingt-trois personnes
+
+Dans un groupe de $n$ personnes, on suppose l'année de 365 jours. Parmi toutes les listes de $n$ dates, quelle est la proportion de celles où au moins deux dates coïncident ? À partir de quel $n$ dépasse-t-elle la moitié ?
+:::
+
+**Résolution.** On passe au contraire : toutes les dates sont différentes. Il y a $365^n$ listes, dont $365\times364\times\dots\times(365-n+1)$ sans répétition. La proportion cherchée est
+$$c_n=1-\frac{365\times364\times\cdots\times(365-n+1)}{365^n}.$$
+
+| $n$ | 10 | 22 | 23 | 30 | 40 | 57 |
+|:--|--:|--:|--:|--:|--:|--:|
+| $c_n$ | 11,7 % | 47,6 % | 50,7 % | 70,6 % | 89,1 % | 99,0 % |
+
+Vingt-trois personnes suffisent. L'intuition se trompe parce qu'elle pense à **ma** date ; or on compare toutes les **paires**, et 23 personnes en forment 253.
+
+```r
+coincide <- function(n) 1 - prod((365 - 0:(n - 1)) / 365)
+round(100 * sapply(c(10, 22, 23, 30, 40, 57), coincide), 1)
+which(sapply(1:60, coincide) > 0.5)[1]
+round(100 * c(mere4 = 1 - (5/6)^4, mere24 = 1 - (35/36)^24, mere25 = 1 - (35/36)^25), 2)
+#> [1] 11.7 47.6 50.7 70.6 89.1 99.0
+#> [1] 23
+#>  mere4 mere24 mere25
+#>  51.77  49.14  50.55
+```
+
+```python
+from math import perm
+coincide = lambda n: 1 - perm(365, n) / 365 ** n
+print([round(100 * coincide(n), 1) for n in (10, 22, 23, 30, 40, 57)])
+print(next(n for n in range(1, 60) if coincide(n) > 0.5))
+print(6 ** 4 - 5 ** 4, len(str(36 ** 24)), 2 * 35 ** 24 > 36 ** 24, 2 * 35 ** 25 > 36 ** 25)
+#> [11.7, 47.6, 50.7, 70.6, 89.1, 99.0]
+#> 23
+#> 671 38 True False
+```
+
+La dernière ligne règle la question de Méré avec des entiers exacts : à 24 lancers, les résultats sans double six sont majoritaires ; à 25, ils ne le sont plus.
+
+::: {.application titre="collisions dans une base de données"}
+On attribue souvent à chaque ligne d'un fichier un code calculé, une *empreinte*. Deux lignes différentes peuvent recevoir le même code. Le calcul est celui des anniversaires, avec $N$ codes au lieu de 365 jours : les collisions deviennent probables dès que $n$ est de l'ordre de $\sqrt N$, bien avant $N$. Le [problème final](#sec-banque1) le démontre.
+:::
+
+## Combinaisons {#sec-combinaisons}
+
+### Des fils de soie
+
+Un artisan a dix fils de soie de couleurs différentes. Il veut faire des pompons de trois couleurs. Combien de pompons différents ?
+
+Tirons les fils un par un : $10\times9\times8=720$ arrangements. Mais rouge–vert–bleu et bleu–rouge–vert donnent le **même** pompon. Chaque pompon a été compté autant de fois qu'il y a d'ordres pour trois couleurs, c'est-à-dire $3!=6$. Il y a donc $\frac{720}6=120$ pompons.
+
+::: {#def-combinaison}
+## Combinaison, coefficient binomial
+
+Une **combinaison** de $p$ éléments de $E$ est une **partie** de $E$ à $p$ éléments : l'ordre ne compte pas, et on ne répète pas. Leur nombre, pour $|E|=n$, se note $\dbinom np$ et se lit « $p$ parmi $n$ ».
+:::
+
+::: {#thm-combinaisons}
+## Formule des combinaisons
+
+Pour $0\le p\le n$,
+$$\binom np=\frac{n(n-1)\cdots(n-p+1)}{p!}=\frac{n!}{p!\,(n-p)!}.$$
+:::
+
+::: {.proof}
+Comptons les arrangements de $p$ éléments de deux façons. Directement : $\frac{n!}{(n-p)!}$. En deux étapes : on choisit la partie, $\binom np$ façons, puis on ordonne ses $p$ éléments, $p!$ façons. Donc $\binom np\,p!=\frac{n!}{(n-p)!}$.
+:::
+
+::: {.pas titre="La preuve, pas à pas"}
+1. **Le geste à retenir.** Compter le **même** ensemble de deux façons, puis égaler. On l'appelle le *double comptage*.
+2. **Le principe du berger.** Pour compter des moutons, on compte les pattes et l'on divise par quatre. Ici, les pattes sont les arrangements, et chaque mouton en a $p!$.
+3. **Quand cela échoue.** La division n'est permise que si chaque objet est compté le **même** nombre de fois.
+:::
+
+::: {#prp-pascal}
+## Symétrie et relation de Pascal
+
+1. $\dbinom np=\dbinom n{n-p}$ pour $0\le p\le n$.
+2. $\dbinom np=\dbinom{n-1}{p-1}+\dbinom{n-1}p$ pour $1\le p\le n-1$.
+3. Un ensemble à $n$ éléments a $2^n$ parties : $\displaystyle\sum_{p=0}^n\binom np=2^n$.
+:::
+
+::: {.proof}
+On peut calculer avec des factorielles. Il est plus clair de compter.
+
+*Point 1.* Choisir les $p$ éléments que l'on garde, c'est choisir les $n-p$ que l'on laisse.
+
+*Point 2.* On fixe un élément $a$ de $E$. Les parties à $p$ éléments se partagent en deux groupes disjoints : celles qui contiennent $a$, qu'on complète par $p-1$ éléments parmi les $n-1$ autres, et celles qui ne le contiennent pas.
+
+*Point 3.* Former une partie, c'est décider pour chaque élément s'il est dedans ou dehors : $2\times2\times\dots\times2=2^n$. On range ensuite ces parties selon leur nombre d'éléments.
+:::
+
+::: {#fig-triangle}
+```{=latex}
+\begin{tikzpicture}[x=11.5mm,y=8.2mm]
+\fill[peche](-.5,-5)circle(3.7mm)(.5,-5)circle(3.7mm);\fill[bleuclair](0,-6)circle(3.7mm);
+\foreach \n/\l in {0/{1},1/{1,1},2/{1,2,1},3/{1,3,3,1},4/{1,4,6,4,1},5/{1,5,10,10,5,1},6/{1,6,15,20,15,6,1},7/{1,7,21,35,35,21,7,1}}{
+ \node[gris,font=\sffamily\footnotesize]at(-5.2,-\n){$n=\n$};
+ \foreach \v [count=\k from 0] in \l {\node[font=\small,circle,inner sep=0,minimum size=7.4mm](t-\n-\k)at({\k-\n/2},-\n){\v};}}
+\draw[orange2,line width=.9pt,-{Stealth}](t-5-2)--(t-6-3);\draw[orange2,line width=.9pt,-{Stealth}](t-5-3)--(t-6-3);
+\end{tikzpicture}
+```
+
+Le triangle arithmétique. Chaque nombre est la somme des deux qui sont au-dessus : ici, $10+10=20$. La somme de la ligne $n$ est $2^n$.
+:::
+
+::: {#exm-pompons}
+## Tous les pompons
+
+Avec dix couleurs, combien de pompons d'au moins une couleur peut-on faire en tout ? Quelle taille en offre le plus grand nombre ?
+:::
+
+**Résolution.** $2^{10}-1=1\,023$, en retirant la partie vide. La ligne $n=10$ du triangle est $1,10,45,120,210,252,210,120,45,10,1$ : le maximum est au milieu, 252 pompons de cinq couleurs.
+
+### La formule du binôme
+
+::: {#thm-binome}
+## Binôme de Newton
+
+Pour tous réels $a,b$ et tout entier $n\ge0$, avec la convention $x^0=1$,
+$$(a+b)^n=\sum_{k=0}^n\binom nk\,a^k\,b^{n-k}.$$
+:::
+
+::: {.proof}
+On développe $(a+b)(a+b)\cdots(a+b)$. Chaque terme s'obtient en choisissant, dans chacune des $n$ parenthèses, soit $a$, soit $b$. On obtient $a^kb^{n-k}$ quand on a choisi $a$ dans exactement $k$ parenthèses. Il y a $\binom nk$ façons de choisir lesquelles.
+:::
+
+Avec $a=b=1$, on retrouve $2^n$. Avec $a=-1$ et $b=1$, pour $n\ge1$ :
+$$\sum_{k=0}^n(-1)^k\binom nk=0.$$
+Un ensemble non vide a autant de parties de taille paire que de taille impaire. Cette petite identité servira dans la preuve du crible.
+
+::: {.application titre="combien de régressions possibles ?"}
+Un économiste dispose de 20 variables explicatives. Chaque modèle retient une partie de ces variables : $2^{20}=1\,048\,576$ modèles. S'il les essaie tous et ne publie que le plus « significatif », il est presque sûr de trouver quelque chose, même dans du bruit. Compter les essais est la première défense contre les fausses découvertes.
+:::
+
+## Quand des objets se répètent {#sec-repetitions}
+
+::: {#prp-anagrammes}
+## Permutations avec répétition
+
+Le nombre de mots différents que l'on forme avec $n$ lettres, dont $n_1$ d'une première sorte, $n_2$ d'une deuxième, …, $n_r$ d'une $r$-ième, avec $n_1+\dots+n_r=n$, est
+$$\frac{n!}{n_1!\,n_2!\cdots n_r!}.$$
+:::
+
+::: {.proof}
+On choisit les places de la première sorte : $\binom n{n_1}$ ; puis celles de la deuxième parmi les $n-n_1$ restantes : $\binom{n-n_1}{n_2}$ ; et ainsi de suite. Dans le produit $\frac{n!}{n_1!(n-n_1)!}\cdot\frac{(n-n_1)!}{n_2!(n-n_1-n_2)!}\cdots$, les termes se simplifient un à un.
+:::
+
+::: {#exm-bejaia}
+## BEJAIA
+
+Combien d'anagrammes, ayant un sens ou non, ont les mots BEJAIA et ECONOMETRIE ?
+:::
+
+**Résolution.** BEJAIA a 6 lettres, dont deux A : $\frac{6!}{2!}=360$. ECONOMETRIE en a 11, dont trois E et deux O : $\frac{11!}{3!\,2!}=\frac{39\,916\,800}{12}=3\,326\,400$.
+
+::: {#prp-repetition}
+## Combinaisons avec répétition
+
+Le nombre de façons de répartir $p$ objets **identiques** entre $n$ boîtes distinctes est $\dbinom{n+p-1}{p}$. C'est aussi le nombre de solutions de $x_1+\dots+x_n=p$ en entiers positifs ou nuls.
+:::
+
+::: {.proof}
+On représente une répartition par une suite de $p$ étoiles et $n-1$ barres. Les étoiles avant la première barre vont dans la boîte 1, celles entre la première et la deuxième barre dans la boîte 2, etc. Cette correspondance est une bijection. Une suite de $n+p-1$ symboles est déterminée par la place des $p$ étoiles.
+:::
+
+::: {#exm-ordinateurs}
+## Cinq ordinateurs, trois écoles
+
+On distribue 5 ordinateurs identiques à 3 écoles. Combien de répartitions ? Et si chaque école doit en recevoir au moins un ?
+:::
+
+**Résolution.** $\binom{3+5-1}5=\binom75=21$. Par exemple, `**|***|` donne 2, 3 et 0. Si chaque école en reçoit un d'abord, il en reste 2 à répartir librement : $\binom42=6$.
+
+::: {#tbl-quatre tbl-colwidths="[30,35,35]"}
+
+| Choisir $p$ objets parmi $n$ | sans répétition | avec répétition |
+|:--|:--|:--|
+| l'ordre compte | $\dfrac{n!}{(n-p)!}$ (arrangements) | $n^p$ (listes) |
+| l'ordre ne compte pas | $\dbinom np$ (combinaisons) | $\dbinom{n+p-1}p$ |
+
+Les quatre façons de choisir. Avant d'écrire une formule, on répond aux deux questions.
+:::
+
+```r
+soie <- choose(10, 0:10); soie
+n <- 4; p <- 3
+c(listes = n^p, arrangements = factorial(n) / factorial(n - p),
+  combinaisons = choose(n, p), avec_repetition = choose(n + p - 1, p))
+g <- as.matrix(expand.grid(1:4, 1:4, 1:4))
+c(nrow(g), sum(apply(g, 1, function(v) all(table(v) == 1))),
+  sum(apply(g, 1, function(v) all(diff(v) > 0))), sum(apply(g, 1, function(v) all(diff(v) >= 0))))
+#>  [1]   1  10  45 120 210 252 210 120  45  10   1
+#>          listes    arrangements    combinaisons avec_repetition
+#>              64              24               4              20
+#> [1] 64 24  4 20
+```
+
+```python
+from itertools import product, permutations, combinations, combinations_with_replacement
+from math import comb, factorial
+E = "abcd"
+print([len(list(f)) for f in (product(E, repeat=3), permutations(E, 3), combinations(E, 3), combinations_with_replacement(E, 3))])
+print(len(set(permutations("BEJAIA"))), factorial(11) // (factorial(3) * factorial(2)), comb(7, 5))
+#> [64, 24, 4, 20]
+#> 360 3326400 21
+```
+
+La dernière instruction en R, et la première en Python, **énumèrent** tous les cas pour $n=4$ et $p=3$ : on retrouve 64, 24, 4 et 20. L'énumération vérifie la formule sur un petit cas ; la formule va là où l'énumération ne peut plus aller.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {.attention titre="l'erreur la plus fréquente"}
+« Combien de comités de 5 personnes, avec au moins une femme, parmi 8 hommes et 6 femmes ? » On est tenté de choisir une femme (6 façons), puis 4 personnes parmi les 13 autres (715 façons) : 4 290. C'est plus que le nombre **total** de comités, 2 002 ! Un comité de deux femmes a été compté deux fois, selon celle que l'on a choisie d'abord. La bonne réponse est $2\,002-\binom85=1\,946$.
+:::
+
+## Le crible {#sec-crible}
+
+Quand deux ensembles se recouvrent, la somme des cardinaux compte deux fois la partie commune.
+
+::: {#prp-union}
+## Deux et trois ensembles
+
+$$|A\cup B|=|A|+|B|-|A\cap B|,$$
+$$|A\cup B\cup C|=|A|+|B|+|C|-|A\cap B|-|A\cap C|-|B\cap C|+|A\cap B\cap C|.$$
+:::
+
+::: {.proof}
+$A\cup B$ est la réunion disjointe de $A$ et des éléments de $B$ qui ne sont pas dans $A$, au nombre de $|B|-|A\cap B|$. Pour trois ensembles, on applique ce résultat à $A\cup B$ et $C$, puis à $(A\cap C)\cup(B\cap C)$, dont l'intersection est $A\cap B\cap C$.
+:::
+
+::: {#thm-crible}
+## Formule du crible
+
+Pour des ensembles finis $A_1,\dots,A_r$,
+$$\Bigl|\bigcup_{i=1}^rA_i\Bigr|=\sum_{k=1}^r(-1)^{k-1}\sum_{i_1<\dots<i_k}|A_{i_1}\cap\dots\cap A_{i_k}|.$$
+:::
+
+::: {.proof}
+Regardons combien de fois le membre de droite compte un élément $x$ de la réunion. Soit $m\ge1$ le nombre d'ensembles $A_i$ qui le contiennent. $x$ est dans une intersection de $k$ ensembles si et seulement si ces $k$ ensembles sont pris parmi ces $m$ : il y en a $\binom mk$. Il est donc compté
+$$\sum_{k=1}^m(-1)^{k-1}\binom mk=1-\sum_{k=0}^m(-1)^k\binom mk=1-0=1\text{ fois},$$
+d'après le [théorème @thm-binome]. Un élément hors de la réunion n'est jamais compté.
+:::
+
+::: {#exm-crible}
+## Divisible par 2, 3 ou 5
+
+Combien d'entiers de 1 à 1 000 sont divisibles par 2, par 3 ou par 5 ?
+:::
+
+**Résolution.** Il y a 500 multiples de 2, 333 de 3, 200 de 5 ; 166 de 6, 100 de 10, 66 de 15 ; 33 de 30.
+$$500+333+200-166-100-66+33=734.$$
+
+## De très grands nombres {#sec-grands}
+
+Les factorielles croissent très vite : $10!=3\,628\,800$, et $70!$ dépasse $10^{100}$. On travaille alors avec des logarithmes, qui changent les produits en sommes.
+
+::: {#prp-stirling}
+## Formule de Stirling (admise)
+
+Quand $n$ tend vers l'infini, le rapport de $n!$ à $\sqrt{2\pi n}\left(\dfrac ne\right)^n$ tend vers 1.
+:::
+
+Pour $n=10$, la formule donne $3\,598\,696$ : l'erreur est de $0{,}8\ \%$.
+
+::: {#exm-textes}
+## Tous les textes possibles
+
+Un modèle de langage a un vocabulaire de 50 000 mots (exemple construit). Combien de textes de 100 mots peut-il écrire ? Combien de chiffres a ce nombre ?
+:::
+
+**Résolution.** $50\,000^{100}$ textes. Son logarithme décimal est $100\times\log_{10}50\,000\approx469{,}9$ : le nombre a 470 chiffres. Aucun corpus ne contient plus qu'une part infime de ces textes. Le modèle ne peut donc pas **mémoriser** des fréquences de textes ; il doit apprendre une structure.
+
+```r
+c(factorielle_170 = factorial(170), factorielle_171 = suppressWarnings(factorial(171)))
+round(lgamma(1001) / log(10), 3)
+round(c(exact = choose(48, 5), par_log = exp(lchoose(48, 5))))
+s <- function(n) sqrt(2 * pi * n) * (n / exp(1))^n
+round(s(c(5, 10, 100)) / factorial(c(5, 10, 100)), 4)
+#> factorielle_170 factorielle_171
+#>   7.257416e+306             Inf
+#> [1] 2567.605
+#>   exact par_log
+#> 1712304 1712304
+#> [1] 0.9835 0.9917 0.9992
+```
+
+```python
+from math import factorial, log10, lgamma, log, comb, exp, pi, sqrt, e
+print(len(str(factorial(1000))), round(lgamma(1001) / log(10), 3))
+print(comb(48, 5), round(100 * log10(50000), 1))
+print([round(exp(0.5 * log(2 * pi * n) + n * (log(n) - 1) - lgamma(n + 1)), 4) for n in (5, 10, 100)])
+#> 2568 2567.605
+#> 1712304 469.9
+#> [0.9835, 0.9917, 0.9992]
+```
+
+Les entiers de Python sont exacts, si grands soient-ils. R calcule avec des nombres à virgule : au-delà de $170!$, il répond `Inf`, et l'on passe par `lgamma` ou `lchoose`.
+
+## Le problème des partis {#sec-partis}
+
+Deux joueurs misent autant l'un que l'autre. Le premier qui gagne un nombre fixé de manches, à pile ou face, emporte tout. Le jeu est interrompu : il manque **une** manche à Anis et **deux** à Bilal. Comment partager la mise ? C'est la question discutée par Pascal et Fermat en 1654.
+
+::: {#prp-partis}
+## Le partage par dénombrement
+
+S'il manque $a$ manches au premier joueur et $b$ au second, on imagine que l'on joue encore $N=a+b-1$ manches. Le premier l'emporte dans $\displaystyle\sum_{k=a}^{N}\binom Nk$ des $2^N$ suites possibles de résultats.
+:::
+
+::: {.proof}
+En $N=a+b-1$ manches, un et un seul des joueurs atteint son but : si le premier en gagne $k\ge a$, le second en gagne $N-k\le b-1$. Jouer des manches devenues inutiles ne change pas le vainqueur. Le nombre de suites où le premier gagne exactement $k$ manches est $\binom Nk$, le choix de leurs places.
+:::
+
+Pour Anis et Bilal, $N=2$ : les suites sont AA, AB, BA, BB, et Anis gagne dans trois. Il reçoit les trois quarts de la mise.
+
+::: {.attention titre="pourquoi compter des manches qu'on ne jouera pas ?"}
+« Si Anis gagne la première, on s'arrête : il n'y a donc que trois cas, A, BA et BB, et Anis en gagne deux sur trois. » Le raisonnement est tentant et faux. Le cas A pèse autant que AA et AB ensemble. On ne peut comparer des nombres de cas que s'ils sont **également possibles**. Le chapitre 2 donnera à cette condition sa place : c'est l'équiprobabilité.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Pour... | on... |
+|:--|:--|
+| compter « au moins un » | compte « aucun » et soustrait ([proposition @prp-regles]) |
+| ranger ou classer des objets distincts | multiplie des nombres décroissants ([théorème @thm-listes]) |
+| choisir un groupe sans ordre | divise par $p!$ ([théorème @thm-combinaisons]) |
+| compter des mots avec lettres répétées | divise par les factorielles des répétitions ([proposition @prp-anagrammes]) |
+| répartir des objets identiques | place des étoiles et des barres ([proposition @prp-repetition]) |
+| réunir des ensembles qui se recouvrent | applique le crible ([théorème @thm-crible]) |
+| prouver une identité entre coefficients | compte le même ensemble de deux façons |
+| manier de grandes factorielles | passe aux logarithmes ([proposition @prp-stirling]) |
+
+: {tbl-colwidths="[44,56]"}
+
+## Exercices corrigés {#sec-exercices1}
+
+### Compter
+
+::: {#exr-pin}
+## Un code à quatre chiffres
+
+1. Combien de codes de 4 chiffres existe-t-il ?
+2. Combien ont quatre chiffres différents ? au moins une répétition ?
+3. Combien ont leurs chiffres rangés dans l'ordre strictement croissant ?
+:::
+
+**Solution.**
+
+1. $10^4=10\,000$.
+2. $10\times9\times8\times7=5\,040$ ; $10\,000-5\,040=4\,960$.
+3. $\binom{10}4=210$ : une fois les quatre chiffres choisis, un seul ordre convient.
+
+::: {#exr-statistique}
+## STATISTIQUE
+
+1. Combien d'anagrammes a le mot STATISTIQUE ?
+2. Combien commencent et finissent par T ?
+:::
+
+**Solution.**
+
+1. 11 lettres : T trois fois, S deux fois, I deux fois. $\frac{11!}{3!\,2!\,2!}=\frac{39\,916\,800}{24}=1\,663\,200$.
+2. Il reste 9 lettres au milieu, dont un T, deux S, deux I : $\frac{9!}{2!\,2!}=90\,720$.
+
+::: {#exr-comite}
+## Un comité
+
+On choisit 5 personnes parmi 8 hommes et 6 femmes. Combien de comités
+
+1. en tout ?
+2. avec exactement 3 hommes et 2 femmes ?
+3. avec un président et un secrétaire désignés parmi les 5 ?
+:::
+
+**Solution.**
+
+1. $\binom{14}5=2\,002$.
+2. $\binom83\binom62=56\times15=840$.
+3. $2\,002\times5\times4=40\,040$. On peut aussi choisir d'abord les deux responsables : $14\times13\times\binom{12}3=40\,040$.
+
+::: {#exr-rangee}
+## Sept personnes
+
+1. Combien de façons d'asseoir 7 personnes sur un banc ?
+2. Même question si deux d'entre elles veulent être côte à côte, puis si elles refusent de l'être.
+3. Et autour d'une table ronde, si seule compte la position relative ?
+:::
+
+**Solution.**
+
+1. $7!=5\,040$.
+2. On soude les deux personnes : $6!$ rangements, fois 2 pour leur ordre, soit $1\,440$. Refus : $5\,040-1\,440=3\,600$.
+3. Chaque disposition relative correspond à 7 rotations : $\frac{7!}7=720$.
+
+::: {#exr-chemins}
+## Dans une ville en damier
+
+On va d'un carrefour à un autre, situé 4 rues à l'est et 3 rues au nord, sans jamais reculer.
+
+1. Combien de trajets ?
+2. Combien passent par la boulangerie, située 2 rues à l'est et 1 au nord du départ ?
+:::
+
+**Solution.**
+
+1. Un trajet est un mot de 7 lettres, avec 4 E et 3 N : $\binom73=35$.
+2. $\binom31\times\binom42=3\times6=18$ : on multiplie les deux étapes.
+
+::: {#exr-loto}
+## Six numéros sur 49
+
+Un jeu consiste à cocher 6 numéros sur 49 ; on en tire 6.
+
+1. Combien de grilles ?
+2. Combien de grilles ont exactement 3 bons numéros ? aucun ?
+:::
+
+**Solution.**
+
+1. $\binom{49}6=13\,983\,816$.
+2. $\binom63\binom{43}3=20\times12\,341=246\,820$, soit $1{,}8\ \%$ des grilles. $\binom{43}6=6\,096\,454$, soit $43{,}6\ \%$.
+
+### Raisonner
+
+::: {#exr-langues}
+## Deux langues
+
+Dans un groupe de 40 étudiants, 25 lisent l'anglais, 28 le français, et 18 les deux.
+
+1. Combien lisent au moins une des deux langues ? aucune ?
+2. Combien n'en lisent qu'une ?
+3. Un rapport annonce, pour un autre groupe de 40, 30 anglophones, 25 francophones et 10 bilingues. Que faut-il en penser ?
+:::
+
+**Solution.**
+
+1. $25+28-18=35$ ; aucune : 5.
+2. $35-18=17$.
+3. $30+25-10=45>40$ : ces chiffres sont incompatibles. Il doit y avoir au moins 15 bilingues.
+
+::: {#exr-partis}
+## Le partage
+
+La mise est de 6 400 DA. Il manque 2 manches au premier joueur et 3 au second. Que doit recevoir chacun ?
+:::
+
+**Solution.** $N=4$ : $\binom42+\binom43+\binom44=6+4+1=11$ suites sur 16. Le premier reçoit $\frac{11}{16}\times6\,400=4\,400$ DA, le second $2\,000$ DA.
+
+::: {#exr-grille}
+## La grille d'un réglage
+
+Pour régler un modèle, on teste 4 taux d'apprentissage, 3 profondeurs, 5 tailles de couche et 2 fonctions d'activation, avec une validation croisée en 5 parties.
+
+1. Combien d'entraînements ?
+2. On ajoute un paramètre à 6 valeurs. Que devient ce nombre ?
+3. On ne peut faire que 60 entraînements. Combien de réglages différents peut-on essayer ?
+:::
+
+**Solution.**
+
+1. $4\times3\times5\times2=120$ réglages, et $120\times5=600$ entraînements.
+2. Il est multiplié par 6 : $3\,600$. Chaque paramètre **multiplie** le coût, il ne s'ajoute pas.
+3. $\frac{60}5=12$ réglages sur 120. On les choisit alors souvent au hasard plutôt que sur la grille.
+
+::: {#exr-sondage}
+## Échantillons de wilayas
+
+On tire un échantillon de 5 wilayas parmi 48, sans remise et sans ordre.
+
+1. Combien d'échantillons ?
+2. Combien contiennent Béjaïa ? Quelle proportion ?
+3. Généraliser : montrer que la proportion des échantillons de taille $p$ qui contiennent une unité donnée est $\frac pn$.
+:::
+
+**Solution.**
+
+1. $\binom{48}5=1\,712\,304$.
+2. On complète par 4 wilayas parmi 47 : $\binom{47}4=178\,365$, soit $\frac5{48}\approx10{,}4\ \%$.
+3. $\dfrac{\binom{n-1}{p-1}}{\binom np}=\dfrac{(n-1)!}{(p-1)!\,(n-p)!}\cdot\dfrac{p!\,(n-p)!}{n!}=\dfrac pn$. Cette fraction, le **taux de sondage**, est à la base de toute la théorie des enquêtes.
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-president] | Double comptage | Une somme qui reviendra comme une espérance |
+| [-@exr-vandermonde] | Double comptage | L'identité de Vandermonde |
+| [-@exr-serveurs] | Crible | Compter les surjections |
+| [-@exr-derangements] | Crible, série | Un nombre qui tend vers $1/e$ |
+| [-@exr-matricepascal] | Matrices | Inverser le triangle arithmétique |
+| [-@exr-shapley] | Permutations | Partager un $R^2$ entre variables |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-president}
+## Un comité et son président
+
+1. En comptant de deux façons les couples (comité, président choisi dans le comité), montrer que $\displaystyle\sum_{k=1}^nk\binom nk=n\,2^{n-1}$.
+2. En déduire la taille moyenne d'une partie d'un ensemble à $n$ éléments.
+:::
+
+**Solution.**
+
+1. Comité d'abord : s'il a $k$ membres, $\binom nk$ comités et $k$ présidents. Président d'abord : $n$ choix, puis une partie quelconque des $n-1$ autres, $2^{n-1}$.
+2. $\frac{n\,2^{n-1}}{2^n}=\frac n2$.
+
+::: {#exr-vandermonde}
+## Identité de Vandermonde
+
+1. Montrer que $\displaystyle\binom{m+n}p=\sum_{k=0}^p\binom mk\binom n{p-k}$, avec $\binom ab=0$ si $b>a$.
+2. En déduire $\displaystyle\sum_{k=0}^n\binom nk^2=\binom{2n}n$. Vérifier pour $n=3$.
+:::
+
+**Solution.**
+
+1. On choisit $p$ personnes parmi $m$ hommes et $n$ femmes, et l'on range les choix selon le nombre $k$ d'hommes.
+2. $m=p=n$, et $\binom n{n-k}=\binom nk$. Pour $n=3$ : $1+9+9+1=20=\binom63$.
+
+::: {#exr-serveurs}
+## Des tâches et des serveurs
+
+On affecte 5 tâches différentes à 3 serveurs.
+
+1. Combien d'affectations ?
+2. Combien laissent au moins un serveur sans tâche ? (On pourra noter $A_i$ l'ensemble de celles où le serveur $i$ est vide.)
+3. Combien occupent les trois serveurs ?
+:::
+
+**Solution.**
+
+1. $3^5=243$.
+2. $|A_i|=2^5=32$, $|A_i\cap A_j|=1$, et l'intersection des trois est vide : $3\times32-3\times1+0=93$.
+3. $243-93=150$.
+
+::: {#exr-derangements}
+## Personne à sa place
+
+Quatre étudiants remettent leur copie ; on les redistribue au hasard. Une redistribution où **personne** ne reçoit la sienne s'appelle un dérangement.
+
+1. Compter les dérangements de 4 éléments par le crible.
+2. Montrer que la proportion de dérangements parmi les $n!$ permutations est $\displaystyle\sum_{k=0}^n\frac{(-1)^k}{k!}$.
+3. Vers quoi tend-elle ? Calculer pour $n=4$ et $n=8$.
+:::
+
+**Solution.**
+
+1. $A_i$ : l'étudiant $i$ reçoit la sienne. $|A_{i_1}\cap\dots\cap A_{i_k}|=(4-k)!$. La réunion a $4\cdot3!-6\cdot2!+4\cdot1!-1=24-12+4-1=15$ éléments. Il reste $24-15=9$ dérangements.
+2. En général, la somme d'ordre $k$ vaut $\binom nk(n-k)!=\frac{n!}{k!}$. On soustrait la réunion de $n!$ et l'on divise par $n!$.
+3. Vers $\frac1e\approx0{,}3679$, d'après la série de l'exponentielle. $n=4$ : $\frac9{24}=0{,}375$. $n=8$ : $\frac{14\,833}{40\,320}\approx0{,}3679$. Avec 8 personnes ou 8 000, la proportion est presque la même.
+
+::: {#exr-matricepascal}
+## Le triangle comme matrice
+
+Soit $T$ la matrice $4\times4$ dont le coefficient, ligne $i$ et colonne $j$ (numérotées de 0 à 3), est $\binom ij$, avec $\binom ij=0$ si $j>i$.
+
+1. Écrire $T$, puis la matrice $U$ de coefficients $(-1)^{i-j}\binom ij$.
+2. Vérifier que $UT=I$.
+3. Interpréter : si $b_i=\sum_j\binom ija_j$, comment retrouver $a$ à partir de $b$ ?
+:::
+
+**Solution.**
+
+1. On trouve $$T=\begin{pmatrix}1&0&0&0\\1&1&0&0\\1&2&1&0\\1&3&3&1\end{pmatrix},\qquad U=\begin{pmatrix}1&0&0&0\\-1&1&0&0\\1&-2&1&0\\-1&3&-3&1\end{pmatrix}.$$
+2. Par exemple, la dernière ligne de $U$ par la première colonne de $T$ : $-1+3-3+1=0$ ; par la deuxième : $3-6+3=0$ ; par la troisième : $-3+3=0$ ; par la quatrième : 1.
+3. $b=Ta$ donne $a=Ub$ : $a_i=\sum_j(-1)^{i-j}\binom ijb_j$. C'est le crible, écrit en matrices.
+
+::: {#exr-shapley}
+## Partager un résultat
+
+Trois variables expliquent ensemble une part $v=0{,}50$ d'une variance. Seules, elles expliquent $0{,}30$, $0{,}20$ et $0{,}10$ ; par paires, $v_{12}=0{,}40$, $v_{13}=0{,}40$, $v_{23}=0{,}30$ (exemple construit). On ajoute les variables l'une après l'autre, dans un ordre donné, et l'on note ce que chacune apporte.
+
+1. Combien d'ordres ? Pour chacun, qu'apporte la variable 1 ?
+2. Calculer son apport moyen sur tous les ordres. Même question pour les deux autres.
+3. Vérifier que la somme est $0{,}50$. Que devient le nombre d'ordres pour 20 variables ?
+:::
+
+**Solution.**
+
+1. $3!=6$. En premier (2 ordres) : $0{,}30$. Après 2 seule : $0{,}40-0{,}20=0{,}20$. Après 3 seule : $0{,}40-0{,}10=0{,}30$. En dernier (2 ordres) : $0{,}50-0{,}30=0{,}20$.
+2. Variable 1 : $\frac{2(0{,}30)+0{,}20+0{,}30+2(0{,}20)}6=0{,}25$. Variable 2 : $\frac{2(0{,}20)+0{,}10+0{,}20+2(0{,}10)}6=0{,}15$. Variable 3 : $\frac{2(0{,}10)+0{,}10+0{,}10+2(0{,}10)}6=0{,}10$.
+3. $0{,}25+0{,}15+0{,}10=0{,}50$. Dans chaque ordre, les trois apports s'ajoutent à $v$ : la moyenne aussi. $20!\approx2{,}4\times10^{18}$ ordres : on en tire un échantillon au hasard. Ces apports moyens sont les **valeurs de Shapley**, très utilisées pour expliquer les prédictions des modèles d'apprentissage.
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Il y a plus de listes de 3 éléments de $E$ que d'arrangements, dès que $|E|\ge1$.
+2. $\binom{10}3=\binom{10}7$.
+3. $\binom{20}{10}=2\binom{10}5$.
+4. Un ensemble à 5 éléments a 32 parties.
+5. Le mot ALGERIE a $7!$ anagrammes.
+6. $|A\cup B|=|A|+|B|$ pour tous ensembles finis.
+7. Le nombre de façons de choisir un président et un trésorier parmi 10 personnes est 45.
+8. $0!=0$.
+
+**Corrigé.** 1. Vrai : $(x,x,x)$ est une liste, pas un arrangement. 2. Vrai : symétrie. 3. Faux : $184\,756\ne504$. 4. Vrai : $2^5$. 5. Faux : deux E, donc $\frac{7!}2=2\,520$. 6. Faux : seulement s'ils sont disjoints. 7. Faux : l'ordre compte, $10\times9=90$. 8. Faux : $0!=1$.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une urne contient 10 boules distinctes : 5 rouges, 3 bleues, 2 vertes.
+
+1. On tire 3 boules en même temps. Combien de tirages ? (3 points)
+2. Combien donnent trois couleurs différentes ? une seule couleur ? (6 points)
+3. Combien contiennent au moins une verte ? (4 points)
+4. On tire maintenant 3 boules une à une, avec remise. Combien de résultats ? Combien ont exactement deux rouges ? (7 points)
+
+**Corrigé.** 1. $\binom{10}3=120$. 2. $5\times3\times2=30$ ; $\binom53+\binom33=10+1=11$. 3. $120-\binom83=120-56=64$. 4. $10^3=1\,000$. On choisit les places des rouges, $\binom32=3$, puis les boules : $5\times5\times5=125$. Total : 375.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** On forme des mots de 5 lettres avec l'alphabet de 26 lettres, dont 6 voyelles.
+
+1. Combien de mots ? Combien ont des lettres toutes différentes ? (2 points)
+2. Combien contiennent au moins une voyelle ? (2 points)
+3. Combien ont exactement deux voyelles ? (2 points)
+
+**Exercice 2 (7 points).**
+
+1. Démontrer la relation de Pascal par un raisonnement de dénombrement. (3 points)
+2. En déduire, par récurrence, que $\displaystyle\sum_{k=p}^n\binom kp=\binom{n+1}{p+1}$. (3 points)
+3. Calculer $1+3+6+10+\dots+45$, où chaque terme est un $\binom k2$. (1 point)
+
+**Exercice 3 (7 points).** Sur 60 entreprises, 28 exportent, 25 sont certifiées, 20 innovent ; 12 exportent et sont certifiées, 9 exportent et innovent, 8 sont certifiées et innovent ; 5 font les trois.
+
+1. Combien font au moins une de ces trois choses ? aucune ? (3 points)
+2. Combien en font exactement une ? exactement deux ? (4 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $26^5=11\,881\,376$ ; $26\times25\times24\times23\times22=7\,893\,600$. 2. $26^5-20^5=11\,881\,376-3\,200\,000=8\,681\,376$. 3. $\binom52\times6^2\times20^3=10\times36\times8\,000=2\,880\,000$.
+
+*Exercice 2.* 1. Voir la [proposition @prp-pascal]. 2. Pour $n=p$, les deux membres valent 1. Si l'égalité est vraie au rang $n$, on ajoute $\binom{n+1}p$ : $\binom{n+1}{p+1}+\binom{n+1}p=\binom{n+2}{p+1}$. 3. $45=\binom{10}2$, donc la somme est $\binom{11}3=165$.
+
+*Exercice 3.* 1. $28+25+20-12-9-8+5=49$ ; aucune : 11. 2. Exactement deux : $(12-5)+(9-5)+(8-5)=14$. Exactement une : $49-14-5=30$.
+
+### Problème : les collisions {.unnumbered}
+
+On attribue à $n$ objets des codes pris parmi $N$, chaque code pouvant servir plusieurs fois. On note $d$ la proportion des $N^n$ attributions où tous les codes sont différents, avec $2\le n\le N$.
+
+1. Montrer que $d=\displaystyle\prod_{k=1}^{n-1}\Bigl(1-\frac kN\Bigr)$.
+2. On rappelle que $1-x\le e^{-x}$ pour tout réel $x$. Montrer que $d\le\exp\Bigl(-\dfrac{n(n-1)}{2N}\Bigr)$.
+3. En déduire que si $n(n-1)\ge2N\ln2$, au moins la moitié des attributions ont une collision. Vérifier pour $N=365$ et $n=23$.
+4. Montrer que la condition est remplie dès que $n\ge1+\sqrt{2N\ln2}$.
+5. Une empreinte de 32 bits a $N=2^{32}$ valeurs. À partir de combien de fichiers, environ, le risque de collision dépasse-t-il la moitié ? Et avec 64 bits ?
+
+**Corrigé.**
+
+1. $d=\frac{N(N-1)\cdots(N-n+1)}{N^n}$ ; on divise chaque facteur par $N$, le premier vaut 1.
+2. Chaque facteur est positif et au plus $e^{-k/N}$. Le produit des exponentielles a pour exposant $-\frac1N\sum_{k=1}^{n-1}k=-\frac{n(n-1)}{2N}$.
+3. L'exposant est alors au plus $-\ln2$, donc $d\le\frac12$. $23\times22=506$ et $2\times365\times\ln2\approx505{,}997$ : la condition est remplie, de très peu.
+4. Si $n-1\ge\sqrt{2N\ln2}$, alors $n(n-1)\ge(n-1)^2\ge2N\ln2$.
+5. $\sqrt{2\times2^{32}\times\ln2}\approx77\,163$ : moins de 80 000 fichiers, pour plus de quatre milliards de codes. Avec 64 bits, on multiplie par $2^{16}=65\,536$ : environ $5{,}1$ milliards de fichiers.
+
+```r
+N <- c(annee = 365, bits32 = 2^32, bits64 = 2^64)
+signif(sqrt(2 * N * log(2)), 6)
+d <- function(n, N) exp(sum(log1p(-(1:(n - 1)) / N)))
+round(c(d(23, 365), exp(-23 * 22 / (2 * 365)), d(77164, 2^32)), 4)
+#>       annee      bits32      bits64
+#> 2.24944e+01 7.71627e+04 5.05694e+09
+#> [1] 0.4927 0.5000 0.5000
+```
+
+```python
+import numpy as np
+for N in (365, 2 ** 32, 2 ** 64): print(f"{np.sqrt(2 * N * np.log(2)):.6g}")
+d = lambda n, N: float(np.exp(np.log1p(-np.arange(1, n) / N).sum()))
+print(round(d(23, 365), 4), round(float(np.exp(-23 * 22 / 730)), 4), round(d(77164, 2 ** 32), 4))
+#> 22.4944
+#> 77162.7
+#> 5.05694e+09
+#> 0.4927 0.5 0.5
+```
