@@ -1,0 +1,902 @@
+# Ajustement affine par les moindres carrés {#sec-mco}
+
+En 1857, le statisticien Ernst Engel étudie les budgets de familles ouvrières belges. Il se pose une question de cuisine et d'économie : quand le revenu augmente de 100 francs, combien vont à la nourriture ?
+
+Voici 235 de ces ménages. Chaque point est une famille.
+
+::: {#fig-engel}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=82mm,xmin=200,xmax=5200,ymin=0,ymax=2800,xtick={1000,2000,3000,4000,5000},ytick={0,1000,2000},xlabel={revenu annuel (francs belges)},ylabel={dépense alimentaire (francs)}]
+\addplot[only marks,mark=*,mark size=1.3pt,bleu,opacity=.6]coordinates{(377,277)(387,242)(387,242)(408,285)(411,266)(415,305)(420,335)(420,256)(424,320)(434,338)(441,307)(447,264)(454,386)(461,249)(464,354)(472,372)(473,301)(485,297)(488,334)(494,327)(497,298)(500,408)(502,355)(503,338)(507,318)(508,361)(512,419)(524,401)(531,391)(535,393)(540,442)(541,299)(541,311)(544,375)(545,361)(556,452)(559,378)(559,348)(562,473)(563,468)(570,353)(571,400)(576,396)(581,468)(585,423)(587,406)(588,420)(591,362)(596,444)(598,444)(601,378)(608,445)(615,385)(617,412)(626,445)(627,483)(634,428)(636,331)(639,431)(639,403)(643,460)(651,404)(654,424)(671,436)(672,503)(672,561)(679,497)(688,383)(690,581)(690,509)(690,358)(693,467)(697,442)(697,484)(699,483)(713,513)(714,497)(714,397)(715,448)(718,437)(725,384)(726,539)(726,433)(730,523)(737,527)(743,523)(749,429)(751,496)(759,416)(777,486)(788,401)(791,520)(797,551)(800,578)(801,503)(801,572)(806,463)(816,392)(821,591)(829,589)(829,631)(830,628)(830,757)(832,621)(833,615)(836,576)(839,659)(839,589)(852,588)(855,528)(861,430)(868,679)(873,625)(874,632)(875,638)(880,633)(881,655)(884,501)(884,553)(887,516)(890,694)(890,600)(892,694)(894,583)(896,476)(901,486)(906,589)(920,593)(922,591)(923,728)(925,640)(927,544)(934,519)(939,549)(941,518)(943,615)(946,634)(950,671)(951,609)(953,621)(953,621)(953,621)(956,650)(959,680)(959,697)(960,682)(970,523)(975,822)(976,571)(976,631)(977,528)(979,700)(988,620)(989,680)(998,543)(1006,734)(1014,709)(1018,646)(1020,775)(1025,708)(1031,628)(1045,511)(1056,743)(1058,750)(1079,597)(1088,709)(1095,813)(1116,588)(1121,664)(1125,811)(1129,811)(1139,820)(1142,613)(1149,861)(1149,580)(1162,696)(1166,535)(1167,640)(1178,831)(1179,769)(1197,775)(1201,812)(1209,738)(1213,807)(1221,761)(1223,926)(1226,801)(1231,773)(1246,907)(1256,777)(1258,811)(1264,712)(1264,935)(1283,745)(1310,831)(1338,1022)(1343,795)(1348,662)(1363,960)(1390,701)(1392,675)(1399,930)(1415,890)(1463,771)(1466,1050)(1492,815)(1512,838)(1520,1162)(1525,977)(1532,883)(1536,1071)(1541,692)(1585,879)(1587,726)(1595,1138)(1614,865)(1769,1143)(1795,831)(1808,994)(1827,983)(1862,913)(1898,1034)(1938,968)(1943,1306)(1999,1251)(2009,1510)(2051,1068)(2209,1319)(2293,1570)(2341,1504)(2432,1425)(2498,1301)(2552,864)(2823,2033)(4958,1827)};
+\addplot[orange2,line width=1.4pt,domain=300:5100]{147.4757+.4851785*x};
+\node[font=\small,orange2,anchor=south east]at(axis cs:4150,2180){$\hat y=147{,}5+0{,}485\,x$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les données d'Engel, telles que les diffusent @koenker1982. La droite est celle que ce chapitre apprend à calculer.
+:::
+
+Le coefficient de corrélation vaut $0{,}91$ : le nuage est proche d'une droite. Mais $r$ ne répond pas à la question. Il faut la droite elle-même, et surtout sa **pente** : $0{,}485$. Sur 100 francs de revenu en plus, on observe en moyenne 48 à 49 francs de nourriture en plus.
+
+Par ce nuage passent une infinité de droites. Ce chapitre en choisit une, avec une règle ; il démontre qu'elle est unique, et il apprend à juger ce qu'elle vaut.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Nuage}\\une forme allongée};
+\node[b](s) at (0,0){\textbf{Moindres carrés}\\$b=s_{xy}/s_x^2$};
+\node[b](r) at (5,0){\textbf{Variance} $R^2$\\la part expliquée};
+\node[b](m) at (5,-2.2){\textbf{Résidus}\\ce qui reste à dire};
+\node[b](p) at (0,-2.2){\textbf{Logarithmes}\\élasticités};
+\node[b](t) at (-5,-2.2){\textbf{Consommation}\\niveaux, variations};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre : une règle, une mesure de qualité, puis l'usage économique.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {.reperes titre="deux histoires qui se rejoignent"}
+**1805.** Adrien-Marie Legendre publie la méthode des moindres carrés dans un ouvrage sur l'orbite des comètes. En 1809, Carl Friedrich Gauss la publie à son tour, et affirme l'utiliser depuis 1795. La querelle est restée célèbre [@stigler1981].
+
+**1857.** Ernst Engel énonce sa loi : plus une famille est riche, plus la **part** de la nourriture dans son budget est faible [@houthakker_engel].
+
+**1886.** Francis Galton compare la taille de 930 enfants adultes à celle de leurs parents. L'écart des enfants à la moyenne n'est que les deux tiers de celui des parents. Il nomme ce retour vers la moyenne la **régression** [@galton1886].
+:::
+
+La méthode vient des astronomes, le mot vient des biologistes. Les économistes ont gardé les deux.
+
+```{=latex}
+\begin{portrait}{l’homme des budgets}{EE}{\textbf{Ernst Engel}\\1821–1896\\[3pt]Dresde, Paris, Berlin}\tcblower
+```
+
+Ernst Engel reçoit une formation d'ingénieur des mines, en Saxe puis à Paris. Il y rencontre Frédéric Le Play, qui recueille des budgets de familles, et devient statisticien. Il dirige le bureau de statistique de Saxe, puis celui de Prusse, qu'il quitte en 1882 après s'être opposé à la politique protectionniste de Bismarck [@houthakker_engel; @encyclopedia_engel].
+
+**Dans ce chapitre.** Ses données ouvrent le cours. Sa loi le conclut : nous la démontrerons à partir d'un signe.
+
+```{=latex}
+\end{portrait}
+```
+
+## Quelle droite ? {#sec-critere}
+
+::: {#def-residu}
+## Valeur ajustée, résidu
+
+À une droite $y=a+bx$, on associe pour chaque unité $i$ la **valeur ajustée** $\hat y_i=a+bx_i$ et le **résidu** $e_i=y_i-\hat y_i$. Le résidu est l'écart **vertical** entre le point et la droite.
+:::
+
+On voudrait des résidus petits. Leur somme ne convient pas : de grands écarts positifs et négatifs s'annulent. On prend donc leurs carrés.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#def-mco}
+## Droite des moindres carrés
+
+La **droite des moindres carrés** de $y$ en $x$ est celle qui rend minimale la somme des carrés des résidus
+$$Q(a,b)=\sum_{i=1}^n(y_i-a-bx_i)^2.$$
+:::
+
+On l'appelle aussi droite de **régression** de $y$ en $x$. La variable $x$ est dite **explicative**, la variable $y$ **expliquée**. Ces mots décrivent un calcul. Ils ne prouvent pas que $x$ cause $y$.
+
+::: {#fig-carres}
+```{=latex}
+\begin{tikzpicture}[x=10mm,y=6.364mm]
+\foreach \o/\a/\b/\t in {0/5/0/{$y=5$ : $Q=36$},7.8/.2/1.6/{$y=0{,}2+1{,}6x$ : $Q=10{,}4$}}{
+\begin{scope}[xshift=\o cm]
+\foreach \x/\y in {1/2,2/4,3/5,4/4,5/10}{
+\pgfmathsetmacro\f{\a+\b*\x}\pgfmathsetmacro\c{(\y-\f)*7/11}
+\fill[peche,draw=orange2,line width=.5pt,opacity=.8](\x,\y)rectangle({\x-abs(\c)},\f);}
+\draw[encre,line width=.6pt](-1.1,0)--(5.7,0)(-1.1,0)--(-1.1,10.8);
+\foreach \x in {1,...,5}\node[font=\sffamily\footnotesize,below]at(\x,0){\x};
+\foreach \y in {5,10}\node[font=\sffamily\footnotesize,left]at(-1.1,\y){\y};
+\draw[bleu,line width=1.2pt](.3,{\a+\b*.3})--(5.6,{\a+\b*5.6});
+\foreach \x/\y in {1/2,2/4,3/5,4/4,5/10}\fill[encre](\x,\y)circle(2pt);
+\node[font=\small]at(2.9,-1.6){\t};
+\end{scope}}
+\end{tikzpicture}
+```
+
+Les cinq boutiques du chapitre 2. À chaque droite, une surface totale de carrés. À droite, elle est la plus petite possible.
+:::
+
+### Une solution, et une seule
+
+::: {#thm-mco}
+## Les moindres carrés
+
+Si $s_x>0$, la droite des moindres carrés de $y$ en $x$ existe et elle est unique. Ses coefficients sont
+$$b=\frac{s_{xy}}{s_x^2},\qquad a=\bar y-b\,\bar x.$$
+La valeur minimale de $\frac1nQ$ est $s_y^2\,(1-r_{xy}^2)$.
+:::
+
+::: {.proof}
+Pour un couple $(\alpha,\beta)$ quelconque, soit $e_i=y_i-\alpha-\beta x_i$. La moyenne des carrés est la variance plus le carré de la moyenne :
+$$\frac1nQ(\alpha,\beta)=s_e^2+\bar e^2=\underbrace{s_y^2-2\beta s_{xy}+\beta^2s_x^2}_{\text{variance de }y-\beta x}+(\bar y-\alpha-\beta\bar x)^2.$$
+On complète le carré dans le premier terme :
+$$\frac1nQ(\alpha,\beta)=s_y^2-\frac{s_{xy}^2}{s_x^2}+s_x^2\left(\beta-\frac{s_{xy}}{s_x^2}\right)^2+(\bar y-\alpha-\beta\bar x)^2.$$
+Les deux derniers termes sont positifs ou nuls. Ils sont nuls ensemble pour $\beta=b$ et $\alpha=\bar y-b\bar x$, et seulement là. Il reste $s_y^2-\frac{s_{xy}^2}{s_x^2}=s_y^2(1-r_{xy}^2)$.
+:::
+
+Cette preuve n'utilise aucune dérivée. Elle montre que le minimum est atteint en un seul point, et elle donne sa valeur.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exm-boutiques3}
+## Les cinq boutiques
+
+On reprend la publicité $x=1,2,3,4,5$ et les ventes $y=2,4,5,4,10$. Au chapitre 2, on a trouvé $\bar x=3$, $\bar y=5$, $s_x^2=2$, $s_y^2=7{,}2$ et $s_{xy}=3{,}2$. Calculer la droite et les résidus.
+:::
+
+**Résolution.** $b=\frac{3{,}2}2=1{,}6$ et $a=5-1{,}6\times3=0{,}2$. La droite est $\hat y=0{,}2+1{,}6x$.
+
+| Boutique | A | B | C | D | E | somme |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| $y_i$ | 2 | 4 | 5 | 4 | 10 | 25 |
+| $\hat y_i$ | 1,8 | 3,4 | 5 | 6,6 | 8,2 | 25 |
+| $e_i$ | 0,2 | 0,6 | 0 | −2,6 | 1,8 | 0 |
+| $e_i^2$ | 0,04 | 0,36 | 0 | 6,76 | 3,24 | 10,4 |
+
+On vérifie : $5\times7{,}2\times(1-0{,}711)=10{,}4$. Mille dinars de publicité en plus accompagnent en moyenne $1{,}6$ mille dinars de ventes en plus. La boutique D vend $2{,}6$ de moins que ne le dit la droite.
+
+### Ce que disent les résidus
+
+::: {#prp-residus}
+## Propriétés
+
+Pour la droite des moindres carrés :
+
+1. $\sum_ie_i=0$ : la moyenne des valeurs ajustées est $\bar y$ ;
+2. la droite passe par le point moyen $G=(\bar x,\bar y)$ ;
+3. $\sum_ix_ie_i=0$ : les résidus ne sont pas corrélés à $x$, ni à $\hat y$.
+:::
+
+::: {.proof}
+*Points 1 et 2.* $\bar e=\bar y-a-b\bar x=0$ par définition de $a$. *Point 3.* Comme $\bar e=0$, $\frac1n\sum x_ie_i=s_{xe}=s_{xy}-b\,s_x^2=0$. Enfin $\hat y$ est une fonction affine de $x$.
+:::
+
+Les points 1 et 3 s'appellent les **équations normales**. Ils ont un sens : si les résidus gardaient un lien linéaire avec $x$, une autre droite ferait mieux.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.lecture titre="la pente et l'ordonnée à l'origine"}
+La **pente** $b$ a une unité : celle de $y$ divisée par celle de $x$. C'est l'écart moyen de $y$ observé entre deux unités qui diffèrent de 1 en $x$.
+
+L'**ordonnée à l'origine** $a$ est la valeur ajustée en $x=0$. Elle n'a de sens que si le nuage s'approche de zéro. Chez Engel, le ménage le plus pauvre gagne 377 francs : les $147{,}5$ francs de nourriture d'un ménage **sans revenu** n'ont été observés par personne.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+x <- c(1, 2, 3, 4, 5); y <- c(2, 4, 5, 4, 10)
+b <- mean((x - mean(x)) * (y - mean(y))) / mean((x - mean(x))^2)
+a <- mean(y) - b * mean(x)
+e <- y - a - b * x
+c(a = a, b = b, Q = sum(e^2))
+round(c(somme_e = sum(e), somme_xe = sum(x * e)), 10)
+coef(lm(y ~ x))
+m <- read.csv("donnees/engel.csv")
+round(coef(lm(alimentation ~ revenu, data = m)), 4)
+#>    a    b    Q
+#>  0.2  1.6 10.4
+#>  somme_e somme_xe
+#>        0        0
+#> (Intercept)           x
+#>         0.2         1.6
+#> (Intercept)      revenu
+#>    147.4757      0.4852
+```
+
+La fonction `lm` (*linear model*) de R fait ce calcul. La formule `y ~ x` se lit « $y$ en fonction de $x$ ».
+
+## Quelle part est expliquée ? {#sec-r2}
+
+### La décomposition de la variance
+
+::: {#thm-decomposition}
+## Totale, expliquée, résiduelle
+
+Pour la droite des moindres carrés,
+$$\underbrace{\sum_i(y_i-\bar y)^2}_{\text{SCT}}=\underbrace{\sum_i(\hat y_i-\bar y)^2}_{\text{SCE}}+\underbrace{\sum_ie_i^2}_{\text{SCR}}.$$
+Le **coefficient de détermination** $R^2=\dfrac{\text{SCE}}{\text{SCT}}=1-\dfrac{\text{SCR}}{\text{SCT}}$ est égal à $r_{xy}^2$.
+:::
+
+::: {.proof}
+$y_i-\bar y=(\hat y_i-\bar y)+e_i$. On élève au carré et l'on somme. Le double produit est $2\sum_i(\hat y_i-\bar y)e_i=2b\sum_i(x_i-\bar x)e_i=0$, d'après la [proposition @prp-residus]. Ensuite, $\text{SCE}=b^2\,n\,s_x^2=n\,\frac{s_{xy}^2}{s_x^2}$, et l'on divise par $\text{SCT}=n\,s_y^2$.
+:::
+
+C'est le sens promis au chapitre 2 : $r^2$ est la **part de la variance** de $y$ que reproduit la droite. Pour les boutiques, $\text{SCT}=36$, $\text{SCE}=25{,}6$ et $\text{SCR}=10{,}4$ : $R^2=\frac{25{,}6}{36}\approx0{,}71$. 
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-engel3}
+## La droite d'Engel
+
+Pour les 235 ménages, $\bar x=982{,}47$, $\bar y=624{,}15$, $s_x^2=268\,453$, $s_y^2=76\,103$ et $s_{xy}=130\,248$. Calculer la droite et $R^2$. Quelle dépense prévoir pour un revenu de 1 500 francs ?
+:::
+
+**Résolution.** $b=\frac{130\,248}{268\,453}\approx0{,}4852$ et $a=624{,}15-0{,}4852\times982{,}47\approx147{,}5$. $R^2=\frac{130\,248^2}{268\,453\times76\,103}\approx0{,}83$. Pour 1 500 francs : $147{,}5+0{,}4852\times1\,500\approx875$ francs. L'écart-type des résidus est $\sqrt{76\,103\times(1-0{,}8304)}\approx114$ francs : c'est l'ordre de grandeur de l'erreur.
+
+### Une projection
+
+Reprenons les vecteurs du chapitre 2, dans $\mathbb R^n$. Les multiples de $\mathbf x_c$ forment une droite. Les moindres carrés cherchent, sur cette droite, le point le plus proche de $\mathbf y_c$. C'est sa **projection orthogonale**.
+
+::: {#fig-projection}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},line width=1.1pt,scale=1.05]
+\draw[gris,line width=.6pt](-.6,0)--(9.2,0);
+\draw[->,bleu](0,0)--(3.2,0)node[below,font=\small]{$\mathbf x_c$};
+\draw[->,encre](0,0)--(6.2,3.93)node[midway,above left,font=\small]{$\mathbf y_c$};
+\draw[->,bleu,line width=1.8pt,opacity=.5](0,0)--(6.2,0);\node[bleu,font=\small]at(6.2,-.35){$\hat{\mathbf y}_c=b\,\mathbf x_c$};
+\draw[->,orange2](6.2,0)--(6.2,3.93)node[midway,right,font=\small]{$\mathbf e$, perpendiculaire à $\mathbf x_c$};
+\draw[encre,line width=.6pt](5.9,0)--(5.9,.3)--(6.2,.3);
+\draw[encre,line width=.6pt](1.1,0)arc(0:32.4:1.1);\node[font=\small]at(1.45,.38){$\theta$};
+\end{tikzpicture}
+```
+
+Les boutiques, à l'échelle : $\cos\theta=r\approx0{,}84$, donc $\theta\approx32$°. La décomposition de la variance est le théorème de Pythagore.
+:::
+
+$\|\mathbf y_c\|^2=\|\hat{\mathbf y}_c\|^2+\|\mathbf e\|^2$ : c'est $\text{SCT}=\text{SCE}+\text{SCR}$. Et $R^2=\cos^2\theta$. Avec dix variables explicatives, rien ne changera : on projettera sur un espace plus grand.
+
+::: {.attention titre="ce que R² ne dit pas"}
+Un $R^2$ élevé ne prouve ni que le lien est **droit**, ni qu'il est **causal**, ni que la droite prévoira bien hors du nuage. Un $R^2$ faible n'interdit pas une pente utile : si un an d'études ajoute 8 % au salaire, le résultat compte, même si les salaires varient surtout pour d'autres raisons. Les quatre nuages d'Anscombe ont la même droite, $\hat y=3+0{,}5x$, et le même $R^2=0{,}67$.
+:::
+
+## Deux droites, et un retour vers la moyenne {#sec-galton}
+
+### Échanger les rôles
+
+La droite de $y$ en $x$ rend petits les écarts **verticaux**. Si l'on veut prévoir $x$ à partir de $y$, on rend petits les écarts **horizontaux**, et l'on obtient une autre droite.
+
+::: {#prp-deuxdroites}
+## Les deux droites
+
+Soit $b$ la pente de la droite de $y$ en $x$, et $b'$ celle de la droite de $x$ en $y$. On suppose $s_x>0$ et $s_y>0$.
+
+1. $b=r\,\dfrac{s_y}{s_x}$, $b'=r\,\dfrac{s_x}{s_y}$, et $b\,b'=r^2$.
+2. Les deux droites se coupent en $G$. Elles sont confondues si et seulement si $|r|=1$.
+:::
+
+::: {.proof}
+*Point 1.* $\frac{s_{xy}}{s_x^2}=\frac{r\,s_xs_y}{s_x^2}$, et de même pour $b'$. *Point 2.* Toutes deux passent par $G$. Si $r\ne0$, la seconde s'écrit $y-\bar y=\frac1{b'}(x-\bar x)$ ; elle est confondue avec la première si $b=\frac1{b'}$, soit $r^2=1$. Si $r=0$, l'une est horizontale, l'autre verticale.
+:::
+
+::: {#exm-wilayas3}
+## Les wilayas dans les deux sens
+
+Pour les 48 wilayas, $\bar x=64{,}81$ (urbanisation), $\bar y=23{,}22$ (analphabétisme), $s_{xy}=-38{,}83$, $s_x^2=198{,}53$ et $s_y^2=30{,}52$. Calculer les deux droites et $R^2$.
+:::
+
+**Résolution.** $y$ en $x$ : $b=\frac{-38{,}83}{198{,}53}\approx-0{,}196$ et $a=23{,}22+0{,}1956\times64{,}81\approx35{,}9$. $x$ en $y$ : $b'=\frac{-38{,}83}{30{,}52}\approx-1{,}272$. Le produit donne $R^2\approx0{,}249$ : la droite reproduit le quart de la variance. Entre deux wilayas dont l'urbanisation diffère de 10 points, l'analphabétisme diffère en moyenne de 2 points, en sens inverse.
+
+::: {#fig-deuxdroites}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=74mm,xmin=33,xmax=100,ymin=9,ymax=39,xtick={40,60,80,100},ytick={10,20,30},xlabel={taux d'urbanisation (\%)},ylabel={taux d'analphabétisme (\%)}]
+\addplot[only marks,mark=*,mark size=1.6pt,gris!70]coordinates{(36.49,23.1)(49.75,27.3)(68.97,26.3)(73.15,23.7)(61.17,23.3)(50.71,24.2)(67.84,24.3)(78.55,14.4)(76.94,15.5)(41.04,22.4)(68.63,24.6)(75.01,27.4)(61.67,23.4)(68.63,30.1)(45.15,22.0)(94.3,11.6)(69.67,35.5)(61.13,21.1)(52.91,22.2)(67.24,28.5)(57.49,21.4)(69.07,20.5)(84.07,14.5)(62.33,22.4)(89.18,14.7)(51.42,27.0)(38.11,30.9)(62.42,27.1)(56.61,27.7)(82.42,15.4)(92.42,15.4)(63.27,30.6)(55.29,18.8)(61.94,22.7)(58.04,18.5)(58.93,20.5)(92.8,23.3)(56.82,32.8)(68.76,17.8)(68.08,30.9)(58.65,25.2)(57.82,20.6)(58.28,23.2)(48.07,28.2)(72.44,28.3)(67.0,20.5)(96.2,13.2)(54.12,31.4)};
+\addplot[bleu,line width=1.3pt,domain=34:99]{35.893-.195587*x};
+\addplot[orange2,line width=1.3pt,domain=46:82]{23.217-.785973*(x-64.8125)};
+\draw[encre,line width=.6pt,densely dashed](axis cs:69.67,22.27)--(axis cs:69.67,35.5);
+\node[font=\scriptsize,anchor=south]at(axis cs:69.67,35.7){Djelfa};
+\node[font=\small,bleu,anchor=south]at(axis cs:92,18.4){$y$ en $x$};\node[font=\small,orange2,anchor=west]at(axis cs:48.6,36.6){$x$ en $y$};
+\fill[encre](axis cs:64.8125,23.217)circle(2.4pt);\node[font=\small,anchor=north east]at(axis cs:64.3,22.9){$G$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Un nuage, deux droites. Djelfa a $35{,}5$ % d'analphabètes ; la droite bleue en annonce $22{,}3$. Son résidu est $+13{,}2$ points.
+:::
+
+Il faut donc **choisir** avant de calculer. On met en $y$ la variable que l'on veut prévoir ou expliquer.
+
+### Pourquoi « régression » ?
+
+En variables centrées réduites, la droite de $y$ en $x$ s'écrit simplement
+$$\frac{\hat y-\bar y}{s_y}=r\,\frac{x-\bar x}{s_x}.$$
+Comme $|r|<1$, la valeur prévue est **plus proche** de la moyenne que la valeur de départ, en nombre d'écarts-types. C'est ce que Galton observe : des parents qui dépassent la moyenne de 3 pouces ont des enfants qui la dépassent, en moyenne, de 2 pouces.
+
+::: {.attention titre="le retour vers la moyenne n'est pas une force"}
+La population ne se resserre pas : à chaque génération, il y a toujours des très grands et des très petits. Et l'effet marche aussi à l'envers : les parents d'enfants très grands sont, en moyenne, moins grands que ces enfants. Une entreprise au résultat exceptionnel aura souvent un résultat plus ordinaire l'année suivante, sans que personne ait rien fait. Avant de féliciter un remède, on se demande si le malade n'a pas été choisi au pire moment.
+:::
+
+## Lire les résidus {#sec-lire}
+
+La droite résume. Les résidus disent ce qu'elle oublie. On trace $e_i$ en fonction de $x_i$, et l'on espère n'y voir **aucune forme**.
+
+::: {#fig-residus}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.42\linewidth,height=58mm,xmin=3,xmax=15,ymin=-2.6,ymax=2.6,xtick={5,10,15},ytick={-2,0,2},title={\sffamily\small\bfseries Anscombe 2},xlabel={$x$},ylabel={résidu}]
+\draw[encre,line width=.5pt](axis cs:3,0)--(axis cs:15,0);
+\addplot[only marks,mark=*,mark size=1.7pt,bleu]coordinates{(10,1.14)(8,1.14)(13,-.76)(9,1.27)(11,.76)(14,-1.9)(6,.13)(4,-1.9)(12,.13)(7,.76)(5,-.76)};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=.58\linewidth,height=58mm,xmin=200,xmax=5200,ymin=-800,ymax=800,xtick={1000,3000,5000},ytick={-500,0,500},title={\sffamily\small\bfseries Engel},xlabel={revenu (francs)}]
+\draw[encre,line width=.5pt](axis cs:200,0)--(axis cs:5200,0);
+\addplot[only marks,mark=*,mark size=1.2pt,orange2,opacity=.7]coordinates{(377,-53)(387,-93)(387,-93)(408,-60)(411,-81)(415,-44)(420,-16)(420,-95)(424,-33)(434,-20)(441,-54)(447,-100)(454,18)(461,-122)(464,-19)(472,-4)(473,-76)(485,-86)(488,-50)(494,-60)(497,-91)(500,18)(502,-36)(503,-54)(507,-75)(508,-33)(512,23)(524,-1)(531,-14)(535,-14)(540,33)(541,-111)(541,-99)(544,-36)(545,-51)(556,35)(559,-41)(559,-71)(562,53)(563,47)(570,-71)(571,-25)(576,-31)(581,39)(585,-8)(587,-26)(588,-13)(591,-72)(596,7)(598,6)(601,-61)(608,3)(615,-61)(617,-35)(626,-6)(627,31)(634,-27)(636,-125)(639,-27)(639,-55)(643,1)(651,-59)(654,-41)(671,-37)(672,29)(672,87)(679,20)(688,-98)(690,99)(690,27)(690,-124)(693,-17)(697,-44)(697,-2)(699,-4)(713,20)(714,3)(714,-97)(715,-46)(718,-59)(725,-115)(726,39)(726,-67)(730,21)(737,22)(743,15)(749,-82)(751,-16)(759,-100)(777,-38)(788,-129)(791,-11)(797,17)(800,42)(801,-33)(801,36)(806,-76)(816,-151)(821,45)(829,39)(829,81)(830,78)(830,207)(832,70)(833,63)(836,23)(839,104)(839,34)(852,27)(855,-34)(861,-135)(868,110)(873,54)(874,60)(875,66)(880,59)(881,80)(884,-75)(884,-23)(887,-62)(890,115)(890,21)(892,114)(894,2)(896,-106)(901,-99)(906,2)(920,-1)(922,-4)(923,133)(925,44)(927,-53)(934,-82)(939,-54)(941,-86)(943,10)(946,28)(950,63)(951,0)(953,11)(953,11)(953,11)(956,39)(959,67)(959,84)(960,69)(970,-95)(975,201)(976,-50)(976,10)(977,-93)(979,78)(988,-7)(989,53)(998,-89)(1006,98)(1014,70)(1018,5)(1020,133)(1025,63)(1031,-20)(1045,-143)(1056,83)(1058,89)(1079,-74)(1088,34)(1095,134)(1116,-101)(1121,-27)(1125,118)(1129,116)(1139,120)(1142,-89)(1149,156)(1149,-125)(1162,-15)(1166,-178)(1167,-74)(1178,112)(1179,49)(1197,47)(1201,82)(1209,4)(1213,71)(1221,21)(1223,185)(1226,59)(1231,28)(1246,155)(1256,20)(1258,53)(1264,-49)(1264,174)(1283,-25)(1310,48)(1338,225)(1343,-4)(1348,-139)(1363,151)(1390,-121)(1392,-148)(1399,104)(1415,56)(1463,-86)(1466,191)(1492,-56)(1512,-43)(1520,277)(1525,90)(1532,-8)(1536,178)(1541,-203)(1585,-37)(1587,-191)(1595,217)(1614,-66)(1769,137)(1795,-187)(1808,-31)(1827,-51)(1862,-138)(1898,-34)(1938,-120)(1943,216)(1999,134)(2009,388)(2051,-75)(2209,100)(2293,310)(2341,221)(2432,98)(2498,-58)(2552,-522)(2823,516)(4958,-726)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux avertissements. À gauche, une courbe : la droite n'était pas la bonne forme. À droite, un éventail : l'erreur grandit avec le revenu.
+:::
+
+| Ce que l'on voit | Ce que cela suggère |
+|:--|:--|
+| une courbe | transformer $x$ ou $y$, ou ajouter un terme en $x^2$ |
+| un éventail | passer au logarithme ; l'économètre parle d'**hétéroscédasticité** |
+| deux nuages séparés | un groupe oublié |
+| de longues suites de même signe, dans le temps | une mémoire ; l'économètre parle d'**autocorrélation** |
+| un point très loin | vérifier la donnée, puis refaire le calcul sans elle |
+
+: {tbl-colwidths="[42,58]"}
+
+### Le poids d'un seul point
+
+::: {#prp-levier}
+## Levier
+
+La valeur ajustée est une combinaison des observations : $\hat y_i=\sum_jh_{ij}\,y_j$, avec
+$$h_{ij}=\frac1n+\frac{(x_i-\bar x)(x_j-\bar x)}{n\,s_x^2}.$$
+Le nombre $h_i=h_{ii}$ est le **levier** du point $i$. Il ne dépend que des $x$ ; il est compris entre $\frac1n$ et 1, et $\sum_ih_i=2$.
+:::
+
+::: {.proof}
+$\hat y_i=\bar y+b(x_i-\bar x)$, et $b=\frac{\sum_j(x_j-\bar x)(y_j-\bar y)}{n\,s_x^2}=\frac{\sum_j(x_j-\bar x)y_j}{n\,s_x^2}$, car $\sum_j(x_j-\bar x)=0$. On regroupe. La somme des $h_i$ est $1+\frac{n\,s_x^2}{n\,s_x^2}=2$. Un calcul direct donne $\sum_jh_{ij}^2=h_i$ ; donc $h_i^2\le h_i$, et $h_i\le1$.
+:::
+
+Un point loin de $\bar x$ a un grand levier : il **attire** la droite. Dans le quatrième nuage d'Anscombe, le point isolé a un levier de 1. La droite passe exactement par lui, quoi qu'il vaille.
+
+::: {#exm-riche}
+## Le ménage le plus riche
+
+Le ménage le plus riche d'Engel gagne 4 958 francs et en dépense 1 827 pour se nourrir. Calculer son levier et son résidu.
+:::
+
+**Résolution.** $h=\frac1{235}+\frac{(4\,958-982)^2}{235\times268\,453}\approx0{,}004+0{,}251=0{,}255$. La moyenne des leviers est $\frac2{235}\approx0{,}009$ : ce seul ménage pèse trente fois plus que la moyenne. Son résidu est $1\,827-(147{,}5+0{,}4852\times4\,958)\approx-726$ francs. Sans lui, la pente passe de $0{,}485$ à $0{,}547$. On publie les deux résultats, et l'on explique.
+
+```{=latex}
+\Needspace{25\baselineskip}
+```
+
+```python
+import numpy as np
+x, y = np.loadtxt("donnees/engel.csv", delimiter=",", skiprows=1).T
+def droite(x, y):
+    b = np.mean((x - x.mean()) * (y - y.mean())) / x.var()
+    return y.mean() - b * x.mean(), b
+a, b = droite(x, y)
+e = y - a - b * x
+h = 1 / len(x) + (x - x.mean())**2 / (len(x) * x.var())
+i = x.argmax()
+print(f"a = {a:.1f}   b = {b:.4f}   R2 = {1 - e.var() / y.var():.3f}")
+print(f"plus riche : levier {h[i]:.3f}   residu {e[i]:.0f}")
+print("sans lui   : a = {:.1f}   b = {:.4f}".format(*droite(np.delete(x, i), np.delete(y, i))))
+for q, g in enumerate(np.array_split(np.argsort(x), 4), 1):
+    print(f"quart {q} des revenus : ecart-type des residus {e[g].std():.0f}")
+#> a = 147.5   b = 0.4852   R2 = 0.830
+#> plus riche : levier 0.255   residu -726
+#> sans lui   : a = 91.3   b = 0.5465
+#> quart 1 des revenus : ecart-type des residus 44
+#> quart 2 des revenus : ecart-type des residus 71
+#> quart 3 des revenus : ecart-type des residus 84
+#> quart 4 des revenus : ecart-type des residus 189
+```
+
+La dernière partie chiffre l'éventail : les résidus du quart le plus riche sont quatre fois plus dispersés que ceux du plus pauvre. Une famille aisée a plus de choix.
+
+## Des droites pour des courbes {#sec-log}
+
+### Les quatre formes
+
+La méthode ajuste une droite, mais l'on peut choisir les axes. Le logarithme en donne quatre versions.
+
+| Modèle | Si $x$ augmente... | alors $y$ augmente... |
+|:--|:--|:--|
+| $y=a+bx$ | de 1 unité | de $b$ unités |
+| $\ln y=a+bx$ | de 1 unité | d'environ $100\,b$ % si $b$ est petit |
+| $y=a+b\ln x$ | de 1 % | d'environ $\frac b{100}$ unité |
+| $\ln y=a+b\ln x$ | de 1 % | d'environ $b$ % |
+
+: {tbl-colwidths="[30,30,40]"}
+
+::: {#def-elasticite}
+## Élasticité
+
+L'**élasticité** de $y$ par rapport à $x$, pour $y=f(x)$ avec $x>0$ et $y>0$, est $\varepsilon(x)=\dfrac{x\,f'(x)}{f(x)}$ : la variation de $y$ en pour cent quand $x$ augmente de 1 %. Dans le modèle $\ln y=a+b\ln x$, elle est constante et égale à $b$.
+:::
+
+En effet, ce modèle s'écrit $y=e^ax^b$, d'où $x\,y'=b\,y$.
+
+::: {#exm-elasticite}
+## L'élasticité de la nourriture
+
+Sur les logarithmes des données d'Engel, la covariance est $0{,}1650$, la variance de $\ln x$ est $0{,}1928$ et celle de $\ln y$ est $0{,}1598$. Calculer l'élasticité et $R^2$. Que devient la dépense si le revenu double ?
+:::
+
+**Résolution.** $b=\frac{0{,}1650}{0{,}1928}\approx0{,}856$ et $R^2=\frac{0{,}1650^2}{0{,}1928\times0{,}1598}\approx0{,}88$. Un revenu supérieur de 1 % va avec une dépense alimentaire supérieure de $0{,}86$ %. Si le revenu double, la dépense est multipliée par $2^{0{,}856}\approx1{,}81$, et sa **part** dans le budget par $\frac{1{,}81}2\approx0{,}905$. Une élasticité inférieure à 1 : c'est la loi d'Engel.
+
+::: {.attention titre="comparer des R²"}
+Le $R^2$ de la droite en logarithmes ($0{,}88$) et celui de la droite simple ($0{,}83$) ne se comparent pas directement : l'un partage la variance de $\ln y$, l'autre celle de $y$. On choisit la forme par le **graphique des résidus** et par le sens économique du coefficient.
+:::
+
+## La fonction de consommation {#sec-consommation}
+
+Keynes en a fait un pilier de la macroéconomie : quand leur revenu augmente, les ménages consomment davantage, mais moins que la hausse. La pente de la droite de la consommation en fonction du revenu est la **propension marginale à consommer**. On prend le revenu disponible réel et la consommation réelle des ménages aux États-Unis, de 1959 à 2008, en milliards de dollars de 2005 [@statsmodels_macro].
+
+::: {#exm-consommation}
+## Niveaux et variations
+
+Avec les niveaux annuels, $\bar x=5\,240{,}0$, $\bar y=4\,759{,}4$, $s_x^2=5\,591\,779$ et $s_{xy}=5\,340\,056$. Avec les variations d'une année à l'autre, $s_x^2=8\,506$, $s_{xy}=7\,153$ et $R^2=0{,}68$. Calculer les deux pentes.
+:::
+
+**Résolution.** En niveaux : $b=\frac{5\,340\,056}{5\,591\,779}\approx0{,}955$ et $a=4\,759{,}4-0{,}95498\times5\,240\approx-245$, avec $R^2=0{,}998$. En variations : $b=\frac{7\,153}{8\,506}\approx0{,}84$.
+
+::: {#fig-conso}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.46\linewidth,height=60mm,xmin=1.5,xmax=10.5,ymin=1.2,ymax=10,xtick={2,6,10},ytick={2,6,10},title={\sffamily\small\bfseries Niveaux : $R^2=0{,}998$},xlabel={revenu (milliers de milliards)},ylabel={consommation}]
+\addplot[only marks,mark=*,mark size=1.4pt,bleu]coordinates{(1.91,1.74)(1.96,1.78)(2.03,1.82)(2.13,1.91)(2.21,1.99)(2.37,2.11)(2.51,2.24)(2.65,2.37)(2.76,2.44)(2.89,2.58)(2.98,2.68)(3.11,2.74)(3.25,2.84)(3.41,3.02)(3.64,3.17)(3.61,3.14)(3.69,3.21)(3.84,3.39)(3.97,3.54)(4.16,3.69)(4.25,3.78)(4.29,3.77)(4.41,3.82)(4.51,3.88)(4.66,4.10)(4.99,4.32)(5.14,4.54)(5.32,4.72)(5.40,4.87)(5.64,5.07)(5.79,5.21)(5.90,5.32)(5.95,5.32)(6.16,5.51)(6.26,5.70)(6.46,5.92)(6.65,6.08)(6.87,6.29)(7.11,6.52)(7.54,6.87)(7.77,7.24)(8.16,7.61)(8.36,7.81)(8.64,8.02)(8.85,8.25)(9.15,8.53)(9.28,8.82)(9.65,9.07)(9.86,9.31)(9.91,9.29)};
+\addplot[orange2,line width=1pt,domain=1.7:10.2]{-.2447+.954983*x};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=.54\linewidth,height=60mm,xmin=1956,xmax=2011,ymin=-250,ymax=250,xtick={1960,1980,2000},xticklabels={1960,1980,2000},ytick={-200,0,200},title={\sffamily\small\bfseries Résidus dans le temps},xlabel={année}]
+\draw[encre,line width=.5pt](axis cs:1956,0)--(axis cs:2011,0);
+\addplot[orange2,line width=.9pt,mark=*,mark size=1.3pt]coordinates{(1959,154)(1960,153)(1961,127)(1962,122)(1963,125)(1964,91)(1965,85)(1966,86)(1967,46)(1968,66)(1969,75)(1970,16)(1971,-14)(1972,11)(1973,-60)(1974,-60)(1975,-66)(1976,-28)(1977,-11)(1978,-33)(1979,-38)(1980,-91)(1981,-143)(1982,-183)(1983,-103)(1984,-204)(1985,-128)(1986,-107)(1987,-44)(1988,-71)(1989,-70)(1990,-70)(1991,-109)(1992,-128)(1993,-31)(1994,-4)(1995,-29)(1996,-26)(1997,-25)(1998,-89)(1999,68)(2000,59)(2001,75)(2002,18)(2003,37)(2004,35)(2005,204)(2006,102)(2007,142)(2008,71)};
+\end{axis}
+\end{tikzpicture}
+```
+
+À gauche, un ajustement presque parfait. À droite, ce qu'il cachait : des résidus positifs pendant douze ans, puis presque toujours négatifs pendant un quart de siècle.
+:::
+
+Le $R^2$ de $0{,}998$ impressionne ; il ne prouve presque rien, car deux tendances se corrèlent toujours (chapitre 2). Les résidus ont une forme : la corrélation entre un résidu et celui de l'année précédente est $0{,}83$. La droite en variations est plus modeste et plus honnête. Elle dit que, sur 100 dollars de revenu en plus, 84 environ sont consommés dans l'année.
+
+::: {.attention titre="deux précautions"}
+**L'ordonnée à l'origine est négative.** La part consommée du revenu augmente donc avec lui dans cette période : 91 % en 1959, 94 % en 2008. Une idée économique se vérifie sur les données.
+
+**La consommation fait partie du revenu.** Quand les ménages consomment davantage, la production et les revenus augmentent aussi. La flèche va dans les deux sens, et la pente mélange les deux effets. L'économétrie traite ce problème, appelé **simultanéité**.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/consommation_usa.csv")
+niveaux <- lm(consommation ~ revenu, data = d)
+variations <- lm(diff(consommation) ~ diff(revenu), data = d)
+round(rbind(niveaux = c(coef(niveaux), R2 = summary(niveaux)$r.squared),
+            variations = c(coef(variations), R2 = summary(variations)$r.squared)), 3)
+e <- resid(niveaux)
+round(cor(e[-1], e[-length(e)]), 2)
+round(with(d, consommation / revenu)[c(1, 50)], 3)
+#>            (Intercept) revenu    R2
+#> niveaux       -244.678  0.955 0.998
+#> variations      16.907  0.841 0.684
+#> [1] 0.83
+#> [1] 0.908 0.937
+```
+
+## La même formule en matrices {#sec-matrices3}
+
+Soit $X$ la matrice à $n$ lignes et 2 colonnes : une colonne de 1 et la colonne des $x_i$. Soit $\beta=(a,b)^\top$. La somme des carrés s'écrit $Q(\beta)=\|y-X\beta\|^2$.
+
+::: {#prp-normales}
+## Les équations normales
+
+Si $s_x>0$, la matrice $X^\top X$ est inversible, et la solution des moindres carrés est
+$$\hat\beta=(X^\top X)^{-1}X^\top y.$$
+:::
+
+::: {.proof}
+Les deux équations de la [proposition @prp-residus], $\sum e_i=0$ et $\sum x_ie_i=0$, s'écrivent $X^\top(y-X\hat\beta)=0$, soit $X^\top X\hat\beta=X^\top y$. Le déterminant de $X^\top X=\begin{pmatrix}n&\sum x_i\\\sum x_i&\sum x_i^2\end{pmatrix}$ est $n\sum x_i^2-\left(\sum x_i\right)^2=n^2s_x^2>0$.
+:::
+
+Pour les boutiques :
+$$X^\top X=\begin{pmatrix}5&15\\15&55\end{pmatrix},\quad X^\top y=\begin{pmatrix}25\\91\end{pmatrix},\quad\hat\beta=\frac1{50}\begin{pmatrix}55&-15\\-15&5\end{pmatrix}\begin{pmatrix}25\\91\end{pmatrix}=\frac1{50}\begin{pmatrix}10\\80\end{pmatrix}=\begin{pmatrix}0{,}2\\1{,}6\end{pmatrix}.$$
+
+L'écriture ne change pas avec dix variables explicatives : on ajoute des colonnes à $X$. C'est la régression **multiple**, le cœur de l'économétrie.
+
+::: {.application titre="apprendre, c'est minimiser"}
+Un réseau de neurones pour la prévision minimise souvent la même somme de carrés, avec des millions de coefficients. Aucune formule ne donne alors la solution. On part d'une valeur quelconque et l'on descend pas à pas dans la direction de la plus forte pente : c'est la **descente de gradient**. Sur une droite, elle retrouve $a$ et $b$ ([exercice @exr-gradient]).
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```python
+import numpy as np
+x = np.array([1, 2, 3, 4, 5.]); y = np.array([2, 4, 5, 4, 10.])
+X = np.column_stack([np.ones(5), x])
+print("equations normales :", np.linalg.solve(X.T @ X, X.T @ y).round(4))
+beta = np.zeros(2)
+for t in range(1, 2001):
+    beta = beta + 0.05 * 2 / 5 * X.T @ (y - X @ beta)
+    if t in (1, 10, 100, 1000): print(f"gradient, pas {t:>4} :", beta.round(4))
+#> equations normales : [0.2 1.6]
+#> gradient, pas    1 : [0.5  1.82]
+#> gradient, pas   10 : [0.3904 1.5472]
+#> gradient, pas  100 : [0.2411 1.5886]
+#> gradient, pas 1000 : [0.2 1.6]
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Pour... | on... |
+|:--|:--|
+| trouver la droite de $y$ en $x$ | calcule $b=s_{xy}/s_x^2$, puis $a=\bar y-b\bar x$ ([théorème @thm-mco]) |
+| vérifier un calcul à la main | contrôle que la somme des résidus est nulle ([proposition @prp-residus]) |
+| dire quelle part de variance est reproduite | calcule $R^2=r^2$ ([théorème @thm-decomposition]) |
+| connaître l'erreur habituelle | donne l'écart-type des résidus, $s_y\sqrt{1-r^2}$ |
+| prévoir $x$ à partir de $y$ | calcule l'autre droite ([proposition @prp-deuxdroites]) |
+| vérifier que la droite convient | trace les résidus en fonction de $x$ ou du temps |
+| repérer un point qui commande | calcule son levier, puis refait le calcul sans lui ([proposition @prp-levier]) |
+| obtenir une élasticité | ajuste $\ln y$ en $\ln x$ ([définition @def-elasticite]) |
+| relier deux séries temporelles | compare niveaux et variations ([exemple @exm-consommation]) |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="quatre gestes"}
+**Dessiner** le nuage. **Calculer** la droite. **Dessiner** les résidus. **Dire** la pente avec ses unités, et la population sur laquelle on l'a observée.
+:::
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer
+
+::: {#exr-demande}
+## Une droite de demande
+
+On reprend les prix $x=10,12,14,16$ et les quantités $y=50,44,38,20$ du chapitre 2, où $\bar x=13$, $\bar y=38$, $s_x^2=5$, $s_y^2=126$ et $s_{xy}=-24$.
+
+1. Calculer la droite de $y$ en $x$ et $R^2$.
+2. Prévoir la quantité vendue au prix 15, puis au prix 22. Commenter.
+:::
+
+**Solution.**
+
+1. $b=\frac{-24}5=-4{,}8$ ; $a=38+4{,}8\times13=100{,}4$. $R^2=\frac{576}{630}\approx0{,}91$.
+2. Au prix 15 : $28{,}4$. Au prix 22 : $-5{,}2$, ce qui est absurde. On n'a rien observé au-delà de 16 : prévoir hors du nuage s'appelle **extrapoler**, et la droite n'y a aucune garantie.
+
+::: {#exr-couts}
+## Coût fixe, coût marginal
+
+Un atelier produit $x=10,20,30,40,50$ pièces pour un coût $y=70,90,100,130,160$ (milliers de dinars ; exemple construit).
+
+1. Calculer la droite de $y$ en $x$.
+2. Interpréter les deux coefficients.
+3. Calculer les résidus et $R^2$.
+:::
+
+**Solution.**
+
+1. $\bar x=30$, $\bar y=110$, $s_x^2=200$, $s_{xy}=\frac{800+200+0+200+1\,000}5=440$. $b=2{,}2$ et $a=44$.
+2. Une pièce de plus coûte environ 2 200 dinars : c'est le coût marginal. Le coût fixe est estimé à 44 000 dinars, avec prudence, car l'atelier n'a jamais produit moins de 10 pièces.
+3. Résidus : $4,2,-10,-2,6$, de somme nulle. $\text{SCR}=160$, $\text{SCT}=5\,000$, $R^2=0{,}968$.
+
+::: {#exr-unites3}
+## Changer d'unités
+
+La droite d'Engel est $\hat y=147{,}5+0{,}485x$, en francs par an.
+
+1. Que devient-elle si l'on compte tout en francs par mois ?
+2. Si l'on compte seulement le revenu en centaines de francs par an ?
+3. Que devient $R^2$ dans les deux cas ?
+:::
+
+**Solution.**
+
+1. On divise les deux variables par 12 : $\hat y=12{,}3+0{,}485x$. La pente ne change pas.
+2. $\hat y=147{,}5+48{,}5x$.
+3. Il ne change pas : $r^2$ n'a pas d'unité.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-muette3}
+## Une variable à deux valeurs
+
+Trois employés sans diplôme gagnent 30, 32 et 34 (milliers de dinars) ; deux diplômés gagnent 45 et 49 (exemple construit). On pose $x=0$ sans diplôme et $x=1$ avec.
+
+1. Calculer la droite des moindres carrés.
+2. Que sont $a$ et $a+b$ ? Est-ce général ?
+3. Calculer $R^2$. Quelle mesure du volume I retrouve-t-on ?
+:::
+
+**Solution.**
+
+1. $\bar x=0{,}4$, $\bar y=38$, $s_x^2=0{,}24$, $s_{xy}=\frac{94}5-0{,}4\times38=3{,}6$. $b=15$ et $a=32$.
+2. $a=32$ est la moyenne des non-diplômés, $a+b=47$ celle des diplômés. C'est général : dans chaque groupe, la constante la plus proche au sens des carrés est la moyenne, et une droite peut passer par deux points quelconques.
+3. $\text{SCR}=8+8=16$ ; $\text{SCT}=64+36+16+49+121=286$ ; $R^2\approx0{,}94$. C'est le rapport de corrélation : variance entre les groupes sur variance totale.
+
+### Interpréter
+
+::: {#exr-semilog}
+## Lire quatre équations
+
+Interpréter la pente de chaque équation (exemples construits).
+
+1. $\hat y=12+0{,}3x$ : épargne et revenu, en milliers de dinars par mois.
+2. $\widehat{\ln y}=3{,}2+0{,}08x$ : salaire et années d'études.
+3. $\widehat{\ln q}=5-1{,}3\ln p$ : quantité et prix.
+4. $\hat y=-20+9\ln x$ : note de bien-être et revenu.
+:::
+
+**Solution.**
+
+1. 1 000 dinars de revenu en plus vont avec 300 dinars d'épargne en plus.
+2. Une année d'études en plus va avec un salaire multiplié par $e^{0{,}08}\approx1{,}083$, soit environ 8 % de plus.
+3. L'élasticité-prix est $-1{,}3$ : un prix plus élevé de 1 % va avec une quantité plus faible de $1{,}3$ %.
+4. Un revenu plus élevé de 1 % va avec $0{,}09$ point de plus ; un revenu double, avec $9\ln2\approx6{,}2$ points de plus.
+
+::: {#exr-retour}
+## Le professeur et les notes
+
+À deux épreuves, une classe a la même moyenne, 10, et le même écart-type, 3. La corrélation entre les deux notes est $0{,}6$ (exemple construit).
+
+1. Prévoir la seconde note d'un élève qui a eu 16, puis d'un élève qui a eu 4.
+2. Le professeur a félicité les meilleurs et grondé les plus faibles. Il constate que les premiers ont baissé et que les seconds ont monté. Il conclut que gronder est plus efficace. Répondre.
+:::
+
+**Solution.**
+
+1. $b=0{,}6$ : $10+0{,}6\times6=13{,}6$, et $10-0{,}6\times6=6{,}4$.
+2. C'est exactement ce que l'on attend s'il n'avait rien dit. Une très bonne note contient souvent un peu de chance, qui ne se répète pas. Pour juger la méthode, il faudrait gronder et féliciter au hasard, à notes égales.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-friedman}
+## Mal mesurer aplatit la pente
+
+La consommation dépend du revenu habituel $x$ par $y=bx$, sans erreur. On observe le revenu de l'année $x'=x+u$, où $u$ est un hasard passager, non corrélé à $x$.
+
+1. Montrer que la pente de $y$ en $x'$ est $b\,\dfrac{s_x^2}{s_x^2+s_u^2}$.
+2. Application : $b=0{,}9$ et $s_u^2=\frac14s_x^2$.
+3. Quelle erreur de politique économique cela peut-il causer ?
+:::
+
+**Solution.**
+
+1. $s_{x'y}=b\,s_x^2$, car $s_{uy}=b\,s_{ux}=0$, et $s_{x'}^2=s_x^2+s_u^2$.
+2. $0{,}9\times0{,}8=0{,}72$.
+3. On croirait que les ménages épargnent 28 % d'une hausse durable de leur revenu, alors qu'ils n'en épargnent que 10 %. C'est l'idée du **revenu permanent** de Milton Friedman.
+
+::: {#exr-djelfa}
+## La wilaya de Djelfa
+
+La droite de l'[exemple @exm-wilayas3] donne à Djelfa un résidu de $+13{,}2$ points. L'écart-type des résidus est $4{,}8$.
+
+1. Combien d'écarts-types cela fait-il ?
+2. Les six résidus suivants dans l'ordre décroissant sont ceux de Khenchela, Tissemsilt, Tiaret, El Bayadh, Naâma et Tébessa. Qu'ont ces wilayas en commun ? Que faire ?
+3. Peut-on dire qu'à Djelfa la politique d'alphabétisation a échoué ?
+:::
+
+**Solution.**
+
+1. $\frac{13{,}2}{4{,}8}\approx2{,}8$.
+2. Elles sont toutes, comme Djelfa, dans les Hauts-Plateaux. La droite a oublié la zone : on l'ajoute comme variable, ou l'on ajuste une droite par zone.
+3. Non. Un résidu mesure ce que l'urbanisation n'explique pas : histoire, âge de la population, habitat dispersé, accès à l'école... Il pose une question, il n'y répond pas.
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-origine] | Autre modèle | Une droite qui passe par zéro |
+| [-@exr-sanslui] | Levier | Retirer un point sans tout recalculer |
+| [-@exr-gradient] | Suite géométrique | Pourquoi la descente de gradient converge |
+| [-@exr-groupes3] | Moindres carrés pondérés | Régresser sur des moyennes |
+| [-@exr-ajout] | Résidus | L'effet d'une variable « à autre variable donnée » |
+
+: {tbl-colwidths="[14,34,52]"}
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-origine}
+## Par l'origine
+
+On cherche la droite $y=\beta x$ qui rend minimale $\sum(y_i-\beta x_i)^2$.
+
+1. Montrer que $\beta=\dfrac{\sum x_iy_i}{\sum x_i^2}$, si les $x_i$ ne sont pas tous nuls.
+2. Calculer $\beta$ pour les boutiques. La somme des résidus est-elle nulle ?
+3. Pourquoi la formule $1-\text{SCR}/\text{SCT}$ peut-elle devenir négative ici ?
+:::
+
+**Solution.**
+
+1. $\sum(y_i-\beta x_i)^2=\sum y_i^2-2\beta\sum x_iy_i+\beta^2\sum x_i^2$ : un trinôme en $\beta$, minimal en ce point.
+2. $\frac{91}{55}\approx1{,}655$. Somme des résidus : $25-15\times\frac{91}{55}\approx0{,}18$. Elle n'est pas nulle : on a perdu l'équation $\sum e_i=0$.
+3. La constante $\bar y$ n'est plus parmi les droites permises. Une droite forcée par l'origine peut faire pire que la moyenne : par exemple, pour les points $(1,3)$ et $(2,1)$, $\beta=1$, $\text{SCR}=5$ et $\text{SCT}=2$.
+
+::: {#exr-sanslui}
+## Retirer un point
+
+Soit $\hat y_{(i)}$ la valeur prévue en $x_i$ par la droite ajustée **sans** le point $i$.
+
+1. On remplace $y_i$ par $\hat y_{(i)}$ dans les données complètes. Montrer que la droite des moindres carrés est alors celle calculée sans le point $i$.
+2. En déduire que $\hat y_i=\hat y_{(i)}+h_i\,(y_i-\hat y_{(i)})$, puis que $y_i-\hat y_{(i)}=\dfrac{e_i}{1-h_i}$ si $h_i<1$.
+3. Appliquer au ménage le plus riche : $h=0{,}2548$ et $e=-725{,}7$.
+:::
+
+**Solution.**
+
+1. Cette droite rend minimale la somme des carrés des $n-1$ autres points, et le résidu du point remplacé est nul. Aucune droite ne peut faire mieux.
+2. D'après la [proposition @prp-levier], $\hat y_i$ est linéaire en $y$, et le coefficient de $y_i$ est $h_i$. Passer de $\hat y_{(i)}$ à $y_i$ la modifie donc de $h_i(y_i-\hat y_{(i)})$. On soustrait de $y_i$ : $e_i=(1-h_i)(y_i-\hat y_{(i)})$.
+3. $\frac{-725{,}7}{0{,}7452}\approx-974$ francs. Sans ce ménage, la droite lui prévoyait $2\,801$ francs. Son vrai écart est plus grand que son résidu, car il avait tiré la droite vers lui. En apprentissage automatique, cette formule donne la **validation croisée** à un point sans refaire $n$ calculs.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gradient}
+## La descente de gradient
+
+On centre les deux variables : la droite passe par l'origine et il ne reste que $b$. On pose $f(b)=\frac1n\sum(y_i-bx_i)^2$, et l'on répète $b_{t+1}=b_t-\eta f'(b_t)$, avec un pas $\eta>0$.
+
+1. Montrer que $f'(b)=-2(s_{xy}-b\,s_x^2)$.
+2. Soit $b^\star=s_{xy}/s_x^2$. Montrer que $b_{t+1}-b^\star=(1-2\eta s_x^2)(b_t-b^\star)$.
+3. Pour quels pas la méthode converge-t-elle ? Que se passe-t-il pour $s_x^2=2$ et $\eta=0{,}5$ ?
+4. Pourquoi réduit-on les variables avant d'entraîner un réseau ?
+:::
+
+**Solution.**
+
+1. On dérive : $-\frac2n\sum x_i(y_i-bx_i)$, avec $\bar x=\bar y=0$.
+2. $f'(b_t)=2s_x^2(b_t-b^\star)$ ; on remplace.
+3. C'est une suite géométrique : elle converge vers $b^\star$ pour tout départ si $|1-2\eta s_x^2|<1$, soit $0<\eta<1/s_x^2$. Avec $\eta=0{,}5$, la raison est $-1$ : $b_t$ oscille entre deux valeurs sans jamais s'arrêter.
+4. Le pas permis dépend de la variance. Si une variable a une variance de 1 et une autre de 268 453, comme le revenu d'Engel, aucun pas ne convient aux deux. Réduire les ramène à la même échelle.
+
+::: {#exr-groupes3}
+## Régresser sur des moyennes
+
+On partage les $n$ unités en $K$ groupes où $x$ est **constant** : $x=x_k$ dans le groupe $k$, de taille $n_k$ et de moyenne $\bar y_k$.
+
+1. Montrer que $\sum_i(y_i-a-bx_i)^2=\sum_k\sum_{i\in k}(y_i-\bar y_k)^2+\sum_kn_k(\bar y_k-a-bx_k)^2$.
+2. En déduire que l'on retrouve la même droite avec les $K$ moyennes, à condition de les pondérer par $n_k$.
+3. Le $R^2$ est-il le même ?
+:::
+
+**Solution.**
+
+1. Dans le groupe $k$, $y_i-a-bx_k=(y_i-\bar y_k)+(\bar y_k-a-bx_k)$ ; le double produit s'annule.
+2. Le premier terme ne dépend ni de $a$ ni de $b$.
+3. Non : il est plus grand sur les moyennes, car on a effacé la dispersion dans les groupes. La pente reste juste, la qualité est surestimée.
+
+::: {#exr-ajout}
+## À $z$ donné
+
+On veut l'effet de $x$ sur $y$ à $z$ donné. Soit $u$ les résidus de $x$ en $z$, et $v$ les résidus de $y$ en $z$. On suppose $|r_{xz}|<1$.
+
+1. Montrer que la pente de $v$ en $u$ est $\dfrac{s_{xy}s_z^2-s_{xz}s_{yz}}{s_x^2s_z^2-s_{xz}^2}$.
+2. Quel lien avec la corrélation partielle ?
+3. Que devient cette pente si $x$ et $z$ ne sont pas corrélés ?
+:::
+
+**Solution.**
+
+1. $u=x-\frac{s_{xz}}{s_z^2}z$ et $v=y-\frac{s_{yz}}{s_z^2}z$, à des constantes près. $s_{uv}=s_{xy}-\frac{s_{xz}s_{yz}}{s_z^2}$ et $s_u^2=s_x^2-\frac{s_{xz}^2}{s_z^2}$ ; on fait le quotient.
+2. La corrélation de $u$ et $v$ est $r_{xy\cdot z}$ ([proposition @prp-partielle]). La pente a le même signe.
+3. Elle redevient $\frac{s_{xy}}{s_x^2}$. Oublier une variable ne fausse la pente que si elle est liée à $x$ **et** à $y$. On montrera en économétrie que la pente du point 1 est le coefficient de $x$ dans la régression multiple sur $x$ et $z$ (théorème de Frisch, Waugh et Lovell).
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. La droite des moindres carrés passe toujours par le point moyen.
+2. Elle passe toujours par au moins un point du nuage.
+3. Si $R^2=0{,}81$, alors $r=0{,}9$.
+4. La somme des résidus est nulle.
+5. Si l'on échange $x$ et $y$, la pente devient $\frac1b$.
+6. Une pente de $0{,}01$ signifie que le lien est faible.
+7. Dans $\ln y=a+b\ln x$, $b$ est une élasticité.
+8. Un $R^2$ de $0{,}99$ entre deux séries annuelles prouve que l'une explique l'autre.
+
+**Corrigé.** 1. Vrai : [proposition @prp-residus]. 2. Faux : points $(0,1),(1,0),(2,0),(3,1)$, droite $y=0{,}5$. 3. Faux : $r=-0{,}9$ est possible. 4. Vrai, avec une ordonnée à l'origine. 5. Faux : c'est $\frac{r^2}b$. 6. Faux : elle dépend des unités. 7. Vrai. 8. Faux : deux tendances suffisent.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On donne $x=1,2,3,4,5$ et $y=3,5,4,8,10$.
+
+1. Calculer $\bar x$, $\bar y$, $s_x^2$ et $s_{xy}$. (6 points)
+2. Donner la droite de $y$ en $x$. (4 points)
+3. Calculer les résidus, vérifier leur somme, et calculer $R^2$. (7 points)
+4. Prévoir $y$ pour $x=6$. (3 points)
+
+**Corrigé.** 1. $3$ ; $6$ ; $2$ ; $\frac{6+1+0+2+8}5=3{,}4$. 2. $b=1{,}7$, $a=0{,}9$. 3. $\hat y=2{,}6\,;4{,}3\,;6\,;7{,}7\,;9{,}4$ ; $e=0{,}4\,;0{,}7\,;-2\,;0{,}3\,;0{,}6$, de somme nulle ; $\text{SCR}=5{,}1$, $\text{SCT}=34$, $R^2=0{,}85$. 4. $11{,}1$, un peu hors du nuage.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Cinq ménages ont un revenu $x=40,60,80,100,120$ et une dépense alimentaire $y=24,30,38,42,46$ (milliers de dinars par mois ; exemple construit).
+
+1. Calculer la droite de $y$ en $x$ et $R^2$. (4 points)
+2. Interpréter la pente. (1 point)
+3. Prévoir la dépense pour un revenu de 90, puis de 10. Commenter. (2 points)
+4. Calculer l'élasticité $\frac{b\bar x}{\bar y}$ au point moyen. (1 point)
+
+**Exercice 2 (6 points).** Pour la droite des moindres carrés :
+
+1. démontrer que $\sum e_i=0$ et $\sum x_ie_i=0$ ; (3 points)
+2. en déduire que $\text{SCT}=\text{SCE}+\text{SCR}$. (3 points)
+
+**Exercice 3 (6 points).** Un rapport ajuste les importations d'un pays en fonction de son PIB, de 1990 à 2020 : $R^2=0{,}98$. Avec les variations annuelles, $R^2=0{,}15$.
+
+1. Expliquer l'écart entre les deux $R^2$. (2 points)
+2. Quel graphique demander avant de croire la première droite ? Qu'y chercher ? (2 points)
+3. Le rapport prévoit les importations de 2045 avec cette droite. Critiquer. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\bar x=80$, $\bar y=36$, $s_x^2=800$, $s_{xy}=\frac{480+120+0+120+400}5=224$ ; $b=0{,}28$, $a=13{,}6$. $\text{SCT}=320$, $\text{SCE}=0{,}28^2\times4\,000=313{,}6$, $R^2=0{,}98$. 2. Sur 1 000 dinars de revenu en plus, 280 vont en moyenne à la nourriture. 3. $38{,}8$ ; puis $16{,}4$, plus que le revenu : l'extrapolation n'a pas de sens. 4. $\frac{0{,}28\times80}{36}\approx0{,}62$.
+
+*Exercice 2.* Voir la [proposition @prp-residus] et le [théorème @thm-decomposition].
+
+*Exercice 3.* 1. En niveaux, deux tendances croissantes suffisent à donner un $R^2$ proche de 1 ; les variations les retirent. 2. Les résidus en fonction de l'année ; on cherche de longues suites de même signe ou une cassure. 3. Il extrapole 25 ans hors du nuage, et suppose que rien ne change : prix, taux de change, accords commerciaux, structure de la production.
+
+### Problème : la loi d'Engel tient à un signe {.unnumbered}
+
+Soit $w(x)=\dfrac{y(x)}x$ la part de la nourriture dans le revenu $x>0$.
+
+1. On suppose $y=a+bx$. Montrer que $w$ diminue quand $x$ augmente si et seulement si $a>0$.
+2. Dans ce modèle, avec $y(x)>0$ et $b>0$, calculer l'élasticité $\varepsilon(x)$. Montrer que $\varepsilon(x)<1$ si et seulement si $a>0$.
+3. Plus généralement, pour $y$ dérivable et strictement positive, montrer que $w$ diminue au voisinage de $x$ si $\varepsilon(x)<1$.
+4. Calculer l'élasticité au point moyen avec la droite d'Engel, $a=147{,}5$ et $b=0{,}4852$. La droite en logarithmes donnait $0{,}856$. Refaire le calcul sans le ménage le plus riche : $a=91{,}3$, $b=0{,}5465$, $\bar x=965{,}5$ et $\bar y=619{,}0$. Commenter.
+5. Un ménage moyen voit son revenu augmenter de 50 %. Comparer la part de la nourriture prévue par les deux modèles.
+6. Pourquoi des organismes utilisent-ils la part de la nourriture comme indicateur de pauvreté ? Donner une limite.
+
+**Corrigé.**
+
+1. $w(x)=\frac ax+b$ ; $w'(x)=-\frac a{x^2}$.
+2. $\varepsilon(x)=\frac{bx}{a+bx}$. Comme $a+bx>0$, elle est inférieure à 1 si et seulement si $bx<a+bx$, soit $a>0$.
+3. $\ln w=\ln y-\ln x$ ; on dérive : $\frac{w'}w=\frac{y'}y-\frac1x=\frac{\varepsilon-1}x<0$.
+4. $\frac{0{,}4852\times982{,}47}{624{,}15}\approx0{,}76$. Sans le ménage le plus riche : $\frac{0{,}5465\times965{,}5}{619{,}0}\approx0{,}85$, presque la valeur des logarithmes. Un seul point sur 235 faisait l'écart. Le logarithme, qui rapproche les grands revenus, y était peu sensible.
+5. Revenu : $1\,473{,}7$. Droite : $\frac{147{,}5+0{,}4852\times1\,473{,}7}{1\,473{,}7}\approx58{,}5$ %. Logarithmes : la dépense ajustée au départ est $e^{0{,}5451}\times982{,}47^{0{,}8559}\approx628$ francs ; elle est multipliée par $1{,}5^{0{,}8559}\approx1{,}415$ : $\frac{888}{1\,473{,}7}\approx60{,}3$ %. Les deux annoncent une baisse, depuis environ 64 %.
+6. Elle se calcule sans prix ni taux de change, et se compare entre pays et entre époques. Mais elle dépend aussi des prix relatifs, de la taille des familles et de ce que l'on cultive soi-même.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+m <- read.csv("donnees/engel.csv")
+part <- m$alimentation / m$revenu
+quart <- cut(rank(m$revenu, ties.method = "first"), 4, labels = 1:4)
+round(100 * tapply(part, quart, mean), 1)
+round(coef(lm(log(alimentation) ~ log(revenu), data = m)), 4)
+elasticite <- function(d) { k <- coef(lm(alimentation ~ revenu, data = d)); unname(k[2] * mean(d$revenu) / mean(d$alimentation)) }
+round(c(toutes = elasticite(m), sans_le_plus_riche = elasticite(m[-which.max(m$revenu), ])), 3)
+#>    1    2    3    4
+#> 69.7 67.5 65.0 60.1
+#> (Intercept) log(revenu)
+#>      0.5451      0.8559
+#>             toutes sans_le_plus_riche
+#>              0.764              0.852
+```
+
+Du quart le plus pauvre au quart le plus riche, la part de la nourriture baisse à chaque étape. La loi d'Engel se voit sans aucune droite ; la droite lui donne un nombre.
