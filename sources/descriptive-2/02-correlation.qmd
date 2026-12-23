@@ -1,0 +1,766 @@
+# Covariance et corrélation {#sec-correlation}
+
+Voici quatre petits tableaux de onze points. Dans chacun, la moyenne de $x$ est 9 et sa variance 10 ; la moyenne de $y$ est $7{,}50$ et sa variance $3{,}75$. Le nombre qui mesure le lien entre $x$ et $y$ est le même à deux décimales : $0{,}82$. Un ordinateur qui ne donnerait que ces résumés les déclarerait identiques.
+
+Regardons-les.
+
+::: {#fig-anscombe}
+```{=latex}
+\begin{tikzpicture}
+\pgfplotsset{ans/.style={sobre,width=.5\linewidth,height=43mm,xmin=2,xmax=20.5,ymin=2,ymax=14,xtick={5,10,15,20},ytick={4,8,12},title style={yshift=-2mm}}}
+\begin{axis}[ans,name=a,title={\sffamily\small\bfseries 1}]\addplot[only marks,mark=*,mark size=1.8pt,bleu]coordinates{(10,8.04)(8,6.95)(13,7.58)(9,8.81)(11,8.33)(14,9.96)(6,7.24)(4,4.26)(12,10.84)(7,4.82)(5,5.68)};\end{axis}
+\begin{axis}[ans,name=b,at={($(a.south east)+(10mm,0)$)},title={\sffamily\small\bfseries 2}]\addplot[only marks,mark=*,mark size=1.8pt,bleu]coordinates{(10,9.14)(8,8.14)(13,8.74)(9,8.77)(11,9.26)(14,8.1)(6,6.13)(4,3.1)(12,9.13)(7,7.26)(5,4.74)};\end{axis}
+\begin{axis}[ans,name=c,at={($(a.south west)-(0,44mm)$)},title={\sffamily\small\bfseries 3}]\addplot[only marks,mark=*,mark size=1.8pt,bleu]coordinates{(10,7.46)(8,6.77)(9,7.11)(11,7.81)(14,8.84)(6,6.08)(4,5.39)(12,8.15)(7,6.42)(5,5.73)};\addplot[only marks,mark=*,mark size=1.8pt,orange2]coordinates{(13,12.74)};\end{axis}
+\begin{axis}[ans,at={($(c.south east)+(10mm,0)$)},title={\sffamily\small\bfseries 4}]\addplot[only marks,mark=*,mark size=1.8pt,bleu]coordinates{(8,6.58)(8,5.76)(8,7.71)(8,8.84)(8,8.47)(8,7.04)(8,5.25)(8,5.56)(8,7.91)(8,6.89)};\addplot[only marks,mark=*,mark size=1.8pt,orange2]coordinates{(19,12.5)};\end{axis}
+\end{tikzpicture}
+```
+
+Le quartet d'Anscombe [@anscombe1973]. Une tendance, une courbe, une droite avec un point aberrant, et un nuage où tout le lien tient à un seul point.
+:::
+
+Francis Anscombe les a fabriqués en 1973 pour une seule leçon : **dessiner avant de calculer**. Ce chapitre apprend les deux. On y construit la covariance, puis le coefficient de corrélation. On démontre exactement ce qu'il mesure, et l'on apprend ce qu'il ne voit pas.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Nuage}\\dessiner d'abord};
+\node[b](s) at (0,0){\textbf{Covariance}\\le sens du lien};
+\node[b](r) at (5,0){\textbf{Corrélation} $r$\\la force, sans unité};
+\node[b](m) at (5,-2.2){\textbf{Matrices}\\plusieurs variables};
+\node[b](p) at (0,-2.2){\textbf{Pièges}\\courbe, point isolé, groupes};
+\node[b](t) at (-5,-2.2){\textbf{Temps et cause}\\corrélations absurdes};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](r.south west)--(p.north east);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. La première ligne se calcule en quelques minutes ; la seconde évite les erreurs.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {.reperes titre="un nombre pour un lien"}
+**1846.** Auguste Bravais, étudiant les erreurs de position d'un point, écrit la somme des produits des écarts. Il ne lui donne ni nom ni symbole [@denis_bravais].
+
+**1888.** Francis Galton comprend que trois problèmes différents n'en font qu'un, et invente la corrélation [@stigler1989]. Karl Pearson lui donne sa formule actuelle en 1895 [@rodgers1988].
+
+**1926.** George Udny Yule montre que deux séries sans rapport peuvent avoir une corrélation de $0{,}95$ [@yule1926].
+
+**1973.** Le quartet d'Anscombe [@anscombe1973].
+:::
+
+```{=latex}
+\begin{portrait}{l’ingénieur qui se méfiait des coefficients}{UY}{\textbf{G. Udny Yule}\\1871–1951\\[3pt]Morham, Cambridge}\tcblower
+```
+
+Écossais, Yule étudie l'ingénierie à Londres, puis passe un an à Bonn chez Hertz, à travailler sur les ondes électriques. Karl Pearson le recrute en 1893 et l'amène à la statistique. Son manuel, paru en 1911, connaîtra quatorze éditions. Passionné de vitesse, il obtient son brevet de pilote en 1931, à soixante ans [@mactutor_yule].
+
+**Dans ce chapitre.** Il a passé sa vie à calculer des corrélations, et à montrer quand il ne faut pas les croire.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le nuage de points {#sec-nuage}
+
+::: {#def-nuage}
+## Série double, nuage, point moyen
+
+On mesure deux variables **quantitatives** $x$ et $y$ sur les mêmes $n$ unités : on obtient les couples $(x_1,y_1),\dots,(x_n,y_n)$. Le **nuage de points** les représente dans le plan. Le **point moyen** est $G=(\bar x,\bar y)$.
+:::
+
+Les droites verticale et horizontale qui passent par $G$ coupent le plan en quatre quarts. Un point en haut à droite, ou en bas à gauche, a des écarts $(x_i-\bar x)$ et $(y_i-\bar y)$ de même signe : leur produit est positif. Dans les deux autres quarts, il est négatif.
+
+::: {#fig-quarts}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.82\linewidth,height=72mm,xmin=33,xmax=100,ymin=9,ymax=37,xtick={40,60,80,100},ytick={10,20,30},xlabel={taux d'urbanisation (\%)},ylabel={taux d'analphabétisme (\%)}]
+\fill[peche](axis cs:33,23.217)rectangle(axis cs:64.8125,37);\fill[peche](axis cs:64.8125,9)rectangle(axis cs:100,23.217);
+\draw[encre,line width=.5pt](axis cs:64.8125,9)--(axis cs:64.8125,37);\draw[encre,line width=.5pt](axis cs:33,23.217)--(axis cs:100,23.217);
+\addplot[only marks,mark=*,mark size=1.8pt,bleu]coordinates{(36.49,23.1)(49.75,27.3)(68.97,26.3)(73.15,23.7)(61.17,23.3)(50.71,24.2)(67.84,24.3)(78.55,14.4)(76.94,15.5)(41.04,22.4)(68.63,24.6)(75.01,27.4)(61.67,23.4)(68.63,30.1)(45.15,22.0)(94.3,11.6)(69.67,35.5)(61.13,21.1)(52.91,22.2)(67.24,28.5)(57.49,21.4)(69.07,20.5)(84.07,14.5)(62.33,22.4)(89.18,14.7)(51.42,27.0)(38.11,30.9)(62.42,27.1)(56.61,27.7)(82.42,15.4)(92.42,15.4)(63.27,30.6)(55.29,18.8)(61.94,22.7)(58.04,18.5)(58.93,20.5)(92.8,23.3)(56.82,32.8)(68.76,17.8)(68.08,30.9)(58.65,25.2)(57.82,20.6)(58.28,23.2)(48.07,28.2)(72.44,28.3)(67.0,20.5)(96.2,13.2)(54.12,31.4)};
+\node[font=\small]at(axis cs:40,35.4){produit $<0$};\node[font=\small]at(axis cs:74,10.2){produit $<0$};
+\node[font=\small]at(axis cs:94,35.4){produit $>0$};\node[font=\small]at(axis cs:40,10.2){produit $>0$};
+\node[font=\scriptsize,anchor=north]at(axis cs:94.3,11.3){Alger};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les 48 wilayas en 2008. Les deux droites se croisent au point moyen. Les quarts colorés contiennent les produits négatifs.
+:::
+
+Sur les 48 wilayas, 24 seulement sont dans les quarts colorés : juste la moitié. Compter ne suffit donc pas. Il faut aussi savoir **de combien** chaque point s'écarte du centre.
+
+## La covariance {#sec-covariance}
+
+::: {#def-covariance}
+## Covariance
+
+La **covariance** de $x$ et $y$ est la moyenne des produits des écarts :
+$$s_{xy}=\frac1n\sum_{i=1}^n(x_i-\bar x)(y_i-\bar y).$$
+:::
+
+::: {#prp-covariance}
+## Propriétés
+
+1. $s_{xy}=\dfrac1n\displaystyle\sum_ix_iy_i-\bar x\,\bar y$ : la moyenne des produits moins le produit des moyennes.
+2. $s_{xx}=s_x^2$ : la covariance d'une variable avec elle-même est sa variance. De plus, $s_{xy}=s_{yx}$.
+3. Si $x'=ax+b$ et $y'=cy+d$, alors $s_{x'y'}=ac\,s_{xy}$.
+4. $s^2_{x+y}=s_x^2+s_y^2+2s_{xy}$, et $s^2_{x-y}=s_x^2+s_y^2-2s_{xy}$.
+:::
+
+::: {.proof}
+*Point 1.* On développe : $\frac1n\sum x_iy_i-\bar y\,\frac1n\sum x_i-\bar x\,\frac1n\sum y_i+\bar x\bar y$. *Point 2.* C'est la définition. *Point 3.* $x'_i-\bar{x'}=a(x_i-\bar x)$, et de même pour $y$. *Point 4.* L'écart de $x+y$ à sa moyenne est la somme des deux écarts ; on élève au carré et l'on prend la moyenne.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exm-boutiques}
+## Cinq boutiques
+
+Cinq boutiques dépensent en publicité $x$ et vendent pour $y$, en milliers de dinars par jour (exemple construit). Calculer la covariance de deux façons.
+
+| Boutique | A | B | C | D | E | moyenne |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| $x$ | 1 | 2 | 3 | 4 | 5 | 3 |
+| $y$ | 2 | 4 | 5 | 4 | 10 | 5 |
+:::
+
+**Résolution.** *Par les écarts.*
+
+| | A | B | C | D | E | somme |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| $x_i-\bar x$ | −2 | −1 | 0 | 1 | 2 | 0 |
+| $y_i-\bar y$ | −3 | −1 | 0 | −1 | 5 | 0 |
+| produit | 6 | 1 | 0 | −1 | 10 | 16 |
+
+$s_{xy}=\frac{16}5=3{,}2$. *Par les produits.* $\frac{2+8+15+16+50}5-3\times5=18{,}2-15=3{,}2$.
+
+::: {.attention titre="3,2 quoi ?"}
+L'unité de la covariance est le **produit** des unités : ici, des milliers de dinars de publicité fois des milliers de dinars de ventes. Si l'on compte la publicité en dinars, la covariance devient 3 200, et rien n'a changé dans les boutiques. Son **signe** a un sens ; sa **taille**, seule, n'en a pas.
+:::
+
+## Le coefficient de corrélation {#sec-coefficient}
+
+### Effacer les unités
+
+::: {#def-correlation}
+## Corrélation linéaire
+
+Si $s_x>0$ et $s_y>0$, le **coefficient de corrélation linéaire** de $x$ et $y$ est
+$$r_{xy}=\frac{s_{xy}}{s_x\,s_y}.$$
+:::
+
+C'est la covariance des deux variables **centrées réduites** : $r_{xy}=\frac1n\sum_i\frac{x_i-\bar x}{s_x}\cdot\frac{y_i-\bar y}{s_y}$. Il n'a pas d'unité. On l'appelle aussi coefficient de Bravais-Pearson.
+
+::: {#thm-correlation}
+## Ce que vaut $r$
+
+1. $-1\le r_{xy}\le1$.
+2. $r_{xy}=1$ si et seulement si tous les points sont sur une même droite croissante ; $r_{xy}=-1$ si et seulement s'ils sont sur une même droite décroissante.
+3. Si $x'=ax+b$ et $y'=cy+d$ avec $a$ et $c$ non nuls, $r_{x'y'}=r_{xy}$ si $ac>0$, et $r_{x'y'}=-r_{xy}$ si $ac<0$.
+:::
+
+::: {.proof}
+Soit $u_i$ et $v_i$ les valeurs centrées réduites de $x_i$ et $y_i$ : leur moyenne est 0, leur variance 1, et $r=s_{uv}$. D'après la [proposition @prp-covariance],
+$$s^2_{u-v}=2-2r\ge0\qquad\text{et}\qquad s^2_{u+v}=2+2r\ge0,$$
+d'où $-1\le r\le1$. Si $r=1$, la variance de $u-v$ est nulle : $u_i=v_i$ pour tout $i$, soit $y_i=\bar y+\frac{s_y}{s_x}(x_i-\bar x)$, une droite croissante. Le cas $r=-1$ est semblable avec $u+v$. Réciproquement, si $y=\alpha+\beta x$ avec $\beta\ne0$, alors $s_{xy}=\beta s_x^2$ et $s_y=|\beta|s_x$ : $r=\frac\beta{|\beta|}$. *Point 3.* $s_{x'y'}=ac\,s_{xy}$, $s_{x'}=|a|s_x$ et $s_{y'}=|c|s_y$.
+:::
+
+::: {#exm-boutiques2}
+## Les boutiques, suite
+
+Calculer $r$ pour l'[exemple @exm-boutiques].
+:::
+
+**Résolution.** $s_x^2=\frac{4+1+0+1+4}5=2$ et $s_y^2=\frac{9+1+0+1+25}5=7{,}2$. Donc $r=\frac{3{,}2}{\sqrt{2\times7{,}2}}=\frac{3{,}2}{3{,}79}\approx0{,}84$.
+
+::: {#exm-wilayas2}
+## Les wilayas
+
+Pour les 48 wilayas, $s_{xy}=-38{,}83$, $s_x^2=198{,}53$ et $s_y^2=30{,}52$. Calculer $r$ entre l'urbanisation et l'analphabétisme.
+:::
+
+**Résolution.** $r=\frac{-38{,}83}{\sqrt{198{,}53\times30{,}52}}=\frac{-38{,}83}{77{,}84}\approx-0{,}50$. Le lien est négatif, et de force moyenne : le nuage penche, mais il est large.
+
+### Une géométrie
+
+Plaçons-nous dans $\mathbb R^n$, un axe par unité. Les écarts forment deux vecteurs, $\mathbf x_c=(x_i-\bar x)_i$ et $\mathbf y_c=(y_i-\bar y)_i$. Leur produit scalaire est $n\,s_{xy}$, et leurs longueurs sont $\sqrt n\,s_x$ et $\sqrt n\,s_y$. Donc
+
+$$r_{xy}=\frac{\mathbf x_c\cdot\mathbf y_c}{\|\mathbf x_c\|\,\|\mathbf y_c\|}=\cos\theta,$$
+
+où $\theta$ est l'angle entre les deux vecteurs. **Une corrélation est un cosinus.** Deux variables parfaitement liées pointent dans la même direction ; deux variables non corrélées sont perpendiculaires.
+
+::: {#fig-cosinus}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},line width=1pt]
+\foreach \x/\a/\l/\r in {0/10/{10°}/{0{,}98},4.2/60/{60°}/{0{,}50},8.4/90/{90°}/{0},12.2/120/{120°}/{-0{,}50}}{
+\begin{scope}[xshift=\x cm]
+\draw[->,bleu](0,0)--(2.1,0)node[below,font=\small]{$\mathbf x_c$};\draw[->,orange2](0,0)--(\a:1.9)node[above,font=\small]{$\mathbf y_c$};
+\draw[encre,line width=.6pt](.55,0)arc(0:\a:.55);\node[font=\small]at(.9,-.95){$\theta=\text{\l}$, $r=\r$};
+\end{scope}}
+\end{tikzpicture}
+```
+
+Quatre corrélations, quatre angles. Les wilayas de l'[exemple @exm-wilayas2] correspondent au dernier dessin.
+:::
+
+::: {.application titre="des mots et des vecteurs"}
+Un modèle de langue représente chaque mot par un vecteur de plusieurs centaines de nombres, et mesure la proximité de deux mots par le cosinus de leur angle. C'est le même calcul, sans retirer la moyenne ([exercice @exr-cosinus]).
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+x <- c(1, 2, 3, 4, 5); y <- c(2, 4, 5, 4, 10); n <- 5
+sxy <- mean((x - mean(x)) * (y - mean(y)))
+c(sxy = sxy, r = sxy / sqrt(mean((x - mean(x))^2) * mean((y - mean(y))^2)), cor = cor(x, y))
+c(cov_de_R = cov(x, y), corrige = cov(x, y) * (n - 1) / n)
+w <- read.csv("donnees/wilayas_2008.csv")
+r <- cor(w$urbanisation, w$analphabetisme)
+round(c(r = r, angle = acos(r) * 180 / pi), 3)
+#>      sxy        r      cor
+#> 3.200000 0.843274 0.843274
+#> cov_de_R  corrige
+#>      4.0      3.2
+#>       r   angle
+#>  -0.499 119.924
+```
+
+La fonction `cov` de R divise par $n-1$, et non par $n$. Le coefficient $r$, lui, est le même dans les deux conventions, car le facteur se simplifie.
+
+## Ce que $r$ ne voit pas {#sec-pieges}
+
+### Quatre aveuglements
+
+**Une courbe.** $r$ mesure la proximité à une **droite**. Si $x$ vaut $-2,-1,0,1,2$ et $y=x^2$, le lien est total, et $r=0$. Une corrélation nulle ne veut pas dire « aucun lien » ; elle veut dire « aucune pente d'ensemble ».
+
+**Un point isolé.** Dans le quatrième nuage d'Anscombe, dix points ont le même $x$. Sans le onzième, $r$ n'existe même pas. À lui seul, il donne $0{,}82$.
+
+**Le mélange de groupes.** Deux groupes peuvent avoir chacun une corrélation négative, et l'ensemble une corrélation positive ([exercice @exr-moyennes]).
+
+**L'étendue observée.** Si l'on ne garde que les unités où $x$ varie peu, $r$ diminue, même si le mécanisme ne change pas. Parmi les étudiants d'une école très sélective, les notes du concours prédisent mal la réussite : on a retiré ceux qui auraient montré le lien.
+
+::: {#exm-zones2}
+## Trois zones, trois corrélations
+
+Calculer $r$ entre urbanisation et analphabétisme dans chaque zone, à partir du tableau suivant.
+
+| Zone | wilayas | $s_x^2$ | $s_y^2$ | $s_{xy}$ |
+|:--|:-:|:-:|:-:|:-:|
+| Nord | 25 | 221,92 | 25,44 | −62,33 |
+| Hauts-Plateaux | 14 | 37,44 | 14,65 | 5,16 |
+| Sud | 9 | 305,44 | 18,03 | −33,04 |
+:::
+
+**Résolution.** Nord : $\frac{-62{,}33}{\sqrt{221{,}92\times25{,}44}}\approx-0{,}83$. Hauts-Plateaux : $\frac{5{,}16}{\sqrt{37{,}44\times14{,}65}}\approx+0{,}22$. Sud : $\frac{-33{,}04}{\sqrt{305{,}44\times18{,}03}}\approx-0{,}45$.
+
+Le $-0{,}50$ national est un mélange. Dans le Nord, le lien est fort. Dans les Hauts-Plateaux, il disparaît ; mais l'urbanisation y varie six fois moins (en variance), et l'on a peu de chances d'y voir une pente.
+
+::: {.attention titre="combien, c'est « fort » ?"}
+Il n'y a pas de seuil universel. En physique, $0{,}95$ peut signaler une erreur de mesure ; en sciences sociales, $0{,}3$ entre deux réponses d'individus est déjà notable. On compare $r$ à celui d'études semblables, et l'on regarde le nuage. Le chapitre 3 donnera un sens précis à $r^2$ : une part de variance.
+:::
+
+### Corrélation et indépendance
+
+::: {#prp-independance2}
+## Un seul sens
+
+Si, dans le tableau croisé des valeurs de $x$ et de $y$, les deux caractères sont indépendants (chapitre 1), alors $s_{xy}=0$. La réciproque est fausse. Elle est vraie si $x$ et $y$ ne prennent chacune que deux valeurs ; dans ce cas, $|r_{xy}|$ est le coefficient $V$ de Cramér.
+:::
+
+::: {.proof}
+Si $f_{ij}=f_{i\bullet}f_{\bullet j}$, la moyenne des produits est $\sum_{i,j}f_{i\bullet}f_{\bullet j}x_iy_j=\bar x\,\bar y$, donc $s_{xy}=0$. L'exemple $y=x^2$ montre que la réciproque est fausse. Pour deux valeurs, on peut coder 0 et 1, car $|r|$ ne change pas. Avec les notations de la [définition @def-risques], $n=a+b+c+d$, $\bar x=\frac{a+b}n$ et $\bar y=\frac{a+c}n$ :
+$$s_{xy}=\frac an-\frac{(a+b)(a+c)}{n^2}=\frac{ad-bc}{n^2},\qquad s_x^2=\frac{(a+b)(c+d)}{n^2},\qquad s_y^2=\frac{(a+c)(b+d)}{n^2}.$$
+Le quotient est le $\varphi$ de la [proposition @prp-quatre].
+:::
+
+## Plusieurs variables à la fois {#sec-matrice}
+
+On range $p$ variables en colonnes dans une matrice $X$, à $n$ lignes. Soit $X_c$ la matrice des écarts aux moyennes.
+
+::: {#def-matrice}
+## Matrices de covariance et de corrélation
+
+La matrice de covariance est $S=\dfrac1nX_c^\top X_c$ : le coefficient $(j,k)$ est $s_{x_jx_k}$, et la diagonale contient les variances. La matrice de corrélation est $R=D^{-1}SD^{-1}$, où $D$ est la matrice diagonale des écarts-types. Sa diagonale ne contient que des 1.
+:::
+
+::: {#prp-matrice}
+## Une contrainte d'ensemble
+
+Pour tous réels $a_1,\dots,a_p$, la variance de $z=a_1x_1+\dots+a_px_p$ est $a^\top Sa$. Donc $a^\top Sa\ge0$ pour tout $a$ : la matrice $S$ est **positive**. De même pour $R$.
+:::
+
+::: {.proof}
+Le vecteur des écarts de $z$ est $X_ca$. Sa variance est $\frac1n\|X_ca\|^2=\frac1na^\top X_c^\top X_ca=a^\top Sa$. Pour $R$, on part des variables centrées réduites.
+:::
+
+On ne peut donc pas choisir des corrélations au hasard. Si $x$ et $y$ sont tous deux fortement corrélés à $z$, ils ne peuvent pas être fortement opposés entre eux ([exercice @exr-triangle]).
+
+::: {#exm-matrice3}
+## Trois variables pour les wilayas
+
+On ajoute le logarithme décimal de la population. Lire la matrice de corrélation, dans l'ordre urbanisation, analphabétisme, log-population :
+$$R=\begin{pmatrix}1&-0{,}50&-0{,}09\\-0{,}50&1&-0{,}10\\-0{,}09&-0{,}10&1\end{pmatrix}.$$
+:::
+
+**Résolution.** La taille d'une wilaya n'a presque aucun lien linéaire avec les deux taux. Le seul lien net est entre l'urbanisation et l'analphabétisme. On dessine tout de même les trois nuages avant de conclure.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+X = np.array([[float(r["urbanisation"]), float(r["analphabetisme"]), np.log10(float(r["population"]))] for r in w])
+Xc = X - X.mean(axis=0)
+S = Xc.T @ Xc / len(X)
+D = np.diag(1 / np.sqrt(np.diag(S)))
+print((D @ S @ D).round(2))
+zone = np.array([r["zone"] for r in w])
+for z in ("Nord", "Hauts-Plateaux", "Sud"):
+    print(f"{z:<15}", np.corrcoef(X[zone == z, :2].T)[0, 1].round(2))
+x4 = np.array([8] * 10 + [19.]); y4 = np.array([6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 5.56, 7.91, 6.89, 12.5])
+print("Anscombe 4 :", np.corrcoef(x4, y4)[0, 1].round(2))
+#> [[ 1.   -0.5  -0.09]
+#>  [-0.5   1.   -0.1 ]
+#>  [-0.09 -0.1   1.  ]]
+#> Nord            -0.83
+#> Hauts-Plateaux  0.22
+#> Sud             -0.45
+#> Anscombe 4 : 0.82
+```
+
+::: {.application titre="une carte des liens"}
+La matrice de corrélation est la première image que l'on tire d'un grand tableau. Avec 50 variables, elle contient $\frac{50\times49}2=1\,225$ corrélations différentes : par hasard seul, quelques dizaines paraîtront « remarquables ». L'**analyse en composantes principales** cherche les directions où cette matrice concentre la variance. En régression, deux variables explicatives très corrélées se disputent le même effet : c'est la **colinéarité**.
+:::
+
+## Corrélation et cause {#sec-cause}
+
+### Deux séries qui montent
+
+::: {#exm-longley}
+## Le PNB et la population
+
+Les données de Longley donnent, pour les États-Unis de 1947 à 1962, le produit national brut et la population [@r_longley]. Leur corrélation est $0{,}991$. On calcule ensuite, pour chaque année, la **variation** du PNB et celle de la population. Leur corrélation est $0{,}05$. Comment est-ce possible ?
+:::
+
+**Résolution.** Les deux grandeurs augmentent presque chaque année. Au début, elles sont toutes deux sous leur moyenne ; à la fin, toutes deux au-dessus. Les produits des écarts sont presque tous positifs, et $r$ est proche de 1. N'importe quelles séries croissantes donneraient le même résultat. La vraie question est : « **les années où** la population augmente davantage, le PNB augmente-t-il davantage ? » Ces données répondent : on n'en voit pas trace.
+
+::: {#fig-longley}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.5\linewidth,height=52mm,xmin=105,xmax=132,ymin=200,ymax=580,xtick={110,120,130},ytick={200,300,400,500},title={\sffamily\small\bfseries Niveaux : $r=0{,}99$},xlabel={population (millions)},ylabel={PNB}]
+\addplot[only marks,mark=*,mark size=1.8pt,bleu]coordinates{(107.608,234.289)(108.632,259.426)(109.773,258.054)(110.929,284.599)(112.075,328.975)(113.27,346.999)(115.094,365.385)(116.219,363.112)(117.388,397.469)(118.734,419.18)(120.445,442.769)(121.95,444.546)(123.366,482.704)(125.368,502.601)(127.852,518.173)(130.081,554.894)};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=.5\linewidth,height=52mm,xmin=.9,xmax=2.6,ymin=-8,ymax=50,xtick={1,1.5,2,2.5},xticklabels={1,{1,5},2,{2,5}},ytick={0,20,40},title={\sffamily\small\bfseries Variations : $r=0{,}05$},xlabel={hausse de la population},ylabel={hausse du PNB}]
+\addplot[only marks,mark=*,mark size=1.8pt,orange2]coordinates{(1.024,25.137)(1.141,-1.372)(1.156,26.545)(1.146,44.376)(1.195,18.024)(1.824,18.386)(1.125,-2.273)(1.169,34.357)(1.346,21.711)(1.711,23.589)(1.505,1.777)(1.416,38.158)(2.002,19.897)(2.484,15.572)(2.229,36.721)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les mêmes données. À gauche, deux tendances ; à droite, d'une année sur l'autre.
+:::
+
+::: {.attention titre="la mise en garde de Yule"}
+En 1926, Yule compare la proportion des mariages célébrés à l'Église d'Angleterre et la mortalité, de 1866 à 1911. Les deux baissent. Leur corrélation est $0{,}95$. Personne ne croit que les mariages religieux tuent. Il parle de corrélations **absurdes**, et les attribue à la nature même des séries temporelles : une valeur y ressemble à la précédente [@yule1926]. L'économétrie en a tiré une règle : avant de corréler deux séries, on examine leur tendance.
+:::
+
+### Quatre explications pour un même $r$
+
+Quand $x$ et $y$ sont corrélés, on se demande :
+
+1. $x$ agit-il sur $y$ ?
+2. $y$ agit-il sur $x$ ?
+3. Un troisième facteur $z$ agit-il sur les deux ?
+4. Est-ce un effet du temps, de la façon dont les données ont été **choisies**, ou du hasard ?
+
+::: {.retenir titre="ce que r peut dire"}
+$r$ dit si un nuage est proche d'une droite, et dans quel sens elle penche. Il ne dit ni la forme du lien, ni son ampleur en unités réelles, ni sa cause. Trois gestes l'accompagnent toujours : **dessiner** le nuage, chercher les **groupes**, chercher le **temps**.
+:::
+
+::: {#prp-partielle}
+## Corrélation partielle
+
+On suppose $|r_{xz}|<1$ et $|r_{yz}|<1$. Soit $u,v,w$ les variables $x,y,z$ centrées réduites. On retire de $u$ et de $v$ ce qui est proportionnel à $w$ : $u'=u-r_{xz}w$ et $v'=v-r_{yz}w$. Alors $u'$ et $v'$ ne sont pas corrélées à $z$, et leur corrélation est
+$$r_{xy\cdot z}=\frac{r_{xy}-r_{xz}r_{yz}}{\sqrt{1-r_{xz}^2}\,\sqrt{1-r_{yz}^2}}.$$
+:::
+
+::: {.proof}
+La covariance de $u'$ et $w$ est $r_{xz}-r_{xz}\times1=0$. La covariance de $u'$ et $v'$ est $r_{xy}-r_{yz}r_{xz}-r_{xz}r_{yz}+r_{xz}r_{yz}=r_{xy}-r_{xz}r_{yz}$. La variance de $u'$ est $1-2r_{xz}^2+r_{xz}^2=1-r_{xz}^2$, et de même pour $v'$.
+:::
+
+On dit que l'on raisonne **à $z$ donné**. Si $r_{xy}=r_{xz}r_{yz}$, tout le lien passe par $z$, et la corrélation partielle est nulle.
+
+```r
+d <- longley[, c("GNP", "Population", "Employed", "Year")]
+round(cor(d)[1:3, ], 3)
+round(cor(diff(as.matrix(d[, 1:3]))), 2)
+partielle <- function(a, b, c) (a - b * c) / sqrt((1 - b^2) * (1 - c^2))
+R <- cor(d)
+round(c(PNB_pop_annee = partielle(R["GNP", "Population"], R["GNP", "Year"], R["Population", "Year"]),
+        PNB_emploi_annee = partielle(R["GNP", "Employed"], R["GNP", "Year"], R["Employed", "Year"])), 2)
+#>              GNP Population Employed  Year
+#> GNP        1.000      0.991    0.984 0.995
+#> Population 0.991      1.000    0.960 0.994
+#> Employed   0.984      0.960    1.000 0.971
+#>             GNP Population Employed
+#> GNP        1.00       0.05     0.89
+#> Population 0.05       1.00    -0.05
+#> Employed   0.89      -0.05     1.00
+#>    PNB_pop_annee PNB_emploi_annee
+#>             0.17             0.73
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1926)
+n, B = 100, 5000
+def r(a, b):
+    a = a - a.mean(axis=1, keepdims=True); b = b - b.mean(axis=1, keepdims=True)
+    return (a * b).sum(axis=1) / np.sqrt((a**2).sum(axis=1) * (b**2).sum(axis=1))
+bruit = rng.normal(size=(2, B, n))
+marche = bruit.cumsum(axis=2)
+for nom, s in (("valeurs sans memoire", bruit), ("sommes cumulees", marche)):
+    c = np.abs(r(s[0], s[1]))
+    print(f"{nom:<22} |r| median {np.median(c):.2f}   part de |r| > 0.5 : {np.mean(c > 0.5):.2f}")
+#> valeurs sans memoire   |r| median 0.07   part de |r| > 0.5 : 0.00
+#> sommes cumulees        |r| median 0.41   part de |r| > 0.5 : 0.40
+```
+
+Le bloc R montre la différence entre les deux liens : une fois retirées les tendances, le PNB reste lié à l'emploi, pas à la population. Le bloc Python crée des paires de séries **sans aucun rapport**. Quand chaque valeur est la somme de tout le passé, de fortes corrélations apparaissent souvent, par pur accident.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Pour... | on... |
+|:--|:--|
+| voir un lien entre deux mesures | dessine le nuage et son point moyen |
+| connaître le sens du lien | regarde le signe de $s_{xy}$ ([définition @def-covariance]) |
+| calculer $s_{xy}$ à la main | fait la moyenne des produits moins le produit des moyennes |
+| comparer des liens entre variables d'unités différentes | calcule $r$ ([définition @def-correlation]) |
+| calculer la variance d'une somme | ajoute les variances et deux fois la covariance ([proposition @prp-covariance]) |
+| traiter plusieurs variables | calcule $S=\frac1nX_c^\top X_c$, puis $R$ ([définition @def-matrice]) |
+| étudier deux séries temporelles | corrèle aussi leurs variations ([exemple @exm-longley]) |
+| tenir compte d'un troisième facteur | sépare les groupes, ou calcule $r_{xy\cdot z}$ ([proposition @prp-partielle]) |
+
+: {tbl-colwidths="[44,56]"}
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer
+
+::: {#exr-prix}
+## Prix et quantités
+
+On relève quatre prix et les quantités vendues (exemple construit) : $x=10,12,14,16$ et $y=50,44,38,20$.
+
+1. Calculer les moyennes, les variances, la covariance et $r$.
+2. Que devient $r$ si les prix sont exprimés en euros, au taux de 150 dinars pour un euro ?
+:::
+
+**Solution.**
+
+1. $\bar x=13$, $\bar y=38$. Écarts : $-3,-1,1,3$ et $12,6,0,-18$. $s_x^2=5$, $s_y^2=126$, $s_{xy}=\frac{-36-6+0-54}4=-24$. $r=\frac{-24}{\sqrt{630}}\approx-0{,}96$.
+2. Rien : on multiplie $x$ par un nombre positif.
+
+::: {#exr-couples}
+## Deux revenus
+
+Dans une population de couples, le revenu de l'homme a un écart-type de 20, celui de la femme de 15 (milliers de dinars), et leur corrélation est $0{,}3$.
+
+1. Calculer l'écart-type du revenu du couple.
+2. Calculer celui de la différence des deux revenus.
+3. L'inégalité entre ménages est-elle plus grande ou plus petite que si les conjoints se choisissaient sans rapport avec leur revenu ?
+:::
+
+**Solution.**
+
+1. $s_{xy}=0{,}3\times20\times15=90$. $\sqrt{400+225+180}=\sqrt{805}\approx28{,}4$.
+2. $\sqrt{400+225-180}=\sqrt{445}\approx21{,}1$.
+3. Plus grande : sans corrélation, l'écart-type serait $\sqrt{625}=25$. Quand les hauts revenus s'épousent, les écarts entre ménages augmentent, sans qu'aucun salaire ait changé.
+
+::: {#exr-extreme}
+## Un seul point
+
+1. Calculer $r$ pour les quatre points $(0,0)$, $(0,1)$, $(1,0)$ et $(1,1)$.
+2. On ajoute le point $(10,10)$. Recalculer.
+3. Que faire en pratique ?
+:::
+
+**Solution.**
+
+1. $\frac14-\frac12\times\frac12=0$ : $r=0$.
+2. $\bar x=\bar y=2{,}4$ ; $s_{xy}=\frac{101}5-5{,}76=14{,}44$ ; $s_x^2=s_y^2=\frac{102}5-5{,}76=14{,}64$. $r\approx0{,}99$.
+3. Donner $r$ avec et sans ce point, et chercher ce qu'il est : une erreur, une unité d'une autre nature, ou la seule information intéressante. Le chapitre 4 donnera une mesure plus résistante, fondée sur les rangs.
+
+::: {#exr-parabole}
+## Une moitié de parabole
+
+1. Calculer $r$ entre $x$ et $y=x^2$ pour $x=-2,-1,0,1,2$.
+2. Même question en ne gardant que $x=0,1,2$.
+3. Commenter les deux résultats.
+:::
+
+**Solution.**
+
+1. $\bar x=0$ et $\frac15\sum x_i^3=0$ : $s_{xy}=0$, donc $r=0$.
+2. $\bar x=1$, $\bar y=\frac53$ ; $s_{xy}=\frac{0+1+8}3-\frac53=\frac43$ ; $s_x^2=\frac23$ ; $s_y^2=\frac{17}3-\frac{25}9=\frac{26}9$. $r=\frac{4/3}{\sqrt{52/27}}\approx0{,}96$.
+3. Le lien est le même, exact, dans les deux cas. $r$ passe de 0 à $0{,}96$ selon la fenêtre par laquelle on regarde. Et $0{,}96$ ne prouve pas que le lien est droit.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter
+
+::: {#exr-moyennes}
+## Individus, groupes, moyennes
+
+Trois classes de deux élèves ont les notes $(x,y)$ suivantes : A : $(1,3)$ et $(3,1)$ ; B : $(4,6)$ et $(6,4)$ ; C : $(7,9)$ et $(9,7)$ (exemple construit).
+
+1. Calculer $r$ sur les six élèves.
+2. Calculer $r$ dans chaque classe.
+3. Calculer $r$ entre les moyennes des trois classes. Conclure.
+:::
+
+**Solution.**
+
+1. $\bar x=\bar y=5$ ; $s_x^2=s_y^2=\frac{42}6=7$ ; $s_{xy}=\frac{8+8-1-1+8+8}6=5$. $r=\frac57\approx0{,}71$.
+2. Deux points sur une droite décroissante : $r=-1$, trois fois.
+3. Moyennes $(2,2)$, $(5,5)$, $(8,8)$ : $r=1$. Trois niveaux, trois réponses : $0{,}71$, $-1$ et $1$. Une corrélation entre **moyennes** de groupes ne dit rien, à elle seule, des individus, et elle est souvent plus forte. C'est encore l'erreur écologique du chapitre 1.
+
+::: {#exr-selection}
+## Une corrélation fabriquée
+
+Seize candidats ont toutes les combinaisons possibles d'une note de mathématiques $x$ et d'une note de français $y$, de 1 à 4.
+
+1. Calculer $r$ sur les seize candidats.
+2. On admet ceux dont la somme est au moins 6. Calculer $r$ parmi les admis.
+3. Un professeur de l'école conclut : « les bons en mathématiques sont mauvais en français ». Répondre.
+:::
+
+**Solution.**
+
+1. $x$ et $y$ sont indépendants dans le tableau : $r=0$.
+2. Admis : $(2,4),(3,3),(4,2),(3,4),(4,3),(4,4)$. $\bar x=\bar y=\frac{10}3$ ; moyenne des produits $\frac{65}6$ ; $s_{xy}=\frac{65}6-\frac{100}9=-\frac5{18}$ ; $s_x^2=\frac{70}6-\frac{100}9=\frac59$. $r=-0{,}5$.
+3. C'est la sélection qui a créé le lien : pour être admis avec une note faible, il fallait être fort dans l'autre matière. Dans la population, il n'y a rien.
+
+::: {#exr-bruit2}
+## Mal mesurer affaiblit
+
+On veut étudier $x$, mais on observe $x'=x+e$, où l'erreur $e$ n'est corrélée ni à $x$ ni à $y$.
+
+1. Montrer que $s_{x'y}=s_{xy}$.
+2. En déduire que $r_{x'y}=r_{xy}\sqrt{\dfrac{s_x^2}{s_x^2+s_e^2}}$.
+3. Application : $r_{xy}=0{,}6$, et la variance de l'erreur est le tiers de celle de $x$.
+:::
+
+**Solution.**
+
+1. $s_{x'y}=s_{xy}+s_{ey}=s_{xy}$.
+2. $s_{x'}^2=s_x^2+s_e^2$, et l'on fait le quotient.
+3. $0{,}6\times\sqrt{0{,}75}\approx0{,}52$. Une corrélation observée est souvent plus faible que la vraie. Il en ira de même de la pente d'une régression : on parle de biais d'**atténuation**.
+
+::: {#exr-glaces}
+## Glaces et noyades
+
+Sur douze mois, on note les ventes de glaces $x$, les noyades $y$ et la température $z$. On trouve $r_{xy}=0{,}60$, $r_{xz}=0{,}80$ et $r_{yz}=0{,}75$ (exemple construit).
+
+1. Calculer la corrélation partielle de $x$ et $y$ à température donnée.
+2. Faut-il interdire les glaces ?
+3. Un autre jeu de données a les mêmes $r_{xz}$ et $r_{yz}$, mais $r_{xy}=0{,}9$. Calculer $r_{xy\cdot z}$.
+:::
+
+**Solution.**
+
+1. $0{,}60-0{,}80\times0{,}75=0$ : la corrélation partielle est nulle.
+2. Non : la chaleur explique les deux.
+3. $\frac{0{,}9-0{,}6}{\sqrt{0{,}36}\sqrt{0{,}4375}}=\frac{0{,}3}{0{,}6\times0{,}661}\approx0{,}76$. Il resterait un lien fort que la température n'explique pas.
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-triangle] | Matrice positive | Quelles corrélations sont possibles ensemble |
+| [-@exr-cosinus] | Produit scalaire | Cosinus et corrélation |
+| [-@exr-tendances] | Limite | Pourquoi deux tendances se corrèlent toujours |
+| [-@exr-paires] | Double somme | La covariance sans les moyennes |
+| [-@exr-fileau] | Récurrence | Une covariance calculée au fil de l'eau |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-triangle}
+## Trois corrélations ensemble
+
+1. Montrer que $1+2r_{xy}r_{xz}r_{yz}-r_{xy}^2-r_{xz}^2-r_{yz}^2\ge0$, en utilisant que $|r_{xy\cdot z}|\le1$.
+2. On donne $r_{xz}=0{,}8$ et $r_{yz}=0{,}6$. Entre quelles bornes est $r_{xy}$ ?
+3. La corrélation est-elle transitive : si $r_{xz}>0$ et $r_{yz}>0$, a-t-on $r_{xy}>0$ ? Donner une condition suffisante.
+:::
+
+**Solution.**
+
+1. $(r_{xy}-r_{xz}r_{yz})^2\le(1-r_{xz}^2)(1-r_{yz}^2)$ ; on développe et l'on simplifie $r_{xz}^2r_{yz}^2$. C'est le déterminant de $R$. Si $|r_{xz}|=1$ ou $|r_{yz}|=1$, l'expression est un carré changé de signe et nul : l'égalité a lieu.
+2. $0{,}48\pm\sqrt{0{,}36\times0{,}64}=0{,}48\pm0{,}48$ : entre 0 et $0{,}96$.
+3. Non en général. C'est vrai si $r_{xz}r_{yz}>\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}$, c'est-à-dire si $r_{xz}^2+r_{yz}^2>1$.
+
+::: {#exr-cosinus}
+## Cosinus et corrélation
+
+Trois textes sont décrits par le nombre d'occurrences de trois mots : $a=(3,1,2)$, $b=(6,2,4)$, $c=(4,2,3)$.
+
+1. Calculer $\cos(a,b)$ et $\cos(a,c)$.
+2. Calculer les corrélations $r_{ab}$ et $r_{ac}$.
+3. Quelle transformation laisse $r$ inchangé, mais pas le cosinus ? Quand les deux coïncident-ils ?
+:::
+
+**Solution.**
+
+1. $b=2a$ : cosinus 1. $\cos(a,c)=\frac{12+2+6}{\sqrt{14}\sqrt{29}}=\frac{20}{20{,}15}\approx0{,}993$.
+2. $r_{ab}=1$. $c=a+(1,1,1)$ : $r_{ac}=1$.
+3. Ajouter une constante. Ils coïncident quand les vecteurs sont déjà centrés. Le cosinus garde l'information du niveau moyen ; la corrélation l'efface. Selon le problème, c'est un défaut ou une qualité.
+
+::: {#exr-tendances}
+## Deux tendances
+
+Pour $t=1,\dots,n$, on pose $x_t=t+e_t$ et $y_t=t+f_t$, où $|e_t|\le M$ et $|f_t|\le M$, sans aucune autre hypothèse.
+
+1. Rappeler la variance de $1,2,\dots,n$.
+2. Montrer que $|s_{te}|\le s_tM$, et de même pour $f$.
+3. En déduire que $r_{xy}\to1$ quand $n\to+\infty$.
+:::
+
+**Solution.**
+
+1. $s_t^2=\frac{n^2-1}{12}$.
+2. $|r_{te}|\le1$ donne $|s_{te}|\le s_ts_e$, et $s_e\le M$, car la variance est au plus la moyenne des carrés.
+3. $s_{xy}=s_t^2+s_{tf}+s_{te}+s_{ef}$, et les trois derniers termes sont au plus $2Ms_t+M^2$ en valeur absolue. Divisé par $s_t^2$, tout tend vers 1 ; il en va de même de $s_x^2$ et de $s_y^2$. Les écarts $e$ et $f$ peuvent être opposés, liés ou sans rapport : la tendance commune écrase tout.
+
+::: {#exr-paires}
+## La covariance sans les moyennes
+
+1. Montrer que $s_{xy}=\dfrac1{2n^2}\displaystyle\sum_{i=1}^n\sum_{j=1}^n(x_i-x_j)(y_i-y_j)$.
+2. Interpréter.
+:::
+
+**Solution.**
+
+1. On développe : $\sum_{i,j}(x_iy_i-x_iy_j-x_jy_i+x_jy_j)=2n\sum x_iy_i-2\left(\sum x_i\right)\left(\sum y_j\right)=2n^2\left(\frac1n\sum x_iy_i-\bar x\bar y\right)$.
+2. On compare toutes les paires d'unités. Une paire est **concordante** si celle qui a le plus grand $x$ a aussi le plus grand $y$. La covariance pèse chaque paire par la taille des écarts. Si l'on ne garde que leur signe, on obtient le coefficient de Kendall : ce sera le chapitre 4.
+
+::: {#exr-fileau}
+## Au fil de l'eau
+
+Les données arrivent une à une. Soit $C_n=\sum_{i=1}^n(x_i-\bar x_n)(y_i-\bar y_n)$, où $\bar x_n$ et $\bar y_n$ sont les moyennes des $n$ premières valeurs.
+
+1. Montrer que $C_{n+1}=C_n+\dfrac n{n+1}(x_{n+1}-\bar x_n)(y_{n+1}-\bar y_n)$.
+2. Combien de nombres faut-il garder en mémoire pour calculer $r$ sur un milliard de lignes ?
+:::
+
+**Solution.**
+
+1. On applique la décomposition entre deux groupes : les $n$ premières unités et la dernière. Le terme entre groupes est $\frac{n\times1}{n+1}(\bar x_n-x_{n+1})(\bar y_n-y_{n+1})$ ; le groupe d'une seule unité n'ajoute rien.
+2. Six : $n$, les deux moyennes, les deux sommes de carrés et $C_n$. C'est ainsi que l'on traite des données trop grandes pour la mémoire ; et deux ordinateurs peuvent réunir leurs résultats par la même formule.
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. La covariance peut être supérieure à 1.
+2. Si $r=0$, il n'y a aucun lien entre $x$ et $y$.
+3. Si $y=5-2x$, alors $r=-2$.
+4. $r$ ne change pas si l'on ajoute 10 à toutes les valeurs de $x$.
+5. Si $r=0{,}9$, le nuage est proche d'une droite de pente $0{,}9$.
+6. $r_{xy}=r_{yx}$.
+7. Une corrélation de $-0{,}8$ traduit un lien plus fort qu'une corrélation de $0{,}5$.
+8. Si $r_{xy}=0{,}95$, $x$ est une cause de $y$.
+
+**Corrigé.** 1. Vrai : elle dépend des unités. 2. Faux : $y=x^2$. 3. Faux : $r=-1$. 4. Vrai : [théorème @thm-correlation]. 5. Faux : $r$ ne dit rien de la pente en unités réelles. 6. Vrai. 7. Vrai pour un lien linéaire : c'est $|r|$ qui compte. 8. Faux : tendance, troisième facteur, sélection...
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On donne $x=2,4,6,8$ et $y=3,7,5,9$.
+
+1. Calculer les moyennes et les variances. (6 points)
+2. Calculer la covariance de deux façons. (6 points)
+3. Calculer $r$. (3 points)
+4. Calculer la variance de $x+y$ et vérifier la formule. (5 points)
+
+**Corrigé.** 1. $\bar x=5$, $\bar y=6$ ; $s_x^2=5$, $s_y^2=\frac{9+1+1+9}4=5$. 2. Écarts : $\frac{9-1-1+9}4=4$ ; produits : $\frac{6+28+30+72}4-30=34-30=4$. 3. $r=\frac45=0{,}8$. 4. $x+y=5,11,11,17$, de moyenne 11 et de variance $\frac{36+0+0+36}4=18=5+5+8$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Six entreprises : effectif $x$ (dizaines de salariés) $1,2,3,4,5,9$ ; chiffre d'affaires $y$ $2,3,3,5,5,12$.
+
+1. Calculer $r$. (4 points)
+2. Recalculer sans la sixième entreprise. Commenter. (3 points)
+
+**Exercice 2 (7 points).**
+
+1. Démontrer que $s_{xy}=\frac1n\sum x_iy_i-\bar x\bar y$. (2 points)
+2. Démontrer que $-1\le r\le1$, et dire quand $r=1$. (3 points)
+3. Démontrer que $s^2_{x+y}=s_x^2+s_y^2+2s_{xy}$. (2 points)
+
+**Exercice 3 (6 points).** De 2000 à 2020, un chercheur trouve une corrélation de $0{,}97$ entre le nombre d'abonnés au téléphone mobile et l'espérance de vie dans un pays.
+
+1. Donner deux explications qui ne supposent aucun effet du téléphone. (2 points)
+2. Quel calcul simple proposer pour tester l'idée ? (2 points)
+3. Entre pays, la même année, la corrélation est $0{,}6$. Cela prouve-t-il davantage ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\bar x=4$, $\bar y=5$ ; écarts $-3,-2,-1,0,1,5$ et $-3,-2,-2,0,0,7$. $s_x^2=\frac{40}6$, $s_y^2=\frac{66}6$, $s_{xy}=\frac{9+4+2+0+0+35}6=\frac{50}6$. $r=\frac{50}{\sqrt{40\times66}}\approx0{,}97$. 2. $\bar x=3$, $\bar y=3{,}6$ ; $\sum(x-\bar x)^2=10$, $\sum(y-\bar y)^2=7{,}2$, somme des produits 8 ; $r=\frac8{\sqrt{72}}\approx0{,}94$. La grande entreprise fournit 70 % de la somme des produits, mais le lien tient sans elle.
+
+*Exercice 2.* Voir la [proposition @prp-covariance] et le [théorème @thm-correlation].
+
+*Exercice 3.* 1. Deux tendances croissantes ; un facteur commun, comme le revenu. 2. Corréler les variations annuelles. 3. Il n'y a plus de tendance, mais le facteur commun reste : les pays riches ont à la fois plus de téléphones et une vie plus longue. Il faudrait au moins raisonner à revenu donné.
+
+### Problème : la covariance entre et dans les zones {.unnumbered}
+
+Une population de $n$ unités est partagée en $K$ groupes, de tailles $n_k$, de moyennes $\bar x_k$ et $\bar y_k$, et de covariances $s_{xy,k}$.
+
+1. Démontrer que
+$$s_{xy}=\underbrace{\sum_k\frac{n_k}n\,s_{xy,k}}_{\text{dans les groupes}}+\underbrace{\sum_k\frac{n_k}n\,(\bar x_k-\bar x)(\bar y_k-\bar y)}_{\text{entre les groupes}}.$$
+2. Quelle formule connue retrouve-t-on si $y=x$ ?
+3. On reprend les zones de l'[exemple @exm-zones2]. Les moyennes $(\bar x_k,\bar y_k)$ sont : Nord $(61{,}69\,;22{,}00)$ ; Hauts-Plateaux $(65{,}84\,;27{,}81)$ ; Sud $(71{,}89\,;19{,}43)$ ; ensemble $(64{,}81\,;23{,}22)$. Calculer les deux termes.
+4. Les différences **entre** zones expliquent-elles le lien national ?
+5. Donner un exemple de deux groupes où les deux termes sont de signes contraires et se compensent exactement.
+
+**Corrigé.**
+
+1. Dans le groupe $k$, on écrit $x_i-\bar x=(x_i-\bar x_k)+(\bar x_k-\bar x)$, et de même pour $y$. En développant, les termes croisés s'annulent, car la somme des écarts à la moyenne du groupe est nulle.
+2. La décomposition de la variance, de *Statistique descriptive I*.
+3. Dans : $\frac{25\times(-62{,}33)+14\times5{,}16+9\times(-33{,}04)}{48}\approx-37{,}2$. Entre : $\frac{25\times(-3{,}12)(-1{,}22)+14\times1{,}03\times4{,}59+9\times7{,}08\times(-3{,}79)}{48}\approx\frac{95{,}2+66{,}2-241{,}5}{48}\approx-1{,}7$. Le total est $-38{,}8$, comme annoncé.
+4. Non : 96 % de la covariance vient de l'**intérieur** des zones, surtout du Nord. Comparer trois moyennes de zone n'aurait presque rien montré.
+5. A : $(0,1)$ et $(1,0)$ ; B : $(1,2)$ et $(2,1)$. Dans chaque groupe, $s_{xy,k}=-\frac14$. Entre les groupes, les moyennes sont $\left(\frac12,\frac12\right)$ et $\left(\frac32,\frac32\right)$ : $+\frac14$. La covariance totale est nulle, et pourtant chaque groupe est parfaitement aligné. Une corrélation nulle peut cacher deux liens forts.
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+x <- w$urbanisation; y <- w$analphabetisme; z <- w$zone
+C <- function(a, b) mean((a - mean(a)) * (b - mean(b)))
+mx <- ave(x, z); my <- ave(y, z)
+round(c(dans = mean((x - mx) * (y - my)), entre = C(mx, my), total = C(x, y)), 2)
+p <- w$population / sum(w$population)
+Cp <- function(a, b) sum(p * (a - sum(p * a)) * (b - sum(p * b)))
+round(c(r = cor(x, y), r_dans = cor(x - mx, y - my), r_pondere = Cp(x, y) / sqrt(Cp(x, x) * Cp(y, y))), 2)
+#>   dans  entre  total
+#> -37.16  -1.67 -38.83
+#>         r    r_dans r_pondere
+#>     -0.50     -0.60     -0.65
+```
+
+La dernière valeur pondère chaque wilaya par sa population : le lien est plus fort, car les grandes wilayas du Nord y comptent davantage. Avant d'annoncer un coefficient, on dit ce que l'on a pondéré : ici, des **wilayas** ou des **habitants**.
