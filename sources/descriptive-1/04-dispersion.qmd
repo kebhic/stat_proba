@@ -1,0 +1,978 @@
+# Variance, écart-type et étendue interquartile {#sec-dispersion}
+
+En 2008, le taux d'urbanisation moyen des wilayas est de 61,7 % au Nord et de 65,8 % sur les Hauts-Plateaux. Les deux chiffres se ressemblent. Les deux
+régions, non. Sur les Hauts-Plateaux, toutes les wilayas sont entre 53 % et 75 %. Au Nord, elles vont de 38 % à 94 %. La moyenne cache la
+différence : ce n'est pas le centre qui a changé, c'est l'**étalement**.
+
+Une moyenne donnée seule est donc une demi-information. Ce chapitre apprend à mesurer l'autre moitié. La variance vient en premier, parce qu'elle
+a une propriété rare : elle se **décompose**. On peut dire quelle part des différences entre wilayas tient à leur région. Cette question,
+posée à d'autres données, deviendra le $R^2$ de la régression.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=40mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b,fill=peche,text width=52mm](a) at (0,0){\textbf{À quelle distance du centre sont les données ?}};
+\node[b](v) at (-5,-2.3){\textbf{Variance, écart-type}\\autour de la moyenne};
+\node[b](i) at (0,-2.3){\textbf{Écart interquartile}\\autour de la médiane};
+\node[b](c) at (5,-2.3){\textbf{Coefficient de variation}\\en proportion du centre};
+\node[b](v2) at (-5,-4.5){\textbf{Décomposer}\\entre et dans les groupes};
+\node[b](i2) at (0,-4.5){\textbf{Dessiner}\\la boîte à moustaches};
+\node[b](c2) at (5,-4.5){\textbf{Standardiser}\\comparer sans unité};
+\draw[->](a)--(v);\draw[->](a)--(i);\draw[->](a)--(c);\draw[->](v)--(v2);\draw[->](i)--(i2);\draw[->](c)--(c2);
+\end{tikzpicture}
+```
+
+Carte du chapitre. En haut, les mesures ; en bas, ce qu'elles permettent de faire.
+:::
+
+::: {.reperes titre="nommer la dispersion"}
+**1853.** Irénée-Jules Bienaymé publie une inégalité qui borne la part des valeurs éloignées de la moyenne [@mactutor_bienayme].
+
+**1867.** Pafnouti Tchebychev la publie à son tour, en russe et en français [@mactutor_bienayme].
+
+**1894.** Karl Pearson emploie le terme *standard deviation* [@pearson1894].
+
+**1918.** Ronald Fisher nomme *variance* le carré de l'écart-type. Son but est de séparer les causes de la variabilité [@fisher1918; @miller_v].
+
+**1952.** Mary Eleanor Spear dessine des barres d'étendue. John Tukey en tire la boîte à moustaches en 1970 et la publie en 1977 [@wickham_boxplots; @tukey1977].
+:::
+
+```{=latex}
+\begin{portrait}{l’inspecteur général qui borna les écarts}{IB}{\textbf{I.-J. Bienaymé}\\1796–1878\\[3pt]Paris}\tcblower
+```
+
+Bienaymé entre au ministère des Finances à la mort de son père. Il y devient inspecteur général en 1834, perd son poste après la révolution de
+1848, y revient, puis le quitte pour de bon en 1852. La même année, il est élu à l'Académie des sciences. Il n'a publié que 23 articles
+[@mactutor_bienayme].
+
+**Dans ce chapitre.** Son inégalité ([théorème @thm-bienayme]) ne suppose rien sur la forme des données. Quatorze ans la séparent de celle de Tchebychev, dont le nom est souvent cité seul.
+
+```{=latex}
+\end{portrait}
+```
+
+## Variance et écart-type {#sec-variance}
+
+### Mesurer un écart moyen
+
+L'écart moyen à la moyenne, $\frac1n\sum(x_i-\overline x)$, est toujours nul ([proposition @prp-moyenne]) : il ne mesure rien. Il faut rendre les écarts positifs. On les élève au carré, comme on l'a fait pour définir la moyenne.
+
+::: {#def-variance}
+## Variance, écart-type
+
+La **variance** de la série $x_1,\dots,x_n$ est la moyenne des carrés des écarts à la moyenne :
+$$s^2=\operatorname{Var}(x)=\frac1n\sum_{i=1}^n(x_i-\overline x)^2.$$
+L'**écart-type** est sa racine carrée, $s=\sqrt{s^2}$. Avec des fréquences, $s^2=\sum_kf_k(x_k-\overline x)^2$.
+:::
+
+La variance est dans le **carré** de l'unité : des habitants au carré, des dinars au carré. L'écart-type revient à l'unité des données. On calcule avec la première, on interprète avec le second.
+
+::: {#prp-variance}
+## Propriétés de la variance
+
+1. $s^2\ge0$, et $s^2=0$ si et seulement si toutes les valeurs sont égales.
+2. **Formule de calcul.** $s^2=\overline{x^2}-\overline x^2$ : la moyenne des carrés moins le carré de la moyenne.
+3. **Changement affine.** $\operatorname{Var}(ax+b)=a^2\operatorname{Var}(x)$, donc l'écart-type est multiplié par $|a|$.
+4. **Sans la moyenne.** $s^2=\dfrac1{2n^2}\displaystyle\sum_{i=1}^n\sum_{j=1}^n(x_i-x_j)^2$.
+:::
+
+::: {.proof}
+*Point 1.* Une somme de carrés est positive, et nulle si et seulement si chaque terme est nul, c'est-à-dire $x_i=\overline x$ pour tout $i$.
+
+*Point 2.* Le [théorème @thm-moindres] avec $a=0$ donne $\sum x_i^2=\sum(x_i-\overline x)^2+n\overline x^2$. On divise par $n$.
+
+*Point 3.* La moyenne de $ax+b$ est $a\overline x+b$. L'écart devient $a(x_i-\overline x)$, et son carré est multiplié par $a^2$.
+
+*Point 4.* Pour $j$ fixé, le [théorème @thm-moindres] avec $a=x_j$ donne $\sum_i(x_i-x_j)^2=ns^2+n(\overline x-x_j)^2$. On somme sur $j$ : $n^2s^2+n\cdot ns^2=2n^2s^2$.
+:::
+
+Le point 3 dit que déplacer toutes les données ne change pas leur dispersion. Le point 4 dit que la variance mesure les différences des unités **entre elles**, sans parler de centre.
+
+::: {#exm-menages4}
+## Vingt ménages, à la main
+
+Calculer la variance et l'écart-type du nombre de personnes des vingt ménages ([tableau @tbl-menages]).
+:::
+
+**Résolution.** On sait que $\overline x=\frac{89}{20}=4{,}45$. On complète le tableau par une colonne $n_kx_k^2$.
+
+| $x_k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Total |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| $n_k$ | 1 | 1 | 3 | 6 | 4 | 3 | 1 | 1 | 20 |
+| $n_kx_k$ | 1 | 2 | 9 | 24 | 20 | 18 | 7 | 8 | 89 |
+| $n_kx_k^2$ | 1 | 4 | 27 | 96 | 100 | 108 | 49 | 64 | 449 |
+
+$$s^2=\frac{449}{20}-4{,}45^2=22{,}45-19{,}8025=2{,}6475,\qquad s=\sqrt{2{,}6475}\approx1{,}63\text{ personne}.$$
+
+*Lecture.* Un ménage s'écarte de la moyenne de 1,63 personne, au sens quadratique. Ce n'est pas l'écart absolu moyen, qui vaut $\frac{25{,}9}{20}\approx1{,}30$.
+
+### Lecture matricielle
+
+Soit $C=I-\frac1n\mathbf 1\mathbf 1^\top$ la matrice de centrage de l'[exercice @exr-projection3]. Le vecteur des écarts est $Cx$. Comme $C$ est symétrique et $C^2=C$,
+$$s^2=\frac1n\lVert Cx\rVert^2=\frac1n\,x^\top C\,x.$$
+L'écart-type est donc une **longueur** : celle du vecteur des écarts, divisée par $\sqrt n$. Sur la [figure @fig-projection], c'est le côté en pointillés. Avec plusieurs variables rangées en colonnes dans $X$, la même formule $\frac1nX^\top CX$ donnera la matrice des variances et covariances.
+
+### Diviser par $n$ ou par $n-1$ ?
+
+::: {.attention titre="var() ne donne pas la même chose partout"}
+En R, `var` et `sd` divisent par $n-1$. En Python, `numpy.var` divise par $n$, mais la méthode `var` de pandas divise par $n-1$. Les deux ont un sens.
+
+- On **décrit** les $n$ unités que l'on a : on divise par $n$. C'est le cas de ce livre, et des 48 wilayas, qui sont toute la population.
+- On **estime** la variance d'une population à partir d'un échantillon : on divise par $n-1$. L'[exercice @exr-nmoinsun] montre pourquoi sur un exemple complet.
+
+On passe de l'une à l'autre en multipliant par $\frac n{n-1}$. Pour $n=48$, l'écart-type change de 1 %.
+:::
+
+```r
+x <- rep(1:8, c(1, 1, 3, 6, 4, 3, 1, 1)); n <- length(x)
+c(s2 = mean((x - mean(x))^2), calcul = mean(x^2) - mean(x)^2, var_R = var(x))
+round(sqrt(mean((x - mean(x))^2)), 3)
+C <- diag(n) - matrix(1 / n, n, n)
+drop(t(x) %*% C %*% x) / n
+#>       s2   calcul    var_R
+#> 2.647500 2.647500 2.786842
+#> [1] 1.627
+#> [1] 2.6475
+```
+
+```python
+import numpy as np
+x = np.repeat(np.arange(1, 9), [1, 1, 3, 6, 4, 3, 1, 1]); n = len(x)
+print(x.var().round(4), x.var(ddof=1).round(6), x.std().round(3))
+C = np.eye(n) - np.ones((n, n)) / n
+print((x @ C @ x / n).round(4), (((x[:, None] - x) ** 2).sum() / (2 * n ** 2)).round(4))
+#> 2.6475 2.786842 1.627
+#> 2.6475 2.6475
+```
+
+## Décomposer la variance {#sec-decomposition}
+
+Les 48 taux d'urbanisation ont une variance de 198,53. Les wilayas sont réparties en trois zones. Quelle part de cette variance vient des différences **entre** zones, et quelle part des différences **dans** chaque zone ?
+
+::: {#thm-decomposition}
+## Décomposition de la variance
+
+On répartit les $n$ unités en $G$ groupes, d'effectifs $n_g$, de moyennes $\overline x_g$ et de variances $s_g^2$. Alors
+$$s^2=\underbrace{\sum_{g=1}^G\frac{n_g}n\,s_g^2}_{\text{intragroupe}}+\underbrace{\sum_{g=1}^G\frac{n_g}n\,(\overline x_g-\overline x)^2}_{\text{intergroupe}}.$$
+:::
+
+::: {.proof}
+On applique le [théorème @thm-moindres] à chaque groupe, avec $a=\overline x$ :
+$$\sum_{i\in g}(x_i-\overline x)^2=n_gs_g^2+n_g(\overline x_g-\overline x)^2.$$
+On additionne sur les groupes. Chaque unité est dans un groupe et un seul : le membre de gauche devient $\sum_{i=1}^n(x_i-\overline x)^2=ns^2$. On divise par $n$.
+:::
+
+::: {.pas titre="La preuve, pas à pas"}
+1. **Le geste.** La même identité depuis le chapitre 3 : l'erreur autour d'un mauvais centre vaut l'erreur autour du bon, plus une pénalité.
+2. **Le mauvais centre.** Ici, c'est la moyenne générale, vue depuis un groupe.
+3. **La lecture.** Le premier terme est ce qui reste quand on connaît le groupe. Le second est ce que le groupe a appris.
+:::
+
+::: {#def-rapport}
+## Rapport de corrélation
+
+Si $s^2>0$, le **rapport de corrélation** de la variable avec les groupes est
+$$\eta^2=\frac{\text{variance intergroupe}}{\text{variance totale}}\in[0,1].$$
+:::
+
+Il vaut 0 si tous les groupes ont la même moyenne, et 1 si chaque groupe est constant.
+
+::: {#exm-zones4}
+## L'urbanisation et les trois zones
+
+| Zone | $n_g$ | Moyenne | Variance | Écart-type |
+|:--|--:|--:|--:|--:|
+| Nord | 25 | 61,692 | 221,916 | 14,90 |
+| Hauts-Plateaux | 14 | 65,837 | 37,441 | 6,12 |
+| Sud | 9 | 71,887 | 305,443 | 17,48 |
+| **Ensemble** | **48** | **64,8125** | | |
+
+Calculer les deux termes de la décomposition, puis $\eta^2$.
+:::
+
+**Résolution.**
+$$\text{intra}=\frac{25\times221{,}916+14\times37{,}441+9\times305{,}443}{48}=\frac{8\,821{,}06}{48}\approx183{,}77.$$
+Les écarts des moyennes à $64{,}8125$ sont $-3{,}1205$, $1{,}0246$ et $7{,}0742$ :
+$$\text{inter}=\frac{25\times9{,}7375+14\times1{,}0498+9\times50{,}0440}{48}\approx\frac{708{,}53}{48}\approx14{,}76.$$
+Total : $198{,}53$, comme prévu. $\eta^2=\frac{14{,}76}{198{,}53}\approx0{,}074$.
+
+*Lecture.* Dix points séparent la moyenne du Sud de celle du Nord, et pourtant la zone n'explique que 7,4 % de la variance. L'essentiel des différences est **à l'intérieur** des zones.
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+v <- function(x) mean((x - mean(x))^2)
+u <- w$urbanisation; n <- table(w$zone)
+intra <- sum(n * tapply(u, w$zone, v)) / 48
+inter <- sum(n * (tapply(u, w$zone, mean) - mean(u))^2) / 48
+round(c(intra = intra, inter = inter, total = v(u), eta2 = inter / v(u)), 4)
+round(summary(lm(urbanisation ~ zone, data = w))$r.squared, 4)
+#>    intra    inter    total     eta2
+#> 183.7723  14.7611 198.5334   0.0744
+#> [1] 0.0744
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+u = np.array([float(r["urbanisation"]) for r in w]); z = np.array([r["zone"] for r in w])
+g = [u[z == k] for k in ("Nord", "Hauts-Plateaux", "Sud")]
+intra = sum(len(x) * x.var() for x in g) / 48
+inter = sum(len(x) * (x.mean() - u.mean()) ** 2 for x in g) / 48
+print(round(intra, 4), round(inter, 4), round(u.var(), 4), round(inter / u.var(), 4))
+#> 183.7723 14.7611 198.5334 0.0744
+```
+
+::: {.application titre="du rapport de corrélation au R²"}
+La dernière ligne du code R ajuste une régression sur la zone et retrouve $0{,}0744$. Ce n'est pas un hasard : l'[exercice @exr-indicatrices] a montré que régresser sur des indicatrices donne la moyenne de chaque groupe. Le $R^2$ de cette régression **est** $\eta^2$. En apprentissage, l'algorithme des
+$k$-moyennes fait le chemin inverse : il cherche les groupes qui rendent la variance intragroupe la plus petite ([exercice @exr-kmoyennes]).
+:::
+
+## Ce que l'écart-type garantit {#sec-bienayme}
+
+Connaître $\overline x$ et $s$ sans voir les données, que peut-on en dire ? Plus qu'on ne croit.
+
+::: {#thm-bienayme}
+## Inégalité de Bienaymé-Tchebychev
+
+Pour toute série d'écart-type $s>0$ et tout $k>0$, la proportion des valeurs telles que $|x_i-\overline x|\ge ks$ est au plus $\dfrac1{k^2}$.
+:::
+
+::: {.proof}
+Soit $m$ le nombre de ces valeurs. On ne garde qu'elles dans la somme des carrés : les autres termes sont positifs, on peut les oublier.
+$$ns^2=\sum_{i=1}^n(x_i-\overline x)^2\ge\sum_{i\,:\,|x_i-\overline x|\ge ks}(x_i-\overline x)^2\ge m\,k^2s^2.$$
+On divise par $nk^2s^2>0$ : $\frac mn\le\frac1{k^2}$.
+:::
+
+Au moins 75 % des valeurs sont donc à **moins** de deux écarts-types de la moyenne, et au moins 88,8 % à moins de trois. Le résultat n'a d'intérêt que pour $k>1$.
+
+::: {#exm-bornes}
+## La borne et la réalité
+
+Pour les 48 wilayas, comparer la borne au nombre réel de valeurs éloignées, pour la population et pour l'urbanisation.
+:::
+
+**Résolution.** Pour $k=2$, la borne est $\frac{48}4=12$ wilayas.
+
+::: {#tbl-bornes tbl-colwidths="[16,24,30,30]"}
+
+| $k$ | Borne $48/k^2$ | Population : nombre réel | Urbanisation : nombre réel |
+|--:|--:|--:|--:|
+| 1,5 | 21,3 | 3 | 8 |
+| 2 | 12 | 1 | 3 |
+| 3 | 5,3 | 1 | 0 |
+
+Nombre de wilayas à au moins $k$ écarts-types de la moyenne.
+:::
+
+La borne est large : c'est le prix d'un énoncé vrai pour **toutes** les séries. On ne peut pourtant pas l'améliorer en général. Pour $0,0,0,0,0,0,-1,1$, on a $\overline x=0$, $s=\frac12$, et 2 valeurs sur 8 sont à $2s$ : exactement $\frac14$.
+
+::: {.attention titre="« 68, 95, 99,7 » n'est pas une loi générale"}
+On lit souvent que 95 % des données sont à moins de deux écarts-types de la moyenne. C'est vrai pour une distribution **normale**. Pour une série quelconque, on n'est sûr que de 75 %. Avant d'employer la règle, on regarde la forme.
+:::
+
+::: {#prp-moymed}
+## Moyenne et médiane sont à moins d'un écart-type
+
+Pour toute série, si $M$ est une médiane, $|\overline x-M|\le s$.
+:::
+
+::: {.proof}
+L'[exercice @exr-ecartmm] donne $|\overline x-M|\le\frac1n\sum_i|x_i-\overline x|$. Posons $e_i=|x_i-\overline x|$. La variance des $e_i$ est positive, donc $\overline e^2\le\overline{e^2}=s^2$, soit $\overline e\le s$.
+:::
+
+Pour la population des wilayas, l'écart entre les deux centres est de $61\,875$ habitants, pour un écart-type de $463\,104$.
+
+## Comparer ce qui n'a pas la même échelle {#sec-standard}
+
+### Le coefficient de variation
+
+Un écart-type de 14 points d'urbanisation est-il plus grand qu'un écart-type de 463 104 habitants ? La question n'a pas de sens : les unités diffèrent. On rapporte alors l'écart-type à la moyenne.
+
+::: {#def-cv}
+## Coefficient de variation
+
+Pour une variable d'échelle de **rapport**, de moyenne $\overline x>0$, le **coefficient de variation** est $CV=\dfrac s{\overline x}$.
+:::
+
+C'est un nombre sans unité : il ne change pas si l'on compte en milliers. Pour les wilayas :
+
+| Variable | Moyenne | Écart-type | $CV$ |
+|:--|--:|--:|--:|
+| Population | 710 001 | 463 104 | 65,2 % |
+| Urbanisation (%) | 64,81 | 14,09 | 21,7 % |
+| Analphabétisme (%) | 23,22 | 5,52 | 23,8 % |
+
+L'urbanisation et l'analphabétisme sont, en proportion, aussi dispersés l'un que l'autre. La population l'est trois fois plus.
+
+### Les données standardisées
+
+::: {#def-standard}
+## Valeur centrée réduite
+
+Si $s>0$, la **valeur standardisée** (centrée réduite) de $x_i$ est $z_i=\dfrac{x_i-\overline x}s$.
+:::
+
+Elle dit à combien d'écarts-types de la moyenne se trouve l'unité, et de quel côté.
+
+::: {#prp-standard}
+## Moyenne 0, variance 1
+
+La série $z_1,\dots,z_n$ a pour moyenne 0 et pour variance 1. Elle ne change pas si l'on remplace $x$ par $ax+b$ avec $a>0$.
+:::
+
+::: {.proof}
+$z=\frac1sx-\frac{\overline x}s$ est une transformation affine : sa moyenne est $\frac{\overline x}s-\frac{\overline x}s=0$, et sa variance $\frac1{s^2}s^2=1$. Pour $y=ax+b$ avec $a>0$ : $\frac{y_i-\overline y}{s_y}=\frac{a(x_i-\overline x)}{as}=z_i$.
+:::
+
+::: {#exm-z}
+## Où Alger est-elle la plus à part ?
+
+Pour Alger, la population est de 2 988 145 habitants, l'urbanisation de 94,3 % et l'analphabétisme de 11,6 %. Pour quelle variable est-elle la plus éloignée des autres wilayas ?
+:::
+
+**Résolution.**
+$$z_{\text{pop}}=\frac{2\,988\,145-710\,001}{463\,104}\approx4{,}92,\quad z_{\text{urb}}=\frac{94{,}3-64{,}8125}{14{,}09}\approx2{,}09,\quad z_{\text{ana}}=\frac{11{,}6-23{,}217}{5{,}524}\approx-2{,}10.$$
+C'est par sa population. L'urbanisation et l'analphabétisme la placent à la même distance, de part et d'autre de la moyenne.
+
+::: {.attention titre="standardiser ne rend pas normal"}
+La standardisation déplace et change l'échelle. Elle ne change pas la **forme** : une série asymétrique le reste. « Centrée réduite » ne veut pas dire « gaussienne ».
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+X <- w[, c("population", "urbanisation", "analphabetisme")]
+m <- colMeans(X); s <- sapply(X, function(x) sqrt(mean((x - mean(x))^2)))
+round(100 * s / m, 1)
+Z <- scale(X, center = m, scale = s)
+round(Z[w$wilaya == "Alger", ], 2)
+#>     population   urbanisation analphabetisme
+#>           65.2           21.7           23.8
+#>     population   urbanisation analphabetisme
+#>           4.92           2.09          -2.10
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+X = np.array([[float(r[k]) for k in ("population", "urbanisation", "analphabetisme")] for r in w])
+m, s = X.mean(axis=0), X.std(axis=0)
+Z = (X - m) / s
+print((100 * s / m).round(1), Z[15].round(2))
+print(np.abs(Z.mean(axis=0)).max() < 1e-12, Z.var(axis=0).round(12))
+#> [65.2 21.7 23.8] [ 4.92  2.09 -2.1 ]
+#> True [1. 1. 1.]
+```
+
+::: {.application titre="normaliser les entrées d'un modèle"}
+Un réseau de neurones ou une régression pénalisée apprend mal si une variable est en millions et l'autre en pourcentages. On standardise donc les entrées. La règle à ne pas oublier : $\overline x$ et $s$ se calculent sur les données d'**apprentissage** seules, puis s'appliquent telles quelles aux données de test. Les calculer sur
+l'ensemble ferait entrer dans l'apprentissage une information venue du test.
+:::
+
+## Des mesures qui résistent {#sec-resistantes}
+
+::: {#def-iqr}
+## Étendue, écart interquartile, écart absolu médian
+
+- L'**étendue** est $x_{(n)}-x_{(1)}$.
+- L'**écart interquartile** (ou étendue interquartile) est $EI=Q_3-Q_1$.
+- L'**écart absolu médian** est la médiane des $|x_i-M|$, où $M$ est la médiane. On le note $MAD$.
+:::
+
+L'écart interquartile est la largeur de la moitié centrale des données. Si l'on multiplie les valeurs par $a>0$, les trois mesures sont multipliées par $a$ ; si l'on ajoute une constante, elles ne changent pas.
+
+::: {#exm-alger4}
+## Sans Alger, encore
+
+Comparer les quatre mesures de dispersion de la population, avec et sans Alger.
+:::
+
+**Résolution.** Avec les 48 wilayas, $Q_1=399\,714$ et $Q_3=898\,680$, donc $EI=498\,966$. Sans Alger, les rangs deviennent 12 et 36 parmi 47, et désignent les mêmes valeurs.
+
+| Mesure | Avec Alger | Sans Alger | Variation |
+|:--|--:|--:|--:|
+| Étendue | 2 938 996 | 1 440 830 | −51,0 % |
+| Écart-type $s$ | 463 104 | 325 968 | −29,6 % |
+| Écart interquartile $EI$ | 498 966 | 498 966 | 0,0 % |
+| Écart absolu médian $MAD$ | 249 483 | 247 834 | −0,7 % |
+
+Une wilaya sur 48 porte à elle seule la moitié de la variance : $325\,968^2$ est à peine la moitié de $463\,104^2$. L'écart est mis au **carré**, et Alger est loin.
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv")$population
+d <- function(x) { q <- quantile(x, c(.25, .75), type = 1, names = FALSE)
+  c(etendue = diff(range(x)), s = sqrt(mean((x - mean(x))^2)),
+    EI = diff(q), MAD = median(abs(x - median(x)))) }
+round(rbind(avec = d(p), sans = d(p[-16])))
+#>      etendue      s     EI    MAD
+#> avec 2938996 463104 498966 249483
+#> sans 1440830 325968 498966 247834
+```
+
+```python
+import csv, numpy as np
+p = np.array([int(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+def d(x):
+    q = np.quantile(x, [.25, .75], method="inverted_cdf")
+    return [round(float(v)) for v in (np.ptp(x), x.std(), q[1] - q[0], np.median(np.abs(x - np.median(x))))]
+print(d(p)); print(d(np.delete(p, 15)))
+#> [2938996, 463104, 498966, 249483]
+#> [1440830, 325968, 498966, 247834]
+```
+
+## La boîte à moustaches {#sec-boite}
+
+### Construction
+
+::: {#def-boite}
+## Boîte à moustaches
+
+On trace une boîte de $Q_1$ à $Q_3$, coupée par un trait à la médiane. On calcule les **clôtures**
+$$Q_1-1{,}5\,EI\quad\text{et}\quad Q_3+1{,}5\,EI.$$
+Les **moustaches** vont jusqu'à la plus petite et à la plus grande valeur situées entre les clôtures. Les valeurs au-delà, dites **atypiques**, sont marquées une à une.
+:::
+
+::: {#exm-boite}
+## Vingt-quatre délais
+
+Construire la boîte à moustaches des délais de l'[exercice @exr-delaisq], pour lesquels $Q_1=7$, $M=10$ et $Q_3=14$ jours.
+:::
+
+**Résolution.** $EI=7$. Clôtures : $7-10{,}5=-3{,}5$ et $14+10{,}5=24{,}5$. La plus petite valeur est 3 : la moustache gauche s'y arrête. La plus grande valeur sous $24{,}5$ est 21. Le délai de 25 jours est atypique.
+
+::: {#fig-boite}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=46mm,xmin=0,xmax=27,ymin=0,ymax=2.2,ytick=\empty,axis y line=none,xtick={3,7,10,14,21,25},xlabel={délai de livraison (jours)}]
+\draw[encre,line width=.9pt](axis cs:3,1)--(axis cs:7,1);\draw[encre,line width=.9pt](axis cs:14,1)--(axis cs:21,1);
+\draw[encre,line width=.9pt](axis cs:3,.75)--(axis cs:3,1.25);\draw[encre,line width=.9pt](axis cs:21,.75)--(axis cs:21,1.25);
+\draw[bleu,fill=bleuclair,line width=1pt](axis cs:7,.55)rectangle(axis cs:14,1.45);
+\draw[orange2,line width=2pt](axis cs:10,.55)--(axis cs:10,1.45);
+\fill[orange2](axis cs:25,1)circle(2.4pt);
+\draw[gris,dashed](axis cs:24.5,.3)--(axis cs:24.5,1.6);
+\node[font=\small,anchor=south]at(axis cs:7,1.5){$Q_1$};\node[font=\small,anchor=south,text=orange2]at(axis cs:10,1.5){$M$};\node[font=\small,anchor=south]at(axis cs:14,1.5){$Q_3$};
+\node[font=\small,anchor=south,text=gris]at(axis cs:23.4,1.62){clôture 24,5};
+\node[font=\small,anchor=north]at(axis cs:5,.7){moustache};
+\end{axis}
+\end{tikzpicture}
+```
+
+Anatomie d'une boîte à moustaches. La clôture ne se dessine pas d'habitude : on la montre ici pour voir pourquoi 25 est à part.
+:::
+
+::: {.lecture titre="pourquoi 1,5 ?"}
+C'est une convention de Tukey, pas un théorème. Pour une distribution normale, elle laisse environ 0,7 % des valeurs hors des clôtures. Sur 48 données normales, on en verrait donc une dans un cas sur trois environ ; sur 10 000, à peu près 70, sans que rien ne soit anormal.
+:::
+
+### Comparer trois zones d'un coup d'œil
+
+::: {#fig-zones4}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=66mm,xmin=30,xmax=100,ymin=.4,ymax=3.6,ytick={1,2,3},yticklabels={Sud (9),Hauts-Plateaux (14),Nord (25)},xtick={30,40,...,100},xlabel={taux d'urbanisation 2008 (\%)},xmajorgrids]
+\newcommand{\boite}[6]{\draw[encre,line width=.9pt](axis cs:#2,#1)--(axis cs:#3,#1)(axis cs:#5,#1)--(axis cs:#6,#1);\draw[encre,line width=.9pt](axis cs:#2,#1-.14)--(axis cs:#2,#1+.14)(axis cs:#6,#1-.14)--(axis cs:#6,#1+.14);\draw[bleu,fill=bleuclair,line width=1pt](axis cs:#3,#1-.27)rectangle(axis cs:#5,#1+.27);\draw[orange2,line width=2pt](axis cs:#4,#1-.27)--(axis cs:#4,#1+.27);}
+\boite{3}{38.11}{51.42}{58.28}{67}{89.18}
+\boite{2}{52.91}{61.94}{67.66}{69.67}{75.01}
+\boite{1}{55.29}{67.84}{68.76}{82.42}{96.2}
+\fill[orange2](axis cs:92.42,3)circle(2.2pt)(axis cs:94.3,3)circle(2.2pt)(axis cs:36.49,1)circle(2.2pt);
+\node[font=\small,anchor=south]at(axis cs:93.4,3.1){Oran, Alger};\node[font=\small,anchor=south]at(axis cs:36.6,1.1){Adrar};
+\end{axis}
+\end{tikzpicture}
+```
+
+L'urbanisation des wilayas par zone. Les quartiles suivent la [définition @def-quantile]. Source : RGPH 2008.
+:::
+
+On lit trois choses que les moyennes taisaient. Les Hauts-Plateaux sont **homogènes** : leur boîte est courte. Au Nord, Alger et Oran se détachent. Au Sud, l'écart est le plus grand, d'Adrar, rurale, à Ghardaïa, urbaine à 96,2 %.
+
+::: {.attention titre="atypique par rapport à quoi ?"}
+Sur l'ensemble des 48 wilayas, les clôtures sont $37{,}02$ et $89{,}26$, et cinq wilayas en sortent : Adrar, Oran, Tindouf, Alger, Ghardaïa. Dans leur propre zone, Tindouf et Ghardaïa n'ont rien d'atypique. Une valeur n'est jamais atypique en soi, mais par rapport à un groupe. Et une valeur atypique n'est pas une **erreur** :
+on la vérifie, on l'explique, on ne la supprime pas sans raison.
+:::
+
+::: {.attention titre="ce que la boîte ne montre pas"}
+Les séries $1,2,3,4,5,6,7,8,9$ et $1,3,3,3,5,7,7,7,9$ ont exactement la même boîte : $Q_1=3$, $M=5$, $Q_3=7$, moustaches en 1 et 9. La première est uniforme, la seconde a deux bosses. Quand la forme compte, on trace aussi l'histogramme.
+:::
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+boite <- function(x) { q <- quantile(x, c(.25, .75), type = 1, names = FALSE)
+  c(q[1] - 1.5 * diff(q), q[1], median(x), q[2], q[2] + 1.5 * diff(q)) }
+t(sapply(split(w$urbanisation, w$zone), boite))
+b <- boite(w$urbanisation); round(b, 3)
+w$wilaya[w$urbanisation < b[1] | w$urbanisation > b[5]]
+#>                  [,1]  [,2]  [,3]  [,4]    [,5]
+#> Hauts-Plateaux 50.345 61.94 67.66 69.67  81.265
+#> Nord           28.050 51.42 58.28 67.00  90.370
+#> Sud            45.970 67.84 68.76 82.42 104.290
+#> [1] 37.020 56.610 62.375 69.670 89.260
+#> [1] "Adrar"    "Alger"    "Oran"     "Tindouf"  "Ghardaia"
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+u = np.array([float(r["urbanisation"]) for r in w])
+z, nom = np.array([r["zone"] for r in w]), np.array([r["wilaya"] for r in w])
+def atypiques(c):
+    q1, q3 = np.quantile(u[c], [.25, .75], method="inverted_cdf"); e = 1.5 * (q3 - q1)
+    return [str(k) for k in nom[c][(u[c] < q1 - e) | (u[c] > q3 + e)]]
+print("ensemble", atypiques(z != ""))
+for k in ("Nord", "Hauts-Plateaux", "Sud"): print(k, atypiques(z == k))
+#> ensemble ['Adrar', 'Alger', 'Oran', 'Tindouf', 'Ghardaia']
+#> Nord ['Alger', 'Oran']
+#> Hauts-Plateaux []
+#> Sud ['Adrar']
+```
+
+Pour tracer la boîte elle-même : `boxplot(urbanisation ~ zone, data = w)` en R, `plt.boxplot` en Python. Leurs quartiles par défaut interpolent, et peuvent différer un peu des nôtres.
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Pour... | on... |
+|:--|:--|
+| calculer une variance à la main | prend la moyenne des carrés moins le carré de la moyenne ([proposition @prp-variance]) |
+| réunir des groupes | additionne intragroupe et intergroupe ([théorème @thm-decomposition]) |
+| mesurer ce qu'un groupe explique | calcule $\eta^2$ ([définition @def-rapport]) |
+| borner la part des valeurs lointaines, sans rien supposer | applique Bienaymé-Tchebychev ([théorème @thm-bienayme]) |
+| comparer des dispersions d'unités différentes | calcule le coefficient de variation ([définition @def-cv]) |
+| situer une unité dans plusieurs variables | standardise ([définition @def-standard]) |
+| décrire l'étalement malgré des valeurs extrêmes | prend l'écart interquartile ou le $MAD$ ([définition @def-iqr]) |
+| comparer plusieurs groupes en une figure | trace des boîtes à moustaches ([définition @def-boite]) |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices4}
+
+### Variance et écart-type
+
+::: {#exr-cinq}
+## Un premier calcul
+
+Soit la série $3,5,8,8,11$.
+
+1. Calculer la moyenne, puis la variance par la définition.
+2. Retrouver la variance par la formule de calcul.
+3. Sans nouveau calcul, donner l'écart-type de $103,105,108,108,111$ et de $30,50,80,80,110$.
+:::
+
+**Solution.**
+
+1. $\overline x=\frac{35}5=7$. Écarts : $-4,-2,1,1,4$. $s^2=\frac{16+4+1+1+16}5=\frac{38}5=7{,}6$.
+2. $\frac{9+25+64+64+121}5-49=\frac{283}5-49=56{,}6-49=7{,}6$.
+3. $s=\sqrt{7{,}6}\approx2{,}76$. Ajouter 100 ne change rien : $2{,}76$. Multiplier par 10 donne $27{,}6$.
+
+::: {#exr-salaires4}
+## Un tableau en classes
+
+Reprendre les 100 salaires de l'[exercice @exr-salaires] (en milliers de dinars), dont la moyenne par les centres est $51{,}9$.
+
+1. Calculer la variance par les centres, l'écart-type et le coefficient de variation.
+2. Quelle part de la variance vient des quatre salaires de la dernière classe ?
+:::
+
+**Solution.**
+
+1. $\overline{x^2}=0{,}12\cdot25^2+0{,}30\cdot35^2+0{,}36\cdot50^2+0{,}18\cdot80^2+0{,}04\cdot150^2=75+367{,}5+900+1152+900=3\,394{,}5$. Donc $s^2=3\,394{,}5-51{,}9^2=3\,394{,}5-2\,693{,}61=700{,}89$, $s\approx26{,}5$ et $CV\approx51\ \%$.
+2. $\frac{0{,}04\times(150-51{,}9)^2}{700{,}89}=\frac{384{,}94}{700{,}89}\approx55\ \%$. Quatre salariés sur cent font plus de la moitié de la variance.
+
+::: {#exr-hausse}
+## Une hausse, une prime
+
+On augmente tous les salaires précédents de 5 %, puis on ajoute une prime de 2 milliers de dinars.
+
+1. Que deviennent $\overline x$, $s$ et le $CV$ ?
+2. Laquelle des deux mesures réduit l'inégalité relative : la hausse ou la prime ?
+:::
+
+**Solution.**
+
+1. $\overline x=56{,}495$ ; $s=1{,}05\times26{,}474\approx27{,}80$ ; $CV=\frac{27{,}80}{56{,}495}\approx49{,}2\ \%$.
+2. La hausse proportionnelle laisse le $CV$ inchangé. La prime augmente $\overline x$ sans toucher à $s$ : elle seule fait baisser le $CV$.
+
+::: {#exr-cvtemp}
+## Un coefficient sans signification
+
+Deux relevés de température donnent 10 °C et 20 °C.
+
+1. Calculer le coefficient de variation en degrés Celsius.
+2. Convertir en degrés Fahrenheit ($F=1{,}8\,C+32$) et recommencer. Conclure.
+:::
+
+**Solution.**
+
+1. $\overline x=15$, $s=5$, $CV\approx33\ \%$.
+2. 50 °F et 68 °F : $\overline x=59$, $s=9$, $CV\approx15\ \%$. Le même temps qu'il fait donne deux réponses : l'échelle Celsius est d'intervalle, son zéro est arbitraire ([tableau @tbl-echelles]). Le $CV$ demande un vrai zéro.
+
+::: {#exr-entreprise4}
+## Femmes et hommes
+
+Dans l'entreprise de l'[exercice @exr-entreprise], les 40 femmes gagnent en moyenne 52 milliers de dinars, avec un écart-type de 6 ; les 60 hommes, 47, avec un écart-type de 8.
+
+1. Calculer l'écart-type des 100 salaires.
+2. Quelle part de la variance s'explique par le sexe ?
+:::
+
+**Solution.** La moyenne générale est 49.
+
+1. Intra : $0{,}4\times36+0{,}6\times64=52{,}8$. Inter : $0{,}4\times3^2+0{,}6\times2^2=6$. Total : $58{,}8$, donc $s\approx7{,}67$.
+2. $\eta^2=\frac6{58{,}8}\approx10{,}2\ \%$. Ce nombre décrit un écart ; il ne dit pas s'il vient de l'ancienneté, du poste ou d'une discrimination.
+
+### Bornes, scores et boîtes
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-sacs}
+## Des sacs de ciment
+
+Une machine remplit des sacs. Sur un lot, la masse moyenne est de 50 kg et l'écart-type de 0,5 kg.
+
+1. Quelle proportion de sacs, au plus, est à 1,5 kg ou plus de 50 kg ?
+2. Donner un intervalle qui contient à coup sûr au moins 99 % des sacs du lot.
+3. Que gagnerait-on à savoir que la distribution est normale ?
+:::
+
+**Solution.**
+
+1. $1{,}5=3s$ : au plus $\frac19\approx11{,}1\ \%$.
+2. $\frac1{k^2}=0{,}01$ donne $k=10$ : l'intervalle $]45\,;55[$.
+3. Un intervalle bien plus court : pour une loi normale, 99 % des valeurs sont à moins de $2{,}58$ écarts-types, soit $\pm1{,}29$ kg.
+
+::: {#exr-notes4}
+## Quelle est la meilleure note ?
+
+Un étudiant a 14 en mathématiques (moyenne du groupe 10, écart-type 4) et 13 en économie (moyenne 11, écart-type 1).
+
+1. Dans quelle matière est-il le mieux placé par rapport au groupe ?
+2. Quelle note de mathématiques vaudrait son 13 d'économie ?
+:::
+
+**Solution.**
+
+1. $z=\frac{14-10}4=1$ et $z=\frac{13-11}1=2$ : en économie.
+2. $10+2\times4=18$.
+
+::: {#exr-boites}
+## Dix notes
+
+Les notes d'un groupe sont $4,8,9,10,10,11,12,12,13,19$.
+
+1. Calculer $Q_1$, $M$, $Q_3$ et les clôtures.
+2. Décrire la boîte à moustaches.
+3. Faut-il écarter les valeurs atypiques avant de calculer la moyenne du groupe ?
+:::
+
+**Solution.**
+
+1. Rangs 3 et 8 : $Q_1=9$, $Q_3=12$ ; $M=\frac{10+11}2=10{,}5$. $EI=3$, clôtures $4{,}5$ et $16{,}5$.
+2. Boîte de 9 à 12, trait en $10{,}5$, moustaches en 8 et 13, points en 4 et 19.
+3. Non. Ce sont de vraies notes d'étudiants. On peut donner la médiane à côté de la moyenne, $10{,}8$, mais on n'efface personne.
+
+::: {#exr-ajout}
+## Une valeur de plus
+
+Une série de taille $n$ a pour moyenne $\overline x$ et pour variance $s^2>0$. On ajoute une valeur $t$.
+
+1. Montrer que la nouvelle variance est $\dfrac{n}{n+1}\,s^2+\dfrac{n}{(n+1)^2}(t-\overline x)^2$.
+2. Pour quelles valeurs de $t$ la variance diminue-t-elle ?
+:::
+
+**Solution.**
+
+1. On applique le [théorème @thm-decomposition] à deux groupes : les $n$ anciennes valeurs, et $t$ seule, de variance nulle. Intra : $\frac n{n+1}s^2$. La nouvelle moyenne est $\overline x+\frac{t-\overline x}{n+1}$, donc l'inter vaut $\frac n{n+1}\cdot\frac{(t-\overline x)^2}{(n+1)^2}+\frac1{n+1}\cdot\frac{n^2(t-\overline x)^2}{(n+1)^2}=\frac{n(t-\overline x)^2}{(n+1)^2}$.
+2. Quand $\frac n{(n+1)^2}(t-\overline x)^2<\frac1{n+1}s^2$, soit $|t-\overline x|<s\sqrt{\frac{n+1}n}$ : à peu près quand $t$ est à moins d'un écart-type de la moyenne.
+
+::: {#exr-portefeuille}
+## Deux placements, puis un mélange
+
+Quatre années de rendement, en % (exemple construit) :
+
+| Année | 1 | 2 | 3 | 4 |
+|:--|--:|--:|--:|--:|
+| Placement A | 10 | −2 | 6 | 2 |
+| Placement B | 0 | 8 | 1 | 7 |
+
+1. Calculer la moyenne et l'écart-type de chaque placement.
+2. Même question pour un mélange composé chaque année de la moitié de chacun.
+3. L'écart-type du mélange est-il la moyenne des écarts-types ? Expliquer.
+:::
+
+**Solution.**
+
+1. A : moyenne 4, écarts $6,-6,2,-2$, $s^2=20$, $s\approx4{,}47$. B : moyenne 4, écarts $-4,4,-3,3$, $s^2=12{,}5$, $s\approx3{,}54$.
+2. Le mélange rapporte $5\,;3\,;3{,}5\,;4{,}5$ : moyenne 4, écarts $1,-1,-0{,}5,0{,}5$, $s^2=0{,}625$, $s\approx0{,}79$.
+3. Non, il est bien plus petit que $\frac{4{,}47+3{,}54}2\approx4{,}0$. Quand A monte, B baisse : les écarts se compensent. Mesurer cette compensation demande une nouvelle notion, la **covariance** (*Statistique descriptive II*).
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-matricevar] | Forme quadratique | La variance comme produit de matrices |
+| [-@exr-samuelson] | Écart maximal | Jusqu'où une seule valeur peut-elle s'éloigner ? |
+| [-@exr-welford] | Mise à jour | Calculer une variance sur un flux, sans perte de précision |
+| [-@exr-nmoinsun] | Échantillons | Pourquoi diviser par $n-1$ |
+| [-@exr-kmoyennes] | Décomposition | Les $k$-moyennes, à la main |
+| [-@exr-ridge4] | Changement d'échelle | Pourquoi standardiser avant de pénaliser |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-matricevar}
+## Une variance en matrices
+
+Soit $x=(2,3,7)^\top$ et $C=I-\frac13\mathbf 1\mathbf 1^\top$.
+
+1. Calculer $x^\top Cx$, puis la variance de $x$.
+2. Montrer que $C$ est symétrique, que $C^2=C$, et que $C\mathbf 1=0$. Quelle propriété de la variance traduit la dernière égalité ?
+:::
+
+**Solution.**
+
+1. $Cx=(-2,-1,3)^\top$, donc $x^\top Cx=-4-3+21=14$ et $s^2=\frac{14}3\approx4{,}67$. Contrôle : $\frac{4+1+9}3$.
+2. $\mathbf 1\mathbf 1^\top$ est symétrique, donc $C$ aussi. Avec $P=\frac13\mathbf 1\mathbf 1^\top$ et $P^2=P$ : $C^2=I-2P+P=C$. Enfin $C\mathbf 1=\mathbf 1-\frac13\mathbf 1\cdot3=0$ : ajouter une constante, $x+b\mathbf 1$, ne change pas $Cx$, donc pas la variance.
+
+::: {#exr-samuelson}
+## Aussi loin que possible
+
+1. Soit $d=x_i-\overline x$ l'écart d'une unité. Montrer que les carrés des $n-1$ autres écarts ont une somme d'au moins $\frac{d^2}{n-1}$.
+2. En déduire que $|x_i-\overline x|\le s\sqrt{n-1}$ pour toute unité.
+3. Quelle est la valeur standardisée maximale dans une série de 48 valeurs ? de 10 valeurs ? Où se situe Alger ?
+:::
+
+**Solution.**
+
+1. Les $n-1$ autres écarts ont pour somme $-d$, donc pour moyenne $-\frac d{n-1}$. La moyenne de leurs carrés est au moins le carré de leur moyenne : leur somme de carrés est au moins $(n-1)\frac{d^2}{(n-1)^2}$.
+2. $ns^2\ge d^2+\frac{d^2}{n-1}=d^2\,\frac n{n-1}$, donc $d^2\le(n-1)s^2$.
+3. $\sqrt{47}\approx6{,}86$ et $\sqrt9=3$. Alger est à $4{,}92$. Dans une série de 10 valeurs, **aucune** ne peut dépasser 3 écarts-types : la règle « atypique si $|z|>3$ » n'y détecterait jamais rien.
+
+::: {#exr-welford}
+## Une variance au fil de l'eau
+
+On note $m_n$ la moyenne des $n$ premières valeurs et $S_n=\sum_{i\le n}(x_i-m_n)^2$.
+
+1. Montrer que $S_n=S_{n-1}+(x_n-m_{n-1})(x_n-m_n)$ [@welford1962].
+2. L'appliquer à $4,8,3$.
+3. Sur ordinateur, on calcule la variance de $10^9+4$, $10^9+7$, $10^9+13$, $10^9+16$ par la formule $\overline{x^2}-\overline x^2$. Que se passe-t-il ?
+:::
+
+**Solution.**
+
+1. Posons $\delta=x_n-m_{n-1}$. La somme des carrés des $n$ valeurs autour de $m_{n-1}$ vaut $S_{n-1}+\delta^2$, et aussi $S_n+n(m_n-m_{n-1})^2$ ([théorème @thm-moindres]). Or $n(m_n-m_{n-1})=\delta$ ([exercice @exr-manquante]). Donc $S_n=S_{n-1}+\delta^2-\delta(m_n-m_{n-1})=S_{n-1}+\delta(x_n-m_n)$.
+2. $m_1=4$, $S_1=0$. $m_2=6$, $S_2=0+4\times2=8$. $m_3=5$, $S_3=8+(-3)(-2)=14$. Directement : $1+9+4=14$.
+3. La vraie variance est celle de $4,7,13,16$ : $\frac{36+9+9+36}4=22{,}5$. La formule soustrait deux nombres voisins de $10^{18}$, alors que la machine garde environ 16 chiffres : le résultat est absurde. La mise à jour reste exacte.
+
+```r
+x <- 1e9 + c(4, 7, 13, 16)
+m <- 0; S <- 0
+for (i in seq_along(x)) { d <- x[i] - m; m <- m + d / i; S <- S + d * (x[i] - m) }
+c(soustraction = mean(x^2) - mean(x)^2, mise_a_jour = S / 4)
+#> soustraction  mise_a_jour
+#>          0.0         22.5
+```
+
+```python
+import numpy as np
+x = 1e9 + np.array([4., 7., 13., 16.])
+m = S = 0.0
+for i, v in enumerate(x, 1):
+    d = v - m; m += d / i; S += d * (v - m)
+print(float((x ** 2).mean() - x.mean() ** 2), float(S / 4))
+#> -128.0 22.5
+```
+
+La soustraction donne 0 en R et $-128$ avec NumPy, qui n'arrondissent pas les calculs intermédiaires de la même façon. Une variance négative est le signe sûr d'un calcul instable.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nmoinsun}
+## Tous les échantillons de taille 2
+
+Une population compte trois valeurs : $0,3,6$. On tire deux valeurs avec remise. Les 9 tirages ordonnés sont équiprobables.
+
+1. Calculer la variance $\sigma^2$ de la population.
+2. Pour un tirage $(a,b)$, montrer que la variance divisée par $n=2$ vaut $\frac{(a-b)^2}4$. Calculer sa moyenne sur les 9 tirages.
+3. Recommencer en divisant par $n-1=1$. Conclure.
+:::
+
+**Solution.**
+
+1. $\overline x=3$, $\sigma^2=\frac{9+0+9}3=6$.
+2. Les écarts à $\frac{a+b}2$ sont $\pm\frac{a-b}2$ ; la moyenne des carrés est $\frac{(a-b)^2}4$. Sur les 9 tirages, $|a-b|$ vaut 0 trois fois, 3 quatre fois et 6 deux fois : la moyenne est $\frac{4\times\frac94+2\times9}9=\frac{27}9=3$. C'est la **moitié** de $\sigma^2$.
+3. On multiplie par 2 : la moyenne est $6=\sigma^2$. L'échantillon calcule ses écarts autour de **sa propre** moyenne, qui est le point le plus proche de lui ([théorème @thm-moindres]) : il sous-estime la dispersion. Diviser par $n-1$ corrige exactement cette erreur, en moyenne.
+
+::: {#exr-kmoyennes}
+## Deux groupes, au mieux
+
+On veut couper la série rangée $1,2,3,7,12$ en deux groupes de valeurs voisines.
+
+1. Pour chacune des quatre coupures, calculer la somme des carrés intragroupe.
+2. Quelle est la meilleure ? Quelle part de la variance explique-t-elle ?
+3. Pourquoi ne pas choisir le nombre de groupes en minimisant cette somme ?
+:::
+
+**Solution.**
+
+Les quatre coupures donnent :
+
+| Coupure | Somme intragroupe |
+|:--|--:|
+| $1 \mid 2,3,7,12$ | $0+62=62$ |
+| $1,2 \mid 3,7,12$ | $0{,}5+40{,}67=41{,}17$ |
+| $1,2,3 \mid 7,12$ | $2+12{,}5=14{,}5$ |
+| $1,2,3,7 \mid 12$ | $20{,}75+0=20{,}75$ |
+
+2. La troisième. La somme totale est $82$ : elle explique $1-\frac{14{,}5}{82}\approx82\ \%$ de la variance.
+3. Avec cinq groupes d'une valeur, la somme est nulle : ajouter un groupe n'augmente jamais la meilleure somme. Il faut pénaliser le nombre de groupes, ou juger sur d'autres données.
+
+::: {#exr-ridge4}
+## L'unité et la pénalité
+
+On prédit $y$ par $\beta x$, en pénalisant les grands coefficients par $\lambda\beta^2$ avec $\lambda>0$.
+
+1. Si l'on remplace $x$ (en dinars) par $x'=\frac x{1000}$ (en milliers), quel $\beta'$ donne les mêmes prédictions ? Que devient la pénalité ?
+2. Montrer que la standardisation supprime ce problème.
+:::
+
+**Solution.**
+
+1. $\beta'=1000\beta$, et la pénalité est multipliée par $10^6$. Le modèle choisi dépendrait de l'unité, ce qui est absurde.
+2. D'après la [proposition @prp-standard], $x$ et $x'$ ont les mêmes valeurs standardisées : même modèle, même pénalité.
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Une variance peut être négative si les données le sont.
+2. Si l'on ajoute 5 à toutes les valeurs, l'écart-type augmente de 5.
+3. Si l'on multiplie toutes les valeurs par $-2$, l'écart-type est doublé.
+4. La variance de deux groupes réunis est comprise entre les deux variances.
+5. Au plus un quart des valeurs sont à deux écarts-types ou plus de la moyenne.
+6. Une série standardisée suit une loi normale.
+7. L'écart interquartile peut être nul sans que la série soit constante.
+8. Une valeur hors des clôtures doit être supprimée.
+
+**Corrigé.** 1. Faux : c'est une moyenne de carrés. 2. Faux : il ne change pas. 3. Vrai : $|-2|=2$. 4. Faux : deux groupes constants, $0,0$ et $10,10$, ont une variance réunie de 25. 5. Vrai : Bienaymé-Tchebychev avec $k=2$. 6. Faux : la forme ne change pas. 7. Vrai : $1,5,5,5,9$ donne $Q_1=Q_3=5$. 8. Faux :
+on la vérifie d'abord.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On reprend les 40 clients de l'épicerie du chapitre 3 :
+
+| Articles | 1 | 2 | 3 | 4 | 5 | 6 | 10 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Clients | 4 | 8 | 10 | 8 | 5 | 3 | 2 |
+
+On rappelle que $\overline x=3{,}625$, $Q_1=2$, $M=3$ et $Q_3=4$.
+
+1. Calculer la variance et l'écart-type. (6 points)
+2. Calculer les clôtures et décrire la boîte à moustaches. (6 points)
+3. Quelle proportion de clients est à 3 écarts-types ou plus de la moyenne ? Comparer à la borne de Bienaymé-Tchebychev. (5 points)
+4. Quel est l'écart-type du montant payé si chaque article coûte 80 DA ? (3 points)
+
+**Corrigé.** 1. $\sum n_kx_k^2=4+32+90+128+125+108+200=687$. $s^2=\frac{687}{40}-3{,}625^2=17{,}175-13{,}1406\approx4{,}034$ ; $s\approx2{,}01$. 2. $EI=2$ ; clôtures $-1$ et $7$ ; boîte de 2 à 4, trait en 3, moustaches en 1 et 6, points en 10. 3. $3{,}625+3\times2{,}009\approx9{,}65$ : les 2 clients à 10 articles, soit 5 %, sous la
+borne de $11{,}1\ \%$. 4. $80\times2{,}009\approx161$ DA.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** Le temps de trajet de 100 étudiants, en minutes (exemple construit) :
+
+| Temps | $[0,10[$ | $[10,20[$ | $[20,40[$ | $[40,80[$ |
+|:--|--:|--:|--:|--:|
+| Effectif | 20 | 30 | 30 | 20 |
+
+1. Calculer la moyenne et l'écart-type par les centres. (3 points)
+2. Calculer les quartiles par interpolation, puis l'écart interquartile. (3 points)
+
+**Exercice 2 (7 points).**
+
+1. Énoncer et démontrer l'inégalité de Bienaymé-Tchebychev pour une série. (4 points)
+2. Une série a pour moyenne 100 et pour écart-type 5. Quelle proportion de ses valeurs, au moins, est strictement entre 80 et 120 ? (1,5 point)
+3. Donner une série de 8 valeurs pour laquelle la borne est atteinte avec $k=2$. (1,5 point)
+
+**Exercice 3 (7 points).** Deux ateliers fabriquent la même pièce. Durées de fabrication, en minutes :
+
+| Atelier | Pièces | Moyenne | Variance |
+|:--|--:|--:|--:|
+| A | 10 | 20 | 4 |
+| B | 30 | 24 | 8 |
+
+1. Calculer la moyenne et la variance des 40 durées. (3 points)
+2. Quelle part de la variance s'explique par l'atelier ? (1,5 point)
+3. L'atelier B modernise et gagne 4 minutes sur chaque pièce. Que deviennent la variance totale et $\eta^2$ ? (2,5 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\overline x=\frac{20\cdot5+30\cdot15+30\cdot30+20\cdot60}{100}=26{,}5$. $\overline{x^2}=\frac{500+6750+27\,000+72\,000}{100}=1062{,}5$. $s^2=1062{,}5-702{,}25=360{,}25$ ; $s\approx19{,}0$ minutes. 2. $F=0{,}20 ; 0{,}50 ; 0{,}80 ; 1$. $Q_1=10+10\cdot\frac{0{,}05}{0{,}30}\approx11{,}7$ ; $M=20$ ;
+$Q_3=20+20\cdot\frac{0{,}25}{0{,}30}\approx36{,}7$ ; $EI=25$ minutes.
+
+*Exercice 2.* 1. Voir le [théorème @thm-bienayme]. 2. $20=4s$ : au plus $\frac1{16}$ des valeurs sont à 20 ou plus de la moyenne, donc au moins $\frac{15}{16}=93{,}75\ \%$ sont strictement entre 80 et 120. 3. $0,0,0,0,0,0,-1,1$.
+
+*Exercice 3.* 1. $\overline x=\frac{200+720}{40}=23$. Intra : $\frac{40+240}{40}=7$. Inter : $\frac{10\cdot9+30\cdot1}{40}=3$. $s^2=10$. 2. $\eta^2=30\ \%$. 3. La moyenne de B devient 20, comme celle de A ; sa variance reste 8. L'inter est nul, la variance totale tombe à 7 et $\eta^2=0$ : connaître l'atelier n'apprend plus rien sur la durée moyenne.
+
+### Problème : l'analphabétisme et les zones {.unnumbered}
+
+Taux d'analphabétisme des wilayas en 2008, en % :
+
+| Zone | $n_g$ | Moyenne | Variance |
+|:--|--:|--:|--:|
+| Nord | 25 | 22,004 | 25,441 |
+| Hauts-Plateaux | 14 | 27,814 | 14,650 |
+| Sud | 9 | 19,433 | 18,033 |
+
+1. Calculer la moyenne et la variance des 48 taux.
+2. Calculer $\eta^2$. Comparer à celui de l'urbanisation (0,074) et interpréter.
+3. On prédit le taux d'une wilaya par la moyenne de sa zone. Montrer que l'erreur quadratique moyenne est la variance intragroupe. De combien diminue-t-elle par rapport à une prédiction par la moyenne générale ?
+4. On découpe une zone en deux sous-zones. Montrer que $\eta^2$ ne peut pas diminuer. Que vaut-il si chaque wilaya forme sa propre zone ?
+5. Un collègue conclut : « avec 48 zones, $\eta^2=1$, mon modèle est parfait. » Que lui répondre ?
+
+**Corrigé.**
+
+1. $\overline x=\frac{25\cdot22{,}004+14\cdot27{,}814+9\cdot19{,}433}{48}\approx23{,}217$. Intra : $\frac{636{,}03+205{,}10+162{,}30}{48}\approx20{,}90$. Inter : $\frac{25\cdot1{,}2127^2+14\cdot4{,}5976^2+9\cdot3{,}7833^2}{48}\approx9{,}61$. $s^2\approx30{,}52$, $s\approx5{,}52$ points.
+2. $\eta^2\approx0{,}315$. La zone explique près du tiers des différences d'analphabétisme, quatre fois plus que pour l'urbanisation : les Hauts-Plateaux ont des taux nettement plus élevés, et assez proches entre eux.
+3. L'erreur est $\frac1n\sum_g\sum_{i\in g}(x_i-\overline x_g)^2=\sum_g\frac{n_g}ns_g^2$. Elle passe de $30{,}52$ à $20{,}90$ : une baisse de $31{,}5\ \%$, c'est-à-dire $\eta^2$.
+4. On applique le [théorème @thm-decomposition] à la zone découpée : sa variance est la variance intra de ses sous-zones plus un terme positif. L'intra total ne peut donc que baisser ou rester égal, et $\eta^2$ que monter ou rester égal. Avec une wilaya par zone, chaque variance est nulle et $\eta^2=1$.
+5. Son modèle recopie les données. Il ne dit rien d'une nouvelle observation : c'est le **surapprentissage**. On juge un modèle sur des données qu'il n'a pas vues.
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+v <- function(x) mean((x - mean(x))^2)
+eta2 <- function(x) { m <- ave(x, w$zone); v(m) / v(x) }
+round(sapply(w[, c("population", "urbanisation", "analphabetisme")], eta2), 3)
+a <- w$analphabetisme
+round(c(generale = mean((a - mean(a))^2), par_zone = mean((a - ave(a, w$zone))^2)), 2)
+#>     population   urbanisation analphabetisme
+#>          0.165          0.074          0.315
+#> generale par_zone
+#>    30.52    20.90
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+z = np.array([r["zone"] for r in w])
+for c in ("population", "urbanisation", "analphabetisme"):
+    x = np.array([float(r[c]) for r in w])
+    m = np.array([x[z == k].mean() for k in z])
+    print(c, (m.var() / x.var()).round(3))
+print(x.var().round(2), ((x - m) ** 2).mean().round(2))
+#> population 0.165
+#> urbanisation 0.074
+#> analphabetisme 0.315
+#> 30.52 20.9
+```
