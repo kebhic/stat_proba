@@ -1,0 +1,798 @@
+# Tableaux de contingence et profils {#sec-contingence}
+
+Londres, 1854. Le choléra tue. Dans les quartiers du sud, deux compagnies vendent de l'eau dans les mêmes rues, parfois à deux maisons voisines. L'une, Southwark & Vauxhall, puise dans la Tamise en aval des égouts ; l'autre, Lambeth, en amont. Le médecin John Snow va de porte en porte et demande : qui vous fournit l'eau ? [@snow1855]
+
+| Compagnie | Maisons | Morts du choléra |
+|:--|--:|--:|
+| Southwark & Vauxhall | 40 046 | 1 263 |
+| Lambeth | 26 107 | 98 |
+
+Il y a aussi plus de maisons du premier côté. On compare donc ce qui est comparable : 315 morts pour 10 000 maisons, contre 38. **Huit fois plus.** L'eau est en cause, bien avant que l'on accepte l'idée du microbe.
+
+Le geste de Snow tient en deux temps : croiser deux caractères, puis **diviser par le bon total**. Ce chapitre en fait une méthode : lire un tableau croisé, dire à quoi il ressemblerait sans aucun lien, et mesurer l'écart.
+
+::: {#fig-carte}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b,fill=peche](t) at (-5,0){\textbf{Tableau croisé}\\effectifs $n_{ij}$, marges};
+\node[b](p) at (0,0){\textbf{Profils}\\diviser par le bon total};
+\node[b](i) at (5,0){\textbf{Indépendance}\\le tableau « sans lien »};
+\node[b](k) at (5,-2.4){\textbf{Khi-deux, $V$ de Cramér}\\mesurer l'écart};
+\node[b](o) at (0,-2.4){\textbf{Tableaux $2\times2$}\\risque, rapport de cotes};
+\node[b](s) at (-5,-2.4){\textbf{Troisième variable}\\le lien peut s'inverser};
+\draw[->](t)--(p);\draw[->](p)--(i);\draw[->](i)--(k);\draw[->](k)--(o);\draw[->](o)--(s);
+\end{tikzpicture}
+```
+
+Carte du chapitre. On lit, on compare à une référence, on mesure, puis on se méfie.
+:::
+
+::: {.reperes titre="croiser, un art récent"}
+**1854–1855.** John Snow compare les maisons de deux compagnies d'eau [@snow1855].
+
+**1900.** George Udny Yule publie un long mémoire sur l'association entre caractères, avec un coefficient pour les tableaux à quatre cases [@yule1900].
+
+**1904.** Karl Pearson emploie l'expression « tableau de contingence » et mesure l'écart à l'indépendance [@pearson1904].
+
+**1946.** Harald Cramér ramène cette mesure entre 0 et 1 [@cramer1946].
+:::
+
+```{=latex}
+\begin{portrait}{le médecin qui comptait les maisons}{JS}{\textbf{John Snow}\\1813–1858\\[3pt]York, Londres}\tcblower
+```
+
+Fils d'un ouvrier d'un dépôt de charbon de York, Snow devient médecin. Il est d'abord célèbre pour l'anesthésie : en 1853 et en 1857, il donne du chloroforme à la reine Victoria pour ses deux derniers accouchements [@ucla_snow]. La plupart de ses confrères croient que le choléra vient du mauvais air. Il pense que c'est l'eau, et va chercher des chiffres pour le vérifier.
+
+**Dans ce chapitre.** Son enquête, et une leçon de méthode : il a comparé des maisons **voisines**, semblables en tout, sauf par leur eau.
+
+```{=latex}
+\end{portrait}
+```
+
+## Croiser deux caractères {#sec-croiser}
+
+### Le tableau
+
+::: {#def-contingence}
+## Tableau de contingence
+
+On observe deux caractères $X$ et $Y$ sur les mêmes $n$ unités. $X$ a les modalités $x_1,\dots,x_p$, et $Y$ les modalités $y_1,\dots,y_q$. On note $n_{ij}$ le nombre d'unités qui ont à la fois $x_i$ et $y_j$. Le tableau des $n_{ij}$ est le **tableau de contingence** de $X$ et $Y$.
+
+Les totaux des lignes et des colonnes sont les **effectifs marginaux** :
+$$n_{i\bullet}=\sum_{j=1}^qn_{ij},\qquad n_{\bullet j}=\sum_{i=1}^pn_{ij},\qquad\sum_in_{i\bullet}=\sum_jn_{\bullet j}=n.$$
+:::
+
+Le point remplace l'indice sur lequel on a additionné. Les marges redonnent la distribution de chaque caractère **pris seul** ; le milieu du tableau dit comment ils vont ensemble. Si les variables sont continues, on les découpe d'abord en classes.
+
+::: {#exm-croiser}
+## Urbanisation et analphabétisme
+
+Pour les 48 wilayas de 2008, on range le taux d'urbanisation en trois classes (moins de 50 %, de 50 à 70 %, 70 % et plus), et le taux d'analphabétisme aussi (moins de 20 %, de 20 à 26 %, 26 % et plus). Lire le tableau.
+
+| Urbanisation | analph. < 20 | 20 à 26 | $\ge26$ | total |
+|:--|:-:|:-:|:-:|:-:|
+| moins de 50 % | 0 | 3 | 3 | 6 |
+| 50 à 70 % | 3 | 16 | 11 | 30 |
+| 70 % et plus | 8 | 2 | 2 | 12 |
+| total | 11 | 21 | 16 | 48 |
+:::
+
+**Résolution.** $n_{31}=8$ : huit wilayas sont à la fois très urbanisées et peu touchées par l'analphabétisme. $n_{3\bullet}=12$ : douze wilayas sont très urbanisées. $n_{\bullet1}=11$ : onze ont un taux d'analphabétisme inférieur à 20 %.
+
+### Les profils : diviser par le bon total
+
+::: {#def-profils}
+## Fréquences et profils
+
+- La **fréquence** de la case est $f_{ij}=\dfrac{n_{ij}}n$ ; les fréquences marginales sont $f_{i\bullet}=\dfrac{n_{i\bullet}}n$ et $f_{\bullet j}=\dfrac{n_{\bullet j}}n$.
+- Le **profil de la ligne** $i$ est la suite des $f_{j\mid i}=\dfrac{n_{ij}}{n_{i\bullet}}$ : la distribution de $Y$ parmi les unités qui ont $x_i$.
+- Le **profil de la colonne** $j$ est la suite des $f_{i\mid j}=\dfrac{n_{ij}}{n_{\bullet j}}$ : la distribution de $X$ parmi celles qui ont $y_j$.
+
+Un effectif marginal nul ferait disparaître la ligne ou la colonne ; on suppose donc toutes les marges strictement positives.
+:::
+
+Ces trois divisions répondent à trois questions différentes.
+
+::: {#exm-trois-lectures}
+## Trois lectures d'une même case
+
+Dans l'[exemple @exm-croiser], calculer et interpréter $f_{31}$, $f_{1\mid3}$ (profil de la ligne 3) et $f_{3\mid1}$ (profil de la colonne 1).
+:::
+
+**Résolution.**
+
+- $f_{31}=\frac8{48}\approx17\ \%$ **de l'ensemble** des wilayas sont très urbanisées et peu analphabètes.
+- $\frac8{12}\approx67\ \%$ **des wilayas très urbanisées** ont un taux d'analphabétisme inférieur à 20 %.
+- $\frac8{11}\approx73\ \%$ **des wilayas peu analphabètes** sont très urbanisées.
+
+::: {.attention titre="le « parmi » décide de tout"}
+« 73 % des chômeurs sont jeunes » et « 73 % des jeunes sont chômeurs » n'ont rien à voir. Devant un pourcentage tiré d'un tableau, on cherche toujours **parmi qui** il est calculé. *Probabilités I* appelle cela une fréquence conditionnelle, et l'erreur s'y nomme « renverser la condition ».
+:::
+
+::: {.lecture titre="lequel choisir ?"}
+Si l'un des caractères précède ou explique l'autre, on divise par les totaux de la cause : on compare les morts **par** compagnie d'eau, pas les compagnies parmi les morts. On obtient ainsi des groupes ramenés à la même taille, et l'on compare leurs profils.
+:::
+
+::: {#prp-profilmoyen}
+## Le profil moyen
+
+La distribution marginale de $Y$ est la moyenne des profils lignes, pondérée par la taille des lignes : $f_{\bullet j}=\sum_if_{i\bullet}\,f_{j\mid i}$.
+:::
+
+::: {.proof}
+$f_{i\bullet}\,f_{j\mid i}=\frac{n_{i\bullet}}n\cdot\frac{n_{ij}}{n_{i\bullet}}=\frac{n_{ij}}n$, et l'on additionne sur $i$.
+:::
+
+::: {#fig-profils}
+```{=latex}
+\begin{tikzpicture}[x=88mm,y=8.5mm]
+\foreach \n/\a/\b/\y in {{moins de 50 \% (6)}/0/.5/3,{50 à 70 \% (30)}/.1/.6333/2,{70 \% et plus (12)}/.6667/.8333/1,{ensemble (48)}/.2292/.6667/0}{
+\fill[bleu](0,\y)rectangle(\a,\y+.7);\fill[bleuclair](\a,\y)rectangle(\b,\y+.7);\fill[peche](\b,\y)rectangle(1,\y+.7);
+\draw[encre,line width=.5pt](0,\y)rectangle(1,\y+.7);\node[left,font=\small]at(-.01,\y+.35){\n};}
+\foreach \x/\l in {0/0,.25/{25 \%},.5/{50 \%},.75/{75 \%},1/{100 \%}}{\draw[gris](\x,-.1)--(\x,-.25);\node[below,font=\scriptsize]at(\x,-.25){\l};}
+\foreach \x/\c/\l in {0/bleu/{analph. moins de 20 \%},.38/bleuclair/{20 à 26 \%},.68/peche/{26 \% et plus}}{\fill[\c](\x,4.15)rectangle(\x+.035,4.45);\node[right,font=\scriptsize]at(\x+.035,4.3){\l};}
+\end{tikzpicture}
+```
+
+Les profils lignes de l'[exemple @exm-croiser]. La dernière barre est le profil moyen. Si l'urbanisation n'avait aucun lien avec l'analphabétisme, les quatre barres seraient identiques.
+:::
+
+## À quoi ressemblerait l'absence de lien ? {#sec-independance}
+
+::: {#def-independance}
+## Indépendance
+
+Les caractères $X$ et $Y$ sont **indépendants** dans ce tableau si toutes les lignes ont le même profil.
+:::
+
+::: {#thm-independance}
+## Quatre façons de le dire
+
+Les propriétés suivantes sont équivalentes :
+
+1. les $p$ lignes ont le même profil ;
+2. les $q$ colonnes ont le même profil ;
+3. pour tous $i,j$, $n_{ij}=\dfrac{n_{i\bullet}\,n_{\bullet j}}n$, c'est-à-dire $f_{ij}=f_{i\bullet}f_{\bullet j}$ ;
+4. la matrice $N=(n_{ij})$ est de rang 1.
+:::
+
+::: {.proof}
+*1 entraîne 3.* Si tous les profils lignes sont égaux, ils sont égaux à leur moyenne pondérée ([proposition @prp-profilmoyen]) : $\frac{n_{ij}}{n_{i\bullet}}=\frac{n_{\bullet j}}n$.
+
+*3 entraîne 1.* On divise par $n_{i\bullet}$ : le résultat ne dépend plus de $i$. La condition 3 est symétrique en lignes et colonnes ; elle équivaut donc aussi à 2.
+
+*3 entraîne 4.* $N=\frac1n\,r\,c^\top$, où $r$ et $c$ sont les vecteurs des marges, non nuls.
+
+*4 entraîne 1.* Toutes les lignes sont proportionnelles à une même ligne ; en divisant chacune par son total, on obtient le même profil.
+:::
+
+::: {#def-theoriques}
+## Effectifs théoriques, écarts
+
+Les **effectifs théoriques** sont $n^*_{ij}=\dfrac{n_{i\bullet}\,n_{\bullet j}}n$. Ce sont ceux du tableau **indépendant** qui a les mêmes marges. L'**écart** $n_{ij}-n^*_{ij}$ est positif quand les modalités $x_i$ et $y_j$ s'attirent, négatif quand elles s'évitent.
+:::
+
+Un effectif théorique n'est pas forcément entier : c'est une référence, pas un comptage. Les écarts ont une somme nulle sur chaque ligne et sur chaque colonne.
+
+::: {#exm-ecarts}
+## Le tableau sans lien
+
+Calculer les effectifs théoriques et les écarts de l'[exemple @exm-croiser].
+:::
+
+**Résolution.** Par exemple, $n^*_{31}=\frac{12\times11}{48}=2{,}75$. On trouve, avec l'écart entre parenthèses :
+
+| | < 20 | 20 à 26 | $\ge26$ |
+|:--|:-:|:-:|:-:|
+| moins de 50 % | 1,375 (−1,375) | 2,625 (+0,375) | 2 (+1) |
+| 50 à 70 % | 6,875 (−3,875) | 13,125 (+2,875) | 10 (+1) |
+| 70 % et plus | 2,75 (**+5,25**) | 5,25 (−3,25) | 4 (−2) |
+
+« Très urbanisée » et « peu d'analphabétisme » s'attirent : on attendait 2,75 wilayas, on en voit 8.
+
+## Mesurer la liaison {#sec-khideux}
+
+### Le khi-deux
+
+::: {#def-khideux}
+## Khi-deux, contributions
+
+Le **khi-deux** du tableau est
+$$\chi^2=\sum_{i=1}^p\sum_{j=1}^q\frac{\left(n_{ij}-n^*_{ij}\right)^2}{n^*_{ij}}.$$
+Chaque terme est la **contribution** de la case. On pose aussi $\varphi^2=\dfrac{\chi^2}n$.
+:::
+
+On met les écarts au carré pour qu'ils ne se compensent pas. On divise par l'effectif théorique, car un écart de 5 est énorme quand on attendait 3, et négligeable quand on attendait 3 000.
+
+::: {#thm-khideux}
+## Propriétés
+
+1. $\chi^2\ge0$, et $\chi^2=0$ si et seulement si $X$ et $Y$ sont indépendants.
+2. $\varphi^2=\displaystyle\sum_{i,j}\frac{n_{ij}^2}{n_{i\bullet}\,n_{\bullet j}}-1$.
+3. $\varphi^2=\displaystyle\sum_if_{i\bullet}\sum_j\frac{\left(f_{j\mid i}-f_{\bullet j}\right)^2}{f_{\bullet j}}$ : c'est la dispersion des profils lignes autour du profil moyen.
+4. $\varphi^2\le\min(p,q)-1$.
+:::
+
+::: {.proof}
+*Point 1.* Une somme de carrés est nulle si et seulement si chacun l'est ; on applique le [théorème @thm-independance].
+
+*Point 2.* $\frac{(n_{ij}-n^*_{ij})^2}{n^*_{ij}}=\frac{n_{ij}^2}{n^*_{ij}}-2n_{ij}+n^*_{ij}$. En additionnant, $\chi^2=n\sum\frac{n_{ij}^2}{n_{i\bullet}n_{\bullet j}}-2n+n$. On divise par $n$.
+
+*Point 3.* $n_{ij}-n^*_{ij}=n_{i\bullet}\left(f_{j\mid i}-f_{\bullet j}\right)$ et $n^*_{ij}=n_{i\bullet}f_{\bullet j}$. La contribution, divisée par $n$, est donc $f_{i\bullet}\frac{(f_{j\mid i}-f_{\bullet j})^2}{f_{\bullet j}}$.
+
+*Point 4.* Comme $n_{ij}\le n_{\bullet j}$, on a $\sum_{i,j}\frac{n_{ij}^2}{n_{i\bullet}n_{\bullet j}}\le\sum_{i,j}\frac{n_{ij}}{n_{i\bullet}}=\sum_i1=p$. Donc $\varphi^2\le p-1$. En échangeant lignes et colonnes, $\varphi^2\le q-1$.
+:::
+
+::: {#def-cramer}
+## Coefficient $V$ de Cramér
+
+Pour $p\ge2$ et $q\ge2$, $V=\sqrt{\dfrac{\varphi^2}{\min(p,q)-1}}=\sqrt{\dfrac{\chi^2}{n\left(\min(p,q)-1\right)}}$. On a $0\le V\le1$.
+:::
+
+$V=0$ quand il n'y a aucun lien. $V=1$ quand le lien est total : connaître la modalité du caractère qui en a le plus donne **à coup sûr** celle de l'autre ([exercice @exr-parfait]).
+
+::: {.attention titre="le khi-deux seul ne mesure pas la force du lien"}
+Si l'on multiplie toutes les cases par 10, les profils ne changent pas, mais $\chi^2$ est multiplié par 10. Il mélange deux choses : la force du lien et la quantité de données. Pour comparer deux tableaux, on utilise $V$. Le khi-deux servira, en statistique inférentielle, à une autre question : le hasard d'un échantillon pourrait-il, à lui seul, produire un tel écart ?
+:::
+
+::: {#exm-khideux}
+## Le khi-deux des wilayas
+
+Calculer $\chi^2$, les contributions et $V$ pour l'[exemple @exm-croiser]. Quelle case explique l'essentiel du lien ?
+:::
+
+**Résolution.** Les contributions sont, ligne par ligne :
+$$\begin{pmatrix}1{,}38&0{,}05&0{,}50\\2{,}18&0{,}63&0{,}10\\\mathbf{10{,}02}&2{,}01&1{,}00\end{pmatrix},\qquad\chi^2\approx17{,}88,\quad\varphi^2\approx0{,}372,\quad V=\sqrt{\frac{0{,}372}2}\approx0{,}43.$$
+Une seule case, « très urbanisée et peu analphabète », donne $\frac{10{,}02}{17{,}88}\approx56\ \%$ du total. Le lien n'est pas diffus : il tient surtout à huit wilayas, dont Alger, Oran, Constantine et Annaba.
+
+::: {.lecture titre="combien, c'est beaucoup ?"}
+Il n'y a pas de seuil universel. On compare des $V$ entre eux : l'analphabétisme est-il plus lié à l'urbanisation ($0{,}43$) ou à la zone géographique ($0{,}44$) ? Ici, autant à l'une qu'à l'autre. De plus, $V$ dépend du découpage en classes : on l'annonce toujours avec le tableau.
+:::
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+u <- cut(w$urbanisation, c(0, 50, 70, 100), right = FALSE)
+a <- cut(w$analphabetisme, c(0, 20, 26, 100), right = FALSE)
+N <- table(u, a); n <- sum(N)
+E <- outer(rowSums(N), colSums(N)) / n
+round(N / rowSums(N), 2)
+round((N - E)^2 / E, 2)
+khi2 <- sum((N - E)^2 / E)
+round(c(khi2 = khi2, phi2 = khi2 / n, V = sqrt(khi2 / n / (min(dim(N)) - 1))), 3)
+#>           a
+#> u          [0,20) [20,26) [26,100)
+#>   [0,50)     0.00    0.50     0.50
+#>   [50,70)    0.10    0.53     0.37
+#>   [70,100)   0.67    0.17     0.17
+#>           a
+#> u          [0,20) [20,26) [26,100)
+#>   [0,50)     1.38    0.05     0.50
+#>   [50,70)    2.18    0.63     0.10
+#>   [70,100)  10.02    2.01     1.00
+#>   khi2   phi2      V
+#> 17.877  0.372  0.432
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+def V(N):
+    N = np.asarray(N, float); n = N.sum()
+    E = np.outer(N.sum(axis=1), N.sum(axis=0)) / n
+    return np.sqrt(((N - E) ** 2 / E).sum() / n / (min(N.shape) - 1))
+a = np.digitize([float(r["analphabetisme"]) for r in w], [20, 26])
+u = np.digitize([float(r["urbanisation"]) for r in w], [50, 70])
+z = np.unique([r["zone"] for r in w], return_inverse=True)[1]
+croise = lambda x, y: np.array([[np.sum((x == i) & (y == j)) for j in np.unique(y)] for i in np.unique(x)])
+print("urbanisation :", V(croise(u, a)).round(3), " zone :", V(croise(z, a)).round(3))
+print("tableau x 10 :", V(10 * croise(u, a)).round(3), " identite :", V(np.eye(3)).round(3))
+#> urbanisation : 0.432  zone : 0.436
+#> tableau x 10 : 0.432  identite : 1.0
+```
+
+::: {.application titre="deux métiers, un même khi-deux"}
+L'**analyse factorielle des correspondances** part du point 3 du [théorème @thm-khideux] : elle dessine les profils sur une carte en respectant au mieux ces distances. En apprentissage automatique, certains arbres de décision choisissent à chaque étape la variable dont le croisement avec la réponse donne le plus grand khi-deux.
+:::
+
+## Les tableaux à quatre cases {#sec-quatre}
+
+Deux groupes, une issue : malade ou non, client ou non, en défaut ou non. C'est le tableau le plus fréquent, et il a son propre vocabulaire.
+
+::: {#def-risques}
+## Différence, rapport, cotes
+
+On compare un groupe 1 et un groupe 2 selon qu'un événement a lieu ou non :
+
+| | événement | pas d'événement | total |
+|:--|:-:|:-:|:-:|
+| groupe 1 | $a$ | $b$ | $a+b$ |
+| groupe 2 | $c$ | $d$ | $c+d$ |
+
+On pose $t_1=\frac a{a+b}$ et $t_2=\frac c{c+d}$.
+
+- La **différence de proportions** est $t_1-t_2$.
+- Le **rapport de proportions** (ou risque relatif) est $t_1/t_2$.
+- Le **rapport de cotes** (*odds ratio*) est $\dfrac{a/b}{c/d}=\dfrac{ad}{bc}$.
+:::
+
+::: {#prp-quatre}
+## Khi-deux d'un tableau à quatre cases
+
+1. $\varphi^2=\dfrac{(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}$, et $V=|\varphi|$.
+2. Les deux caractères sont indépendants si et seulement si $ad=bc$, c'est-à-dire si la différence est nulle, ou le rapport de proportions égal à 1, ou le rapport de cotes égal à 1 (quand ils existent).
+3. Le rapport de cotes ne change pas si l'on multiplie une ligne ou une colonne par un nombre positif, ni si l'on échange lignes et colonnes.
+:::
+
+::: {.proof}
+*Point 1.* $a-\frac{(a+b)(a+c)}n=\frac{a(a+b+c+d)-(a+b)(a+c)}n=\frac{ad-bc}n$. Comme les écarts ont une somme nulle en ligne et en colonne, les quatre ont la même valeur absolue. Donc $\chi^2=\frac{(ad-bc)^2}{n^2}\sum\frac1{n^*_{ij}}$, et $\sum\frac1{n^*_{ij}}=n\left(\frac1{a+b}+\frac1{c+d}\right)\left(\frac1{a+c}+\frac1{b+d}\right)=\frac{n^3}{(a+b)(c+d)(a+c)(b+d)}$. On divise $\chi^2$ par $n$.
+
+*Point 2.* $t_1=t_2$ équivaut à $a(c+d)=c(a+b)$, soit $ad=bc$. *Point 3.* Le facteur apparaît en haut et en bas.
+:::
+
+::: {#exm-titanic}
+## Le *Titanic* : femmes et hommes
+
+Sur les 2 201 personnes à bord du *Titanic*, 344 des 470 femmes ont survécu, et 367 des 1 731 hommes [@r_titanic]. Calculer les trois mesures et $V$.
+:::
+
+**Résolution.** $t_1=\frac{344}{470}\approx73{,}2\ \%$ et $t_2=\frac{367}{1\,731}\approx21{,}2\ \%$.
+
+- Différence : 52 points.
+- Rapport de proportions : $3{,}45$. Une femme avait $3{,}45$ fois la proportion de survie d'un homme.
+- Rapport de cotes : $\frac{344\times1\,364}{126\times367}\approx10{,}1$.
+- $V=|\varphi|\approx0{,}46$.
+
+::: {.attention titre="dix fois, ou trois fois et demie ?"}
+Les deux nombres sont justes ; ils ne mesurent pas la même chose. La cote de survie est multipliée par 10, la proportion par 3,45. Ils ne sont proches que lorsque l'événement est **rare** : alors $\frac a b\approx\frac a{a+b}$. Dans l'enquête de Snow, ils seraient presque égaux. Un article qui écrit « dix fois plus de chances » à partir d'un rapport de cotes trompe son lecteur.
+:::
+
+::: {.attention titre="un quotient n'est pas toujours une proportion"}
+Snow divise des **morts** par des **maisons**. Une maison peut compter plusieurs morts : son quotient est un taux, pas une proportion, et son tableau n'est pas un tableau de contingence. La comparaison reste bonne si les maisons des deux compagnies sont, en moyenne, habitées de la même façon. C'est justement ce que Snow affirme : les deux compagnies servent riches et pauvres, grandes et petites maisons.
+:::
+
+::: {.application titre="le coefficient du logit"}
+Dans un modèle **logit**, le logarithme de la cote de $Y=1$ est une fonction affine des variables explicatives. Avec une seule variable, qui vaut 0 ou 1, son coefficient est exactement $\ln\frac{ad}{bc}$, le logarithme du rapport de cotes. C'est lui qu'affichent les logiciels.
+:::
+
+```r
+T <- apply(Titanic, c("Sex", "Survived"), sum)[c("Female", "Male"), c("Yes", "No")]
+T
+t <- T[, "Yes"] / rowSums(T)
+rc <- T[1, 1] * T[2, 2] / (T[1, 2] * T[2, 1])
+phi <- (T[1, 1] * T[2, 2] - T[1, 2] * T[2, 1]) / sqrt(prod(rowSums(T)) * prod(colSums(T)))
+round(c(t, difference = unname(t[1] - t[2]), rapport = unname(t[1] / t[2]), cotes = rc, phi = phi), 3)
+d <- as.data.frame(Titanic)
+m <- glm(Survived == "Yes" ~ Sex, data = d, weights = Freq, family = binomial)
+round(exp(coef(m)["SexFemale"]), 3)
+#>         Survived
+#> Sex      Yes   No
+#>   Female 344  126
+#>   Male   367 1364
+#>     Female       Male difference    rapport      cotes        phi
+#>      0.732      0.212      0.520      3.452     10.147      0.456
+#> SexFemale
+#>    10.147
+```
+
+La dernière ligne estime un logit : l'exponentielle de son coefficient est le rapport de cotes calculé à la main.
+
+## Une troisième variable {#sec-troisieme}
+
+Un tableau croisé peut cacher un troisième caractère, lié aux deux autres.
+
+::: {#exm-equipage}
+## L'équipage et la troisième classe
+
+À bord du *Titanic*, 178 des 706 passagers de troisième classe ont survécu, et 212 des 885 membres d'équipage. Voici le détail par sexe. Qui a le mieux survécu ?
+
+| | Hommes : survivants / total | Femmes : survivantes / total |
+|:--|:-:|:-:|
+| Troisième classe | 88 / 510 | 90 / 196 |
+| Équipage | 192 / 862 | 20 / 23 |
+:::
+
+**Résolution.** Au total, la troisième classe : $\frac{178}{706}\approx25{,}2\ \%$ contre $\frac{212}{885}\approx24{,}0\ \%$ pour l'équipage.
+
+Par sexe, c'est l'inverse, **deux fois** : chez les hommes, $17{,}3\ \%$ contre $22{,}3\ \%$ ; chez les femmes, $45{,}9\ \%$ contre $87{,}0\ \%$. L'équipage a mieux survécu dans chaque groupe, et moins bien au total.
+
+L'explication est dans les poids. Les femmes, qui ont beaucoup mieux survécu, forment 28 % de la troisième classe, et moins de 3 % de l'équipage. Le total ne compare pas deux conditions à bord ; il compare surtout deux proportions de femmes.
+
+::: {.retenir titre="trois questions devant un tableau croisé"}
+1. **Parmi qui** sont calculés les pourcentages ?
+2. À quoi ressemblerait le tableau **sans lien** ?
+3. Quel **troisième caractère** pourrait expliquer les deux autres ?
+
+Un lien dans un tableau est un fait. Sa cause est une autre question. C'est le paradoxe de Simpson ; *Probabilités I* le démonte avec les admissions de Berkeley.
+:::
+
+::: {.attention titre="des wilayas aux personnes"}
+Les wilayas très urbanisées ont moins d'analphabètes. Peut-on en conclure que, **dans une wilaya**, les citadins sont moins souvent analphabètes que les ruraux ? Non : le tableau croise des wilayas, pas des personnes. C'est plausible, mais ce tableau ne le montre pas. Passer du groupe à l'individu s'appelle l'**erreur écologique** ([exercice @exr-ecologie]).
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+```python
+import numpy as np
+# lignes : hommes, femmes ; colonnes : survivants, total
+troisieme = np.array([[88, 510], [90, 196]])
+equipage = np.array([[192, 862], [20, 23]])
+taux = lambda g: g[:, 0] / g[:, 1]
+total = lambda g: g[:, 0].sum() / g[:, 1].sum()
+print("par sexe :", taux(troisieme).round(3), taux(equipage).round(3))
+print("au total :", round(total(troisieme), 3), round(total(equipage), 3))
+poids = (troisieme + equipage)[:, 1] / (troisieme + equipage)[:, 1].sum()
+print("memes poids :", round(poids @ taux(troisieme), 3), round(poids @ taux(equipage), 3))
+#> par sexe : [0.173 0.459] [0.223 0.87 ]
+#> au total : 0.252 0.24
+#> memes poids : 0.212 0.312
+```
+
+La dernière ligne donne aux deux groupes la même proportion d'hommes et de femmes : l'équipage repasse devant. C'est la **standardisation**.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Pour... | on... |
+|:--|:--|
+| comparer des groupes de tailles différentes | calcule leurs profils ([définition @def-profils]) |
+| choisir entre profils lignes et colonnes | divise par les totaux de la variable qui explique |
+| savoir ce que donnerait l'absence de lien | multiplie les marges et divise par $n$ ([définition @def-theoriques]) |
+| repérer les modalités qui s'attirent | regarde le signe des écarts, puis les contributions |
+| mesurer la force du lien | calcule $V$, pas $\chi^2$ ([définition @def-cramer]) |
+| comparer deux proportions | donne la différence **et** le rapport ([définition @def-risques]) |
+| lire un rapport de cotes | vérifie si l'événement est rare |
+| se méfier d'un total | refait le tableau dans chaque groupe ([exemple @exm-equipage]) |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices1}
+
+### Lire et compléter
+
+::: {#exr-transport}
+## Venir à l'université
+
+On interroge 200 étudiants (exemple construit).
+
+| | bus | voiture | à pied | total |
+|:--|:-:|:-:|:-:|:-:|
+| logés en cité | 30 | 10 | 60 | 100 |
+| hors cité | 70 | 20 | 10 | 100 |
+
+1. Donner les profils lignes et le profil moyen. Que dire de la voiture ?
+2. Calculer les effectifs théoriques, $\chi^2$ et $V$.
+3. Quelles cases portent le lien ?
+:::
+
+**Solution.**
+
+1. $(30\ \%,10\ \%,60\ \%)$ et $(70\ \%,20\ \%,10\ \%)$ ; profil moyen $(50\ \%,15\ \%,35\ \%)$. La voiture est rare partout, mais deux fois plus fréquente hors cité.
+2. $50$, $15$, $35$ sur chaque ligne. $\chi^2=2\left(\frac{20^2}{50}+\frac{5^2}{15}+\frac{25^2}{35}\right)\approx2\,(8+1{,}67+17{,}86)=55{,}0$. $V=\sqrt{55{,}0/200}\approx0{,}52$.
+3. La marche, avec $\frac{35{,}7}{55{,}0}\approx65\ \%$ du khi-deux.
+
+::: {#exr-completer}
+## Un tableau sans lien
+
+On connaît seulement les marges : lignes 40 et 60 ; colonnes 30, 50 et 20.
+
+1. Remplir le tableau si les deux caractères sont indépendants.
+2. Combien de cases peut-on choisir librement, si l'on ne suppose plus l'indépendance ?
+:::
+
+**Solution.**
+
+1. $12,20,8$ et $18,30,12$.
+2. Deux : les autres s'en déduisent par les totaux. En général, $(p-1)(q-1)$. Ce nombre s'appellera le **degré de liberté** du tableau.
+
+::: {#exr-jeunes}
+## Deux phrases, un tableau
+
+Une ville a 1 000 actifs : 200 jeunes, dont 60 chômeurs, et 800 adultes, dont 64 chômeurs.
+
+1. Quel est le taux de chômage des jeunes ? des adultes ?
+2. Quelle est la part des jeunes parmi les chômeurs ?
+3. Un journal titre : « Près d'un jeune sur deux au chômage ». D'où vient l'erreur ?
+:::
+
+**Solution.**
+
+1. $30\ \%$ ; $8\ \%$.
+2. $\frac{60}{124}\approx48\ \%$.
+3. Le journal a lu un profil **colonne** comme un profil **ligne** : 48 % des chômeurs sont jeunes, et 30 % des jeunes sont chômeurs.
+
+::: {#exr-dixfois}
+## Dix fois plus de données
+
+Une enquête sur 200 personnes donne $\chi^2=6$ pour un tableau $3\times4$. Une autre, sur 2 000 personnes, donne exactement les mêmes profils et les mêmes proportions marginales.
+
+1. Que valent $\chi^2$ et $V$ dans la seconde ?
+2. Dans quelle enquête le lien est-il le plus fort ? le mieux établi ?
+:::
+
+**Solution.**
+
+1. $\chi^2=60$. $V=\sqrt{\frac6{200\times2}}\approx0{,}12$ dans les deux.
+2. Il est aussi fort dans l'une que dans l'autre. Il est mieux établi dans la seconde, où le hasard de l'échantillon l'explique plus difficilement.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Mesurer et interpréter
+
+::: {#exr-ab}
+## Deux versions d'une page
+
+Un site montre la version A à 1 000 visiteurs, dont 40 achètent, et la version B à 1 000 autres, dont 60 achètent.
+
+1. Calculer la différence, le rapport de proportions et le rapport de cotes de B par rapport à A.
+2. Calculer $V$. Est-il étonnant qu'il soit si petit ?
+3. Quel nombre donner au directeur ?
+:::
+
+**Solution.**
+
+1. 2 points ; $1{,}5$ ; $\frac{60\times960}{940\times40}\approx1{,}53$. L'événement est rare : les deux rapports sont proches.
+2. $|\varphi|=\frac{|60\times960-940\times40|}{\sqrt{1000\times1000\times100\times1900}}=\frac{20\,000}{435\,890}\approx0{,}046$. Savoir quelle page un visiteur a vue n'aide presque pas à prévoir **son** achat. Mais sur l'ensemble, les ventes augmentent de moitié.
+3. Les deux : « de 4 % à 6 %, soit une hausse de moitié ». Un rapport sans niveau de départ impressionne à peu de frais.
+
+::: {#exr-ecologie}
+## L'erreur écologique
+
+Dans une wilaya, 60 % des habitants sont citadins et 25 % sont analphabètes.
+
+1. On note $x$ la proportion d'habitants à la fois citadins et analphabètes. Entre quelles bornes est $x$ ?
+2. En déduire les valeurs possibles du taux d'analphabétisme des citadins, puis des ruraux.
+3. Conclure.
+:::
+
+**Solution.**
+
+1. $x\le0{,}25$ et $x\ge\max(0;\,0{,}60+0{,}25-1)=0$.
+2. Citadins : de 0 à $\frac{0{,}25}{0{,}60}\approx42\ \%$. Ruraux : $\frac{0{,}25-x}{0{,}40}$, de $62{,}5\ \%$ à 0.
+3. Les marges sont compatibles avec tout, même avec des citadins **plus** analphabètes que les ruraux. Il faut le tableau croisé des personnes.
+
+::: {#exr-kappa}
+## Deux lecteurs d'accord ?
+
+Deux personnes classent les mêmes 100 textes en « positif » ou « négatif ». On mesure la part d'accords $A$, puis le **kappa** de Cohen, $\kappa=\frac{A-A^*}{1-A^*}$, où $A^*$ est la part d'accords du tableau indépendant de mêmes marges.
+
+1. Calculer $A$, $A^*$ et $\kappa$ pour le tableau $\begin{pmatrix}40&10\\5&45\end{pmatrix}$.
+2. Même question pour $\begin{pmatrix}90&4\\5&1\end{pmatrix}$. Commenter.
+:::
+
+**Solution.**
+
+1. $A=0{,}85$ ; $A^*=\frac{50\times45+50\times55}{100^2}=0{,}50$ ; $\kappa=0{,}70$.
+2. $A=0{,}91$ ; $A^*=\frac{94\times95+6\times5}{100^2}=0{,}896$ ; $\kappa\approx0{,}13$. Presque tous les textes sont positifs : même en répondant au hasard, on serait d'accord neuf fois sur dix. Le même piège guette un classifieur jugé sur sa seule exactitude.
+
+::: {#exr-parfait}
+## Un lien parfait
+
+1. Construire un tableau $3\times3$ de 60 unités où $V=1$.
+2. Construire un tableau $2\times3$ où $V=1$. Peut-on y prévoir $X$ à partir de $Y$ ? $Y$ à partir de $X$ ?
+:::
+
+**Solution.**
+
+1. Une seule case non nulle par ligne et par colonne, par exemple $\begin{pmatrix}20&0&0\\0&30&0\\0&0&10\end{pmatrix}$ : $\varphi^2=1+1+1-1=2$.
+2. $\begin{pmatrix}20&10&0\\0&0&30\end{pmatrix}$ : chaque colonne est concentrée sur une ligne, et $\varphi^2=\frac{20^2}{30\times20}+\frac{10^2}{30\times10}+\frac{30^2}{30\times30}-1=\frac23+\frac13+1-1=1$. On prévoit la ligne à partir de la colonne, à coup sûr. L'inverse est faux : la ligne 1 laisse deux possibilités. $V$ ne dit pas dans quel sens le lien est parfait.
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-fusion] | Convexité | Ce que l'on perd en regroupant des lignes |
+| [-@exr-temoins] | Rapport de cotes | Étudier un événement rare sans attendre |
+| [-@exr-information] | Logarithme | L'information mutuelle, autre mesure du lien |
+| [-@exr-matriciel] | Trace, valeurs singulières | L'entrée de l'analyse des correspondances |
+| [-@exr-lambda] | Prévision | Une mesure du lien qui se lit en erreurs évitées |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-fusion}
+## Regrouper des lignes
+
+On réunit deux lignes d'un tableau, d'effectifs totaux $m_1$ et $m_2$ et de profils $(u_j)$ et $(v_j)$.
+
+1. Quel est le profil de la nouvelle ligne ?
+2. Montrer que $\varphi^2$ diminue de $\dfrac{m_1m_2}{n(m_1+m_2)}\displaystyle\sum_j\frac{(u_j-v_j)^2}{f_{\bullet j}}$.
+3. Quand ne perd-on rien ?
+:::
+
+**Solution.**
+
+1. $w_j=\frac{m_1u_j+m_2v_j}{m_1+m_2}$ : la moyenne pondérée des deux.
+2. Dans le point 3 du [théorème @thm-khideux], seuls deux termes changent. Pour chaque $j$, la décomposition de la variance donne $m_1(u_j-f_{\bullet j})^2+m_2(v_j-f_{\bullet j})^2=(m_1+m_2)(w_j-f_{\bullet j})^2+\frac{m_1m_2}{m_1+m_2}(u_j-v_j)^2$.
+3. Quand les deux lignes ont le même profil. Sinon, regrouper affaiblit toujours le lien mesuré : un lien trouvé absent après regroupement était peut-être seulement caché.
+
+::: {#exr-temoins}
+## Remonter des malades à la cause
+
+Dans une population, 1 000 personnes sont exposées à un produit et 9 000 ne le sont pas ; 20 des premières et 45 des secondes tombent malades.
+
+1. Calculer le rapport de proportions et le rapport de cotes.
+2. Un chercheur ne peut pas suivre tout le monde. Il prend les 65 malades et tire 65 personnes saines. Combien d'exposés attend-il parmi ces dernières ?
+3. Quelle mesure peut-il encore calculer avec son tableau ? Pourquoi ?
+:::
+
+**Solution.**
+
+1. $\frac{0{,}020}{0{,}005}=4$ ; $\frac{20\times8\,955}{980\times45}\approx4{,}06$.
+2. $65\times\frac{980}{9\,935}\approx6{,}4$.
+3. Les proportions de malades n'ont plus de sens : il a lui-même décidé qu'il y en aurait une moitié. Mais il a seulement multiplié la colonne des personnes saines par une constante : le **rapport de cotes** n'a pas changé ([proposition @prp-quatre]). Comme la maladie est rare, il est proche du rapport de proportions. C'est le principe des études **cas-témoins**.
+
+::: {#exr-information}
+## L'information mutuelle
+
+On pose $I=\displaystyle\sum_{i,j}f_{ij}\ln\frac{f_{ij}}{f_{i\bullet}f_{\bullet j}}$, avec $0\ln0=0$.
+
+1. Avec $\ln t\le t-1$, montrer que $I\ge0$. Quand est-ce nul ?
+2. Montrer que $I\le\varphi^2$.
+3. Calculer $I$ pour $\begin{pmatrix}40&10\\10&40\end{pmatrix}$, et comparer à $\varphi^2$.
+:::
+
+**Solution.**
+
+1. $-I=\sum_{f_{ij}>0}f_{ij}\ln\frac{f_{i\bullet}f_{\bullet j}}{f_{ij}}\le\sum_{f_{ij}>0}\left(f_{i\bullet}f_{\bullet j}-f_{ij}\right)\le1-1=0$. L'égalité $\ln t=t-1$ n'a lieu qu'en $t=1$ : $I=0$ équivaut à l'indépendance.
+2. $I\le\sum f_{ij}\left(\frac{f_{ij}}{f_{i\bullet}f_{\bullet j}}-1\right)=\varphi^2$, d'après le point 2 du [théorème @thm-khideux].
+3. $I=0{,}8\ln1{,}6+0{,}2\ln0{,}4\approx0{,}376-0{,}183=0{,}193$, et $\varphi^2=0{,}36$. L'information mutuelle est le « gain d'information » qu'utilisent de nombreux arbres de décision.
+
+::: {#exr-matriciel}
+## Le khi-deux en matrices
+
+Soit $F=(f_{ij})$, $r$ et $c$ les vecteurs des fréquences marginales, $D_r$ et $D_c$ les matrices diagonales correspondantes. On pose $S=D_r^{-1/2}\left(F-rc^\top\right)D_c^{-1/2}$.
+
+1. Montrer que $\varphi^2=\operatorname{tr}(SS^\top)$.
+2. Calculer $S$ pour $F=\begin{pmatrix}0{,}4&0{,}1\\0{,}1&0{,}4\end{pmatrix}$, puis $\varphi^2$.
+3. Montrer que le vecteur $\left(\sqrt{f_{\bullet1}},\dots,\sqrt{f_{\bullet q}}\right)^\top$ est dans le noyau de $S$. Qu'en déduit-on sur le rang ?
+:::
+
+**Solution.**
+
+1. $s_{ij}=\frac{f_{ij}-f_{i\bullet}f_{\bullet j}}{\sqrt{f_{i\bullet}f_{\bullet j}}}$, et $\operatorname{tr}(SS^\top)=\sum s_{ij}^2$, qui est $\frac{\chi^2}n$.
+2. $F-rc^\top=\begin{pmatrix}0{,}15&-0{,}15\\-0{,}15&0{,}15\end{pmatrix}$, puis on divise par $\sqrt{0{,}25}=0{,}5$ : $S=\begin{pmatrix}0{,}3&-0{,}3\\-0{,}3&0{,}3\end{pmatrix}$ et $\varphi^2=0{,}36$.
+3. La ligne $i$ de $S$ fois ce vecteur donne $\frac1{\sqrt{f_{i\bullet}}}\sum_j(f_{ij}-f_{i\bullet}f_{\bullet j})=0$. Le rang est au plus $\min(p,q)-1$. L'analyse des correspondances décompose $\varphi^2$ en une somme d'autant de carrés, les valeurs singulières de $S$, et garde les deux plus grands pour dessiner une carte.
+
+::: {#exr-lambda}
+## Des erreurs évitées
+
+On veut deviner la modalité de $Y$ d'une unité tirée au hasard, en choisissant toujours la plus fréquente.
+
+1. Dans l'[exemple @exm-croiser], combien d'erreurs fait-on sur 48 wilayas si l'on ne sait rien ? si l'on connaît la classe d'urbanisation ?
+2. Le coefficient $\lambda$ de Goodman et Kruskal est la proportion d'erreurs évitées. Le calculer.
+3. Construire un tableau où $\lambda=0$ alors que $V>0$.
+:::
+
+**Solution.**
+
+1. Sans rien savoir, on répond « 20 à 26 » : $48-21=27$ erreurs. Sinon : $6-3$, $30-16$ et $12-8$, soit $3+14+4=21$ erreurs.
+2. $\lambda=\frac{27-21}{27}\approx0{,}22$.
+3. $\begin{pmatrix}60&40\\90&10\end{pmatrix}$ : la première colonne est la plus fréquente sur les deux lignes, donc connaître la ligne ne change aucune réponse. Pourtant, les profils sont très différents. Un lien peut être réel et inutile pour **cette** prévision.
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. La somme d'un profil ligne vaut toujours 1.
+2. Si $n_{ij}=0$ pour une case, les deux caractères ne sont pas indépendants (marges non nulles).
+3. Un effectif théorique est toujours un nombre entier.
+4. Un khi-deux de 40 indique un lien plus fort qu'un khi-deux de 10.
+5. Si $V=0$, tous les profils lignes sont égaux.
+6. Le rapport de cotes est toujours plus proche de 1 que le rapport de proportions.
+7. Un lien observé dans chaque groupe se retrouve toujours au total.
+8. Dans un tableau $2\times5$, $\varphi^2$ ne peut dépasser 1.
+
+**Corrigé.** 1. Vrai : on divise une ligne par son total. 2. Vrai : $n^*_{ij}>0$. 3. Faux : $2{,}75$ dans l'[exemple @exm-ecarts]. 4. Faux : cela dépend de $n$ et des dimensions. 5. Vrai : [théorème @thm-khideux]. 6. Faux : c'est l'inverse, il s'en éloigne (*Titanic* : 10 contre 3,45). 7. Faux : [exemple @exm-equipage]. 8. Vrai : $\min(2,5)-1=1$.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On demande à 300 clients, venus par trois canaux, s'ils sont satisfaits.
+
+| | satisfaits | non satisfaits |
+|:--|:-:|:-:|
+| magasin | 60 | 40 |
+| téléphone | 80 | 20 |
+| internet | 40 | 60 |
+
+1. Donner les marges, les profils lignes et le profil moyen. (6 points)
+2. Calculer les effectifs théoriques et $\chi^2$. (8 points)
+3. Calculer $V$ et commenter la ligne « magasin ». (6 points)
+
+**Corrigé.** 1. Lignes : 100 chacune ; colonnes : 180 et 120. Taux de satisfaction : 60 %, 80 %, 40 % ; en moyenne 60 %. 2. 60 et 40 sur chaque ligne. $\chi^2=0+\left(\frac{400}{60}+\frac{400}{40}\right)+\left(\frac{400}{60}+\frac{400}{40}\right)\approx33{,}3$. 3. $V=\sqrt{33{,}3/300}\approx0{,}33$. Le magasin a exactement le profil moyen : il ne contribue pas au khi-deux.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** On étudie 400 ménages selon leur logement et leur revenu.
+
+| | revenu bas | moyen | haut |
+|:--|:-:|:-:|:-:|
+| propriétaires | 40 | 90 | 70 |
+| locataires | 80 | 90 | 30 |
+
+1. Quelle est la part des propriétaires dans chaque classe de revenu ? (2 points)
+2. Donner les profils lignes. (2 points)
+3. Calculer $\chi^2$, $V$, et désigner les cases qui contribuent le plus. (4 points)
+
+**Exercice 2 (6 points).**
+
+1. Démontrer que deux caractères sont indépendants si et seulement si $n_{ij}=\frac{n_{i\bullet}n_{\bullet j}}n$ pour toute case. (3 points)
+2. Démontrer que $\varphi^2\le\min(p,q)-1$. (3 points)
+
+**Exercice 3 (6 points).** Une banque suit 1 000 prêts : 400 avec garantie, dont 8 défauts ; 600 sans garantie, dont 30 défauts.
+
+1. Calculer les deux taux, leur différence et leur rapport. (2 points)
+2. Calculer le rapport de cotes. Pourquoi est-il proche du précédent ? (2 points)
+3. On apprend que la banque exige une garantie surtout des clients les plus risqués. L'effet protecteur de la garantie est-il plus grand ou plus petit que ce que montre le tableau ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $33\ \%$, $50\ \%$, $70\ \%$. 2. $(20,45,35)$ et $(40,45,15)$, en %. 3. Effectifs théoriques : 60, 90, 50 sur chaque ligne. $\chi^2=2\left(\frac{400}{60}+0+\frac{400}{50}\right)\approx29{,}3$ ; $V\approx0{,}27$. Les revenus hauts (8 par case), puis les bas (6,7 par case) ; les revenus moyens ne contribuent pas.
+
+*Exercice 2.* Voir les théorèmes [-@thm-independance] et [-@thm-khideux].
+
+*Exercice 3.* 1. $2\ \%$ et $5\ \%$ ; 3 points ; $2{,}5$. 2. $\frac{30\times392}{570\times8}\approx2{,}58$ ; le défaut est rare. 3. Plus grand, sans doute : le groupe garanti était au départ plus risqué, et il fait pourtant moins défaut. Le tableau mélange l'effet de la garantie et le choix des clients.
+
+### Problème : caler un tableau sur de nouvelles marges {.unnumbered}
+
+Une enquête sur 100 ménages croise la zone (urbaine, rurale) et l'accès à internet (oui, non) : $N=\begin{pmatrix}30&20\\10&40\end{pmatrix}$. Le recensement donne les vraies marges, pour 100 ménages : 60 urbains et 40 ruraux ; 50 avec accès et 50 sans. On veut un tableau qui ait ces marges, et qui respecte le lien observé dans l'enquête.
+
+1. Calculer le rapport de cotes de l'enquête.
+2. On multiplie chaque ligne par un coefficient, pour que les totaux des lignes soient bons. Écrire le tableau obtenu. Les totaux des colonnes sont-ils bons ?
+3. On corrige ensuite les colonnes, puis de nouveau les lignes, et ainsi de suite. Pourquoi le rapport de cotes reste-t-il le même à chaque étape ?
+4. On note $x$ la première case du tableau final. Écrire les trois autres, puis trouver $x$ à l'aide du rapport de cotes.
+5. Vérifier que le tableau final est meilleur, pour décrire la population, que l'enquête brute. Que n'a-t-on **pas** corrigé ?
+
+**Corrigé.**
+
+1. $\frac{30\times40}{20\times10}=6$.
+2. Lignes multipliées par $\frac{60}{50}$ et $\frac{40}{50}$ : $\begin{pmatrix}36&24\\8&32\end{pmatrix}$. Les colonnes font 44 et 56, au lieu de 50 et 50.
+3. On ne fait que multiplier des lignes ou des colonnes ([proposition @prp-quatre]).
+4. $\begin{pmatrix}x&60-x\\50-x&x-10\end{pmatrix}$, et $x(x-10)=6(60-x)(50-x)$, soit $x^2-130x+3\,600=0$. Les solutions sont 40 et 90 ; seule $x=40$ donne des cases positives : $\begin{pmatrix}40&20\\10&30\end{pmatrix}$.
+5. Il a les bonnes marges et le lien observé. Mais ce lien reste celui de l'enquête : si, dans chaque zone, les ménages sans accès ont moins répondu, il est faux, et aucun calage sur les marges ne le réparera.
+
+Les statisticiens appellent cette méthode le **calage sur marges** ; ils s'en servent pour redresser les sondages. Les économistes la connaissent sous le nom de méthode **RAS** : elle met à jour un tableau entrées-sorties quand on ne connaît, pour l'année nouvelle, que les totaux des branches et des produits.
+
+```r
+N <- matrix(c(30, 10, 20, 40), 2, dimnames = list(c("urbain", "rural"), c("oui", "non")))
+r <- c(60, 40); s <- c(50, 50); A <- N
+for (k in 1:5) {
+  A <- A * (r / rowSums(A))
+  A <- t(t(A) * (s / colSums(A)))
+  cat(k, round(A, 3), " cotes", A[1, 1] * A[2, 2] / (A[1, 2] * A[2, 1]), "\n") }
+#> 1 40.909 9.091 21.429 28.571  cotes 6
+#> 2 40.154 9.846 20.233 29.767  cotes 6
+#> 3 40.026 9.974 20.039 29.961  cotes 6
+#> 4 40.004 9.996 20.006 29.994  cotes 6
+#> 5 40.001 9.999 20.001 29.999  cotes 6
+```
+
+```python
+import numpy as np
+def ras(A, r, s, tours=200):
+    A = np.array(A, float)
+    for _ in range(tours):
+        A *= (np.array(r) / A.sum(axis=1))[:, None]
+        A *= np.array(s) / A.sum(axis=0)
+    return A
+Z = [[20, 30, 10], [15, 40, 25], [5, 10, 45]]   # echanges entre 3 branches, exemple construit
+B = ras(Z, r=[70, 90, 60], s=[45, 90, 85])
+print(B.round(1)); print(B.sum(axis=1).round(3), B.sum(axis=0).round(3))
+#> [[23.2 35.  11.7]
+#>  [16.8 45.  28.2]
+#>  [ 5.  10.  45.1]]
+#> [70. 90. 60.] [45. 90. 85.]
+```
+
+Le bloc R refait le problème : dès le cinquième tour, le tableau est presque celui que l'on a trouvé à la main. Le bloc Python met à jour un petit tableau d'échanges entre trois branches.
