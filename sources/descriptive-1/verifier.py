@@ -1,4 +1,4 @@
-"""Exécute chaque bloc R et Python du manuel et compare sa sortie aux lignes « #> ». Il faut R, et Python avec NumPy.
+"""Exécute chaque bloc R et Python du manuel et compare sa sortie aux lignes « #> ». Il faut R, et Python avec NumPy et SciPy.
 Usage, depuis ce dossier : python verifier.py"""
 import os, re, subprocess, sys
 from pathlib import Path

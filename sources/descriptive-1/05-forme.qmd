@@ -1,0 +1,822 @@
+# Asymétrie et aplatissement {#sec-forme}
+
+La population des wilayas a un coefficient d'aplatissement de 12,9. Pour une distribution normale, il vaut 3. On a longtemps enseigné qu'un tel nombre
+annonce une courbe « pointue ». Retirons Alger, une wilaya sur 48 : le coefficient tombe à 2,9. Les 47 autres n'ont pas bougé. Une seule valeur, très loin du
+centre, faisait presque tout.
+
+Après le centre et la dispersion, ce chapitre mesure la **forme** : la série penche-t-elle d'un côté ? ses valeurs extrêmes sont-elles rares ou fréquentes ?
+Les deux réponses se calculent de la même manière, avec des puissances 3 et 4. Elles se lisent avec prudence, car plus la puissance est haute, plus
+quelques valeurs décident de tout.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=30mm,minimum height=15mm,font=\small},>={Stealth}]
+\node[b](a) at (-5.7,0){\textbf{Puissance 1}\\le centre\\$\overline x$};
+\node[b](c) at (-1.9,0){\textbf{Puissance 2}\\la dispersion\\$s^2$};
+\node[b,fill=peche](d) at (1.9,0){\textbf{Puissance 3}\\l'asymétrie\\$\gamma_1$};
+\node[b,fill=peche](e) at (5.7,0){\textbf{Puissance 4}\\les queues\\$\beta_2$};
+\draw[->](a)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\node[b,text width=52mm,minimum height=11mm](f) at (3.8,-2.2){\textbf{Transformer}\\racine, logarithme};
+\draw[->](d)--(f);\draw[->](e)--(f);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Les chapitres 3 et 4 ont traité les deux premières puissances.
+:::
+
+::: {.reperes titre="décrire une forme avec des nombres"}
+**1889.** L'astronome danois Thorvald Thiele introduit les « demi-invariants », appelés aujourd'hui cumulants. Ronald Fisher les redécouvrira une trentaine d'années plus tard [@mactutor_thiele].
+
+**1895.** Karl Pearson parle de courbes *skew*, asymétriques, et en construit une famille entière [@pearson1895; @miller_s].
+
+**1905.** Pearson introduit le mot *kurtosis*, tiré du grec, et l'associe à une courbe plus ou moins plate au sommet [@pearson1905; @miller_k].
+
+**1987.** Carlos Jarque et Anil Bera réunissent les deux coefficients en un test de normalité pour les résidus d'une régression [@jarque1987].
+
+**2014.** Peter Westfall reprend la question et conclut : l'aplatissement ne dit presque rien du sommet, il parle des queues [@westfall2014].
+:::
+
+```{=latex}
+\begin{portrait}{l’actuaire qui lisait les étoiles}{TT}{\textbf{Thorvald N. Thiele}\\1838–1910\\[3pt]Copenhague}\tcblower
+```
+
+Thiele consacre sa thèse aux orbites des étoiles doubles. Il dirige l'observatoire de l'université de Copenhague de 1875 à 1907. Dans le même temps,
+de 1872 à sa mort, il est l'actuaire en chef de la compagnie d'assurances Hafnia [@mactutor_thiele].
+
+**Dans ce chapitre.** Ses demi-invariants ont une vertu : ils s'**additionnent** quand on additionne des grandeurs indépendantes. L'[exercice @exr-somme5] le montre pour l'ordre 3.
+
+```{=latex}
+\end{portrait}
+```
+
+## Les moments {#sec-moments}
+
+::: {#def-moments}
+## Moments, moments centrés
+
+Soit $r$ un entier positif. Le **moment d'ordre $r$** de la série et son **moment centré d'ordre $r$** sont
+$$m_r=\frac1n\sum_{i=1}^nx_i^r,\qquad\mu_r=\frac1n\sum_{i=1}^n(x_i-\overline x)^r.$$
+:::
+
+On connaît déjà $m_1=\overline x$, $\mu_1=0$ et $\mu_2=s^2$. L'ordre 3 garde le **signe** des écarts, l'ordre 4 l'efface.
+
+::: {#prp-moments}
+## Calcul et échelle
+
+1. $\mu_3=m_3-3m_1m_2+2m_1^3$ et $\mu_4=m_4-4m_1m_3+6m_1^2m_2-3m_1^4$.
+2. Le moment centré d'ordre $r$ de $ax+b$ est $a^r\mu_r$.
+:::
+
+::: {.proof}
+*Point 1.* On développe $(x_i-m_1)^3=x_i^3-3m_1x_i^2+3m_1^2x_i-m_1^3$ et l'on prend la moyenne : $m_3-3m_1m_2+3m_1^3-m_1^3$. De même, $(x_i-m_1)^4=x_i^4-4m_1x_i^3+6m_1^2x_i^2-4m_1^3x_i+m_1^4$ a pour moyenne $m_4-4m_1m_3+6m_1^2m_2-4m_1^4+m_1^4$.
+
+*Point 2.* L'écart de $ax_i+b$ à sa moyenne est $a(x_i-\overline x)$.
+:::
+
+Un moment d'ordre 3 est dans le **cube** de l'unité. Pour comparer des formes, il faut supprimer l'unité : on standardise d'abord ([définition @def-standard]).
+
+## L'asymétrie {#sec-asymetrie}
+
+### Le coefficient $\gamma_1$
+
+::: {#def-asymetrie}
+## Coefficient d'asymétrie
+
+Si $s>0$, le **coefficient d'asymétrie** est la moyenne des cubes des valeurs standardisées :
+$$\gamma_1=\frac1n\sum_{i=1}^nz_i^3=\frac{\mu_3}{s^3}.$$
+:::
+
+Un écart de 3 écarts-types compte pour 27, un écart de 1 pour 1. Le signe de $\gamma_1$ est donc surtout celui des écarts les plus **lointains**. S'il est positif, la série est dite étalée à droite ; négatif, étalée à gauche.
+
+::: {#fig-formes}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.36\linewidth,height=44mm,xmin=0,xmax=10,ymin=0,ymax=.32,xtick=\empty,ytick=\empty,title={\sffamily\small\bfseries étalée à gauche}]
+\addplot[bleu,fill=bleuclair,line width=1.2pt,domain=0:10,samples=80]{(10-x)^2*exp(-(10-x))/2}\closedcycle;
+\end{axis}
+\begin{axis}[sobre,name=h,at={($(g.south east)+(7mm,0)$)},width=.36\linewidth,height=44mm,xmin=0,xmax=10,ymin=0,ymax=.32,xtick=\empty,ytick=\empty,title={\sffamily\small\bfseries symétrique}]
+\addplot[bleu,fill=bleuclair,line width=1.2pt,domain=0:10,samples=80]{.266*exp(-(x-5)^2/4.5)}\closedcycle;
+\end{axis}
+\begin{axis}[sobre,at={($(h.south east)+(7mm,0)$)},width=.36\linewidth,height=44mm,xmin=0,xmax=10,ymin=0,ymax=.32,xtick=\empty,ytick=\empty,title={\sffamily\small\bfseries étalée à droite}]
+\addplot[bleu,fill=bleuclair,line width=1.2pt,domain=0:10,samples=80]{x^2*exp(-x)/2}\closedcycle;
+\end{axis}
+\end{tikzpicture}
+```
+
+Trois formes. On nomme l'asymétrie par le côté de la longue queue, pas par celui de la bosse. De gauche à droite : $\gamma_1<0$, $\gamma_1=0$, $\gamma_1>0$.
+:::
+
+::: {#prp-asymetrie}
+## Propriétés du coefficient d'asymétrie
+
+1. Il ne change pas si l'on remplace $x$ par $ax+b$ avec $a>0$, et change de signe si $a<0$.
+2. Si la série est symétrique, $\gamma_1=0$. La réciproque est fausse.
+:::
+
+::: {.proof}
+*Point 1.* $\frac{a^3\mu_3}{(|a|s)^3}=\frac a{|a|}\,\gamma_1$.
+
+*Point 2.* Une série symétrique a un centre $c$ tel que les valeurs vont par paires $c-e$ et $c+e$, plus éventuellement $c$ lui-même. Sa moyenne est $c$, et dans chaque paire $(-e)^3+e^3=0$. Contre-exemple pour la réciproque : $-4,-4,1,1,1,5$ a pour moyenne 0, et $-64-64+1+1+1+125=0$. Cette série n'est pas
+symétrique, et pourtant $\gamma_1=0$.
+:::
+
+::: {#exm-cinq5}
+## Cinq valeurs, à la main
+
+Calculer $\gamma_1$ pour la série $1,2,3,7,12$.
+:::
+
+**Résolution.** La moyenne est $\overline x=5$. On range les écarts, puis leurs puissances, dans un tableau.
+
+| $x_i-\overline x$ | −4 | −3 | −2 | 2 | 7 | Total | Moyenne |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| carré | 16 | 9 | 4 | 4 | 49 | 82 | 16,4 |
+| cube | −64 | −27 | −8 | 8 | 343 | 252 | 50,4 |
+| puissance 4 | 256 | 81 | 16 | 16 | 2401 | 2770 | 554 |
+
+$$\gamma_1=\frac{50{,}4}{16{,}4^{3/2}}=\frac{50{,}4}{66{,}41}\approx0{,}76.$$
+La série est étalée à droite. Le cube de 7, à lui seul, dépasse le total de la ligne.
+
+### Une mesure par les quartiles
+
+::: {#def-yule}
+## Coefficient de Yule
+
+Si $Q_3>Q_1$, le **coefficient de Yule** (ou de Bowley) compare les deux moitiés de la boîte :
+$$Y=\frac{(Q_3-M)-(M-Q_1)}{Q_3-Q_1}=\frac{Q_1+Q_3-2M}{Q_3-Q_1}.$$
+:::
+
+::: {#prp-yule}
+## Bornes du coefficient de Yule
+
+Si $Q_1\le M\le Q_3$ et $Q_1<Q_3$, alors $-1\le Y\le1$.
+:::
+
+::: {.proof}
+Posons $u=Q_3-M\ge0$ et $v=M-Q_1\ge0$. Alors $Y=\frac{u-v}{u+v}$, et $-(u+v)\le u-v\le u+v$.
+:::
+
+$Y$ regarde la moitié centrale des données et ignore les queues ; $\gamma_1$ regarde surtout les queues. Ils peuvent se contredire sans qu'aucun ait tort.
+
+::: {#exm-asym-wilayas}
+## Population et urbanisation
+
+Pour les 48 wilayas, comparer $\gamma_1$ et $Y$.
+:::
+
+**Résolution.** Pour la population, $Q_1=399\,714$, $M=648\,125{,}5$, $Q_3=898\,680$ :
+$$Y=\frac{399\,714+898\,680-2\times648\,125{,}5}{498\,966}=\frac{2\,143}{498\,966}\approx0{,}004.$$
+
+::: {#tbl-asym tbl-colwidths="[40,20,20,20]"}
+
+| Variable | $\gamma_1$ | $Y$ | $\overline x-M$ |
+|:--|--:|--:|--:|
+| Population | 2,44 | 0,00 | 61 875 |
+| Population, sans Alger | 0,32 | 0,01 | 13 981 |
+| Urbanisation (%) | 0,38 | 0,12 | 2,44 |
+| Analphabétisme (%) | −0,09 | 0,19 | −0,03 |
+
+Deux mesures d'asymétrie. Le chapitre 3 avait prévenu : comparer moyenne et médiane ne suffit pas.
+:::
+
+La moitié centrale des wilayas est presque parfaitement équilibrée. L'asymétrie de la population vient d'Alger : sans elle, $\gamma_1$ passe de 2,44 à 0,32.
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+g1 <- function(x) { d <- x - mean(x); mean(d^3) / mean(d^2)^1.5 }
+yule <- function(x) { q <- quantile(x, c(.25, .75), type = 1, names = FALSE)
+  (sum(q) - 2 * median(x)) / diff(q) }
+L <- list(pop = w$population, sans_alger = w$population[-16],
+          urb = w$urbanisation, anal = w$analphabetisme)
+round(sapply(L, function(x) c(g1 = g1(x), yule = yule(x))), 3)
+g1(c(-4, -4, 1, 1, 1, 5))
+#>        pop sans_alger   urb   anal
+#> g1   2.435      0.318 0.377 -0.086
+#> yule 0.004      0.007 0.117  0.191
+#> [1] 0
+```
+
+```python
+import csv, numpy as np
+from scipy.stats import skew
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+p, u, a = (np.array([float(r[k]) for r in w]) for k in ("population", "urbanisation", "analphabetisme"))
+def yule(x):
+    q1, q3 = np.quantile(x, [.25, .75], method="inverted_cdf")
+    return (q1 + q3 - 2 * np.median(x)) / (q3 - q1)
+for x in (p, np.delete(p, 15), u, a): print(round(skew(x), 3), round(yule(x), 3))
+#> 2.435 0.004
+#> 0.318 0.007
+#> 0.377 0.117
+#> -0.086 0.191
+```
+
+## L'aplatissement {#sec-aplatissement}
+
+### Le coefficient $\beta_2$
+
+::: {#def-aplatissement}
+## Coefficient d'aplatissement
+
+Si $s>0$, le **coefficient d'aplatissement** (en anglais *kurtosis*) est la moyenne des puissances quatrièmes des valeurs standardisées :
+$$\beta_2=\frac1n\sum_{i=1}^nz_i^4=\frac{\mu_4}{s^4}.$$
+L'**excès d'aplatissement** est $\gamma_2=\beta_2-3$, car $\beta_2=3$ pour une distribution normale.
+:::
+
+Pour $1,2,3,7,12$ : $\beta_2=\frac{554}{16{,}4^2}=\frac{554}{268{,}96}\approx2{,}06$.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#prp-aplatissement}
+## Bornes et échelle
+
+1. $\beta_2$ ne change pas si l'on remplace $x$ par $ax+b$ avec $a\ne0$.
+2. $\beta_2\ge\gamma_1^2+1$.
+3. $\beta_2\le n-1$.
+:::
+
+::: {.proof}
+*Point 1.* $\frac{a^4\mu_4}{(a^2s^2)^2}=\beta_2$.
+
+*Point 2.* Les $z_i$ ont pour moyenne 0, pour moyenne des carrés 1 et pour moyenne des cubes $\gamma_1$. On développe une moyenne de carrés, positive :
+$$0\le\frac1n\sum_i(z_i^2-\gamma_1z_i-1)^2=\beta_2+\gamma_1^2+1-2\gamma_1\cdot\gamma_1-2+0=\beta_2-\gamma_1^2-1.$$
+
+*Point 3.* L'[exercice @exr-samuelson] donne $z_i^2\le n-1$. Donc $\frac1n\sum z_i^4\le(n-1)\,\frac1n\sum z_i^2=n-1$.
+:::
+
+Le point 3 a une conséquence pratique : sur 10 valeurs, l'aplatissement ne peut pas dépasser 9, quelle que soit la réalité étudiée. Un petit échantillon est incapable de révéler des queues très épaisses.
+
+### Ce que l'aplatissement mesure
+
+Le mot est trompeur. Voyons ce que chaque valeur apporte à la somme $\frac1n\sum z_i^4$.
+
+::: {#thm-queues}
+## Le centre ne pèse presque rien
+
+Soit $\pi$ la proportion des valeurs à moins d'un écart-type de la moyenne ($|z_i|<1$). Leur contribution à $\beta_2$ est inférieure ou égale à $\pi$, donc à $1$. Tout le reste vient des valeurs à un écart-type ou plus.
+:::
+
+::: {.proof}
+Si $|z_i|<1$, alors $z_i^4<1$. La somme de ces termes, divisée par $n$, est au plus le nombre de ces valeurs divisé par $n$, c'est-à-dire $\pi$.
+:::
+
+::: {.pas titre="L'énoncé, pas à pas"}
+1. **Le geste.** Élever à la puissance 4 un nombre plus petit que 1 l'écrase : $0{,}5^4\approx0{,}06$. Un nombre plus grand que 1 explose : $5^4=625$.
+2. **La conséquence.** Que le sommet soit pointu, plat ou creux, sa contribution reste petite. Un grand $\beta_2$ vient **forcément** de valeurs lointaines.
+3. **Le bon mot.** On devrait dire « épaisseur des queues ». L'usage a gardé « aplatissement » ; on l'emploie sans se laisser tromper.
+:::
+
+::: {#exm-alger5}
+## D'où vient 12,9 ?
+
+La population des wilayas a $\beta_2=12{,}89$. Alger a pour valeur standardisée $4{,}917$. Quelle part de $\beta_2$ vient d'elle ?
+:::
+
+**Résolution.** Sa contribution est $\frac{4{,}917^4}{48}\approx\frac{584{,}5}{48}\approx12{,}2$, soit $\frac{12{,}2}{12{,}89}\approx94{,}6\ \%$ du total.
+
+::: {#tbl-contributions tbl-colwidths="[52,16,16,16]"}
+
+| Wilayas | Nombre | Contribution | Part |
+|:--|--:|--:|--:|
+| À moins d'un écart-type de la moyenne | 40 | 0,12 | 0,9 % |
+| À un écart-type ou plus, sauf Alger | 7 | 0,57 | 4,4 % |
+| Alger | 1 | 12,20 | 94,6 % |
+| **Total** | **48** | **12,89** | **100 %** |
+
+Contributions à l'aplatissement de la population. Les parts sont arrondies.
+:::
+
+Quarante wilayas sur 48 comptent ensemble pour moins de 1 %. Sans Alger, $\beta_2=2{,}94$ : presque la valeur normale.
+
+::: {#fig-plat}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.48\linewidth,height=52mm,xmin=-10.5,xmax=10.5,ymin=0,ymax=11.5,xtick={-9,-2,0,2,9},ytick={1,5,10},title={\sffamily\small\bfseries sommet plat, $\beta_2\approx10{,}2$},ylabel={effectif}]
+\addplot[ycomb,bleu,line width=3pt] coordinates {(-9,1)(-2,10)(-1,10)(0,10)(1,10)(2,10)(9,1)};
+\end{axis}
+\begin{axis}[sobre,at={($(g.south east)+(14mm,0)$)},width=.48\linewidth,height=52mm,xmin=-10.5,xmax=10.5,ymin=0,ymax=4.6,xtick={-3,0,3},ytick={1,2,3,4},title={\sffamily\small\bfseries sommet pointu, $\beta_2\approx2{,}3$}]
+\addplot[ycomb,bleu,line width=3pt] coordinates {(-3,1)(-2,2)(-1,3)(0,4)(1,3)(2,2)(3,1)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux séries symétriques. Celle dont le sommet est parfaitement plat a le plus grand coefficient, à cause de deux valeurs sur 52. Le mot « aplatissement » dit donc le contraire de ce qu'on voit.
+:::
+
+::: {.attention titre="3 ou 0, n ou n−1 : lire la documentation"}
+Certains logiciels donnent $\beta_2$, d'autres l'excès $\gamma_2$. La fonction `kurtosis` de SciPy renvoie l'**excès** ; il faut `fisher=False` pour $\beta_2$. R de base n'a ni l'un ni l'autre, on les écrit en une ligne. D'autres logiciels appliquent une correction qui dépend de $n$. Dans un rapport, on dit lequel on a pris.
+:::
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv")$population
+b2 <- function(x) { d <- x - mean(x); mean(d^4) / mean(d^2)^2 }
+round(c(tout = b2(p), sans_alger = b2(p[-16])), 2)
+z <- (p - mean(p)) / sqrt(mean((p - mean(p))^2)); part <- z^4 / 48
+qui <- ifelse(seq_along(p) == 16, "Alger", ifelse(abs(z) < 1, "centre", "autres"))
+round(tapply(part, qui, sum), 2)
+round(c(plat = b2(c(rep(-2:2, 10), -9, 9)), pointu = b2(rep(-3:3, c(1:4, 3:1)))), 2)
+#>       tout sans_alger
+#>      12.89       2.94
+#>  Alger autres centre
+#>  12.20   0.57   0.12
+#>   plat pointu
+#>  10.20   2.32
+```
+
+```python
+import csv, numpy as np
+from scipy.stats import kurtosis
+p = np.array([float(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+print(kurtosis(p).round(2), kurtosis(p, fisher=False).round(2), kurtosis(np.delete(p, 15), fisher=False).round(2))
+z = (p - p.mean()) / p.std(); part = z ** 4 / 48
+print((part[np.abs(z) < 1].sum()).round(2), part[15].round(2), (part[15] / part.sum()).round(3))
+#> 9.89 12.89 2.94
+#> 0.12 12.2 0.946
+```
+
+::: {.application titre="deux placements de même risque ?"}
+Deux placements ont la même moyenne et le même écart-type. Le premier gagne ou perd 1 % chaque jour. Le second ne bouge presque jamais, puis varie d'un coup de plusieurs points. L'écart-type les dit égaux ; $\beta_2$ les sépare ([exercice @exr-risque]). Les rendements
+financiers ont souvent des queues épaisses, et un calcul de risque fondé sur la loi normale sous-estime alors les grandes pertes.
+:::
+
+## Comparer à la distribution normale {#sec-jb}
+
+La distribution normale a $\gamma_1=0$ et $\beta_2=3$. On peut réunir les deux écarts en un seul nombre.
+
+::: {#def-jb}
+## Statistique de Jarque et Bera
+
+$$JB=\frac n6\left(\gamma_1^2+\frac{(\beta_2-3)^2}4\right).$$
+:::
+
+Elle est positive, et nulle seulement si les deux coefficients ont leur valeur normale. Elle grandit avec $n$ : le même écart de forme est plus convaincant sur 1 000 données que sur 20.
+
+::: {#exm-jb}
+## Avec et sans Alger
+
+Calculer $JB$ pour la population des 48 wilayas, puis sans Alger ($\gamma_1=0{,}318$ et $\beta_2=2{,}936$).
+:::
+
+**Résolution.**
+$$JB=\frac{48}6\left(2{,}435^2+\frac{9{,}893^2}4\right)=8\,(5{,}93+24{,}47)\approx243,\qquad JB'=\frac{47}6\left(0{,}318^2+\frac{0{,}064^2}4\right)\approx0{,}8.$$
+
+Dans les cours d'économétrie, on compare ce nombre au seuil $5{,}99$. D'où il vient, et ce qu'il garantit, demande des probabilités : ce sera l'affaire de *Statistique inférentielle*. Ici, on retient l'ordre de grandeur : 243 contre 0,8.
+
+::: {.application titre="les résidus d'une régression"}
+Les logiciels d'économétrie affichent $JB$ sous chaque régression : il sert à juger la forme des **résidus**. Un $JB$ élevé ne condamne pas le modèle. Il invite d'abord à **regarder** : est-ce une seule observation, comme Alger, ou toute la distribution ? Les deux cas n'appellent pas le même remède.
+:::
+
+::: {.attention titre="JB petit ne veut pas dire normal"}
+Une série peut avoir $\gamma_1=0$ et $\beta_2=3$ sans rien avoir de normal : deux nombres ne résument pas une forme. Et sur 20 valeurs, presque tout paraît normal. On trace toujours l'histogramme.
+:::
+
+## Transformer pour rendre symétrique {#sec-transformer}
+
+Une transformation affine ne change pas la forme. Pour la changer, il faut une fonction **courbe**. Le logarithme rapproche les grandes valeurs et écarte les petites : il réduit une queue à droite. La racine fait la même chose, plus doucement.
+
+::: {#exm-puissances}
+## L'échelle des puissances
+
+Calculer $\gamma_1$ et $\beta_2$ pour la population des 48 wilayas, sa racine carrée, sa racine cubique et son logarithme.
+:::
+
+::: {#tbl-puissances tbl-colwidths="[40,20,20,20]"}
+
+| Variable | $\gamma_1$ | $\beta_2$ | $JB$ |
+|:--|--:|--:|--:|
+| $x$ | 2,44 | 12,89 | 243,2 |
+| $\sqrt x$ | 0,51 | 5,40 | 13,6 |
+| $\sqrt[3]x$ | −0,10 | 4,66 | 5,6 |
+| $\ln x$ | −1,31 | 5,96 | 31,2 |
+
+Quatre échelles pour les mêmes 48 populations.
+:::
+
+**Lecture.** La racine cubique est la plus proche de la symétrie. Le logarithme va **trop loin** : Alger rentre dans le rang, mais Tindouf et Illizi, avec environ 50 000 habitants chacune, deviennent les valeurs lointaines. Elles étaient invisibles à côté d'Alger ; l'échelle des rapports les révèle.
+
+::: {.retenir titre="choisir une échelle"}
+On ne choisit pas une transformation pour le seul plaisir d'annuler $\gamma_1$. On se demande ce que l'on veut comparer.
+
+- Des **différences** : on garde $x$.
+- Des **rapports**, des taux de croissance : on prend $\ln x$, même si la symétrie n'est pas parfaite.
+- Une transformation modifie aussi le sens du centre : la moyenne des logarithmes ramène à la moyenne géométrique ([exercice @exr-logs]).
+:::
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv")$population
+forme <- function(x) { d <- x - mean(x); s2 <- mean(d^2)
+  g <- mean(d^3) / s2^1.5; b <- mean(d^4) / s2^2
+  c(g1 = g, b2 = b, JB = length(x) / 6 * (g^2 + (b - 3)^2 / 4)) }
+round(t(sapply(list(x = p, racine = sqrt(p), cubique = p^(1/3), log = log(p)), forme)), 2)
+#>            g1    b2     JB
+#> x        2.44 12.89 243.17
+#> racine   0.51  5.40  13.64
+#> cubique -0.10  4.66   5.59
+#> log     -1.31  5.96  31.24
+```
+
+```python
+import csv, numpy as np
+from scipy.stats import skew, kurtosis
+p = np.array([float(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+for nom, x in {"x": p, "racine": np.sqrt(p), "cubique": np.cbrt(p), "log": np.log(p)}.items():
+    g, e = skew(x), kurtosis(x)
+    print(nom, g.round(2), (e + 3).round(2), (len(x) / 6 * (g ** 2 + e ** 2 / 4)).round(2))
+#> x 2.44 12.89 243.17
+#> racine 0.51 5.4 13.64
+#> cubique -0.1 4.66 5.59
+#> log -1.31 5.96 31.24
+```
+
+::: {.application titre="gradients et valeurs rares"}
+En apprentissage profond, une variable d'entrée ou une activation à queue épaisse produit de temps en temps un gradient énorme, qui dérègle l'entraînement. D'où deux remèdes courants : transformer l'entrée (logarithme), ou **écrêter** le gradient au-delà d'un seuil. L'[exercice @exr-ecreter] mesure l'effet d'un écrêtage.
+:::
+
+```{=latex}
+\clearpage
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Pour... | on... |
+|:--|:--|
+| savoir de quel côté est la longue queue | calcule $\gamma_1$ et regarde l'histogramme ([définition @def-asymetrie]) |
+| juger l'équilibre de la moitié centrale | calcule le coefficient de Yule ([définition @def-yule]) |
+| mesurer le poids des valeurs lointaines | calcule $\beta_2$ ([définition @def-aplatissement]) |
+| savoir **qui** fait l'aplatissement | calcule les contributions $z_i^4/n$ ([exemple @exm-alger5]) |
+| calculer un moment centré sans les écarts | développe ([proposition @prp-moments]) |
+| comparer d'un nombre à la forme normale | calcule $JB$ ([définition @def-jb]) |
+| réduire une queue à droite | essaie la racine, puis le logarithme ([exemple @exm-puissances]) |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer
+
+::: {#exr-quatre5}
+## Quatre valeurs
+
+Soit la série $1,1,1,5$.
+
+1. Calculer $\overline x$, $s^2$, $\mu_3$ et $\mu_4$.
+2. En déduire $\gamma_1$ et $\beta_2$.
+3. Vérifier que $\beta_2=\gamma_1^2+1$.
+:::
+
+**Solution.**
+
+1. $\overline x=2$ ; écarts $-1,-1,-1,3$. $s^2=\frac{12}4=3$, $\mu_3=\frac{-3+27}4=6$, $\mu_4=\frac{3+81}4=21$.
+2. $\gamma_1=\frac6{3\sqrt3}\approx1{,}155$ ; $\beta_2=\frac{21}9\approx2{,}333$.
+3. $\gamma_1^2=\frac{36}{27}=\frac43$, et $\frac43+1=\frac73=\frac{21}9$. La borne de la [proposition @prp-aplatissement] est atteinte.
+
+::: {#exr-signe}
+## Sans calculer
+
+Les 100 salaires d'une entreprise ont $\gamma_1=2{,}05$ et $\beta_2=7{,}95$. Que valent ces coefficients pour
+
+1. les salaires augmentés de 5 % puis de 2 000 DA ?
+2. les retenues, si chaque retenue est $10\ \%$ du salaire, comptée négativement ?
+3. les salaires exprimés en euros ?
+:::
+
+**Solution.**
+
+1. Transformation affine avec $a>0$ : rien ne change.
+2. $a=-0{,}1$ : $\gamma_1=-2{,}05$, et $\beta_2=7{,}95$ ne change pas.
+3. $a>0$ : rien ne change.
+
+::: {#exr-salaires5}
+## Les salaires en classes
+
+Vérifier $\gamma_1\approx2{,}05$ pour les salaires de l'[exercice @exr-salaires], par les centres. On rappelle que $\overline x=51{,}9$ et $s^2=700{,}89$. Quelle part de $\mu_3$ vient de la dernière classe ?
+:::
+
+**Solution.** Les écarts des centres sont $-26{,}9$ ; $-16{,}9$ ; $-1{,}9$ ; $28{,}1$ ; $98{,}1$. Les produits $f_k(c_k-\overline x)^3$ sont environ $-2\,335{,}8$ ; $-1\,448{,}0$ ; $-2{,}5$ ; $3\,993{,}9$ ; $37\,763{,}0$. Leur somme est $\mu_3\approx37\,970{,}6$, et $\gamma_1=\frac{37\,970{,}6}{700{,}89^{3/2}}\approx2{,}05$. La
+dernière classe, 4 % des salariés, donne $99\ \%$ de $\mu_3$.
+
+::: {#exr-delais5}
+## Les délais, par les quartiles
+
+Pour les 24 délais de l'[exercice @exr-delaisq], $Q_1=7$, $M=10$, $Q_3=14$, $\overline x=11{,}125$ et $\gamma_1=0{,}75$.
+
+1. Calculer le coefficient de Yule.
+2. Les trois indices (signe de $\overline x-M$, $Y$, $\gamma_1$) sont-ils d'accord ? Pourquoi les délais sont-ils souvent étalés à droite ?
+:::
+
+**Solution.**
+
+1. $Y=\frac{7+14-20}7=\frac17\approx0{,}14$.
+2. Oui, tous sont positifs. Un délai ne peut pas descendre sous zéro, mais rien ne limite un retard : la queue ne peut s'allonger que d'un côté.
+
+::: {#exr-epicerie5}
+## Deux clients sur quarante
+
+Pour les 40 clients de l'épicerie, $\overline x=3{,}625$, $s=2{,}009$ et $\beta_2=5{,}63$. Deux clients ont acheté 10 articles.
+
+1. Calculer leur contribution à $\beta_2$, en valeur puis en part.
+2. Sans eux, $\beta_2=2{,}24$. Que conclure sur la forme des 38 autres ?
+:::
+
+**Solution.**
+
+1. $z=\frac{10-3{,}625}{2{,}009}\approx3{,}174$, $z^4\approx101{,}5$. Contribution : $\frac{2\times101{,}5}{40}\approx5{,}07$, soit 90 % du total.
+2. Leurs queues sont plus minces que celles d'une distribution normale. L'aplatissement de $5{,}63$ ne décrivait pas l'ensemble des clients, mais deux d'entre eux.
+
+### Interpréter
+
+::: {#exr-risque}
+## Même écart-type, autre risque
+
+Sur 20 jours, le placement A rapporte $+1$ ou $-1$, dix fois chacun. Le placement B rapporte 0 pendant 18 jours, puis $+\sqrt{10}$ et $-\sqrt{10}$ (en %).
+
+1. Calculer la moyenne et l'écart-type de chacun.
+2. Calculer $\beta_2$ pour chacun.
+3. Lequel est le plus risqué ?
+:::
+
+**Solution.**
+
+1. Moyennes nulles. A : $s^2=1$. B : $s^2=\frac{10+10}{20}=1$. Même écart-type.
+2. A : $\beta_2=1$, la plus petite valeur possible. B : $\beta_2=\frac{100+100}{20}=10$.
+3. Tout dépend du risque que l'on craint. Pour de petites pertes fréquentes, A. Pour une perte brutale, B. L'écart-type seul ne permet pas de les distinguer.
+
+::: {#exr-fraude5}
+## Une variable 0-1
+
+Une série vaut 1 dans une proportion $p$ des cas et 0 sinon, avec $0<p<1$. On pose $q=1-p$.
+
+1. Montrer que $\mu_2=pq$, $\mu_3=pq(q-p)$ et $\mu_4=pq(1-3pq)$.
+2. En déduire $\gamma_1$ et $\beta_2$. Que se passe-t-il pour $p=\frac12$ ?
+3. Application : 1 % des transactions sont frauduleuses.
+:::
+
+**Solution.**
+
+1. La moyenne est $p$ ; les écarts sont $q$ (proportion $p$) et $-p$ (proportion $q$). $\mu_2=pq^2+qp^2=pq$. $\mu_3=pq^3-qp^3=pq(q^2-p^2)=pq(q-p)$. $\mu_4=pq^4+qp^4=pq(q^3+p^3)=pq(1-3pq)$, car $p+q=1$.
+2. $\gamma_1=\frac{q-p}{\sqrt{pq}}$ et $\beta_2=\frac1{pq}-3$. Pour $p=\frac12$ : $\gamma_1=0$ et $\beta_2=1$, le minimum.
+3. $pq=0{,}0099$ : $\gamma_1\approx9{,}85$ et $\beta_2\approx98$. Une classe très rare est une variable aux queues extrêmes : c'est l'une des raisons pour lesquelles les données déséquilibrées sont difficiles à apprendre.
+
+::: {#exr-geometrique5}
+## Une série géométrique
+
+Soit la série $1,10,100$.
+
+1. Calculer $\gamma_1$.
+2. Calculer $\gamma_1$ pour les logarithmes décimaux.
+3. Quelle propriété de la série explique le résultat ?
+:::
+
+**Solution.**
+
+1. $\overline x=37$ ; écarts $-36,-27,63$. $s^2=\frac{1296+729+3969}3=1998$. $\mu_3=\frac{-46\,656-19\,683+250\,047}3=61\,236$. $\gamma_1=\frac{61\,236}{1998^{3/2}}\approx0{,}69$.
+2. $0,1,2$ : symétrique, $\gamma_1=0$.
+3. Les **rapports** successifs sont égaux. Le logarithme change les rapports en différences.
+
+::: {#exr-jb5}
+## Le rôle de $n$
+
+Les résidus d'une régression ont $\gamma_1=0{,}5$ et $\beta_2=4$.
+
+1. Calculer $JB$ pour $n=30$, $n=100$ et $n=1000$.
+2. Comparer au seuil $5{,}99$. La forme a-t-elle changé ?
+:::
+
+**Solution.**
+
+1. $\gamma_1^2+\frac{(\beta_2-3)^2}4=0{,}25+0{,}25=0{,}5$. $JB=\frac n{12}$ : $2{,}5$ ; $8{,}3$ ; $83{,}3$.
+2. En dessous, au-dessus, très au-dessus. La forme est la même ; seule la quantité d'information a changé. Avec beaucoup de données, un écart sans importance pratique dépasse toujours le seuil.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-notes5}
+## Un examen trop facile
+
+Dans un groupe, les notes sur 20 vont de 2 à 20, avec une médiane de 16.
+
+1. Quel signe attendre pour $\gamma_1$ ?
+2. L'enseignant ajoute 2 points à tous, sans dépasser 20. Est-ce une transformation affine ? Que peut-il arriver à la forme ?
+:::
+
+**Solution.**
+
+1. Négatif, le plus souvent : la moitié des notes est serrée entre 16 et 20, l'autre s'étale jusqu'à 2. Un calcul doit le confirmer.
+2. Non, à cause du plafond : les notes de 18 à 20 deviennent toutes 20. Le haut est écrasé, le bas garde son étalement. On ne peut plus déduire $\gamma_1$ de l'ancien, il faut le recalculer.
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-egalite5] | Cas d'égalité | Quelles séries ont l'aplatissement minimal ? |
+| [-@exr-petitn] | Borne $n-1$ | Ce qu'un petit échantillon ne peut pas voir |
+| [-@exr-somme5] | Additivité | L'idée de Thiele, et le chemin vers la loi normale |
+| [-@exr-melange] | Mélange | Volatilité changeante et queues épaisses |
+| [-@exr-ecreter] | Écrêtage | Le prix et le gain d'une borne |
+| [-@exr-quatrieme] | Développement | L'effet d'une erreur sur le centre |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-egalite5}
+## L'aplatissement le plus petit
+
+1. À l'aide de la preuve de la [proposition @prp-aplatissement], montrer que $\beta_2=\gamma_1^2+1$ si et seulement si la série prend exactement deux valeurs.
+2. Quelles séries ont $\beta_2=1$ ?
+:::
+
+**Solution.**
+
+1. L'égalité a lieu si et seulement si chaque $z_i$ vérifie $z^2-\gamma_1z-1=0$. Cette équation a deux racines, donc la série prend au plus deux valeurs ; une seule est impossible, car $s>0$. Réciproquement, si $z$ ne prend que deux valeurs $\alpha<0<\beta$, de proportions $q$ et $p$, l'[exercice @exr-fraude5] donne $\gamma_1^2+1=\frac{(q-p)^2}{pq}+1=\frac{1-4pq}{pq}+1=\frac1{pq}-3=\beta_2$.
+2. Il faut $\gamma_1=0$ et deux valeurs, donc $p=q=\frac12$ : deux valeurs en nombre égal.
+
+::: {#exr-petitn}
+## Ce que dix valeurs ne diront jamais
+
+1. Montrer que $|\gamma_1|\le\sqrt{n-1}$.
+2. Un phénomène a un aplatissement théorique de 50. Combien faut-il d'observations, au moins, pour qu'un échantillon puisse afficher cette valeur ?
+3. Pour la série $0,0,\dots,0,1$ de taille $n$, calculer $\beta_2$ et le comparer à la borne $n-1$.
+:::
+
+**Solution.**
+
+1. $|\gamma_1|\le\frac1n\sum|z_i|z_i^2\le\sqrt{n-1}\cdot\frac1n\sum z_i^2=\sqrt{n-1}$.
+2. $\beta_2\le n-1$ impose $n\ge51$. Et ce n'est qu'un minimum.
+3. C'est une variable 0-1 avec $p=\frac1n$ : $pq=\frac{n-1}{n^2}$, donc $\beta_2=\frac{n^2}{n-1}-3=n-2+\frac1{n-1}$. La borne est presque atteinte.
+
+::: {#exr-somme5}
+## Additionner des grandeurs sans lien
+
+On a deux séries $x_1,\dots,x_n$ et $y_1,\dots,y_m$. On forme les $nm$ sommes $x_i+y_j$, chaque $x_i$ rencontrant chaque $y_j$ une fois.
+
+1. Montrer que la moyenne, la variance et $\mu_3$ de ces sommes sont les sommes de ceux de $x$ et de $y$.
+2. Montrer que $\mu_4$ ne s'additionne pas, mais que $\kappa_4=\mu_4-3\mu_2^2$ s'additionne.
+3. On additionne ainsi $k$ séries de même asymétrie $\gamma_1$ et de même variance. Quelle est l'asymétrie de la somme ?
+:::
+
+**Solution.** Notons $a_i$ et $b_j$ les écarts de $x_i$ et $y_j$ à leur moyenne. Comme tous les couples sont présents, la moyenne de $a_i^rb_j^s$ est $\mu_r(x)\,\mu_s(y)$, qui est nulle si $r=1$ ou $s=1$.
+
+1. La moyenne de $x_i+y_j$ est $\overline x+\overline y$, donc son écart est $a_i+b_j$. $(a+b)^2$ et $(a+b)^3$ donnent $\mu_2(x)+\mu_2(y)$ et $\mu_3(x)+\mu_3(y)$ : tous les termes croisés contiennent $a$ ou $b$ à la puissance 1.
+2. $(a+b)^4$ laisse un terme croisé : $\mu_4(x)+6\mu_2(x)\mu_2(y)+\mu_4(y)$. Or $3(\mu_2(x)+\mu_2(y))^2$ contient aussi $6\mu_2(x)\mu_2(y)$ : il disparaît dans la différence.
+3. $\frac{k\mu_3}{(k\,s^2)^{3/2}}=\frac{\gamma_1}{\sqrt k}$. L'asymétrie s'efface quand on additionne. De même, l'excès devient $\frac{\gamma_2}k$. La somme prend peu à peu les coefficients de la loi normale : c'est l'annonce du **théorème central limite**.
+
+::: {#exr-melange}
+## Des jours calmes et des jours agités
+
+Une série mélange deux groupes de **même moyenne**, de proportions $\pi_1$ et $\pi_2$, de variances $v_1$ et $v_2$. Dans chaque groupe, l'aplatissement est 3.
+
+1. Montrer que, pour l'ensemble, $\beta_2=3\,\dfrac{\pi_1v_1^2+\pi_2v_2^2}{(\pi_1v_1+\pi_2v_2)^2}$.
+2. En déduire que $\beta_2\ge3$, avec égalité si et seulement si $v_1=v_2$.
+3. Calculer pour 80 % de jours de variance 1 et 20 % de variance 9.
+:::
+
+**Solution.**
+
+1. Les moyennes sont égales, donc les moments centrés de l'ensemble sont les moyennes pondérées de ceux des groupes : $\mu_2=\pi_1v_1+\pi_2v_2$, et $\mu_4=3\pi_1v_1^2+3\pi_2v_2^2$.
+2. Le numérateur moins le carré du dénominateur, $\overline{v^2}-\overline v^2$, est la **variance des variances** : positive, et nulle si et seulement si $v_1=v_2$.
+3. $\overline v=0{,}8+1{,}8=2{,}6$ ; $\overline{v^2}=0{,}8+16{,}2=17$ ; $\beta_2=\frac{51}{6{,}76}\approx7{,}5$.
+
+Aucun des deux régimes n'a de queue épaisse ; c'est le **changement** de régime qui en crée une. Les modèles ARCH et GARCH de l'économétrie financière reposent sur cette idée.
+
+::: {#exr-ecreter}
+## Écrêter
+
+Dans la série des 40 clients de l'épicerie, on remplace les deux valeurs 10 par la clôture 7 ([interrogation 2 du chapitre 4](#sec-banque4)).
+
+1. Calculer la nouvelle moyenne.
+2. On trouve $\gamma_1=0{,}41$ et $\beta_2=2{,}49$, au lieu de $1{,}43$ et $5{,}63$. Que gagne-t-on ? Que perd-on ?
+3. Pour prévoir le chiffre d'affaires, faut-il écrêter ?
+:::
+
+**Solution.**
+
+1. Le total perd 6 : $\frac{139}{40}=3{,}475$, au lieu de $3{,}625$.
+2. On gagne une série aux queues minces, dont aucun point ne domine les calculs. On perd 4 % de la moyenne : l'écrêtage introduit un **biais**.
+3. Non : le total compte, et les gros clients en font partie. On écrête pour stabiliser un apprentissage, pas pour estimer une somme.
+
+::: {#exr-quatrieme}
+## Se tromper de centre
+
+On note $\delta=\overline x-a$. Montrer que $\frac1n\sum(x_i-a)^3=\mu_3+3\delta s^2+\delta^3$. En déduire que le moment d'ordre 3 autour d'un mauvais centre peut être positif pour une série symétrique.
+:::
+
+**Solution.** $x_i-a=(x_i-\overline x)+\delta$. On développe le cube et l'on prend la moyenne : $\mu_3+3\delta\mu_2+3\delta^2\mu_1+\delta^3$, avec $\mu_1=0$. Si la série est symétrique, $\mu_3=0$ et le résultat est $\delta(3s^2+\delta^2)$, du signe de $\delta$. L'asymétrie n'a de sens qu'autour de la moyenne.
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Une série étalée à droite a sa bosse à droite.
+2. Si $\gamma_1=0$, la série est symétrique.
+3. Changer de monnaie ne change ni $\gamma_1$ ni $\beta_2$.
+4. Un grand $\beta_2$ prouve que la courbe est pointue.
+5. L'aplatissement d'une série peut valoir $0{,}5$.
+6. Le logarithme rend toute série symétrique.
+7. À forme égale, $JB$ augmente avec $n$.
+8. Le coefficient de Yule est sensible à la plus grande valeur.
+
+**Corrigé.** 1. Faux : la longue queue est à droite, la bosse à gauche. 2. Faux : $-4,-4,1,1,1,5$. 3. Vrai : transformation affine. 4. Faux : il vient des valeurs lointaines. 5. Faux : $\beta_2\ge1$. 6. Faux : il allonge la queue gauche des populations de wilayas. 7. Vrai : $JB$ est proportionnel à $n$. 8. Faux : il ne dépend que des quartiles et de la médiane.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Huit notes sur 10 : $2,4,4,4,5,5,7,9$.
+
+1. Calculer la moyenne et l'écart-type. (5 points)
+2. Calculer $\gamma_1$ et $\beta_2$. (8 points)
+3. Calculer le coefficient de Yule. Commenter la différence avec $\gamma_1$. (4 points)
+4. Quelle note contribue le plus à $\beta_2$, et pour quelle part ? (3 points)
+
+**Corrigé.** 1. $\overline x=5$ ; écarts $-3,-1,-1,-1,0,0,2,4$ ; $s^2=\frac{32}8=4$, $s=2$. 2. $\mu_3=\frac{-27-3+8+64}8=5{,}25$, $\gamma_1=\frac{5{,}25}8\approx0{,}66$ ; $\mu_4=\frac{81+3+16+256}8=44{,}5$, $\beta_2=\frac{44{,}5}{16}\approx2{,}78$. 3. $Q_1=4$, $M=4{,}5$, $Q_3=5$ : $Y=0$. Le centre est équilibré, l'asymétrie
+vient des deux notes hautes. 4. La note 9 : $\frac{256}{356}\approx72\ \%$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Le nombre de pannes de 10 machines en un an (exemple construit) :
+
+| Pannes | 0 | 1 | 2 | 3 | 9 |
+|:--|--:|--:|--:|--:|--:|
+| Machines | 2 | 4 | 2 | 1 | 1 |
+
+1. Calculer $\overline x$, $s^2$, $\gamma_1$ et $\beta_2$. (4 points)
+2. Quelle part de $\beta_2$ vient de la machine à 9 pannes ? (1,5 point)
+3. Un technicien propose de décrire « la machine typique » par la moyenne. Qu'en pensez-vous ? (1,5 point)
+
+**Exercice 2 (7 points).**
+
+1. Démontrer que $\gamma_1$ et $\beta_2$ ne changent pas si l'on remplace $x$ par $ax+b$ avec $a>0$. (2 points)
+2. Démontrer que $\beta_2\ge1$ pour toute série non constante. (2,5 points)
+3. Démontrer que les valeurs à moins d'un écart-type de la moyenne contribuent pour au plus 1 à $\beta_2$. Que peut-on en conclure sur le mot « aplatissement » ? (2,5 points)
+
+**Exercice 3 (6 points).** Les résidus de deux régressions, sur $n=120$ observations :
+
+| Modèle | $\gamma_1$ | $\beta_2$ |
+|:--|--:|--:|
+| A | 0,1 | 3,2 |
+| B | 0,0 | 7,0 |
+
+1. Calculer $JB$ pour chaque modèle. (2 points)
+2. Les résidus de B sont-ils asymétriques ? Que signale $JB$ ? (2 points)
+3. Proposer deux vérifications à faire avant de rejeter le modèle B. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\overline x=\frac{0+4+4+3+9}{10}=2$. $s^2=\frac{2\cdot4+4\cdot1+0+1+49}{10}=6{,}2$. $\mu_3=\frac{-16-4+0+1+343}{10}=32{,}4$, $\gamma_1=\frac{32{,}4}{6{,}2^{3/2}}\approx2{,}10$. $\mu_4=\frac{32+4+0+1+2401}{10}=243{,}8$, $\beta_2=\frac{243{,}8}{38{,}44}\approx6{,}34$. 2. $\frac{2401}{2438}\approx98{,}5\ \%$. 3. Six machines sur dix ont 0 ou 1 panne : la médiane, 1, décrit mieux la machine typique. La moyenne sert à prévoir le nombre total de pannes. La machine à 9 pannes mérite un examen à part.
+
+*Exercice 2.* 1. Voir les propositions [-@prp-asymetrie] et [-@prp-aplatissement]. 2. $\beta_2$ est la moyenne des $(z_i^2)^2$, au moins égale au carré de la moyenne des $z_i^2$, qui vaut 1. 3. Voir le [théorème @thm-queues] : $\beta_2$ mesure les queues, pas le sommet.
+
+*Exercice 3.* 1. A : $\frac{120}6\left(0{,}01+\frac{0{,}04}4\right)=20\times0{,}02=0{,}4$. B : $20\left(0+\frac{16}4\right)=80$. 2. Non, $\gamma_1=0$ : $JB$ signale des queues épaisses. 3. Chercher si une ou deux observations font l'essentiel de $\beta_2$ (contributions $z_i^4/n$) ; tracer les résidus dans l'ordre du temps, pour voir si leur variance change ([exercice @exr-melange]).
+
+### Problème : la forme des trois variables {.unnumbered}
+
+Pour les 48 wilayas en 2008 :
+
+| Variable | $\overline x$ | $M$ | $s$ | $\gamma_1$ | $\beta_2$ |
+|:--|--:|--:|--:|--:|--:|
+| Population | 710 001 | 648 126 | 463 104 | 2,435 | 12,893 |
+| Urbanisation | 64,81 | 62,38 | 14,09 | 0,377 | 2,892 |
+| Analphabétisme | 23,22 | 23,25 | 5,52 | −0,086 | 2,456 |
+
+1. Calculer $JB$ pour l'urbanisation et l'analphabétisme. Comparer à la population ($243$).
+2. Alger est à $2{,}09$ écarts-types de la moyenne pour l'urbanisation et à $-2{,}10$ pour l'analphabétisme. Calculer sa contribution à $\beta_2$ dans chaque cas, en part du total.
+3. Pourquoi Alger ne domine-t-elle pas ces deux variables comme elle domine la population ? Penser à ce que peut valoir un pourcentage.
+4. Soit une variable comprise entre 0 et 100, de moyenne $\overline x$. Montrer que $s^2\le\overline x(100-\overline x)$. Que vaut cette borne pour l'urbanisation ?
+
+**Corrigé.**
+
+1. Urbanisation : $8\left(0{,}377^2+\frac{0{,}108^2}4\right)\approx1{,}2$. Analphabétisme : $8\left(0{,}086^2+\frac{0{,}544^2}4\right)\approx0{,}65$. Rien de comparable avec la population.
+2. Urbanisation : $\frac{2{,}09^4}{48}\approx0{,}40$, soit $14\ \%$ de $2{,}89$. Analphabétisme : $\frac{2{,}10^4}{48}\approx0{,}41$, soit $16{,}6\ \%$ de $2{,}46$. Contre $94{,}6\ \%$ pour la population.
+3. Un pourcentage est borné : aucune wilaya ne peut dépasser 100 %. Une population ne l'est pas. Les queues épaisses demandent de la place.
+4. Pour $0\le x_i\le100$, $x_i^2\le100x_i$. En moyenne, $\overline{x^2}\le100\,\overline x$, donc $s^2=\overline{x^2}-\overline x^2\le\overline x(100-\overline x)$. Pour l'urbanisation : $64{,}81\times35{,}19\approx2\,281$, soit $s\le47{,}8$. L'écart-type réel, $14{,}1$, en est loin.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+bilan <- function(x) { d <- x - mean(x); s2 <- mean(d^2); g <- mean(d^3) / s2^1.5
+  b <- mean(d^4) / s2^2; a <- d[16]^4 / s2^2 / length(x)
+  c(g1 = g, b2 = b, JB = length(x) / 6 * (g^2 + (b - 3)^2 / 4), alger_pct = 100 * a / b) }
+round(sapply(w[, c("population", "urbanisation", "analphabetisme")], bilan), 3)
+#>           population urbanisation analphabetisme
+#> g1             2.435        0.377         -0.086
+#> b2            12.893        2.892          2.456
+#> JB           243.171        1.163          0.650
+#> alger_pct     94.630       13.820         16.583
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+for c in ("population", "urbanisation", "analphabetisme"):
+    x = np.array([float(r[c]) for r in w]); z = (x - x.mean()) / x.std()
+    g, b = (z ** 3).mean(), (z ** 4).mean()
+    print(c, g.round(3), b.round(3), (8 * (g ** 2 + (b - 3) ** 2 / 4)).round(3), (100 * z[15] ** 4 / 48 / b).round(1))
+#> population 2.435 12.893 243.171 94.6
+#> urbanisation 0.377 2.892 1.163 13.8
+#> analphabetisme -0.086 2.456 0.65 16.6
+```
