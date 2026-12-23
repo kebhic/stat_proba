@@ -1,0 +1,850 @@
+# Variables aléatoires discrètes {#sec-variables}
+
+En juin 1941, les services de renseignement alliés estiment que l'Allemagne produit 1 550 chars par mois. Des économistes et des statisticiens, eux, ne regardent que les **numéros de série** relevés sur le matériel capturé. Leur estimation : 244. Après la guerre, on ouvre les archives allemandes : 271 [@ruggles1947].
+
+Voici l'idée, réduite à l'essentiel. Des objets sont numérotés $1,2,\dots,N$, et $N$ est inconnu. On en voit quatre, au hasard : les numéros 17, 29, 52 et 68. Que peut valoir $N$ ? Au moins 68. Mais 80 ? 150 ? 1 000 ?
+
+On n'a pas besoin de la liste de tous les tirages possibles. Un seul nombre compte ici : le plus grand numéro observé. Ce nombre change d'un tirage à l'autre ; c'est une **variable aléatoire**. Ce chapitre apprend à décrire un tel nombre par sa **loi**, à en déduire d'autres, et à étudier deux variables ensemble.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b](o) at (-5,0){\textbf{Résultat} $\omega$\\ce qui arrive};
+\node[b,fill=peche](x) at (0,0){\textbf{Variable} $X(\omega)$\\le nombre que l'on retient};
+\node[b](l) at (5,0){\textbf{Loi}\\$P(X=x)$};
+\node[b](f) at (5,-2.4){\textbf{Fonction de répartition}\\$F(x)=P(X\le x)$};
+\node[b](c) at (0,-2.4){\textbf{Couple} $(X,Y)$\\loi conjointe};
+\node[b](g) at (-5,-2.4){\textbf{Transformer}\\$g(X)$, $X+Y$, $\max(X,Y)$};
+\draw[->](o)--(x);\draw[->](x)--(l);\draw[->](l)--(f);\draw[->](x)--(c);\draw[->](c)--(g);
+\end{tikzpicture}
+```
+
+Carte du chapitre. On passe des résultats aux nombres, puis on ne travaille plus que sur les nombres.
+:::
+
+::: {.reperes titre="un nombre qui dépend du hasard"}
+**1829, puis 1837.** Siméon Denis Poisson définit formellement une grandeur qui prend diverses valeurs, chacune avec sa probabilité. Simpson, Laplace et Gauss s'en servaient déjà, sans la définir. Il l'appelle provisoirement « chose A ». Il introduit aussi la fonction de répartition [@sheynin_poisson].
+
+**1933.** Kolmogorov fait de la variable aléatoire une **fonction** définie sur l'univers. C'est la définition de ce chapitre [@kolmogorov1933].
+
+**1947.** Richard Ruggles et Henry Brodie publient la méthode des numéros de série, dans une revue de statistique [@ruggles1947].
+:::
+
+```{=latex}
+\begin{portrait}{l’apprenti chirurgien devenu géomètre}{SP}{\textbf{S. D. Poisson}\\1781–1840\\[3pt]Pithiviers, Sceaux}\tcblower
+```
+
+Son père, ancien soldat, le place chez un oncle chirurgien. Il est maladroit, et le métier l'ennuie. À l'École centrale de Fontainebleau, ses professeurs le poussent vers l'École polytechnique ; il est reçu premier. Laplace et Lagrange y remarquent son talent et le soutiendront toujours [@mactutor_poisson].
+
+**Dans ce chapitre.** La variable aléatoire et la fonction de répartition. Son livre de 1837 contient aussi l'expression « loi des grands nombres » (chapitre 8), et la loi qui porte son nom (chapitre 7).
+
+```{=latex}
+\end{portrait}
+```
+
+## Une variable et sa loi {#sec-loi}
+
+### La définition
+
+::: {#def-va}
+## Variable aléatoire discrète
+
+Soit $(\Omega,P)$ un espace probabilisé fini ou dénombrable. Une **variable aléatoire** est une fonction $X:\Omega\to\mathbb R$. On note $\{X=x\}$ l'événement $\{\omega\in\Omega:X(\omega)=x\}$, et $X(\Omega)$ l'ensemble des valeurs prises.
+
+La **loi** de $X$ est la donnée des nombres $p_X(x)=P(X=x)$, pour $x\in X(\Omega)$.
+:::
+
+Une variable aléatoire n'est donc ni « variable » ni « aléatoire » : c'est une fonction bien fixée. Ce qui est au hasard, c'est le résultat $\omega$ auquel on l'applique.
+
+::: {#prp-loi}
+## Une loi est une probabilité
+
+Les nombres $p_X(x)$ sont positifs et de somme 1. Pour toute partie $B$ de $\mathbb R$,
+$$P(X\in B)=\sum_{x\in B\cap X(\Omega)}p_X(x).$$
+:::
+
+::: {.proof}
+C'est le modèle image du chapitre 2 ([proposition @prp-image]), avec $f=X$.
+:::
+
+::: {#exm-trois}
+## Trois pièces
+
+On lance trois pièces équilibrées. Soit $X$ le nombre de faces. Trouver la loi de $X$. Trouver celle de $Y=3-X$, le nombre de piles.
+:::
+
+**Résolution.** Les 8 résultats sont équiprobables. $X$ vaut 0 pour un résultat, 1 pour trois, 2 pour trois, 3 pour un.
+
+| $x$ | 0 | 1 | 2 | 3 | somme |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $P(X=x)$ | $\frac18$ | $\frac38$ | $\frac38$ | $\frac18$ | 1 |
+
+$P(Y=y)=P(X=3-y)$ : la loi de $Y$ est la même.
+
+::: {.attention titre="même loi, variables différentes"}
+$X$ et $Y$ ont la même loi, et pourtant elles ne sont **jamais** égales : $X+Y=3$, qui est impair. La loi dit avec quelles fréquences les valeurs sortent. Elle ne dit pas **quand**. Deux élèves peuvent avoir la même distribution de notes, sans jamais avoir la même note le même jour.
+:::
+
+### Reconnaître une loi
+
+Dans la pratique, on oublie souvent $\Omega$ et l'on donne directement la loi. C'est permis : si des nombres positifs $p(x)$, sur un ensemble fini ou dénombrable de réels, ont pour somme 1, ils définissent une probabilité sur cet ensemble ([théorème @thm-poids]), et la fonction $X(x)=x$ a cette loi.
+
+Trois lois sont déjà connues, sans leur nom :
+
+- la loi **uniforme** sur $\{1,\dots,N\}$ : $P(X=k)=\frac1N$ (chapitre 2) ;
+- le **nombre de succès** en $n$ épreuves de Bernoulli indépendantes : $P(X=k)=\binom nkp^kq^{n-k}$ ([théorème @thm-bernoulli]) ;
+- le **rang du premier succès** : $P(T=k)=q^{k-1}p$, $k\ge1$, pour $0<p\le1$ ([exemple @exm-attente]).
+
+Le chapitre 7 leur sera consacré.
+
+::: {.application titre="choisir un mot, choisir un transport"}
+Un modèle de langue donne à chaque mot possible $i$ un score $z_i$, puis en fait une loi :
+$$p_i=\frac{e^{z_i}}{\sum_je^{z_j}}.$$
+Il tire ensuite le mot suivant selon cette loi. Le modèle **logit multinomial** des économistes écrit la même formule pour un voyageur qui choisit entre le bus, la voiture et le train ; $z_i$ est alors l'utilité moyenne de chaque choix. Les exponentielles rendent les nombres positifs ; la division rend leur somme égale à 1 ([exercice @exr-temperature]).
+:::
+
+## La fonction de répartition {#sec-repartition}
+
+### Cumuler
+
+::: {#def-repartition}
+## Fonction de répartition
+
+La fonction de répartition de $X$ est la fonction $F:\mathbb R\to[0,1]$ définie par $F(x)=P(X\le x)$.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#thm-repartition}
+## Propriétés
+
+1. $F$ est croissante, et $P(a<X\le b)=F(b)-F(a)$ pour $a<b$.
+2. $F(x)\to0$ quand $x\to-\infty$, et $F(x)\to1$ quand $x\to+\infty$.
+3. $F$ est continue à droite en tout point.
+4. Le saut de $F$ en $x$ est $P(X=x)$ : $F(x)-\lim_{t\to x,\,t<x}F(t)=P(X=x)$.
+
+En particulier, $F$ détermine la loi de $X$.
+:::
+
+::: {.proof}
+*Point 1.* $\{X\le b\}$ est la réunion disjointe de $\{X\le a\}$ et $\{a<X\le b\}$.
+
+*Les autres points* viennent de la continuité monotone ([théorème @thm-continuite]). Comme $F$ est croissante, ses limites existent, et il suffit de les calculer le long d'une suite. Les événements $\{X\le n\}$ croissent vers $\Omega$ ; les événements $\{X\le-n\}$ décroissent vers $\varnothing$ : c'est le point 2. Les événements $\{X\le x+\frac1n\}$ décroissent vers $\{X\le x\}$ : c'est le point 3. Les événements $\{X\le x-\frac1n\}$ croissent vers $\{X<x\}$, et $P(X\le x)-P(X<x)=P(X=x)$ : c'est le point 4.
+:::
+
+### Le plus grand des nombres
+
+La fonction de répartition est l'outil naturel pour un **maximum**, car
+$$\{\max(X_1,\dots,X_n)\le m\}=\{X_1\le m\}\cap\dots\cap\{X_n\le m\}.$$
+On calcule d'abord $P(M\le m)$, puis on trouve $P(M=m)$ par différence.
+
+::: {#exm-max}
+## Le plus grand de deux dés
+
+Trouver la loi du plus grand de deux dés réguliers.
+:::
+
+**Résolution.** $P(M\le m)=\left(\frac m6\right)^2$. Donc $P(M=m)=\frac{m^2-(m-1)^2}{36}=\frac{2m-1}{36}$, soit $\frac1{36},\frac3{36},\frac5{36},\frac7{36},\frac9{36},\frac{11}{36}$. Le six sort près d'une fois sur trois.
+
+::: {#fig-loiF}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.48\linewidth,height=52mm,xmin=0,xmax=7,ymin=0,ymax=.36,xtick={1,...,6},ytick={0,.1,.2,.3},yticklabels={0,{0,1},{0,2},{0,3}},title={\sffamily\small\bfseries La loi : $P(M=m)$}]
+\addplot[ycomb,bleu,line width=4pt] coordinates {(1,.0278)(2,.0833)(3,.1389)(4,.1944)(5,.25)(6,.3056)};
+\end{axis}
+\begin{axis}[sobre,at={($(g.south east)+(13mm,0)$)},width=.48\linewidth,height=52mm,xmin=0,xmax=7,ymin=0,ymax=1.08,xtick={1,...,6},ytick={0,.25,.5,.75,1},yticklabels={0,{0,25},{0,50},{0,75},1},title={\sffamily\small\bfseries La répartition : $F(m)=P(M\le m)$}]
+\foreach \a/\b/\y in {0/1/0,1/2/.0278,2/3/.1111,3/4/.25,4/5/.4444,5/6/.6944,6/7/1}{\edef\t{\noexpand\addplot[orange2,line width=1.2pt] coordinates {(\a,\y)(\b,\y)};}\t}
+\addplot[only marks,mark=*,mark size=1.6pt,orange2] coordinates {(1,.0278)(2,.1111)(3,.25)(4,.4444)(5,.6944)(6,1)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le plus grand de deux dés. La hauteur de chaque marche, à droite, est la hauteur du bâton de même abscisse, à gauche.
+:::
+
+### Retour aux numéros de série
+
+::: {#exm-chars}
+## Que peut valoir $N$ ?
+
+On tire $n$ numéros distincts parmi $1,\dots,N$, tous les choix étant équiprobables. Trouver la loi du plus grand, $M$. Puis calculer $P(M\le68)$ pour $n=4$ et diverses valeurs de $N$.
+:::
+
+**Résolution.** $\{M\le m\}$ veut dire que les $n$ numéros sont choisis parmi les $m$ premiers. Pour $n\le m\le N$,
+$$P(M\le m)=\binom mn\Big/\binom Nn,\qquad P(M=m)=\left[\binom mn-\binom{m-1}n\right]\Big/\binom Nn=\binom{m-1}{n-1}\Big/\binom Nn.$$
+La dernière égalité est la relation de Pascal. Pour $n=4$ :
+
+| $N$ | 68 | 80 | 100 | 150 | 200 | 300 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| $P(M\le68)$ | 1 | 0,515 | 0,208 | 0,040 | 0,013 | 0,002 |
+
+Si $N$ valait 300, un maximum de 68 ou moins serait un événement très rare. On ne peut pas exclure cette valeur ; on peut dire qu'elle s'accorde mal avec ce que l'on a vu. Le seuil de 5 % est franchi entre $N=142$ et $N=143$.
+
+::: {.lecture titre="le raisonnement statistique, en une ligne"}
+La probabilité va du modèle vers les données : si $N$ est connu, voici la loi de $M$. La statistique fait le chemin inverse : $M$ est connu, quels $N$ restent plausibles ? On ne peut remonter que si l'on sait descendre. C'est pourquoi la loi vient toujours d'abord. Une bonne estimation de $N$ attendra le chapitre 6.
+:::
+
+```r
+Fm <- function(m, N, n = 4) choose(m, n) / choose(N, n)
+round(sapply(c(68, 80, 100, 150, 200, 300), function(N) Fm(68, N)), 3)
+max(which(sapply(1:400, function(N) N >= 68 && Fm(68, N) >= 0.05)))
+set.seed(1947)
+M <- replicate(20000, max(sample(100, 4)))
+c(simulation = mean(M <= 68), exact = Fm(68, 100))
+#> [1] 1.000 0.515 0.208 0.040 0.013 0.002
+#> [1] 142
+#> simulation      exact
+#>  0.2072500  0.2076864
+```
+
+```python
+from fractions import Fraction as F
+from math import comb
+loi = {m: F(comb(m - 1, 3), comb(100, 4)) for m in range(4, 101)}
+print(sum(loi.values()), max(loi, key=loi.get), round(float(sum(p for m, p in loi.items() if m <= 68)), 4))
+#> 1 100 0.2077
+```
+
+## Quantiles et simulation {#sec-quantiles}
+
+::: {#def-quantile}
+## Fonction quantile
+
+Pour $0<u<1$, le **quantile** d'ordre $u$ de $X$ est $Q(u)=\min\{x\in\mathbb R:F(x)\ge u\}$.
+:::
+
+Ce minimum existe : l'ensemble n'est ni vide ni illimité à gauche, d'après les limites de $F$, et la continuité à droite assure que sa borne inférieure lui appartient. $Q(0{,}5)$ est une médiane.
+
+::: {#thm-inversion}
+## Simuler une loi
+
+1. Pour tout $x$ et tout $u\in\left]0,1\right[$, on a $Q(u)\le x$ si et seulement si $u\le F(x)$.
+2. Soit $U$ un nombre tiré au hasard entre 0 et 1, c'est-à-dire tel que $P(U\le t)=t$ pour $0\le t\le1$. Alors $Q(U)$ a la loi de $X$.
+:::
+
+::: {.proof}
+*Point 1.* L'ensemble $\{x:F(x)\ge u\}$ est l'intervalle $[Q(u),+\infty[$, car $F$ est croissante. Donc $x$ y appartient si et seulement si $x\ge Q(u)$.
+
+*Point 2.* $P(Q(U)\le x)=P(U\le F(x))=F(x)$. Les deux variables ont la même fonction de répartition, donc la même loi.
+:::
+
+Un tel nombre $U$ sort du cadre de ce livre : il prend toutes les valeurs entre 0 et 1. On l'admet ici ; l'ordinateur en fournit une très bonne imitation. *Probabilités II* le construira.
+
+::: {#exm-demande}
+## La demande d'un petit magasin
+
+La demande quotidienne $D$ d'un article a la loi suivante. Compléter $F$. Quel stock suffit au moins 90 jours sur 100 ? Quelle demande simule-t-on avec $u=0{,}47$ ?
+
+| $d$ | 0 | 1 | 2 | 3 | 4 |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $P(D=d)$ | 0,1 | 0,3 | 0,3 | 0,2 | 0,1 |
+:::
+
+**Résolution.** $F$ vaut $0{,}1$ ; $0{,}4$ ; $0{,}7$ ; $0{,}9$ ; $1$. Le stock cherché est $Q(0{,}9)=3$. Et $Q(0{,}47)=2$, car $0{,}4<0{,}47\le0{,}7$.
+
+::: {#fig-inversion}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.68\linewidth,height=58mm,xmin=-.7,xmax=5,ymin=0,ymax=1.08,xtick={0,...,4},ytick={0,.1,.4,.7,.9,1},yticklabels={0,{0,1},{0,4},{0,7},{0,9},1},xlabel={demande}]
+\foreach \a/\b/\y in {-.7/0/0,0/1/.1,1/2/.4,2/3/.7,3/4/.9,4/5/1}{\edef\t{\noexpand\addplot[bleu,line width=1.3pt] coordinates {(\a,\y)(\b,\y)};}\t}
+\foreach \x/\a/\b in {0/0/.1,1/.1/.4,2/.4/.7,3/.7/.9,4/.9/1}{\edef\t{\noexpand\addplot[gris,densely dotted,line width=.8pt] coordinates {(\x,\a)(\x,\b)};}\t}
+\addplot[orange2,line width=1.2pt,-{Stealth}] coordinates {(-.7,.47)(2,.47)};
+\addplot[orange2,line width=1.2pt,-{Stealth}] coordinates {(2,.47)(2,0)};
+\node[orange2,font=\small,anchor=south west] at (axis cs:-.65,.47) {$u=0{,}47$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Lire un quantile : on part de $u$ sur l'axe vertical, on va jusqu'à l'escalier, puis on descend. Une marche haute reçoit plus souvent la flèche.
+:::
+
+::: {.application titre="quantiles et risque"}
+Le stock d'un magasin, les réserves d'une assurance, les fonds propres d'une banque répondent à la même question : quel niveau suffit avec la probabilité $u$ ? La réponse est un quantile. En finance, on l'appelle *valeur en risque*. Elle dit quel seuil est rarement dépassé ; elle ne dit pas **de combien** il l'est.
+:::
+
+```r
+d <- 0:4; p <- c(0.1, 0.3, 0.3, 0.2, 0.1); Fd <- round(cumsum(p), 10)
+Q <- function(u) d[sapply(u, function(v) which(Fd >= v)[1])]
+Q(c(0.05, 0.47, 0.80, 0.90, 0.95))
+set.seed(1829)
+round(table(Q(runif(1e5))) / 1e5, 2)
+#> [1] 0 2 3 3 4
+#>
+#>   0   1   2   3   4
+#> 0.1 0.3 0.3 0.2 0.1
+```
+
+```python
+import numpy as np
+z = np.array([2., 1., 0., -1.])
+def loi(z, T=1.0): e = np.exp((z - z.max()) / T); return e / e.sum()
+for T in (0.5, 1, 2): print(T, loi(z, T).round(3))
+rng = np.random.default_rng(1837)
+i = np.searchsorted(np.cumsum(loi(z)), rng.random(100_000))
+print((np.bincount(i, minlength=4) / 1e5).round(2))
+#> 0.5 [0.865 0.117 0.016 0.002]
+#> 1 [0.644 0.237 0.087 0.032]
+#> 2 [0.455 0.276 0.167 0.102]
+#> [0.64 0.24 0.09 0.03]
+```
+
+Le bloc Python tire un « mot » parmi quatre, selon leurs scores. C'est la méthode d'inversion, avec `searchsorted` pour trouver la marche. Le paramètre $T$ est la « température » : basse, elle favorise le meilleur score ; haute, elle égalise.
+
+## Fonction d'une variable {#sec-fonction}
+
+::: {#prp-fonction}
+## Loi de $g(X)$
+
+Soit $g:\mathbb R\to\mathbb R$ et $Y=g(X)$. Pour toute valeur $y$ de $Y$, 
+$$P(Y=y)=\sum_{x\in X(\Omega)\,:\,g(x)=y}P(X=x).$$
+:::
+
+::: {.proof}
+$\{Y=y\}$ est la réunion disjointe des $\{X=x\}$ pour les $x$ tels que $g(x)=y$.
+:::
+
+En pratique : on écrit la valeur de $g$ sous chaque $x$, puis on **regroupe** les colonnes identiques.
+
+::: {#exm-vente}
+## Demande, ventes et invendus
+
+Dans l'[exemple @exm-demande], le magasin a chaque matin un stock de 2 articles. Trouver la loi des ventes $V=\min(D,2)$.
+:::
+
+**Résolution.** Les demandes 2, 3 et 4 donnent toutes 2 ventes : $P(V=0)=0{,}1$, $P(V=1)=0{,}3$, $P(V=2)=0{,}3+0{,}2+0{,}1=0{,}6$.
+
+::: {.attention titre="ce que l'on observe n'est pas ce que l'on cherche"}
+Le magasin note ses **ventes**, pas la **demande**. Six jours sur dix, il écrit « 2 », et ne sait pas si l'on voulait 2, 3 ou 4 articles. La fonction $g$ a effacé une information que l'on ne peut plus retrouver. En économétrie, on parle de données **censurées**. Prendre les ventes pour la demande, c'est sous-estimer la demande.
+:::
+
+## Deux variables ensemble {#sec-couples}
+
+### Loi conjointe, lois marginales, lois conditionnelles
+
+::: {#def-couple}
+## Couple de variables
+
+Soit $X$ et $Y$ deux variables aléatoires sur le même univers.
+
+- La **loi conjointe** est la donnée des $p(x,y)=P(X=x,\,Y=y)$.
+- Les **lois marginales** sont les lois de $X$ et de $Y$.
+- Si $P(X=x)>0$, la **loi conditionnelle** de $Y$ sachant $X=x$ est la donnée des $P(Y=y\mid X=x)=p(x,y)/P(X=x)$.
+:::
+
+::: {#prp-marginales}
+## Des unes aux autres
+
+$P(X=x)=\sum_yp(x,y)$ et $P(Y=y)=\sum_xp(x,y)$. De plus, $P(Y=y)=\sum_xP(X=x)\,P(Y=y\mid X=x)$, la somme portant sur les $x$ tels que $P(X=x)>0$.
+:::
+
+::: {.proof}
+Les événements $\{Y=y\}$ forment un système complet, à des événements vides près. On somme : c'est la formule des probabilités totales ([théorème @thm-totales]).
+:::
+
+::: {#exm-zones}
+## Zone et urbanisation
+
+On tire une wilaya au hasard parmi les 48 de 2008. Soit $X$ sa zone, codée 1 (Nord), 2 (Hauts-Plateaux), 3 (Sud), et $Y$ sa classe d'urbanisation : 0 si le taux est inférieur à 50 %, 1 s'il est entre 50 et 70 %, 2 à partir de 70 %. Voici les effectifs. Trouver les lois marginales, puis la loi de $Y$ sachant chaque zone.
+
+| | $Y=0$ | $Y=1$ | $Y=2$ | total |
+|:--|:-:|:-:|:-:|:-:|
+| Nord | 5 | 15 | 5 | 25 |
+| Hauts-Plateaux | 0 | 11 | 3 | 14 |
+| Sud | 1 | 4 | 4 | 9 |
+| total | 6 | 30 | 12 | 48 |
+:::
+
+**Résolution.** On divise par 48 : la loi de $X$ se lit dans la **marge** de droite ($\frac{25}{48},\frac{14}{48},\frac9{48}$), celle de $Y$ dans la marge du bas ($0{,}125$ ; $0{,}625$ ; $0{,}25$). D'où leur nom. Pour les lois conditionnelles, on divise chaque ligne par **son** total.
+
+- Nord : $0{,}20$ ; $0{,}60$ ; $0{,}20$.
+- Hauts-Plateaux : $0$ ; $0{,}79$ ; $0{,}21$.
+- Sud : $0{,}11$ ; $0{,}44$ ; $0{,}44$.
+
+::: {#fig-conditionnelles}
+```{=latex}
+\begin{tikzpicture}[x=88mm,y=8.5mm]
+\foreach \n/\a/\b/\y in {Nord/.2/.8/3,Hauts-Plateaux/0/.7857/2,Sud/.1111/.5556/1,Ensemble/.125/.75/0}{
+\fill[peche](0,\y)rectangle(\a,\y+.7);\fill[bleuclair](\a,\y)rectangle(\b,\y+.7);\fill[bleu](\b,\y)rectangle(1,\y+.7);
+\draw[encre,line width=.5pt](0,\y)rectangle(1,\y+.7);\node[left,font=\small]at(-.01,\y+.35){\n};}
+\foreach \x/\l in {0/0,.25/{0,25},.5/{0,50},.75/{0,75},1/1}{\draw[gris](\x,-.1)--(\x,-.25);\node[below,font=\scriptsize]at(\x,-.25){\l};}
+\foreach \x/\c/\l in {0/peche/{moins de 50 \%},.35/bleuclair/{50 à 70 \%},.68/bleu/{70 \% et plus}}{\fill[\c](\x,4.15)rectangle(\x+.035,4.45);\node[right,font=\scriptsize]at(\x+.035,4.3){\l};}
+\end{tikzpicture}
+```
+
+Une loi conditionnelle par zone. Si la zone n'apprenait rien sur l'urbanisation, les quatre barres seraient découpées de la même façon.
+:::
+
+::: {.retenir titre="prédire, c'est donner une loi conditionnelle"}
+« Que sait-on de $Y$ quand on connaît $X$ ? » La réponse complète est la loi de $Y$ sachant $X=x$. Une régression n'en donne qu'un résumé, sa moyenne. Un classifieur en donne une estimation : une probabilité par classe. Toute l'économétrie et tout l'apprentissage supervisé cherchent à l'approcher.
+:::
+
+::: {.attention titre="les marges ne font pas le tableau"}
+De la loi conjointe, on tire les marginales. L'inverse est faux : beaucoup de tableaux ont les mêmes marges ([exercice @exr-couple5]). Connaître la loi du revenu et celle de la consommation ne dit rien, à soi seul, de leur lien.
+:::
+
+### Variables indépendantes
+
+::: {#def-vaindep}
+## Indépendance
+
+Des variables $X_1,\dots,X_n$ sont **indépendantes** si, pour toutes valeurs $x_1,\dots,x_n$,
+$$P(X_1=x_1,\dots,X_n=x_n)=P(X_1=x_1)\cdots P(X_n=x_n).$$
+:::
+
+::: {#prp-vaindep}
+## Ce que l'on en tire
+
+Si $X$ et $Y$ sont indépendantes, alors :
+
+1. pour toutes parties $A$ et $B$ de $\mathbb R$, $P(X\in A,\,Y\in B)=P(X\in A)\,P(Y\in B)$ ;
+2. pour toutes fonctions $g$ et $h$, $g(X)$ et $h(Y)$ sont indépendantes ;
+3. la loi de $Y$ sachant $X=x$ ne dépend pas de $x$ : c'est celle de $Y$.
+:::
+
+::: {.proof}
+*Point 1.* On somme l'égalité de la définition sur $x\in A$ et $y\in B$ ; la somme double se factorise.
+
+*Point 2.* On applique le point 1 à $A=\{x:g(x)=a\}$ et $B=\{y:h(y)=b\}$.
+
+*Point 3.* On divise par $P(X=x)$.
+:::
+
+Dans l'[exemple @exm-zones], $P(X=2,Y=0)=0$, alors que $P(X=2)\,P(Y=0)>0$ : un seul zéro au milieu du tableau suffit à prouver la dépendance.
+
+### La somme de deux variables
+
+::: {#prp-somme}
+## Convolution
+
+Si $X$ et $Y$ sont indépendantes, la loi de $S=X+Y$ est donnée par
+$$P(S=s)=\sum_{x\in X(\Omega)}P(X=x)\,P(Y=s-x).$$
+:::
+
+::: {.proof}
+$\{S=s\}$ est la réunion disjointe des $\{X=x,\,Y=s-x\}$. On applique l'indépendance à chacun.
+:::
+
+::: {#exm-somme}
+## Deux jours de demande
+
+Les demandes de deux jours sont indépendantes, et suivent chacune la loi de l'[exemple @exm-demande]. Calculer la probabilité que la demande totale soit égale à 3.
+:::
+
+**Résolution.** On écrit $3=0+3=1+2=2+1=3+0$ :
+$$0{,}1\times0{,}2+0{,}3\times0{,}3+0{,}3\times0{,}3+0{,}2\times0{,}1=0{,}22.$$
+
+::: {.lecture titre="additionner des variables n'est pas additionner des lois"}
+On ne somme pas les probabilités case à case : on parcourt une **diagonale** du tableau conjoint. Même quand $X$ et $Y$ ont la même loi, $X+Y$ n'a pas la loi de $2X$. Deux dés donnent sept bien plus souvent que douze ; un dé doublé ne donne jamais sept.
+:::
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+Y <- cut(w$urbanisation, c(0, 50, 70, 100), right = FALSE, labels = 0:2)
+X <- factor(w$zone, c("Nord", "Hauts-Plateaux", "Sud"))
+round(prop.table(table(X, Y), 1), 2)
+p <- c(0.1, 0.3, 0.3, 0.2, 0.1)
+S <- tapply(as.vector(outer(p, p)), as.vector(outer(0:4, 0:4, "+")), sum)
+S
+#>                 Y
+#> X                   0    1    2
+#>   Nord           0.20 0.60 0.20
+#>   Hauts-Plateaux 0.00 0.79 0.21
+#>   Sud            0.11 0.44 0.44
+#>    0    1    2    3    4    5    6    7    8
+#> 0.01 0.06 0.15 0.22 0.23 0.18 0.10 0.04 0.01
+```
+
+```python
+import numpy as np
+p = np.array([.1, .3, .3, .2, .1])
+print(np.convolve(p, p).round(2))
+rng = np.random.default_rng(1781)
+D = rng.choice(5, size=(100_000, 2), p=p)
+s, d = D.sum(axis=1), 2 * D[:, 0]
+print((np.bincount(s, minlength=9) / 1e5).round(2))
+print((np.bincount(d, minlength=9) / 1e5).round(2))
+#> [0.01 0.06 0.15 0.22 0.23 0.18 0.1  0.04 0.01]
+#> [0.01 0.06 0.15 0.22 0.23 0.18 0.1  0.04 0.01]
+#> [0.1 0.  0.3 0.  0.3 0.  0.2 0.  0.1]
+```
+
+La première ligne de Python est le calcul exact, la deuxième une simulation de $X+Y$, la troisième une simulation de $2X$. Le hasard de deux jours séparés se compense en partie ; celui d'un seul jour doublé ne se compense pas.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Pour... | on... |
+|:--|:--|
+| trouver la loi de $X$ | liste les valeurs, puis calcule chaque $P(X=x)$ ; on vérifie que la somme est 1 |
+| passer de la loi à $F$ | cumule ; dans l'autre sens, on lit les sauts ([théorème @thm-repartition]) |
+| étudier un maximum | calcule d'abord $P(M\le m)$ ([exemple @exm-max]) |
+| étudier un minimum | calcule d'abord $P(m>k)$ ([exercice @exr-minimum]) |
+| choisir un niveau de sécurité | prend un quantile ([définition @def-quantile]) |
+| simuler une loi | applique $Q$ à un nombre au hasard ([théorème @thm-inversion]) |
+| trouver la loi de $g(X)$ | regroupe les $x$ de même image ([proposition @prp-fonction]) |
+| prédire $Y$ à partir de $X$ | divise chaque ligne par son total ([exemple @exm-zones]) |
+| tester l'indépendance | compare chaque case au produit de ses marges |
+| trouver la loi d'une somme | parcourt les diagonales ([proposition @prp-somme]) |
+
+: {tbl-colwidths="[36,64]"}
+
+## Exercices corrigés {#sec-exercices5}
+
+### Une variable
+
+::: {#exr-constante}
+## Trouver la constante
+
+$X$ prend les valeurs 1, 2, 3, 4, avec $P(X=k)=ck$.
+
+1. Déterminer $c$, puis $F$.
+2. Calculer $P(X\ge3)$ et $P(X=4\mid X\ge3)$.
+:::
+
+**Solution.**
+
+1. $c\,(1+2+3+4)=1$, donc $c=\frac1{10}$. $F$ vaut $0{,}1$ ; $0{,}3$ ; $0{,}6$ ; $1$ en 1, 2, 3, 4, et reste constante entre deux entiers.
+2. $0{,}7$ ; $\frac{0{,}4}{0{,}7}=\frac47$.
+
+::: {#exr-escalier}
+## Lire un escalier
+
+$F(x)=0$ si $x<-1$ ; $0{,}2$ si $-1\le x<0$ ; $0{,}5$ si $0\le x<2$ ; $1$ si $x\ge2$.
+
+1. Trouver la loi de $X$.
+2. Calculer $P(X>0)$, $P(-1<X\le2)$ et $P(-1\le X\le2)$.
+3. Calculer $Q(0{,}5)$ et $Q(0{,}51)$.
+:::
+
+**Solution.**
+
+1. Les sauts : $P(X=-1)=0{,}2$ ; $P(X=0)=0{,}3$ ; $P(X=2)=0{,}5$.
+2. $0{,}5$ ; $1-0{,}2=0{,}8$ ; $1$. Une inégalité stricte ou large change le résultat : on regarde toujours s'il y a un saut au bord.
+3. $0$ ; $2$.
+
+::: {#exr-gain}
+## Un jeu
+
+On lance trois pièces équilibrées. On paie 150 dinars, et l'on reçoit 100 dinars par face. Soit $G$ le gain net.
+
+1. Trouver la loi de $G$, puis celle de $G^2$.
+2. Trouver la loi de $\max(G,0)$. Que représente-t-elle ?
+:::
+
+**Solution.**
+
+1. $G=100X-150$, avec $X$ de l'[exemple @exm-trois] : $-150$, $-50$, $50$, $150$, avec les probabilités $\frac18,\frac38,\frac38,\frac18$. $G^2$ vaut $2\,500$ avec la probabilité $\frac34$, et $22\,500$ avec la probabilité $\frac14$.
+2. $0$ avec la probabilité $\frac12$, $50$ avec $\frac38$, $150$ avec $\frac18$. C'est le gain de celui qui peut refuser de jouer après avoir vu le résultat. En finance, ce droit s'appelle une **option**, et il a un prix.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-minimum}
+## Le plus petit de deux dés
+
+Soit $m$ le plus petit, $M$ le plus grand de deux dés réguliers.
+
+1. Calculer $P(m>k)$, puis la loi de $m$.
+2. $m$ et $M$ sont-ils indépendants ?
+3. Montrer que $m$ et $7-M$ ont la même loi.
+:::
+
+**Solution.**
+
+1. $P(m>k)=\left(\frac{6-k}6\right)^2$, donc $P(m=k)=\frac{(7-k)^2-(6-k)^2}{36}=\frac{13-2k}{36}$, pour $k=1,\dots,6$.
+2. Non : $P(m=6,M=1)=0$.
+3. $P(7-M=k)=P(M=7-k)=\frac{2(7-k)-1}{36}=\frac{13-2k}{36}$. La raison : remplacer chaque dé $D$ par $7-D$ ne change pas leur loi, et échange les rôles.
+
+::: {#exr-attente5}
+## Sans mémoire
+
+Soit $T$ le rang du premier succès dans des épreuves indépendantes, de probabilité $p\in\left]0,1\right[$. On pose $q=1-p$.
+
+1. Montrer que $P(T>n)=q^n$.
+2. Montrer que $P(T>m+n\mid T>m)=P(T>n)$. Interpréter.
+3. Soit $T'$ un autre temps d'attente, indépendant de $T$, avec un paramètre $q'$. Quelle est la loi de $\min(T,T')$ ?
+:::
+
+**Solution.**
+
+1. $T>n$ veut dire que les $n$ premières épreuves échouent.
+2. $\frac{q^{m+n}}{q^m}=q^n$. Avoir déjà attendu ne rapproche pas du succès.
+3. $P(\min(T,T')>n)=q^nq'^n=(qq')^n$ : c'est un temps d'attente, avec la probabilité de succès $1-qq'$. Deux machines, chacune sans mémoire, donnent un système sans mémoire.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-simuler}
+## Simuler à la main
+
+Avec la loi de l'[exemple @exm-demande], un ordinateur donne les nombres $0{,}05$ ; $0{,}80$ ; $0{,}10$ ; $0{,}95$ ; $0{,}33$.
+
+1. Quelles demandes obtient-on ?
+2. Le stock est de 2. Combien de ventes, et combien de clients perdus, en ces cinq jours ?
+:::
+
+**Solution.**
+
+1. $0$ ; $3$ ; $0$ ; $4$ ; $1$. Pour $u=0{,}10$, on a $F(0)=0{,}1\ge u$ : la réponse est 0.
+2. Ventes : $0+2+0+2+1=5$. Demandes : 8. Clients perdus : 3.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Deux variables
+
+::: {#exr-couple5}
+## Deux tableaux, mêmes marges
+
+| **A** | $Y=0$ | $Y=1$ | $Y=2$ | | **B** | $Y=0$ | $Y=1$ | $Y=2$ |
+|:--|:-:|:-:|:-:|:-:|:--|:-:|:-:|:-:|
+| $X=0$ | 0,10 | 0,20 | 0,10 | | $X=0$ | 0,15 | 0,20 | 0,05 |
+| $X=1$ | 0,15 | 0,30 | 0,15 | | $X=1$ | 0,10 | 0,30 | 0,20 |
+
+1. Vérifier que les marges des tableaux A et B sont les mêmes. Dans quel tableau y a-t-il indépendance ?
+2. Trouver la loi de $X+Y$ dans chaque cas.
+:::
+
+**Solution.**
+
+1. $X$ : $0{,}4$ et $0{,}6$ ; $Y$ : $0{,}25$ ; $0{,}50$ ; $0{,}25$, dans les deux cas. Dans A, chaque case est le produit de ses marges : indépendance. Dans B, $0{,}15\ne0{,}4\times0{,}25$.
+2. On suit les diagonales. Pour 0, 1, 2, 3 : A donne $0{,}10$ ; $0{,}35$ ; $0{,}40$ ; $0{,}15$, et B donne $0{,}15$ ; $0{,}30$ ; $0{,}35$ ; $0{,}20$. Dans B, $X$ et $Y$ sont souvent grands ensemble : les valeurs extrêmes de la somme sont plus probables.
+
+::: {#exr-carre}
+## Une dépendance bien cachée
+
+$X$ prend les valeurs $-1,0,1$, chacune avec la probabilité $\frac13$. Soit $Y=X^2$.
+
+1. Trouver la loi conjointe. $X$ et $Y$ sont-elles indépendantes ?
+2. Quand $Y=1$, que sait-on du signe de $X$ ?
+:::
+
+**Solution.**
+
+1. $P(X=0,Y=0)=\frac13$, et $P(X=\pm1,Y=1)=\frac13$ chacun. $P(X=1,Y=0)=0\ne\frac13\times\frac13$ : non. $Y$ est même entièrement déterminée par $X$.
+2. Rien : $-1$ et $1$ sont équiprobables. Le nuage de points de $(X,Y)$ n'a pas de pente. Un outil qui ne cherche que des droites, comme le coefficient de corrélation, ne verra aucun lien.
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+::: {#exr-temperature}
+## La température
+
+Soit $z_1>z_2>\dots>z_r$ des scores, et $p_i(T)=\dfrac{e^{z_i/T}}{\sum_je^{z_j/T}}$, avec $T>0$.
+
+1. Montrer que $\frac{p_i(T)}{p_j(T)}=e^{(z_i-z_j)/T}$. Que se passe-t-il si l'on ajoute une constante à tous les scores ?
+2. Étudier la limite de la loi quand $T\to0$, puis quand $T\to+\infty$.
+3. On ajoute une option dont le score est exactement $z_1$. Que devient $p_1/p_2$ ? Est-ce raisonnable, si l'option 1 est un bus bleu, l'option 2 une voiture, et la nouvelle un bus rouge ?
+:::
+
+**Solution.**
+
+1. Les dénominateurs se simplifient. Une constante disparaît de $z_i-z_j$ : seules les **différences** de score comptent.
+2. Si $T\to0$, $\frac{p_i}{p_1}=e^{(z_i-z_1)/T}\to0$ pour $i\ge2$ : la loi se concentre sur le meilleur score. Si $T\to+\infty$, tous les rapports tendent vers 1 : la loi devient uniforme.
+3. Le rapport ne change pas. C'est peu raisonnable : le bus rouge devrait prendre ses voyageurs au bus bleu, pas à la voiture. Cette propriété, l'indépendance des options non pertinentes, est la limite la plus connue du modèle logit.
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-vraisemblance] | Loi du maximum | Une première vraisemblance |
+| [-@exr-pipes] | Convolution, moyennes | Des dés truqués impossibles |
+| [-@exr-bornes5] | Fonctions de répartition | Encadrer un risque sans connaître le lien |
+| [-@exr-variation] | Valeur absolue | Mesurer l'écart entre deux lois |
+| [-@exr-records] | Bijection, indépendance | Combien de records attendre |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-vraisemblance}
+## Quel $N$ rend l'observation la plus probable ?
+
+On reprend l'[exemple @exm-chars]. On a observé $M=m$, et l'on pose $L(N)=\binom{m-1}{n-1}\big/\binom Nn$ pour $N\ge m$.
+
+1. Montrer que $L$ est décroissante. Quel est le $N$ qui rend l'observation la plus probable ?
+2. Cette estimation est-elle satisfaisante ?
+3. En écrivant que la loi de $M$ a pour somme 1, démontrer que $\displaystyle\sum_{m=n}^N\binom{m-1}{n-1}=\binom Nn$.
+:::
+
+**Solution.**
+
+1. $\binom Nn$ croît avec $N$. Le maximum est atteint en $N=m$ : ici 68. C'est l'estimation du **maximum de vraisemblance**.
+2. Pas tout à fait : elle ne dépasse jamais la vraie valeur, et lui est presque toujours inférieure. Il faut la corriger vers le haut. Le chapitre 6 dira de combien.
+3. $\sum_mP(M=m)=1$, et l'on multiplie par $\binom Nn$. Une probabilité vient de démontrer une identité de dénombrement.
+
+::: {#exr-pipes}
+## Deux dés truqués, une somme uniforme ?
+
+Peut-on truquer deux dés indépendants pour que les onze sommes de 2 à 12 soient équiprobables ? On note $p_k$ et $q_k$ les probabilités de la face $k$ pour chacun.
+
+1. Écrire les conditions pour les sommes 2 et 12.
+2. Minorer $p_1q_6+p_6q_1$, et conclure. On rappelle que $a+b\ge2\sqrt{ab}$ pour $a,b\ge0$.
+:::
+
+**Solution.**
+
+1. $p_1q_1=\frac1{11}$ et $p_6q_6=\frac1{11}$.
+2. $p_1q_6+p_6q_1\ge2\sqrt{p_1q_6p_6q_1}=\frac2{11}$. Or cette quantité est au plus $P(S=7)=\frac1{11}$ : contradiction. C'est impossible, quels que soient les dés.
+
+::: {#exr-bornes5}
+## Les bornes de Fréchet
+
+Soit $F$ et $G$ les fonctions de répartition de $X$ et $Y$, sur le même univers, et $H(x,y)=P(X\le x,\,Y\le y)$.
+
+1. Montrer que $\max\left(0,\,F(x)+G(y)-1\right)\le H(x,y)\le\min\left(F(x),G(y)\right)$.
+2. On suppose $Y=X$. Que vaut $H$ ?
+3. Deux banques échouent chacune avec la probabilité $0{,}05$. Entre quelles bornes est la probabilité qu'elles échouent toutes les deux ? Où est le cas indépendant ?
+:::
+
+**Solution.**
+
+1. L'intersection est incluse dans chacun des événements : c'est la majoration. La minoration est celle du chapitre 2 ([exercice @exr-frechet]) : $P(A\cap B)\ge P(A)+P(B)-1$.
+2. $H(x,y)=P(X\le\min(x,y))=\min(F(x),F(y))$ : la borne supérieure est atteinte.
+3. Entre $0$ et $0{,}05$. L'indépendance donne $0{,}0025$, vingt fois moins que le pire cas. Les lois de chaque banque ne suffisent pas ; tout est dans le lien, que les financiers décrivent par une **copule**.
+
+::: {#exr-variation}
+## L'écart entre deux lois
+
+Soit $p$ et $q$ deux lois sur un même ensemble fini. On pose $d(p,q)=\frac12\sum_x|p(x)-q(x)|$.
+
+1. Soit $B=\{x:p(x)>q(x)\}$. Montrer que $d(p,q)=p(B)-q(B)$, et que c'est le plus grand écart $|p(A)-q(A)|$ possible.
+2. Soit $X$ de loi $p$ et $Y$ de loi $q$, sur le même univers. Montrer que $P(X\ne Y)\ge d(p,q)$.
+3. Calculer l'écart entre la loi de l'[exemple @exm-demande] et la loi uniforme sur $\{0,1,2,3,4\}$.
+:::
+
+**Solution.**
+
+1. $\sum_x(p(x)-q(x))=0$ : les écarts positifs et négatifs se compensent, et chacun vaut $d$. Pour une partie $A$ quelconque, $p(A)-q(A)\le p(A\cap B)-q(A\cap B)\le p(B)-q(B)$, et l'on échange $p$ et $q$ pour l'autre signe.
+2. $p(B)-q(B)=P(X\in B)-P(Y\in B)\le P(X\in B,\,Y\notin B)\le P(X\ne Y)$.
+3. $\frac12(0{,}1+0{,}1+0{,}1+0+0{,}1)=0{,}2$. On utilise de telles distances pour détecter une **dérive** : les données d'aujourd'hui ressemblent-elles encore à celles qui ont servi à entraîner le modèle ?
+
+::: {#exr-records}
+## Les records
+
+On range au hasard $n$ nombres distincts, tous les ordres étant équiprobables. Soit $R_k$ le rang du $k$-ième nombre **parmi les $k$ premiers** (1 pour le plus grand).
+
+1. Montrer que l'ordre est entièrement déterminé par $(R_1,\dots,R_n)$, et que toutes les listes telles que $1\le r_k\le k$ sont possibles.
+2. En déduire que les $R_k$ sont indépendantes, et que $R_k$ est uniforme sur $\{1,\dots,k\}$.
+3. Quelle est la probabilité que le $k$-ième nombre soit un record ? que le dernier record ait lieu avant la moitié de la suite, si $n$ est pair ?
+:::
+
+**Solution.**
+
+1. On insère les nombres un par un : $R_k$ dit à quelle place glisser le $k$-ième parmi les précédents. À chaque liste correspond donc un ordre, et un seul. Il y a bien $1\times2\times\dots\times n=n!$ listes.
+2. Les $n!$ listes sont équiprobables, de probabilité $\prod_k\frac1k$ : c'est le modèle produit ([proposition @prp-produit]).
+3. $\frac1k$. Aucun record après le rang $\frac n2$ : $\prod_{k=n/2+1}^n\left(1-\frac1k\right)=\frac{n/2}n=\frac12$. Dans une série **stable**, les records se font de plus en plus rares. S'ils ne se raréfient pas, comme pour les températures, c'est que la série n'est pas stable.
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Deux variables de même loi sont égales.
+2. Une fonction de répartition peut être constante sur un intervalle.
+3. $P(X<x)=F(x)$ pour tout $x$.
+4. Si $X$ et $Y$ sont indépendantes, $X^2$ et $Y^3$ aussi.
+5. Les lois de $X$ et de $Y$ déterminent la loi de $X+Y$.
+6. Si $X$ a pour loi $P(X=k)=2^{-k}$, $k\ge1$, alors $P(X\text{ pair})=\frac13$.
+7. Le plus grand de deux dés a la même loi qu'un dé seul.
+8. Pour que $X$ et $Y$ soient indépendantes, il suffit que $P(X=0,Y=0)=P(X=0)P(Y=0)$.
+
+**Corrigé.** 1. Faux : [exemple @exm-trois]. 2. Vrai : entre deux valeurs de $X$. 3. Faux, s'il y a un saut en $x$. 4. Vrai : [proposition @prp-vaindep]. 5. Faux : [exercice @exr-couple5]. 6. Vrai : $\frac14+\frac1{16}+\dots=\frac{1/4}{1-1/4}=\frac13$. 7. Faux : il vaut 6 avec la probabilité $\frac{11}{36}$. 8. Faux en général : il faut toutes les cases. C'est vrai si $X$ et $Y$ n'ont que deux valeurs chacune, dont 0 ([proposition @prp-indep2]).
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$X$ prend les valeurs $-1,0,1,2$ avec les probabilités $0{,}2$ ; $0{,}3$ ; $0{,}1$ ; $0{,}4$.
+
+1. Donner $F$ et la représenter. Trouver $Q(0{,}5)$. (6 points)
+2. Trouver la loi de $X^2$. (4 points)
+3. Calculer $P(X=2\mid X>0)$. (4 points)
+4. $Y$ est indépendante de $X$ et de même loi. Calculer $P(X+Y=0)$ et $P(X=Y)$. (6 points)
+
+**Corrigé.** 1. $F$ vaut $0$ avant $-1$, puis $0{,}2$ ; $0{,}5$ ; $0{,}6$ ; $1$ à partir de $-1,0,1,2$. $Q(0{,}5)=0$. 2. $P(X^2=0)=0{,}3$ ; $P(X^2=1)=0{,}3$ ; $P(X^2=4)=0{,}4$. 3. $\frac{0{,}4}{0{,}5}=0{,}8$. 4. $0{,}3^2+2\times0{,}2\times0{,}1=0{,}13$ ; $0{,}04+0{,}09+0{,}01+0{,}16=0{,}30$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** Une urne contient 3 boules blanches et 2 noires. On tire deux boules. Soit $X$ le nombre de blanches.
+
+1. Trouver la loi de $X$ et sa fonction de répartition, si l'on tire **sans** remise. (3 points)
+2. Trouver la loi de $X$ si l'on tire **avec** remise. (2 points)
+3. Dans quel cas les valeurs extrêmes 0 et 2 sont-elles les plus probables ? Expliquer. (1 point)
+
+**Exercice 2 (7 points).**
+
+1. Définir la fonction de répartition. Démontrer que $P(a<X\le b)=F(b)-F(a)$. (2 points)
+2. $X_1,\dots,X_n$ sont indépendantes, de même fonction de répartition $F$. Trouver celle de leur maximum, puis celle de leur minimum. (3 points)
+3. Démontrer que si $X$ et $Y$ sont indépendantes, $g(X)$ et $h(Y)$ le sont. (2 points)
+
+**Exercice 3 (7 points).** Une banque note $X$ le nombre de retards de paiement d'un client (0, 1 ou 2), et $Y=1$ s'il finit par ne plus rembourser, $Y=0$ sinon.
+
+| | $X=0$ | $X=1$ | $X=2$ |
+|:--|:-:|:-:|:-:|
+| $Y=0$ | 0,50 | 0,25 | 0,05 |
+| $Y=1$ | 0,02 | 0,06 | 0,12 |
+
+1. Trouver les lois marginales. $X$ et $Y$ sont-elles indépendantes ? (2 points)
+2. Calculer $P(Y=1\mid X=x)$ pour chaque $x$. (3 points)
+3. La banque donne l'alerte si $X\ge1$. Quelle part des défauts détecte-t-elle ? Quelle part des bons clients alerte-t-elle à tort ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $P(X=0)=\frac1{10}$, $P(X=1)=\frac6{10}$, $P(X=2)=\frac3{10}$ ; $F$ vaut $0{,}1$, puis $0{,}7$, puis $1$. 2. $\frac4{25}$, $\frac{12}{25}$, $\frac9{25}$. 3. Avec remise ($0{,}16$ et $0{,}36$, contre $0{,}10$ et $0{,}30$). Sans remise, tirer une blanche rend la suivante moins probable : cela ramène vers le milieu.
+
+*Exercice 2.* 1 et 3. Voir le [théorème @thm-repartition] et la [proposition @prp-vaindep]. 2. $F(x)^n$ ; $1-(1-F(x))^n$.
+
+*Exercice 3.* 1. $X$ : $0{,}52$ ; $0{,}31$ ; $0{,}17$. $Y$ : $0{,}80$ ; $0{,}20$. Non : $0{,}02\ne0{,}52\times0{,}20$. 2. $\frac{0{,}02}{0{,}52}\approx0{,}038$ ; $\frac{0{,}06}{0{,}31}\approx0{,}194$ ; $\frac{0{,}12}{0{,}17}\approx0{,}706$. 3. $\frac{0{,}18}{0{,}20}=0{,}90$ ; $\frac{0{,}30}{0{,}80}=0{,}375$.
+
+### Problème : deux semaines de stock {.unnumbered}
+
+La demande hebdomadaire d'un médicament est $X$, avec $P(X=0)=0{,}2$, $P(X=1)=0{,}5$, $P(X=2)=0{,}3$. La livraison n'a lieu que toutes les deux semaines. On note $Y$ la demande de la seconde semaine, de même loi, et $S=X+Y$.
+
+1. On suppose $X$ et $Y$ indépendantes. Trouver la loi de $S$. Quel stock $s$ suffit avec une probabilité d'au moins $0{,}9$ ?
+2. On suppose maintenant $Y=X$. Mêmes questions.
+3. On garde un stock de 3. Montrer que la probabilité de rupture est $a=P(X=2,Y=2)$, quelle que soit la loi conjointe. Entre quelles bornes $a$ peut-elle varier ?
+4. Après une semaine de forte demande ($X=2$), une nouvelle forte demande a la probabilité $0{,}6$. Que vaut $a$ ?
+5. Un gestionnaire dispose des ventes de chaque semaine, mais n'a jamais regardé leur **enchaînement**. Que lui manque-t-il ?
+
+**Corrigé.**
+
+1. $P(S=0)=0{,}04$ ; $P(S=1)=2\times0{,}10=0{,}20$ ; $P(S=2)=0{,}25+2\times0{,}06=0{,}37$ ; $P(S=3)=2\times0{,}15=0{,}30$ ; $P(S=4)=0{,}09$. Cumuls : $0{,}04$ ; $0{,}24$ ; $0{,}61$ ; $0{,}91$ ; $1$. Stock : 3.
+2. $S=2X$ : $0$, $2$, $4$ avec $0{,}2$ ; $0{,}5$ ; $0{,}3$. $F(3)=0{,}7$ : il faut un stock de 4.
+3. Il y a rupture si $S\ge4$, donc si $X=Y=2$. Comme dans l'[exercice @exr-bornes5], $\max(0,\,0{,}3+0{,}3-1)\le a\le0{,}3$, soit $0\le a\le0{,}3$. Le zéro est atteint : il suffit de ne jamais enchaîner deux fortes demandes, par exemple avec $P(X=2,Y=1)=P(X=1,Y=2)=0{,}3$ et $P(X=0,Y=0)=P(X=1,Y=1)=0{,}2$.
+4. $0{,}3\times0{,}6=0{,}18$ : deux fois le risque du cas indépendant.
+5. La loi **conjointe**. Les lois marginales, même parfaitement connues, laissent le risque de rupture entre 0 et 30 %. C'est toute la raison d'être des séries temporelles : elles étudient le lien entre une période et la suivante.
+
+```r
+p <- c(0.2, 0.5, 0.3)
+conv <- function(a, b) { r <- numeric(length(a) + length(b) - 1)
+  for (i in seq_along(a)) r[i - 1 + seq_along(b)] <- r[i - 1 + seq_along(b)] + a[i] * b; r }
+s <- conv(p, p); s
+s4 <- conv(s, s); round(s4, 4)
+min(which(cumsum(s4) >= 0.9)) - 1
+#> [1] 0.04 0.20 0.37 0.30 0.09
+#> [1] 0.0016 0.0160 0.0696 0.1720 0.2641 0.2580 0.1566 0.0540 0.0081
+#> [1] 6
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1840)
+p = [.2, .5, .3]
+A = np.array([[.50, .40, .10], [.14, .66, .20], [.10, .30, .60]])
+print((np.array(p) @ A).round(3))
+n = 200_000
+x = rng.choice(3, size=n, p=p)
+y = (rng.random(n)[:, None] > A.cumsum(axis=1)[x]).sum(axis=1)
+print((np.bincount(y, minlength=3) / n).round(2), round(np.mean(x + y > 3), 2))
+#> [0.2 0.5 0.3]
+#> [0.2 0.5 0.3] 0.18
+```
+
+Le bloc R calcule la loi de la demande de quatre semaines indépendantes : un stock de 6 suffit neuf fois sur dix. Le bloc Python simule un enchaînement où la forte demande persiste ; chaque ligne de la matrice $A$ est une loi conditionnelle.
