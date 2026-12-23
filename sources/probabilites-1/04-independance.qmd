@@ -1,0 +1,750 @@
+# Indépendance {#sec-independance}
+
+En Californie, dans les années 1960, un couple est jugé pour vol. Des témoins ont décrit six caractéristiques : une voiture en partie jaune, un homme à moustache, une femme à queue de cheval, et trois autres. L'accusation donne à chacune une probabilité,
+puis multiplie :
+$$\frac1{10}\times\frac14\times\frac1{10}\times\frac13\times\frac1{10}\times\frac1{1000}=\frac1{12\,000\,000}.$$
+Une chance sur douze millions qu'un autre couple corresponde. Le jury condamne. En 1968, la Cour suprême de Californie annule le jugement [@collins1968].
+
+Le produit est exact. Le **droit de multiplier** ne l'était pas. Il supposait, sans le dire, que ces caractéristiques n'avaient aucun lien. Ce chapitre donne un sens précis à ce « aucun lien », dit quand on peut le supposer, et montre ce que l'on risque quand on l'oublie.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b,fill=peche](a) at (-5,0){\textbf{Deux événements}\\$P(A\cap B)=P(A)P(B)$};
+\node[b](m) at (0,0){\textbf{Plusieurs}\\deux à deux ne suffit pas};
+\node[b](r) at (5,0){\textbf{Épreuves répétées}\\compter les succès};
+\node[b](f) at (5,-2.4){\textbf{Fiabilité}\\série, parallèle, vote};
+\node[b](c) at (0,-2.4){\textbf{Indépendance conditionnelle}\\« sachant la cause »};
+\draw[->](a)--(m);\draw[->](m)--(r);\draw[->](r)--(f);\draw[->](m)--(c);
+\end{tikzpicture}
+```
+
+Carte du chapitre. La définition est courte ; les pièges sont dans le passage de deux à plusieurs.
+:::
+
+::: {.reperes titre="une hypothèse que l'on apprend à nommer"}
+**1718.** Abraham de Moivre publie *The Doctrine of Chances*. On y trouve, selon ses biographes, la première définition de l'indépendance en probabilités [@mactutor_moivre].
+
+**1928.** Serge Bernstein donne quatre billets qui suffisent à montrer que des événements indépendants deux à deux peuvent ne pas l'être ensemble [@bernstein_ex].
+
+**1943.** Robert Dorfman propose d'analyser des échantillons de sang mélangés, pour faire moins de tests. Son calcul repose sur l'indépendance [@dorfman1943].
+
+**1968.** L'affaire Collins devient un cas d'école sur le mauvais usage de la règle du produit [@collins1968].
+:::
+
+```{=latex}
+\begin{portrait}{l’exilé qui enseignait dans les cafés}{AM}{\textbf{A. de Moivre}\\1667–1754\\[3pt]Vitry-le-François, Londres}\tcblower
+```
+
+Protestant, de Moivre est emprisonné en France après la révocation de l'édit de Nantes, en 1685. Il gagne ensuite Londres. Il y vit de leçons particulières de mathématiques, données chez ses élèves et dans les cafés, et meurt pauvre [@mactutor_moivre].
+
+**Dans ce chapitre.** La règle du produit. De Moivre découvre aussi, en 1733, que le nombre de succès dans une longue suite d'épreuves suit une courbe en cloche. Ce sera l'un des sommets de *Probabilités II*.
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux événements {#sec-deux}
+
+### La définition
+
+Dire que $B$ n'apprend rien sur $A$, c'est dire que $P(A\mid B)=P(A)$. En multipliant par $P(B)$, on obtient une égalité symétrique, qui garde un sens même si $P(B)=0$.
+
+::: {#def-independance}
+## Événements indépendants
+
+Deux événements $A$ et $B$ sont **indépendants** (pour la probabilité $P$) si
+$$P(A\cap B)=P(A)\,P(B).$$
+:::
+
+::: {#prp-indep2}
+## Trois façons de le dire
+
+1. Si $P(B)>0$, $A$ et $B$ sont indépendants si et seulement si $P(A\mid B)=P(A)$.
+2. Si $A$ et $B$ sont indépendants, alors $A$ et $B^c$ le sont aussi, de même que $A^c$ et $B$, et $A^c$ et $B^c$.
+3. Si $A$ et $B$ sont incompatibles et de probabilités non nulles, ils ne sont **pas** indépendants.
+:::
+
+::: {.proof}
+*Point 1.* On divise ou l'on multiplie par $P(B)$.
+
+*Point 2.* $P(A\cap B^c)=P(A)-P(A\cap B)=P(A)-P(A)P(B)=P(A)\,(1-P(B))=P(A)\,P(B^c)$. On échange les rôles de $A$ et $B$, puis on applique le résultat à $A^c$ et $B$.
+
+*Point 3.* $P(A\cap B)=0$, alors que $P(A)P(B)>0$.
+:::
+
+::: {.attention titre="indépendant n'est pas incompatible"}
+Les deux mots évoquent une séparation. Ils disent presque le contraire. Si $A$ et $B$ sont incompatibles, apprendre que $B$ est réalisé dit **tout** sur $A$ : il est exclu. On ne peut pas être plus dépendant.
+:::
+
+::: {#exm-somme7}
+## Le premier dé et la somme
+
+On lance deux dés réguliers. Soit $A$ « le premier dé donne 3 ». Est-il indépendant de « la somme vaut 7 » ? de « la somme vaut 6 » ?
+:::
+
+**Résolution.** $P(A)=\frac16$.
+
+- Somme 7 : $\frac6{36}=\frac16$. Les deux ensemble : seulement $(3,4)$, $\frac1{36}=\frac16\times\frac16$. **Indépendants.**
+- Somme 6 : $\frac5{36}$. Les deux ensemble : $(3,3)$, $\frac1{36}$, mais $\frac16\times\frac5{36}=\frac5{216}\ne\frac6{216}$. **Dépendants.**
+
+Une somme de 7 est possible quel que soit le premier dé. Une somme de 6 exclut que le premier soit un six : elle donne donc une petite information. L'intuition ne suffisait pas ; il fallait calculer.
+
+### Dans des données réelles
+
+::: {#exm-wilayas-indep}
+## Peuplées et urbanisées ?
+
+On tire une wilaya au hasard parmi les 48 de 2008. Soit $A$ « sa population dépasse la médiane », $B$ « son taux d'urbanisation dépasse la médiane », $C$ « son taux d'analphabétisme dépasse la médiane ». Chacun de ces événements contient 24 wilayas. On compte 9 wilayas dans $A\cap B$ et 13 dans $B\cap C$. Ces événements sont-ils indépendants ?
+:::
+
+**Résolution.** L'indépendance demanderait $\frac12\times\frac12=\frac14$, soit exactement 12 wilayas dans chaque intersection.
+
+- $A$ et $B$ : $\frac9{48}=0{,}1875$, et $P(A\mid B)=\frac9{24}=0{,}375$ au lieu de $0{,}5$. Dépendants : une wilaya très urbanisée est moins souvent très peuplée. Beaucoup de wilayas du Sud et des Hauts-Plateaux sont petites et urbaines.
+- $B$ et $C$ : $\frac{13}{48}\approx0{,}271$. Presque indépendants, mais pas exactement.
+
+::: {.lecture titre="une égalité exacte, dans des données ?"}
+L'égalité $P(A\cap B)=P(A)P(B)$ est presque toujours fausse dans une table réelle, ne serait-ce que d'une unité. Deux questions sont donc à séparer. **Dans cette table**, y a-t-il indépendance ? On calcule, et la réponse est oui ou non. **Le mécanisme** qui a produit la table comporte-t-il un lien ? Il faut alors se demander si l'écart pourrait venir du hasard. Ce sera l'objet du
+test du khi-deux.
+:::
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+haut <- sapply(w[, c("population", "urbanisation", "analphabetisme")], function(x) x > median(x))
+crossprod(haut)
+des <- expand.grid(d1 = 1:6, d2 = 1:6); s <- des$d1 + des$d2
+c(somme7 = mean(des$d1 == 3 & s == 7) - mean(des$d1 == 3) * mean(s == 7),
+  somme6 = mean(des$d1 == 3 & s == 6) - mean(des$d1 == 3) * mean(s == 6))
+#>                population urbanisation analphabetisme
+#> population             24            9             14
+#> urbanisation            9           24             13
+#> analphabetisme         14           13             24
+#>     somme7     somme6
+#> 0.00000000 0.00462963
+```
+
+```python
+import csv, numpy as np
+from fractions import Fraction as F
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+X = np.array([[float(r[k]) for k in ("population", "urbanisation", "analphabetisme")] for r in w])
+H = (X > np.median(X, axis=0)).astype(int)
+print(H.T @ H)
+P = lambda e: F(sum(e(a, b) for a in range(1, 7) for b in range(1, 7)), 36)
+for t in (7, 6): print(t, P(lambda a, b: a == 3 and a + b == t), P(lambda a, b: a == 3) * P(lambda a, b: a + b == t))
+#> [[24  9 14]
+#>  [ 9 24 13]
+#>  [14 13 24]]
+#> 7 1/36 1/36
+#> 6 1/36 5/216
+```
+
+La matrice affichée contient les effectifs des intersections : 24 sur la diagonale, et hors de la diagonale 9, 14 et 13, à comparer à 12.
+
+## Plusieurs événements {#sec-plusieurs}
+
+### Deux à deux ne suffit pas
+
+::: {#exm-bernstein}
+## Les quatre billets de Bernstein
+
+Une boîte contient quatre billets, numérotés $112$, $121$, $211$ et $222$. On en tire un. Soit $A_i$ « le $i$-ième chiffre est 1 ». Étudier l'indépendance de $A_1,A_2,A_3$.
+:::
+
+**Résolution.** Chaque $A_i$ contient deux billets : $P(A_i)=\frac12$. Chaque paire en a un en commun, par exemple $A_1\cap A_2=\{112\}$ : $P(A_i\cap A_j)=\frac14=\frac12\times\frac12$. Ils sont indépendants **deux à deux**.
+
+Mais aucun billet n'est $111$ : $P(A_1\cap A_2\cap A_3)=0$, et non $\frac18$. Savoir $A_1$ n'apprend rien sur $A_3$ ; savoir $A_2$ non plus ; savoir les deux dit tout.
+
+::: {#def-mutuelle}
+## Indépendance mutuelle
+
+Des événements $A_1,\dots,A_n$ sont **mutuellement indépendants** si, pour **toute** partie $\{i_1,\dots,i_k\}$ d'au moins deux indices,
+$$P(A_{i_1}\cap\dots\cap A_{i_k})=P(A_{i_1})\cdots P(A_{i_k}).$$
+Une suite infinie est mutuellement indépendante si toute sous-famille finie l'est.
+:::
+
+Cela fait $2^n-n-1$ égalités : 4 pour trois événements, 1 013 pour dix. Personne ne les vérifie une à une. On les obtient par la **construction** du modèle.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#prp-stabilite}
+## Ce que l'indépendance mutuelle permet
+
+Soit $A_1,\dots,A_n$ mutuellement indépendants.
+
+1. Si l'on remplace certains $A_i$ par leur contraire, la famille reste mutuellement indépendante.
+2. $P(A_1\cup\dots\cup A_n)=1-(1-P(A_1))\cdots(1-P(A_n))$.
+3. $A_1\cup A_2$ et $A_3$ sont indépendants, de même que $A_1\cap A_2$ et $A_3$.
+:::
+
+::: {.proof}
+*Point 1.* Il suffit de remplacer un seul événement, disons $A_1$, puis de recommencer. Soit $B$ l'intersection de $A_{i}$ pour $i$ dans une partie $I$ ne contenant pas 1. Alors $P(A_1\cap B)=P(A_1)P(B)$, donc $P(A_1^c\cap B)=P(B)-P(A_1)P(B)=P(A_1^c)P(B)$, et $P(B)$ est un produit.
+
+*Point 2.* Le contraire de la réunion est $A_1^c\cap\dots\cap A_n^c$, dont la probabilité est le produit des $1-P(A_i)$ d'après le point 1.
+
+*Point 3.* Pour l'intersection, c'est la définition. Pour la réunion, $P((A_1\cup A_2)\cap A_3)=P(A_1\cap A_3)+P(A_2\cap A_3)-P(A_1\cap A_2\cap A_3)=\left[P(A_1)+P(A_2)-P(A_1)P(A_2)\right]P(A_3)$.
+:::
+
+Le point 3 se généralise : des événements construits à partir de groupes **disjoints** d'indices sont indépendants. On l'utilisera librement ; la preuve suit la même idée.
+
+::: {.application titre="Bonferroni, ou mieux"}
+On fait 20 tests à 5 %, sans effet réel. S'ils sont mutuellement indépendants, la probabilité d'au moins une fausse alerte est $1-0{,}95^{20}\approx0{,}64$. L'inégalité de Boole disait seulement « au plus 1 ». Pour ramener ce risque à 5 %, il faut un seuil $1-0{,}95^{1/20}\approx0{,}00256$ par test, contre $0{,}0025$ pour Bonferroni. L'hypothèse d'indépendance ne fait gagner
+presque rien ; Bonferroni n'en a pas besoin.
+:::
+
+## Répéter une épreuve {#sec-epreuves}
+
+### Le modèle produit
+
+« Lancer dix fois une pièce, sans que les lancers s'influencent. » Comment écrire cela ? On multiplie les poids.
+
+::: {#prp-produit}
+## Modèle produit
+
+Soit $n$ expériences, d'univers $\Omega_1,\dots,\Omega_n$ finis ou dénombrables et de poids $p_i(\omega_i)$. Sur l'ensemble $\Omega$ des listes $(\omega_1,\dots,\omega_n)$, les poids
+$$p(\omega_1,\dots,\omega_n)=p_1(\omega_1)\cdots p_n(\omega_n)$$
+définissent une probabilité. Pour elle, des événements $A_1,\dots,A_n$, où $A_i$ ne dépend que de la $i$-ième expérience, sont mutuellement indépendants, et chaque expérience garde ses poids.
+:::
+
+::: {.proof}
+Soit $B_i\subset\Omega_i$ les résultats favorables à $A_i$. La somme des poids des listes telles que $\omega_i\in B_i$ pour tout $i$ se factorise, par distributivité :
+$$P(A_1\cap\dots\cap A_n)=\sum_{\omega_1\in B_1}\cdots\sum_{\omega_n\in B_n}p_1(\omega_1)\cdots p_n(\omega_n)=\prod_{i=1}^n\Bigl(\sum_{\omega_i\in B_i}p_i(\omega_i)\Bigr).$$
+Avec $B_i=\Omega_i$ pour tout $i$, le total est 1 : c'est une probabilité. Avec $B_j=\Omega_j$ pour tout $j\ne i$, on trouve $P(A_i)=\sum_{B_i}p_i$. En prenant $B_j=\Omega_j$ hors d'une partie d'indices, on obtient toutes les égalités demandées.
+:::
+
+C'est la justification promise au chapitre 2 pour les jeux à tour de rôle, et au chapitre 3 pour le classifieur naïf. **On ne démontre pas l'indépendance d'expériences réelles : on la suppose, en choisissant ce modèle.** Puis on se demande si l'hypothèse est raisonnable.
+
+::: {.lecture titre="et une infinité d'épreuves ?"}
+L'ensemble des suites **infinies** de pile ou face n'est pas dénombrable : il sort du cadre de ce livre. On n'en a pas besoin ici. On raisonne sur $n$ épreuves, puis on fait tendre $n$ vers l'infini.
+:::
+
+### Compter les succès
+
+::: {#thm-bernoulli}
+## Épreuves de Bernoulli
+
+On répète $n$ fois, de façon indépendante, une expérience qui réussit avec la probabilité $p$. On pose $q=1-p$. La probabilité d'obtenir exactement $k$ succès est
+$$\binom nk\,p^k\,q^{n-k},\qquad k=0,1,\dots,n.$$
+:::
+
+::: {.proof}
+Un résultat est une liste de $n$ succès ou échecs. S'il contient $k$ succès, son poids est $p^kq^{n-k}$, quel que soit leur ordre. Il y a $\binom nk$ façons de placer ces $k$ succès.
+:::
+
+La somme de ces probabilités est $(p+q)^n=1$ : c'est la formule du binôme. La [figure @fig-binom] en montre deux cas.
+
+::: {#exm-reservations}
+## Vendre 22 places pour 20 sièges
+
+Un transporteur sait que chaque voyageur se présente avec la probabilité $0{,}9$. Il vend 22 billets pour un minibus de 20 places. On suppose les voyageurs indépendants. Quelle est la probabilité qu'il manque de sièges ?
+:::
+
+**Résolution.** Il manque des sièges si 21 ou 22 voyageurs se présentent :
+$$\binom{22}{21}0{,}9^{21}\times0{,}1+0{,}9^{22}\approx0{,}241+0{,}098=0{,}339.$$
+Une fois sur trois : c'est beaucoup. Avec 21 billets, le risque est $0{,}9^{21}\approx0{,}109$. Et si les 22 voyageurs sont une même équipe, le calcul ne vaut plus rien : ils viennent tous, ou aucun.
+
+::: {.attention titre="la pièce n'a pas de mémoire"}
+Après dix faces de suite, « pile » n'est pas « dû ». Si les lancers sont indépendants, la probabilité du suivant est toujours $\frac12$. Ce qui était rare, c'était d'obtenir dix faces ; une fois que c'est fait, c'est fait. Les fréquences s'équilibrent à la longue non parce que le hasard corrige le passé, mais parce que le passé est **noyé** dans la suite.
+:::
+
+::: {#fig-binom}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.48\linewidth,height=50mm,xmin=-.8,xmax=10.8,ymin=0,ymax=.42,xtick={0,2,...,10},ytick={0,.1,.2,.3,.4},yticklabels={0,{0,1},{0,2},{0,3},{0,4}},title={\sffamily\small\bfseries $n=10$, $p=0{,}5$},xlabel={nombre de succès}]
+\addplot[ycomb,bleu,line width=3pt] coordinates {(0,.00098)(1,.00977)(2,.04395)(3,.11719)(4,.20508)(5,.24609)(6,.20508)(7,.11719)(8,.04395)(9,.00977)(10,.00098)};
+\end{axis}
+\begin{axis}[sobre,at={($(g.south east)+(13mm,0)$)},width=.48\linewidth,height=50mm,xmin=-.8,xmax=10.8,ymin=0,ymax=.42,xtick={0,2,...,10},ytick={0,.1,.2,.3,.4},yticklabels={0,{0,1},{0,2},{0,3},{0,4}},title={\sffamily\small\bfseries $n=10$, $p=0{,}1$},xlabel={nombre de succès}]
+\addplot[ycomb,orange2,line width=3pt] coordinates {(0,.34868)(1,.38742)(2,.19371)(3,.0574)(4,.01116)(5,.00149)(6,.00014)(7,.00001)(8,0)(9,0)(10,0)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le nombre de succès en dix épreuves. À gauche, une pièce équilibrée ; à droite, un événement rare.
+:::
+
+```r
+round(choose(10, 0:10) * 0.1^(0:10) * 0.9^(10:0), 4)
+c(manque22 = sum(dbinom(21:22, 22, 0.9)), manque21 = dbinom(21, 21, 0.9))
+set.seed(1718)
+x <- matrix(runif(22 * 1e5) < 0.9, nrow = 22)
+mean(colSums(x) > 20)
+#>  [1] 0.3487 0.3874 0.1937 0.0574 0.0112 0.0015 0.0001 0.0000 0.0000 0.0000
+#> [11] 0.0000
+#>  manque22  manque21
+#> 0.3391989 0.1094190
+#> [1] 0.33931
+```
+
+```python
+import numpy as np
+from math import comb
+b = lambda k, n, p: comb(n, k) * p ** k * (1 - p) ** (n - k)
+print(round(b(21, 22, .9) + b(22, 22, .9), 4), round(sum(b(k, 22, .9) for k in range(23)), 12))
+rng = np.random.default_rng(1718)
+f = rng.integers(0, 2, size=(200_000, 11))
+dix = f[:, :10].all(axis=1)
+print(dix.sum(), round(f[dix, 10].mean(), 2))
+#> 0.3392 1.0
+#> 217 0.46
+```
+
+Dans la simulation en Python, on garde les suites qui commencent par dix faces, puis on regarde le onzième lancer : il donne face environ une fois sur deux.
+
+## La fiabilité d'un système {#sec-fiabilite}
+
+Un composant fonctionne avec la probabilité $r_i$ ; les composants sont mutuellement indépendants.
+
+::: {#prp-fiabilite}
+## Série et parallèle
+
+1. **En série**, le système marche si **tous** les composants marchent : sa fiabilité est $r_1r_2\cdots r_n$.
+2. **En parallèle**, il marche si **au moins un** composant marche : sa fiabilité est $1-(1-r_1)(1-r_2)\cdots(1-r_n)$.
+:::
+
+::: {.proof}
+La première est la définition de l'indépendance mutuelle. La seconde est le point 2 de la [proposition @prp-stabilite].
+:::
+
+::: {#exm-systeme}
+## Trois composants, trois montages
+
+Chaque composant a la fiabilité $0{,}9$. Calculer la fiabilité de trois composants en série, en parallèle, puis d'un vote « deux sur trois ».
+:::
+
+**Résolution.** Série : $0{,}9^3=0{,}729$. Parallèle : $1-0{,}1^3=0{,}999$. Vote : $3\times0{,}9^2\times0{,}1+0{,}9^3=0{,}243+0{,}729=0{,}972$.
+
+::: {#fig-montages}
+```{=latex}
+\begin{tikzpicture}[c/.style={draw=encre,line width=.7pt,fill=bleuclair,minimum width=9mm,minimum height=6.5mm,font=\small}]
+\draw(-.5,0)--(5.2,0);\foreach \x/\n in {.6/1,2.35/2,4.1/3}{\node[c]at(\x,0){\n};}
+\node[font=\small]at(2.35,-1.9){série : 0,729};
+\begin{scope}[xshift=82mm]
+\draw(-.5,0)--(.4,0)(.4,1.1)--(.4,-1.1)(3.2,1.1)--(3.2,-1.1)(3.2,0)--(4.1,0);
+\foreach \y/\n in {1.1/1,0/2,-1.1/3}{\draw(.4,\y)--(3.2,\y);\node[c]at(1.8,\y){\n};}
+\node[font=\small]at(1.8,-1.9){parallèle : 0,999};
+\end{scope}
+\end{tikzpicture}
+```
+
+Le courant doit passer de gauche à droite. En série, une seule panne arrête tout ; en parallèle, il faut trois pannes.
+:::
+
+::: {.attention titre="la panne commune"}
+Trois serveurs dans la même salle ne tombent pas en panne indépendamment : une coupure de courant les arrête tous. Supposons qu'une telle cause commune survienne avec la probabilité $0{,}01$. La fiabilité du montage en parallèle est alors au plus $0{,}99$, et non $0{,}999$, quel que soit le nombre de serveurs. Beaucoup de grandes défaillances, techniques ou financières, viennent de
+pannes supposées indépendantes qui ne l'étaient pas.
+:::
+
+::: {.application titre="une foule de modèles"}
+Si 11 classifieurs se trompent indépendamment, chacun avec la probabilité $0{,}4$, un vote majoritaire a raison avec la probabilité $0{,}75$, mieux que chacun d'eux. C'est l'idée des forêts aléatoires. Mais des modèles entraînés sur les mêmes données se trompent souvent **ensemble**. Tout l'art est de les rendre aussi différents que possible ([exercice @exr-jury]).
+:::
+
+## Indépendance conditionnelle {#sec-condindep}
+
+::: {#def-condindep}
+## Indépendance sachant un événement
+
+Soit $C$ tel que $P(C)>0$. $A$ et $B$ sont **indépendants sachant $C$** si $P(A\cap B\mid C)=P(A\mid C)\,P(B\mid C)$.
+:::
+
+C'est l'indépendance ordinaire, pour la probabilité $P(\,\cdot\mid C)$. Elle n'entraîne pas l'indépendance, et l'indépendance ne l'entraîne pas.
+
+::: {#exm-deuxpieces}
+## Deux pièces truquées
+
+Une boîte contient deux pièces : l'une donne face avec la probabilité $0{,}9$, l'autre avec la probabilité $0{,}1$. On en prend une au hasard et on la lance deux fois. Les événements $F_1$ et $F_2$, « face au premier, au second lancer », sont-ils indépendants ?
+:::
+
+**Résolution.** **Sachant la pièce**, oui : les lancers sont indépendants. Sans connaître la pièce :
+$$P(F_1)=P(F_2)=\tfrac12\times0{,}9+\tfrac12\times0{,}1=0{,}5,\qquad P(F_1\cap F_2)=\tfrac12\times0{,}81+\tfrac12\times0{,}01=0{,}41\ne0{,}25.$$
+Et $P(F_2\mid F_1)=0{,}82$. Le premier résultat n'agit pas sur le second ; il **renseigne sur la pièce**, et la pièce agit sur les deux.
+
+::: {.retenir titre="une cause commune crée une dépendance"}
+Deux effets d'une même cause sont liés, même s'ils n'agissent pas l'un sur l'autre. Quand on fixe la cause, le lien disparaît. À l'inverse, fixer un **effet** commun peut créer un lien entre deux causes indépendantes ([exercice @exr-berkson]).
+:::
+
+::: {.application titre="l'hypothèse « i.i.d. »"}
+Presque toute méthode d'estimation ou d'apprentissage suppose des observations *indépendantes et identiquement distribuées*. Les élèves d'une même classe, les transactions d'un même client, les jours successifs d'une série économique ne sont pas indépendants. On croit avoir 10 000 observations, on en a l'équivalent de quelques centaines. Et si des lignes liées se retrouvent
+à la fois dans l'apprentissage et dans le test, le modèle paraît bien meilleur qu'il n'est.
+:::
+
+```r
+set.seed(1928)
+piece <- sample(c(0.9, 0.1), 1e5, replace = TRUE)
+f1 <- runif(1e5) < piece; f2 <- runif(1e5) < piece
+round(c(f1 = mean(f1), f2 = mean(f2), ensemble = mean(f1 & f2), produit = mean(f1) * mean(f2)), 2)
+k <- piece == 0.9
+round(c(ensemble = mean(f1[k] & f2[k]), produit = mean(f1[k]) * mean(f2[k])), 2)
+#>       f1       f2 ensemble  produit
+#>     0.50     0.50     0.41     0.25
+#> ensemble  produit
+#>     0.81     0.81
+```
+
+```python
+from fractions import Fraction as F
+from itertools import combinations
+billets = ["112", "121", "211", "222"]
+P = lambda I: F(sum(all(b[i] == "1" for i in I) for b in billets), 4)
+for r in (1, 2, 3):
+    print([(I, str(P(I)), str(F(1, 2) ** r)) for I in combinations(range(3), r)])
+#> [((0,), '1/2', '1/2'), ((1,), '1/2', '1/2'), ((2,), '1/2', '1/2')]
+#> [((0, 1), '1/4', '1/4'), ((0, 2), '1/4', '1/4'), ((1, 2), '1/4', '1/4')]
+#> [((0, 1, 2), '0', '1/8')]
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Pour... | on... |
+|:--|:--|
+| tester l'indépendance de deux événements | compare $P(A\cap B)$ et $P(A)P(B)$ ([définition @def-independance]) |
+| en traiter plusieurs | exige toutes les égalités, pas seulement deux à deux ([définition @def-mutuelle]) |
+| calculer « au moins un » | prend 1 moins le produit des contraires ([proposition @prp-stabilite]) |
+| modéliser des répétitions | multiplie les poids ([proposition @prp-produit]) |
+| compter des succès | applique la formule de Bernoulli ([théorème @thm-bernoulli]) |
+| évaluer un système | décompose en série et en parallèle ([proposition @prp-fiabilite]) |
+| comprendre un lien entre deux événements | cherche une cause commune ([exemple @exm-deuxpieces]) |
+| critiquer un produit de probabilités | demande qui a prouvé l'indépendance |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices4}
+
+### Reconnaître
+
+::: {#exr-cartes4}
+## Un as, un cœur
+
+1. On tire une carte d'un jeu de 32. Les événements « as » et « cœur » sont-ils indépendants ?
+2. On a perdu une carte, le sept de pique. Même question.
+:::
+
+**Solution.**
+
+1. $\frac4{32}\times\frac8{32}=\frac1{32}$, la probabilité de l'as de cœur : oui.
+2. $\frac4{31}\times\frac8{31}=\frac{32}{961}\ne\frac{31}{961}=\frac1{31}$ : non. L'indépendance est une propriété de la **probabilité**, pas des événements seuls.
+
+::: {#exr-union4}
+## Deux nombres suffisent
+
+$A$ et $B$ sont indépendants, avec $P(A)=0{,}4$ et $P(B)=0{,}5$. Calculer la probabilité que se réalisent : les deux ; au moins un ; aucun ; exactement un.
+:::
+
+**Solution.** $0{,}20$ ; $0{,}4+0{,}5-0{,}2=0{,}7$ ; $0{,}3$ ; $0{,}7-0{,}2=0{,}5$. Au chapitre 2, il fallait trois nombres ; l'indépendance remplace le troisième.
+
+::: {#exr-soi}
+## Indépendant de lui-même
+
+1. Quels événements sont indépendants d'eux-mêmes ?
+2. Montrer qu'un événement de probabilité 0 ou 1 est indépendant de tout autre.
+:::
+
+**Solution.**
+
+1. $P(A)=P(A)^2$, donc $P(A)=0$ ou $P(A)=1$.
+2. Si $P(A)=0$, alors $P(A\cap B)=0=P(A)P(B)$. Si $P(A)=1$, on applique ce résultat à $A^c$, puis la [proposition @prp-indep2].
+
+::: {#exr-collins}
+## Retour à l'affaire Collins
+
+1. Parmi les caractéristiques figuraient « moustache » ($\frac14$) et « homme barbu » ($\frac1{10}$). Supposons que 80 % des barbus aient une moustache. Quelle est la probabilité d'avoir les deux ? Comparer au produit.
+2. Admettons la probabilité $\frac1{12\,000\,000}$, et une région de 5 millions de couples, indépendants. Un couple au moins correspond, puisqu'on l'a vu. Avec $\lambda=\frac5{12}$, on admet que la probabilité d'aucun couple est $e^{-\lambda}$, et celle d'exactement un $\lambda e^{-\lambda}$. Calculer la probabilité qu'il y en ait au moins deux, sachant qu'il y en a au moins un.
+:::
+
+**Solution.**
+
+1. $\frac1{10}\times0{,}8=0{,}08$, contre $\frac1{40}=0{,}025$ : plus de trois fois plus.
+2. $\frac{1-e^{-\lambda}-\lambda e^{-\lambda}}{1-e^{-\lambda}}\approx\frac{1-0{,}659-0{,}275}{0{,}341}\approx0{,}19$. Même avec le chiffre de l'accusation, il restait près d'une chance sur cinq qu'un autre couple corresponde.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Calculer
+
+::: {#exr-qcm4}
+## Répondre au hasard
+
+Un QCM a 20 questions, à quatre choix chacune. Un étudiant coche au hasard.
+
+1. Quelle est la probabilité d'avoir exactement 5 bonnes réponses ?
+2. On donne la probabilité d'en avoir au moins 10 : $0{,}014$. Dans un groupe de 200 étudiants qui cochent tous au hasard, quelle est la probabilité qu'au moins un atteigne 10 ?
+:::
+
+**Solution.**
+
+1. $\binom{20}5\left(\frac14\right)^5\left(\frac34\right)^{15}\approx0{,}202$.
+2. $1-0{,}986^{200}\approx0{,}94$. Un succès rare pour une personne devient presque certain dans un grand groupe. Avant d'admirer le gagnant, on compte les joueurs.
+
+::: {#exr-circuit}
+## Un circuit mixte
+
+Un composant A (fiabilité $0{,}95$) est en série avec un bloc où B ($0{,}9$) et C ($0{,}8$) sont en parallèle.
+
+1. Quelle est la fiabilité du système ?
+2. Il est en panne. Quelle est la probabilité que A soit en panne ?
+:::
+
+**Solution.**
+
+1. $0{,}95\times(1-0{,}1\times0{,}2)=0{,}95\times0{,}98=0{,}931$.
+2. Une panne de A arrête tout : $\frac{0{,}05}{0{,}069}\approx0{,}72$.
+
+::: {#exr-serveurs4}
+## Combien de serveurs ?
+
+Un serveur est disponible 95 % du temps. On veut un service disponible au moins 99,99 % du temps, avec des serveurs en parallèle.
+
+1. Combien en faut-il, s'ils sont indépendants ?
+2. Une coupure générale est possible, avec la probabilité $0{,}001$. L'objectif est-il encore accessible ?
+:::
+
+**Solution.**
+
+1. $0{,}05^n\le0{,}0001$ : $0{,}05^3=0{,}000125$ ne suffit pas, $0{,}05^4\approx0{,}000006$ suffit. Quatre serveurs.
+2. Non : la disponibilité ne peut dépasser $0{,}999$. Il faut des serveurs sur des sites et des réseaux distincts. On n'achète pas l'indépendance en multipliant les machines, mais en séparant les causes.
+
+::: {#exr-jury}
+## Le théorème du jury
+
+Un jury de $n$ personnes ($n$ impair) vote à la majorité. Chacun a raison avec la probabilité $p$, indépendamment des autres.
+
+1. Calculer la probabilité que le jury ait raison pour $n=3$ et $p=0{,}6$.
+2. Montrer que, pour $n=3$, le jury fait mieux qu'une personne seule si et seulement si $\frac12<p<1$.
+3. On donne, pour $p=0{,}6$ : $0{,}753$ pour $n=11$, $0{,}979$ pour $n=101$. Quelle hypothèse faut-il surveiller ?
+:::
+
+**Solution.**
+
+1. $3p^2(1-p)+p^3=3p^2-2p^3=1{,}08-0{,}432=0{,}648$.
+2. $3p^2-2p^3-p=-p\,(2p^2-3p+1)=p\,(1-p)\,(2p-1)$, positif si et seulement si $p>\frac12$, pour $0<p<1$. Si chacun a tort plus d'une fois sur deux, le vote aggrave l'erreur.
+3. L'indépendance. Si tous les jurés lisent le même journal, ou si tous les modèles ont les mêmes données, 101 avis n'en valent peut-être que trois.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-dixfaces}
+## Dix faces de suite
+
+Dans un amphithéâtre, 1 024 étudiants lancent chacun une pièce dix fois. L'un d'eux obtient dix faces.
+
+1. Est-ce étonnant ?
+2. Quelle est la probabilité que son onzième lancer donne face, si la pièce est équilibrée ?
+3. Un magicien vous montre dix faces de suite. Vous pensiez a priori qu'il avait une pièce truquée, face des deux côtés, avec la probabilité $\frac1{1000}$. Que pensez-vous maintenant ?
+:::
+
+**Solution.**
+
+1. Non : $1-\left(1-\frac1{1024}\right)^{1024}\approx0{,}63$.
+2. $\frac12$.
+3. Cote a priori $\frac1{999}$, rapport de vraisemblance $\frac1{1/1024}=1\,024$ : cote $\approx1{,}025$, probabilité $\approx0{,}506$. Pour l'étudiant, on a supposé la pièce équilibrée ; ici, on en doute, et les données parlent.
+
+::: {#exr-boites4}
+## Indépendants, puis non
+
+On lance deux dés. $A$ : « le premier est pair » ; $B$ : « le second est pair » ; $S$ : « la somme est paire ».
+
+1. Montrer que $A$, $B$ et $S$ sont indépendants deux à deux, mais pas mutuellement.
+2. $A$ et $B$ sont-ils indépendants sachant $S$ ?
+:::
+
+**Solution.**
+
+1. Chacun a la probabilité $\frac12$. $A\cap S$ : les deux sont pairs, $\frac14$. De même pour $B\cap S$ et $A\cap B$. Mais $A\cap B\cap S=A\cap B$, de probabilité $\frac14\ne\frac18$.
+2. Non : $P(A\cap B\mid S)=\frac12$, alors que $P(A\mid S)P(B\mid S)=\frac14$. Connaître l'effet commun lie les deux causes.
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-euler] | Indépendance et arithmétique | Compter les nombres premiers avec $n$ |
+| [-@exr-determinant] | Matrice de rang 1 | L'indépendance lue dans un déterminant |
+| [-@exr-borel] | Produit et exponentielle | Quand un événement rare finit par arriver |
+| [-@exr-information] | Logarithme | Mesurer l'information en bits |
+| [-@exr-nplusun] | Récurrence | La parité du nombre de succès |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-euler}
+## L'indicatrice d'Euler
+
+On choisit un entier au hasard entre 1 et $n$. Pour un nombre premier $r$ qui divise $n$, soit $A_r$ « l'entier choisi est divisible par $r$ ».
+
+1. Calculer $P(A_r)$. Montrer que les $A_r$, pour les $r$ premiers divisant $n$, sont mutuellement indépendants.
+2. En déduire le nombre $\varphi(n)$ d'entiers de 1 à $n$ premiers avec $n$. Calculer $\varphi(60)$.
+:::
+
+**Solution.**
+
+1. Si $d$ divise $n$, il y a $\frac nd$ multiples de $d$ entre 1 et $n$ : la probabilité est $\frac1d$. Pour des premiers distincts, être divisible par $r_1,\dots,r_k$ équivaut à l'être par leur produit, qui divise $n$. La probabilité est $\frac1{r_1\cdots r_k}$, le produit des $\frac1{r_i}$.
+2. « Premier avec $n$ » est l'intersection des $A_r^c$ : $\varphi(n)=n\prod_{r\mid n}\left(1-\frac1r\right)$. $\varphi(60)=60\times\frac12\times\frac23\times\frac45=16$.
+
+::: {#exr-determinant}
+## Un déterminant nul
+
+On range dans une matrice $M=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ les probabilités de $A\cap B$, $A\cap B^c$, $A^c\cap B$, $A^c\cap B^c$.
+
+1. Montrer que $P(A\cap B)-P(A)P(B)=ad-bc$.
+2. En déduire que $A$ et $B$ sont indépendants si et seulement si $\det M=0$, c'est-à-dire si $M=u\,v^\top$, avec $u=(P(A),P(A^c))^\top$ et $v=(P(B),P(B^c))^\top$.
+3. Calculer $\det M$ pour « population » et « urbanisation » dans l'[exemple @exm-wilayas-indep].
+:::
+
+**Solution.**
+
+1. $a-(a+b)(a+c)=a\,(1-a-b-c)-bc=ad-bc$, car $a+b+c+d=1$.
+2. L'équivalence est immédiate. Si $A$ et $B$ sont indépendants, la [proposition @prp-indep2] dit que les quatre cases sont les produits, donc $M=uv^\top$. Réciproquement, une telle matrice a un déterminant nul.
+3. $a=\frac9{48}$, $b=c=\frac{15}{48}$, $d=\frac9{48}$ : $\det M=\frac{81-225}{2304}=-0{,}0625$. Négatif : les deux événements se réalisent ensemble moins souvent qu'au hasard. Ce nombre est la **covariance** des deux variables indicatrices.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-borel}
+## Rare, mais souvent tenté
+
+Des événements $A_1,A_2,\dots$ sont mutuellement indépendants, avec $P(A_k)=a_k$.
+
+1. Montrer que la probabilité qu'aucun des $n$ premiers ne se réalise est au plus $e^{-(a_1+\dots+a_n)}$.
+2. En déduire que si $\sum a_k=+\infty$, il s'en réalise au moins un avec une probabilité qui tend vers 1.
+3. Comparer $a_k=\frac1{k+1}$ et $a_k=\frac1{(k+1)^2}$.
+:::
+
+**Solution.**
+
+1. $\prod(1-a_k)\le\prod e^{-a_k}$, car $1-x\le e^{-x}$.
+2. L'exposant tend vers $-\infty$.
+3. Premier cas : $\prod_{k=1}^n\frac k{k+1}=\frac1{n+1}\to0$. Second cas : $\prod_{k=1}^n\frac{k(k+2)}{(k+1)^2}=\frac{n+2}{2(n+1)}\to\frac12$. Si le risque diminue assez vite, on peut y échapper pour toujours, une fois sur deux. C'est une moitié du lemme de Borel-Cantelli, vue sur des familles finies.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-information}
+## Des bits
+
+On appelle **information** d'un événement de probabilité $P(A)>0$ le nombre $I(A)=-\log_2P(A)$.
+
+1. Calculer l'information d'une face, puis d'un six.
+2. Montrer que, pour deux événements indépendants de probabilité non nulle, $I(A\cap B)=I(A)+I(B)$. Interpréter.
+3. Combien de questions à réponse oui ou non faut-il, au moins, pour identifier une des 48 wilayas ?
+:::
+
+**Solution.**
+
+1. 1 bit ; $\log_26\approx2{,}58$ bits.
+2. Le logarithme change le produit en somme. Deux nouvelles sans lien apportent la somme de leurs informations.
+3. $\log_248\approx5{,}58$ : il en faut au moins 6, et 6 suffisent, en coupant à chaque fois le groupe en deux. La perte d'entropie croisée, qui entraîne les classifieurs, est la moyenne des informations $-\ln\hat p$ des bonnes réponses.
+
+::: {#exr-nplusun}
+## Un nombre pair de succès
+
+Soit $e_n$ la probabilité d'un nombre **pair** de succès en $n$ épreuves de Bernoulli indépendantes, avec $0<p<1$.
+
+1. Montrer que $e_{n+1}=(1-p)\,e_n+p\,(1-e_n)$.
+2. En déduire que $e_n=\frac12\left(1+(1-2p)^n\right)$. Vers quoi tend $e_n$ ?
+:::
+
+**Solution.**
+
+1. On conditionne par la parité après $n$ épreuves : elle est conservée par un échec, changée par un succès.
+2. $e_{n+1}-\frac12=(1-2p)\left(e_n-\frac12\right)$ et $e_0=1$. Comme $|1-2p|<1$, $e_n\to\frac12$. Même avec une pièce très déséquilibrée, la **parité** finit par être équitable : c'est un moyen de fabriquer du hasard équilibré.
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Deux événements incompatibles sont indépendants.
+2. Si $A$ et $B$ sont indépendants, $A^c$ et $B^c$ aussi.
+3. Si $P(A\cap B\cap C)=P(A)P(B)P(C)$, les trois événements sont mutuellement indépendants.
+4. Après cinq piles de suite, face a plus de chances de sortir.
+5. En 10 épreuves de Bernoulli avec $p=\frac12$, on obtient exactement 5 succès avec la probabilité $\frac12$.
+6. Si $A$ est indépendant de $B$, et $B$ de $C$, alors $A$ est indépendant de $C$.
+7. Un système en parallèle est au moins aussi fiable que son meilleur composant, si les composants sont indépendants.
+8. L'indépendance de deux événements dépend de la probabilité choisie.
+
+**Corrigé.** 1. Faux, sauf si l'un a une probabilité nulle. 2. Vrai : [proposition @prp-indep2]. 3. Faux : si $P(C)=0$, l'égalité est vraie quels que soient $A$ et $B$. 4. Faux : la pièce n'a pas de mémoire. 5. Faux : $\frac{252}{1024}\approx0{,}246$. 6. Faux : prendre $C=A$. 7. Vrai : il marche dès que celui-ci marche. 8. Vrai : [exercice @exr-cartes4].
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Deux alarmes indépendantes détectent une intrusion avec les probabilités $0{,}9$ et $0{,}8$.
+
+1. Quelle est la probabilité que les deux la détectent ? au moins une ? exactement une ? (9 points)
+2. Au moins une a sonné. Quelle est la probabilité que la première ait sonné ? (5 points)
+3. Un jour sans intrusion, elles sonnent à tort avec les probabilités $0{,}05$ et $0{,}10$, indépendamment. Quelle est la probabilité d'au moins une fausse alerte ? Et si l'on n'intervient que lorsque les deux sonnent ? (6 points)
+
+**Corrigé.** 1. $0{,}72$ ; $1-0{,}1\times0{,}2=0{,}98$ ; $0{,}98-0{,}72=0{,}26$. 2. $\frac{0{,}90}{0{,}98}\approx0{,}918$. 3. $1-0{,}95\times0{,}90=0{,}145$ ; les deux : $0{,}005$. Exiger les deux divise les fausses alertes par 29, mais la détection tombe de $0{,}98$ à $0{,}72$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** Un lot est très grand ; 10 % des articles sont défectueux. On en contrôle 10, considérés comme indépendants. On accepte le lot s'il y a au plus un article défectueux.
+
+1. Quelle est la probabilité de n'en trouver aucun ? exactement un ? (3 points)
+2. Quelle est la probabilité d'accepter le lot ? (1 point)
+3. Deux lots identiques sont contrôlés séparément. Quelle est la probabilité qu'au moins un soit accepté ? (2 points)
+
+**Exercice 2 (7 points).**
+
+1. Démontrer que si $A$ et $B$ sont indépendants, $A$ et $B^c$ le sont. (2 points)
+2. Démontrer la formule donnant la probabilité de $k$ succès en $n$ épreuves de Bernoulli indépendantes. (3 points)
+3. Donner un exemple de trois événements indépendants deux à deux, mais pas mutuellement. Justifier. (2 points)
+
+**Exercice 3 (7 points).** Une maladie touche 10 % d'une population. Deux médecins examinent la même personne. Chacun reconnaît un malade avec la probabilité $0{,}8$, et déclare malade une personne saine avec la probabilité $0{,}1$. Leurs avis sont indépendants **sachant l'état** de la personne.
+
+1. Quelle est la probabilité que le premier déclare « malade » ? que les deux le déclarent ? (3 points)
+2. Leurs avis sont-ils indépendants ? Expliquer. (2 points)
+3. Les deux déclarent « malade ». Quelle est la probabilité que la personne le soit ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $0{,}9^{10}\approx0{,}349$ ; $10\times0{,}1\times0{,}9^9\approx0{,}387$. 2. $0{,}736$. 3. $1-0{,}264^2\approx0{,}930$.
+
+*Exercice 2.* Voir la [proposition @prp-indep2], le [théorème @thm-bernoulli] et l'[exemple @exm-bernstein].
+
+*Exercice 3.* 1. $0{,}1\times0{,}8+0{,}9\times0{,}1=0{,}17$ ; $0{,}1\times0{,}64+0{,}9\times0{,}01=0{,}073$. 2. Non : $0{,}17^2=0{,}0289$. L'état de la personne est une cause commune. 3. $\frac{0{,}064}{0{,}073}\approx0{,}877$.
+
+### Problème : tester des mélanges {.unnumbered}
+
+On doit tester une très grande population, où chaque personne est atteinte avec la probabilité $p$, indépendamment des autres. Dorfman propose de mélanger les prélèvements de $k$ personnes ($k\ge2$). Si le mélange est négatif, un seul test a suffi. S'il est positif, on teste chacune des $k$ personnes. On suppose le test parfait, même sur un mélange. On pose $q=1-p$.
+
+1. Quelle est la probabilité qu'un mélange soit positif ?
+2. Sur un grand nombre de groupes, montrer que le nombre moyen de tests **par personne** est $c(k)=\dfrac1k+1-q^k$.
+3. Calculer $c(k)$ pour $p=0{,}01$ et $k=5$, $10$, $11$, $20$. Quelle économie permet le meilleur de ces choix ?
+4. Montrer que la méthode est utile, pour un $k$ donné, si et seulement si $q>k^{-1/k}$. Que se passe-t-il pour $p=0{,}35$ ? On donne $3^{-1/3}\approx0{,}693$, et l'on admet que $k^{-1/k}$ est minimal en $k=3$ parmi les entiers.
+5. On mélange les prélèvements de personnes d'une **même famille**. L'hypothèse d'indépendance est fausse. Le nombre de tests augmente-t-il ou diminue-t-il ?
+
+**Corrigé.**
+
+1. $1-q^k$, par indépendance.
+2. Un groupe demande 1 test dans une proportion $q^k$ des cas, et $k+1$ sinon. En moyenne : $1+k\,(1-q^k)$ par groupe ; on divise par $k$.
+3. $0{,}249$ ; $0{,}1956$ ; $0{,}1956$ ; $0{,}232$. Avec $k=11$, très légèrement meilleur que 10, on fait cinq fois moins de tests.
+4. $c(k)<1$ équivaut à $q^k>\frac1k$, soit $q>k^{-1/k}$. Si $p=0{,}35$, $q=0{,}65<0{,}693$ : aucune taille ne convient. Quand le caractère est fréquent, presque tous les mélanges sont positifs.
+5. Il diminue. Les malades se regroupent dans les mêmes familles, donc dans moins de mélanges : à nombre égal de malades, il y a plus de mélanges négatifs. Pour une fois, la dépendance aide.
+
+```r
+cout <- function(k, p) 1 / k + 1 - (1 - p)^k
+round(cout(c(5, 10, 11, 20), 0.01), 4)
+sapply(c(0.001, 0.01, 0.05, 0.10, 0.30), function(p) { k <- 2:60; m <- which.min(cout(k, p))
+  c(p = p, k = k[m], cout = round(cout(k[m], p), 3)) })
+#> [1] 0.2490 0.1956 0.1956 0.2321
+#>        [,1]   [,2]  [,3]  [,4] [,5]
+#> p     0.001  0.010 0.050 0.100 0.30
+#> k    32.000 11.000 5.000 4.000 3.00
+#> cout  0.063  0.196 0.426 0.594 0.99
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1943)
+n, k = 1_100_000, 11
+def tests(m): return (1 + k * m.reshape(-1, k).any(axis=1)).sum() / n
+seuls = rng.random(n) < 0.01
+familles = np.repeat(rng.random(n // 5) < 0.0125, 5) & (rng.random(n) < 0.8)
+print(round(seuls.mean(), 3), round(familles.mean(), 3), round(tests(seuls), 3), round(tests(familles), 3))
+#> 0.01 0.01 0.195 0.126
+```
+
+La seconde population est faite de familles de cinq : 1,25 % des familles sont exposées, et leurs membres sont atteints avec la probabilité $0{,}8$. Il y a toujours 1 % de malades, mais les tests sont bien moins nombreux.
