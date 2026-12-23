@@ -1,0 +1,690 @@
+# Loi faible des grands nombres {#sec-lfgn}
+
+Une urne contient 3 000 jetons blancs et 2 000 noirs, mais vous ne le savez pas. Vous tirez un jeton, notez sa couleur, le remettez, et recommencez. Combien de tirages faut-il pour être presque sûr de connaître la proportion ?
+
+Jacques Bernoulli précise la question. « Presque sûr » : mille chances contre une. « Connaître » : à un cinquantième près, soit entre $0{,}58$ et $0{,}62$. Il démontre que 25 550 tirages suffisent [@sung1966]. Même l'homme le plus ignorant, remarque-t-il, sait que plus on observe, moins on risque de se tromper. Mais personne ne l'avait **démontré**.
+
+Sa réponse a deux qualités : elle est vraie, et elle est un nombre. Ce chapitre suit le même chemin. On borne d'abord la probabilité de s'écarter de la moyenne. On en déduit que la moyenne observée se rapproche de l'espérance. Puis on compte : pour telle précision et tel risque, combien d'observations ?
+
+::: {#fig-carte8}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b](m) at (-5,0){\textbf{Markov, Tchebychev}\\borner un écart};
+\node[b,fill=peche](l) at (0,0){\textbf{Loi des grands nombres}\\la moyenne se stabilise};
+\node[b](e) at (5,0){\textbf{Estimer}\\combien d'observations ?};
+\node[b](h) at (5,-2.4){\textbf{Hoeffding}\\une borne bien meilleure};
+\node[b](c) at (0,-2.4){\textbf{Monte-Carlo}\\calculer en simulant};
+\node[b](x) at (-5,-2.4){\textbf{Limites}\\biais, cause commune};
+\draw[->](m)--(l);\draw[->](l)--(e);\draw[->](e)--(h);\draw[->](l)--(c);\draw[->](l)--(x);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Le théorème est au centre ; à droite, son usage ; en bas à gauche, ce qu'il ne promet pas.
+:::
+
+::: {.reperes titre="trois siècles pour un théorème"}
+**1713.** *Ars Conjectandi* paraît à Bâle, huit ans après la mort de Jacques Bernoulli, avec une préface de son neveu Nicolas [@seneta2013].
+
+**1837.** Poisson lui donne son nom : « loi des grands nombres » [@seneta2013].
+
+**1853 et 1867.** Irénée-Jules Bienaymé, puis Pafnouti Tchebychev, démontrent l'inégalité qui réduit la preuve à trois lignes. Tchebychev reconnaîtra la priorité de Bienaymé [@eom_bienayme].
+
+**1963.** Wassily Hoeffding publie une borne beaucoup plus fine, devenue l'un des outils de base de l'apprentissage statistique [@hoeffding1963].
+:::
+
+```{=latex}
+\begin{portrait}{celui qui démontra une évidence}{JB}{\textbf{J. Bernoulli}\\1655–1705\\[3pt]Bâle}\tcblower
+```
+
+Ses parents le veulent théologien ; il étudie les mathématiques contre leur gré. Professeur à Bâle à partir de 1687, il se brouille avec son frère Jean, aussi doué et aussi susceptible que lui. Il demande que l'on grave sur sa tombe une spirale logarithmique, avec ces mots : *Eadem mutata resurgo*, « je renais, changée et pourtant la même » [@mactutor_bernoulli].
+
+**Dans ce chapitre.** Le théorème qui relie la **probabilité**, un nombre du modèle, à la **fréquence**, un nombre que l'on observe.
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux inégalités {#sec-inegalites}
+
+::: {#thm-markov}
+## Inégalité de Markov
+
+Soit $X$ une variable **positive** d'espérance finie. Pour tout $a>0$, $P(X\ge a)\le\dfrac{E(X)}a$.
+:::
+
+::: {.proof}
+$a\,\mathbf 1_{\{X\ge a\}}\le X$ : si $X\ge a$, le membre de gauche vaut $a$ ; sinon il vaut 0. On prend l'espérance.
+:::
+
+::: {#thm-tchebychev}
+## Inégalité de Bienaymé-Tchebychev
+
+Soit $X$ une variable telle que $E(X^2)$ soit finie. Pour tout $t>0$,
+$$P\left(|X-E(X)|\ge t\right)\le\frac{V(X)}{t^2}.$$
+En particulier, si $\sigma(X)>0$, $P\left(|X-E(X)|\ge k\,\sigma(X)\right)\le\dfrac1{k^2}$ pour tout $k>0$.
+:::
+
+::: {.proof}
+On applique l'inégalité de Markov à $(X-E(X))^2$, avec $a=t^2$.
+:::
+
+L'écart-type prend ici tout son sens : il dit à quelle distance de la moyenne on peut raisonnablement se trouver. **Quelle que soit la loi**, au plus un quart de la probabilité est à deux écarts-types ou plus, et un neuvième à trois ou plus.
+
+::: {#exm-pop8}
+## Les wilayas éloignées de la moyenne
+
+On tire une wilaya au hasard parmi les 48 de 2008. Sa population a pour moyenne $710\,001$ et pour écart-type $463\,104$. Que dit l'inégalité pour un écart d'au moins trois écarts-types ? Combien de wilayas sont concernées ?
+:::
+
+**Résolution.** La borne est $\frac19\approx0{,}11$, soit au plus $5{,}3$ wilayas sur 48 : 5 au maximum. En fait, il y en a une seule, Alger. L'inégalité est vraie, et très large. C'est normal : elle ne connaît que deux nombres, et doit valoir pour toutes les lois.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {.lecture titre="peut-on faire mieux ?"}
+Pas sans information supplémentaire. Soit $X$ valant $-1$, $0$, $1$ avec les probabilités $\frac1{2k^2}$, $1-\frac1{k^2}$, $\frac1{2k^2}$, pour $k\ge1$. Alors $E(X)=0$, $\sigma=\frac1k$, et $P(|X|\ge k\sigma)=P(|X|\ge1)=\frac1{k^2}$ : l'inégalité est une **égalité**. Pour gagner en précision, il faudra en savoir plus sur la loi : c'est ce que fera Hoeffding.
+:::
+
+## La loi des grands nombres {#sec-loifaible}
+
+### Se rapprocher, en probabilité
+
+La fréquence de « face » ne converge pas vers $\frac12$ comme une suite ordinaire : rien n'interdit mille faces de suite. Ce qui tend vers 0, c'est la **probabilité** d'un écart donné.
+
+::: {#def-convproba}
+## Convergence en probabilité
+
+Une suite de variables $(Z_n)$ converge **en probabilité** vers un nombre $c$ si, pour tout $\varepsilon>0$, $P(|Z_n-c|\ge\varepsilon)\to0$ quand $n\to+\infty$.
+:::
+
+::: {#thm-lfgn}
+## Loi faible des grands nombres
+
+Soit $X_1,X_2,\dots$ des variables de même espérance $m$ et de même variance $\sigma^2$, **deux à deux non corrélées**. Soit $\bar X_n=\frac{X_1+\dots+X_n}n$. Pour tout $\varepsilon>0$,
+$$P\left(|\bar X_n-m|\ge\varepsilon\right)\le\frac{\sigma^2}{n\,\varepsilon^2}\longrightarrow0.$$
+La moyenne $\bar X_n$ converge donc en probabilité vers $m$.
+:::
+
+::: {.proof}
+$E(\bar X_n)=m$ par linéarité, et $V(\bar X_n)=\frac{\sigma^2}n$ ([proposition @prp-diversifier], avec $\rho=0$). On applique l'inégalité de Bienaymé-Tchebychev.
+:::
+
+Pour chaque $n$, on n'utilise que les $n$ premières variables : un univers dénombrable suffit. Des variables indépendantes conviennent, bien sûr.
+
+::: {#prp-frequences}
+## Théorème de Bernoulli
+
+On répète, de façon indépendante, une expérience où $A$ a la probabilité $p$. Soit $f_n$ la fréquence de $A$ en $n$ essais. Alors
+$$P\left(|f_n-p|\ge\varepsilon\right)\le\frac{p\,(1-p)}{n\,\varepsilon^2}\le\frac1{4\,n\,\varepsilon^2}.$$
+:::
+
+::: {.proof}
+$f_n$ est la moyenne de $n$ variables de Bernoulli, de variance $p(1-p)$. Et $p(1-p)=\frac14-\left(p-\frac12\right)^2\le\frac14$.
+:::
+
+La seconde borne ne contient plus $p$. C'est décisif : on peut l'utiliser **sans connaître ce que l'on cherche**.
+
+::: {#fig-trajectoires}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=62mm,xmode=log,xmin=10,xmax=10000,ymin=.28,ymax=.92,xtick={10,100,1000,10000},xticklabels={10,100,{1 000},{10 000}},ytick={.4,.6,.8},yticklabels={{0,4},{0,6},{0,8}},xlabel={nombre de tirages (échelle logarithmique)},ylabel={fréquence des blancs}]
+\addplot[gris,densely dashed,domain=10:10000,samples=60]{.6+2*sqrt(.24/x)};
+\addplot[gris,densely dashed,domain=10:10000,samples=60]{.6-2*sqrt(.24/x)};
+\addplot[encre,line width=.6pt] coordinates {(10,.6)(10000,.6)};
+\addplot[bleu,line width=1.1pt] coordinates {(10,0.6000)(12,0.5833)(14,0.5714)(16,0.6250)(18,0.6111)(22,0.6818)(25,0.6800)(29,0.7241)(34,0.7059)(40,0.7500)(46,0.7609)(54,0.7593)(63,0.6984)(74,0.7297)(86,0.6744)(100,0.6400)(117,0.6667)(136,0.6471)(158,0.6329)(185,0.6324)(215,0.6186)(251,0.6295)(293,0.6143)(341,0.6158)(398,0.6106)(464,0.6207)(541,0.6248)(631,0.6276)(736,0.6291)(858,0.6294)(1000,0.6290)(1166,0.6304)(1359,0.6166)(1585,0.6164)(1848,0.6180)(2154,0.6202)(2512,0.6103)(2929,0.6077)(3415,0.6064)(3981,0.6079)(4642,0.6017)(5412,0.6000)(6310,0.6000)(7356,0.5982)(8577,0.5957)(10000,0.5928)};
+\addplot[orange2,line width=1.1pt] coordinates {(10,0.5000)(12,0.5833)(14,0.5000)(16,0.4375)(18,0.5000)(22,0.5000)(25,0.5200)(29,0.5862)(34,0.5588)(40,0.6000)(46,0.5435)(54,0.5741)(63,0.6190)(74,0.6216)(86,0.6395)(100,0.6300)(117,0.6325)(136,0.6103)(158,0.6203)(185,0.6000)(215,0.5953)(251,0.5737)(293,0.5836)(341,0.5836)(398,0.5804)(464,0.5948)(541,0.5878)(631,0.5816)(736,0.5897)(858,0.6049)(1000,0.5990)(1166,0.5969)(1359,0.5968)(1585,0.6006)(1848,0.6006)(2154,0.5998)(2512,0.5947)(2929,0.5944)(3415,0.5959)(3981,0.5948)(4642,0.5967)(5412,0.5963)(6310,0.6022)(7356,0.6006)(8577,0.6027)(10000,0.6007)};
+\addplot[encre,line width=.9pt] coordinates {(10,0.6000)(12,0.5833)(14,0.5000)(16,0.4375)(18,0.3889)(22,0.4091)(25,0.4400)(29,0.4828)(34,0.4706)(40,0.4500)(46,0.5000)(54,0.4815)(63,0.5238)(74,0.5405)(86,0.5465)(100,0.5400)(117,0.5385)(136,0.5515)(158,0.5443)(185,0.5514)(215,0.5721)(251,0.5777)(293,0.5666)(341,0.5660)(398,0.5553)(464,0.5560)(541,0.5638)(631,0.5737)(736,0.5788)(858,0.5828)(1000,0.5790)(1166,0.5772)(1359,0.5791)(1585,0.5855)(1848,0.5823)(2154,0.5831)(2512,0.5840)(2929,0.5838)(3415,0.5810)(3981,0.5855)(4642,0.5827)(5412,0.5922)(6310,0.5910)(7356,0.5961)(8577,0.5955)(10000,0.5951)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Trois séries de tirages dans l'urne de Bernoulli. Les tirets sont à deux écarts-types de $0{,}6$ ; ils se resserrent comme $1/\sqrt n$.
+:::
+
+::: {.attention titre="« racine de n » coûte cher"}
+L'écart-type de $\bar X_n$ est $\frac\sigma{\sqrt n}$. Pour diviser l'erreur par 2, il faut **quatre** fois plus de données ; pour la diviser par 10, cent fois plus. Les premières observations apprennent beaucoup ; la millionième, presque rien.
+:::
+
+### Ce que l'on peut en déduire
+
+::: {#prp-continue}
+## Opérations
+
+Si $Z_n\to a$ et $Z'_n\to b$ en probabilité, alors $Z_n+Z'_n\to a+b$ en probabilité ; et si $g$ est une fonction continue en $a$, $g(Z_n)\to g(a)$ en probabilité.
+:::
+
+::: {.proof}
+Si $|Z_n+Z'_n-(a+b)|\ge\varepsilon$, l'un des deux écarts est au moins $\frac\varepsilon2$ : la probabilité est majorée par $P(|Z_n-a|\ge\frac\varepsilon2)+P(|Z'_n-b|\ge\frac\varepsilon2)\to0$. Pour $g$ : soit $\varepsilon>0$ et $\delta>0$ tel que $|z-a|<\delta$ entraîne $|g(z)-g(a)|<\varepsilon$. Alors $P(|g(Z_n)-g(a)|\ge\varepsilon)\le P(|Z_n-a|\ge\delta)\to0$.
+:::
+
+::: {.application titre="le mot « convergent » en économétrie"}
+Une suite d'estimations qui converge en probabilité vers la bonne valeur est dite **convergente**. La pente des moindres carrés est un rapport de moyennes : covariance observée sur variance observée. La loi des grands nombres fait converger chaque moyenne, et la continuité fait converger le rapport, vers $\frac{\mathrm{Cov}(X,Y)}{V(X)}$. C'est le cœur de presque toutes les démonstrations de convergence.
+:::
+
+### Quand elle échoue
+
+La preuve n'a besoin que d'une chose : que $V(\bar X_n)$ tende vers 0. Voici deux façons de l'en empêcher.
+
+**Une cause commune.** Si toutes les corrélations valent $\rho>0$, alors $V(\bar X_n)=\sigma^2\left(\rho+\frac{1-\rho}n\right)$ reste au-dessus de $\rho\sigma^2$. Interroger mille membres d'une même famille n'apprend pas l'opinion du pays.
+
+**Des valeurs trop grandes.** Au jeu de Saint-Pétersbourg, l'espérance est infinie : la moyenne des gains ne se stabilise pas, comme on l'a vu au chapitre 6. En pratique, on s'en méfie dès que quelques observations pèsent autant que toutes les autres : pertes d'assurance, tailles d'entreprises, rendements en temps de crise.
+
+(On démontre en théorie de la mesure que, pour des variables indépendantes et de même loi, une espérance finie suffit, même si la variance est infinie.)
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+y <- w$analphabetisme; m <- mean(y); s <- sqrt(mean((y - m)^2))
+set.seed(1713)
+res <- sapply(c(10, 100, 1000), function(n) {
+  z <- replicate(5000, mean(sample(y, n, replace = TRUE)))
+  c(n = n, ecart_type = sd(z), theorie = s / sqrt(n), loin = mean(abs(z - m) >= 1), borne = min(1, s^2 / n)) })
+round(res, 3)
+#>              [,1]    [,2]     [,3]
+#> n          10.000 100.000 1000.000
+#> ecart_type  1.757   0.548    0.171
+#> theorie     1.747   0.552    0.175
+#> loin        0.570   0.066    0.000
+#> borne       1.000   0.305    0.031
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1705)
+B = 1000
+print("n       independants  groupes de 50   Saint-Petersbourg")
+for n in (100, 1000, 10000):
+    a = (rng.random((B, n)) < 0.6).mean(axis=1)
+    g = (np.repeat(rng.random((B, n // 50)) < 0.6, 50, axis=1)).mean(axis=1)
+    p = (2.0 ** (rng.geometric(0.5, (B, n)) - 1)).mean(axis=1)
+    print(f"{n:<8}{a.std():<14.4f}{g.std():<16.4f}{np.quantile(p, .9) - np.quantile(p, .1):.1f}")
+#> n       independants  groupes de 50   Saint-Petersbourg
+#> 100     0.0505        0.3409          10.4
+#> 1000    0.0148        0.1095          10.9
+#> 10000   0.0048        0.0350          8.9
+```
+
+Le bloc R tire des wilayas avec remise. La dernière ligne est la borne de Tchebychev pour un écart d'un point ; elle est toujours vraie, et toujours large. Dans le bloc Python, des tirages identiques par groupes de 50 convergent encore, mais comme si l'on avait cinquante fois moins de données. Au jeu de Saint-Pétersbourg, la dispersion des moyennes ne diminue presque pas.
+
+## Estimer une proportion {#sec-proportion}
+
+### Combien d'observations ?
+
+On fixe une précision $\varepsilon$ et un risque $\alpha$. On veut $P(|f_n-p|\ge\varepsilon)\le\alpha$. D'après la [proposition @prp-frequences], il suffit que
+$$n\ge\frac1{4\,\varepsilon^2\,\alpha}.$$
+
+::: {#exm-sondage8}
+## Un sondage
+
+Combien de personnes interroger, tirées au hasard avec remise, pour estimer une proportion à 3 points près, avec un risque d'au plus 5 % ?
+:::
+
+**Résolution.** $\varepsilon=0{,}03$, $\alpha=0{,}05$ : $n\ge\frac1{4\times0{,}0009\times0{,}05}\approx5\,556$. Les instituts se contentent d'environ mille personnes. Ils ne trichent pas : c'est notre borne qui est trop prudente.
+
+### Une borne bien meilleure
+
+::: {#thm-hoeffding}
+## Inégalité de Hoeffding
+
+Soit $X_1,\dots,X_n$ des variables **indépendantes**, à valeurs dans $[0,1]$, de même espérance $p$. Pour tout $\varepsilon>0$,
+$$P\left(\bar X_n-p\ge\varepsilon\right)\le e^{-2n\varepsilon^2}\qquad\text{et}\qquad P\left(|\bar X_n-p|\ge\varepsilon\right)\le2\,e^{-2n\varepsilon^2}.$$
+:::
+
+::: {.proof}
+*Étape 1 : une exponentielle.* Pour $s>0$, l'inégalité de Markov appliquée à la variable positive $e^{sn(\bar X_n-p)}$ donne, grâce à l'indépendance,
+$$P(\bar X_n-p\ge\varepsilon)\le e^{-sn\varepsilon}\prod_{i=1}^nE\left(e^{s(X_i-p)}\right).$$
+
+*Étape 2 : une seule variable.* Par convexité, $e^{sx}\le(1-x)+xe^s$ pour $x\in[0,1]$. Donc $E(e^{s(X_i-p)})\le e^{-sp}(1-p+pe^s)=e^{\varphi(s)}$, avec $\varphi(s)=\ln(1-p+pe^s)-sp$. On calcule $\varphi(0)=0$, $\varphi'(0)=0$ et $\varphi''(s)=r(1-r)\le\frac14$, où $r=\frac{pe^s}{1-p+pe^s}$. La formule de Taylor donne $\varphi(s)\le\frac{s^2}8$.
+
+*Étape 3 : le meilleur $s$.* On a donc $P(\bar X_n-p\ge\varepsilon)\le e^{n(s^2/8-s\varepsilon)}$, et l'exposant est minimal en $s=4\varepsilon$, où il vaut $-2n\varepsilon^2$. En remplaçant $X_i$ par $1-X_i$, on obtient la même borne de l'autre côté ; on additionne.
+:::
+
+On obtient $n\ge\dfrac{\ln(2/\alpha)}{2\,\varepsilon^2}$. Le risque $\alpha$ n'apparaît plus que dans un logarithme : passer d'un risque de 5 % à 1 pour mille ne fait que doubler l'effort.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exm-urne8}
+## Retour à l'urne de Bernoulli
+
+Pour $\varepsilon=0{,}02$ et un risque de $\frac1{1001}$ (mille contre un), calculer le nombre de tirages donné par chaque inégalité, avec $p=0{,}6$.
+:::
+
+**Résolution.**
+
+- Bienaymé-Tchebychev : $\frac{0{,}24\times1001}{0{,}0004}=600\,600$.
+- Bernoulli, en 1713 : $25\,550$.
+- Hoeffding : $\frac{\ln2002}{2\times0{,}0004}\approx9\,503$, sans même utiliser $p$.
+- Le calcul exact, sur ordinateur : $6\,491$ [@seneta2013].
+
+La borne la plus simple à démontrer est la moins bonne ; Bernoulli, avec un calcul bien plus long, faisait vingt-trois fois mieux.
+
+::: {#fig-bornes}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=60mm,ymode=log,xmin=0,xmax=1500,ymin=.00003,ymax=1.6,xtick={0,500,1000,1500},xticklabels={0,500,{1 000},{1 500}},ytick={.0001,.001,.01,.1,1},yticklabels={{0,0001},{0,001},{0,01},{0,1},1},xlabel={nombre de lancers},ylabel={risque},domain=100:1500,samples=80]
+\addplot[gris,line width=1.2pt]{.25/(x*.0025)};
+\addplot[bleu,line width=1.2pt]{min(1,2*exp(-2*x*.0025))};
+\addplot[orange2,line width=1.2pt] coordinates {(100,0.368202)(200,0.178964)(300,0.093904)(400,0.051040)(500,0.028326)(600,0.015940)(700,0.009061)(800,0.005189)(900,0.002989)(1000,0.001731)(1100,0.001006)(1200,0.000586)(1300,0.000343)(1400,0.000201)(1500,0.000118)};
+\node[font=\small,gris,anchor=south east]at(axis cs:1500,.2){Tchebychev};
+\node[font=\small,bleu,anchor=south west]at(axis cs:960,.017){Hoeffding};
+\node[font=\small,orange2,anchor=north east]at(axis cs:820,.0032){probabilité exacte};
+\end{axis}
+\end{tikzpicture}
+```
+
+Une pièce équilibrée : probabilité que la fréquence s'écarte de $\frac12$ d'au moins $0{,}05$. L'échelle verticale est logarithmique. Tchebychev décroît comme $1/n$, la vraie probabilité comme une exponentielle.
+:::
+
+### Un intervalle pour $p$
+
+La même inégalité se lit dans l'autre sens. Avec une probabilité d'au moins $1-\alpha$, l'intervalle
+$$\left[f_n-\varepsilon,\ f_n+\varepsilon\right],\qquad\varepsilon=\sqrt{\frac{\ln(2/\alpha)}{2n}},$$
+contient $p$. C'est un **intervalle de confiance**.
+
+::: {.attention titre="qu'est-ce qui est au hasard ?"}
+Pas $p$ : c'est un nombre fixe, inconnu. L'intervalle, lui, change d'un échantillon à l'autre. « 95 % » dit quelle part des intervalles ainsi construits contient $p$. Une fois l'intervalle calculé, il le contient ou non ; on ne sait pas lequel de ces deux cas est le nôtre.
+:::
+
+::: {.application titre="apprendre, c'est estimer des moyennes"}
+Le taux d'erreur d'un classifieur est une probabilité ; on l'estime par une fréquence sur des données **nouvelles**. Avec 1 000 exemples de test, Hoeffding garantit une précision de $4{,}3$ points au risque de 5 %. Si l'on choisit le meilleur de 20 modèles sur ces mêmes exemples, la garantie tombe à $5{,}8$ points ([exercice @exr-generalisation]). L'entraînement repose aussi sur ce théorème : le gradient calculé sur un petit lot de données est une moyenne, proche du gradient complet.
+:::
+
+## La méthode de Monte-Carlo {#sec-montecarlo}
+
+Puisque la moyenne observée approche l'espérance, on peut **calculer** une espérance difficile en simulant.
+
+::: {#prp-montecarlo}
+## Méthode de Monte-Carlo
+
+Soit $X$ d'espérance $m$ et de variance $\sigma^2$. La moyenne $\bar X_n$ de $n$ simulations indépendantes a pour espérance $m$ et pour écart-type $\frac\sigma{\sqrt n}$. Pour une probabilité $p$, l'écart-type est $\sqrt{\frac{p(1-p)}n}\le\frac1{2\sqrt n}$.
+:::
+
+La méthode ne dépend ni de la forme du problème, ni du nombre de variables. C'est sa force : là où un calcul exact demanderait des milliards de cas, quelques milliers de simulations donnent deux chiffres justes. C'est aussi sa limite : le troisième chiffre coûte cent fois plus cher.
+
+::: {#exm-dix}
+## Dix dés
+
+Quelle est la probabilité que la somme de dix dés soit au moins 45 ? Combien de simulations pour un écart-type de $0{,}001$ ?
+:::
+
+**Résolution.** Il y a $6^{10}\approx60$ millions de résultats. On simule, et l'on trouve environ $0{,}04$. L'écart-type est alors $\sqrt{\frac{0{,}04\times0{,}96}n}\approx\frac{0{,}2}{\sqrt n}$ : il faut $n\approx40\,000$. Ici, on peut aussi calculer la valeur exacte, par convolution ([proposition @prp-somme]), et vérifier.
+
+```r
+set.seed(1946)
+n <- 40000
+s <- colSums(matrix(sample(6, 10 * n, replace = TRUE), nrow = 10))
+p <- mean(s >= 45)
+round(c(estimation = p, ecart_type = sqrt(p * (1 - p) / n)), 4)
+loi <- 1
+for (k in 1:10) loi <- rowSums(sapply(0:5, function(j) c(rep(0, j), loi, rep(0, 5 - j))))
+round(sum(loi[(45:60) - 9]) / 6^10, 4)
+#> estimation ecart_type
+#>     0.0402     0.0010
+#> [1] 0.039
+```
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(314)
+print("n          pi estime   erreur    ecart-type")
+for n in (100, 10_000, 1_000_000):
+    x, y = rng.random((2, n))
+    est = 4 * np.mean(x**2 + y**2 <= 1)
+    print(f"{n:<11}{est:<12.4f}{abs(est - np.pi):<10.4f}{4 * np.sqrt(np.pi / 4 * (1 - np.pi / 4) / n):.4f}")
+#> n          pi estime   erreur    ecart-type
+#> 100        3.2800      0.1384    0.1642
+#> 10000      3.1564      0.0148    0.0164
+#> 1000000    3.1408      0.0008    0.0016
+```
+
+Le bloc Python lance des points au hasard dans un carré de côté 1. La proportion de ceux qui tombent dans le quart de disque approche $\frac\pi4$.
+
+## Ce que la loi ne dit pas {#sec-nedit}
+
+**Elle ne corrige pas un biais.** En 1936, le magazine américain *Literary Digest* envoie dix millions de bulletins, et en reçoit près de $2{,}4$ millions. Il annonce 57 % des voix pour Landon ; Roosevelt l'emporte avec environ 61 % [@lusinchi2012]. Avec un échantillon au hasard de cette taille, l'erreur aurait été de l'ordre du **dixième de point**. Mais ceux qui avaient répondu ne ressemblaient pas aux autres. La moyenne s'est bien stabilisée, autour du mauvais nombre. **Plus de données donnent plus de précision, pas plus de justesse.**
+
+**Elle ne compense pas le passé.** Après dix faces de suite, la fréquence revient vers $\frac12$, non parce que des piles arrivent en renfort, mais parce que les dix faces pèsent de moins en moins. D'ailleurs l'écart en **nombre**, $S_n-\frac n2$, a pour écart-type $\frac{\sqrt n}2$ : il grandit. Seul l'écart en **proportion** diminue.
+
+**Elle ne dit pas comment la moyenne s'écarte.** À quoi ressemble la loi de $\bar X_n-m$, une fois agrandie $\sqrt n$ fois ? La réponse est toujours la même courbe, quelle que soit la loi de départ. De Moivre l'avait vue pour les pièces. C'est le **théorème central limite**, sommet de *Probabilités II*.
+
+::: {.retenir titre="le contrat"}
+Si les observations sont tirées dans la bonne population, sans cause commune, et sans valeurs démesurées, leur moyenne approche l'espérance, avec une erreur de l'ordre de $\frac\sigma{\sqrt n}$. Trois conditions, et une vitesse. La statistique consiste à vérifier les conditions et à payer la vitesse.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes8}
+
+| Pour... | on... |
+|:--|:--|
+| borner $P(X\ge a)$ avec la seule moyenne | applique Markov, si $X\ge0$ ([théorème @thm-markov]) |
+| borner un écart avec la variance | applique Bienaymé-Tchebychev ([théorème @thm-tchebychev]) |
+| borner l'écart d'une moyenne de variables bornées, indépendantes | applique Hoeffding ([théorème @thm-hoeffding]) |
+| démontrer une convergence en probabilité | montre que l'espérance tend vers la limite et la variance vers 0 |
+| traiter un rapport ou une fonction de moyennes | utilise la continuité ([proposition @prp-continue]) |
+| choisir la taille d'un échantillon | fixe $\varepsilon$ et $\alpha$, puis $n\ge\ln(2/\alpha)/(2\varepsilon^2)$ |
+| calculer une probabilité trop difficile | simule, et donne toujours l'écart-type ([proposition @prp-montecarlo]) |
+| juger une grande base de données | demande d'abord comment elle a été recueillie |
+
+: {tbl-colwidths="[44,56]"}
+
+## Exercices corrigés {#sec-exercices8}
+
+### Borner
+
+::: {#exr-markov8}
+## Avec la moyenne seule
+
+1. Le revenu mensuel moyen d'une population est 40 (en milliers de dinars). Quelle proportion, au plus, gagne 200 ou plus ?
+2. La population moyenne des 48 wilayas est $710\,001$. Combien, au plus, ont au moins trois fois cette population ? En réalité, il y en a une. Commenter.
+3. Pourquoi l'inégalité de Markov exige-t-elle $X\ge0$ ?
+:::
+
+**Solution.**
+
+1. $\frac{40}{200}=20\ \%$. Ce maximum serait atteint si un cinquième gagnait exactement 200, et les autres rien.
+2. $\frac13$, soit 16 wilayas. La borne est vraie, mais très large.
+3. Si $X$ peut être très négative, la moyenne ne limite plus les grandes valeurs. Avec $X=\pm100$ à chances égales, $E(X)=0$, et $P(X\ge100)=\frac12$.
+
+::: {#exr-tcheb8}
+## Un remplissage
+
+Une machine remplit des sacs dont la masse a pour espérance 1 000 g et pour écart-type 5 g.
+
+1. Donner un minorant de la probabilité qu'un sac pèse strictement entre 985 et 1 015 g.
+2. On pèse 100 sacs indépendants. Donner un minorant de la probabilité que leur masse **moyenne** soit strictement entre 998 et 1 002 g.
+:::
+
+**Solution.**
+
+1. L'écart est de 3 écarts-types : au moins $1-\frac19\approx0{,}89$.
+2. L'écart-type de la moyenne est $0{,}5$ g ; 2 g font 4 écarts-types : au moins $1-\frac1{16}\approx0{,}94$.
+
+::: {#exr-piece8}
+## La pièce est-elle équilibrée ?
+
+1. En 1 000 lancers, on obtient 530 faces. Si la pièce est équilibrée, majorer avec Hoeffding la probabilité d'un écart au moins aussi grand. Que conclure ?
+2. Même question pour 5 300 faces en 10 000 lancers.
+:::
+
+**Solution.**
+
+1. $2e^{-2\times1000\times0{,}03^2}=2e^{-1{,}8}\approx0{,}33$. La borne n'exclut rien ; on ne peut pas accuser la pièce sur cette base.
+2. $2e^{-18}\approx3\times10^{-8}$ : on n'y croit plus. La **proportion** est la même ; le nombre de lancers change tout.
+
+### Estimer et simuler
+
+::: {#exr-taille8}
+## Choisir la taille
+
+On veut estimer une proportion à 2 points près, au risque de 5 %.
+
+1. Calculer $n$ avec Bienaymé-Tchebychev, puis avec Hoeffding.
+2. On veut maintenant une précision de 1 point. Que devient $n$ ?
+3. On sait d'avance que $p\le0{,}1$. Que donne Bienaymé-Tchebychev pour 2 points ?
+:::
+
+**Solution.**
+
+1. $\frac1{4\times0{,}0004\times0{,}05}=12\,500$ ; $\frac{\ln40}{2\times0{,}0004}\approx4\,612$.
+2. Quatre fois plus : $50\,000$ et $18\,445$.
+3. $p(1-p)\le0{,}09$, donc $\frac{0{,}09}{0{,}0004\times0{,}05}=4\,500$. Une information préalable vaut des observations.
+
+::: {#exr-serie8}
+## Des observations qui se suivent
+
+$X_1,X_2,\dots$ ont la même espérance $m$ et la même variance $\sigma^2$, et $\mathrm{Cov}(X_i,X_j)=\sigma^2r^{|i-j|}$, avec $0\le r<1$.
+
+1. Montrer que $V(\bar X_n)\le\dfrac{\sigma^2}n\cdot\dfrac{1+r}{1-r}$. La loi des grands nombres est-elle vraie ?
+2. À combien d'observations non corrélées équivalent, environ, 1 000 observations avec $r=0{,}9$ ?
+:::
+
+**Solution.**
+
+1. $V\left(\sum X_i\right)=\sigma^2\sum_i\sum_jr^{|i-j|}\le\sigma^2n\left(1+2\sum_{k\ge1}r^k\right)=\sigma^2n\,\frac{1+r}{1-r}$. On divise par $n^2$ : la variance tend vers 0, donc oui.
+2. $1\,000\times\frac{0{,}1}{1{,}9}\approx53$. Une série économique de mille jours peut contenir l'information de cinquante tirages. La loi survit à la dépendance, si celle-ci s'éteint avec le temps ; les marges d'erreur, elles, doivent être corrigées.
+
+::: {#exr-rare8}
+## Simuler un événement rare
+
+On estime une probabilité $p$ par la fréquence $f_n$ sur $n$ simulations.
+
+1. Calculer l'écart-type **relatif** $\sigma(f_n)/p$.
+2. Combien de simulations pour un écart-type relatif de 10 %, si $p=0{,}01$ ? si $p=10^{-6}$ ?
+:::
+
+**Solution.**
+
+1. $\sqrt{\frac{1-p}{np}}$.
+2. $n=\frac{1-p}{0{,}01\,p}$ : $9\,900$, puis environ $10^8$. La méthode simple devient très coûteuse pour les événements rares, ceux qui intéressent justement l'assureur et l'ingénieur. On simule alors une autre loi, où l'événement est fréquent, et l'on corrige par des poids : c'est l'**échantillonnage préférentiel**.
+
+::: {#exr-variance8}
+## La variance observée
+
+$X_1,X_2,\dots$ sont indépendantes, de même loi, avec $E(X_1^4)$ finie. On pose $S_n^2=\frac1n\sum_{i=1}^n(X_i-\bar X_n)^2$.
+
+1. Montrer que $S_n^2=\frac1n\sum X_i^2-\bar X_n^2$.
+2. En déduire que $S_n^2$ converge en probabilité vers $\sigma^2$.
+3. Montrer que $E(S_n^2)=\frac{n-1}n\sigma^2$. Est-ce contradictoire ?
+:::
+
+**Solution.**
+
+1. C'est la formule de König-Huygens, pour la loi qui donne le poids $\frac1n$ à chaque observation.
+2. La loi des grands nombres s'applique aux $X_i^2$, de variance finie : la première moyenne tend vers $E(X_1^2)$. La seconde tend vers $m$, et son carré vers $m^2$ par continuité. On additionne.
+3. $E(X_i^2)=\sigma^2+m^2$ et $E(\bar X_n^2)=\frac{\sigma^2}n+m^2$. Il n'y a pas de contradiction : le biais $-\frac{\sigma^2}n$ disparaît quand $n$ augmente. Pour l'annuler, on divise par $n-1$ au lieu de $n$ : c'est ce que fait `var` en R.
+
+## Exercices complémentaires {#sec-complementaires8}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-cantelli] | Markov, optimisation | Une borne d'un seul côté |
+| [-@exr-weierstrass] | Continuité uniforme | Une preuve probabiliste en analyse |
+| [-@exr-generalisation] | Hoeffding, Boole | Le prix du choix entre modèles |
+| [-@exr-medianes] | Hoeffding, médiane | Une moyenne qui résiste |
+| [-@exr-typique] | Entropie | Pourquoi on peut compresser un texte |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-cantelli}
+## L'inégalité de Cantelli
+
+Soit $X$ d'espérance $m$ et de variance $\sigma^2$, et $t>0$.
+
+1. Pour $u\ge0$, montrer que $P(X-m\ge t)\le\dfrac{\sigma^2+u^2}{(t+u)^2}$.
+2. Choisir $u=\frac{\sigma^2}t$, et conclure que $P(X-m\ge t)\le\dfrac{\sigma^2}{\sigma^2+t^2}$.
+3. En déduire que l'écart entre une médiane et la moyenne est au plus $\sigma$.
+:::
+
+**Solution.**
+
+1. Si $X-m\ge t$, alors $(X-m+u)^2\ge(t+u)^2$. On applique Markov, et $E\left[(X-m+u)^2\right]=\sigma^2+u^2$.
+2. $\sigma^2+\frac{\sigma^4}{t^2}=\frac{\sigma^2(t^2+\sigma^2)}{t^2}$ et $\left(t+\frac{\sigma^2}t\right)^2=\frac{(t^2+\sigma^2)^2}{t^2}$ ; on fait le rapport.
+3. Si $t>\sigma$, la borne est strictement inférieure à $\frac12$. Une médiane $M$ vérifie $P(X\ge M)\ge\frac12$, donc $M-m\le\sigma$ ; de même de l'autre côté, avec $-X$. *Statistique descriptive I* l'avait démontré autrement, pour des données.
+
+::: {#exr-weierstrass}
+## Approcher une fonction par un polynôme
+
+Soit $f$ continue sur $[0,1]$, et $B_n(x)=\sum_{k=0}^nf\left(\frac kn\right)\binom nkx^k(1-x)^{n-k}$.
+
+1. Interpréter $B_n(x)$ comme une espérance.
+2. On admet que, pour tout $\varepsilon>0$, il existe $\delta>0$ tel que $|x-y|<\delta$ entraîne $|f(x)-f(y)|\le\varepsilon$, pour tous $x,y\in[0,1]$. Soit $C$ le maximum de $|f|$. Montrer que $|B_n(x)-f(x)|\le\varepsilon+\dfrac C{2n\delta^2}$.
+3. Conclure.
+:::
+
+**Solution.**
+
+1. $B_n(x)=E\left(f(f_n)\right)$, où $f_n$ est la fréquence des succès en $n$ essais de probabilité $x$.
+2. $|B_n(x)-f(x)|\le E\left(|f(f_n)-f(x)|\right)$. Si $|f_n-x|<\delta$, l'écart est au plus $\varepsilon$ ; sinon, au plus $2C$, avec une probabilité au plus $\frac1{4n\delta^2}$.
+3. La borne ne dépend pas de $x$, et elle est inférieure à $2\varepsilon$ pour $n$ assez grand : toute fonction continue sur $[0,1]$ est limite uniforme de polynômes. C'est le théorème de Weierstrass, démontré ainsi par Bernstein.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-generalisation}
+## Choisir entre $K$ modèles
+
+On a $K$ classifieurs fixés, de vrais taux d'erreur $e_1,\dots,e_K$. Sur $n$ exemples de test indépendants, on observe les fréquences d'erreur $\hat e_1,\dots,\hat e_K$, et l'on garde le modèle $\hat k$ dont l'erreur observée est la plus petite.
+
+1. Montrer que $P\left(\max_k|\hat e_k-e_k|\ge\varepsilon\right)\le2K\,e^{-2n\varepsilon^2}$.
+2. En déduire la précision garantie au risque $\alpha$. Application : $n=1\,000$, $\alpha=0{,}05$, $K=1$, puis $K=20$, puis $K=10^6$.
+3. Montrer que, si tous les écarts sont inférieurs à $\varepsilon$, alors $e_{\hat k}\le\min_ke_k+2\varepsilon$.
+4. Pourquoi l'erreur observée du modèle choisi est-elle trop optimiste ?
+:::
+
+**Solution.**
+
+1. Inégalité de Boole, puis Hoeffding pour chaque modèle.
+2. $\varepsilon=\sqrt{\frac{\ln(2K/\alpha)}{2n}}$ : $0{,}043$ ; $0{,}058$ ; $\sqrt{\frac{\ln(4\times10^7)}{2000}}\approx0{,}094$. Le nombre de modèles n'agit que par son logarithme.
+3. Soit $k^*$ le meilleur modèle. $e_{\hat k}\le\hat e_{\hat k}+\varepsilon\le\hat e_{k^*}+\varepsilon\le e_{k^*}+2\varepsilon$.
+4. On a choisi le plus petit de $K$ nombres au hasard : il doit en partie sa place à la chance. Il faut une dernière estimation, sur des données qui n'ont servi à rien d'autre.
+
+::: {#exr-medianes}
+## La médiane des moyennes
+
+$X_1,\dots,X_n$ sont indépendantes, d'espérance $m$ et de variance $\sigma^2>0$. On les range en $k$ groupes de $b=\frac nk$ observations, $k$ étant impair. Soit $T$ la médiane des $k$ moyennes de groupe.
+
+1. Montrer que chaque moyenne de groupe s'écarte de $m$ d'au moins $2\sigma\sqrt{\frac kn}$ avec une probabilité au plus $\frac14$.
+2. Montrer que si $|T-m|\ge2\sigma\sqrt{\frac kn}$, plus de la moitié des groupes ont un tel écart. En déduire $P\left(|T-m|\ge2\sigma\sqrt{\frac kn}\right)\le e^{-k/8}$.
+3. Qu'a-t-on gagné par rapport à la moyenne ?
+:::
+
+**Solution.**
+
+1. La variance d'une moyenne de groupe est $\frac{\sigma^2k}n$ ; on applique Bienaymé-Tchebychev.
+2. Si $T\ge m+t$, au moins $\frac{k+1}2$ moyennes sont au-dessus de $m+t$ ; de même en dessous. Les groupes sont indépendants ; soit $q\le\frac14$ la probabilité d'un mauvais groupe. La fréquence des mauvais groupes dépasse $q$ d'au moins $\frac14$ : Hoeffding donne $e^{-2k/16}$. (Si les groupes n'ont pas la même loi, on applique la même preuve avec la moyenne des $q_i$.)
+3. Un risque **exponentiellement** petit, alors qu'on n'a supposé que la variance finie. Quelques valeurs extrêmes gâchent quelques groupes, pas la médiane. On utilise cette idée pour des données financières ou pour un apprentissage qui résiste aux données corrompues.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-typique}
+## L'entropie d'une source
+
+Une source émet des lettres indépendantes $X_1,X_2,\dots$, de même loi $p$ sur un alphabet fini, avec $p(x)>0$. Soit $H=-\sum_xp(x)\log_2p(x)$, et $P_n=p(X_1)\cdots p(X_n)$ la probabilité du message reçu.
+
+1. Montrer que $-\frac1n\log_2P_n$ converge en probabilité vers $H$.
+2. Soit $\varepsilon>0$. On appelle **typique** un message dont la probabilité est comprise entre $2^{-n(H+\varepsilon)}$ et $2^{-n(H-\varepsilon)}$. Montrer qu'il y a au plus $2^{n(H+\varepsilon)}$ messages typiques.
+3. Application : lettres 0 et 1, de probabilités $0{,}9$ et $0{,}1$. Calculer $H$. Combien de bits suffisent, environ, pour coder presque tous les messages de longueur 1 000 ?
+:::
+
+**Solution.**
+
+1. $-\frac1n\log_2P_n$ est la moyenne des variables indépendantes $-\log_2p(X_i)$, d'espérance $H$ et de variance finie.
+2. Leurs probabilités ont une somme au plus 1, et chacune vaut au moins $2^{-n(H+\varepsilon)}$.
+3. $H=0{,}9\times0{,}152+0{,}1\times3{,}322\approx0{,}469$. Environ 469 bits, plus une petite marge, au lieu de 1 000. C'est l'idée du premier théorème de Shannon : la loi des grands nombres explique pourquoi l'on peut **compresser**. Les modèles de langue se jugent sur la même quantité, le nombre de bits par mot.
+
+## Banque d'exercices et de sujets {#sec-banque8}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. L'inégalité de Bienaymé-Tchebychev exige que $X$ soit positive.
+2. Pour toute loi de variance finie non nulle, au moins 75 % de la probabilité est strictement à moins de deux écarts-types de la moyenne.
+3. Si l'on double $n$, l'écart-type de $\bar X_n$ est divisé par 2.
+4. En lançant une pièce assez longtemps, on est certain que la fréquence de face finit par rester à $0{,}01$ de $\frac12$ pour ce $n$-là.
+5. Un échantillon de deux millions de personnes est toujours meilleur qu'un échantillon de mille.
+6. La loi des grands nombres exige l'indépendance mutuelle.
+7. Après une série de piles, la pièce doit donner plus de faces pour rétablir l'équilibre.
+8. La borne $\frac1{4n\varepsilon^2}$ peut être supérieure à 1.
+
+**Corrigé.** 1. Faux : c'est Markov. 2. Vrai : $1-\frac14$. 3. Faux : par $\sqrt2$. 4. Faux : pour $n$ fixé, un écart plus grand reste possible ; sa probabilité est petite, pas nulle. 5. Faux : le *Literary Digest*. 6. Faux : la non-corrélation deux à deux suffit. 7. Faux : le passé est noyé, pas compensé. 8. Vrai : elle est alors inutile, mais pas fausse.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On lance $n$ fois un dé régulier. Soit $\bar X_n$ la moyenne des résultats. On rappelle que la variance d'un dé est $\frac{35}{12}$.
+
+1. Donner l'espérance et la variance de $\bar X_n$. (4 points)
+2. Pour $n=100$, majorer $P(|\bar X_n-3{,}5|\ge0{,}5)$. (6 points)
+3. À partir de quel $n$ est-on sûr que cette probabilité est au plus $0{,}01$ ? (5 points)
+4. Soit $f_n$ la fréquence des six. Vers quoi converge-t-elle ? Vers quoi converge $\frac{\bar X_n}{f_n+1}$ ? (5 points)
+
+**Corrigé.** 1. $3{,}5$ ; $\frac{35}{12n}$. 2. $\frac{35/1200}{0{,}25}\approx0{,}117$. 3. $\frac{35}{12n\times0{,}25}\le0{,}01$, soit $n\ge1\,167$. 4. $\frac16$ ; par continuité, $\frac{3{,}5}{7/6}=3$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** Un nouveau client sur cinq reste abonné au bout d'un an. Soit $S$ le nombre de ceux qui restent, parmi 400 clients indépendants.
+
+1. Donner la loi, l'espérance et la variance de $S$. (2 points)
+2. Majorer $P(|S-80|\ge24)$ par Bienaymé-Tchebychev, puis par Hoeffding. (3 points)
+3. Laquelle des deux bornes est ici la meilleure ? (1 point)
+
+**Exercice 2 (8 points).**
+
+1. Énoncer et démontrer l'inégalité de Markov. (2 points)
+2. En déduire l'inégalité de Bienaymé-Tchebychev. (2 points)
+3. Énoncer et démontrer la loi faible des grands nombres. (3 points)
+4. Donner un exemple où $\bar X_n$ ne converge pas vers l'espérance. (1 point)
+
+**Exercice 3 (6 points).** On interroge 900 personnes tirées au hasard ; 54 % répondent oui.
+
+1. Avec Hoeffding, donner un intervalle qui contient la vraie proportion avec une probabilité d'au moins $0{,}95$. (3 points)
+2. Peut-on affirmer, à ce niveau de confiance, que la majorité pense oui ? (1 point)
+3. On avait en fait envoyé 9 000 questionnaires ; 900 sont revenus. Que devient votre conclusion ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\mathcal B(400;\,0{,}2)$ ; 80 ; 64. 2. $\frac{64}{576}\approx0{,}111$ ; $\varepsilon=\frac{24}{400}=0{,}06$, donc $2e^{-2{,}88}\approx0{,}112$. 3. Elles se valent. Hoeffding ignore que $p$ est loin de $\frac12$ ; il l'emporte nettement quand $n$ augmente.
+
+*Exercice 2.* Voir les théorèmes [-@thm-markov], [-@thm-tchebychev] et [-@thm-lfgn]. 4. $X_1=X_2=\dots=X$, non constante : $\bar X_n=X$.
+
+*Exercice 3.* 1. $\varepsilon=\sqrt{\frac{\ln40}{1800}}\approx0{,}045$ : $[0{,}495\,;\,0{,}585]$. 2. Non, l'intervalle contient des valeurs inférieures à $0{,}5$. 3. L'intervalle suppose un tirage au hasard. Les 10 % qui répondent peuvent différer des autres ; aucune formule fondée sur $n$ ne mesure cette erreur.
+
+### Problème : poser une question gênante {.unnumbered}
+
+On veut connaître la proportion $\pi$ de personnes qui ont fraudé le fisc. Posée directement, la question obtient des mensonges. En 1965, Stanley Warner propose ceci [@warner1965] : chaque personne tire au sort, en secret. Avec la probabilité $\theta$, elle répond à « Avez-vous fraudé ? » ; avec la probabilité $1-\theta$, elle répond à « N'avez-vous **jamais** fraudé ? ». L'enquêteur entend « oui » ou « non », sans savoir à quelle question. On suppose $\theta\ne\frac12$, et des réponses sincères et indépendantes.
+
+1. Montrer que la probabilité d'un « oui » est $\lambda=\theta\pi+(1-\theta)(1-\pi)$.
+2. Soit $f_n$ la fréquence des « oui ». Construire une estimation $\hat\pi_n$ de $\pi$. Montrer qu'elle est sans biais et converge en probabilité vers $\pi$.
+3. Montrer que $V(\hat\pi_n)=\dfrac{\lambda(1-\lambda)}{n(2\theta-1)^2}$.
+4. On prend $\theta=0{,}75$ et $n=1\,000$ ; on observe 35 % de « oui ». Estimer $\pi$ et l'écart-type de $\hat\pi_n$. Comparer à une question directe à laquelle tout le monde répondrait sincèrement.
+5. Une personne a répondu « oui ». Quelle est la probabilité qu'elle ait fraudé ? Que se passe-t-il quand $\theta$ s'approche de $\frac12$ ? de 1 ?
+
+**Corrigé.**
+
+1. Probabilités totales : un fraudeur dit « oui » s'il tire la première question ; un non-fraudeur, s'il tire la seconde.
+2. $\lambda=(2\theta-1)\pi+1-\theta$, donc $\hat\pi_n=\frac{f_n-(1-\theta)}{2\theta-1}$. L'espérance est $\pi$ par linéarité ; la convergence vient de celle de $f_n$ vers $\lambda$ et de la continuité.
+3. $V(aX+b)=a^2V(X)$, et $V(f_n)=\frac{\lambda(1-\lambda)}n$.
+4. $\hat\pi=\frac{0{,}35-0{,}25}{0{,}5}=0{,}20$. Écart-type : $\frac{\sqrt{0{,}35\times0{,}65/1000}}{0{,}5}\approx0{,}030$, contre $\sqrt{\frac{0{,}2\times0{,}8}{1000}}\approx0{,}013$. Il faudrait $5{,}7$ fois plus de personnes pour la même précision : c'est le prix de la sincérité.
+5. $\frac{0{,}75\times0{,}2}{0{,}35}\approx0{,}43$ : on est loin de la certitude, et la personne est protégée. Près de $\frac12$, la réponse n'apprend plus rien, ni sur la personne, ni sur la population : la variance explose. Près de 1, on retrouve la question directe. Protéger chacun et connaître l'ensemble sont deux exigences qui s'échangent, et la loi des grands nombres fixe le taux. Les entreprises qui recueillent des statistiques sur des millions de téléphones utilisent la même idée, sous le nom de **confidentialité différentielle**.
+
+```r
+set.seed(1965)
+warner <- function(n, pi, theta, B = 20000) {
+  oui <- rbinom(B, n, theta * pi + (1 - theta) * (1 - pi)) / n
+  est <- (oui - (1 - theta)) / (2 * theta - 1)
+  c(moyenne = mean(est), ecart_type = sd(est)) }
+round(rbind(t060 = warner(1000, 0.2, 0.60), t075 = warner(1000, 0.2, 0.75), t090 = warner(1000, 0.2, 0.90), directe = warner(1000, 0.2, 1)), 3)
+#>         moyenne ecart_type
+#> t060      0.201      0.078
+#> t075      0.200      0.030
+#> t090      0.200      0.017
+#> directe   0.200      0.013
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1963)
+n, K, B = 200, 50, 4000
+ecarts, vrais = [], []
+for _ in range(B):
+    erreurs = rng.binomial(n, 0.30, K) / n
+    ecarts.append(erreurs.min()); vrais.append(rng.binomial(n, 0.30) / n)
+print("erreur vraie 0.30 ; meilleur modele observe :", round(np.mean(ecarts), 3), "; sur donnees nouvelles :", round(np.mean(vrais), 3))
+print("garantie de Hoeffding (K = 50) :", round(np.sqrt(np.log(2 * K / 0.05) / (2 * n)), 3))
+#> erreur vraie 0.30 ; meilleur modele observe : 0.229 ; sur donnees nouvelles : 0.299
+#> garantie de Hoeffding (K = 50) : 0.138
+```
+
+Le bloc R reprend la méthode de Warner. Le bloc Python illustre l'[exercice @exr-generalisation] : cinquante modèles de même qualité, testés sur les mêmes 200 exemples. Le « meilleur » semble bien meilleur qu'il n'est ; des données nouvelles rétablissent la vérité.
