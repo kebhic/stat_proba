@@ -40,4 +40,18 @@ local function Div(d)
     return d.content
   end end
 end
-return { { Inlines = Inlines }, { CodeBlock = CodeBlock, Div = Div } }
+-- Un petit tableau hors flottant ne se coupe pas entre deux pages.
+local function Pandoc(doc)
+  local r = pandoc.List()
+  for _, b in ipairs(doc.blocks) do
+    if b.t == "Table" then
+      local n = 0
+      for _, c in ipairs(b.bodies) do n = n + #c.body end
+      if n <= 14 then r:insert(tex("\\Needspace{"..math.floor(1.5 * n + 4).."\\baselineskip}")) end
+    end
+    r:insert(b)
+  end
+  doc.blocks = r
+  return doc
+end
+return { { Inlines = Inlines }, { CodeBlock = CodeBlock, Div = Div }, { Pandoc = Pandoc } }

@@ -1,0 +1,1160 @@
+# Représentations graphiques {#sec-graphiques}
+
+En soixante ans, la population de l'Algérie est passée de 12,2 à 46,8 millions d'habitants. Sa croissance s'est-elle accélérée ou
+ralentie ? Tracez la courbe sur un axe ordinaire : elle monte de plus en plus vite. Tracez la même série sur un axe
+logarithmique : elle fléchit. Les deux dessins sont exacts. Ils ne répondent pas à la même question.
+
+Un graphique n'est donc pas une illustration posée à côté des nombres. C'est un **calcul rendu visible** : chaque nombre devient une
+longueur, un angle, une surface ou une position, selon une règle. Ce chapitre énonce ces règles, les démontre, et montre ce qui arrive quand on
+les oublie. Il suit les types de variables du [chapitre @sec-tableaux] : à chaque type son graphique.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=32mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche,text width=40mm](a) at (0,0){\textbf{Quelle variable ?}\\le type décide du dessin};
+\node[b](q) at (-5.4,-2.3){\textbf{Qualitative}\\barres, points, secteurs};
+\node[b](d) at (-1.8,-2.3){\textbf{Discrète}\\bâtons, fonction $F$};
+\node[b](c) at (1.8,-2.3){\textbf{Continue}\\histogramme, ogive};
+\node[b](t) at (5.4,-2.3){\textbf{Datée}\\courbe, échelle log};
+\foreach \n in {q,d,c,t}\draw[->](a)--(\n);
+\node[b,fill=bleupale,text width=112mm,minimum height=9mm](v) at (0,-4.3){\textbf{Contrôle :} ce que l'œil compare est-il proportionnel aux données ?};
+\foreach \n in {q,d,c,t}\draw[->](\n)--(\n|-v.north);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Le type de la variable choisit le graphique ; un seul contrôle vaut pour tous.
+:::
+
+::: {.reperes titre="les inventeurs du dessin statistique"}
+**1786.** William Playfair publie *The Commercial and Political Atlas* : les courbes et les barres entrent en économie [@friendly2008].
+
+**1801.** Le même Playfair dessine le premier diagramme en secteurs [@spence2005].
+
+**1858.** Florence Nightingale montre, par des surfaces, que l'armée britannique d'Orient meurt surtout de maladies évitables [@friendly2008].
+
+**1869.** Charles Joseph Minard, ingénieur à la retraite, trace les pertes de l'armée française en Russie : la largeur du trait est le
+nombre d'hommes [@friendly2008].
+
+**Années 1890.** Karl Pearson, dans ses leçons publiques de Londres, emploie le mot « histogramme » [@magnello1996].
+
+**1984.** William Cleveland et Robert McGill mesurent par des expériences ce que l'œil compare bien, et ce qu'il compare mal
+[@cleveland1984].
+:::
+
+```{=latex}
+\begin{portrait}{l’ingénieur qui fit parler les yeux}{WP}{\textbf{William Playfair}\\1759–1823\\[3pt]Écosse, Londres}\tcblower
+```
+
+Né près de Dundee, frère cadet du mathématicien John Playfair, il est ingénieur, puis auteur d'économie politique. On lui doit trois dessins que l'on
+utilise encore chaque jour : la courbe et les barres en 1786, les secteurs en 1801 [@friendly2008; @spence2005]. Son idée est simple : un tableau de
+chiffres s'oublie, une forme se retient.
+
+**Dans ce chapitre.** Nous démontrons ce qui rend ces trois dessins justes, et nous voyons pourquoi le troisième est le plus fragile.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un graphique est un codage {#sec-codage}
+
+::: {#def-codage}
+## Codage graphique
+
+Un **codage graphique** associe à chaque valeur $x$ d'une variable une grandeur visible $g(x)$ : une position, une longueur, un angle, une aire.
+Pour une variable quantitative de rapport, il est **fidèle** s'il existe une constante $k>0$ telle que
+$$g(x)=kx\qquad\text{pour tout }x.$$
+:::
+
+La constante $k$ est l'**échelle** : par exemple $k=2$ cm pour un million d'habitants. Si $g(x)=kx$, alors $\frac{g(x)}{g(y)}=\frac xy$ : ce qui est deux
+fois plus grand *paraît* deux fois plus grand. C'est la même exigence qu'au chapitre 1, où un rapport n'avait de sens que s'il survivait au
+changement d'échelle.
+
+L'œil ne lit pas toutes les grandeurs avec la même précision. Cleveland et McGill [-@cleveland1984] ont classé les plus courantes, de la
+mieux lue à la moins bien lue :
+
+::: {#tbl-perception tbl-colwidths="[8,42,50]"}
+
+| Rang | Grandeur comparée | Graphique typique |
+|:-:|:--|:--|
+| 1 | positions sur un même axe | points, barres, courbes |
+| 2 | positions sur des axes identiques, mais séparés | petits graphiques côte à côte |
+| 3 | longueurs, directions, angles | barres empilées, pentes, secteurs |
+| 4 | aires | disques, bulles |
+| 5 | volumes, courbures | cylindres et barres « en 3D » |
+| 6 | nuances et saturations de couleur | cartes colorées |
+
+Ce que l'œil compare, du plus sûr au moins sûr.
+:::
+
+La règle pratique en découle : **choisir le codage le plus haut possible dans ce tableau**.
+
+### Le piège des aires
+
+Un magazine représente deux populations par deux disques. L'une est quatre fois l'autre. Il dessine un rayon quatre fois plus grand. Que voit le lecteur ?
+
+::: {#prp-aire}
+## Rayons et aires
+
+Soient deux valeurs $x>y>0$, représentées par des disques de rayons $r_x$ et $r_y$.
+
+1. Si les rayons sont proportionnels aux valeurs, le rapport des aires est $\left(\dfrac xy\right)^2$ : il est trop grand.
+2. Les aires sont proportionnelles aux valeurs si et seulement si $\dfrac{r_x}{r_y}=\sqrt{\dfrac xy}$.
+:::
+
+::: {.proof}
+Le rapport des aires est $\frac{\pi r_x^2}{\pi r_y^2}=\left(\frac{r_x}{r_y}\right)^2$.
+
+1. Si $\frac{r_x}{r_y}=\frac xy$, il vaut $\left(\frac xy\right)^2$. Comme $\frac xy>1$, son carré est plus grand que lui.
+2. Le rapport des aires vaut $\frac xy$ si et seulement si $\left(\frac{r_x}{r_y}\right)^2=\frac xy$, et les rayons sont positifs.
+:::
+
+::: {#exm-disques}
+## Alger et Bouira
+
+En 2008, Alger compte 2 988 145 habitants et Bouira 695 583. On les représente par deux disques ; celui de Bouira a un rayon de 1 cm. Quel doit être le
+rayon de celui d'Alger ? Que montrerait un rayon proportionnel à la population ?
+:::
+
+**Résolution.** Le rapport des populations est $\frac{2\,988\,145}{695\,583}\approx4{,}296$.
+
+- *Codage juste.* $r=\sqrt{4{,}296}\approx2{,}07$ cm.
+- *Codage faux.* $r=4{,}30$ cm. Les aires seraient dans le rapport $4{,}296^2\approx18{,}45$ : Alger paraîtrait dix-huit fois plus peuplée.
+
+::: {#fig-disques}
+```{=latex}
+\begin{tikzpicture}[x=5.2mm,y=5.2mm]
+\fill[peche,draw=encre](0,0)circle(1);\fill[bleuclair,draw=encre](4.2,0)circle(2.07);
+\node[font=\small]at(0,-1.7){Bouira};\node[font=\small]at(4.2,0){Alger};\node[font=\sffamily\small\bfseries]at(2.6,-5.3){Juste : aires dans le rapport 4,3};
+\fill[peche,draw=encre](12,0)circle(1);\fill[bleuclair,draw=encre](18.3,0)circle(4.3);
+\node[font=\small]at(12,-1.7){Bouira};\node[font=\small]at(18.3,0){Alger};\node[font=\sffamily\small\bfseries]at(16.4,-5.3){Faux : aires dans le rapport 18,5};
+\end{tikzpicture}
+```
+
+Les deux mêmes nombres. À droite, le rayon est proportionnel à la population, donc l'aire ne l'est pas.
+:::
+
+```r
+x <- 2988145; y <- 695583
+round(c(rapport = x / y, rayon_juste = sqrt(x / y), aire_si_faux = (x / y)^2), 2)
+#>      rapport  rayon_juste aire_si_faux
+#>         4.30         2.07        18.45
+```
+
+```python
+x, y = 2988145, 695583
+print(round(x / y, 2), round((x / y) ** 0.5, 2), round((x / y) ** 2, 2))
+#> 4.3 2.07 18.45
+```
+
+### Le piège de l'axe coupé
+
+Deux taux, 68 % et 64 %. Le second est à peine plus petit. On peut pourtant dessiner la première barre deux fois plus haute que la seconde : il suffit de
+faire partir l'axe de 60.
+
+::: {#prp-troncature}
+## Effet d'un axe tronqué
+
+Soient $a>b>0$. On dessine deux barres dont l'axe commence à $c$, avec $0\le c<b$. Le rapport des hauteurs visibles est
+$$\rho(c)=\frac{a-c}{b-c}.$$
+C'est une fonction strictement croissante de $c$, égale au vrai rapport $\frac ab$ si et seulement si $c=0$, et $\rho(c)\to+\infty$ quand $c\to b$.
+:::
+
+::: {.proof}
+On isole la partie qui varie :
+$$\rho(c)=\frac{(b-c)+(a-b)}{b-c}=1+\frac{a-b}{b-c}.$$
+Quand $c$ augmente de $0$ à $b$, le dénominateur $b-c$ diminue vers $0$ en restant positif, et $a-b>0$ : la fraction augmente strictement, sans limite. Donc
+$\rho(c)=\rho(0)=\frac ab$ seulement pour $c=0$.
+:::
+
+Pour $a=68$, $b=64$ et $c=60$ : $\rho=\frac84=2$, alors que le vrai rapport est $\frac{68}{64}=1{,}0625$.
+
+::: {#fig-tronque}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.44\linewidth,height=52mm,ymin=0,ymax=78,xmin=.3,xmax=2.7,xtick={1,2},xticklabels={A,B},title={\sffamily\small\bfseries Axe à partir de 0}]
+\addplot[ybar,bar width=11mm,fill=peche,draw=encre] coordinates {(1,68)(2,64)};
+\node[above,font=\small]at(axis cs:1,68){68};\node[above,font=\small]at(axis cs:2,64){64};
+\end{axis}
+\begin{axis}[sobre,at={($(g.south east)+(16mm,0)$)},width=.44\linewidth,height=52mm,ymin=60,ymax=69.6,xmin=.3,xmax=2.7,xtick={1,2},xticklabels={A,B},title={\sffamily\small\bfseries Axe à partir de 60}]
+\addplot[ybar,bar width=11mm,fill=bleuclair,draw=encre] coordinates {(1,68)(2,64)};
+\node[above,font=\small]at(axis cs:1,68){68};\node[above,font=\small]at(axis cs:2,64){64};
+\end{axis}
+\end{tikzpicture}
+```
+
+Mêmes nombres, deux impressions. À droite, A paraît valoir le double de B.
+:::
+
+::: {.attention titre="barres et courbes n'ont pas la même règle"}
+Une **barre** se lit par sa longueur : son axe part **toujours** de zéro. Une **courbe** ou un **nuage de points** se lit par des positions et des pentes : son axe peut
+commencer ailleurs, à condition de l'afficher clairement. Forcer zéro sur une courbe de température en degrés Celsius n'a d'ailleurs aucun sens : ce zéro est
+une convention.
+:::
+
+## Variables qualitatives {#sec-qualitatives}
+
+::: {#def-barres}
+## Barres, points, secteurs
+
+Soit une variable qualitative de modalités $m_1,\dots,m_K$, de fréquences $f_1,\dots,f_K$.
+
+- **Diagramme en barres** : une barre par modalité, toutes de même largeur, séparées, de longueur proportionnelle à $f_k$ (ou à $n_k$).
+- **Diagramme en points** : un point par modalité, à l'abscisse $f_k$, sur un axe commun.
+- **Diagramme en secteurs** : un disque partagé en secteurs d'angles $\alpha_k=360°\times f_k$.
+:::
+
+Les angles ont bien pour somme $360°\sum f_k=360°$. L'aire d'un secteur de rayon $r$ est $\frac{\alpha_k}{360}\pi r^2=f_k\,\pi r^2$ : les secteurs sont donc fidèles, par
+l'angle comme par l'aire. Leur défaut est ailleurs : ces grandeurs occupent les rangs 3 et 4 du [tableau @tbl-perception].
+
+::: {#exm-angles}
+## Trois zones, deux unités
+
+Le Nord réunit 25 wilayas et 63,13 % des habitants, les Hauts-Plateaux 14 wilayas et 27,37 %, le Sud 9 wilayas et 9,50 %. Calculer les angles des deux diagrammes en
+secteurs, puis comparer avec des barres.
+:::
+
+**Résolution.**
+
+| Zone | Wilayas | Angle | Part des habitants | Angle |
+|:--|--:|--:|--:|--:|
+| Nord | 25 | $\frac{25}{48}\times360=187{,}5°$ | 63,13 % | $227{,}3°$ |
+| Hauts-Plateaux | 14 | $105{,}0°$ | 27,37 % | $98{,}5°$ |
+| Sud | 9 | $67{,}5°$ | 9,50 % | $34{,}2°$ |
+| **Total** | **48** | **$360°$** | **100 %** | **$360°$** |
+
+::: {#fig-zones}
+```{=latex}
+\begin{tikzpicture}
+\newcommand{\sect}[5]{\fill[#5,draw=encre](#1,0)--++(#2:14mm)arc(#2:#3:14mm)--cycle;\node[font=\small]at($(#1,0)+({(#2+#3)/2}:8.5mm)$){#4};}
+\begin{scope}[shift={(0,0)}]
+\sect{0}{90}{-97.5}{Nord}{peche}\sect{0}{-97.5}{-202.5}{H.-P.}{bleuclair}\sect{0}{-202.5}{-270}{Sud}{white}
+\node[font=\sffamily\small]at(0,-1.9){wilayas};
+\sect{3.6}{90}{-137.3}{Nord}{peche}\sect{3.6}{-137.3}{-235.8}{H.-P.}{bleuclair}\sect{3.6}{-235.8}{-270}{Sud}{white}
+\node[font=\sffamily\small]at(3.6,-1.9){habitants};
+\end{scope}
+\begin{axis}[sobre,at={(83mm,-15mm)},anchor=south west,width=76mm,height=46mm,xbar,bar width=3.6mm,xmin=0,xmax=74,ytick={1,2,3},yticklabels={Sud,H.-Plateaux,Nord},ymin=.4,ymax=3.6,xlabel={\%},nodes near coords,every node near coord/.append style={font=\sffamily\scriptsize,/pgf/number format/.cd,fixed,fixed zerofill,precision=1,use comma},legend style={draw=none,fill=none,font=\sffamily\scriptsize,at={(1,.04)},anchor=south east},legend image code/.code={\draw[#1](0,-.7mm)rectangle(3mm,1.1mm);}]
+\addplot[fill=bleu,draw=encre,text=bleu] coordinates {(9.5,1)(27.4,2)(63.1,3)};\addplot[fill=peche,draw=encre,text=encre] coordinates {(18.8,1)(29.2,2)(52.1,3)};
+\legend{\% des habitants,\% des wilayas}
+\end{axis}
+\end{tikzpicture}
+```
+
+Les mêmes données en secteurs et en barres. L'écart du Sud, presque du simple au double, saute aux yeux sur les barres.
+:::
+
+::: {.retenir titre="secteurs ou barres ?"}
+Les secteurs conviennent pour montrer les parts d'**un seul** tout, avec deux ou trois modalités. Pour **comparer** deux répartitions, pour plus de quatre modalités, ou
+pour des parts voisines, on prend des barres ou des points.
+:::
+
+**L'ordre des barres.** Pour une variable **ordinale**, on garde l'ordre des modalités. Pour une variable **nominale**, l'ordre alphabétique ne dit rien : on range par
+fréquence décroissante, et le classement se lit tout seul.
+
+::: {#fig-points}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=66mm,xmin=0,xmax=3150,ymin=.3,ymax=10.7,ytick={1,...,10},yticklabels={Tlemcen,M'sila,Chlef,Blida,Djelfa,Batna,Tizi Ouzou,Oran,Sétif,Alger},xlabel={habitants, en milliers},ymajorgrids,grid style={filet},xtick={0,500,...,3000}]
+\addplot[only marks,mark=*,mark size=2.6pt,bleu] coordinates {(949,1)(991,2)(1002,3)(1003,4)(1092,5)(1120,6)(1128,7)(1454,8)(1490,9)(2988,10)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les dix wilayas les plus peuplées en 2008, rangées. Un point suffit : dix barres rempliraient la page d'encre sans rien ajouter.
+:::
+
+::: {.lecture titre="ce que l'ordre révèle"}
+Trois groupes apparaissent : Alger, seule ; Sétif et Oran, à la moitié d'Alger ; puis sept wilayas entre 0,95 et 1,13 million, presque ex æquo. Rangées par numéro de
+wilaya, les mêmes valeurs ne montreraient rien de tel.
+:::
+
+## Variables discrètes {#sec-discretes}
+
+Une variable discrète a des valeurs **numériques** isolées. L'axe horizontal est donc un vrai axe, avec ses distances, et non une liste d'étiquettes.
+
+::: {#def-batons}
+## Diagramme en bâtons
+
+Le **diagramme en bâtons** d'une variable discrète de distribution $(x_k,f_k)$ place, à l'abscisse $x_k$, un segment vertical de hauteur $f_k$ (ou $n_k$).
+:::
+
+Le bâton est mince parce qu'il n'y a rien entre deux valeurs : aucun ménage n'a 4,5 personnes. Si une valeur manque, sa place reste **vide** sur l'axe. Avec les vingt ménages du
+[tableau @tbl-menages], on obtient la [figure @fig-batons].
+
+::: {#fig-batons}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.72\linewidth,height=52mm,xmin=0,xmax=9,ymin=0,ymax=.34,xtick={1,...,8},ytick={0,.1,.2,.3},xlabel={nombre de personnes},ylabel={fréquence}]
+\addplot[ycomb,bleu,line width=2.6pt] coordinates {(1,.05)(2,.05)(3,.15)(4,.3)(5,.2)(6,.15)(7,.05)(8,.05)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Vingt ménages selon leur taille. La somme des hauteurs vaut 1.
+:::
+
+Le diagramme en bâtons et la fonction de répartition ([figure @fig-repartition]) portent la même information : la hauteur d'un bâton est la hauteur d'une marche
+([théorème @thm-repartition]). Le premier répond à « combien de ménages ont *exactement* 4 personnes ? », la seconde à « combien en ont *au plus* 4 ? ».
+
+## Variables continues : l'histogramme {#sec-histogramme}
+
+### Définition et propriété fondamentale
+
+::: {#def-histogramme}
+## Histogramme
+
+Soit une variable regroupée en classes $[a_{k-1},a_k[$, d'amplitudes $A_k$ et de fréquences $f_k$. L'**histogramme** est le graphe de la fonction
+$$h(x)=\begin{cases}d_k=\dfrac{f_k}{A_k}&\text{si }x\in[a_{k-1},a_k[,\\[2mm]0&\text{hors des classes.}\end{cases}$$
+Chaque classe donne un rectangle de base $A_k$ et de hauteur $d_k$. Les rectangles se touchent.
+:::
+
+L'histogramme n'est pas un diagramme en barres. L'axe horizontal est gradué, les rectangles se touchent, et surtout la grandeur à lire est **l'aire**, pas la hauteur.
+
+::: {#thm-histogramme}
+## L'aire est une fréquence
+
+Soit $h$ l'histogramme d'une distribution en classes, et $\hat F$ sa fonction de répartition interpolée ([relation @eq-interpolation]), prolongée par $0$ avant $a_0$ et par $1$ après $a_K$.
+
+1. L'aire du rectangle $k$ est $f_k$, et l'aire totale est $\displaystyle\int_{-\infty}^{+\infty}h(x)\,dx=1$.
+2. Pour tout $x$, $\displaystyle\hat F(x)=\int_{-\infty}^xh(t)\,dt$.
+3. L'aire sous $h$ entre $\alpha$ et $\beta$ est $\hat F(\beta)-\hat F(\alpha)$, la proportion estimée d'unités entre $\alpha$ et $\beta$.
+4. Le point d'équilibre de l'histogramme est la moyenne des centres : $\displaystyle\int_{-\infty}^{+\infty}x\,h(x)\,dx=\sum_{k=1}^Kf_kc_k=\overline x_c$.
+:::
+
+::: {.proof}
+1. L'aire du rectangle est $A_kd_k=f_k$. La somme des $f_k$ vaut $1$.
+2. Si $x<a_0$, les deux membres sont nuls. Si $a_{k-1}\le x\le a_k$, l'aire à gauche de $x$ contient les $k-1$ premiers rectangles, d'aire totale $F_{k-1}$, et un morceau du
+   rectangle $k$, de base $x-a_{k-1}$ et de hauteur $d_k$ :
+$$\int_{-\infty}^xh=F_{k-1}+(x-a_{k-1})\frac{f_k}{A_k}=\hat F(x).$$
+   Si $x>a_K$, l'aire est complète et vaut $1$.
+3. $\int_\alpha^\beta h=\int_{-\infty}^\beta h-\int_{-\infty}^\alpha h$, et l'on applique 2.
+4. Sur la classe $k$, $\int_{a_{k-1}}^{a_k}x\,d_k\,dx=d_k\,\frac{a_k^2-a_{k-1}^2}2=d_k\,(a_k-a_{k-1})\,\frac{a_k+a_{k-1}}2=d_kA_kc_k=f_kc_k$. On additionne.
+:::
+
+::: {.pas titre="La preuve, pas à pas"}
+1. **L'idée.** L'histogramme et la courbe cumulée sont le même objet, vu de deux façons : l'une est la dérivée de l'autre, sauf aux bornes des classes.
+2. **Le geste à retenir.** Pour une aire jusqu'à $x$, compter les rectangles entiers, puis ajouter un morceau.
+3. **La suite.** Remplacez $h$ par une fonction positive d'intégrale 1 : vous avez la **densité** d'une loi de probabilité. Le point 4 deviendra l'espérance.
+:::
+
+::: {#exm-histogramme}
+## Lire une proportion sur un histogramme
+
+Pour le taux d'urbanisation des 48 wilayas ([tableau @tbl-urbanisation]), estimer par une aire la proportion de wilayas entre 55 % et 72 %. Comparer avec le comptage exact.
+:::
+
+**Résolution.** Les amplitudes valent 10. Les densités de $[50,60[$, $[60,70[$ et $[70,80[$ sont $\frac{13}{480}$, $\frac{17}{480}$ et $\frac5{480}$ par point.
+$$\underbrace{5\times\frac{13}{480}}_{55\text{ à }60}+\underbrace{10\times\frac{17}{480}}_{60\text{ à }70}+\underbrace{2\times\frac5{480}}_{70\text{ à }72}=\frac{65+170+10}{480}=\frac{245}{480}\approx51{,}0\ \%.$$
+Le comptage donne 26 wilayas sur 48, soit $54{,}2\ \%$. L'histogramme suppose les wilayas régulièrement réparties dans chaque classe ; ici, neuf des treize wilayas de
+$[50,60[$ sont au-dessus de 55.
+
+::: {#fig-aire}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=56mm,xmin=25,xmax=105,ymin=0,ymax=4,xtick={30,40,...,100},ylabel={\% par point},xlabel={taux d'urbanisation, en \%}]
+\addplot[draw=encre,fill=peche,ybar interval] coordinates {(30,.417)(40,.833)(50,2.708)(60,3.542)(70,1.042)(80,.625)(90,.833)(100,0)};
+\addplot[draw=none,fill=bleu,fill opacity=.35,ybar interval] coordinates {(55,2.708)(60,3.542)(70,1.042)(72,0)};
+\node[font=\small\bfseries,encre]at(axis cs:64.2,1.6){aire $\approx$ 51 \%};
+\end{axis}
+\end{tikzpicture}
+```
+
+La proportion entre 55 et 72 est l'aire bleue.
+:::
+
+```r
+u <- read.csv("donnees/wilayas_2008.csv")$urbanisation
+h <- hist(u, breaks = seq(30, 100, 10), right = FALSE, plot = FALSE)
+round(100 * h$density, 3)
+F <- approxfun(h$breaks, c(0, cumsum(h$counts)) / 48)
+round(c(aire = F(72) - F(55), exacte = mean(u >= 55 & u < 72)), 4)
+#> [1] 0.417 0.833 2.708 3.542 1.042 0.625 0.833
+#>   aire exacte
+#> 0.5104 0.5417
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+u = np.array([float(r["urbanisation"]) for r in w])
+d, b = np.histogram(u, np.arange(30, 101, 10), density=True)
+print((100 * d).round(3), (d * np.diff(b)).sum())
+F = lambda x: np.interp(x, b, np.r_[0, (d * np.diff(b)).cumsum()])
+print(round(F(72) - F(55), 4), round(((u >= 55) & (u < 72)).mean(), 4))
+#> [0.417 0.833 2.708 3.542 1.042 0.625 0.833] 1.0
+#> 0.5104 0.5417
+```
+
+::: {.attention titre="classes inégales : la hauteur est la densité"}
+Si l'on porte en hauteur l'effectif au lieu de la densité, les classes larges paraissent énormes. Sur la [figure @fig-densite], la classe $[1000,1500[$ (7 wilayas) dépasserait la classe
+$[0,250[$ (5 wilayas), alors qu'elle est moins dense. Avec des classes **égales**, les densités sont proportionnelles aux effectifs, et l'on peut porter l'un ou
+l'autre.
+:::
+
+### Le choix des classes change le dessin
+
+Un tableau en classes dépend de deux choix : l'amplitude et le point de départ. Voici le même taux d'urbanisation, quatre fois.
+
+::: {#fig-classes}
+```{=latex}
+\begin{tikzpicture}
+\pgfplotsset{h4/.style={sobre,width=.49\linewidth,height=44mm,xmin=25,xmax=112,ymin=0,ymax=4.6,xtick={30,50,70,90,110},ytick={0,2,4},title style={font=\sffamily\small\bfseries,yshift=-1mm}}}
+\begin{axis}[h4,name=a,title={Amplitude 10, départ 30}]\addplot[draw=encre,fill=peche,ybar interval] coordinates {(30,.417)(40,.833)(50,2.708)(60,3.542)(70,1.042)(80,.625)(90,.833)(100,0)};\end{axis}
+\begin{axis}[h4,name=b,at={($(a.south east)+(12mm,0)$)},title={Amplitude 10, départ 35}]\addplot[draw=encre,fill=peche,ybar interval] coordinates {(35,.625)(45,1.458)(55,3.333)(65,2.5)(75,1.042)(85,.833)(95,.208)(105,0)};\end{axis}
+\begin{axis}[h4,name=c,at={($(a.south west)+(0,-15mm)$)},anchor=north west,title={Amplitude 20, départ 30}]\addplot[draw=encre,fill=bleuclair,ybar interval] coordinates {(30,.625)(50,3.125)(70,.833)(90,.417)(110,0)};\end{axis}
+\begin{axis}[h4,at={($(b.south west)+(0,-15mm)$)},anchor=north west,title={Amplitude 5, départ 35}]\addplot[draw=encre,fill=bleuclair,ybar interval] coordinates {(35,.833)(40,.417)(45,1.25)(50,1.667)(55,3.75)(60,2.917)(65,4.167)(70,.833)(75,1.25)(80,.833)(85,.417)(90,1.25)(95,.417)(100,0)};\end{axis}
+\end{tikzpicture}
+```
+
+Les 48 mêmes wilayas, en % par point. Le petit groupe de droite, au-delà de 90 %, disparaît ou réapparaît selon le découpage.
+:::
+
+::: {.lecture titre="ce qui résiste et ce qui bouge"}
+Un sommet unique autour de 60 %, une queue plus longue à droite : ces deux traits sont dans les quatre dessins, on peut les annoncer. La petite bosse au-delà de 90 % n'est que
+dans deux d'entre eux. Elle existe bien dans les données (Ghardaïa, Alger, Tindouf, Oran), mais on la défend par la liste, pas par un histogramme. **Avant de commenter une
+forme, on change les classes et l'on regarde si elle reste.**
+:::
+
+### Le polygone des fréquences
+
+::: {#def-polygone}
+## Polygone des fréquences
+
+Pour des classes de même amplitude $A$, le **polygone des fréquences** est la ligne brisée qui joint les points $(c_k,d_k)$, milieux des sommets des rectangles, complétée par
+les points $(c_1-A,0)$ et $(c_K+A,0)$.
+:::
+
+::: {#prp-polygone}
+## Le polygone conserve l'aire
+
+L'aire sous le polygone des fréquences est égale à $1$, comme celle de l'histogramme.
+:::
+
+::: {.proof}
+Posons $d_0=d_{K+1}=0$. Entre deux centres consécutifs, distants de $A$, l'aire est celle d'un trapèze : $A\,\frac{d_k+d_{k+1}}2$. On additionne pour $k=0,\dots,K$ :
+$$\sum_{k=0}^KA\,\frac{d_k+d_{k+1}}2=\frac A2\Bigl(\sum_{k=0}^Kd_k+\sum_{k=1}^{K+1}d_k\Bigr)=\frac A2\Bigl(2\sum_{k=1}^Kd_k\Bigr)=\sum_{k=1}^KAd_k=1.\qedhere$$
+:::
+
+Géométriquement, chaque petit triangle coupé à un rectangle est rendu à son voisin. Le polygone sert à **superposer** deux distributions, là où deux histogrammes se cacheraient. Il ne
+vaut que pour des classes égales.
+
+### La tige et les feuilles
+
+Pour un petit fichier, on peut dessiner l'histogramme **avec les nombres eux-mêmes**. La *tige* est le chiffre des dizaines, la *feuille* celui des unités, après arrondi à l'entier.
+
+```{=latex}
+\begin{center}\small\setlength{\fboxsep}{7pt}\fbox{\begin{tabular}{r|l}
+3&6 8\\ 4&1 5 8\\ 5&0 1 1 3 4 5 7 7 7 8 8 8 9 9\\ 6&1 1 2 2 2 2 3 7 7 8 8 9 9 9 9 9\\ 7&0 2 3 5 7 9\\ 8&2 4 9\\ 9&2 3 4 6
+\end{tabular}}\end{center}
+```
+
+On lit par exemple « 5 | 0 » : un taux de 50 %. Tournez la page d'un quart de tour : c'est un histogramme d'amplitude 10, où aucune valeur n'est perdue, à l'arrondi près. Quelques wilayas ont changé
+de ligne par rapport au [tableau @tbl-urbanisation], à cause de cet arrondi : 49,75 est devenu 50.
+
+## La courbe cumulée {#sec-ogive}
+
+::: {#def-ogive}
+## Courbe cumulée
+
+La **courbe cumulée**, ou **ogive**, d'une distribution en classes est le graphe de $\hat F$ : la ligne brisée qui joint les points
+$(a_0,0),(a_1,F_1),\dots,(a_K,1)$.
+:::
+
+Les fréquences cumulées se placent aux **bornes supérieures** des classes, jamais aux centres : $F_k$ est la part des unités situées sous $a_k$. La courbe est continue et croissante. Sa pente dans la
+classe $k$ est $\frac{F_k-F_{k-1}}{A_k}=d_k$ : elle est raide là où les unités sont nombreuses.
+
+Elle se lit dans les deux sens. De $x$ vers $\hat F(x)$ : quelle part des unités est sous $x$ ? De $\hat F(x)$ vers $x$ : **sous quelle valeur se trouve la moitié des unités ?**
+
+::: {#prp-inverse}
+## Lecture inverse
+
+Soit $0<p<1$, et $k$ une classe telle que $F_{k-1}<p\le F_k$. L'équation $\hat F(x)=p$ a dans cette classe une solution unique :
+$$x_p=a_{k-1}+A_k\,\frac{p-F_{k-1}}{f_k}.$$
+:::
+
+::: {.proof}
+Dans la classe $k$, $\hat F(x)=F_{k-1}+f_k\frac{x-a_{k-1}}{A_k}$, avec $f_k=F_k-F_{k-1}>0$ : c'est une fonction affine strictement croissante, donc l'équation a une solution au plus. On isole $x$. Comme
+$0<\frac{p-F_{k-1}}{f_k}\le1$, la solution est bien dans $]a_{k-1},a_k]$.
+:::
+
+::: {#exm-moitie}
+## Sous quel taux trouve-t-on la moitié des wilayas ?
+:::
+
+**Résolution.** Pour l'urbanisation, $F=0{,}3958$ en 60 et $0{,}75$ en 70. Donc $p=0{,}5$ est dans $[60,70[$, avec $f_k=\frac{17}{48}$ :
+$$x_{0{,}5}=60+10\times\frac{0{,}5-\frac{19}{48}}{\frac{17}{48}}=60+10\times\frac{24-19}{17}=60+\frac{50}{17}\approx62{,}94.$$
+Dans la liste rangée, la 24^e^ et la 25^e^ wilaya ont des taux de 62,33 et 62,42. La lecture graphique est à un demi-point près. Cette valeur s'appelle la **médiane** ; elle ouvre le chapitre 3.
+
+::: {#fig-ogive}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=60mm,xmin=26,xmax=104,ymin=0,ymax=1.08,xtick={30,40,...,100},ytick={0,.25,.5,.75,1},xlabel={taux d'urbanisation, en \%},ylabel={$\hat F(x)$}]
+\addplot[bleu,line width=1.5pt,mark=*,mark size=1.8pt] coordinates {(30,0)(40,.0417)(50,.125)(60,.3958)(70,.75)(80,.8542)(90,.9167)(100,1)};
+\draw[orange2,dashed,line width=.9pt](axis cs:26,.5)--(axis cs:62.94,.5);\draw[orange2,dashed,line width=.9pt,->,>=Stealth](axis cs:62.94,.5)--(axis cs:62.94,.01);
+\node[orange2,font=\small,anchor=west]at(axis cs:63.6,.09){62,9};
+\end{axis}
+\end{tikzpicture}
+```
+
+Courbe cumulée du taux d'urbanisation. En partant de 0,5, on lit la valeur qui partage les wilayas en deux moitiés.
+:::
+
+```r
+u <- read.csv("donnees/wilayas_2008.csv")$urbanisation
+b <- seq(30, 100, 10)
+Fc <- c(0, cumsum(table(cut(u, b, right = FALSE)))) / 48
+round(c(lecture = approx(Fc, b, 0.5)$y, sort(u)[24:25]), 2)
+#> lecture
+#>   62.94   62.33   62.42
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+u = np.array([float(r["urbanisation"]) for r in w])
+n, b = np.histogram(u, np.arange(30, 101, 10))
+print(np.interp(0.5, np.r_[0, n.cumsum()] / 48, b).round(2), np.sort(u)[23:25])
+#> 62.94 [62.33 62.42]
+```
+
+## L'échelle logarithmique {#sec-log}
+
+### Quand les rapports comptent plus que les écarts
+
+::: {#def-log}
+## Échelle logarithmique
+
+Une **échelle logarithmique** place la valeur $x>0$ à la distance $k\log_{10}x$ de l'origine, avec $k>0$. L'origine de l'axe correspond à $x=1$. Zéro et les valeurs négatives n'y ont pas de place.
+:::
+
+::: {#prp-log}
+## Rapports égaux, distances égales
+
+1. Sur une échelle logarithmique, la distance entre $x$ et $y$ ne dépend que de leur rapport $\frac yx$.
+2. Soit $y_t=y_0(1+r)^t$, avec $y_0>0$ et $r>-1$. Alors les points $(t,\log_{10}y_t)$ sont alignés, sur une droite de pente $\log_{10}(1+r)$.
+3. Réciproquement, si les points $(t,\log_{10}y_t)$, pour $t$ entier, sont alignés, alors $y_t$ varie à taux constant.
+:::
+
+::: {.proof}
+1. $k\log_{10}y-k\log_{10}x=k\log_{10}\frac yx$.
+2. $\log_{10}y_t=\log_{10}y_0+t\log_{10}(1+r)$ : c'est une fonction affine de $t$.
+3. Si $\log_{10}y_t=a+bt$, alors $\frac{y_{t+1}}{y_t}=10^{a+b(t+1)-a-bt}=10^b$, qui ne dépend pas de $t$. Le taux constant est $r=10^b-1$.
+:::
+
+La base du logarithme ne change que l'échelle $k$, car $\log_{10}x=\frac{\ln x}{\ln10}$. Le dessin est le même.
+
+::: {.pas titre="Quel axe choisir ?"}
+1. Question sur des **quantités ajoutées** (« combien d'habitants en plus ? ») : axe ordinaire.
+2. Question sur des **taux** (« la croissance ralentit-elle ? ») : axe logarithmique.
+3. Valeurs étalées de mille à un million : axe logarithmique, sinon les petites s'écrasent près de zéro.
+:::
+
+### La population de l'Algérie, 1964–2024
+
+::: {#exm-croissance}
+## Accélération ou ralentissement ?
+
+Selon la Banque mondiale, la population de l'Algérie était, en milliers d'habitants, de 12 180 en 1964, 21 272 en 1984, 32 628 en 2004 et 46 814 en 2024 [@wdi]. Sa croissance s'accélère-t-elle ?
+:::
+
+**Résolution.** On calcule les deux mesures, sur trois périodes de vingt ans.
+
+| Période | Augmentation (milliers) | Rapport | Taux annuel moyen |
+|:--|--:|--:|--:|
+| 1964–1984 | 9 092 | 1,746 | 2,83 % |
+| 1984–2004 | 11 356 | 1,534 | 2,16 % |
+| 2004–2024 | 14 186 | 1,435 | 1,82 % |
+
+Le taux annuel moyen $r$ vérifie $(1+r)^{20}=$ rapport. Pour la première période : $1+r=1{,}7465^{1/20}=e^{\frac{\ln1{,}7465}{20}}=e^{0{,}02788}\approx1{,}0283$.
+
+Les deux colonnes vont en sens contraire. En **nombre d'habitants**, chaque période ajoute plus que la précédente : la courbe se redresse sur un axe ordinaire. En **taux**, la croissance ralentit : la courbe
+s'infléchit vers le bas sur un axe logarithmique.
+
+::: {#fig-population}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.47\linewidth,height=60mm,xmin=1960,xmax=2028,ymin=0,ymax=52,xtick={1964,1984,2004,2024},xticklabel style={/pgf/number format/1000 sep=},title={\sffamily\small\bfseries Axe ordinaire},ylabel={millions d'habitants}]
+\addplot[bleu,line width=1.4pt,mark=*,mark size=1.7pt] coordinates {(1964,12.18)(1974,15.13)(1984,21.27)(1994,27.89)(2004,32.63)(2014,39.21)(2024,46.81)};
+\end{axis}
+\begin{semilogyaxis}[sobre,at={($(g.south east)+(17mm,0)$)},width=.47\linewidth,height=60mm,xmin=1960,xmax=2028,ymin=10,ymax=60,xtick={1964,1984,2004,2024},ytick={10,20,30,40,50},log ticks with fixed point,xticklabel style={/pgf/number format/1000 sep=},title={\sffamily\small\bfseries Axe logarithmique}]
+\addplot[orange2,dashed,line width=.9pt] coordinates {(1964,12.18)(2020,58.03)};
+\addplot[bleu,line width=1.4pt,mark=*,mark size=1.7pt] coordinates {(1964,12.18)(1974,15.13)(1984,21.27)(1994,27.89)(2004,32.63)(2014,39.21)(2024,46.81)};
+\node[orange2,font=\scriptsize\sffamily,anchor=south east,align=right]at(axis cs:2004,42){2,83 \% par an\\sans fin};
+\end{semilogyaxis}
+\end{tikzpicture}
+```
+
+Population de l'Algérie, un point tous les dix ans, d'après la Banque mondiale. À droite, la droite en tirets prolonge le rythme de 1964–1984.
+:::
+
+```r
+p <- c("1964" = 12179813, "1984" = 21271969, "2004" = 32628286, "2024" = 46814308)
+data.frame(plus = diff(p), rapport = round(p[-1] / p[-4], 3),
+           taux = round(100 * ((p[-1] / p[-4])^(1/20) - 1), 2))
+#>          plus rapport taux
+#> 1984  9092156   1.746 2.83
+#> 2004 11356317   1.534 2.16
+#> 2024 14186022   1.435 1.82
+```
+
+```python
+p = [12179813, 21271969, 32628286, 46814308]
+for a, b in zip(p, p[1:]):
+    print(b - a, round(b / a, 3), round(100 * ((b / a) ** (1 / 20) - 1), 2))
+#> 9092156 1.746 2.83
+#> 11356317 1.534 2.16
+#> 14186022 1.435 1.82
+```
+
+### Un histogramme en échelle logarithmique
+
+La distribution des 48 populations est très étalée : la plus grande vaut 61 fois la plus petite. En classes égales, Alger écrase le dessin. Prenons plutôt des classes qui **doublent** : $[25,50[$, $[50,100[$, …,
+$[1600,3200[$ milliers. Sur un axe logarithmique, elles ont toutes la même longueur, $\log_{10}2$.
+
+::: {#fig-loghist}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.48\linewidth,height=52mm,xmin=0,xmax=3100,ymin=0,ymax=22,xtick={0,1000,2000,3000},title={\sffamily\small\bfseries Classes égales de 250},xlabel={milliers d'habitants},ylabel={nombre de wilayas}]
+\addplot[draw=encre,fill=peche,ybar interval] coordinates {(0,5)(250,11)(500,13)(750,11)(1000,5)(1250,2)(1500,0)(1750,0)(2000,0)(2250,0)(2500,0)(2750,1)(3000,0)};
+\end{axis}
+\begin{axis}[sobre,at={($(g.south east)+(13mm,0)$)},width=.48\linewidth,height=52mm,xmin=0,xmax=7.3,ymin=0,ymax=22,xtick={0,1,2,3,4,5,6,7},xticklabels={25,50,100,200,400,800,1600,3200},title={\sffamily\small\bfseries Classes qui doublent},xlabel={milliers d'habitants, échelle log}]
+\addplot[draw=encre,fill=bleuclair,ybar interval] coordinates {(0,1)(1,1)(2,2)(3,8)(4,20)(5,15)(6,1)(7,0)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les 48 populations de wilayas. À gauche, une longue queue à droite ; à droite, elle a disparu, et une queue à gauche se montre.
+:::
+
+::: {.lecture titre="deux dessins, deux extrêmes"}
+À gauche, on voit Alger, très loin des autres. À droite, on voit Tindouf et Illizi, très loin **au-dessous** des autres : autour de 50 000 habitants, quand la plupart en ont dix fois plus. L'échelle
+ordinaire cache les petites valeurs, l'échelle logarithmique rapproche les grandes. Aucune n'est « la bonne » : on regarde les deux.
+:::
+
+::: {.application titre="pourquoi l'économètre prend des logarithmes"}
+Revenus, prix, populations, chiffres d'affaires : beaucoup de variables économiques sont positives, étalées, avec quelques très grandes valeurs. On travaille souvent sur leur logarithme. L'histogramme devient moins dissymétrique ; une
+courbe de croissance devient une droite ; et, dans une régression, un coefficient se lit en pourcentage. Le premier geste reste le même : dessiner la variable, puis son logarithme.
+:::
+
+::: {.application titre="surveiller l'apprentissage d'un réseau"}
+Pendant l'entraînement d'un réseau de neurones, l'erreur passe par exemple de 1 à 0,1 puis à 0,01. Sur un axe ordinaire, tout semble fini après la première étape. Sur un axe logarithmique, chaque division par dix occupe la même hauteur : on
+voit si l'apprentissage progresse encore.
+:::
+
+## Juger un graphique {#sec-juger}
+
+::: {#def-mensonge}
+## Facteur d'exagération
+
+Le **facteur d'exagération** d'un graphique est
+$$E=\frac{\text{rapport vu sur le dessin}}{\text{rapport dans les données}}.$$
+Un dessin fidèle a $E=1$.
+:::
+
+Avec les disques de l'[exemple @exm-disques] mal dessinés, $E=\frac{18{,}45}{4{,}30}\approx4{,}3$. Avec l'axe coupé à 60, $E=\frac2{1{,}0625}\approx1{,}88$.
+
+::: {.retenir titre="sept questions devant un graphique"}
+1. **Qui ?** La population, le lieu, la date et la source sont-ils écrits ?
+2. **Quoi ?** L'axe a-t-il un nom et une unité ?
+3. **Zéro ?** Les barres partent-elles de zéro ?
+4. **Quelle grandeur l'œil compare-t-il ?** Est-elle proportionnelle aux données ?
+5. **Classes ?** Sont-elles égales ? Sinon, la hauteur est-elle une densité ?
+6. **Échelle ?** Ordinaire ou logarithmique ? Est-ce annoncé ?
+7. **Encre utile ?** Effets de relief, ombres, dégradés : que perd-on à les enlever ?
+:::
+
+### Pour dessiner en R et en Python
+
+Les règles sont établies. Voici les commandes de base ; elles dessinent sans rien afficher d'autre.
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+h <- barplot(sort(table(w$zone)), horiz = TRUE, las = 1, xlab = "wilayas")
+hist(w$urbanisation, breaks = seq(30, 100, 10), right = FALSE, freq = FALSE,
+     main = "", xlab = "taux d'urbanisation (%)", ylab = "densite")
+hist(log2(w$population / 25000), breaks = 0:7, right = FALSE, main = "")
+plot(seq(1964, 2024, 20), c(12.18, 21.27, 32.63, 46.81), type = "b", log = "y",
+     xlab = "annee", ylab = "millions d'habitants")
+```
+
+```python
+import csv, numpy as np, matplotlib.pyplot as plt
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+u = np.array([float(r["urbanisation"]) for r in w])
+p = np.array([int(r["population"]) for r in w])
+fig, ax = plt.subplots(1, 3, figsize=(11, 3))
+_ = ax[0].hist(u, bins=np.arange(30, 101, 10), density=True, edgecolor="black")
+_ = ax[1].hist(p / 1000, bins=25 * 2.0 ** np.arange(8), edgecolor="black")
+ax[1].set_xscale("log")
+_ = ax[2].semilogy(range(1964, 2025, 20), [12.18, 21.27, 32.63, 46.81], "o-")
+plt.tight_layout(); plt.show()
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Pour... | on... |
+|:--|:--|
+| montrer une variable nominale | dessine des barres ou des points, rangés par fréquence ([définition @def-barres]) |
+| calculer un secteur | multiplie la fréquence par 360° ([définition @def-barres]) |
+| coder une valeur par un disque | prend un rayon proportionnel à $\sqrt x$ ([proposition @prp-aire]) |
+| dessiner des barres | fait partir l'axe de zéro ([proposition @prp-troncature]) |
+| montrer une variable discrète | dessine des bâtons ([définition @def-batons]) |
+| montrer une variable continue | dessine un histogramme de densités ([définition @def-histogramme]) |
+| lire une proportion | mesure une aire ([théorème @thm-histogramme]) |
+| comparer deux distributions | superpose deux polygones ([proposition @prp-polygone]) |
+| trouver la valeur qui laisse une part $p$ au-dessous | lit la courbe cumulée à l'envers ([proposition @prp-inverse]) |
+| comparer des taux de croissance | prend un axe logarithmique ([proposition @prp-log]) |
+
+: {tbl-colwidths="[38,62]"}
+
+## Exercices corrigés {#sec-exercices2}
+
+### Choisir et coder
+
+::: {#exr-choisir}
+## Quel graphique ?
+
+Proposer un graphique pour chaque situation, et dire pourquoi.
+
+1. Les parts de marché de onze opérateurs.
+2. L'âge de 2 000 salariés.
+3. Le nombre de pannes par semaine d'une machine, sur un an.
+4. Le cours du pétrole de 1970 à aujourd'hui.
+5. Le niveau d'instruction dans deux wilayas.
+:::
+
+**Solution.**
+
+| | Graphique | Raison |
+|:-:|:--|:--|
+| 1 | barres ou points rangés | trop de modalités pour des secteurs |
+| 2 | histogramme | variable continue, effectif élevé |
+| 3 | bâtons | variable discrète, peu de valeurs |
+| 4 | courbe, axe logarithmique | on s'intéresse aux variations relatives sur une longue période |
+| 5 | barres côte à côte, en fréquences | les wilayas n'ont pas la même taille ; on garde l'ordre des niveaux |
+
+: {tbl-colwidths="[6,38,56]"}
+
+::: {#exr-budget}
+## Un budget en secteurs
+
+Un ménage répartit son budget ainsi (exemple construit) : alimentation 40 %, logement 20 %, transport 15 %, santé 15 %, autres 10 %.
+
+1. Calculer les angles.
+2. Le transport et les autres dépenses ont des angles qui diffèrent de combien ?
+3. Sur des barres où 1 cm représente 5 %, quelle est la différence de longueur ? Quel dessin se lit le mieux ?
+:::
+
+**Solution.**
+
+1. $144° ; 72° ; 54° ; 54° ; 36°$, de somme $360°$.
+2. $54-36=18°$.
+3. $3$ cm et $2$ cm : 1 cm de différence, sur un axe commun. Les barres se lisent mieux : on compare des positions (rang 1), et non des angles (rang 3).
+
+::: {#exr-cercles}
+## Deux entreprises
+
+Deux entreprises ont des chiffres d'affaires de 90 et 40 millions de dinars. Elles sont représentées par deux disques.
+
+1. Le petit a un rayon de 2 cm. Quel est le rayon du grand ?
+2. Un dessinateur prend un rayon de 4,5 cm. Quel est le facteur d'exagération ?
+3. Un autre dessine des **cubes** dont l'arête est proportionnelle au chiffre d'affaires. Et le volume ?
+:::
+
+**Solution.**
+
+1. $r=2\sqrt{\frac{90}{40}}=2\times1{,}5=3$ cm.
+2. Le rapport des rayons est $2{,}25$, celui des aires $2{,}25^2=5{,}0625$, le vrai rapport $2{,}25$ : $E=2{,}25$.
+3. Le rapport des volumes est $2{,}25^3\approx11{,}39$, soit $E=2{,}25^2\approx5{,}06$. Chaque dimension inutile aggrave l'erreur.
+
+::: {#exr-axe}
+## Fabriquer une impression
+
+Un taux de satisfaction passe de 96 % à 98 %.
+
+1. Quel est le rapport visible si l'axe des barres commence à 95 ?
+2. Où faire commencer l'axe pour que la seconde barre paraisse une fois et demie plus haute ?
+3. Montrer que l'on peut obtenir n'importe quel rapport $R>\frac{98}{96}$.
+:::
+
+**Solution.**
+
+1. $\frac{98-95}{96-95}=3$, au lieu de $1{,}02$.
+2. $\frac{98-c}{96-c}=1{,}5$ donne $98-c=144-1{,}5c$, donc $0{,}5c=46$ et $c=92$. Contrôle : $\frac64=1{,}5$.
+3. $\frac{98-c}{96-c}=R$ donne $c=\frac{96R-98}{R-1}=96-\frac2{R-1}$. Pour $R>\frac{98}{96}$, on a $R-1>\frac2{96}$, donc $0<c<96$ : ce début d'axe est possible.
+
+### Histogrammes et courbes cumulées
+
+::: {#exr-salaires}
+## Des salaires en classes inégales
+
+Les salaires mensuels de 100 employés, en milliers de dinars (exemple construit) :
+
+| Salaire | $[20,30[$ | $[30,40[$ | $[40,60[$ | $[60,100[$ | $[100,200[$ |
+|:--|--:|--:|--:|--:|--:|
+| Effectif | 12 | 30 | 36 | 18 | 4 |
+
+1. Calculer les densités, en % par millier de dinars, et tracer l'histogramme.
+2. Vérifier que l'aire totale est 100 %.
+3. Estimer la proportion d'employés entre 35 000 et 70 000 dinars.
+4. Sous quel salaire se trouve la moitié des employés ?
+:::
+
+**Solution.**
+
+1. $d=1{,}2 ; 3 ; 1{,}8 ; 0{,}45 ; 0{,}04$.
+
+```{=latex}
+\begin{center}\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=48mm,xmin=10,xmax=205,ymin=0,ymax=3.5,xtick={20,30,40,60,100,200},ylabel={\% par millier},xlabel={salaire, en milliers de dinars}]
+\addplot[draw=encre,fill=peche,ybar interval] coordinates {(20,1.2)(30,3)(40,1.8)(60,.45)(100,.04)(200,0)};
+\end{axis}\end{tikzpicture}\end{center}
+```
+
+2. $1{,}2\cdot10+3\cdot10+1{,}8\cdot20+0{,}45\cdot40+0{,}04\cdot100=12+30+36+18+4=100$.
+3. $5\cdot3+20\cdot1{,}8+10\cdot0{,}45=15+36+4{,}5=55{,}5\ \%$.
+4. $F(40)=0{,}42$ et $F(60)=0{,}78$ : $x_{0{,}5}=40+20\times\frac{0{,}08}{0{,}36}\approx44{,}4$ milliers de dinars.
+
+```r
+b <- c(20, 30, 40, 60, 100, 200); n <- c(12, 30, 36, 18, 4)
+n / diff(b)
+F <- c(0, cumsum(n)) / 100
+round(c(diff(approx(b, F, c(35, 70))$y), approx(F, b, 0.5)$y), 3)
+#> [1] 1.20 3.00 1.80 0.45 0.04
+#> [1]  0.555 44.444
+```
+
+```python
+import numpy as np
+b, n = np.array([20, 30, 40, 60, 100, 200]), np.array([12, 30, 36, 18, 4])
+F = np.r_[0, n.cumsum()] / 100
+print(n / np.diff(b))
+print(np.diff(np.interp([35, 70], b, F)).round(3), np.interp(0.5, F, b).round(3))
+#> [1.2  3.   1.8  0.45 0.04]
+#> [0.555] 44.444
+```
+
+::: {#exr-retrouver}
+## De l'histogramme au tableau
+
+Un histogramme de 200 observations a quatre rectangles, sur $[0,10[$, $[10,20[$, $[20,40[$ et $[40,80[$, de hauteurs $0{,}02 ; 0{,}03 ; 0{,}015$ et $h$.
+
+1. Trouver $h$.
+2. Retrouver les effectifs.
+3. Où se trouve le point d'équilibre ?
+:::
+
+**Solution.**
+
+1. L'aire totale vaut 1 : $0{,}2+0{,}3+0{,}3+40h=1$, donc $h=0{,}005$.
+2. Les aires $0{,}2 ; 0{,}3 ; 0{,}3 ; 0{,}2$ donnent $40, 60, 60, 40$ observations.
+3. D'après le [théorème @thm-histogramme], c'est $\sum f_kc_k=0{,}2\cdot5+0{,}3\cdot15+0{,}3\cdot30+0{,}2\cdot60=1+4{,}5+9+12=26{,}5$.
+
+::: {#exr-moitie-pop}
+## La wilaya du milieu
+
+À partir du [tableau @tbl-population], sous quelle population se trouve la moitié des wilayas ? Les 24^e^ et 25^e^ populations de la liste rangée sont 647 548 et 648 703. Conclure.
+:::
+
+**Solution.** $F(500)=\frac{16}{48}$ et $F(750)=\frac{29}{48}$, donc
+$$x_{0{,}5}=500+250\times\frac{24-16}{13}\approx653{,}8\text{ milliers.}$$
+La vraie valeur est entre 647 548 et 648 703. L'erreur est inférieure à 1 %, alors que la même interpolation se trompait de sept points à 600 000 ([exemple @exm-interpolation]) : la qualité d'une lecture dépend de l'endroit où l'on lit.
+
+::: {#exr-tige}
+## Tige et feuilles
+
+Reprendre les 24 délais de l'[exercice @exr-delais] : 3, 7, 12, 5, 9, 14, 21, 8, 6, 11, 17, 4, 10, 13, 25, 7, 9, 15, 19, 8, 12, 6, 10, 16.
+
+1. Dessiner la tige et les feuilles, avec les dizaines en tige.
+2. Trois lignes suffisent-elles ? Proposer mieux.
+3. Que lit-on directement sur ce dessin, que l'histogramme a perdu ?
+:::
+
+**Solution.**
+
+1. et 2. Trois lignes seulement : on coupe chaque dizaine en deux, feuilles 0 à 4, puis 5 à 9.
+
+```{=latex}
+\begin{center}\small\setlength{\fboxsep}{7pt}\fbox{\begin{tabular}{r|l}
+0&3 4 5 6 6 7 7 8 8 9 9\\ 1&0 0 1 2 2 3 4 5 6 7 9\\ 2&1 5
+\end{tabular}}\hspace{14mm}\fbox{\begin{tabular}{r|l}
+0&3 4\\ 0&5 6 6 7 7 8 8 9 9\\ 1&0 0 1 2 2 3 4\\ 1&5 6 7 9\\ 2&1\\ 2&5
+\end{tabular}}\end{center}
+```
+
+3. Chaque valeur : le minimum 3, le maximum 25, et aussi la 12^e^ et la 13^e^ valeur, 10 et 10.
+
+### Échelle logarithmique
+
+::: {#exr-doublement}
+## Doubler
+
+Entre 1964 et 2024, la population de l'Algérie a été multipliée par 3,844.
+
+1. Quel est le taux annuel moyen ?
+2. À ce taux, en combien d'années une population double-t-elle ?
+3. Montrer que, sur un axe logarithmique, tous les doublements ont la même hauteur.
+:::
+
+**Solution.**
+
+1. $1+r=3{,}844^{1/60}=e^{\frac{1{,}3465}{60}}\approx1{,}0227$ : $2{,}27\ \%$ par an.
+2. $(1+r)^t=2$ donne $t=\frac{\ln2}{\ln(1+r)}\approx\frac{0{,}6931}{0{,}02244}\approx30{,}9$ ans.
+3. Doubler, c'est passer de $x$ à $2x$ : la distance est $k\log_{10}2$, la même pour tout $x$ ([proposition @prp-log]).
+
+```r
+r <- (46814308 / 12179813)^(1/60) - 1
+round(c(taux = 100 * r, doublement = log(2) / log(1 + r)), 2)
+#>       taux doublement
+#>       2.27      30.89
+```
+
+```python
+from math import log
+r = (46814308 / 12179813) ** (1 / 60) - 1
+print(round(100 * r, 2), round(log(2) / log(1 + r), 2))
+#> 2.27 30.89
+```
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-deuxaxes] | Changement affine | Pourquoi un graphique à deux axes peut tout montrer |
+| [-@exr-carres] | Intégrale sur une classe | La correction de Sheppard pour la variance |
+| [-@exr-fd] | Largeur des classes | La règle de Freedman et Diaconis |
+| [-@exr-pareto] | Échelle log–log | Reconnaître une loi de puissance |
+| [-@exr-perte] | Échelle semi-log | Prévoir la fin d'un entraînement |
+| [-@exr-fenetre] | Aire égale à 1 | De l'histogramme à l'estimateur à noyau |
+
+: {tbl-colwidths="[14,34,52]"}
+
+::: {#exr-deuxaxes}
+## Le graphique à deux axes
+
+On dessine deux séries $x_t$ et $y_t$, non constantes, chacune avec son axe vertical : l'un à gauche, l'autre à droite.
+
+1. Montrer que l'on peut choisir chaque axe pour que sa courbe occupe exactement la hauteur du dessin.
+2. Montrer que, si $x_1\ne x_T$ et $y_1\neq y_T$ avec des variations de même sens, on peut faire coïncider les deux courbes en $t=1$ et en $t=T$.
+3. Que conclure d'un dessin où les deux courbes « se suivent » ?
+:::
+
+**Solution.**
+
+1. La hauteur dessinée est $H(x)=\frac{x-m}{M-m}$, avec $m=\min x_t$ et $M=\max x_t$. Elle va de 0 à 1. On fait de même pour $y$.
+2. On garde l'axe de $x$, et l'on cherche $H(y)=\alpha y+\beta$ tel que $H(y_1)=x_1$ et $H(y_T)=x_T$. Il faut $\alpha=\frac{x_T-x_1}{y_T-y_1}$, positif puisque les variations ont le même sens, et $\beta=x_1-\alpha y_1$. C'est un axe
+   gradué tout à fait régulier.
+3. Rien, pour ce qui est des extrémités : le dessinateur les a fait coïncider. Deux graphiques séparés, ou deux indices de base 100 à la même date, sont plus honnêtes.
+
+::: {#exr-carres}
+## L'histogramme gonfle la variance
+
+On note $\sigma_h^2=\int(x-\overline x_c)^2h(x)\,dx$ et $\sigma_c^2=\sum_kf_k(c_k-\overline x_c)^2$.
+
+1. Pour une classe de centre $c$ et d'amplitude $A$, montrer que $\frac1A\int_{c-A/2}^{c+A/2}(x-m)^2dx=(c-m)^2+\frac{A^2}{12}$.
+2. En déduire $\sigma_h^2=\sigma_c^2+\frac{A^2}{12}$ si toutes les classes ont l'amplitude $A$.
+3. Calculer l'écart pour $A=10$. Est-il négligeable si $\sigma_c^2=190$ ?
+:::
+
+**Solution.**
+
+1. On pose $x=c+s$ : $\frac1A\int_{-A/2}^{A/2}(c-m+s)^2ds=(c-m)^2+\frac{2(c-m)}A\int_{-A/2}^{A/2}s\,ds+\frac1A\int_{-A/2}^{A/2}s^2ds$. La première intégrale est nulle par symétrie. La seconde vaut $\frac{2}{3}\left(\frac A2\right)^3=\frac{A^3}{12}$.
+2. On multiplie par $f_k$ et l'on additionne, avec $m=\overline x_c$ et $\sum f_k=1$.
+3. $\frac{100}{12}\approx8{,}33$, soit environ $4\ \%$ de 190. L'écart est petit, mais il grandit avec le **carré** de l'amplitude.
+
+::: {#exr-fd}
+## Une règle pour la largeur des classes
+
+Freedman et Diaconis [-@freedman1981] proposent l'amplitude $A=\dfrac{2\,I}{n^{1/3}}$, où $I$ est la largeur de l'intervalle qui contient la moitié centrale des données.
+
+1. Pour l'urbanisation, $n=48$ et $I\approx13{,}6$. Calculer $A$, puis le nombre de classes, sachant que l'étendue est $59{,}71$.
+2. Comparer avec la règle de Sturges.
+3. Si $n$ est multiplié par 1 000, que deviennent les deux nombres de classes, à étendue égale ?
+:::
+
+**Solution.**
+
+1. $48^{1/3}\approx3{,}634$, donc $A\approx\frac{27{,}2}{3{,}634}\approx7{,}5$ et $\frac{59{,}71}{7{,}5}\approx8$ classes.
+2. Sturges en proposait 7 : les deux règles sont voisines pour un petit fichier.
+3. Freedman–Diaconis : $A$ est divisé par $1000^{1/3}=10$, donc dix fois plus de classes, environ 80. Sturges : $\log_21000\approx10$ classes de plus, soit 17. Sur de grands fichiers, Sturges lisse beaucoup trop.
+
+::: {#exr-pareto}
+## Reconnaître une loi de puissance
+
+Dans une population d'entreprises, la proportion de celles dont la taille dépasse $x$ est $S(x)=\left(\frac mx\right)^\alpha$ pour $x\ge m$, avec $m>0$ et $\alpha>0$.
+
+1. Montrer que les points $(\log_{10}x,\log_{10}S(x))$ sont alignés. Quelle est la pente ?
+2. On lit $S(10)=0{,}2$ et $S(100)=0{,}01$. Calculer $\alpha$ et $m$.
+3. Que devient $S$ quand la taille double ?
+:::
+
+**Solution.**
+
+1. $\log_{10}S(x)=\alpha\log_{10}m-\alpha\log_{10}x$ : une droite de pente $-\alpha$.
+2. $\alpha=\frac{\log_{10}0{,}2-\log_{10}0{,}01}{\log_{10}100-\log_{10}10}=\log_{10}20\approx1{,}301$. Puis $\left(\frac m{10}\right)^\alpha=0{,}2$ donne $m=10\times0{,}2^{1/1{,}301}\approx2{,}90$.
+3. $\frac{S(2x)}{S(x)}=2^{-\alpha}\approx0{,}406$, quel que soit $x$ : la même règle vaut pour les petites et les grandes. C'est la marque d'une loi de puissance, que le chapitre 6 retrouvera avec les inégalités.
+
+```r
+a <- log10(0.2 / 0.01)
+round(c(alpha = a, m = 10 * 0.2^(1 / a), double = 2^(-a)), 3)
+#>  alpha      m double
+#>  1.301  2.902  0.406
+```
+
+```python
+from math import log10
+a = log10(0.2 / 0.01)
+print(round(a, 3), round(10 * 0.2 ** (1 / a), 3), round(2 ** -a, 3))
+#> 1.301 2.902 0.406
+```
+
+::: {#exr-perte}
+## Quand arrêter l'entraînement ?
+
+L'erreur d'un réseau est relevée toutes les 10 étapes (exemple construit) : 0,80 ; 0,40 ; 0,20 ; 0,10, aux étapes 0, 10, 20, 30.
+
+1. Montrer que les points sont alignés sur un axe logarithmique, et écrire l'erreur $e(t)$.
+2. À quelle étape l'erreur passerait-elle sous 0,01, si ce rythme continuait ?
+3. En réalité, l'erreur est de 0,09 à l'étape 40 et de 0,088 à l'étape 50. Comment le voit-on sur le dessin ?
+:::
+
+**Solution.**
+
+1. Elle est divisée par 2 toutes les 10 étapes : $e(t)=0{,}8\times2^{-t/10}$, et $\log_{10}e(t)$ est affine en $t$.
+2. $0{,}8\times2^{-t/10}<0{,}01\iff2^{t/10}>80\iff t>10\log_280\approx63{,}2$ : à l'étape 64.
+3. Les points quittent la droite et s'aplatissent : on attendait $0{,}05$ et $0{,}025$. L'apprentissage plafonne. Sur un axe ordinaire, ces écarts seraient à peine visibles.
+
+::: {#exr-fenetre}
+## La fenêtre qui glisse
+
+Pour des données $x_1,\dots,x_n$ et $\lambda>0$, on pose
+$$\hat f(x)=\frac{\text{nombre de }x_i\text{ tels que }|x-x_i|<\lambda}{2\lambda n}.$$
+
+1. Expliquer pourquoi c'est un histogramme dont la classe suit le point $x$.
+2. Montrer que $\int_{-\infty}^{+\infty}\hat f(x)\,dx=1$.
+3. Pour l'urbanisation, avec $\lambda=5$, 16 wilayas ont un taux strictement compris entre 55 % et 65 %. Calculer $\hat f(60)$, et comparer avec les deux histogrammes d'amplitude 10 de la [figure @fig-classes].
+:::
+
+**Solution.**
+
+1. La classe $]x-\lambda,x+\lambda[$ est centrée en $x$, d'amplitude $2\lambda$. $\hat f(x)$ est sa fréquence divisée par son amplitude : une densité. Il n'y a plus de point de départ à choisir.
+2. $\hat f(x)=\frac1n\sum_i\frac1{2\lambda}\mathbf 1_{|x-x_i|<\lambda}$. Chaque terme est un rectangle de base $2\lambda$ et de hauteur $\frac1{2\lambda}$, d'aire 1. La moyenne de $n$ aires égales à 1 vaut 1.
+3. $\hat f(60)=\frac{16}{10\times48}\approx3{,}33\ \%$ par point. C'est la hauteur de la classe $[55,65[$ du deuxième dessin. Le premier dessin, lui, hésite en 60 entre $2{,}71$ et $3{,}54$.
+
+En remplaçant le rectangle par une bosse lisse d'aire 1, on obtient l'**estimateur à noyau**, l'un des outils de base de l'apprentissage statistique.
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Un histogramme est un diagramme en barres dont les barres se touchent.
+2. Une modalité de fréquence 12,5 % occupe un secteur de 45°.
+3. Si l'on double le rayon d'un disque, on représente une valeur double.
+4. L'axe d'une courbe doit toujours commencer à zéro.
+5. Dans un histogramme, une classe deux fois plus large et de même hauteur contient deux fois plus d'unités.
+6. La courbe cumulée passe par les points (centre de la classe, fréquence cumulée).
+7. Sur un axe logarithmique, la distance de 1 à 10 est égale à la distance de 10 à 100.
+8. Une droite montante sur un axe logarithmique traduit une augmentation de la même quantité chaque année.
+
+**Corrigé.** 1. Faux : on y lit des aires, sur un axe gradué, avec des densités en hauteur. 2. Vrai : $0{,}125\times360=45$. 3. Faux : l'aire est multipliée par 4. 4. Faux : la règle vaut pour les barres. 5. Vrai : l'aire double.
+6. Faux : la borne **supérieure**. 7. Vrai : même rapport, 10. 8. Faux : du même **pourcentage**.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+La durée d'attente de 80 clients à un guichet, en minutes (exemple construit) :
+
+| Durée | $[0,5[$ | $[5,10[$ | $[10,20[$ | $[20,40[$ |
+|:--|--:|--:|--:|--:|
+| Effectif | 24 | 28 | 20 | 8 |
+
+1. Calculer les fréquences et les densités, puis tracer l'histogramme. (8 points)
+2. Quelle proportion attend entre 8 et 15 minutes ? (4 points)
+3. Tracer la courbe cumulée. Sous quelle durée attend la moitié des clients ? (5 points)
+4. Le directeur affirme : « La classe la plus fréquente est $[5,10[$, donc la plupart des clients attendent de 5 à 10 minutes. » Commenter. (3 points)
+
+**Corrigé.** 1. $f=0{,}30 ; 0{,}35 ; 0{,}25 ; 0{,}10$ et $d=0{,}06 ; 0{,}07 ; 0{,}025 ; 0{,}005$ par minute. 2. $2\times0{,}07+5\times0{,}025=0{,}14+0{,}125=26{,}5\ \%$. 3. Points $(0,0),(5 ; 0{,}30),(10 ; 0{,}65),(20 ; 0{,}90),(40,1)$ ;
+$x_{0{,}5}=5+5\times\frac{0{,}20}{0{,}35}\approx7{,}9$ minutes. 4. C'est bien la classe la plus dense, mais elle ne contient que 35 % des clients : « la plupart » est faux.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (5 points).** Un journal présente les ventes de deux marques, 30 000 et 20 000 unités, par deux bouteilles dessinées à la même forme, l'une 1,5 fois plus haute que l'autre.
+
+1. Quel est le rapport des aires dessinées ? (2 points)
+2. Calculer le facteur d'exagération. (1 point)
+3. Quel rapport de hauteurs aurait donné des aires justes ? Proposer un meilleur graphique. (2 points)
+
+**Exercice 2 (8 points).** Les surfaces de 250 exploitations agricoles, en hectares (exemple construit) :
+
+| Surface | $[0,2[$ | $[2,5[$ | $[5,10[$ | $[10,30[$ | $[30,50[$ |
+|:--|--:|--:|--:|--:|--:|
+| Effectif | 60 | 75 | 65 | 40 | 10 |
+
+1. Tracer l'histogramme. (3 points)
+2. Estimer la proportion d'exploitations entre 4 et 20 hectares. (2 points)
+3. Déterminer la surface sous laquelle se trouve la moitié des exploitations. (1,5 point)
+4. Déterminer le point d'équilibre de l'histogramme. Le comparer à la réponse précédente. (1,5 point)
+
+**Exercice 3 (7 points).** Le chiffre d'affaires d'une entreprise double tous les 5 ans depuis 2006, où il valait 10 millions de dinars.
+
+1. Écrire $y_t$, où $t$ est le nombre d'années depuis 2006. Quel est le taux annuel ? (2 points)
+2. Montrer que la courbe est une droite sur un axe logarithmique, et donner sa pente. (2 points)
+3. Une concurrente gagne 6 millions par an depuis 2006, à partir de 40 millions. Laquelle paraît la plus dynamique sur un axe ordinaire en 2011 ? sur un axe logarithmique ? (1,5 point)
+4. Montrer que la première rattrape exactement la seconde en 2026. (1,5 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. La forme est la même, donc la largeur est aussi multipliée par 1,5 : le rapport des aires est $1{,}5^2=2{,}25$. 2. Le vrai rapport est $1{,}5$ : $E=1{,}5$. 3. $\sqrt{1{,}5}\approx1{,}22$. Deux barres, à partir de zéro, sont préférables.
+
+*Exercice 2.* 1. $f=0{,}24 ; 0{,}30 ; 0{,}26 ; 0{,}16 ; 0{,}04$ et $d=0{,}12 ; 0{,}10 ; 0{,}052 ; 0{,}008 ; 0{,}002$ par hectare. 2. $1\times0{,}10+5\times0{,}052+10\times0{,}008=0{,}10+0{,}26+0{,}08=44\ \%$. 3. $F(2)=0{,}24$ et $F(5)=0{,}54$ :
+$x_{0{,}5}=2+3\times\frac{0{,}26}{0{,}30}=4{,}6$ ha. 4. $0{,}24\cdot1+0{,}30\cdot3{,}5+0{,}26\cdot7{,}5+0{,}16\cdot20+0{,}04\cdot40=0{,}24+1{,}05+1{,}95+3{,}2+1{,}6=8{,}04$ ha. Il est bien plus à droite : quelques grandes exploitations tirent l'équilibre vers elles.
+
+*Exercice 3.* 1. $y_t=10\times2^{t/5}$ ; taux $2^{1/5}-1\approx14{,}9\ \%$. 2. $\log_{10}y_t=1+\frac{\log_{10}2}5t$, de pente $\approx0{,}0602$. 3. En 2011, la première gagne environ $20\,(2^{1/5}-1)\approx3$ millions par an, la seconde 6 : la seconde monte plus vite sur
+un axe ordinaire. Sur un axe logarithmique, on compare $14{,}9\ \%$ à $\frac6{70}\approx8{,}6\ \%$ : la première. 4. En 2026, $t=20$ : $10\times2^4=160$ millions pour la première, $40+120=160$ pour la seconde. Avant cette date, la première est au-dessous (en 2021 : 80 contre 130) ; après, elle passe devant.
+
+### Problème : les 48 populations en échelle logarithmique {.unnumbered}
+
+On range les 48 populations de wilayas, en milliers d'habitants, dans des classes qui doublent :
+
+| $x$ | $[25,50[$ | $[50,100[$ | $[100,200[$ | $[200,400[$ | $[400,800[$ | $[800,1600[$ | $[1600,3200[$ |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Effectif | 1 | 1 | 2 | 8 | 20 | 15 | 1 |
+
+1. Montrer que ces classes ont la même longueur sur un axe logarithmique.
+2. Calculer les densités ordinaires, en wilayas par millier d'habitants, des classes $[200,400[$, $[400,800[$ et $[800,1600[$. La classe la plus dense est-elle la plus haute sur l'axe logarithmique ?
+3. Le **centre logarithmique** de $[a,2a[$ est le point au milieu sur l'axe logarithmique. Montrer que c'est $a\sqrt2$.
+4. On pose $z=\log_2\frac x{25}$. Calculer la moyenne des $z$ par les centres, puis la valeur de $x$ correspondante.
+5. Cette valeur est proche de 573, la **moyenne géométrique** exacte. Or la moyenne ordinaire est 710. Pourquoi cet écart ?
+
+**Corrigé.**
+
+1. La longueur de $[a,2a[$ est $k\log_{10}\frac{2a}a=k\log_{10}2$.
+2. $\frac8{200}=0{,}040$ ; $\frac{20}{400}=0{,}050$ ; $\frac{15}{800}\approx0{,}019$. Ici la réponse est oui : $[400,800[$ est la plus dense et la plus haute. Mais les classes suivantes changent d'ordre : $[800,1600[$ a presque deux fois plus de wilayas que $[200,400[$, et une densité ordinaire
+   deux fois plus faible.
+3. Le milieu $m$ vérifie $\log m=\frac{\log a+\log2a}2=\log\sqrt{2a^2}$, donc $m=a\sqrt2$.
+4. Les centres en $z$ sont $0{,}5 ; 1{,}5 ; \dots ; 6{,}5$ :
+$$\overline z=\frac{1\cdot0{,}5+1\cdot1{,}5+2\cdot2{,}5+8\cdot3{,}5+20\cdot4{,}5+15\cdot5{,}5+1\cdot6{,}5}{48}=\frac{214}{48}\approx4{,}458,$$
+   puis $x=25\times2^{4{,}458}\approx549{,}6$ milliers.
+5. La moyenne ordinaire additionne des habitants : Alger y pèse 2 988, soit 61 fois Tindouf. La moyenne des logarithmes additionne des ordres de grandeur : Alger n'y pèse que quelques unités de plus. Le chapitre 3 démontrera que la moyenne géométrique ne dépasse jamais la
+   moyenne arithmétique.
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv")$population / 1000
+n <- table(cut(p, 25 * 2^(0:7), right = FALSE))
+as.vector(n)
+z <- sum(n * (0:6 + 0.5)) / 48
+round(c(par_classes = 25 * 2^z, geometrique = exp(mean(log(p))), ordinaire = mean(p)), 1)
+#> [1]  1  1  2  8 20 15  1
+#> par_classes geometrique   ordinaire
+#>       549.6       573.0       710.0
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+p = np.array([int(r["population"]) for r in w]) / 1000
+n, _ = np.histogram(p, 25 * 2.0 ** np.arange(8))
+z = (n * (np.arange(7) + 0.5)).sum() / 48
+print(n, (25 * 2 ** z).round(1), np.exp(np.log(p).mean()).round(1), p.mean().round(1))
+#> [ 1  1  2  8 20 15  1] 549.6 573.0 710.0
+```
