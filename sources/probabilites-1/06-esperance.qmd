@@ -1,0 +1,815 @@
+# Espérance et variance {#sec-esperance}
+
+On lance une pièce équilibrée jusqu'à la première face. Si elle sort au premier coup, vous recevez 1 ducat ; au deuxième, 2 ducats ; au troisième, 4 ; puis 8, 16, 32, en doublant à chaque fois. Combien êtes-vous prêt à payer pour jouer ?
+
+Le calcul habituel consiste à multiplier chaque gain par sa probabilité, puis à additionner :
+$$1\times\frac12+2\times\frac14+4\times\frac18+8\times\frac1{16}+\dots=\frac12+\frac12+\frac12+\frac12+\dots=+\infty.$$
+Il faudrait accepter n'importe quel prix. Personne ne paierait pourtant 100 ducats, avec raison : trois fois sur quatre, on gagne 2 ducats ou moins. Nicolas Bernoulli pose ce type de problème en 1713 ; son cousin Daniel en propose une solution en 1738, dans une revue de Saint-Pétersbourg [@plato_petersbourg].
+
+Résumer une loi par **un** nombre, sa moyenne, est donc très utile, et parfois trompeur. Ce chapitre construit cette moyenne, l'**espérance**. Il mesure ensuite ce qu'elle cache, par la **variance**. Enfin, il apprend à la recalculer quand on reçoit une information : c'est l'**espérance conditionnelle**, le cœur de l'économétrie.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b,fill=peche](e) at (-5,0){\textbf{Espérance}\\où se place la loi ?};
+\node[b](v) at (0,0){\textbf{Variance}\\à quel point s'étale-t-elle ?};
+\node[b](c) at (5,0){\textbf{Covariance}\\deux variables varient-elles ensemble ?};
+\node[b](u) at (-5,-2.4){\textbf{Transformer}\\$E(g(X))$, utilité};
+\node[b](p) at (0,-2.4){\textbf{Diversifier}\\variance d'une somme};
+\node[b](k) at (5,-2.4){\textbf{Conditionner}\\$E(Y\mid X)$, prévoir};
+\draw[->](e)--(v);\draw[->](v)--(c);\draw[->](e)--(u);\draw[->](v)--(p);\draw[->](c)--(k);
+\end{tikzpicture}
+```
+
+Carte du chapitre. En haut, les trois mesures ; en bas, ce que l'on en fait.
+:::
+
+::: {.reperes titre="la valeur d'une chance"}
+**1657.** Christiaan Huygens publie *De ratiociniis in ludo aleae*, considéré comme le premier livre imprimé de calcul des probabilités. Première proposition : attendre $a$ ou $b$, à chances égales, vaut $(a+b)/2$ [@huygens1657].
+
+**1713–1738.** Nicolas Bernoulli pose le problème, Daniel Bernoulli introduit l'idée d'**utilité** [@bernoulli1738].
+
+**1969.** J. M. Bates et Clive Granger montrent que combiner deux prévisions peut faire mieux que la meilleure des deux. C'est un calcul de variance [@bates1969].
+:::
+
+```{=latex}
+\begin{portrait}{l’horloger qui calcula l’attente}{CH}{\textbf{C. Huygens}\\1629–1695\\[3pt]La Haye, Paris}\tcblower
+```
+
+Huygens découvre Titan, comprend la forme des anneaux de Saturne et fait breveter la première horloge à pendule. En 1655, à Paris, il apprend que Pascal et Fermat ont échangé des lettres sur les jeux de hasard. Rentré en Hollande, il refait les calculs à sa façon et en tire un petit traité. Plus tard, Colbert l'appelle à l'Académie royale des sciences [@mactutor_huygens].
+
+**Dans ce chapitre.** L'espérance, et une formule de la variance que l'on enseigne sous les noms de König et Huygens.
+
+```{=latex}
+\end{portrait}
+```
+
+## L'espérance {#sec-esp}
+
+### La définition
+
+::: {#def-esperance}
+## Espérance
+
+Soit $X$ une variable aléatoire sur un univers fini ou dénombrable, de poids $p(\omega)$. Si $\sum_\omega|X(\omega)|\,p(\omega)$ est finie, on dit que $X$ a une espérance, et l'on pose
+$$E(X)=\sum_{\omega\in\Omega}X(\omega)\,p(\omega).$$
+:::
+
+La condition sur les valeurs absolues assure que la somme ne dépend pas de l'ordre des termes. Elle est toujours vraie si $\Omega$ est fini. **Dans la suite, toutes les espérances écrites sont supposées exister.**
+
+::: {#thm-transfert}
+## Formule de transfert
+
+Pour toute fonction $g:\mathbb R\to\mathbb R$, si l'un des deux membres existe,
+$$E(g(X))=\sum_{x\in X(\Omega)}g(x)\,P(X=x).$$
+En particulier, $E(X)=\sum_xx\,P(X=x)$ : l'espérance ne dépend que de la **loi** de $X$.
+:::
+
+::: {.proof}
+On regroupe les $\omega$ selon la valeur $x=X(\omega)$. Dans chaque groupe, $g(X(\omega))$ vaut $g(x)$, et la somme des poids est $P(X=x)$. Ce regroupement est permis quand la somme des valeurs absolues est finie ; on admet ce résultat sur les séries.
+:::
+
+::: {#exm-demande6}
+## La demande moyenne
+
+La demande $D$ du chapitre 5 prend les valeurs $0,1,2,3,4$ avec les probabilités $0{,}1$ ; $0{,}3$ ; $0{,}3$ ; $0{,}2$ ; $0{,}1$. Calculer $E(D)$, puis l'espérance des ventes $V=\min(D,2)$ avec un stock de 2.
+:::
+
+**Résolution.** $E(D)=0+0{,}3+0{,}6+0{,}6+0{,}4=1{,}9$. Pour $V$, inutile de chercher sa loi : $E(V)=0\times0{,}1+1\times0{,}3+2\times(0{,}3+0{,}2+0{,}1)=1{,}5$.
+
+::: {#fig-balance}
+```{=latex}
+\begin{tikzpicture}[x=20mm,y=52mm]
+\draw[encre,line width=1.1pt](-.5,0)--(4.5,0);
+\foreach \d/\p/\l in {0/.1/{0,1},1/.3/{0,3},2/.3/{0,3},3/.2/{0,2},4/.1/{0,1}}{\fill[bleuclair,draw=bleu](\d-.22,0)rectangle(\d+.22,\p);\node[above,font=\scriptsize]at(\d,\p){\l};\node[above,font=\small\bfseries]at(\d,-.005){\d};}
+\fill[orange2](1.9,-.01)--(1.78,-.1)--(2.02,-.1)--cycle;
+\node[orange2,right,font=\small]at(2.12,-.095){$E(D)=1{,}9$};
+\end{tikzpicture}
+```
+
+L'espérance est le point d'équilibre : une règle portant ces blocs tiendrait sur la pointe. Ce point n'est pas forcément une valeur possible.
+:::
+
+::: {.attention titre="l'espérance n'est pas ce que l'on attend"}
+On ne vendra jamais 1,9 article en un jour. L'espérance n'est ni la valeur la plus probable, ni la médiane, ni une promesse. C'est ce que donnerait, à la longue, la **moyenne** de très nombreuses répétitions. Le chapitre 8 le démontrera.
+:::
+
+### Les règles de calcul
+
+::: {#prp-linearite}
+## Linéarité et positivité
+
+Soit $X$ et $Y$ sur le même univers, $a$ et $b$ des réels.
+
+1. $E(aX+bY)=aE(X)+bE(Y)$, **que $X$ et $Y$ soient indépendantes ou non**. De même, $E(X+b)=E(X)+b$.
+2. Si $X\le Y$, alors $E(X)\le E(Y)$.
+3. Pour un événement $A$, on note $\mathbf 1_A$ la variable qui vaut 1 si $A$ est réalisé, et 0 sinon. Alors $E(\mathbf 1_A)=P(A)$.
+4. Si $X$ et $Y$ sont **indépendantes**, $E(XY)=E(X)\,E(Y)$.
+:::
+
+::: {.proof}
+*Points 1 et 2.* On les lit sur la somme de la définition, terme à terme en $\omega$.
+
+*Point 3.* $E(\mathbf 1_A)=1\times P(A)+0\times P(A^c)$.
+
+*Point 4.* En regroupant selon les valeurs du couple, $E(XY)=\sum_x\sum_yxy\,P(X=x)P(Y=y)$, et la somme double se factorise.
+:::
+
+Le point 1 est l'outil le plus puissant du chapitre. Il permet de calculer la moyenne d'une variable compliquée **sans connaître sa loi**, en la découpant en indicatrices.
+
+::: {#exm-succes}
+## Le nombre moyen de succès
+
+Calculer l'espérance du nombre $S$ de succès en $n$ épreuves de Bernoulli, de probabilité $p$.
+:::
+
+**Résolution.** $S=\mathbf 1_{A_1}+\dots+\mathbf 1_{A_n}$, où $A_i$ est « l'épreuve $i$ réussit ». Donc $E(S)=np$. On n'a utilisé ni la formule de la loi, ni même l'indépendance.
+
+::: {#prp-queue}
+## Sommer les queues
+
+Si $X$ ne prend que des valeurs entières positives ou nulles, $E(X)=\displaystyle\sum_{k\ge0}P(X>k)$.
+:::
+
+::: {.proof}
+$X=\sum_{k\ge0}\mathbf 1_{\{X>k\}}$, car si $X=x$, les $x$ indicatrices de rangs $0,\dots,x-1$ valent 1 et les autres 0. On prend l'espérance ; tous les termes étant positifs, l'ordre des sommes est libre.
+:::
+
+::: {#exm-attente6}
+## Attendre un succès
+
+Quelle est l'espérance du rang $T$ du premier succès, dans des épreuves indépendantes de probabilité $p>0$ ?
+:::
+
+**Résolution.** $P(T>k)=q^k$, avec $q=1-p$ ([exercice @exr-attente5]). Donc $E(T)=\sum_{k\ge0}q^k=\frac1{1-q}=\frac1p$. On attend un six pendant 6 lancers, en moyenne. Pour une crue de probabilité annuelle $0{,}01$, on attend 100 ans en moyenne ; d'où le nom de « crue centennale », qui n'interdit pas d'en voir deux en dix ans.
+
+### Combien de chars ?
+
+::: {#exm-chars6}
+## La bonne estimation
+
+On tire $n$ numéros distincts parmi $1,\dots,N$. Calculer l'espérance du plus grand, $M$. En déduire une estimation de $N$, et l'appliquer aux numéros 17, 29, 52 et 68.
+:::
+
+**Résolution.** On sait que $P(M=m)=\binom{m-1}{n-1}/\binom Nn$ ([exemple @exm-chars]). Or $m\binom{m-1}{n-1}=n\binom mn$, et la somme des $\binom mn$ pour $m$ de $n$ à $N$ est $\binom{N+1}{n+1}$ ([exercice @exr-vraisemblance]). Donc
+$$E(M)=\frac{n\binom{N+1}{n+1}}{\binom Nn}=\frac{n\,(N+1)}{n+1}.$$
+En moyenne, $M$ est trop petit. On corrige en résolvant : $\widehat N=\frac{n+1}nM-1$ vérifie $E(\widehat N)=N$. On dit que cette estimation est **sans biais**. Ici, $\widehat N=\frac54\times68-1=84$.
+
+::: {.lecture titre="pourquoi 5/4 ?"}
+Quatre numéros découpent la suite de 1 à $N$ en cinq morceaux, qui ont en moyenne la même longueur. On ne voit pas le dernier morceau, celui qui suit 68. On l'estime par la longueur moyenne des autres.
+:::
+
+```r
+set.seed(1657)
+N <- 100; n <- 4
+M <- replicate(50000, max(sample(N, n)))
+c(moyenne_M = mean(M), exacte = n * (N + 1) / (n + 1), estimation = mean((n + 1) / n * M - 1))
+d <- 0:4; p <- c(0.1, 0.3, 0.3, 0.2, 0.1)
+c(sum(d * p), sum(1 - cumsum(p)), sum(pmin(d, 2) * p))
+#>  moyenne_M     exacte estimation
+#>   80.76518   80.80000   99.95647
+#> [1] 1.9 1.9 1.5
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1713)
+for essai in range(3):
+    T = rng.geometric(0.5, size=1_000_000)
+    g = 2.0 ** (T - 1)
+    print(round(g[:1000].mean(), 1), round(g.mean(), 1), g.max(), np.quantile(g, 0.9))
+#> 7.7 9.0 262144.0 8.0
+#> 5.6 11.2 524288.0 8.0
+#> 8.6 9.5 524288.0 8.0
+```
+
+Le bloc Python joue au jeu de Saint-Pétersbourg. La moyenne ne se stabilise pas, car un seul gain énorme la change. Le quantile d'ordre $0{,}9$, lui, ne bouge pas : neuf fois sur dix, on gagne 8 ducats au plus.
+
+## Transformer : l'inégalité de Jensen et l'utilité {#sec-jensen}
+
+En général, $E(g(X))\ne g(E(X))$. Pour une fonction **convexe**, dont le graphe est au-dessus de ses tangentes, on connaît le sens de l'écart.
+
+::: {#thm-jensen}
+## Inégalité de Jensen
+
+Soit $g$ dérivable et convexe sur un intervalle $I$ ouvert contenant les valeurs de $X$. Alors $E(g(X))\ge g(E(X))$. Si $g$ est concave, l'inégalité est renversée.
+:::
+
+::: {.proof}
+Soit $m=E(X)$ ; $m$ est dans $I$, comme moyenne de points de $I$. La courbe est au-dessus de sa tangente en $m$ : $g(X)\ge g(m)+g'(m)(X-m)$. On prend l'espérance des deux membres ; $E(X-m)=0$. Pour $g$ concave, on applique le résultat à $-g$.
+:::
+
+Trois conséquences : $E(X^2)\ge E(X)^2$ ; pour $X>0$, $E\left(\frac1X\right)\ge\frac1{E(X)}$ et $E(\ln X)\le\ln E(X)$.
+
+::: {#exm-petersbourg}
+## La solution de Daniel Bernoulli
+
+Un ducat de plus compte moins pour un riche que pour un pauvre. Bernoulli mesure donc la satisfaction par le **logarithme** de la richesse. Pour une personne qui ne possède que le gain $G$ du jeu, calculer $E(\ln G)$, puis la somme certaine qui donne la même satisfaction.
+:::
+
+**Résolution.** $G=2^{k-1}$ avec la probabilité $2^{-k}$, donc
+$$E(\ln G)=\ln2\sum_{k\ge1}\frac{k-1}{2^k}=\ln2\,(E(T)-1)=\ln2,$$
+car $E(T)=2$. La somme cherchée est $e^{\ln2}=2$ ducats. L'infini a disparu.
+
+Une autre réponse est plus terre à terre : aucune banque ne peut payer l'infini. Si elle possède $2^{20}$ ducats, soit un peu plus d'un million, et paie au plus cette somme, l'espérance devient $\frac{21}2+2^{20}\times2^{-21}=11$ ducats.
+
+::: {#fig-utilite}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.72\linewidth,height=62mm,xmin=25,xmax=112,ymin=3.3,ymax=4.8,xtick={40,63.2,70,100},xticklabels={40,{63,2\ \ },{\ \ 70},100},ytick={3.689,4.147,4.605},yticklabels={$\ln40$,moyenne,$\ln100$},xlabel={richesse},domain=27:110,samples=80]
+\addplot[bleu,line width=1.3pt]{ln(x)};
+\addplot[orange2,line width=1pt] coordinates {(40,3.689)(100,4.605)};
+\addplot[gris,densely dotted] coordinates {(25,4.147)(70,4.147)(70,3.3)};
+\addplot[gris,densely dotted] coordinates {(63.2,4.147)(63.2,3.3)};
+\addplot[only marks,mark=*,mark size=1.8pt,encre] coordinates {(40,3.689)(100,4.605)(70,4.147)(63.2,4.147)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Une richesse de 40 ou de 100, à pile ou face. En moyenne, 70 ; mais la satisfaction moyenne est celle de 63,2 certains. L'écart, 6,8, est ce que l'on paierait pour éviter le risque.
+:::
+
+::: {.application titre="aversion au risque"}
+Une utilité concave décrit une personne qui n'aime pas le risque : par Jensen, elle préfère recevoir $E(X)$ à coup sûr plutôt que $X$. Tout le marché de l'assurance repose sur cet écart ([exercice @exr-assurance]). Mais c'est un **modèle** du comportement, pas une loi : on observe aussi des gens qui achètent le même jour un contrat d'assurance et un billet de loterie.
+:::
+
+## La variance {#sec-variance}
+
+### Mesurer l'étalement
+
+::: {#def-variance}
+## Variance, écart-type
+
+Si $E(X^2)$ est finie, la **variance** de $X$ est $V(X)=E\left[(X-E(X))^2\right]$. Son **écart-type** est $\sigma(X)=\sqrt{V(X)}$ ; il a la même unité que $X$.
+:::
+
+Si $E(X^2)$ est finie, $E(X)$ existe aussi, car $|X|\le1+X^2$.
+
+::: {#prp-variance}
+## Calculer une variance
+
+1. (König-Huygens) $V(X)=E(X^2)-E(X)^2$.
+2. $V(aX+b)=a^2V(X)$ et $\sigma(aX+b)=|a|\,\sigma(X)$.
+3. $V(X)=0$ si et seulement si $X$ est constante, sauf sur un ensemble de probabilité nulle.
+4. Pour tout réel $c$, $E\left[(X-c)^2\right]=V(X)+(E(X)-c)^2$. La meilleure constante, au sens de l'erreur quadratique moyenne, est donc $c=E(X)$.
+:::
+
+::: {.proof}
+Soit $m=E(X)$. *Point 4.* $(X-c)^2=(X-m)^2+2(m-c)(X-m)+(m-c)^2$, et $E(X-m)=0$. *Point 1.* On prend $c=0$. *Point 2.* $aX+b-(am+b)=a(X-m)$. *Point 3.* Une somme de termes positifs $(X(\omega)-m)^2p(\omega)$ est nulle si et seulement si chacun l'est.
+:::
+
+Ce sont exactement les formules de *Statistique descriptive I*. Une série de $n$ données est une loi qui donne le poids $\frac1n$ à chaque observation.
+
+::: {#exm-vardemande}
+## Suite
+
+Calculer la variance de la demande $D$. Les mêmes articles sont vendus 100 dinars ; quel est l'écart-type de la recette, si l'on peut toujours servir la demande ?
+:::
+
+**Résolution.** $E(D^2)=0{,}3+4\times0{,}3+9\times0{,}2+16\times0{,}1=4{,}9$. Donc $V(D)=4{,}9-1{,}9^2=1{,}29$ et $\sigma(D)\approx1{,}14$. La recette $100D$ a pour écart-type 114 dinars, et pour variance $12\,900$ dinars **au carré** : une unité que personne ne sait lire. On calcule avec la variance ; on parle avec l'écart-type.
+
+::: {.lecture titre="biais et variance"}
+Soit $T$ une estimation d'un nombre inconnu $\theta$. Le point 4, avec $c=\theta$, s'écrit
+$$\underbrace{E\left[(T-\theta)^2\right]}_{\text{erreur}}=\underbrace{V(T)}_{\text{instabilité}}+\underbrace{(E(T)-\theta)^2}_{\text{biais au carré}}.$$
+On peut se tromper en visant à côté, ou en tremblant. L'apprentissage automatique appelle cela le **compromis biais-variance** : accepter un petit biais pour trembler beaucoup moins ([exercice @exr-retrecir]).
+:::
+
+## La covariance {#sec-covariance}
+
+### Varier ensemble
+
+::: {#def-covariance}
+## Covariance, corrélation
+
+Si $E(X^2)$ et $E(Y^2)$ sont finies, la **covariance** de $X$ et $Y$ est
+$$\mathrm{Cov}(X,Y)=E\left[(X-E(X))(Y-E(Y))\right]=E(XY)-E(X)E(Y).$$
+Si les écarts-types ne sont pas nuls, le **coefficient de corrélation** est $\rho(X,Y)=\dfrac{\mathrm{Cov}(X,Y)}{\sigma(X)\,\sigma(Y)}$.
+:::
+
+::: {#prp-covariance}
+## Propriétés
+
+1. $\mathrm{Cov}(X,X)=V(X)$ ; la covariance est symétrique, et linéaire en chaque variable ; ajouter une constante ne la change pas.
+2. $V(X+Y)=V(X)+V(Y)+2\,\mathrm{Cov}(X,Y)$. Plus généralement, $V\left(\sum_iX_i\right)=\sum_iV(X_i)+2\sum_{i<j}\mathrm{Cov}(X_i,X_j)$.
+3. Si $X$ et $Y$ sont indépendantes, $\mathrm{Cov}(X,Y)=0$. **La réciproque est fausse.**
+4. Pour deux événements, $\mathrm{Cov}(\mathbf 1_A,\mathbf 1_B)=P(A\cap B)-P(A)P(B)$.
+:::
+
+::: {.proof}
+*Points 1 et 2.* On développe, et l'on applique la linéarité de l'espérance. *Point 3.* C'est le point 4 de la [proposition @prp-linearite]. Pour la réciproque, on reprend l'[exercice @exr-carre] : $X$ uniforme sur $\{-1,0,1\}$ et $Y=X^2$. Alors $E(XY)=E(X^3)=0$ et $E(X)=0$ : la covariance est nulle, et $Y$ dépend entièrement de $X$. *Point 4.* $\mathbf 1_A\mathbf 1_B=\mathbf 1_{A\cap B}$.
+:::
+
+Le point 4 donne la vraie portée de la [définition @def-independance] : pour deux événements, « indépendants » et « non corrélés » veulent dire la même chose. Pour deux variables, non.
+
+::: {#thm-droite}
+## La meilleure droite
+
+On suppose $V(X)>0$. Parmi toutes les droites, celle qui minimise $E\left[(Y-\alpha-\beta X)^2\right]$ a pour coefficients
+$$\beta=\frac{\mathrm{Cov}(X,Y)}{V(X)},\qquad\alpha=E(Y)-\beta E(X).$$
+L'erreur minimale est $V(Y)\,(1-\rho^2)$ si $V(Y)>0$. En particulier, $-1\le\rho\le1$, et $|\rho|=1$ si et seulement si $Y$ est une fonction affine de $X$, sauf sur un ensemble de probabilité nulle.
+:::
+
+::: {.proof}
+Pour $\beta$ fixé, la meilleure constante $\alpha$ est $E(Y-\beta X)$ ([proposition @prp-variance]), et l'erreur devient
+$$V(Y-\beta X)=V(Y)-2\beta\,\mathrm{Cov}(X,Y)+\beta^2V(X).$$
+Ce trinôme en $\beta$ est minimal en $\frac{\mathrm{Cov}(X,Y)}{V(X)}$, où il vaut $V(Y)-\frac{\mathrm{Cov}(X,Y)^2}{V(X)}=V(Y)(1-\rho^2)$. Une erreur quadratique est positive, donc $\rho^2\le1$ ; elle est nulle si et seulement si $Y=\alpha+\beta X$, sauf sur un ensemble de probabilité nulle.
+:::
+
+::: {.application titre="ce que la régression estime"}
+$\beta$ est un nombre fixe, qui ne dépend que de la loi du couple. Les moindres carrés de *Statistique descriptive II* en sont une copie, calculée sur des données. L'économétrie commence avec cette question : à quelle distance la copie est-elle de l'original ?
+:::
+
+### Diversifier
+
+::: {#prp-diversifier}
+## Variance d'une moyenne
+
+Soit $X_1,\dots,X_n$ de même variance $\sigma^2$, et telles que deux d'entre elles aient toujours la corrélation $\rho$. Alors
+$$V\left(\frac{X_1+\dots+X_n}n\right)=\sigma^2\left(\rho+\frac{1-\rho}n\right).$$
+Si elles sont indépendantes, cette variance est $\dfrac{\sigma^2}n$.
+:::
+
+::: {.proof}
+La somme a pour variance $n\sigma^2+n(n-1)\rho\sigma^2$. On divise par $n^2$.
+:::
+
+Le second terme disparaît quand $n$ augmente ; le premier **reste**. On peut acheter mille actions d'un même marché, entraîner mille arbres sur les mêmes données, interroger mille habitants d'un même quartier : la part commune du risque ne se diversifie pas.
+
+::: {#exm-deuxactifs}
+## Deux placements
+
+Deux placements ont des rendements d'écarts-types 10 et 20 (en %). On met une part $w$ dans le premier, $1-w$ dans le second. Trouver la part qui donne le risque le plus faible, s'ils ne sont pas corrélés.
+:::
+
+**Résolution.** $V(w)=100w^2+400(1-w)^2$, de dérivée $200w-800(1-w)$, nulle en $w=0{,}8$. Alors $V=64+16=80$, et l'écart-type est $8{,}9$ : moins que celui du placement le plus sûr. Ajouter un peu du placement **le plus risqué** a réduit le risque.
+
+::: {#fig-portefeuille}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.72\linewidth,height=60mm,xmin=0,xmax=1,ymin=0,ymax=21,xtick={0,.2,.4,.6,.8,1},xticklabels={0,{0,2},{0,4},{0,6},{0,8},1},ytick={0,5,10,15,20},xlabel={part $w$ du placement le moins risqué},ylabel={écart-type (\%)},domain=0:1,samples=101,clip=false]
+\addplot[gris,line width=1.1pt]{sqrt(100*x^2+400*(1-x)^2+2*200*.8*x*(1-x))};
+\addplot[bleu,line width=1.4pt]{sqrt(100*x^2+400*(1-x)^2)};
+\addplot[orange2,line width=1.1pt]{sqrt(max(0,100*x^2+400*(1-x)^2-2*200*.8*x*(1-x)))};
+\addplot[only marks,mark=*,mark size=1.8pt,bleu] coordinates {(.8,8.944)};
+\node[font=\small,gris,anchor=south west]at(axis cs:.42,14.6){$\rho=0{,}8$};
+\node[font=\small,bleu,anchor=north]at(axis cs:.57,9.7){$\rho=0$};
+\node[font=\small,orange2,anchor=north east]at(axis cs:.48,7.7){$\rho=-0{,}8$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le risque d'un mélange de deux placements, selon leur corrélation. Quand ils montent et descendent ensemble, mélanger ne sert presque à rien.
+:::
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+x <- w$urbanisation; y <- w$analphabetisme
+cv <- mean(x * y) - mean(x) * mean(y); vx <- mean(x^2) - mean(x)^2; vy <- mean(y^2) - mean(y)^2
+round(c(cov = cv, rho = cv / sqrt(vx * vy), pente = cv / vx, constante = mean(y) - cv / vx * mean(x)), 3)
+round(coef(lm(y ~ x)), 3)
+#>       cov       rho     pente constante
+#>   -38.830    -0.499    -0.196    35.893
+#> (Intercept)           x
+#>      35.893      -0.196
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1738)
+n, B = 50, 100_000
+for rho in (0, 0.3):
+    commun = rng.choice([-1, 1], size=(B, 1))
+    propre = rng.choice([-1, 1], size=(B, n))
+    X = np.sqrt(rho) * commun + np.sqrt(1 - rho) * propre
+    print(rho, round(X.mean(axis=1).var(), 3), round(rho + (1 - rho) / n, 3))
+#> 0 0.02 0.02
+#> 0.3 0.315 0.314
+```
+
+Le bloc R tire une wilaya au hasard : la corrélation entre urbanisation et analphabétisme est d'environ $-0{,}5$, et la meilleure droite est celle que donne `lm`. Le bloc Python vérifie la [proposition @prp-diversifier] : avec $\rho=0{,}3$, cinquante variables ne font guère mieux que trois ou quatre variables indépendantes.
+
+## L'espérance conditionnelle {#sec-espcond}
+
+### Une moyenne par information
+
+::: {#def-espcond}
+## Espérance conditionnelle
+
+Pour $x$ tel que $P(X=x)>0$, on pose
+$$E(Y\mid X=x)=\sum_yy\,P(Y=y\mid X=x).$$
+On note $h(x)$ ce nombre. La variable aléatoire $h(X)$ s'appelle l'**espérance conditionnelle** de $Y$ sachant $X$, et se note $E(Y\mid X)$. La fonction $h$ s'appelle la fonction de **régression**.
+:::
+
+$E(Y)$ est un nombre. $E(Y\mid X)$ est une variable aléatoire : sa valeur dépend de celle de $X$.
+
+::: {#thm-esptotale}
+## Propriétés
+
+1. (Espérance totale) $E\left[E(Y\mid X)\right]=E(Y)$.
+2. Pour toute fonction $g$, $E\left[g(X)\,Y\right]=E\left[g(X)\,E(Y\mid X)\right]$.
+3. Si $X$ et $Y$ sont indépendantes, $E(Y\mid X)=E(Y)$.
+:::
+
+::: {.proof}
+*Point 2.* $\sum_xg(x)\,h(x)\,P(X=x)=\sum_xg(x)\sum_yy\,P(X=x,Y=y)=E(g(X)Y)$. *Point 1.* On prend $g=1$. *Point 3.* La loi de $Y$ sachant $X=x$ est celle de $Y$ ([proposition @prp-vaindep]).
+:::
+
+::: {#thm-prevision}
+## La meilleure prévision
+
+On suppose $E(Y^2)$ finie. Parmi **toutes** les fonctions $g$, celle qui minimise $E\left[(Y-g(X))^2\right]$ est $h(X)=E(Y\mid X)$. De plus,
+$$V(Y)=\underbrace{V\left(E(Y\mid X)\right)}_{\text{expliquée par }X}+\underbrace{E\left[(Y-E(Y\mid X))^2\right]}_{\text{résiduelle}}.$$
+:::
+
+::: {.proof}
+On écrit $Y-g(X)=(Y-h(X))+(h(X)-g(X))$ et l'on développe le carré. Avec $k(X)=h(X)-g(X)$, l'espérance du terme croisé est $2E\left[k(X)Y\right]-2E\left[k(X)h(X)\right]=0$, d'après le point 2 du [théorème @thm-esptotale]. Donc
+$$E\left[(Y-g(X))^2\right]=E\left[(Y-h(X))^2\right]+E\left[(h(X)-g(X))^2\right].$$
+Le second terme est minimal, et nul, pour $g=h$. En prenant $g$ constante et égale à $E(Y)=E(h(X))$, on obtient la décomposition de la variance.
+:::
+
+(On admet que les espérances utilisées existent dès que $E(Y^2)$, $E(g(X)^2)$ sont finies.)
+
+::: {#exm-zones6}
+## Ce que la zone explique
+
+On tire une wilaya au hasard parmi les 48 de 2008. Son taux d'analphabétisme $Y$ a pour moyenne $22{,}00$ dans le Nord (25 wilayas), $27{,}81$ dans les Hauts-Plateaux (14) et $19{,}43$ dans le Sud (9) ; $V(Y)=30{,}52$. Calculer $E(Y)$ et la part de la variance expliquée par la zone.
+:::
+
+**Résolution.** $E(Y)=\frac{25\times22{,}00+14\times27{,}81+9\times19{,}43}{48}\approx23{,}2$. La variance de l'espérance conditionnelle est
+$$\frac{25}{48}(22{,}00-23{,}2)^2+\frac{14}{48}(27{,}81-23{,}2)^2+\frac9{48}(19{,}43-23{,}2)^2\approx9{,}6.$$
+La part expliquée est $\frac{9{,}6}{30{,}52}\approx0{,}31$. C'est le **rapport de corrélation** de *Statistique descriptive I*, chapitre 4. Aucune autre prévision fondée sur la seule zone ne peut faire mieux.
+
+::: {.retenir titre="le même objet, trois noms"}
+$E(Y\mid X)$ est ce que l'économètre appelle la **régression**, et l'apprentissage supervisé la **fonction cible**, quand l'erreur est quadratique. Une droite, un arbre, un réseau de neurones sont trois façons d'approcher la même fonction $h$. Le terme résiduel est une limite qu'aucun modèle ne franchit sans variable nouvelle. Et $h$ décrit une **association** : elle dit ce que l'on prévoit en voyant $X$, pas ce qui arriverait si l'on changeait $X$.
+:::
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+V <- function(v) mean((v - mean(v))^2)
+h <- ave(w$analphabetisme, w$zone)
+round(c(moyenne = mean(h), expliquee = V(h), residuelle = mean((w$analphabetisme - h)^2), totale = V(w$analphabetisme), part = V(h) / V(w$analphabetisme)), 3)
+#>    moyenne  expliquee residuelle     totale       part
+#>     23.217      9.615     20.905     30.520      0.315
+```
+
+```python
+import numpy as np
+J = np.array([[.50, .25, .05], [.02, .06, .12]])
+x, y = np.arange(3), np.arange(2)
+px = J.sum(axis=0); h = y @ J / px
+print(h.round(3), round(h @ px, 3))
+Ey = y @ J.sum(axis=1); Vy = Ey * (1 - Ey); Ex = x @ px; Vx = x**2 @ px - Ex**2
+rho2 = (y @ J @ x - Ex * Ey) ** 2 / (Vx * Vy)
+print("part expliquée :", round(((h - Ey) ** 2 @ px) / Vy, 3), " par une droite :", round(rho2, 3))
+#> [0.038 0.194 0.706] 0.2
+#> part expliquée : 0.357  par une droite : 0.318
+```
+
+Le bloc Python reprend les retards de paiement du chapitre 5. Comme $Y$ vaut 0 ou 1, $E(Y\mid X=x)=P(Y=1\mid X=x)$ : prévoir, ici, c'est donner une probabilité. La droite explique un peu moins que l'espérance conditionnelle : elle est obligée de monter à pas égaux.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Pour... | on... |
+|:--|:--|
+| calculer $E(g(X))$ | applique la formule de transfert, sans chercher la loi de $g(X)$ ([théorème @thm-transfert]) |
+| calculer l'espérance d'un comptage | l'écrit comme une somme d'indicatrices ([exemple @exm-succes]) |
+| traiter un temps d'attente | somme les $P(X>k)$ ([proposition @prp-queue]) |
+| comparer $E(g(X))$ et $g(E(X))$ | regarde si $g$ est convexe ou concave ([théorème @thm-jensen]) |
+| calculer une variance | utilise $E(X^2)-E(X)^2$ ([proposition @prp-variance]) |
+| calculer la variance d'une somme | ajoute les variances **et** les covariances ([proposition @prp-covariance]) |
+| prévoir par une droite | prend $\beta=\mathrm{Cov}(X,Y)/V(X)$ ([théorème @thm-droite]) |
+| prévoir au mieux | prend $E(Y\mid X)$ ([théorème @thm-prevision]) |
+| calculer $E(Y)$ en plusieurs étapes | conditionne, puis fait la moyenne ([théorème @thm-esptotale]) |
+
+: {tbl-colwidths="[38,62]"}
+
+## Exercices corrigés {#sec-exercices6}
+
+### Espérance et variance
+
+::: {#exr-direct6}
+## Premiers calculs
+
+$X$ prend les valeurs $-1,0,2$ avec les probabilités $0{,}2$ ; $0{,}3$ ; $0{,}5$.
+
+1. Calculer $E(X)$, $V(X)$, puis $E(3-2X)$ et $V(3-2X)$.
+2. Comparer $E\left(\frac1{X+2}\right)$ et $\frac1{E(X)+2}$.
+:::
+
+**Solution.**
+
+1. $E(X)=-0{,}2+1=0{,}8$ ; $E(X^2)=0{,}2+2=2{,}2$ ; $V(X)=2{,}2-0{,}64=1{,}56$. Ensuite $3-1{,}6=1{,}4$ et $4\times1{,}56=6{,}24$.
+2. $0{,}2\times1+0{,}3\times\frac12+0{,}5\times\frac14=0{,}475$, contre $\frac1{2{,}8}\approx0{,}357$. La fonction $x\mapsto\frac1{x+2}$ est convexe sur $\left]-2,+\infty\right[$ : c'est le sens prévu par Jensen.
+
+::: {#exr-roulette}
+## Même espérance, autre risque
+
+Une roulette a 37 cases équiprobables, dont 18 rouges. On mise 10 euros. Sur « rouge », on gagne 10 euros ou l'on perd sa mise. Sur un seul numéro, on gagne 350 euros ou l'on perd sa mise.
+
+1. Calculer l'espérance du gain dans chaque cas.
+2. Calculer les écarts-types. Que choisit une personne qui n'aime pas le risque ?
+:::
+
+**Solution.**
+
+1. $\frac{18\times10-19\times10}{37}=-\frac{10}{37}\approx-0{,}27$ ; $\frac{350-36\times10}{37}=-\frac{10}{37}$. La même, et elle est négative.
+2. Rouge : $E(G^2)=100$, écart-type $\approx10{,}0$. Un numéro : $E(G^2)=\frac{350^2+36\times100}{37}\approx3\,408$, écart-type $\approx58{,}4$. Elle ne joue pas ; obligée de jouer, elle prend le rouge.
+
+::: {#exr-assurance}
+## Le prix d'une assurance
+
+Un marchand possède 100. Avec la probabilité $0{,}1$, il perd 60. Son utilité est le logarithme de sa richesse.
+
+1. Quelle est sa perte moyenne ? Quelle prime maximale accepte-t-il pour être entièrement assuré ?
+2. Un assureur signe 10 000 contrats identiques et indépendants. Calculer l'espérance et l'écart-type de ce qu'il verse, au total puis par contrat.
+3. Que se passe-t-il si une même tempête menace tous les marchands ?
+:::
+
+**Solution.**
+
+1. Perte moyenne : 6. Sa richesse équivalente certaine est $e^{0{,}9\ln100+0{,}1\ln40}=100^{0{,}9}\times40^{0{,}1}\approx91{,}24$. Il accepte jusqu'à $8{,}76$.
+2. Un contrat : espérance 6, écart-type $60\sqrt{0{,}1\times0{,}9}=18$. Total : $60\,000$, et $18\times\sqrt{10\,000}=1\,800$. Par contrat : 6 et $0{,}18$. Toute prime entre $6{,}5$ et $8{,}5$ satisfait les deux parties : l'assurance crée de la valeur en regroupant les risques.
+3. La corrélation n'est plus nulle : d'après la [proposition @prp-diversifier], le risque par contrat ne tend plus vers 0. C'est pourquoi les assureurs se réassurent, et couvrent mal les catastrophes.
+
+::: {#exr-fixes}
+## Les manteaux, encore
+
+$n$ personnes ($n\ge2$) reprennent un manteau au hasard. Soit $N$ le nombre de celles qui retrouvent le leur.
+
+1. Montrer que $E(N)=1$, quel que soit $n$.
+2. Montrer que $V(N)=1$.
+:::
+
+**Solution.**
+
+1. $N=\sum_i\mathbf 1_{A_i}$ avec $P(A_i)=\frac1n$. Ces événements ne sont pas indépendants, et la linéarité n'en a pas besoin.
+2. $N^2=\sum_i\mathbf 1_{A_i}+\sum_{i\ne j}\mathbf 1_{A_i\cap A_j}$, et $P(A_i\cap A_j)=\frac1{n(n-1)}$. Donc $E(N^2)=1+n(n-1)\times\frac1{n(n-1)}=2$, et $V(N)=1$.
+
+::: {#exr-collection}
+## Compléter une collection
+
+Chaque paquet contient une image au hasard parmi $N$. Soit $T$ le nombre de paquets nécessaires pour les avoir toutes.
+
+1. Quand on a déjà $j$ images différentes, quel est le nombre moyen de paquets pour en trouver une nouvelle ?
+2. En déduire $E(T)$. Calculer pour $N=6$ et $N=48$.
+:::
+
+**Solution.**
+
+1. La probabilité d'une nouvelle image est $\frac{N-j}N$ : il faut $\frac N{N-j}$ paquets en moyenne ([exemple @exm-attente6]).
+2. $E(T)=\sum_{j=0}^{N-1}\frac N{N-j}=N\left(1+\frac12+\dots+\frac1N\right)$. Pour 6 : $14{,}7$. Pour 48 : environ 214. La dernière image en coûte 48 à elle seule. Un sondage qui veut toucher **chaque** catégorie rare rencontre la même difficulté.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Plusieurs variables
+
+::: {#exr-cov6}
+## Deux tableaux, mêmes marges (suite)
+
+On reprend les tableaux A et B de l'[exercice @exr-couple5].
+
+1. Calculer $E(X)$, $E(Y)$, $V(X)$, $V(Y)$.
+2. Calculer la covariance et la corrélation dans chaque tableau.
+3. Calculer $V(X+Y)$ dans chaque cas.
+:::
+
+**Solution.**
+
+1. $0{,}6$ ; $1$ ; $0{,}24$ ; $0{,}5$, dans les deux cas : ces nombres ne dépendent que des marges.
+2. A : indépendance, donc 0. B : $E(XY)=0{,}30+2\times0{,}20=0{,}70$, covariance $0{,}70-0{,}60=0{,}10$, corrélation $\frac{0{,}10}{\sqrt{0{,}24\times0{,}5}}\approx0{,}29$.
+3. A : $0{,}74$. B : $0{,}74+0{,}20=0{,}94$.
+
+::: {#exr-credit6}
+## Prévoir un défaut
+
+On reprend le tableau de la banque (chapitre 5, examen, exercice 3) : $P(X=x)$ vaut $0{,}52$ ; $0{,}31$ ; $0{,}17$, et $E(Y\mid X=x)$ vaut $0{,}038$ ; $0{,}194$ ; $0{,}706$.
+
+1. Retrouver $E(Y)$ et calculer $V(Y)$.
+2. Quelle part de la variance de $Y$ le nombre de retards explique-t-il ?
+:::
+
+**Solution.**
+
+1. $0{,}52\times0{,}038+0{,}31\times0{,}194+0{,}17\times0{,}706\approx0{,}20$ ; $V(Y)=0{,}2\times0{,}8=0{,}16$.
+2. $E\left[E(Y\mid X)^2\right]\approx0{,}52\times0{,}038^2+0{,}31\times0{,}194^2+0{,}17\times0{,}706^2\approx0{,}097$ ; on retranche $0{,}2^2$ : $0{,}057$. La part est $\frac{0{,}057}{0{,}16}\approx0{,}36$. Un modèle peut être très utile et n'expliquer qu'un tiers de la variance.
+
+::: {#exr-wald}
+## Une somme dont le nombre de termes est au hasard
+
+Un magasin reçoit $N$ clients. Le client $i$ dépense $X_i$ ; les $X_i$ ont la même espérance $m$ et la même variance $s^2$, sont indépendantes entre elles et de $N$. Soit $S=X_1+\dots+X_N$.
+
+1. Calculer $E(S\mid N=n)$, puis $E(S)$.
+2. Montrer que $V(S)=s^2E(N)+m^2V(N)$.
+3. Application : $N$ a la loi de la demande $D$ ($E=1{,}9$ ; $V=1{,}29$), $m=200$, $s=50$. D'où vient surtout le risque ?
+:::
+
+**Solution.**
+
+1. $nm$, donc $E(S)=m\,E(N)$.
+2. Sachant $N=n$, $E(S^2\mid N=n)=ns^2+n^2m^2$. Donc $E(S^2)=s^2E(N)+m^2E(N^2)$ ; on retranche $m^2E(N)^2$.
+3. $E(S)=380$ ; $V(S)=1{,}9\times2\,500+1{,}29\times40\,000=4\,750+51\,600=56\,350$, écart-type $\approx237$. Le risque vient à 92 % du **nombre** de clients, pas de ce que chacun dépense.
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-chars6] | Biais et variance | Choisir entre trois estimations |
+| [-@exr-entropie] | Jensen, logarithme | La perte d'entropie croisée |
+| [-@exr-retrecir] | Minimum d'un trinôme | Pourquoi un biais peut aider |
+| [-@exr-vendeur] | Différences successives | Le bon stock est un quantile |
+| [-@exr-tri] | Indicatrices | Le coût moyen d'un tri rapide |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-chars6}
+## Trois façons d'estimer $N$
+
+On tire $n$ numéros distincts parmi $1,\dots,N$. On compare $T_1=M$, $T_2=\frac{n+1}nM-1$, et $T_3=2\bar X-1$, où $\bar X$ est la moyenne des $n$ numéros. On admet que $V(\bar X)=\frac{(N+1)(N-n)}{12n}$.
+
+1. Montrer que $E\left[M(M+1)\right]=\frac{n(N+1)(N+2)}{n+2}$. En déduire $V(M)=\frac{n(N-n)(N+1)}{(n+1)^2(n+2)}$.
+2. Montrer que $T_3$ est sans biais, et que $V(T_3)=\frac{n+2}3\,V(T_2)$.
+3. Pour $N=100$ et $n=4$, calculer l'erreur quadratique moyenne des trois. Laquelle choisir ?
+:::
+
+**Solution.**
+
+1. $m(m+1)\binom{m-1}{n-1}=n(n+1)\binom{m+1}{n+1}$, et la somme de ces coefficients est $\binom{N+2}{n+2}$. On divise par $\binom Nn$. Puis $V(M)=E[M(M+1)]-E(M)-E(M)^2$, et l'on simplifie.
+2. Chaque numéro est uniforme, d'espérance $\frac{N+1}2$, donc $E(T_3)=N$. $V(T_3)=4V(\bar X)=\frac{(N+1)(N-n)}{3n}$, et $V(T_2)=\frac{(n+1)^2}{n^2}V(M)=\frac{(N-n)(N+1)}{n(n+2)}$.
+3. $T_1$ : $V=258{,}6$, biais $80{,}8-100=-19{,}2$, erreur $258{,}6+368{,}6=627{,}2$. $T_2$ : $404$. $T_3$ : $808$. On choisit $T_2$. Pour $T_3$, il arrive même que l'estimation soit inférieure au plus grand numéro observé, ce qui est absurde. Le maximum contient toute l'information ; la moyenne en perd.
+
+::: {#exr-entropie}
+## L'entropie
+
+Soit $p$ et $q$ deux lois sur $\{1,\dots,r\}$, à valeurs strictement positives. On pose $H(p)=-\sum_ip_i\ln p_i$ et $H(p,q)=-\sum_ip_i\ln q_i$.
+
+1. Montrer que $H(p,q)\ge H(p)$. On pourra appliquer Jensen à $\ln\frac{q_i}{p_i}$.
+2. En déduire que $H(p)\le\ln r$. Pour quelle loi y a-t-il égalité ?
+3. Un classifieur annonce des probabilités $q$ ; les vraies fréquences sont $p$. Pourquoi l'entraîne-t-on en minimisant $H(p,q)$ ?
+:::
+
+**Solution.**
+
+1. Soit $I$ de loi $p$. $H(p)-H(p,q)=E\left(\ln\frac{q_I}{p_I}\right)\le\ln E\left(\frac{q_I}{p_I}\right)=\ln\sum_iq_i=0$.
+2. On prend $q_i=\frac1r$ : $H(p,q)=\ln r$. L'égalité a lieu pour $p$ uniforme : c'est la loi la plus incertaine.
+3. Le minimum en $q$ est $H(p)$, atteint pour $q=p$ : le classifieur a intérêt à annoncer les **vraies** probabilités. L'écart $H(p,q)-H(p)$ est la divergence de Kullback-Leibler.
+
+::: {#exr-retrecir}
+## Rétrécir
+
+$T$ est une estimation sans biais de $\theta\ne0$, de variance $v>0$. On propose $cT$, avec $c$ réel.
+
+1. Calculer l'erreur quadratique moyenne de $cT$.
+2. Pour quel $c$ est-elle minimale ? Montrer que ce $c$ est strictement entre 0 et 1.
+3. Pourquoi ne peut-on pas utiliser directement ce résultat ? Que fait-on à la place ?
+:::
+
+**Solution.**
+
+1. $c^2v+(c-1)^2\theta^2$.
+2. La dérivée $2cv+2(c-1)\theta^2$ s'annule en $c=\frac{\theta^2}{\theta^2+v}$. L'erreur vaut alors $\frac{\theta^2v}{\theta^2+v}<v$ : l'estimation biaisée est **meilleure**.
+3. Ce $c$ dépend de $\theta$, qui est inconnu. On le choisit sur les données, par exemple par validation croisée. C'est l'idée de la régression ridge : plus les données sont bruitées, plus on rapproche les coefficients de 0.
+
+::: {#exr-vendeur}
+## Le bon stock
+
+Un article est acheté $a$ et vendu $b$, avec $0<a<b$ ; les invendus sont perdus. La demande $D$ est entière, positive, d'espérance finie. Soit $G(s)=b\,E(\min(D,s))-as$ le profit moyen avec un stock $s$.
+
+1. Montrer que $G(s+1)-G(s)=b\,P(D>s)-a$.
+2. En déduire que le plus petit stock optimal est le quantile $Q\left(\frac{b-a}b\right)$.
+3. Application : $a=50$, $b=100$, et la demande de l'[exemple @exm-demande6].
+:::
+
+**Solution.**
+
+1. $\min(D,s+1)-\min(D,s)=\mathbf 1_{\{D>s\}}$, dont l'espérance est $P(D>s)$.
+2. Cette différence décroît quand $s$ augmente. On ajoute un article tant qu'elle est strictement positive, c'est-à-dire tant que $F(s)<\frac{b-a}b$. On s'arrête au premier $s$ tel que $F(s)\ge\frac{b-a}b$.
+3. $Q(0{,}5)=2$. Profits moyens pour 1, 2, 3 : $40$, $50$, $30$. On n'a pas commandé la demande moyenne : on a commandé un quantile, fixé par les prix. La régression quantile prolonge cette idée.
+
+::: {#exr-tri}
+## Le tri rapide
+
+Pour trier $n$ nombres distincts, on en choisit un au hasard, le pivot ; on compare tous les autres à lui, puis on trie de même les plus petits et les plus grands. Soit $z_1<\dots<z_n$ les nombres une fois triés, et $C$ le nombre total de comparaisons.
+
+1. Montrer que $z_i$ et $z_j$ ($i<j$) sont comparés si et seulement si le premier pivot choisi parmi $z_i,z_{i+1},\dots,z_j$ est $z_i$ ou $z_j$. En déduire la probabilité de cet événement.
+2. En déduire que $E(C)=2(n+1)H_n-4n$, où $H_n=1+\frac12+\dots+\frac1n$.
+3. Calculer pour $n=1\,000$, et comparer aux $\frac{n(n-1)}2$ comparaisons du pire cas.
+:::
+
+**Solution.**
+
+1. Tant qu'aucun d'eux n'est pivot, ces nombres restent dans le même groupe. Si le premier pivot est strictement entre $z_i$ et $z_j$, il les sépare pour toujours, sans comparaison ; sinon, l'un est pivot et on les compare. Il y a $j-i+1$ candidats équiprobables : $\frac2{j-i+1}$.
+2. On ajoute ces probabilités. Il y a $n-d$ couples tels que $j-i=d$ :
+$$E(C)=\sum_{d=1}^{n-1}\frac{2(n-d)}{d+1}=2\sum_{k=2}^n\frac{n+1-k}k=2(n+1)(H_n-1)-2(n-1)=2(n+1)H_n-4n.$$
+3. Environ $10\,986$, contre $499\,500$. Le hasard, ajouté volontairement, protège des mauvais cas.
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. $E(X)$ est toujours une valeur possible de $X$.
+2. $E(X+Y)=E(X)+E(Y)$ exige l'indépendance.
+3. $V(X-Y)=V(X)-V(Y)$ si $X$ et $Y$ sont indépendantes.
+4. Si $\mathrm{Cov}(X,Y)=0$, alors $X$ et $Y$ sont indépendantes.
+5. $E(X^2)\ge E(X)^2$.
+6. Toute variable aléatoire positive a une espérance finie.
+7. $E(Y\mid X)$ est un nombre.
+8. Si $E(X)=0$ et $V(X)=4$, alors $E(X^2)=4$.
+
+**Corrigé.** 1. Faux : $3{,}5$ pour un dé. 2. Faux : la linéarité est générale. 3. Faux : les variances s'**ajoutent**, $V(X)+V(Y)$. 4. Faux : [exercice @exr-carre]. 5. Vrai : la différence est $V(X)$. 6. Faux : le jeu de Saint-Pétersbourg. 7. Faux : c'est une fonction de $X$. 8. Vrai : König-Huygens.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On lance deux dés réguliers, de résultats $X$ et $Y$.
+
+1. Calculer $E(X)$ et $V(X)$. (5 points)
+2. En déduire l'espérance et la variance de $X+Y$, de $2X$ et de $X-Y$. (6 points)
+3. Calculer $\mathrm{Cov}(X+Y,\,X-Y)$. Ces deux variables sont-elles indépendantes ? (5 points)
+4. Calculer $E(X+Y\mid X=x)$. (4 points)
+
+**Corrigé.** 1. $3{,}5$ ; $E(X^2)=\frac{91}6$, donc $V(X)=\frac{35}{12}$. 2. $7$ et $\frac{35}6$ ; $7$ et $\frac{35}3$ ; $0$ et $\frac{35}6$. 3. $V(X)-V(Y)=0$. Non : si $X+Y=12$, alors $X-Y=0$. 4. $x+3{,}5$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** Un atelier a deux machines. Le nombre de pannes par semaine est $X$ pour la première : 0, 1, 2 avec les probabilités $0{,}6$ ; $0{,}3$ ; $0{,}1$. Pour la seconde, c'est $Y$, de même loi, indépendante de $X$. Chaque panne coûte 80.
+
+1. Calculer $E(X)$ et $V(X)$. (2 points)
+2. Calculer l'espérance et l'écart-type du coût hebdomadaire total. (2 points)
+3. Les deux machines partagent un transformateur, et $\rho(X,Y)=0{,}5$. Que deviennent ces deux nombres ? (2 points)
+
+**Exercice 2 (7 points).**
+
+1. Démontrer la formule $V(X)=E(X^2)-E(X)^2$. (2 points)
+2. Énoncer et démontrer l'inégalité de Jensen, pour $g$ convexe et dérivable. (3 points)
+3. En déduire que $E(\ln X)\le\ln E(X)$ si $X>0$. (2 points)
+
+**Exercice 3 (7 points).** $X$ vaut 1 si un ménage est urbain, 0 sinon, avec $P(X=1)=0{,}6$. Sa dépense mensuelle $Y$ (en milliers de dinars) a pour espérance conditionnelle 50 si $X=1$, 35 si $X=0$, et pour écart-type conditionnel 10 dans les deux cas.
+
+1. Calculer $E(Y)$. (2 points)
+2. Calculer $V(Y)$ et la part expliquée par $X$. (3 points)
+3. Un collègue conclut : « Si un ménage rural s'installe en ville, sa dépense augmentera de 15 000 dinars. » Qu'en pensez-vous ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $0{,}5$ ; $E(X^2)=0{,}7$, donc $0{,}45$. 2. $80\times1=80$ ; $80\sqrt{0{,}9}\approx75{,}9$. 3. L'espérance ne change pas. La variance de $X+Y$ devient $0{,}9+2\times0{,}5\times0{,}45=1{,}35$ : écart-type $80\sqrt{1{,}35}\approx93{,}0$.
+
+*Exercice 2.* Voir la [proposition @prp-variance] et le [théorème @thm-jensen] ; $\ln$ est concave.
+
+*Exercice 3.* 1. $0{,}6\times50+0{,}4\times35=44$. 2. Expliquée : $0{,}6\times6^2+0{,}4\times9^2=54$ ; résiduelle : 100 ; $V(Y)=154$, part $\approx0{,}35$. 3. L'écart de 15 compare deux groupes de ménages, qui diffèrent aussi par le revenu, la taille ou l'instruction. Il décrit une association ; il ne mesure pas l'effet d'un déménagement.
+
+### Problème : combiner deux prévisions {.unnumbered}
+
+Deux instituts prévoient l'inflation. Leurs erreurs $e_1$ et $e_2$ ont une espérance nulle, des variances 4 et 9, et une covariance $c$. On utilise la prévision combinée, dont l'erreur est $e=we_1+(1-w)e_2$.
+
+1. Montrer que $e$ a une espérance nulle, et que $V(e)=4w^2+9(1-w)^2+2w(1-w)c$.
+2. Quelles sont les valeurs possibles de $c$ ?
+3. On suppose $|c|<6$. Montrer que le poids optimal est $w^*=\dfrac{9-c}{13-2c}$, et que la variance minimale est $\dfrac{36-c^2}{13-2c}$.
+4. Calculer $w^*$ et cette variance pour $c=0$, $c=3$, $c=4$ et $c=5$. Commenter les deux derniers cas.
+5. On prend simplement la moyenne des deux prévisions. Pour quelles valeurs de $c$ fait-elle mieux que le premier institut seul ?
+6. En pratique, $c$ et les variances sont estimées sur peu d'années. Quel argument reste-t-il en faveur de la moyenne simple ?
+
+**Corrigé.**
+
+1. Linéarité, puis variance d'une somme.
+2. $|\rho|\le1$ donne $|c|\le2\times3=6$.
+3. $V(e)=(13-2c)w^2-2(9-c)w+9$, et $13-2c>0$. Le minimum est en $w^*$, et vaut $9-\frac{(9-c)^2}{13-2c}=\frac{117-18c-81+18c-c^2}{13-2c}=\frac{36-c^2}{13-2c}$.
+4. $c=0$ : $w^*\approx0{,}69$, variance $2{,}77$. $c=3$ : $0{,}86$ et $3{,}86$. $c=4$ : $w^*=1$, variance 4 ; la seconde prévision n'apporte rien. $c=5$ : $w^*=\frac43$, variance $3{,}67$. Le second institut reçoit un poids **négatif** : ses erreurs ressemblent tant à celles du premier, en plus grandes, qu'elles servent à les corriger.
+5. $\frac{4+9+2c}4<4$, soit $c<1{,}5$.
+6. Le poids optimal calculé sur des estimations tremble d'un échantillon à l'autre, et cette instabilité ajoute de l'erreur. La moyenne simple est biaisée par rapport à l'optimum, mais elle ne tremble pas : c'est encore le compromis biais-variance. Les forêts aléatoires font la moyenne simple de leurs arbres.
+
+```r
+Vmin <- function(c) (36 - c^2) / (13 - 2 * c)
+c0 <- c(0, 3, 4, 5)
+round(rbind(poids = (9 - c0) / (13 - 2 * c0), variance = Vmin(c0), moyenne = (13 + 2 * c0) / 4), 2)
+H <- function(n) sum(1 / (1:n))
+round(c(6 * H(6), 48 * H(48), 2 * 1001 * H(1000) - 4000), 1)
+#>          [,1] [,2] [,3] [,4]
+#> poids    0.69 0.86 1.00 1.33
+#> variance 2.77 3.86 4.00 3.67
+#> moyenne  3.25 4.75 5.25 5.75
+#> [1]    14.7   214.0 10985.9
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1969)
+S = np.array([[4., 1.], [1., 9.]])
+B, n = 20_000, 8
+e = rng.multivariate_normal([0, 0], S, size=(B, n + 1))
+passe, futur = e[:, :n], e[:, n]
+v1, v2 = (passe[..., 0] ** 2).mean(1), (passe[..., 1] ** 2).mean(1)
+c = (passe[..., 0] * passe[..., 1]).mean(1)
+w = (v2 - c) / (v1 + v2 - 2 * c)
+erreur = lambda w: ((w * futur[:, 0] + (1 - w) * futur[:, 1]) ** 2).mean().round(2)
+print("optimal", erreur(8 / 11), " estimé", erreur(w), " moyenne", erreur(0.5), " institut 1", erreur(1.0))
+#> optimal 3.16  estimé 3.69  moyenne 3.73  institut 1 4.01
+```
+
+Le bloc Python estime les poids sur huit années seulement, avec $c=1$, puis juge chaque méthode sur l'année suivante. Les poids optimaux donneraient une erreur de $3{,}16$ ; les poids estimés perdent presque tout cet avantage, et ne font guère mieux que la moyenne simple.
