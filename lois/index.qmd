@@ -1,0 +1,257 @@
+---
+title: "Lois"
+description: "Dix-huit lois usuelles à manipuler : densité, moments, quantiles, et la façon de les appeler en R et en Python."
+---
+
+Choisissez une loi, réglez ses paramètres, puis lisez une probabilité. La surface colorée vaut $P(X\le x)$.
+
+::: {.figure-vive .atlas data-figure="loi"}
+:::
+
+**Quantile.** Le quantile d'ordre $u$ est le plus petit $x$ tel que $F(x)\ge u$. C'est lui que donnaient les tables imprimées.
+
+## Liens entre les lois
+
+Soit $Z,Z_1,\dots,Z_k$ des variables indépendantes de loi $\mathcal N(0,1)$, $Q\sim\chi^2_k$ indépendante de $Z$, et $Q_1\sim\chi^2_{k_1}$, $Q_2\sim\chi^2_{k_2}$ indépendantes. Alors
+$$\sum_{i=1}^kZ_i^2\sim\chi^2_k,\qquad \frac{Z}{\sqrt{Q/k}}\sim\mathcal T_k,\qquad \frac{Q_1/k_1}{Q_2/k_2}\sim\mathcal F(k_1,k_2),\qquad \mathcal T_k^2=\mathcal F(1,k).$$
+
+**À la main.** Le quantile d'ordre $0{,}975$ de $\mathcal N(0,1)$ est $1{,}96$. Son carré, $3{,}84$, est le quantile d'ordre $0{,}95$ de $\chi^2_1$, car $P(Z^2\le z^2)=P(|Z|\le z)=2\times0{,}975-1=0{,}95$.
+
+::: {.panel-tabset}
+### R
+```r
+round(c(qnorm(0.975)^2, qchisq(0.95, 1), qt(0.975, 10)^2, qf(0.95, 1, 10)), 4)
+#> [1] 3.8415 3.8415 4.9646 4.9646
+```
+### Python
+```python
+from scipy.stats import norm, chi2, t, f
+print([round(float(q), 4) for q in (norm.ppf(0.975)**2, chi2.ppf(0.95, 1), t.ppf(0.975, 10)**2, f.ppf(0.95, 1, 10))])
+#> [3.8415, 3.8415, 4.9646, 4.9646]
+```
+:::
+
+
+## Lois discrètes
+
+### Binomiale {#binomiale}
+
+::: {.loi data-loi="binomiale"}
+$\mathcal B(n,p)$ : Nombre de ménages au chômage dans un échantillon de $n$ ménages.
+
+$$P(X=k)=\binom nk p^k(1-p)^{n-k},\quad k=0,\dots,n$$
+
+$$E(X)=np,\qquad V(X)=np(1-p)$$
+
+R : `dbinom(k, n, p)`. Python : `stats.binom.pmf(k, n, p)`.
+:::
+
+### Géométrique {#geometrique}
+
+::: {.loi data-loi="geometrique"}
+$\mathcal G(p)$ : Nombre de candidatures jusqu’à la première embauche.
+
+$$P(X=k)=p(1-p)^{k-1},\quad k=1,2,\dots$$
+
+$$E(X)=\frac1p,\qquad V(X)=\frac{1-p}{p^2}$$
+
+R : `dgeom(k - 1, p)`. Python : `stats.geom.pmf(k, p)`. R compte les échecs avant le premier succès : on lui donne $k-1$.
+:::
+
+### Binomiale négative {#binomialenegative}
+
+::: {.loi data-loi="binomialenegative"}
+$\mathcal{BN}(r,p)$ : Comptages plus dispersés que Poisson : brevets, sinistres, visites.
+
+$$P(X=k)=\frac{\Gamma(k+r)}{\Gamma(r)\,k!}\,p^r(1-p)^k,\quad k=0,1,\dots$$
+
+$$E(X)=\frac{r(1-p)}p,\qquad V(X)=\frac{r(1-p)}{p^2}$$
+
+R : `dnbinom(k, r, p)`. Python : `stats.nbinom.pmf(k, r, p)`.
+:::
+
+### Hypergéométrique {#hypergeometrique}
+
+::: {.loi data-loi="hypergeometrique"}
+$\mathcal H(N,K,n)$ : Sondage sans remise dans une population finie.
+
+$$P(X=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}$$
+
+$$E(X)=n\frac KN,\qquad V(X)=n\frac KN\left(1-\frac KN\right)\frac{N-n}{N-1}$$
+
+R : `dhyper(k, K, N - K, n)`. Python : `stats.hypergeom.pmf(k, N, K, n)`. R demande $K$ et $N-K$ ; SciPy demande $N$, $K$, puis $n$.
+:::
+
+### Poisson {#poisson}
+
+::: {.loi data-loi="poisson"}
+$\mathcal P(\lambda)$ : Nombre de défauts, d’accidents ou d’arrivées dans une période.
+
+$$P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!},\quad k=0,1,\dots$$
+
+$$E(X)=\lambda,\qquad V(X)=\lambda$$
+
+R : `dpois(k, lambda)`. Python : `stats.poisson.pmf(k, lam)`.
+:::
+
+
+## Lois continues
+
+### Uniforme {#uniforme}
+
+::: {.loi data-loi="uniforme"}
+$\mathcal U(a,b)$ : Point de départ de toute simulation ; loi de la valeur p sous $H_0$.
+
+$$f(x)=\frac1{b-a},\quad a\le x\le b$$
+
+$$E(X)=\frac{a+b}2,\qquad V(X)=\frac{(b-a)^2}{12}$$
+
+R : `dunif(x, a, b)`. Python : `stats.uniform.pdf(x, a, b - a)`. SciPy demande le début et la longueur, pas les deux bornes.
+:::
+
+### Normale {#normale}
+
+::: {.loi data-loi="normale"}
+$\mathcal N(\mu,\sigma^2)$ : Erreurs du modèle linéaire gaussien, limite du théorème central limite.
+
+$$f(x)=\frac1{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$$
+
+$$E(X)=\mu,\qquad V(X)=\sigma^2$$
+
+R : `dnorm(x, mu, sigma)`. Python : `stats.norm.pdf(x, mu, sigma)`. Les deux langages demandent l’écart-type, pas la variance.
+:::
+
+### Log-normale {#lognormale}
+
+::: {.loi data-loi="lognormale"}
+$\mathcal{LN}(\mu,\sigma^2)$ : Revenus, tailles d’entreprises, prix d’actifs.
+
+$$f(x)=\frac1{x\sigma\sqrt{2\pi}}\exp\left(-\frac{(\ln x-\mu)^2}{2\sigma^2}\right),\quad x>0$$
+
+$$E(X)=e^{\mu+\sigma^2/2},\qquad V(X)=(e^{\sigma^2}-1)\,e^{2\mu+\sigma^2}$$
+
+R : `dlnorm(x, mu, sigma)`. Python : `stats.lognorm.pdf(x, sigma, scale=exp(mu))`. SciPy demande $\sigma$ en premier, et $e^{\mu}$ comme échelle.
+:::
+
+### Exponentielle {#exponentielle}
+
+::: {.loi data-loi="exponentielle"}
+$\mathcal E(\lambda)$ : Durées sans mémoire : attente, chômage à taux de sortie constant.
+
+$$f(x)=\lambda e^{-\lambda x},\quad x\ge0$$
+
+$$E(X)=\frac1\lambda,\qquad V(X)=\frac1{\lambda^2}$$
+
+R : `dexp(x, lambda)`. Python : `stats.expon.pdf(x, scale=1/lam)`. R demande le taux $\lambda$ ; SciPy demande l’échelle $1/\lambda$.
+:::
+
+### Gamma {#gamma}
+
+::: {.loi data-loi="gamma"}
+$\Gamma(a,\lambda)$ : Montants de sinistres ; loi a priori d’une précision.
+
+$$f(x)=\frac{\lambda^a}{\Gamma(a)}x^{a-1}e^{-\lambda x},\quad x>0$$
+
+$$E(X)=\frac a\lambda,\qquad V(X)=\frac a{\lambda^2}$$
+
+R : `dgamma(x, a, lambda)`. Python : `stats.gamma.pdf(x, a, scale=1/lam)`. R demande le taux ; SciPy demande l’échelle.
+:::
+
+### Bêta {#beta}
+
+::: {.loi data-loi="beta"}
+$\mathrm{Beta}(a,b)$ : Parts et proportions ; loi a priori d’une probabilité.
+
+$$f(x)=\frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}x^{a-1}(1-x)^{b-1},\quad 0<x<1$$
+
+$$E(X)=\frac a{a+b},\qquad V(X)=\frac{ab}{(a+b)^2(a+b+1)}$$
+
+R : `dbeta(x, a, b)`. Python : `stats.beta.pdf(x, a, b)`.
+:::
+
+### Weibull {#weibull}
+
+::: {.loi data-loi="weibull"}
+$\mathcal W(k,s)$ : Durées dont le risque augmente ($k>1$) ou diminue ($k<1$) avec le temps.
+
+$$f(x)=\frac ks\left(\frac xs\right)^{k-1}e^{-(x/s)^k},\quad x>0$$
+
+$$E(X)=s\,\Gamma\left(1+\tfrac1k\right),\qquad V(X)=s^2\left[\Gamma\left(1+\tfrac2k\right)-\Gamma\left(1+\tfrac1k\right)^2\right]$$
+
+R : `dweibull(x, k, s)`. Python : `stats.weibull_min.pdf(x, k, scale=s)`.
+:::
+
+### Pareto {#pareto}
+
+::: {.loi data-loi="pareto"}
+$\mathcal{P}a(\alpha,m)$ : Hauts revenus et patrimoines. La variance est infinie si $\alpha\le2$.
+
+$$f(x)=\frac{\alpha\,m^\alpha}{x^{\alpha+1}},\quad x\ge m$$
+
+$$E(X)=\frac{\alpha m}{\alpha-1}\ (\alpha>1),\qquad V(X)=\frac{\alpha m^2}{(\alpha-1)^2(\alpha-2)}\ (\alpha>2)$$
+
+Python : `stats.pareto.pdf(x, a, scale=m)`. R de base n’a pas cette loi : on écrit la densité.
+:::
+
+### Logistique {#logistique}
+
+::: {.loi data-loi="logistique"}
+$\mathrm{Logis}(\mu,s)$ : Erreur latente du modèle logit ; sa répartition est la sigmoïde des réseaux de neurones.
+
+$$f(x)=\frac{e^{-(x-\mu)/s}}{s\,(1+e^{-(x-\mu)/s})^2}$$
+
+$$E(X)=\mu,\qquad V(X)=\frac{\pi^2s^2}3$$
+
+R : `dlogis(x, mu, s)`. Python : `stats.logistic.pdf(x, mu, s)`.
+:::
+
+### Gumbel {#gumbel}
+
+::: {.loi data-loi="gumbel"}
+$\mathrm{Gumbel}(\mu,\beta)$ : Loi du maximum ; utilité aléatoire du logit multinomial.
+
+$$f(x)=\frac1\beta e^{-z-e^{-z}},\quad z=\frac{x-\mu}\beta$$
+
+$$E(X)=\mu+\gamma\beta,\ \gamma\approx0{,}5772,\qquad V(X)=\frac{\pi^2\beta^2}6$$
+
+Python : `stats.gumbel_r.pdf(x, mu, beta)`. R de base n’a pas cette loi.
+:::
+
+
+## Lois des tests
+
+### Khi-deux {#khideux}
+
+::: {.loi data-loi="khideux"}
+$\chi^2_k$ : Somme de $k$ carrés de normales réduites ; tests de Wald, du score et du rapport de vraisemblance.
+
+$$f(x)=\frac{x^{k/2-1}e^{-x/2}}{2^{k/2}\,\Gamma(k/2)},\quad x>0$$
+
+$$E(X)=k,\qquad V(X)=2k$$
+
+R : `dchisq(x, k)`. Python : `stats.chi2.pdf(x, k)`.
+:::
+
+### Student {#student}
+
+::: {.loi data-loi="student"}
+$\mathcal T_k$ : Test d’un coefficient de régression ; rendements à queues épaisses.
+
+$$f(x)=\frac{\Gamma\left(\frac{k+1}2\right)}{\sqrt{k\pi}\,\Gamma\left(\frac k2\right)}\left(1+\frac{x^2}k\right)^{-\frac{k+1}2}$$
+
+$$E(X)=0\ (k>1),\qquad V(X)=\frac k{k-2}\ (k>2)$$
+
+R : `dt(x, k)`. Python : `stats.t.pdf(x, k)`.
+:::
+
+### Fisher {#fisher}
+
+::: {.loi data-loi="fisher"}
+$\mathcal F(k_1,k_2)$ : Test de plusieurs coefficients à la fois.
+
+$$f(x)=\frac{\Gamma\left(\frac{k_1+k_2}2\right)}{\Gamma\left(\frac{k_1}2\right)\Gamma\left(\frac{k_2}2\right)}\left(\frac{k_1}{k_2}\right)^{\frac{k_1}2}\frac{x^{k_1/2-1}}{\left(1+\frac{k_1x}{k_2}\right)^{\frac{k_1+k_2}2}},\quad x>0$$
+
+$$E(X)=\frac{k_2}{k_2-2}\ (k_2>2),\qquad V(X)=\frac{2k_2^2(k_1+k_2-2)}{k_1(k_2-2)^2(k_2-4)}\ (k_2>4)$$
+
+R : `df(x, k1, k2)`. Python : `stats.f.pdf(x, k1, k2)`.
+:::
