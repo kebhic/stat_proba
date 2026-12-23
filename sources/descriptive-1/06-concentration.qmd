@@ -1,0 +1,849 @@
+# Concentration : courbe de Lorenz et indice de Gini {#sec-concentration}
+
+Rangeons les 48 wilayas de la moins peuplée à la plus peuplée. La première moitié, 24 wilayas, réunit 28,8 % des Algériens de 2008. La seconde en réunit 71,2 %.
+Alger, une wilaya sur 48, en compte à elle seule 8,8 %, plus que les dix premières de la liste réunies.
+
+Ce déséquilibre n'est ni un centre, ni une dispersion ordinaire. Il dit comment un **total** se partage. La question se pose pour toute grandeur que l'on peut
+additionner et répartir : les revenus entre ménages, les ventes entre entreprises, les habitants entre wilayas. Ce chapitre la dessine d'abord, avec une seule courbe,
+puis la résume en un nombre.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=38mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b,fill=peche,text width=54mm](a) at (0,0){\textbf{Comment un total se partage-t-il ?}};
+\node[b](l) at (-5,-2.3){\textbf{Courbe de Lorenz}\\tout le partage, en un dessin};
+\node[b](g) at (0,-2.3){\textbf{Indice de Gini}\\l'aire, en un nombre};
+\node[b](h) at (5,-2.3){\textbf{Indice de Herfindahl}\\la taille des plus gros};
+\draw[->](a)--(l);\draw[->](a)--(g);\draw[->](a)--(h);\draw[->](l)--(g);
+\end{tikzpicture}
+```
+
+Carte du chapitre. La courbe d'abord, les indices ensuite.
+:::
+
+::: {.reperes titre="mesurer l'inégalité d'un partage"}
+**1896.** Vilfredo Pareto étudie la répartition des revenus et observe une loi de puissance dans son *Cours d'économie politique* [@eom_pareto].
+
+**1905.** Max Otto Lorenz, encore doctorant, propose de tracer la part cumulée de la richesse en fonction de la part cumulée de la population [@lorenz1905; @het_lorenz].
+
+**1912.** Corrado Gini introduit son indice dans *Variabilità e mutabilità*, sous pas moins de treize formules [@ceriani2012]. En 1914, il publie son rapport de concentration [@basulto2010].
+
+**1945 et 1950.** Albert Hirschman, puis Orris Herfindahl, mesurent la concentration d'un marché par la somme des carrés des parts, le premier avec une racine carrée [@taylor_hhi].
+
+**1970.** Anthony Atkinson montre à quelle condition une courbe de Lorenz permet de classer deux distributions sans hésiter [@atkinson1970].
+:::
+
+```{=latex}
+\begin{portrait}{le statisticien des chemins de fer}{ML}{\textbf{Max O. Lorenz}\\1876–1959\\[3pt]Iowa, Washington}\tcblower
+```
+
+Fils d'immigrés allemands, Lorenz étudie dans l'Iowa, puis à l'université du Wisconsin. Sa thèse, en 1906, porte sur les tarifs des chemins de fer. Il devient
+statisticien à l'*Interstate Commerce Commission*, à Washington, en 1911, et dirige son bureau de statistique à partir de 1920 [@het_lorenz].
+
+**Dans ce chapitre.** La courbe qui porte son nom vient d'un court article de 1905. Ses axes étaient inversés par rapport aux nôtres.
+
+```{=latex}
+\end{portrait}
+```
+
+## Partager un total {#sec-partage}
+
+### Les parts cumulées
+
+::: {#def-parts}
+## Part cumulée d'un total
+
+Soit $x_{(1)}\le\dots\le x_{(n)}$ une série rangée de nombres **positifs ou nuls**, de somme $S>0$. La **part cumulée** des $k$ plus petites unités est
+$$L_k=\frac{x_{(1)}+\dots+x_{(k)}}S,\qquad L_0=0,\quad L_n=1.$$
+:::
+
+::: {.attention titre="une grandeur qui se partage"}
+Il faut que la somme $S$ ait un sens. On partage des habitants, des dinars, des hectares. On ne partage pas des taux d'urbanisation : leur somme ne désigne rien, et leur « indice de Gini » non plus, même si un logiciel accepte de le calculer.
+:::
+
+::: {#exm-parts}
+## Cinq valeurs
+
+Calculer les parts cumulées pour la série $1,2,3,7,12$.
+:::
+
+**Résolution.** $S=25$.
+
+| $k$ | 1 | 2 | 3 | 4 | 5 |
+|:--|--:|--:|--:|--:|--:|
+| $x_{(k)}$ | 1 | 2 | 3 | 7 | 12 |
+| Somme cumulée | 1 | 3 | 6 | 13 | 25 |
+| $L_k$ | 0,04 | 0,12 | 0,24 | 0,52 | 1 |
+
+*Lecture.* Les trois plus petites unités, 60 % de l'effectif, ont 24 % du total.
+
+### La médiale
+
+La médiane partage les **unités** en deux moitiés. On peut aussi partager le **total** en deux.
+
+::: {#def-mediale}
+## Médiale
+
+La **médiale** est la valeur $x_{(k)}$ de la première unité, dans l'ordre croissant, pour laquelle $L_k\ge\frac12$.
+:::
+
+::: {#prp-mediale}
+## Médiane et médiale
+
+Pour toute série de nombres positifs ou nuls de somme non nulle, la médiale est supérieure ou égale au quantile $q_{0{,}5}$.
+:::
+
+::: {.proof}
+Soit $k$ un rang tel que $k<\frac n2$. Les $k$ plus petites valeurs ont une moyenne au plus égale à $x_{(k)}$, et les $n-k$ autres une moyenne au moins égale à $x_{(k)}$. Donc leur moyenne est au plus $\overline x$, et $L_k\le\frac{k\,\overline x}{n\,\overline x}=\frac kn<\frac12$. Le rang de la médiale est donc au moins égal à $\frac n2$, c'est-à-dire au rang de $q_{0{,}5}$.
+:::
+
+::: {#exm-mediale}
+## La wilaya qui coupe la population en deux
+
+Pour les 48 wilayas, $L_{33}=0{,}4826$ et $L_{34}=0{,}5067$. La 34^e^ wilaya est Médéa, avec 819 932 habitants. Interpréter.
+:::
+
+**Résolution.** La médiale est 819 932 habitants, contre 648 126 pour la médiane. La moitié des **wilayas** ont moins de 648 126 habitants ; environ la moitié des **habitants** vivent dans une wilaya de moins de 820 000. Plus l'écart entre médiane et médiale est grand, plus le total est concentré.
+
+## La courbe de Lorenz {#sec-lorenz}
+
+::: {#def-lorenz}
+## Courbe de Lorenz
+
+La **courbe de Lorenz** relie par des segments les points $\left(\dfrac kn,L_k\right)$, pour $k=0,1,\dots,n$. On note $L(p)$ son ordonnée à l'abscisse $p$.
+:::
+
+$L(p)$ est la part du total détenue par la proportion $p$ des unités **les moins bien pourvues**. Si toutes les unités ont la même valeur, la courbe est la diagonale : 30 % des unités ont 30 % du total.
+
+::: {#fig-lorenz5}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=78mm,height=78mm,xmin=0,xmax=1.02,ymin=0,ymax=1.02,xtick={0,.2,...,1},ytick={.04,.12,.24,.52,1},yticklabels={{0,04},{0,12},{0,24},{0,52},1},xticklabels={0,{0,2},{0,4},{0,6},{0,8},1},xlabel={part des unités},ylabel={part du total}]
+\addplot[draw=none,fill=peche] coordinates {(0,0)(.2,.04)(.4,.12)(.6,.24)(.8,.52)(1,1)} -- cycle;
+\addplot[encre,dashed,line width=.8pt] coordinates {(0,0)(1,1)};
+\addplot[bleu,line width=1.4pt,mark=*,mark size=1.6pt] coordinates {(0,0)(.2,.04)(.4,.12)(.6,.24)(.8,.52)(1,1)};
+\node[font=\small,rotate=45,anchor=south]at(axis cs:.4,.42){égalité};
+\node[font=\small,anchor=center]at(axis cs:.62,.45){aire $A$};
+\end{axis}
+\end{tikzpicture}
+```
+
+La courbe de Lorenz de $1,2,3,7,12$. L'aire colorée $A$, entre la diagonale et la courbe, mesurera la concentration.
+:::
+
+::: {#prp-lorenz}
+## Propriétés de la courbe
+
+1. Elle est croissante et **convexe** : la pente du $k$-ième segment est $\dfrac{x_{(k)}}{\overline x}$.
+2. Elle est au-dessous de la diagonale : $L(p)\le p$.
+3. Elle ne change pas si l'on multiplie toutes les valeurs par $a>0$.
+4. L'écart vertical $p-L(p)$ est le plus grand là où les valeurs franchissent la moyenne.
+:::
+
+::: {.proof}
+*Point 1.* Entre $k-1$ et $k$, l'abscisse avance de $\frac1n$ et l'ordonnée de $\frac{x_{(k)}}{n\overline x}$ : la pente est $\frac{x_{(k)}}{\overline x}\ge0$. Les $x_{(k)}$ sont rangés, donc les pentes croissent.
+
+*Point 2.* Une courbe convexe est sous la corde qui joint ses extrémités. Ici, la corde va de $(0,0)$ à $(1,1)$ : c'est la diagonale.
+
+*Point 3.* Le numérateur et le dénominateur de $L_k$ sont tous deux multipliés par $a$.
+
+*Point 4.* Sur le segment $k$, l'écart varie avec la pente $1-\frac{x_{(k)}}{\overline x}$ : il croît tant que $x_{(k)}<\overline x$, puis décroît.
+:::
+
+::: {#fig-lorenz48}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=92mm,height=92mm,xmin=0,xmax=1.02,ymin=0,ymax=1.02,xtick={0,.25,.5,.75,1},ytick={0,.25,.288,.5,.75,1},yticklabels={0,,{0,29},{0,5},{0,75},1},xticklabels={0,{0,25},{0,5},{0,75},1},xlabel={part des wilayas},ylabel={part des habitants}]
+\addplot[draw=none,fill=peche] coordinates {(0.0000,0.0000)(0.0208,0.0014)(0.0417,0.0030)(0.0625,0.0082)(0.0833,0.0138)(0.1042,0.0205)(0.1250,0.0285)(0.1458,0.0371)(0.1667,0.0468)(0.1875,0.0575)(0.2083,0.0684)(0.2292,0.0797)(0.2500,0.0914)(0.2708,0.1034)(0.2917,0.1163)(0.3125,0.1296)(0.3333,0.1438)(0.3542,0.1602)(0.3750,0.1775)(0.3958,0.1953)(0.4167,0.2132)(0.4375,0.2314)(0.4583,0.2498)(0.4792,0.2685)(0.5000,0.2875)(0.5208,0.3066)(0.5417,0.3270)(0.5625,0.3481)(0.5833,0.3694)(0.6042,0.3911)(0.6250,0.4136)(0.6458,0.4361)(0.6667,0.4591)(0.6875,0.4826)(0.7083,0.5067)(0.7292,0.5315)(0.7500,0.5579)(0.7708,0.5847)(0.7917,0.6122)(0.8125,0.6400)(0.8333,0.6691)(0.8542,0.6985)(0.8750,0.7279)(0.8958,0.7600)(0.9167,0.7928)(0.9375,0.8259)(0.9583,0.8686)(0.9792,0.9123)(1.0000,1.0000)} -- cycle;
+\addplot[encre,dashed,line width=.8pt] coordinates {(0,0)(1,1)};
+\addplot[bleu,line width=1.4pt] coordinates {(0.0000,0.0000)(0.0208,0.0014)(0.0417,0.0030)(0.0625,0.0082)(0.0833,0.0138)(0.1042,0.0205)(0.1250,0.0285)(0.1458,0.0371)(0.1667,0.0468)(0.1875,0.0575)(0.2083,0.0684)(0.2292,0.0797)(0.2500,0.0914)(0.2708,0.1034)(0.2917,0.1163)(0.3125,0.1296)(0.3333,0.1438)(0.3542,0.1602)(0.3750,0.1775)(0.3958,0.1953)(0.4167,0.2132)(0.4375,0.2314)(0.4583,0.2498)(0.4792,0.2685)(0.5000,0.2875)(0.5208,0.3066)(0.5417,0.3270)(0.5625,0.3481)(0.5833,0.3694)(0.6042,0.3911)(0.6250,0.4136)(0.6458,0.4361)(0.6667,0.4591)(0.6875,0.4826)(0.7083,0.5067)(0.7292,0.5315)(0.7500,0.5579)(0.7708,0.5847)(0.7917,0.6122)(0.8125,0.6400)(0.8333,0.6691)(0.8542,0.6985)(0.8750,0.7279)(0.8958,0.7600)(0.9167,0.7928)(0.9375,0.8259)(0.9583,0.8686)(0.9792,0.9123)(1.0000,1.0000)};
+\draw[orange2,line width=.9pt](axis cs:.5,0)--(axis cs:.5,.2875)--(axis cs:0,.2875);
+\fill[orange2](axis cs:.5,.2875)circle(2.2pt)(axis cs:.97917,.91232)circle(2.2pt);
+\draw[orange2,line width=.6pt](axis cs:.97917,.89)--(axis cs:.82,.24);\node[font=\small,orange2,anchor=north,align=center]at(axis cs:.78,.24){avant Alger :\\91 \% des habitants};
+\end{axis}
+\end{tikzpicture}
+```
+
+La population des 48 wilayas, RGPH 2008. La moitié des wilayas compte 29 % des habitants. Le dernier segment, presque vertical, est Alger.
+:::
+
+## L'indice de Gini {#sec-gini}
+
+### Une aire, deux formules
+
+::: {#def-gini}
+## Indice de Gini
+
+L'**indice de Gini** est le double de l'aire $A$ comprise entre la diagonale et la courbe de Lorenz :
+$$G=2A=1-2\int_0^1L(p)\,dp.$$
+:::
+
+L'aire sous la diagonale est $\frac12$ : $G$ est donc la part de ce triangle occupée par $A$. Sur une série, l'aire sous la courbe est une somme de trapèzes. Elle se calcule de deux façons utiles.
+
+::: {#thm-gini}
+## Deux expressions de l'indice
+
+Pour une série de moyenne $\overline x>0$,
+$$G=\frac{2\sum_{k=1}^nk\,x_{(k)}}{n^2\,\overline x}-\frac{n+1}n\qquad\text{et}\qquad G=\frac1{2\overline x}\cdot\frac1{n^2}\sum_{i=1}^n\sum_{j=1}^n|x_i-x_j|.$$
+:::
+
+::: {.proof}
+*Première formule.* Le trapèze $k$ a pour aire $\frac1n\cdot\frac{L_{k-1}+L_k}2$. Comme $L_0=0$ et $L_n=1$,
+$$G=1-\frac1n\sum_{k=1}^n(L_{k-1}+L_k)=1-\frac1n\Bigl(2\sum_{k=1}^nL_k-1\Bigr)=\frac{n+1}n-\frac2n\sum_{k=1}^nL_k.$$
+Dans $\sum_kL_k$, la valeur $x_{(k)}$ apparaît dans $L_k,L_{k+1},\dots,L_n$, soit $n+1-k$ fois. Donc
+$$\sum_{k=1}^nL_k=\frac1{n\overline x}\sum_{k=1}^n(n+1-k)\,x_{(k)}=(n+1)-\frac1{n\overline x}\sum_{k=1}^nk\,x_{(k)},$$
+et l'on reporte : $G=\frac{n+1}n-\frac{2(n+1)}n+\frac2{n^2\overline x}\sum_kk\,x_{(k)}$.
+
+*Seconde formule.* Dans la somme des $|x_i-x_j|$ avec $i\ne j$, chaque paire compte deux fois, et sa plus grande valeur prend le signe plus. $x_{(k)}$ est la plus grande dans $k-1$ paires et la plus petite dans $n-k$. Donc
+$$\sum_i\sum_j|x_i-x_j|=2\sum_{k=1}^n(2k-n-1)\,x_{(k)}=4\sum_{k=1}^nk\,x_{(k)}-2(n+1)\,n\,\overline x.$$
+On divise par $2n^2\overline x$ : c'est la première formule.
+:::
+
+::: {.pas titre="La preuve, pas à pas"}
+1. **Ce que dit la seconde formule.** On tire deux unités au hasard. On attend entre elles un écart moyen de $2G\,\overline x$. L'indice mesure donc l'écart **typique entre deux unités**, rapporté à la moyenne.
+2. **Le lien avec la variance.** La variance fait la moyenne des $(x_i-x_j)^2$ ([proposition @prp-variance], point 4), l'indice de Gini celle des $|x_i-x_j|$. C'est l'opposition du chapitre 3 entre le carré et la valeur absolue.
+3. **Quelle formule employer ?** La première pour calculer, car il suffit de trier. La seconde pour comprendre.
+:::
+
+::: {#exm-gini5}
+## Cinq valeurs, deux calculs
+
+Calculer $G$ pour $1,2,3,7,12$ par les deux formules.
+:::
+
+**Résolution.**
+
+- Par les rangs : $\sum kx_{(k)}=1+4+9+28+60=102$, donc $G=\frac{2\times102}{25\times5}-\frac65=1{,}632-1{,}2=0{,}432$.
+- Par les écarts : les dix paires donnent $1+2+6+11+1+5+10+4+9+5=54$. En comptant chaque paire deux fois, $108$. $G=\frac{108}{2\times5\times25}=0{,}432$.
+
+::: {#prp-gini}
+## Bornes et transformations
+
+1. $0\le G\le1-\frac1n$. $G=0$ si et seulement si toutes les valeurs sont égales ; $G=1-\frac1n$ si et seulement si une unité détient tout.
+2. Multiplier toutes les valeurs par $a>0$ ne change pas $G$.
+3. Ajouter $b>0$ à toutes les valeurs multiplie $G$ par $\dfrac{\overline x}{\overline x+b}$ : l'indice diminue.
+:::
+
+::: {.proof}
+*Point 1.* La seconde formule donne $G\ge0$, avec égalité si et seulement si tous les écarts sont nuls. De plus, $\sum_kL_k\ge L_n=1$, donc $G=\frac{n+1}n-\frac2n\sum_kL_k\le\frac{n-1}n$, avec égalité si et seulement si $L_1=\dots=L_{n-1}=0$.
+
+*Points 2 et 3.* Les écarts $|x_i-x_j|$ sont multipliés par $a$, comme la moyenne ; ajouter $b$ ne change pas les écarts et fait passer la moyenne à $\overline x+b$.
+:::
+
+::: {#thm-transfert}
+## Principe des transferts
+
+On prend $\delta>0$ à une unité pour le donner à une unité moins bien pourvue, sans changer l'ordre des unités. Si la première a le rang $j$ et la seconde le rang $i<j$, l'indice de Gini **diminue** de
+$$\frac{2\delta\,(j-i)}{n^2\,\overline x}.$$
+:::
+
+::: {.proof}
+La moyenne ne change pas. Dans $\sum_kk\,x_{(k)}$, le terme $j$ perd $j\delta$ et le terme $i$ gagne $i\delta$. La somme baisse de $(j-i)\delta$ ; on multiplie par $\frac2{n^2\overline x}$.
+:::
+
+La baisse dépend de l'écart des **rangs**, pas de l'écart des valeurs. L'indice est donc plus sensible aux transferts là où les unités sont nombreuses, au milieu de la distribution, qu'entre les extrêmes.
+
+### Les 48 wilayas
+
+::: {#exm-gini48}
+## Avec et sans Alger
+
+On donne $\sum_kk\,x_{(k)}=1\,092\,112\,768$ pour les 48 populations rangées. Calculer $G$.
+:::
+
+**Résolution.**
+$$G=\frac{2\times1\,092\,112\,768}{48\times34\,080\,030}-\frac{49}{48}\approx1{,}3352-1{,}0208=0{,}314.$$
+Deux wilayas tirées au hasard, avec remise, diffèrent en moyenne de $2\times0{,}314\times710\,001\approx446\,000$ habitants. Sans Alger, on trouve $G\approx0{,}277$ : l'indice baisse de 12 %, alors que l'aplatissement était divisé par plus de quatre ([exemple @exm-alger5]). Il emploie toutes les wilayas, et aucune ne le domine.
+
+```r
+gini <- function(x) { x <- sort(x); n <- length(x)
+  2 * sum(seq_len(n) * x) / (n * sum(x)) - (n + 1) / n }
+p <- read.csv("donnees/wilayas_2008.csv")$population
+sum(seq_len(48) * sort(p))
+round(c(cinq = gini(c(1, 2, 3, 7, 12)), tout = gini(p), sans_alger = gini(p[-16]),
+        ecarts = sum(abs(outer(p, p, "-"))) / (2 * 48^2 * mean(p))), 4)
+L <- cumsum(sort(p)) / sum(p); k <- which(L >= 0.5)[1]
+c(rang = k, mediale = sort(p)[k]); round(L[c(12, 24, 36, 47)], 3)
+#> [1] 1092112768
+#>       cinq       tout sans_alger     ecarts
+#>     0.4320     0.3144     0.2771     0.3144
+#>    rang mediale
+#>      34  819932
+#> [1] 0.091 0.288 0.558 0.912
+```
+
+```python
+import csv, numpy as np
+p = np.array([float(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+def lorenz(x): return np.concatenate([[0], np.cumsum(np.sort(x)) / np.sum(x)])
+def gini(x):
+    L = lorenz(x)
+    return 1 - (L[1:] + L[:-1]).sum() / len(x)
+print(round(gini([1, 2, 3, 7, 12]), 4), round(gini(p), 4), round(gini(np.delete(p, 15)), 4))
+L = lorenz(p); k = int(np.argmax(L >= 0.5))
+print(k, int(np.sort(p)[k - 1]), L[[12, 24, 36, 47]].round(3))
+#> 0.432 0.3144 0.2771
+#> 34 819932 [0.091 0.288 0.558 0.912]
+```
+
+### Un même nombre pour deux courbes
+
+::: {#exm-croisement}
+## Deux partages, un seul indice
+
+Dans le partage A, la moitié la moins riche a 25 % du total, réparti également ; l'autre moitié a le reste, réparti également. Dans le partage B, les 80 % les moins riches ont 55 % du total, répartis également ; les 20 % les plus riches ont le reste, réparti également. Calculer les deux indices.
+:::
+
+**Résolution.** Chaque courbe a un seul coude, en $(p,\ell)$. L'aire entre la diagonale et la courbe est celle d'un triangle, $\frac{p-\ell}2$, donc $G=p-\ell$. A : $0{,}5-0{,}25=0{,}25$. B : $0{,}8-0{,}55=0{,}25$.
+
+::: {#fig-croisement}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=74mm,height=74mm,xmin=0,xmax=1.02,ymin=0,ymax=1.02,xtick={0,.5,.8,1},ytick={0,.25,.55,1},xticklabels={0,{0,5},{0,8},1},yticklabels={0,{0,25},{0,55},1},xlabel={part des unités},ylabel={part du total}]
+\addplot[encre,dashed,line width=.8pt] coordinates {(0,0)(1,1)};
+\addplot[bleu,line width=1.5pt] coordinates {(0,0)(.5,.25)(1,1)};
+\addplot[orange2,line width=1.5pt] coordinates {(0,0)(.8,.55)(1,1)};
+\node[bleu,font=\small\bfseries]at(axis cs:.46,.15){A};\node[orange2,font=\small\bfseries]at(axis cs:.87,.52){B};
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux courbes qui se croisent, avec le même indice, $0{,}25$. A est plus défavorable au bas de la distribution ; B, au profit du sommet.
+:::
+
+::: {.attention titre="quand les courbes se croisent"}
+Si une courbe de Lorenz est partout au-dessus d'une autre, elle décrit un partage plus égal, et son indice est plus petit. Si les courbes **se croisent**, le classement dépend de l'indice choisi. Atkinson [-@atkinson1970] en a fait la théorie : choisir un indice, c'est déjà choisir à quelle partie de la distribution on donne du poids. On publie donc la courbe, ou les parts par
+quintile, avec l'indice.
+:::
+
+## Données groupées : la consommation en Algérie {#sec-quintiles}
+
+Les enquêtes publient souvent des parts par **quintile** : le total détenu par chaque cinquième de la population. On n'a alors que six points de la courbe.
+
+::: {#prp-groupe}
+## L'indice calculé sur des groupes
+
+Si l'on ne connaît la courbe de Lorenz qu'aux points $(P_g,L_g)$, $g=0,\dots,m$, et qu'on les joint par des segments, l'indice obtenu
+$$G^*=1-\sum_{g=1}^m(P_g-P_{g-1})(L_g+L_{g-1})$$
+est **inférieur ou égal** au véritable indice.
+:::
+
+::: {.proof}
+La formule est une somme de trapèzes. La vraie courbe est convexe ([proposition @prp-lorenz]) : elle passe au-dessous des cordes. L'aire sous la ligne brisée est donc trop grande, et $G^*$ trop petit. Il y a égalité si chaque groupe est homogène.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exm-algerie}
+## 1995 et 2011
+
+Parts de la consommation par quintile en Algérie, en %, d'après la Banque mondiale [@wdi_quintiles] :
+
+| Quintile | 1^er^ | 2^e^ | 3^e^ | 4^e^ | 5^e^ | Gini publié |
+|:--|--:|--:|--:|--:|--:|--:|
+| 1995 | 7,0 | 11,6 | 16,2 | 22,6 | 42,6 | 35,3 |
+| 2011 | 9,4 | 13,7 | 17,5 | 22,3 | 37,2 | 27,6 |
+
+Calculer $G^*$ pour chaque année et comparer à l'indice publié. (En 2011, les parts arrondies ont pour somme 100,1.)
+:::
+
+**Résolution.** Pour 1995, $L=0{,}070\,;0{,}186\,;0{,}348\,;0{,}574\,;1$, de somme $2{,}178$. Avec cinq groupes égaux,
+$$G^*=1-\frac15\left(2\times2{,}178-1\right)=1-0{,}671=0{,}329.$$
+Pour 2011, $L\approx0{,}094\,;0{,}231\,;0{,}406\,;0{,}628\,;1$, de somme $2{,}359$ : $G^*\approx0{,}257$. Les indices publiés, $0{,}353$ et $0{,}276$, sont plus élevés, comme le veut la proposition : ils tiennent compte des écarts **à l'intérieur** de chaque quintile.
+
+::: {#fig-algerie}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=80mm,height=80mm,xmin=0,xmax=1.02,ymin=0,ymax=1.02,xtick={0,.2,.4,.6,.8,1},xticklabels={0,{0,2},{0,4},{0,6},{0,8},1},ytick={0,.2,.4,.6,.8,1},yticklabels={0,{0,2},{0,4},{0,6},{0,8},1},xlabel={part de la population},ylabel={part de la consommation}]
+\addplot[encre,dashed,line width=.8pt] coordinates {(0,0)(1,1)};
+\addplot[orange2,line width=1.4pt,mark=*,mark size=1.6pt] coordinates {(0,0)(.2,.07)(.4,.186)(.6,.348)(.8,.574)(1,1)};
+\addplot[bleu,line width=1.4pt,mark=*,mark size=1.6pt] coordinates {(0,0)(.2,.0939)(.4,.2308)(.6,.4056)(.8,.6284)(1,1)};
+\node[bleu,font=\small,anchor=south east]at(axis cs:.585,.415){2011};\node[orange2,font=\small,anchor=north west]at(axis cs:.61,.335){1995};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les deux courbes ne se croisent pas : la conclusion ne dépend pas de l'indice choisi. Source : Banque mondiale.
+:::
+
+::: {.lecture titre="ce que ces chiffres disent, et ne disent pas"}
+Dans ces données, la consommation est moins concentrée en 2011 qu'en 1995. Trois précautions s'imposent. Il s'agit de **consommation**, moins inégale en général que le revenu, et bien moins que le patrimoine. Une enquête auprès des ménages saisit mal les plus riches. Enfin, les séries sont parfois révisées, et 2011 est la dernière
+année que nous ayons trouvée : elle ne décrit pas l'Algérie d'aujourd'hui.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+```r
+q <- rbind("1995" = c(7.0, 11.6, 16.2, 22.6, 42.6), "2011" = c(9.4, 13.7, 17.5, 22.3, 37.2))
+L <- t(apply(q, 1, function(x) cumsum(x) / sum(x)))
+round(L, 3)
+round(1 - (2 * rowSums(L) - 1) / 5, 3)
+#>       [,1]  [,2]  [,3]  [,4] [,5]
+#> 1995 0.070 0.186 0.348 0.574    1
+#> 2011 0.094 0.231 0.406 0.628    1
+#>  1995  2011
+#> 0.329 0.257
+```
+
+```python
+import numpy as np
+q = np.array([[7.0, 11.6, 16.2, 22.6, 42.6], [9.4, 13.7, 17.5, 22.3, 37.2]])
+L = q.cumsum(axis=1) / q.sum(axis=1, keepdims=True)
+print(L.round(3)); print((1 - (2 * L.sum(axis=1) - 1) / 5).round(3))
+#> [[0.07  0.186 0.348 0.574 1.   ]
+#>  [0.094 0.231 0.406 0.628 1.   ]]
+#> [0.329 0.257]
+```
+
+## La concentration d'un marché {#sec-hhi}
+
+Pour un marché, on veut surtout savoir si quelques entreprises dominent. Dix entreprises égales et mille entreprises égales ont toutes deux un indice de Gini nul ; pourtant, ce ne sont pas les mêmes marchés.
+
+::: {#def-hhi}
+## Indice de Herfindahl-Hirschman
+
+Soient $s_1,\dots,s_n$ les parts du total ($s_i\ge0$, $\sum s_i=1$). L'**indice de Herfindahl-Hirschman** est
+$$H=\sum_{i=1}^ns_i^2.$$
+Son inverse $\frac1H$ est le **nombre équivalent** d'unités égales.
+:::
+
+::: {#prp-hhi}
+## Bornes et lien avec le coefficient de variation
+
+$$H=\frac{1+CV^2}n,\qquad\text{donc}\qquad\frac1n\le H\le1.$$
+Le minimum est atteint quand toutes les parts sont égales, le maximum quand une seule unité a tout.
+:::
+
+::: {.proof}
+$s_i=\frac{x_i}{n\overline x}$, donc $H=\frac{\sum x_i^2}{n^2\overline x^2}=\frac{\overline{x^2}}{n\,\overline x^2}=\frac{s^2+\overline x^2}{n\,\overline x^2}=\frac{1+CV^2}n$, où $s^2$ est la variance. D'où le minimum, pour $CV=0$. Comme $0\le s_i\le1$, $s_i^2\le s_i$ et $H\le\sum s_i=1$, avec égalité si chaque part vaut 0 ou 1.
+:::
+
+::: {#exm-marche}
+## Cinq opérateurs
+
+Les parts d'un marché sont 30, 25, 20, 15 et 10 % (exemple construit). Calculer $H$ et le nombre équivalent. Que deviennent-ils si les deux plus petits fusionnent ?
+:::
+
+**Résolution.** $H=0{,}09+0{,}0625+0{,}04+0{,}0225+0{,}01=0{,}225$ : le marché est aussi concentré que s'il y avait $\frac1{0{,}225}\approx4{,}4$ entreprises égales. Après la fusion, les carrés $0{,}15^2+0{,}10^2$ deviennent $0{,}25^2$. $H$ augmente de $2\times0{,}15\times0{,}10=0{,}03$, et passe à $0{,}255$, soit $3{,}9$ entreprises équivalentes.
+
+Pour les wilayas, $CV=0{,}652$ et $H=\frac{1+0{,}425}{48}\approx0{,}0297$ : les 48 wilayas valent 33,7 wilayas égales.
+
+::: {.application titre="l'autre « Gini » des arbres de décision"}
+Un arbre de décision coupe les données pour rendre chaque groupe le plus pur possible. Son critère, appelé « indice de Gini » dans les logiciels, est $1-\sum_kp_k^2$, où $p_k$ est la proportion de la classe $k$. C'est $1-H$, et **non** l'indice de ce chapitre. Il vaut 0 quand le groupe est pur ([exercice @exr-arbre]). Pour juger un score de crédit, au contraire,
+on utilise bien une aire comme celle de Lorenz ([exercice @exr-auc]).
+:::
+
+```r
+s <- c(.30, .25, .20, .15, .10); f <- c(.30, .25, .20, .25)
+H <- c(avant = sum(s^2), apres = sum(f^2)); round(rbind(H, equivalent = 1 / H), 3)
+p <- read.csv("donnees/wilayas_2008.csv")$population
+h <- sum((p / sum(p))^2); round(c(H = h, equivalent = 1 / h), 4)
+#>            avant apres
+#> H          0.225 0.255
+#> equivalent 4.444 3.922
+#>          H equivalent
+#>     0.0297    33.6738
+```
+
+```python
+import csv, numpy as np
+H = lambda s: float((np.asarray(s) ** 2).sum())
+for s in ([.30, .25, .20, .15, .10], [.30, .25, .20, .25]): print(round(H(s), 3), round(1 / H(s), 3))
+p = np.array([float(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+print(round(H(p / p.sum()), 4), round(float((1 + (p.std() / p.mean()) ** 2) / 48), 4), round(1 / H(p / p.sum()), 1))
+#> 0.225 4.444
+#> 0.255 3.922
+#> 0.0297 0.0297 33.7
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Pour... | on... |
+|:--|:--|
+| voir tout le partage d'un total | trace la courbe de Lorenz ([définition @def-lorenz]) |
+| couper le **total** en deux | calcule la médiale ([définition @def-mediale]) |
+| résumer la concentration en un nombre | calcule l'indice de Gini par les rangs ([théorème @thm-gini]) |
+| comprendre ce nombre | pense à l'écart entre deux unités au hasard ([théorème @thm-gini]) |
+| traiter des quintiles ou des classes | additionne des trapèzes ; on obtient un minorant ([proposition @prp-groupe]) |
+| comparer deux partages | regarde d'abord si les courbes se croisent ([exemple @exm-croisement]) |
+| mesurer la domination d'un marché | calcule $H$ et le nombre équivalent ([définition @def-hhi]) |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices6}
+
+### Lorenz et Gini
+
+::: {#exr-ventes}
+## Cinq vendeurs
+
+Les ventes de cinq vendeurs sont $2,3,5,10,30$ (en milliers de dinars).
+
+1. Calculer les parts cumulées et la médiale.
+2. Calculer l'indice de Gini.
+3. Calculer $H$ et le nombre équivalent.
+:::
+
+**Solution.** $S=50$, $\overline x=10$.
+
+1. $L=0{,}04\,;0{,}10\,;0{,}20\,;0{,}40\,;1$. La médiale est 30, contre une médiane de 5.
+2. $\sum kx_{(k)}=2+6+15+40+150=213$. $G=\frac{426}{250}-1{,}2=0{,}504$.
+3. $H=\frac{4+9+25+100+900}{2500}=0{,}4152$ : $2{,}4$ vendeurs équivalents.
+
+::: {#exr-salaires6}
+## Les salaires en classes
+
+Reprendre les 100 salaires de l'[exercice @exr-salaires] : fréquences $0{,}12\,;0{,}30\,;0{,}36\,;0{,}18\,;0{,}04$, centres 25, 35, 50, 80, 150, moyenne $51{,}9$.
+
+1. Calculer la part de la masse salariale de chaque classe, puis les parts cumulées.
+2. Calculer $G^*$. Est-ce une valeur par excès ou par défaut ?
+3. Estimer la médiale par interpolation et la comparer à la médiane, $44{,}4$.
+:::
+
+**Solution.**
+
+1. $\frac{f_kc_k}{51{,}9}$ : $0{,}0578\,;0{,}2023\,;0{,}3468\,;0{,}2775\,;0{,}1156$. Cumulées : $0{,}0578\,;0{,}2601\,;0{,}6069\,;0{,}8844\,;1$.
+2. $\sum f_k(L_k+L_{k-1})=0{,}0069+0{,}0954+0{,}3121+0{,}2684+0{,}0754=0{,}7583$ : $G^*\approx0{,}242$. Par défaut : on a supposé tous les salaires d'une classe égaux.
+3. $40+20\times\frac{0{,}5-0{,}2601}{0{,}3468}\approx53{,}8$ milliers de dinars. La moitié de la masse salariale va à des salaires supérieurs à ce montant.
+
+::: {#exr-hausse6}
+## Une hausse ou une prime ?
+
+Avec les salaires précédents, comparer l'effet sur $G^*$ (a) d'une hausse de 5 % ; (b) d'une prime de 2 milliers de dinars pour tous ; (c) d'une hausse de 5 % suivie de la prime.
+:::
+
+**Solution.** (a) Aucun effet. (b) $0{,}2417\times\frac{51{,}9}{53{,}9}\approx0{,}233$. (c) La moyenne après la hausse est $54{,}495$ : $0{,}2417\times\frac{54{,}495}{56{,}495}\approx0{,}233$. C'est la même conclusion qu'avec le coefficient de variation ([exercice @exr-hausse]) : seule la prime réduit l'inégalité relative.
+
+::: {#exr-transfert6}
+## Un transfert
+
+Dans la série $1,2,3,7,12$, on prend 1 au plus riche pour le donner à la deuxième unité.
+
+1. Prévoir la variation de $G$ par le [théorème @thm-transfert].
+2. Vérifier par un calcul direct.
+3. Le même transfert de la quatrième unité vers la troisième aurait-il le même effet ?
+:::
+
+**Solution.**
+
+1. $\frac{2\times1\times(5-2)}{25\times5}=0{,}048$ : $G$ passe de $0{,}432$ à $0{,}384$.
+2. Nouvelle série : $1,3,3,7,11$. $\sum kx_{(k)}=1+6+9+28+55=99$ ; $G=\frac{198}{125}-1{,}2=0{,}384$.
+3. Non : l'écart des rangs est 1, donc la baisse n'est que de $0{,}016$.
+
+::: {#exr-hoover}
+## Combien faudrait-il déplacer d'habitants ?
+
+On appelle **indice de Hoover** le plus grand écart vertical entre la diagonale et la courbe de Lorenz. Pour les wilayas, 26 sont au-dessous de la moyenne et réunissent $32{,}70\ \%$ des habitants.
+
+1. Calculer l'indice.
+2. Montrer que c'est la part du total qu'il faudrait déplacer pour atteindre l'égalité.
+3. Combien d'habitants cela représente-t-il ?
+:::
+
+**Solution.**
+
+1. D'après la [proposition @prp-lorenz], l'écart est maximal après la 26^e^ wilaya : $\frac{26}{48}-0{,}3270\approx0{,}215$.
+2. Pour que chacune des $k$ unités sous la moyenne l'atteigne, il faut leur apporter $k\overline x-\sum_{i\le k}x_{(i)}$. Divisé par $n\overline x$, cela donne $\frac kn-L_k$.
+3. $0{,}2147\times34\,080\,030\approx7{,}3$ millions.
+
+### Marchés et classifieurs
+
+::: {#exr-fusion}
+## Une règle pour les fusions
+
+1. Montrer que la fusion de deux entreprises de parts $a$ et $b$ augmente $H$ de $2ab$.
+2. Un marché compte 10 entreprises égales. Que devient $H$ si deux fusionnent ?
+3. Pourquoi l'indice de Gini est-il un mauvais guide pour juger cette fusion ?
+:::
+
+**Solution.**
+
+1. $(a+b)^2-a^2-b^2=2ab$.
+2. $H$ passe de $0{,}10$ à $0{,}10+2\times0{,}01=0{,}12$ : de 10 à $8{,}3$ entreprises équivalentes.
+3. La fusion change aussi le **nombre** d'unités. Poussée à l'extrême, une suite de fusions mène à deux entreprises égales : $G=0$, alors que le marché est devenu un duopole.
+
+::: {#exr-arbre}
+## La meilleure coupure
+
+Un nœud contient 100 clients, dont 40 acheteurs. On propose de le couper : à gauche, 30 clients dont 27 acheteurs ; à droite, 70 clients dont 13 acheteurs.
+
+1. Calculer l'impureté $1-\sum p_k^2$ du nœud et de chaque partie.
+2. Calculer l'impureté moyenne après la coupure, puis le gain.
+:::
+
+**Solution.**
+
+1. Nœud : $1-0{,}4^2-0{,}6^2=0{,}48$. Gauche : $1-0{,}9^2-0{,}1^2=0{,}18$. Droite : $p=\frac{13}{70}\approx0{,}1857$, impureté $2p(1-p)\approx0{,}3024$.
+2. $0{,}3\times0{,}18+0{,}7\times0{,}3024\approx0{,}266$. Gain : $0{,}214$. L'algorithme essaie toutes les coupures et garde le plus grand gain.
+
+::: {#exr-auc}
+## Le Gini d'un score de crédit
+
+Un score classe cinq clients. Les deux mauvais payeurs ont les scores de risque $0{,}9$ et $0{,}6$ ; les trois bons, $0{,}7$, $0{,}3$ et $0{,}2$. L'**AUC** est la proportion des couples (mauvais, bon) où le mauvais a le score le plus haut. Le Gini du score est $2\,\text{AUC}-1$.
+
+1. Calculer les deux.
+2. Que valent-ils pour un score parfait ? pour un score donné au hasard ?
+:::
+
+**Solution.**
+
+1. Six couples. $0{,}9$ bat les trois bons ; $0{,}6$ en bat deux. AUC $=\frac56\approx0{,}83$ ; Gini $=\frac23\approx0{,}67$.
+2. Parfait : 1 et 1. Au hasard, en moyenne : $\frac12$ et 0. Comme pour Lorenz, on mesure l'écart à une diagonale, qui représente ici l'absence d'information.
+
+::: {#exr-comparer}
+## Trois zones
+
+Pour la population des wilayas, l'indice de Gini est $0{,}241$ au Nord (25 wilayas), $0{,}317$ sur les Hauts-Plateaux (14) et $0{,}368$ au Sud (9). Pour l'ensemble, $0{,}314$.
+
+1. Le Sud est-il la zone où l'écart-type est le plus grand ? (Écarts-types : 494 536, 377 600 et 232 684 ; moyennes : 860 560, 666 220 et 359 884.)
+2. Pourquoi l'indice du Nord est-il le plus faible, alors qu'il contient Alger ?
+:::
+
+**Solution.**
+
+1. Non, c'est le contraire : son écart-type est le plus petit. Mais rapporté à la moyenne, il est le plus grand : $CV=0{,}65$, contre $0{,}57$ au Nord et $0{,}57$ sur les Hauts-Plateaux. L'indice de Gini est une mesure **relative**.
+2. Une seule valeur extrême parmi 25 pèse peu dans une moyenne d'écarts absolus ; les 24 autres wilayas du Nord ont des tailles voisines. Le $CV$, qui met les écarts au carré, place au contraire le Nord au niveau des Hauts-Plateaux.
+
+::: {#exr-vraifaux}
+## Trois affirmations de presse
+
+Commenter chaque phrase.
+
+1. « L'indice de Gini est passé de 0,30 à 0,33 : les pauvres sont devenus plus pauvres. »
+2. « Ces deux pays ont le même indice, donc la même répartition. »
+3. « Les 20 % les plus riches détiennent 37 % du total, donc l'indice est de 0,37. »
+:::
+
+**Solution.**
+
+1. Non : l'indice est relatif. Tous les revenus ont pu augmenter, ceux du haut plus vite.
+2. Non : les courbes peuvent se croiser ([exemple @exm-croisement]).
+3. Non : ce sont deux grandeurs différentes. Avec cette seule information, l'indice vaut au moins $0{,}8-0{,}63=0{,}17$ (un seul coude), et on ne peut en dire plus.
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-lorenzpareto] | Intégrale | La loi 80–20, et l'indice d'une loi de puissance |
+| [-@exr-zeros] | Unités nulles | L'effet des personnes sans revenu |
+| [-@exr-sen] | Minimum de deux valeurs | Une moyenne corrigée de l'inégalité |
+| [-@exr-theil] | Logarithme | Un indice qui se décompose |
+| [-@exr-petitn6] | Petits effectifs | Corriger la borne $1-\frac1n$ |
+| [-@exr-ginimatrice] | Produit scalaire | L'indice comme combinaison linéaire des données rangées |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-lorenzpareto}
+## La loi de Pareto
+
+Dans une population, la proportion des revenus supérieurs à $x$ est $\left(\frac mx\right)^\alpha$ pour $x\ge m$, avec $\alpha>1$ ([exercice @exr-pareto]).
+
+1. Montrer que le quantile d'ordre $p$ est $q_p=m(1-p)^{-1/\alpha}$.
+2. On admet que $L(p)$ est le quotient de $\int_0^pq_u\,du$ par $\int_0^1q_u\,du$. Montrer que $L(p)=1-(1-p)^{1-1/\alpha}$.
+3. En déduire $G=\frac1{2\alpha-1}$.
+4. Pour quel $\alpha$ les 20 % les plus riches ont-ils 80 % du total ? Que vaut alors $G$ ?
+:::
+
+**Solution.**
+
+1. $\left(\frac m{q_p}\right)^\alpha=1-p$.
+2. $\int_0^p(1-u)^{-1/\alpha}du=\frac{1-(1-p)^{1-1/\alpha}}{1-1/\alpha}$ ; pour $p=1$, il reste $\frac1{1-1/\alpha}$. On fait le quotient.
+3. $\int_0^1L=1-\frac1{2-1/\alpha}=1-\frac\alpha{2\alpha-1}$, donc $G=1-2+\frac{2\alpha}{2\alpha-1}=\frac1{2\alpha-1}$.
+4. $1-L(0{,}8)=0{,}2^{1-1/\alpha}=0{,}8$ donne $1-\frac1\alpha=\frac{\ln0{,}8}{\ln0{,}2}\approx0{,}1386$, soit $\alpha\approx1{,}161$ et $G\approx0{,}756$. Une loi de puissance garde la même forme à toutes les échelles : parmi ces 20 %, les 20 % les plus riches ont encore 80 % de leur part, donc 4 % de la population a 64 % du total.
+
+::: {#exr-zeros}
+## Ajouter des zéros
+
+À une série de $n$ valeurs, d'indice $G$, on ajoute $m$ unités de valeur nulle. On pose $\pi=\frac m{n+m}$. Montrer que le nouvel indice est $G'=(1-\pi)\,G+\pi$. Application : parmi les actifs occupés, $G=0{,}30$ ; que devient-il si l'on ajoute les chômeurs sans revenu, qui forment 12 % de l'ensemble ?
+:::
+
+**Solution.** Avec la seconde formule du [théorème @thm-gini], on pose $N=n+m$. La somme des écarts devient $2n^2\overline xG+2mn\overline x$ : les zéros diffèrent de chaque $x_i$ de $x_i$, dans les deux sens. La nouvelle moyenne est $\frac{n\overline x}N$. Donc $G'=\frac{2n^2\overline xG+2mn\overline x}{2N^2\cdot n\overline x/N}=\frac{nG+m}N=(1-\pi)G+\pi$. Application : $\pi=0{,}12$ et $G'=0{,}88\times0{,}30+0{,}12=0{,}384$. Un indice « des salaires » et un indice « des revenus » ne se comparent pas.
+
+::: {#exr-sen}
+## Une moyenne corrigée
+
+1. Montrer que $\min(a,b)=\frac{a+b-|a-b|}2$.
+2. En déduire que la moyenne de $\min(x_i,x_j)$ sur tous les couples $(i,j)$ est $\overline x\,(1-G)$.
+3. Pays A : revenu moyen 100, $G=0{,}45$. Pays B : revenu moyen 80, $G=0{,}25$. Comparer $\overline x(1-G)$ et interpréter.
+:::
+
+**Solution.**
+
+1. Si $a\le b$, le membre de droite est $\frac{a+b-b+a}2=a$.
+2. En moyenne : $\frac{\overline x+\overline x-2G\overline x}2=\overline x(1-G)$.
+3. A : 55 ; B : 60. Si l'on tire deux habitants, le plus pauvre des deux a en moyenne un revenu plus élevé dans le pays B. Ce critère est un choix : il donne du poids au bas de la distribution.
+
+::: {#exr-theil}
+## L'indice de Theil
+
+Pour des $x_i>0$, on pose $T=\frac1n\sum_i\frac{x_i}{\overline x}\ln\frac{x_i}{\overline x}$.
+
+1. Montrer que $T\ge0$. On pourra utiliser $\ln t\ge1-\frac1t$ pour $t>0$.
+2. On répartit les unités en groupes ; le groupe $g$ a pour part du total $S_g$, pour moyenne $\overline x_g$ et pour indice $T_g$. Montrer que $T=\sum_gS_gT_g+\sum_gS_g\ln\frac{\overline x_g}{\overline x}$.
+3. Quel est l'avantage sur l'indice de Gini ?
+:::
+
+**Solution.**
+
+1. Avec $t_i=\frac{x_i}{\overline x}$ : $t_i\ln t_i\ge t_i-1$. La moyenne des $t_i-1$ est nulle, donc $T\ge0$.
+2. On écrit $\frac{x_i}{\overline x}=\frac{x_i}{\overline x_g}\cdot\frac{\overline x_g}{\overline x}$ et le logarithme devient une somme. Pour le groupe $g$, $\frac1n\sum_{i\in g}\frac{x_i}{\overline x}\ln\frac{x_i}{\overline x_g}=\frac{n_g\overline x_g}{n\overline x}T_g=S_gT_g$, et $\frac1n\sum_{i\in g}\frac{x_i}{\overline x}\ln\frac{\overline x_g}{\overline x}=S_g\ln\frac{\overline x_g}{\overline x}$.
+3. Il se décompose exactement en une part **dans** les groupes et une part **entre** les groupes, comme la variance ([théorème @thm-decomposition]). L'indice de Gini n'a pas cette propriété en général.
+
+::: {#exr-petitn6}
+## Dix ménages
+
+1. Dans une population de 10 ménages, un seul possède tout. Que vaut $G$ ?
+2. On définit $\tilde G=\frac n{n-1}G$. Quelles sont ses bornes ?
+3. Quand la correction est-elle négligeable ?
+:::
+
+**Solution.**
+
+1. $G=0{,}9$, et non 1 ([proposition @prp-gini]).
+2. $0\le\tilde G\le1$.
+3. Quand $n$ est grand : pour 48 wilayas, $0{,}314$ devient $0{,}321$ ; pour 10 000 ménages, rien ne change à la troisième décimale. Certains logiciels appliquent la correction, d'autres non.
+
+::: {#exr-ginimatrice}
+## Une combinaison linéaire
+
+Soit $y=(x_{(1)},\dots,x_{(n)})^\top$ le vecteur des données rangées et $c$ le vecteur de coordonnées $c_k=2k-n-1$.
+
+1. Écrire $c$ pour $n=5$. Que vaut $c^\top\mathbf 1$ ?
+2. Montrer que $G=\frac{c^\top y}{n\,\mathbf 1^\top y}$. Vérifier pour $1,2,3,7,12$.
+3. Pourquoi cette formule ne fait-elle pas de $G$ une fonction linéaire des données ?
+:::
+
+**Solution.**
+
+1. $c=(-4,-2,0,2,4)^\top$ ; $c^\top\mathbf 1=0$.
+2. La preuve du [théorème @thm-gini] donne $\sum_i\sum_j|x_i-x_j|=2\,c^\top y$, et $\mathbf 1^\top y=n\overline x$. Ici, $c^\top y=-4-4+0+14+48=54$ et $\frac{54}{5\times25}=0{,}432$.
+3. Le dénominateur dépend des données, et le **tri** aussi : si une unité en dépasse une autre, les coefficients changent.
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. La courbe de Lorenz peut passer au-dessus de la diagonale.
+2. Si tous les revenus doublent, l'indice de Gini double.
+3. Deux séries de même indice de Gini ont la même courbe de Lorenz.
+4. La médiale est toujours au moins égale au quantile $q_{0{,}5}$.
+5. Un indice calculé sur des quintiles surestime la concentration.
+6. Dans un marché de 4 entreprises égales, $H=0{,}25$.
+7. On peut calculer un indice de Gini significatif pour des températures en degrés Celsius.
+8. Un transfert d'un riche vers un moins riche, sans changer leur ordre, diminue $G$.
+
+**Corrigé.** 1. Faux : $L(p)\le p$. 2. Faux : il ne change pas. 3. Faux : les courbes peuvent se croiser. 4. Vrai : [proposition @prp-mediale]. 5. Faux : il la sous-estime. 6. Vrai : $4\times\frac1{16}$. 7. Faux : leur somme n'a pas de sens. 8. Vrai : principe des transferts.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Quatre exploitations agricoles ont 5, 10, 25 et 60 hectares.
+
+1. Calculer les parts cumulées et tracer la courbe de Lorenz. (6 points)
+2. Calculer l'indice de Gini. (5 points)
+3. Calculer $H$ et le nombre équivalent. (4 points)
+4. La plus grande cède 10 hectares à la plus petite. Que devient $G$ ? (5 points)
+
+**Corrigé.** $S=100$. 1. $L=0{,}05\,;0{,}15\,;0{,}40\,;1$. 2. $\sum kx_{(k)}=5+20+75+240=340$ ; $G=\frac{680}{400}-\frac54=0{,}45$. 3. $H=0{,}0025+0{,}01+0{,}0625+0{,}36=0{,}435$ ; $2{,}3$ exploitations. 4. La petite passe à 15 et dépasse la deuxième : l'ordre change, le [théorème @thm-transfert] ne s'applique pas
+directement. Série rangée : $10,15,25,50$ ; $\sum kx_{(k)}=10+30+75+200=315$ ; $G=\frac{630}{400}-1{,}25=0{,}325$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Revenus mensuels de 200 ménages (exemple construit), en milliers de dinars :
+
+| Revenu | $[20,40[$ | $[40,60[$ | $[60,100[$ | $[100,200[$ |
+|:--|--:|--:|--:|--:|
+| Ménages | 60 | 80 | 40 | 20 |
+
+1. Calculer la moyenne par les centres, puis les parts de revenu de chaque classe. (2,5 points)
+2. Calculer $G^*$. (2,5 points)
+3. Calculer la médiane et la médiale par interpolation. (2 points)
+
+**Exercice 2 (7 points).**
+
+1. Démontrer que la courbe de Lorenz est convexe et située sous la diagonale. (3 points)
+2. Démontrer que $H=\frac{1+CV^2}n$. (2 points)
+3. Un marché a $H=0{,}2$ et compte 10 entreprises. Quel est le coefficient de variation des parts ? (2 points)
+
+**Exercice 3 (6 points).** Deux régions ont les parts de revenu suivantes, par quintile (en %) :
+
+| Quintile | 1^er^ | 2^e^ | 3^e^ | 4^e^ | 5^e^ |
+|:--|--:|--:|--:|--:|--:|
+| A | 5 | 15 | 20 | 25 | 35 |
+| B | 8 | 12 | 16 | 20 | 44 |
+
+1. Calculer $G^*$ pour chaque région. (3 points)
+2. Les courbes se croisent-elles ? Que peut-on conclure ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. Fréquences $0{,}3\,;0{,}4\,;0{,}2\,;0{,}1$ ; $\overline x=9+20+16+15=60$. Parts : $0{,}15\,;0{,}3333\,;0{,}2667\,;0{,}25$. 2. $L=0{,}15\,;0{,}4833\,;0{,}75\,;1$. $\sum f_k(L_k+L_{k-1})=0{,}045+0{,}2533+0{,}2467+0{,}175=0{,}72$ ; $G^*=0{,}28$. 3. Médiane : $40+20\times\frac{0{,}5-0{,}3}{0{,}4}=50$. Médiale :
+$60+40\times\frac{0{,}5-0{,}4833}{0{,}2667}=62{,}5$ milliers de dinars.
+
+*Exercice 2.* 1. Voir la [proposition @prp-lorenz]. 2. Voir la [proposition @prp-hhi]. 3. $CV^2=nH-1=1$, donc $CV=1$.
+
+*Exercice 3.* 1. A : $L=0{,}05\,;0{,}20\,;0{,}40\,;0{,}65\,;1$, somme $2{,}30$ ; $G^*=1-\frac{3{,}6}5=0{,}28$. B : $L=0{,}08\,;0{,}20\,;0{,}36\,;0{,}56\,;1$, somme $2{,}20$ ; $G^*=1-\frac{3{,}4}5=0{,}32$. 2. Oui : B est au-dessus de A à $0{,}2$, égale à $0{,}4$, puis au-dessous. L'indice classe A comme plus égale, mais le premier quintile est mieux loti
+dans B. La conclusion dépend de la partie de la distribution qui compte pour nous.
+
+### Problème de synthèse : décrire une variable {.unnumbered}
+
+Ce problème reprend tout le volume. On étudie la population $x$ des 48 wilayas en 2008. On donne : $\overline x=710\,001$ ; $M=648\,126$ ; $s=463\,104$ ; $Q_1=399\,714$ ; $Q_3=898\,680$ ; $\gamma_1=2{,}44$ ; $\beta_2=12{,}89$ ; $G=0{,}314$ ; médiale $819\,932$.
+
+1. Quelle est la population statistique ? la variable ? son échelle ? (chapitre 1)
+2. Quel graphique choisir, et sur quel axe ? (chapitre 2)
+3. Alger a 2 988 145 habitants. Est-elle atypique au sens des clôtures ? (chapitre 4)
+4. Retrouver le nombre équivalent de wilayas égales à partir de $s$ et $\overline x$. (chapitres 4 et 6)
+5. On retire Alger. Ranger, de la plus sensible à la moins sensible, les mesures $s$, $\beta_2$, $G$, $M$ et $EI$, à l'aide des résultats du livre.
+6. Rédiger, en cinq phrases et sans formule, la description que vous donneriez à un journaliste.
+
+**Corrigé.**
+
+1. Les 48 wilayas (et non les habitants) ; leur nombre d'habitants ; quantitative, échelle de rapport.
+2. Un histogramme avec des densités si les classes sont inégales, ou un axe logarithmique, pour voir à la fois Tindouf et Alger.
+3. $EI=498\,966$ ; clôture haute $898\,680+748\,449=1\,647\,129$ : oui, et c'est la seule.
+4. $CV=0{,}652$ ; $H=\frac{1+0{,}425}{48}=0{,}0297$ ; $\frac1H\approx33{,}7$.
+5. $\beta_2$ ($12{,}89\to2{,}94$, soit $-77\ \%$), puis $s$ ($-29{,}6\ \%$), $G$ ($0{,}314\to0{,}277$, soit $-12\ \%$), $M$ ($-0{,}1\ \%$) et $EI$ ($0\ \%$). Les puissances amplifient, les rangs résistent.
+6. Par exemple : « En 2008, une wilaya sur deux comptait moins de 650 000 habitants. La moitié centrale des wilayas allait d'environ 400 000 à 900 000. Alger, avec près de trois millions, était à part : aucune autre ne dépassait un million et demi. La moitié la moins peuplée des wilayas réunissait 29 % des habitants. Ces chiffres ont changé depuis, et le découpage aussi. »
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv")$population
+b2 <- function(x) { d <- x - mean(x); mean(d^4) / mean(d^2)^2 }
+g <- function(x) { x <- sort(x); n <- length(x); 2 * sum(seq_len(n) * x) / (n * sum(x)) - (n + 1) / n }
+mesures <- function(x) { q <- quantile(x, c(.25, .75), type = 1, names = FALSE)
+  c(beta2 = b2(x), s = sqrt(mean((x - mean(x))^2)), G = g(x), M = median(x), EI = diff(q)) }
+round(100 * (mesures(p[-16]) / mesures(p) - 1), 1)
+#> beta2     s     G     M    EI
+#> -77.2 -29.6 -11.9  -0.1   0.0
+```
+
+```python
+import csv, numpy as np
+from scipy.stats import kurtosis
+p = np.array([float(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+def mesures(x):
+    y, n = np.sort(x), len(x); q1, q3 = np.quantile(x, [.25, .75], method="inverted_cdf")
+    g = 2 * (np.arange(1, n + 1) * y).sum() / (n * y.sum()) - (n + 1) / n
+    return np.array([kurtosis(x, fisher=False), x.std(), g, np.median(x), q3 - q1])
+print((100 * (mesures(np.delete(p, 15)) / mesures(p) - 1)).round(1))
+#> [-77.2 -29.6 -11.9  -0.1   0. ]
+```
+
+## Où mène ce volume {.unnumbered}
+
+Une seule variable, six chapitres, et déjà les idées qui portent toute la suite.
+
+| Ce que l'on a vu | Ce que cela devient |
+|:--|:--|
+| La moyenne est une projection ([section @sec-moyenne]) | La régression : *Statistique descriptive II*, puis *Régression linéaire* |
+| La variance se décompose ([théorème @thm-decomposition]) | Le $R^2$ et l'analyse de la variance |
+| Un centre minimise une perte ([théorème @thm-pinball]) | Les fonctions de perte de l'apprentissage |
+| La fonction de répartition et ses quantiles ([proposition @prp-galois]) | Les variables aléatoires : *Probabilités I* |
+| Les moments s'additionnent ([exercice @exr-somme5]) | Le théorème central limite |
+| Diviser par $n-1$ ([exercice @exr-nmoinsun]) | L'estimation : *Statistique inférentielle I* |
+
+: {tbl-colwidths="[50,50]"}
