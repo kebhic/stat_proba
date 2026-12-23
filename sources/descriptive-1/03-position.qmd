@@ -1,0 +1,1047 @@
+# Moyennes, médiane et quantiles {#sec-position}
+
+En 2008, une wilaya algérienne compte en moyenne 710 001 habitants. Pourtant, seules 22 wilayas sur 48 dépassent ce nombre. Enlevez Alger de la liste : la
+moyenne tombe à 661 529. Une seule wilaya l'a déplacée de près de 50 000 habitants. Et si l'on interroge non plus les wilayas mais les
+**habitants**, chacun vit en moyenne dans une wilaya de 1 012 065 personnes.
+
+Quel est donc le « centre » de ces données ? Il n'y en a pas un, mais plusieurs, et chacun répond à une question précise. Ce chapitre les
+définit par ce qu'ils **minimisent**. La moyenne est le nombre le plus proche des données au sens des carrés ; la médiane, au sens des
+distances. Cette idée paraît abstraite. C'est pourtant elle qui fonde la régression, et qui décide de ce qu'apprend un réseau de neurones.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=31mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b,fill=peche,text width=52mm](a) at (0,0){\textbf{Un nombre pour en remplacer $n$}\\quelle erreur accepte-t-on ?};
+\node[b](m) at (-5.6,-2.4){\textbf{Moyenne}\\erreur au carré};
+\node[b](d) at (-1.85,-2.4){\textbf{Médiane}\\erreur absolue};
+\node[b](q) at (1.9,-2.4){\textbf{Quantile}\\erreur dissymétrique};
+\node[b](g) at (5.65,-2.4){\textbf{Géométrique, harmonique}\\taux et rapports};
+\foreach \n in {m,d,q,g}\draw[->](a)--(\n);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Choisir un centre, c'est choisir une façon de compter les erreurs.
+:::
+
+::: {.reperes titre="la longue naissance de la médiane"}
+**1757.** Roger Joseph Boscovich ajuste des mesures de la forme de la Terre en rendant petite la somme des écarts **absolus** [@lanier].
+
+**1774.** Laplace distingue deux « milieux » d'une distribution, et montre qu'ils coïncident : celui qui la coupe en deux parts égales, et celui qui
+minimise l'erreur absolue [@parnaudeau]. C'est notre [théorème @thm-mediane].
+
+**1843.** Antoine Augustin Cournot nomme « valeur médiane » celle qui partage l'aire totale en deux [@parnaudeau].
+
+**1882.** Francis Galton définit la médiane, les quartiles et les déciles [@parnaudeau].
+
+**1906.** Johan Jensen publie son inégalité sur les fonctions convexes ; les comparaisons entre moyennes en découlent [@jensen1906].
+
+**1978.** Roger Koenker et Gilbert Bassett étendent les quantiles à la régression [@koenker1978].
+:::
+
+```{=latex}
+\begin{portrait}{l’économiste qui nomma la médiane}{AC}{\textbf{A. A. Cournot}\\1801–1877\\[3pt]Gray, Paris}\tcblower
+```
+
+Né à Gray, en Franche-Comté, Cournot est mathématicien de formation. En 1838, ses *Recherches sur les principes mathématiques de la théorie des
+richesses* introduisent les fonctions de demande et le duopole dans l'analyse économique. En 1843, son *Exposition de la théorie des chances et des probabilités* donne son nom à la valeur
+médiane [@mactutor_cournot; @parnaudeau].
+
+**Dans ce chapitre.** La médiane, bien sûr. Mais aussi une leçon de méthode : le même homme a fait de l'économie et de la statistique, avec les mêmes outils.
+
+```{=latex}
+\end{portrait}
+```
+
+## La moyenne arithmétique {#sec-moyenne}
+
+### Définition et premières propriétés
+
+::: {#def-moyenne}
+## Moyenne arithmétique
+
+La **moyenne** des nombres $x_1,\dots,x_n$ est
+$$\overline x=\frac1n\sum_{i=1}^nx_i.$$
+Si la série prend les valeurs distinctes $x_1,\dots,x_K$ avec les fréquences $f_1,\dots,f_K$, alors $\overline x=\sum_{k=1}^Kf_kx_k$. Plus généralement, pour des **poids** $w_i\ge0$ de somme non nulle, la **moyenne pondérée** est
+$$\overline x_w=\frac{\sum_iw_ix_i}{\sum_iw_i}.$$
+:::
+
+La moyenne est la part de chacun si l'on partageait le total également. Elle suppose que le **total a un sens** : on additionne des revenus, des habitants, des heures ; on n'additionne pas des numéros de wilaya.
+
+::: {#prp-moyenne}
+## Propriétés de la moyenne
+
+1. **Entre les extrêmes.** $\min x_i\le\overline x\le\max x_i$.
+2. **Écarts.** $\sum_i(x_i-\overline x)=0$, et $\overline x$ est le seul nombre qui a cette propriété.
+3. **Linéarité.** $\overline{ax+by}=a\,\overline x+b\,\overline y$ pour deux séries observées sur les mêmes unités ; en particulier $\overline{ax+b}=a\,\overline x+b$.
+4. **Réunion.** Si $n$ unités sont réparties en groupes disjoints d'effectifs $n_1,\dots,n_G$ et de moyennes $\overline x_1,\dots,\overline x_G$, alors $\overline x=\frac1n\sum_{g}n_g\overline x_g$.
+:::
+
+::: {.proof}
+1. On additionne les $n$ inégalités $\min x_i\le x_i\le\max x_i$, puis on divise par $n$.
+2. $\sum_i(x_i-c)=\sum_ix_i-nc$ est nul si et seulement si $c=\frac1n\sum_ix_i$.
+3. $\frac1n\sum_i(ax_i+by_i)=a\frac1n\sum_ix_i+b\frac1n\sum_iy_i$. Le second cas s'obtient avec $y_i=1$.
+4. La somme des valeurs du groupe $g$ est $n_g\overline x_g$. Les groupes étant disjoints, la somme totale est $\sum_gn_g\overline x_g$.
+:::
+
+Le point 2 dit que la moyenne est un **point d'équilibre** : les écarts à gauche compensent exactement les écarts à droite. C'est ce que montrait déjà l'histogramme ([théorème @thm-histogramme], point 4).
+
+::: {#exm-reunion}
+## La moyenne de trois zones
+
+Les 25 wilayas du Nord ont en moyenne 860 560 habitants, les 14 des Hauts-Plateaux 666 220, les 9 du Sud 359 884. Quelle est la moyenne des 48 wilayas ?
+:::
+
+**Résolution.** On pondère par le nombre de wilayas :
+$$\overline x=\frac{25\times860\,560+14\times666\,220+9\times359\,884}{48}=\frac{34\,080\,036}{48}\approx710\,001.$$
+La moyenne simple des trois moyennes, $\frac{860\,560+666\,220+359\,884}3\approx628\,888$, serait fausse : elle donnerait au Sud le même poids qu'au Nord. (Le total exact est 34 080 030 ; les 6 habitants d'écart viennent des arrondis.)
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+g <- tapply(w$population, w$zone, mean); n <- table(w$zone)
+round(g)
+round(c(ponderee = sum(n * g) / 48, simple = mean(g), directe = mean(w$population)))
+#> Hauts-Plateaux           Nord            Sud
+#>         666220         860560         359884
+#> ponderee   simple  directe
+#>   710001   628888   710001
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+p, z = np.array([int(r["population"]) for r in w]), np.array([r["zone"] for r in w])
+g = {k: (int((z == k).sum()), p[z == k].mean()) for k in ("Nord", "Hauts-Plateaux", "Sud")}
+print({k: (n, round(m)) for k, (n, m) in g.items()})
+print(round(sum(n * m for n, m in g.values()) / 48), round(np.mean([m for _, m in g.values()])))
+#> {'Nord': (25, 860560), 'Hauts-Plateaux': (14, 666220), 'Sud': (9, 359884)}
+#> 710001 628888
+```
+
+### La moyenne minimise les carrés
+
+Remplaçons toutes les données par un seul nombre $a$. L'erreur sur l'unité $i$ est $x_i-a$. Comment choisir $a$ pour que l'erreur totale soit la plus petite ? Il faut dire comment on additionne les erreurs. Premier choix : on additionne leurs carrés.
+
+::: {#thm-moindres}
+## La moyenne et les moindres carrés
+
+Pour tout réel $a$,
+$$\sum_{i=1}^n(x_i-a)^2=\sum_{i=1}^n(x_i-\overline x)^2+n(\overline x-a)^2.$$
+Donc $S(a)=\sum_i(x_i-a)^2$ est minimale en $a=\overline x$, et seulement là.
+:::
+
+::: {.proof}
+On écrit $x_i-a=(x_i-\overline x)+(\overline x-a)$ et l'on développe :
+$$\sum_i(x_i-a)^2=\sum_i(x_i-\overline x)^2+2(\overline x-a)\underbrace{\sum_i(x_i-\overline x)}_{=\,0}+n(\overline x-a)^2.$$
+Le double produit est nul d'après la [proposition @prp-moyenne]. Le premier terme ne dépend pas de $a$ ; le dernier est positif, et nul si et seulement si $a=\overline x$.
+:::
+
+::: {.pas titre="La preuve, pas à pas"}
+1. **Le geste à retenir.** Ajouter et retrancher la moyenne. Le terme croisé disparaît parce que les écarts à la moyenne ont une somme nulle.
+2. **Pourquoi pas la dérivée ?** Elle marche aussi : $S'(a)=-2\sum_i(x_i-a)=0$. Mais l'identité dit plus : elle donne la **pénalité exacte**, $n(\overline x-a)^2$, quand on se trompe de centre.
+3. **La suite.** Cette identité, dite de König-Huygens, est la clé de la variance (chapitre 4) et de la régression.
+:::
+
+::: {#exm-moindres}
+## Cinq valeurs
+
+Soit la série $1,2,3,7,12$. Calculer $\overline x$, $S(\overline x)$ et $S(3)$, puis vérifier l'identité.
+:::
+
+**Résolution.** $\overline x=\frac{25}5=5$.
+$$S(5)=16+9+4+4+49=82,\qquad S(3)=4+1+0+16+81=102.$$
+L'identité donne $S(3)=82+5\times(5-3)^2=82+20=102$.
+
+### Lecture matricielle : une projection
+
+Rangeons les données dans une colonne $x\in\mathbb R^n$, et soit $\mathbf 1$ la colonne de $n$ uns. Remplacer toutes les données par $a$, c'est remplacer $x$ par $a\mathbf 1$. L'erreur $S(a)=\lVert x-a\mathbf 1\rVert^2$ est le carré d'une distance. La plus courte distance d'un point à une droite est la perpendiculaire :
+$$\mathbf 1^\top(x-a\mathbf 1)=0\iff\mathbf 1^\top x=a\,\mathbf 1^\top\mathbf 1\iff a=(\mathbf 1^\top\mathbf 1)^{-1}\mathbf 1^\top x=\overline x.$$
+
+::: {#fig-projection}
+```{=latex}
+\begin{tikzpicture}[>=Stealth,line width=.8pt]
+\draw[gris](-1,-.35)--(9,3.15)node[right,font=\small]{droite des $a\mathbf 1$};
+\coordinate(O) at (0,0);\coordinate(X) at (4,4.2);\coordinate(P) at ($(O)!(X)!(9,3.15)$);
+\draw[->,bleu,line width=1.4pt](O)--(X)node[above]{$x$};
+\draw[->,orange2,line width=1.6pt](O)--(P)node[below right]{$\overline x\,\mathbf 1$};
+\draw[encre,dashed](X)--(P)node[midway,right,font=\small]{$x-\overline x\,\mathbf 1$ : les écarts};
+\fill(O)circle(1.4pt)node[below]{$0$};
+\draw($(P)!2.6mm!(X)$)--($($(P)!2.6mm!(X)$)!2.6mm!90:(P)$)--($(P)!2.6mm!(O)$);
+\end{tikzpicture}
+```
+
+La moyenne est la projection orthogonale des données sur la droite des constantes. L'identité du théorème est le théorème de Pythagore.
+:::
+
+::: {.application titre="la plus simple des régressions"}
+La formule $a=(\mathbf 1^\top\mathbf 1)^{-1}\mathbf 1^\top x$ est celle des moindres carrés, $\hat\beta=(X^\top X)^{-1}X^\top y$, avec une seule colonne, la constante. **La moyenne est une régression sans variable explicative.** Ajouter des colonnes à $X$ ne changera ni l'idée ni le dessin : on projettera sur un
+espace plus grand. L'[exercice @exr-indicatrices] l'avait déjà montré avec des indicatrices, qui donnaient une moyenne par groupe.
+:::
+
+## La médiane {#sec-mediane}
+
+### Couper en deux
+
+On note $x_{(1)}\le x_{(2)}\le\dots\le x_{(n)}$ les valeurs **rangées**.
+
+::: {#def-mediane}
+## Médiane
+
+Un nombre $m$ est **une médiane** de la série si au moins la moitié des valeurs sont inférieures ou égales à $m$, et au moins la moitié supérieures ou égales à $m$.
+
+- Si $n$ est impair, il n'y en a qu'une : $x_{\left(\frac{n+1}2\right)}$.
+- Si $n$ est pair, ce sont tous les nombres de l'intervalle $\left[x_{\left(\frac n2\right)},x_{\left(\frac n2+1\right)}\right]$. Par convention, **la** médiane $M$ est le milieu de cet intervalle.
+:::
+
+::: {#exm-mediane}
+## Vingt ménages, quarante-huit wilayas
+
+Donner la médiane (a) de la série $1,2,3,7,12$ ; (b) du nombre de personnes des vingt ménages ([tableau @tbl-menages]) ; (c) de la population des wilayas, dont les 24^e^ et 25^e^ valeurs rangées sont 647 548 et 648 703.
+:::
+
+**Résolution.**
+
+- (a) $n=5$ : la troisième valeur, $M=3$. La moyenne est $5$.
+- (b) $n=20$ : le milieu de la 10^e^ et de la 11^e^. Les effectifs cumulés $1,2,5,11$ montrent que les rangs 6 à 11 valent 4 : $M=4$. La moyenne est $\frac{89}{20}=4{,}45$.
+- (c) $M=\frac{647\,548+648\,703}2=648\,125{,}5$ habitants, contre une moyenne de $710\,001$.
+
+### La médiane minimise les distances
+
+Reprenons la question : par quel nombre $a$ remplacer toutes les données ? Second choix : on additionne les **valeurs absolues** des erreurs.
+
+::: {#thm-mediane}
+## La médiane et les écarts absolus
+
+La fonction $T(a)=\sum_{i=1}^n|x_i-a|$ est minimale en tout point où $a$ est une médiane, et seulement en ces points.
+:::
+
+::: {.proof}
+Groupons les valeurs rangées par paires extrêmes : $(x_{(1)},x_{(n)})$, $(x_{(2)},x_{(n-1)})$, etc. Pour deux nombres $u\le v$, l'inégalité triangulaire donne
+$$|u-a|+|v-a|\ge v-u,$$
+avec égalité si et seulement si $a\in[u,v]$. Si $n$ est impair, il reste la valeur du milieu, dont l'écart $|x_{\left(\frac{n+1}2\right)}-a|$ est au moins $0$, avec égalité si et seulement si $a$ est cette valeur.
+
+On additionne. La somme $T(a)$ est au moins égale à un nombre qui ne dépend pas de $a$, et elle l'atteint si et seulement si $a$ est dans **tous** les intervalles $[x_{(j)},x_{(n+1-j)}]$. Ces intervalles sont emboîtés : il suffit que $a$ soit dans le plus petit. Pour $n$ pair, c'est
+$\left[x_{\left(\frac n2\right)},x_{\left(\frac n2+1\right)}\right]$ ; pour $n$ impair, il se réduit à la valeur du milieu. Ce sont exactement les médianes.
+:::
+
+::: {.pas titre="La preuve, pas à pas"}
+1. **L'idée.** Entre deux points, n'importe quelle position donne la même distance totale. Seul compte le fait d'être **entre**.
+2. **Le geste à retenir.** Grouper le plus petit avec le plus grand, puis resserrer. À la fin, il ne reste que le milieu.
+3. **Ce qui a changé.** Au carré, une grande erreur pèse très lourd et attire le centre. En valeur absolue, une valeur lointaine compte pour une seule voix, quelle que soit sa distance.
+:::
+
+::: {#fig-st}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.48\linewidth,height=56mm,xmin=-.6,xmax=13.4,ymin=0,ymax=300,xtick={1,3,5,7,12},title={\sffamily\small\bfseries Somme des carrés $S(a)$},xlabel={$a$}]
+\addplot[bleu,line width=1.4pt,domain=-.4:12.6,samples=60]{207-50*x+5*x^2};
+\draw[orange2,dashed](axis cs:5,0)--(axis cs:5,82);\fill[orange2](axis cs:5,82)circle(2pt);\node[orange2,font=\small,anchor=west]at(axis cs:5.3,38){moyenne, 82};
+\end{axis}
+\begin{axis}[sobre,at={($(g.south east)+(14mm,0)$)},width=.48\linewidth,height=56mm,xmin=-.6,xmax=13.4,ymin=0,ymax=44,xtick={1,3,5,7,12},title={\sffamily\small\bfseries Somme des distances $T(a)$},xlabel={$a$}]
+\addplot[bleu,line width=1.4pt] coordinates {(-.4,27)(1,20)(2,17)(3,16)(7,20)(12,35)(13.2,41)};
+\draw[orange2,dashed](axis cs:3,0)--(axis cs:3,16);\fill[orange2](axis cs:3,16)circle(2pt);\node[orange2,font=\small,anchor=north west]at(axis cs:3.2,14.5){médiane, 16};
+\end{axis}
+\end{tikzpicture}
+```
+
+Pour la série $1,2,3,7,12$. À gauche, une parabole, minimale à la moyenne. À droite, une ligne brisée, dont la pente change à chaque donnée, minimale à la médiane.
+:::
+
+**Vérification à la main.** $T(3)=2+1+0+4+9=16$, et $T(5)=4+3+2+2+7=18$ : pour les distances, la médiane bat la moyenne.
+
+```r
+x <- c(1, 2, 3, 7, 12)
+S <- function(a) sum((x - a)^2); D <- function(a) sum(abs(x - a))
+rbind(carres = c(S(3), S(5)), distances = c(D(3), D(5)))
+round(c(optimize(S, c(0, 12))$minimum, optimize(D, c(0, 12), tol = 1e-8)$minimum), 3)
+#>           [,1] [,2]
+#> carres     102   82
+#> distances   16   18
+#> [1] 5 3
+```
+
+```python
+import numpy as np
+x = np.array([1, 2, 3, 7, 12])
+a = np.linspace(0, 12, 1201)
+S = ((x[:, None] - a) ** 2).sum(axis=0); T = np.abs(x[:, None] - a).sum(axis=0)
+print(a[S.argmin()].round(2), S.min().round(2), a[T.argmin()].round(2), T.min().round(2))
+#> 5.0 82.0 3.0 16.0
+```
+
+### La moyenne est fragile, la médiane résiste
+
+::: {#prp-resistance}
+## Effet d'une valeur modifiée
+
+On remplace une seule valeur d'une série de taille $n\ge3$ par $t$, un nombre quelconque.
+
+1. La moyenne est modifiée de $\frac{t-x_i}n$. En choisissant $t$, on peut lui donner n'importe quelle valeur.
+2. La médiane reste comprise entre la plus petite et la plus grande des $n-1$ valeurs inchangées, quel que soit $t$.
+:::
+
+::: {.proof}
+1. La somme change de $t-x_i$, donc la moyenne de $\frac{t-x_i}n$. Pour obtenir une moyenne $c$, il suffit de prendre $t=x_i+n(c-\overline x)$.
+2. Soient $\alpha$ et $\beta$ la plus petite et la plus grande des valeurs inchangées. Si $t\in[\alpha,\beta]$, toutes les valeurs sont dans $[\alpha,\beta]$, et la médiane aussi. Sinon, $t$ occupe le premier ou le dernier rang. Or, pour $n\ge3$, les rangs du milieu ($\frac{n+1}2$, ou $\frac n2$ et $\frac n2+1$) ne sont ni le premier ni le dernier : la médiane se calcule avec des valeurs inchangées, toutes dans $[\alpha,\beta]$.
+:::
+
+::: {#exm-alger}
+## Et sans Alger ?
+
+Que deviennent la moyenne et la médiane des populations de wilayas si l'on retire Alger ? Si, par erreur de saisie, Alger comptait dix fois plus d'habitants ?
+:::
+
+**Résolution.** On refait les deux calculs sur les données modifiées.
+
+| | Moyenne | Médiane |
+|:--|--:|--:|
+| Les 48 wilayas | 710 001 | 648 126 |
+| Sans Alger | $\frac{34\,080\,030-2\,988\,145}{47}\approx661\,529$ | 647 548 |
+| Alger multipliée par 10 | $710\,001+\frac{9\times2\,988\,145}{48}\approx1\,270\,278$ | 648 126 |
+
+Retirer Alger fait baisser la moyenne de 6,8 %, et la médiane de 0,1 %. L'erreur de saisie fait presque **doubler** la moyenne ; la médiane ne s'en aperçoit pas.
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv")$population
+faux <- replace(p, 16, 10 * p[16])
+round(sapply(list(tout = p, sans = p[-16], faux = faux), function(v) c(mean(v), median(v))))
+#>        tout   sans    faux
+#> [1,] 710001 661529 1270278
+#> [2,] 648126 647548  648126
+```
+
+```python
+import csv, numpy as np
+p = np.array([int(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+faux = p.copy(); faux[15] *= 10
+for v in (p, np.delete(p, 15), faux):
+    print(round(v.mean()), np.median(v))
+#> 710001 648125.5
+#> 661529 647548.0
+#> 1270278 648125.5
+```
+
+::: {.attention titre="résister n'est pas toujours une qualité"}
+Une statistique qui ignore les grandes valeurs ignore aussi ce qu'elles apportent. Pour prévoir un **budget total**, il faut la moyenne : $48\times\overline x$ redonne la population du pays, $48\times M$ ne redonne rien. Pour décrire la wilaya **typique**, il faut la médiane. La question décide, pas la mode.
+:::
+
+### Médiane et changements d'échelle
+
+::: {#prp-medtrans}
+## Ce qui traverse la médiane
+
+1. Si $g$ est affine, la médiane de $g(x)$ est $g(M)$.
+2. Si $g$ est strictement croissante et $n$ impair, la médiane de $g(x)$ est $g(M)$. Si $n$ est pair, $g(M)$ est encore **une** médiane de $g(x)$.
+3. La moyenne n'a pas cette propriété : en général $\overline{g(x)}\ne g(\overline x)$.
+:::
+
+::: {.proof}
+*Points 1 et 2.* Une fonction strictement croissante conserve l'ordre : les valeurs rangées de $g(x)$ sont $g(x_{(1)})\le\dots\le g(x_{(n)})$. Pour $n$ impair, celle du milieu est $g(M)$. Pour $n$ pair, de $x_{\left(\frac n2\right)}\le M\le x_{\left(\frac n2+1\right)}$ on tire
+$$g\bigl(x_{\left(\frac n2\right)}\bigr)\le g(M)\le g\bigl(x_{\left(\frac n2+1\right)}\bigr).$$
+Si $g$ est affine, elle envoie en outre le milieu sur le milieu. Une fonction affine décroissante ne fait que renverser l'ordre ; une fonction constante donne une série constante.
+
+*Point 3.* Pour $1,2,3,7,12$ et $g(x)=x^2$ : $\overline{x^2}=\frac{207}5=41{,}4$, alors que $\overline x^2=25$.
+:::
+
+La médiane des logarithmes est donc le logarithme de la médiane, pour $n$ impair. La moyenne des logarithmes, elle, conduit à une autre moyenne, la moyenne géométrique ([section @sec-autres]).
+
+## Le mode {#sec-mode}
+
+::: {#def-mode}
+## Mode, classe modale
+
+Un **mode** est une valeur dont l'effectif est le plus grand. Pour une variable en classes, une **classe modale** est une classe dont la **densité** est la plus grande.
+:::
+
+Le mode est le seul des trois qui ait un sens pour une variable **nominale** : la zone modale des wilayas est le Nord. Il peut y en avoir plusieurs. Pour une variable continue, il dépend du découpage en classes, donc on le cite avec prudence. Pour les vingt ménages, le mode est 4 personnes.
+
+::: {#tbl-centres tbl-colwidths="[20,20,20,40]"}
+
+| Échelle | Mode | Médiane | Moyenne |
+|:--|:-:|:-:|:--|
+| Nominale | oui | non | non |
+| Ordinale | oui | oui | non, sauf hypothèse sur les écarts |
+| D'intervalle | oui | oui | oui |
+| De rapport | oui | oui | oui, et aussi géométrique et harmonique |
+
+Quel centre pour quelle échelle ? Le tableau prolonge le [tableau @tbl-echelles].
+:::
+
+::: {.attention titre="moyenne, médiane et asymétrie"}
+Quand une série a une longue queue à droite, la moyenne est **souvent** au-dessus de la médiane. Beaucoup de manuels en font une règle. C'est faux en général [@vonhippel2005]. Exemple : $0,0,0,0,2,2,2,2,3,7$. La queue est à droite, vers 7, et pourtant $\overline x=1{,}8<M=2$. On conclut sur la forme en **regardant
+l'histogramme**, pas en comparant deux nombres.
+:::
+
+## Les quantiles {#sec-quantiles}
+
+### Définition
+
+La médiane laisse la moitié des unités au-dessous d'elle. On peut demander une autre part : un quart, neuf dixièmes, 95 %.
+
+::: {#def-quantile}
+## Quantile
+
+Soit $F$ la fonction de répartition d'une série et $0<p<1$. Le **quantile d'ordre $p$** est le plus petit nombre $x$ tel que $F(x)\ge p$ :
+$$q_p=\min\{x\in\mathbb R : F(x)\ge p\}.$$
+Pour une série rangée de taille $n$, c'est $q_p=x_{(k)}$, où $k$ est le plus petit entier tel que $k\ge np$.
+:::
+
+Les **quartiles** sont $Q_1=q_{0{,}25}$, $Q_2=q_{0{,}5}$ et $Q_3=q_{0{,}75}$. Les **déciles** sont $D_1=q_{0{,}1},\dots,D_9=q_{0{,}9}$. Les **centiles** vont de $1\ \%$ à $99\ \%$.
+
+La formule de rang se justifie ainsi : $F(x_{(k)})\ge\frac kn$, et les nombres strictement inférieurs à $x_{(k)}$ ont une fréquence cumulée d'au plus $\frac{k-1}n<p$.
+
+::: {#prp-galois}
+## Aller et retour entre $F$ et les quantiles
+
+Pour tout réel $x$ et tout $p\in\left]0,1\right[$,
+$$F(x)\ge p\iff x\ge q_p.$$
+:::
+
+::: {.proof}
+Si $F(x)\ge p$, alors $x$ est dans l'ensemble dont $q_p$ est le plus petit élément, donc $x\ge q_p$. Réciproquement, si $x\ge q_p$, la croissance de $F$ donne $F(x)\ge F(q_p)\ge p$.
+:::
+
+Cette équivalence paraît modeste. C'est elle qui permettra, en probabilités, de fabriquer n'importe quelle loi à partir de nombres au hasard entre 0 et 1.
+
+::: {#exm-quantiles}
+## Quartiles et déciles des wilayas
+
+Déterminer $D_1$, $Q_1$, $Q_2$, $Q_3$ et $D_9$ pour les 48 populations rangées.
+:::
+
+**Résolution.** On calcule $np$, puis on prend l'entier égal ou immédiatement supérieur.
+
+| Quantile | $48\,p$ | Rang $k$ | Population |
+|:--|--:|--:|--:|
+| $D_1$ | 4,8 | 5 | 228 624 |
+| $Q_1$ | 12 | 12 | 399 714 |
+| $Q_2$ | 24 | 24 | 647 548 |
+| $Q_3$ | 36 | 36 | 898 680 |
+| $D_9$ | 43,2 | 44 | 1 119 791 |
+
+*Lecture.* Un quart des wilayas ont au plus 399 714 habitants. La moitié centrale des wilayas se situe à peu près entre 400 000 et 900 000 habitants. Une wilaya sur dix environ dépasse 1,12 million.
+
+::: {.attention titre="deux logiciels, deux quartiles"}
+Il existe plusieurs définitions du quantile d'une série. Hyndman et Fan [-@hyndman1996] en comparent neuf, toutes offertes par R. Par défaut, R et NumPy **interpolent** entre deux valeurs rangées : ils donnent $Q_1=406\,239$ et $Q_3\approx902\,154$. Ce n'est pas une erreur. Les définitions se rejoignent quand $n$ est grand. Dans un rapport, on écrit
+laquelle on a prise. La nôtre s'obtient avec `type = 1` en R, et `method="inverted_cdf"` en NumPy.
+:::
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv")$population
+rbind(definition = quantile(p, c(.1, .25, .5, .75, .9), type = 1),
+      par_defaut = round(quantile(p, c(.1, .25, .5, .75, .9))))
+#>               10%    25%    50%    75%     90%
+#> definition 228624 399714 647548 898680 1119791
+#> par_defaut 257630 406239 648126 902154 1100466
+```
+
+```python
+import csv, numpy as np
+p = np.array([int(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+k = [.1, .25, .5, .75, .9]
+print(np.quantile(p, k, method="inverted_cdf"))
+print(np.quantile(p, k).round().astype(int))
+#> [ 228624  399714  647548  898680 1119791]
+#> [ 257630  406239  648126  902154 1100466]
+```
+
+Pour des données **en classes**, on ne connaît plus les valeurs : on lit le quantile sur la courbe cumulée, par interpolation ([proposition @prp-inverse]).
+
+### Le quantile minimise une erreur dissymétrique
+
+Manquer de stock et avoir trop de stock ne coûtent pas la même chose. Comptons donc différemment les erreurs par défaut et les erreurs par excès.
+
+::: {#thm-pinball}
+## Quantile et perte dissymétrique
+
+Pour $0<p<1$, on pose
+$$\rho_p(e)=\begin{cases}p\,e&\text{si }e\ge0,\\(p-1)\,e&\text{si }e<0.\end{cases}$$
+Alors $R(a)=\displaystyle\sum_{i=1}^n\rho_p(x_i-a)$ est minimale en $a=q_p$.
+:::
+
+::: {.proof}
+La fonction $R$ est continue et affine entre deux données consécutives. Soit $a$ un point qui n'est pas une donnée. Si l'on augmente $a$ un peu, chaque $x_i>a$ fait baisser $R$ à la vitesse $p$, et chaque $x_i<a$ la fait monter à la vitesse $1-p$. Avec $N(a)=nF(a)$ le nombre de données sous $a$, la pente est
+$$R'(a)=(1-p)N(a)-p\,(n-N(a))=N(a)-np=n\,(F(a)-p).$$
+D'après la [proposition @prp-galois], $F(a)<p$ pour $a<q_p$ : la pente est négative, et $R$ décroît jusqu'à $q_p$. Pour $a>q_p$, $F(a)\ge p$ : la pente est positive ou nulle, et $R$ ne décroît plus. Le minimum est donc atteint en $q_p$.
+:::
+
+Pour $p=\frac12$, $\rho_{1/2}(e)=\frac{|e|}2$ : on retrouve la médiane et le [théorème @thm-mediane].
+
+::: {#exm-stock}
+## Combien commander ?
+
+Un libraire a vendu, dix semaines de suite (exemple construit) : 12, 15, 9, 20, 14, 18, 11, 16, 13, 22 exemplaires d'un livre. Un exemplaire manquant lui coûte 300 DA de marge perdue, un exemplaire invendu 100 DA. Combien en commander chaque semaine, si l'avenir ressemble au passé ?
+:::
+
+**Résolution.** Pour une commande $a$ et une demande $x_i$, le coût est $300(x_i-a)$ si $x_i\ge a$, et $100(a-x_i)$ sinon. C'est $400\,\rho_p(x_i-a)$ avec $400p=300$, donc $p=0{,}75$. Il faut commander $q_{0{,}75}$.
+
+Série rangée : $9,11,12,13,14,15,16,18,20,22$. $np=7{,}5$, rang 8 : $q_{0{,}75}=18$.
+
+*Contrôle.* Le coût total sur dix semaines, en centaines de dinars, est $3\times(2+4)+(9+7+6+5+4+3+2+0)=18+36=54$. Pour $a=17$ et $a=19$, on trouve $56$. La moyenne des ventes, 15, coûterait $64$.
+
+```r
+x <- c(12, 15, 9, 20, 14, 18, 11, 16, 13, 22)
+cout <- function(a) sum(300 * pmax(x - a, 0) + 100 * pmax(a - x, 0))
+sapply(c(15, 17, 18, 19), cout)
+quantile(x, 0.75, type = 1)
+#> [1] 6400 5600 5400 5600
+#> 75%
+#>  18
+```
+
+```python
+import numpy as np
+x = np.array([12, 15, 9, 20, 14, 18, 11, 16, 13, 22])
+cout = lambda a: int((300 * np.maximum(x - a, 0) + 100 * np.maximum(a - x, 0)).sum())
+print([cout(a) for a in (15, 17, 18, 19)], np.quantile(x, 0.75, method="inverted_cdf"))
+#> [6400, 5600, 5400, 5600] 18
+```
+
+::: {.application titre="ce qu'un modèle apprend dépend de sa perte"}
+Un modèle de prévision est entraîné en minimisant une perte. Avec la perte **quadratique**, il apprend une moyenne. Avec la perte **absolue**, il apprend une médiane. Avec $\rho_p$, il apprend un quantile, ce qui permet d'annoncer un intervalle : « la demande sera entre $q_{0{,}1}$ et $q_{0{,}9}$ ». En économétrie, la même idée s'appelle la **régression
+quantile** [@koenker1978] : elle décrit comment une variable agit sur les bas salaires et sur les hauts salaires, et pas seulement sur le salaire moyen.
+:::
+
+## D'autres moyennes {#sec-autres}
+
+### Quand on multiplie, quand on divise
+
+La moyenne arithmétique répond à la question : « par quel nombre remplacer chaque valeur pour garder la même **somme** ? » Si les données se **multiplient**, il faut garder le même produit.
+
+::: {#def-geoharmo}
+## Moyennes géométrique et harmonique
+
+Soient $x_1,\dots,x_n$ des nombres **strictement positifs**. Leur **moyenne géométrique** et leur **moyenne harmonique** sont
+$$G=\Bigl(\prod_{i=1}^nx_i\Bigr)^{1/n}=\exp\Bigl(\frac1n\sum_{i=1}^n\ln x_i\Bigr),\qquad H=\frac n{\displaystyle\sum_{i=1}^n\frac1{x_i}}.$$
+:::
+
+$G$ conserve le produit : $G^n=\prod x_i$. $H$ conserve la somme des inverses.
+
+::: {#thm-hgm}
+## Inégalité des moyennes
+
+Pour des nombres strictement positifs,
+$$H\le G\le\overline x,$$
+et chaque égalité n'a lieu que si tous les $x_i$ sont égaux.
+:::
+
+::: {.proof}
+Pour tout $t>0$, $\ln t\le t-1$, avec égalité seulement en $t=1$ : la fonction $t-1-\ln t$ a pour dérivée $1-\frac1t$, elle décroît sur $]0,1]$, croît ensuite, et vaut $0$ en $1$.
+
+*Géométrique et arithmétique.* On applique cette inégalité à $t_i=\frac{x_i}{\overline x}$ et l'on fait la moyenne :
+$$\frac1n\sum_i\ln\frac{x_i}{\overline x}\le\frac1n\sum_i\Bigl(\frac{x_i}{\overline x}-1\Bigr)=\frac{\overline x}{\overline x}-1=0.$$
+Le membre de gauche est $\ln G-\ln\overline x$, donc $G\le\overline x$. Il y a égalité si et seulement si tous les $t_i$ valent $1$.
+
+*Harmonique et géométrique.* On applique le résultat aux inverses $\frac1{x_i}$ : leur moyenne géométrique est $\frac1G$, leur moyenne arithmétique $\frac1H$. Donc $\frac1G\le\frac1H$, soit $H\le G$.
+:::
+
+::: {#exm-taux}
+## Un taux de croissance moyen
+
+La population de l'Algérie a été multipliée par 1,7465, puis 1,5339, puis 1,4348, de 1964 à 1984, de 1984 à 2004 et de 2004 à 2024 [@wdi]. Quel est le facteur moyen par période ? Que donnerait la moyenne arithmétique ?
+:::
+
+**Résolution.** Les facteurs se multiplient : $1{,}7465\times1{,}5339\times1{,}4348\approx3{,}8437$. On cherche $g$ tel que $g^3=3{,}8437$ :
+$$g=3{,}8437^{1/3}\approx1{,}5664.$$
+La moyenne arithmétique des trois facteurs est $1{,}5717$. Elle conduirait à $12{,}18\times1{,}5717^3\approx47{,}3$ millions en 2024, au lieu de $46{,}8$. L'écart est petit parce que les facteurs sont proches ; il va toujours dans le même sens, d'après le [théorème @thm-hgm].
+
+::: {#exm-vitesse}
+## Une vitesse moyenne
+
+Un camion fait l'aller à 60 km/h et le retour, par la même route, à 90 km/h. Quelle est sa vitesse moyenne ?
+:::
+
+**Résolution.** Soit $d$ la longueur de la route. La durée totale est $\frac d{60}+\frac d{90}$, pour une distance $2d$ :
+$$v=\frac{2d}{\frac d{60}+\frac d{90}}=\frac2{\frac1{60}+\frac1{90}}=\frac2{\frac5{180}}=72\text{ km/h}.$$
+C'est la moyenne harmonique, pas 75. Le camion passe plus de temps à rouler lentement. S'il avait roulé une heure à chaque vitesse, la réponse serait 75.
+
+::: {.retenir titre="quelle moyenne ?"}
+Se demander ce qui doit rester le même quand on remplace toutes les valeurs par une seule.
+
+- La **somme** : moyenne arithmétique (salaires, masses, quantités).
+- Le **produit** : moyenne géométrique (facteurs de croissance, rendements successifs, indices).
+- La **somme des inverses** : moyenne harmonique (vitesses à distance égale, prix à dépense égale).
+:::
+
+```r
+f <- c(21271969 / 12179813, 32628286 / 21271969, 46814308 / 32628286)
+round(c(geometrique = prod(f)^(1/3), arithmetique = mean(f),
+        projection = 12.179813 * mean(f)^3), 4)
+v <- c(60, 90); 2 / sum(1 / v)
+#>  geometrique arithmetique   projection
+#>       1.5664       1.5717      47.2889
+#> [1] 72
+```
+
+```python
+import numpy as np
+P = np.array([12179813, 21271969, 32628286, 46814308])
+f = P[1:] / P[:-1]
+print(round(f.prod() ** (1 / 3), 4), round(f.mean(), 4), round(12.179813 * f.mean() ** 3, 4))
+print(round(2 / (1 / 60 + 1 / 90), 6))
+#> 1.5664 1.5717 47.2889
+#> 72.0
+```
+
+::: {.application titre="le score F1 des classifieurs"}
+Un détecteur de fraude a une *précision* de 0,9 (quand il alerte, il a raison neuf fois sur dix) mais un *rappel* de 0,1 (il ne trouve qu'une fraude sur dix). La moyenne arithmétique, 0,5, le ferait passer pour moyen. On utilise la moyenne harmonique, appelée score $F_1$ : $\frac{2\times0{,}9\times0{,}1}{0{,}9+0{,}1}=0{,}18$. Elle
+est proche du plus petit des deux nombres : on ne compense pas un rappel presque nul par une bonne précision ([exercice @exr-f1]).
+:::
+
+## Les 48 wilayas : cinq centres {#sec-wilayas3}
+
+::: {#exm-cinq}
+## Un même fichier, cinq réponses
+
+Pour la population des wilayas, calculer et interpréter la moyenne, la médiane, la moyenne géométrique, la moyenne harmonique, et la taille moyenne de la wilaya **vue par ses habitants**.
+:::
+
+**Résolution.** Les quatre premières s'appliquent directement. La cinquième demande de changer d'unité. Tirons un habitant : il vit dans la wilaya $i$, de population $x_i$. Parmi tous les habitants, $x_i$ sont dans ce cas. La moyenne vue par les habitants pondère donc chaque population par elle-même :
+$$\overline x_{\text{hab}}=\frac{\sum_ix_i\cdot x_i}{\sum_ix_i}=\frac{\sum_ix_i^2}{\sum_ix_i}.$$
+
+::: {#tbl-cinq tbl-colwidths="[24,18,58]"}
+
+| Centre | Valeur | Question à laquelle il répond |
+|:--|--:|:--|
+| Harmonique $H$ | 387 812 | presque jamais utile ici ; elle suit les plus petites wilayas |
+| Géométrique $G$ | 572 985 | quel est l'ordre de grandeur, au sens des rapports ? |
+| Médiane $M$ | 648 126 | quelle est la wilaya du milieu ? |
+| Moyenne $\overline x$ | 710 001 | quelle serait la taille si l'on répartissait également les habitants ? |
+| Vue par l'habitant | 1 012 065 | dans quelle wilaya vit, en moyenne, un habitant ? |
+
+Cinq centres pour les 48 populations, RGPH 2008.
+:::
+
+On vérifie $H\le G\le\overline x$. La dernière ligne surprend : personne ne ment, mais un habitant pris au hasard a plus de chances de venir d'une grande wilaya.
+
+::: {#prp-taille}
+## Le paradoxe de la taille des groupes
+
+Soient $x_1,\dots,x_n$ les tailles, strictement positives, de $n$ groupes. La taille moyenne du groupe vue par ses membres est au moins égale à la taille moyenne des groupes :
+$$\frac{\sum_ix_i^2}{\sum_ix_i}\ge\overline x,$$
+avec égalité si et seulement si tous les groupes ont la même taille.
+:::
+
+::: {.proof}
+Le [théorème @thm-moindres] avec $a=0$ donne $\sum_ix_i^2=\sum_i(x_i-\overline x)^2+n\overline x^2$. On divise par $\sum_ix_i=n\overline x>0$ :
+$$\frac{\sum_ix_i^2}{\sum_ix_i}=\overline x+\frac{\frac1n\sum_i(x_i-\overline x)^2}{\overline x}\ge\overline x.$$
+Le terme ajouté est nul si et seulement si tous les $x_i$ sont égaux à $\overline x$.
+:::
+
+::: {.lecture titre="le même paradoxe partout"}
+Supposons qu'une université annonce des groupes de 25 étudiants en moyenne, et que les étudiants, eux, disent être 40. Les deux peuvent avoir raison : les grands groupes ont plus de témoins. De même, vos amis ont en moyenne plus d'amis que vous, et le bus que vous attendez semble toujours venir d'un long intervalle.
+:::
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv")$population
+round(c(H = 1 / mean(1 / p), G = exp(mean(log(p))), M = median(p),
+        moyenne = mean(p), habitant = sum(p^2) / sum(p)))
+#>        H        G        M  moyenne habitant
+#>   387812   572985   648126   710001  1012065
+```
+
+```python
+import csv, numpy as np
+p = np.array([int(r["population"]) for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))])
+print(round(1 / (1 / p).mean()), round(np.exp(np.log(p).mean())), round(np.median(p)))
+print(round(p.mean()), round((p ** 2).sum() / p.sum()))
+#> 387812 572985 648126
+#> 710001 1012065
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Pour... | on... |
+|:--|:--|
+| répartir un total également | calcule la moyenne ([définition @def-moyenne]) |
+| réunir des moyennes de groupes | pondère par les effectifs ([proposition @prp-moyenne]) |
+| décrire l'unité typique, malgré des valeurs extrêmes | prend la médiane ([proposition @prp-resistance]) |
+| décrire une variable nominale | donne le mode ([définition @def-mode]) |
+| trouver un quantile | range, calcule $np$, prend le rang supérieur ([définition @def-quantile]) |
+| trouver un quantile dans un tableau en classes | lit la courbe cumulée à l'envers ([proposition @prp-inverse]) |
+| décider quand les deux erreurs ne coûtent pas pareil | prend le quantile $\frac{\text{coût du manque}}{\text{somme des coûts}}$ ([théorème @thm-pinball]) |
+| moyenner des facteurs de croissance | calcule la moyenne géométrique ([définition @def-geoharmo]) |
+| moyenner des vitesses à distance égale | calcule la moyenne harmonique ([exemple @exm-vitesse]) |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices3}
+
+### Moyennes
+
+::: {#exr-coef}
+## Des notes et des coefficients
+
+Un étudiant a 8 en mathématiques (coefficient 3), 12 en économie (coefficient 2) et 15 en langue (coefficient 1).
+
+1. Calculer sa moyenne.
+2. Quelle note en mathématiques lui aurait donné 12 de moyenne ?
+3. On ajoute 1 point à toutes les notes. Que devient la moyenne ?
+:::
+
+**Solution.**
+
+1. $\frac{3\cdot8+2\cdot12+15}6=\frac{63}6=10{,}5$.
+2. $\frac{3m+39}6=12$ donne $m=11$.
+3. Elle augmente de 1, par linéarité, quels que soient les coefficients : $11{,}5$.
+
+::: {#exr-manquante}
+## La donnée perdue
+
+Neuf valeurs ont une moyenne de 14. On retrouve une dixième valeur, et la moyenne passe à 15.
+
+1. Quelle est cette valeur ?
+2. Plus généralement, montrer que $\overline x_{n+1}=\overline x_n+\dfrac{x_{n+1}-\overline x_n}{n+1}$.
+:::
+
+**Solution.**
+
+1. $10\times15-9\times14=150-126=24$.
+2. $(n+1)\overline x_{n+1}=n\overline x_n+x_{n+1}=(n+1)\overline x_n+(x_{n+1}-\overline x_n)$. On divise par $n+1$. Contrôle : $14+\frac{24-14}{10}=15$.
+
+::: {#exr-entreprise}
+## Deux groupes de salariés
+
+Dans une entreprise, 40 femmes gagnent en moyenne 52 000 DA et 60 hommes 47 000 DA.
+
+1. Quel est le salaire moyen ?
+2. L'an prochain, l'effectif sera de 60 femmes et 40 hommes, aux mêmes salaires. Que devient la moyenne ? A-t-on augmenté quelqu'un ?
+:::
+
+**Solution.**
+
+1. $\frac{40\times52+60\times47}{100}=\frac{2080+2820}{100}=49$ milliers de dinars.
+2. $\frac{60\times52+40\times47}{100}=\frac{3120+1880}{100}=50$. La moyenne augmente de 1 000 DA sans qu'aucun salaire ait bougé : c'est un **effet de composition**.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rendements}
+## Plus 20 %, moins 20 %
+
+Un placement gagne 20 % la première année, puis perd 20 % la seconde.
+
+1. Que reste-t-il de 100 000 DA ? Quel est le rendement annuel moyen ?
+2. Même question pour $+50\ \%$ puis $-40\ \%$.
+3. Montrer que la moyenne arithmétique des taux n'est jamais inférieure au vrai taux moyen.
+:::
+
+**Solution.**
+
+1. $100\,000\times1{,}2\times0{,}8=96\,000$ DA. Le facteur moyen est $\sqrt{0{,}96}\approx0{,}9798$ : $-2{,}02\ \%$ par an, et non $0$.
+2. $1{,}5\times0{,}6=0{,}9$ ; $\sqrt{0{,}9}\approx0{,}9487$ : $-5{,}13\ \%$ par an, alors que la moyenne des taux est $+5\ \%$.
+3. Les facteurs $1+r_i$ sont positifs, et $G\le\frac1n\sum(1+r_i)=1+\overline r$ ([théorème @thm-hgm]) : le vrai taux moyen $G-1$ est au plus $\overline r$.
+
+::: {#exr-carburant}
+## Deux façons de faire le plein
+
+Un automobiliste achète du carburant à deux prix : 40 puis 50 DA le litre (exemple construit). Quel est son prix moyen au litre s'il prend chaque fois
+
+1. 30 litres ?
+2. pour 1 200 DA ?
+:::
+
+**Solution.**
+
+1. $\frac{30\cdot40+30\cdot50}{60}=45$ DA : moyenne arithmétique, à quantité égale.
+2. Il obtient $\frac{1200}{40}+\frac{1200}{50}=30+24=54$ litres pour 2 400 DA, soit $\frac{2400}{54}\approx44{,}44$ DA : moyenne harmonique, à dépense égale. Il achète plus de litres quand le prix est bas.
+
+### Médiane et quantiles
+
+::: {#exr-absences}
+## Retour aux absences
+
+Les absences de 25 étudiants ont pour effectifs :
+
+| Absences | 0 | 1 | 2 | 3 | 4 | 5 |
+|:--|--:|--:|--:|--:|--:|--:|
+| Effectif | 9 | 7 | 5 | 2 | 1 | 1 |
+
+1. Calculer le mode, la médiane et la moyenne.
+2. Trois étudiants quittent le groupe ; ils avaient 3, 4 et 5 absences. Que deviennent ces trois nombres ?
+:::
+
+**Solution.**
+
+1. Mode : 0. Médiane : la 13^e^ valeur ; les effectifs cumulés sont $9,16$, donc $M=1$. Moyenne : $\frac{0+7+10+6+4+5}{25}=\frac{32}{25}=1{,}28$.
+2. Il reste 22 étudiants. Mode : 0. Médiane : 11^e^ et 12^e^ valeurs, toutes deux égales à 1, donc $M=1$. Moyenne : $\frac{32-12}{22}\approx0{,}91$. Seule la moyenne a bougé.
+
+::: {#exr-delaisq}
+## Les délais de livraison
+
+Les 24 délais de l'[exercice @exr-delais], rangés : 3, 4, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 12, 12, 13, 14, 15, 16, 17, 19, 21, 25.
+
+1. Déterminer $D_1,Q_1,M,Q_3,D_9$.
+2. L'entreprise promet : « 9 livraisons sur 10 en $d$ jours au plus. » Quel $d$ peut-elle annoncer ?
+3. Dans le [tableau en classes](#exr-delais), la médiane interpolée vaut $10+4\times\frac{12-11}6\approx10{,}67$. Comparer.
+:::
+
+**Solution.**
+
+1. $24\times0{,}1=2{,}4$, rang 3 : $D_1=5$. $24\times0{,}25=6$ : $Q_1=7$. Médiane : 12^e^ et 13^e^ valeurs, 10 et 10 : $M=10$. $24\times0{,}75=18$ : $Q_3=14$. $24\times0{,}9=21{,}6$, rang 22 : $D_9=19$.
+2. $d=19$ : au moins 90 % des délais passés étaient d'au plus 19 jours (22 sur 24).
+3. L'erreur est de $0{,}67$ jour. Elle vient de l'hypothèse d'uniformité dans la classe $[10,14[$, où deux des six valeurs sont égales à 10.
+
+::: {#exr-salairesq}
+## Quartiles d'un tableau en classes
+
+Reprendre les 100 salaires de l'[exercice @exr-salaires] : effectifs 12, 30, 36, 18, 4 pour les classes $[20,30[$, $[30,40[$, $[40,60[$, $[60,100[$, $[100,200[$, en milliers de dinars.
+
+1. Calculer $Q_1$, $M$ et $Q_3$.
+2. Calculer la moyenne par les centres. Pourquoi dépasse-t-elle la médiane ?
+3. Le directeur augmente de 100 000 DA chacun des quatre plus gros salaires. Que deviennent $M$ et $\overline x$ ?
+:::
+
+**Solution.**
+
+1. $Q_1=30+10\times\frac{0{,}25-0{,}12}{0{,}30}\approx34{,}3$ ; $M=40+20\times\frac{0{,}50-0{,}42}{0{,}36}\approx44{,}4$ ; $Q_3=40+20\times\frac{0{,}75-0{,}42}{0{,}36}\approx58{,}3$.
+2. $\overline x_c=51{,}9$. Les quatre salaires de la dernière classe pèsent $4\times150=600$ sur un total de $5\,190$, soit $11{,}6\ \%$ du total pour 4 % des salariés.
+3. $M$ ne change pas. $\overline x$ augmente de $\frac{4\times100}{100}=4$ milliers de dinars.
+
+::: {#exr-unites}
+## Changer d'unité
+
+Les salaires d'une entreprise ont une moyenne de 51 900 DA et une médiane de 44 400 DA. On accorde à tous une hausse de 5 %, puis une prime de 2 000 DA.
+
+1. Que deviennent la moyenne et la médiane ?
+2. Un syndicat propose plutôt 4 500 DA pour chacun. Quelle proposition préfère le salarié médian ? Le salarié qui gagne 100 000 DA ?
+:::
+
+**Solution.**
+
+1. La transformation est affine : moyenne $1{,}05\times51\,900+2\,000=56\,495$ DA, médiane $1{,}05\times44\,400+2\,000=48\,620$ DA.
+2. Le salarié médian gagne $4\,220$ DA avec la première, $4\,500$ avec la seconde : il préfère la seconde. À 100 000 DA, la première rapporte $7\,000$ : il préfère la première. Le seuil est $0{,}05x+2000=4500$, soit $x=50\,000$ DA. Comme la médiane est sous ce seuil, au moins la moitié des salariés préfèrent la seconde.
+
+::: {#exr-minimiser}
+## Où placer le dépôt ?
+
+Cinq clients sont situés le long d'une route, aux kilomètres 1, 2, 3, 7 et 12. Un camion part du dépôt et revient après **chaque** client.
+
+1. Où placer le dépôt pour minimiser la distance totale ?
+2. Le client du kilomètre 12 déménage au kilomètre 40. Faut-il déplacer le dépôt ?
+3. On veut maintenant minimiser la plus **grande** distance. Où le placer ?
+:::
+
+**Solution.**
+
+1. La distance totale est $2\sum|x_i-a|$ : elle est minimale à la médiane, au kilomètre 3 ([théorème @thm-mediane]).
+2. Non : la médiane est toujours 3.
+3. La plus grande distance est $\max(|1-a|,|12-a|)$, minimale au milieu des extrêmes, $6{,}5$. C'est un quatrième centre, très fragile : après le déménagement, il passe à $20{,}5$.
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-projection3] | Matrice de projection | L'algèbre des moindres carrés, en dimension 3 |
+| [-@exr-ecartmm] | Inégalité triangulaire | Moyenne et médiane ne sont jamais très éloignées |
+| [-@exr-f1] | Moyenne harmonique | Pourquoi le score $F_1$ punit les déséquilibres |
+| [-@exr-tronquee] | Valeurs rangées | La moyenne tronquée, un compromis |
+| [-@exr-flux] | Mise à jour | De la moyenne au gradient stochastique |
+| [-@exr-logs] | Logarithme, inégalité | Le biais des modèles en logarithme |
+
+: {tbl-colwidths="[14,34,52]"}
+
+::: {#exr-projection3}
+## La moyenne comme matrice
+
+Pour $n=3$, on pose $P=\frac13\mathbf 1\mathbf 1^\top$ et $C=I-P$.
+
+1. Écrire $P$ et $C$. Vérifier que $P^2=P$ et $PC=0$.
+2. Pour $x=(2,3,7)^\top$, calculer $Px$ et $Cx$. Vérifier qu'ils sont orthogonaux.
+3. Vérifier $\lVert x\rVert^2=\lVert Px\rVert^2+\lVert Cx\rVert^2$.
+:::
+
+**Solution.**
+
+1. On trouve $$P=\frac13\begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix},\qquad C=\frac13\begin{pmatrix}2&-1&-1\\-1&2&-1\\-1&-1&2\end{pmatrix}.$$ Comme $\mathbf 1^\top\mathbf 1=3$, $P^2=\frac19\mathbf 1(\mathbf 1^\top\mathbf 1)\mathbf 1^\top=P$, donc $PC=P-P^2=0$.
+2. $Px=(4,4,4)^\top$ et $Cx=(-2,-1,3)^\top$. Leur produit scalaire est $4\,(-2-1+3)=0$.
+3. $4+9+49=62$ ; $48+14=62$.
+
+$P$ remplace chaque donnée par la moyenne ; $C$ **centre** les données. Ces deux matrices servent dans toute l'analyse des données.
+
+::: {#exr-ecartmm}
+## Moyenne et médiane sont voisines
+
+Soit $M$ une médiane. Montrer que $|\overline x-M|\le\dfrac1n\displaystyle\sum_i|x_i-M|\le\dfrac1n\sum_i|x_i-\overline x|$. Vérifier pour $1,2,3,7,12$.
+:::
+
+**Solution.** $\overline x-M=\frac1n\sum_i(x_i-M)$, et l'inégalité triangulaire donne la première inégalité. La seconde vient du [théorème @thm-mediane] : $M$ minimise la somme des écarts absolus. Pour la série : $|5-3|=2\le\frac{16}5=3{,}2\le\frac{18}5=3{,}6$. Un grand écart entre les deux centres prouve donc une grande dispersion.
+
+::: {#exr-f1}
+## Le score $F_1$
+
+Soient $P,R\in\left]0,1\right]$ et $F_1=\dfrac{2PR}{P+R}$.
+
+1. Montrer que $\min(P,R)\le F_1\le2\min(P,R)$.
+2. Un classifieur a $P=0{,}9$. Quel rappel faut-il pour que $F_1\ge0{,}8$ ?
+3. Sur 1 000 transactions, 10 sont frauduleuses. Un modèle déclare **tout** frauduleux. Calculer sa précision, son rappel et son $F_1$.
+:::
+
+**Solution.**
+
+1. Supposons $P\le R$. $F_1=P\cdot\frac{2R}{P+R}$. Comme $P\le R$, $\frac{2R}{P+R}\ge1$ ; et comme $P>0$, $\frac{2R}{P+R}<2$.
+2. $\frac{1{,}8R}{0{,}9+R}\ge0{,}8\iff1{,}8R\ge0{,}72+0{,}8R\iff R\ge0{,}72$.
+3. $P=\frac{10}{1000}=0{,}01$, $R=1$, $F_1=\frac{0{,}02}{1{,}01}\approx0{,}0198$. Le rappel parfait ne sauve pas le modèle.
+
+::: {#exr-tronquee}
+## La moyenne tronquée
+
+La **moyenne tronquée** d'ordre $j$ est la moyenne des valeurs restantes quand on retire les $j$ plus petites et les $j$ plus grandes.
+
+1. La calculer pour $1,2,3,7,12$ avec $j=1$, puis $j=2$.
+2. Quels centres retrouve-t-on pour $j=0$ et pour le plus grand $j$ possible, si $n$ est impair ?
+3. Combien de valeurs aberrantes peut-elle supporter ?
+:::
+
+**Solution.**
+
+1. $j=1$ : $\frac{2+3+7}3=4$. $j=2$ : $3$.
+2. $j=0$ donne la moyenne ; $j=\frac{n-1}2$ donne la médiane. La moyenne tronquée fait le lien entre les deux.
+3. $j$, où qu'elles soient : au pire, elles sont toutes du même côté, et toutes retirées. Avec $j+1$ valeurs du même côté, l'une d'elles reste.
+
+::: {#exr-flux}
+## Une moyenne sans mémoire
+
+Des données arrivent une à une, trop nombreuses pour être gardées.
+
+1. Avec la formule de l'[exercice @exr-manquante], calculer pas à pas la moyenne de $4,8,3$.
+2. On remplace $\frac1{n+1}$ par un pas fixe $\eta\in\left]0,1\right[$ : $m_{n+1}=m_n+\eta(x_{n+1}-m_n)$. Exprimer $m_3$ en fonction de $m_0,x_1,x_2,x_3$.
+3. Montrer que $-(x-m)$ est, au facteur 2 près, la dérivée de $(x-m)^2$ par rapport à $m$. Interpréter.
+:::
+
+**Solution.**
+
+1. $m_1=4$ ; $m_2=4+\frac{8-4}2=6$ ; $m_3=6+\frac{3-6}3=5$. Directement : $\frac{15}3=5$.
+2. $m_3=(1-\eta)^3m_0+\eta(1-\eta)^2x_1+\eta(1-\eta)x_2+\eta x_3$. Les données anciennes s'effacent : c'est le **lissage exponentiel** des séries temporelles.
+3. $\frac{d}{dm}(x-m)^2=-2(x-m)$. La mise à jour est donc $m\leftarrow m-\frac\eta2\,\frac{d}{dm}(x-m)^2$ : une **descente de gradient stochastique** sur l'erreur quadratique. L'entraînement d'un réseau de neurones repose sur le même principe.
+
+::: {#exr-logs}
+## Le piège du retour des logarithmes
+
+Un économiste modélise le logarithme des salaires. Il calcule la moyenne des $\ln x_i$, puis prend l'exponentielle.
+
+1. Qu'obtient-il ? Est-ce le salaire moyen ?
+2. Pour les salaires 20, 40 et 160 (en milliers), comparer.
+3. Que retrouve-t-on toujours exactement, si $n$ est impair, en passant par les logarithmes ?
+:::
+
+**Solution.**
+
+1. $\exp(\overline{\ln x})=G\le\overline x$ : la moyenne géométrique, qui **sous-estime** le salaire moyen dès que les salaires diffèrent.
+2. $G=(20\cdot40\cdot160)^{1/3}=128\,000^{1/3}\approx50{,}4$, contre $\overline x=\frac{220}3\approx73{,}3$.
+3. La médiane ([proposition @prp-medtrans]) : $e^{\ln40}=40$.
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. La moitié des valeurs d'une série sont toujours inférieures à la moyenne.
+2. La somme des écarts à la médiane est nulle.
+3. Si l'on multiplie toutes les valeurs par 3, la moyenne et la médiane sont multipliées par 3.
+4. La moyenne de deux groupes réunis est la moyenne des deux moyennes.
+5. Changer la plus grande valeur d'une série de 11 nombres, en la laissant la plus grande, ne change pas la médiane.
+6. Le troisième quartile laisse au moins 75 % des valeurs au-dessous de lui ou égales à lui.
+7. La moyenne géométrique de 2 et 8 est 4.
+8. On peut calculer la médiane d'une variable nominale.
+
+**Corrigé.** 1. Faux : dans $1,2,3,7,12$, trois valeurs sur cinq sont sous 5. 2. Faux : c'est la somme des écarts à la moyenne. 3. Vrai : transformation affine. 4. Faux, sauf effectifs égaux ou moyennes égales. 5. Vrai : elle ne dépend que de la sixième valeur. 6. Vrai : $F(Q_3)\ge0{,}75$. 7. Vrai : $\sqrt{16}=4$.
+8. Faux : il faut un ordre.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Le nombre d'articles achetés par 40 clients d'une épicerie (exemple construit) :
+
+| Articles | 1 | 2 | 3 | 4 | 5 | 6 | 10 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Clients | 4 | 8 | 10 | 8 | 5 | 3 | 2 |
+
+1. Calculer la moyenne, la médiane et le mode. (6 points)
+2. Déterminer $Q_1$, $Q_3$ et $D_9$. (6 points)
+3. Les deux clients à 10 articles en achetaient en réalité 30. Que deviennent les réponses précédentes ? (4 points)
+4. Quel nombre d'articles l'épicier doit-il utiliser pour prévoir ses ventes du lendemain, s'il attend 60 clients ? (4 points)
+
+**Corrigé.** 1. Total : $4+16+30+32+25+18+20=145$, donc $\overline x=3{,}625$. Effectifs cumulés $4,12,22,30,35,38,40$ : les 20^e^ et 21^e^ valeurs valent 3, $M=3$. Mode : 3. 2. Rangs 10, 30 et 36 : $Q_1=2$, $Q_3=4$, $D_9=6$. 3. Le total devient $185$ et $\overline x=4{,}625$ ; tout le reste est inchangé.
+4. La moyenne, car il cherche un total : $60\times3{,}625=217{,}5$, soit environ 218 articles.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** On observe la durée du chômage de 200 personnes, en mois (exemple construit) :
+
+| Durée | $[0,3[$ | $[3,6[$ | $[6,12[$ | $[12,24[$ | $[24,48[$ |
+|:--|--:|--:|--:|--:|--:|
+| Effectif | 60 | 50 | 40 | 30 | 20 |
+
+1. Calculer la moyenne par les centres. (1,5 point)
+2. Calculer la médiane et les quartiles. (3 points)
+3. Un ministre cite la moyenne, un opposant la médiane. Que choisir pour décrire la situation d'un chômeur typique ? pour prévoir le coût total des allocations mensuelles ? (1,5 point)
+
+**Exercice 2 (7 points).** Soit la série $2,4,4,5,10$.
+
+1. Calculer $\overline x$, $M$, $S(\overline x)$ et $T(M)$, où $S(a)=\sum(x_i-a)^2$ et $T(a)=\sum|x_i-a|$. (2 points)
+2. Démontrer que $S(a)=S(\overline x)+n(\overline x-a)^2$ pour toute série. En déduire $S(M)$ ici. (3 points)
+3. Un point supplémentaire $t$ s'ajoute à la série. Pour quelles valeurs de $t$ la médiane reste-t-elle égale à 4 ? (2 points)
+
+**Exercice 3 (7 points).** Un prix augmente de 10 %, puis de 30 %, puis baisse de 20 %.
+
+1. Calculer la variation totale et la variation moyenne par période. (2 points)
+2. Démontrer que $\sqrt{ab}\le\frac{a+b}2$ pour $a,b>0$, sans utiliser de logarithme. (2 points)
+3. Une hausse de $t$ % suivie d'une baisse de $t$ % ramène-t-elle au prix de départ ? Quelle baisse faut-il après une hausse de 25 % ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\frac{60\cdot1{,}5+50\cdot4{,}5+40\cdot9+30\cdot18+20\cdot36}{200}=\frac{90+225+360+540+720}{200}=\frac{1935}{200}\approx9{,}7$ mois. 2. $F=0{,}30 ; 0{,}55 ; 0{,}75 ; 0{,}90 ; 1$. $Q_1=3\times\frac{0{,}25}{0{,}30}=2{,}5$ ; $M=3+3\times\frac{0{,}20}{0{,}25}=5{,}4$ ; $Q_3=12$ mois. 3. Typique : la médiane, car
+quelques longues durées tirent la moyenne. Coût total : la moyenne, car il faut une somme.
+
+*Exercice 2.* 1. $\overline x=5$, $M=4$, $S(5)=9+1+1+0+25=36$, $T(4)=2+0+0+1+6=9$. 2. Voir le [théorème @thm-moindres]. $S(4)=36+5\times1=41$ ; contrôle : $4+0+0+1+36=41$. 3. Avec six valeurs, $M$ est la demi-somme des 3^e^ et 4^e^. Si $t\le4$, ces valeurs sont 4 et 4 : $M=4$. Si $4<t<5$, elles sont 4 et $t$, et si $t\ge5$, 4 et 5 : $M>4$. Donc $t\le4$.
+
+*Exercice 3.* 1. $1{,}1\times1{,}3\times0{,}8=1{,}144$ : $+14{,}4\ \%$. Facteur moyen $1{,}144^{1/3}\approx1{,}0459$ : $+4{,}6\ \%$ par période. 2. $(\sqrt a-\sqrt b)^2\ge0$ donne $a+b\ge2\sqrt{ab}$. 3. Non : $(1+\tau)(1-\tau)=1-\tau^2<1$, avec $\tau=\frac t{100}>0$. Après $+25\ \%$, il faut un facteur $\frac1{1{,}25}=0{,}8$, soit une baisse de 20 %.
+
+### Problème : trois façons de résumer l'urbanisation {.unnumbered}
+
+Les taux d'urbanisation des 48 wilayas en 2008 ont pour moyenne 64,81 %, et pour 24^e^ et 25^e^ valeurs rangées 62,33 % et 62,42 %. Le taux d'urbanisation du pays, en comptant les habitants, est 65,94 %.
+
+1. Calculer la médiane.
+2. Expliquer pourquoi 64,81 et 65,94 sont deux moyennes des mêmes 48 nombres. Écrire les deux formules.
+3. On note $w_i=\frac{p_i}{\sum p_j}$ la part de la wilaya $i$ dans la population, et $u_i$ son taux. Montrer que
+$$\sum_iw_iu_i-\overline u=\sum_i\Bigl(w_i-\frac1{48}\Bigr)(u_i-\overline u).$$
+4. Quel est le signe de cette différence si les grandes wilayas sont les plus urbanisées ? Conclure pour l'Algérie de 2008.
+5. Au Nord, la moyenne simple des taux est 61,69 et la moyenne pondérée 65,80 ; aux Hauts-Plateaux, 65,84 et 64,50 ; au Sud, 71,89 et 70,97. Interpréter.
+
+**Corrigé.**
+
+1. $M=\frac{62{,}33+62{,}42}2=62{,}375$.
+2. $\overline u=\frac1{48}\sum u_i$ donne le même poids à chaque wilaya ; $\sum w_iu_i=\frac{\sum p_iu_i}{\sum p_i}$ donne le même poids à chaque habitant.
+3. On développe le membre de droite : $\sum w_iu_i-\overline u\sum w_i-\frac1{48}\sum u_i+48\cdot\frac{\overline u}{48}$. Comme $\sum w_i=1$, il reste $\sum w_iu_i-\overline u-\overline u+\overline u$.
+4. Si $w_i>\frac1{48}$ va avec $u_i>\overline u$, les produits sont surtout positifs, et la moyenne pondérée dépasse la moyenne simple. C'est le cas ici, mais de peu : $1{,}12$ point. La liaison entre taille et urbanisation est faible.
+5. Au Nord, la liaison est nette : Alger et Oran sont grandes et très urbaines. Aux Hauts-Plateaux et au Sud, elle est légèrement inverse. L'ensemble cache donc trois situations différentes.
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+z <- split(w, w$zone)
+t(sapply(z, function(d) round(c(simple = mean(d$urbanisation),
+  ponderee = weighted.mean(d$urbanisation, d$population)), 2)))
+round(c(median(w$urbanisation), mean(w$urbanisation),
+        weighted.mean(w$urbanisation, w$population)), 3)
+#>                simple ponderee
+#> Hauts-Plateaux  65.84    64.50
+#> Nord            61.69    65.80
+#> Sud             71.89    70.97
+#> [1] 62.375 64.812 65.936
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+u = np.array([float(r["urbanisation"]) for r in w]); p = np.array([int(r["population"]) for r in w])
+z = np.array([r["zone"] for r in w])
+for k in ("Nord", "Hauts-Plateaux", "Sud"):
+    m = z == k
+    print(k, u[m].mean().round(2), np.average(u[m], weights=p[m]).round(2))
+print(np.median(u), u.mean().round(4), np.average(u, weights=p).round(4))
+#> Nord 61.69 65.8
+#> Hauts-Plateaux 65.84 64.5
+#> Sud 71.89 70.97
+#> 62.375 64.8125 65.9355
+```
