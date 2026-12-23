@@ -1,0 +1,1380 @@
+# Population, variables et tableaux {#sec-tableaux}
+
+En 2008, l'Algérie compte ses habitants. Le recensement donne, pour chacune des 48 wilayas, une population :
+399 714, 1 002 088, 455 602, et ainsi de suite. Personne ne peut lire quarante-huit nombres d'un seul regard. Faut-il
+en citer trois ? Les additionner ? Les ranger par paquets ?
+
+Ce chapitre répond à cette question : **comment passer d'une liste de données à un tableau lisible, en sachant
+exactement ce que l'on perd ?** Il y a deux pièges. Le premier est de compter sans dire quoi : une wilaya n'est pas une
+personne. Le second est de calculer sans regarder ce que les nombres mesurent : le numéro 16 d'Alger n'est pas
+deux fois le numéro 8 de Béchar.
+
+La [figure @fig-carte] montre le chemin. Il servira à tous les volumes suivants : une régression ou un réseau de neurones
+commencent, eux aussi, par un tableau de données.
+
+::: {#fig-carte}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=33mm,minimum height=13mm,font=\small},>={Stealth},node distance=9mm and 9mm]
+\node[b,fill=peche](a){\textbf{Population}\\qui, quand, où ?};
+\node[b,right=of a](v){\textbf{Variable}\\que mesure-t-on ?};
+\node[b,right=of v](t){\textbf{Tableau de données}\\$n$ lignes, $p$ colonnes};
+\node[b,below=of t](e){\textbf{Effectifs, fréquences}\\compter};
+\node[b,left=of e](c){\textbf{Cumuls, fonction $F$}\\si la variable est ordonnée};
+\node[b,left=of c](k){\textbf{Classes, densités}\\si elle est continue};
+\draw[->](a)--(v);\draw[->](v)--(t);\draw[->](t)--(e);\draw[->](e)--(c);\draw[->](c)--(k);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Chaque étape répond à une question et ferme un piège.
+:::
+
+::: {.reperes titre="deux siècles et demi pour apprendre à compter"}
+**1662, Londres.** John Graunt, marchand drapier, tire des tableaux des registres de décès de la ville. Il remplace des
+rumeurs par des nombres [@connor2022].
+
+**1853, Bruxelles.** Adolphe Quetelet organise la première conférence internationale de statistique et en est élu
+président. Pour comparer des pays, il faut d'abord compter de la même façon [@mactutor_quetelet].
+
+**1926.** Herbert Sturges propose une règle pour choisir le nombre de classes d'un tableau [@sturges1926].
+
+**1946.** S. S. Stevens classe les échelles de mesure : nominale, ordinale, d'intervalle, de rapport [@stevens1946].
+
+**1966, Algérie.** Premier recensement de la population après l'indépendance [@unstats_dz]. Le sixième se déroule du
+25 septembre au 16 octobre 2022 [@radio2022].
+:::
+
+```{=latex}
+\begin{portrait}{l’astronome qui voulut mesurer les hommes}{AQ}{\textbf{Adolphe Quetelet}\\1796–1874\\[3pt]Gand, Bruxelles}\tcblower
+```
+
+Né à Gand, Quetelet y soutient en 1819 une thèse sur les coniques. Il enseigne à Bruxelles, puis dirige à partir de 1832 le
+nouvel Observatoire, où il vivra. Un astronome sait que toute mesure comporte une erreur. Quetelet applique cette idée aux
+naissances, aux crimes, aux tailles. En 1835, *Sur l'homme* en fait une « physique sociale » [@quetelet1835; @mactutor_quetelet].
+
+**Dans ce chapitre.** Il améliora aussi la façon de faire les recensements. C'est notre premier sujet : dire qui l'on compte
+avant de compter.
+
+```{=latex}
+\end{portrait}
+```
+
+## Population, unité, échantillon {#sec-population}
+
+::: {#def-population}
+## Population, unité statistique
+
+Une **population** est un ensemble fini $\Omega$ bien délimité. Ses éléments $\omega$ sont les **unités statistiques**, ou
+**individus**. Le nombre d'éléments de $\Omega$ est la **taille** de la population.
+:::
+
+Le mot « individu » ne désigne pas forcément une personne. Ce peut être une wilaya, une entreprise, un jour, une facture.
+« Bien délimité » veut dire que, devant un objet quelconque, on sait répondre par oui ou par non : est-il dans $\Omega$ ?
+Il faut pour cela préciser la **nature**, le **lieu** et la **date**.
+
+::: {#def-echantillon}
+## Recensement, échantillon
+
+Un **recensement** observe toutes les unités de $\Omega$. Un **échantillon** est une partie $E\subset\Omega$ que l'on observe à
+la place de $\Omega$. Le nombre $n$ d'unités observées est la **taille de l'échantillon** ; si $N$ est la taille de $\Omega$, le
+rapport $n/N$ est le **taux de sondage**.
+:::
+
+Ce volume décrit les données que l'on a, sans conclure au-delà. Passer d'un échantillon à la population demande des
+probabilités : c'est l'objet de la statistique inférentielle.
+
+::: {#exm-delimiter}
+## Délimiter avant de compter
+
+Une étude annonce : « Les entreprises de Béjaïa emploient en moyenne 12 salariés. » Que manque-t-il pour vérifier cette
+phrase ?
+:::
+
+**Résolution.** Trois précisions.
+
+1. **La nature.** Une « entreprise » est-elle une société, un commerce, un artisan sans salarié ? Si l'on ajoute les entreprises
+   sans salarié, la moyenne baisse.
+2. **Le lieu.** La ville, ou la wilaya ? Le siège, ou l'établissement ?
+3. **La date.** Le 31 décembre d'une année donnée ? Une entreprise fermée en juin compte-t-elle ?
+
+Deux enquêteurs honnêtes peuvent donc trouver deux nombres différents. Aucun ne se trompe : ils n'ont pas la même
+population.
+
+::: {#exm-unite}
+## La même donnée, deux unités
+
+Trois wilayas du recensement de 2008 : Alger (2 988 145 habitants, 94,30 % de population urbaine), Tindouf (49 149 habitants,
+92,80 %) et Bouira (695 583 habitants, 41,04 %). Quel est le taux d'urbanisation de l'ensemble ?
+:::
+
+**Résolution.** Tout dépend de l'unité que l'on compte.
+
+*L'unité est la wilaya.* Chaque wilaya compte pour une :
+$$\frac{94{,}30+92{,}80+41{,}04}{3}=\frac{228{,}14}{3}\approx76{,}05\ \%.$$
+
+*L'unité est la personne.* On compte les habitants des zones urbaines, puis on divise par le total :
+
+| Wilaya | Habitants | Taux urbain | Habitants urbains |
+|:--|--:|--:|--:|
+| Alger | 2 988 145 | 0,9430 | 2 817 821 |
+| Tindouf | 49 149 | 0,9280 | 45 610 |
+| Bouira | 695 583 | 0,4104 | 285 467 |
+| **Total** | **3 732 877** | | **3 148 898** |
+
+$$\frac{3\,148\,898}{3\,732\,877}\approx84{,}36\ \%.$$
+
+Les deux réponses sont justes. La première dit : « une wilaya de ce groupe a en moyenne un taux de 76 % ». La seconde dit :
+« 84 % des habitants du groupe sont urbains ». L'écart, plus de huit points, vient d'Alger, qui pèse un tiers dans le
+premier calcul et quatre cinquièmes dans le second.
+
+```r
+pop  <- c(2988145, 49149, 695583)
+taux <- c(94.30, 92.80, 41.04)
+round(c(par_wilaya = mean(taux), par_habitant = sum(pop * taux) / sum(pop)), 2)
+#>   par_wilaya par_habitant
+#>        76.05        84.36
+```
+
+```python
+pop, taux = [2988145, 49149, 695583], [94.30, 92.80, 41.04]
+print(round(sum(taux) / 3, 2),
+      round(sum(p * t for p, t in zip(pop, taux)) / sum(pop), 2))
+#> 76.05 84.36
+```
+
+::: {.attention titre="l'erreur écologique"}
+Un tableau par wilaya décrit des wilayas. Il ne dit rien de sûr sur les personnes. Si l'analphabétisme est plus élevé
+dans les wilayas les moins urbaines, on ne peut pas en conclure que ce sont les ruraux qui ne savent pas lire. Robinson a montré
+en 1950 que la liaison entre deux variables peut changer de force, et même de signe, quand on passe des groupes aux individus
+[@robinson1950].
+:::
+
+## Variables et échelles de mesure {#sec-variables}
+
+::: {#def-variable}
+## Variable statistique, modalité
+
+Une **variable statistique** est une application
+$$X:\Omega\longrightarrow M,\qquad \omega\longmapsto X(\omega),$$
+qui associe à chaque unité une valeur prise dans un ensemble $M$. Les éléments de $M$ sont les **modalités**, ou les
+**valeurs**, de $X$.
+:::
+
+Le mot « application » impose deux règles pratiques. Chaque unité a **une** modalité, donc il n'y a pas de case vide ; et elle n'en a
+**qu'une**, donc les modalités ne se recouvrent pas. Un questionnaire qui propose « moins de 30 ans », « 30 à 50 ans »,
+« 50 ans et plus » ne définit pas une variable : la personne de 50 ans a deux réponses.
+
+::: {#def-types}
+## Types de variables
+
+- $X$ est **qualitative** si ses modalités sont des catégories. Elle est **nominale** si ces catégories n'ont pas d'ordre, **ordinale**
+  si elles sont naturellement ordonnées.
+- $X$ est **quantitative** si ses valeurs sont des nombres qui mesurent ou comptent. Elle est **discrète** si ses valeurs possibles
+  sont isolées les unes des autres (le plus souvent des entiers), **continue** si elle peut prendre toutes les valeurs d'un intervalle.
+:::
+
+Une variable quantitative se mesure sur une échelle **d'intervalle** si son zéro est une convention, et **de rapport** si son zéro
+veut dire « rien ». La température en degrés Celsius est d'intervalle : 20 °C n'est pas « deux fois plus chaud » que 10 °C. Un revenu
+est de rapport : 40 000 dinars, c'est deux fois 20 000 dinars. Cette distinction est celle de Stevens [-@stevens1946].
+
+::: {#tbl-echelles tbl-colwidths="[15,29,7,7,8,8,26]"}
+
+| Échelle | Exemple | $=$ | $<$ | $x-y$ | $x/y$ | Changements permis |
+|:--|:--|:-:|:-:|:-:|:-:|:--|
+| Nominale | wilaya, secteur | oui | | | | renommer |
+| Ordinale | niveau d'instruction | oui | oui | | | $g$ strictement croissante |
+| D'intervalle | température en °C, date | oui | oui | oui | | $x\mapsto ax+b$, $a>0$ |
+| De rapport | revenu, population | oui | oui | oui | oui | $x\mapsto ax$, $a>0$ |
+
+Ce que chaque échelle autorise.
+:::
+
+La dernière colonne donne la clé. Un résultat n'a de sens que s'il **survit** aux changements permis. Voici ce que cela veut dire
+pour les moyennes.
+
+::: {#prp-invariance}
+## Ce qui survit à un changement d'échelle
+
+Soient $x_1,\dots,x_n$ et $y_1,\dots,y_m$ des nombres, de moyennes $\overline x$ et $\overline y$.
+
+1. Si $g$ est strictement croissante, alors $x_i<y_j\iff g(x_i)<g(y_j)$.
+2. Si $g(x)=ax+b$ avec $a>0$, alors $\overline{g(x)}=a\overline x+b$, et $\overline x<\overline y\iff\overline{g(x)}<\overline{g(y)}$.
+3. Si $g$ est seulement strictement croissante, l'ordre des moyennes peut s'inverser.
+4. Si $g(x)=ax$ avec $a>0$ et $y\neq0$, alors $\dfrac{g(x)}{g(y)}=\dfrac xy$. Pour $g(x)=ax+b$ avec $b\neq0$, le rapport change dès que
+   $x\neq y$.
+:::
+
+::: {.proof}
+1. Si $x_i<y_j$, la stricte croissance donne $g(x_i)<g(y_j)$. Si $x_i\ge y_j$, elle donne $g(x_i)\ge g(y_j)$. Les deux inégalités
+   strictes sont donc équivalentes.
+2. $\frac1n\sum_i(ax_i+b)=a\,\frac1n\sum_ix_i+\frac1n\,nb=a\overline x+b$. Comme $a>0$, $a\overline x+b<a\overline y+b$ équivaut à
+   $\overline x<\overline y$.
+3. Un exemple suffit : c'est l'[exemple @exm-satisfaction].
+4. $\frac{ax}{ay}=\frac xy$. Pour le second cas, $\frac{ax+b}{ay+b}=\frac xy$ équivaut à $axy+by=axy+bx$, soit $b(y-x)=0$, donc à $x=y$ puisque
+   $b\neq0$.
+:::
+
+::: {#exm-satisfaction}
+## Le classement qui dépend du codage
+
+Trois clients notent un service : *mauvais*, *moyen* ou *excellent*. L'agence A reçoit deux « mauvais » et un « excellent ».
+L'agence B reçoit trois « moyen ». Comparer les moyennes avec les codes $1,2,3$, puis avec les codes $1,2,10$.
+:::
+
+**Résolution.** Les deux codages respectent l'ordre des réponses. Rien ne permet d'en préférer un.
+
+| Codage | Moyenne de A | Moyenne de B | Conclusion |
+|:--|:-:|:-:|:--|
+| $1,2,3$ | $\frac{1+1+3}3=\frac53\approx1{,}67$ | $2$ | B est meilleure |
+| $1,2,10$ | $\frac{1+1+10}3=4$ | $2$ | A est meilleure |
+
+La conclusion vient du codage, pas des clients. Sur une variable ordinale, on ne calcule donc pas de moyenne sans dire que l'on
+ajoute une hypothèse : l'écart entre deux réponses voisines serait partout le même. Ce qui est sûr, en revanche : deux clients de A sur
+trois sont mécontents, et aucun de B.
+
+::: {.attention titre="un nombre n'est pas toujours une quantité"}
+Le numéro de wilaya, le code postal, le numéro de téléphone s'écrivent avec des chiffres. Ce sont des **étiquettes**, donc des
+variables nominales. Un logiciel calculera sans protester la moyenne des 48 numéros de wilaya, soit 24,5. Ce résultat ne décrit rien.
+:::
+
+::: {#exm-classer}
+## Reconnaître le type
+
+Donner le type de chaque variable, observée sur des ménages : nombre de pièces du logement ; mode de chauffage ; surface ; niveau
+d'instruction du chef de ménage ; année de construction ; dépense mensuelle d'électricité.
+:::
+
+**Résolution.**
+
+| Variable | Type | Raison |
+|:--|:--|:--|
+| Nombre de pièces | quantitative discrète, de rapport | on compte ; zéro pièce a un sens |
+| Mode de chauffage | qualitative nominale | gaz, électricité, bois : aucun ordre |
+| Surface | quantitative continue, de rapport | toute valeur positive est possible |
+| Niveau d'instruction | qualitative ordinale | primaire, moyen, secondaire, supérieur |
+| Année de construction | quantitative, d'intervalle | l'an 0 est une convention ; les écarts ont un sens, pas les rapports |
+| Dépense d'électricité | quantitative, traitée comme continue | en dinars entiers, mais avec trop de valeurs pour les lister |
+
+: {tbl-colwidths="[25,33,42]"}
+
+La dernière ligne montre que « continue » est souvent un **choix de traitement**. En pratique, tout ce que l'on mesure est
+arrondi. On traite comme continue une variable qui prend beaucoup de valeurs différentes.
+
+::: {.application titre="les données de l'économètre"}
+Le type des **unités** compte autant que celui des variables. En **coupe**, les unités sont observées à la même date : les 48
+wilayas en 2008. Dans une **série temporelle**, l'unité est une date : le prix du pétrole chaque mois. Dans un **panel**, l'unité est un
+couple (individu, date) : 48 wilayas suivies pendant 5 ans font 240 lignes, pas 48. Chaque structure a ses modèles et ses pièges ; la
+première erreur est de se tromper de structure.
+:::
+
+## Le tableau de données {#sec-donnees}
+
+::: {#def-tableau}
+## Tableau de données
+
+Soient $n$ unités $\omega_1,\dots,\omega_n$ et $p$ variables $X_1,\dots,X_p$. Le **tableau de données** est le tableau à $n$ lignes et
+$p$ colonnes
+$$\begin{pmatrix}x_{11}&x_{12}&\cdots&x_{1p}\\x_{21}&x_{22}&\cdots&x_{2p}\\\vdots&\vdots&&\vdots\\x_{n1}&x_{n2}&\cdots&x_{np}\end{pmatrix},
+\qquad x_{ij}=X_j(\omega_i).$$
+La ligne $i$ décrit une unité ; la colonne $j$ contient une variable. Une colonne lue seule est une **série statistique**.
+:::
+
+::: {.retenir titre="les trois règles d'un fichier propre"}
+1. **Une ligne par unité**, et une seule sorte d'unité par fichier. Pas de ligne « Total ».
+2. **Une colonne par variable.** Les années 2006, 2007, 2008 ne sont pas trois variables : ce sont trois valeurs de la variable « année ».
+3. **Une valeur par case**, dans la même unité de mesure tout au long de la colonne. Une donnée absente se note comme absente, jamais
+   par 0.
+
+Ces règles sont celles des « données bien rangées » de Wickham [-@wickham2014].
+:::
+
+Pour calculer avec une variable qualitative, il faut la transformer en nombres sans inventer d'ordre. On crée une colonne par modalité.
+
+::: {#def-disjonctif}
+## Variables indicatrices, tableau disjonctif
+
+Soit $X$ une variable de modalités $m_1,\dots,m_K$. L'**indicatrice** de $m_k$ est
+$$z_{ik}=\begin{cases}1&\text{si }X(\omega_i)=m_k,\\0&\text{sinon.}\end{cases}$$
+Le **tableau disjonctif** de $X$ est la matrice $Z=(z_{ik})$, à $n$ lignes et $K$ colonnes.
+:::
+
+::: {#prp-disjonctif}
+## Compter, c'est multiplier
+
+Soit $n_k$ le nombre d'unités qui prennent la modalité $m_k$, et $\mathbf 1$ la colonne de $n$ uns.
+
+1. Chaque ligne de $Z$ a pour somme $1$ : $Z\mathbf 1_K=\mathbf 1$.
+2. La colonne $k$ a pour somme $n_k$, et pour moyenne $\dfrac{n_k}n$.
+3. $\displaystyle Z^\top Z=\begin{pmatrix}n_1&0&\cdots&0\\0&n_2&\cdots&0\\\vdots&&\ddots&\vdots\\0&0&\cdots&n_K\end{pmatrix}$.
+:::
+
+::: {.proof}
+1. L'unité $\omega_i$ a une modalité et une seule : la ligne $i$ contient un seul $1$ et des $0$.
+2. $\sum_iz_{ik}$ ajoute $1$ pour chaque unité qui a la modalité $m_k$ : c'est $n_k$. On divise par $n$ pour la moyenne.
+3. Le terme $(k,l)$ de $Z^\top Z$ est $\sum_iz_{ik}z_{il}$. Si $k\neq l$, aucun $i$ n'a les deux modalités, donc chaque produit est nul.
+   Si $k=l$, $z_{ik}^2=z_{ik}$ car $z_{ik}\in\{0,1\}$, et la somme vaut $n_k$ d'après 2.
+:::
+
+::: {#exm-disjonctif}
+## Cinq logements
+
+Cinq ménages déclarent leur situation : propriétaire, locataire, propriétaire, logé gratuitement, propriétaire. Écrire $Z$, puis calculer
+$Z^\top Z$ à la main.
+:::
+
+**Résolution.** Dans l'ordre des colonnes P (propriétaire), L (locataire), G (gratuit) :
+$$Z=\begin{pmatrix}1&0&0\\0&1&0\\1&0&0\\0&0&1\\1&0&0\end{pmatrix},\qquad
+Z^\top Z=\begin{pmatrix}1&0&1&0&1\\0&1&0&0&0\\0&0&0&1&0\end{pmatrix}\begin{pmatrix}1&0&0\\0&1&0\\1&0&0\\0&0&1\\1&0&0\end{pmatrix}
+=\begin{pmatrix}3&0&0\\0&1&0\\0&0&1\end{pmatrix}.$$
+Par exemple, le terme de la première ligne et de la première colonne vaut $1\cdot1+0\cdot0+1\cdot1+0\cdot0+1\cdot1=3$. Il y a trois
+propriétaires, un locataire, un ménage logé gratuitement.
+
+```r
+x <- factor(c("P", "L", "P", "G", "P"), levels = c("P", "L", "G"))
+Z <- outer(as.character(x), levels(x), "==") * 1
+colnames(Z) <- levels(x)
+crossprod(Z)
+#>   P L G
+#> P 3 0 0
+#> L 0 1 0
+#> G 0 0 1
+```
+
+```python
+import numpy as np
+x, mod = np.array(list("PLPGP")), np.array(list("PLG"))
+Z = (x[:, None] == mod).astype(int)
+print(Z.T @ Z)
+#> [[3 0 0]
+#>  [0 1 0]
+#>  [0 0 1]]
+```
+
+::: {.application titre="de l'économétrie aux réseaux de neurones"}
+En économétrie, ces colonnes s'appellent *variables muettes* ; elles font entrer la région ou le secteur dans une régression. En apprentissage
+automatique, la même opération s'appelle *codage one-hot* ; un modèle de langage représente ainsi chaque mot avant de le transformer
+en vecteur. Le point 1 de la proposition explique un piège classique : les colonnes de $Z$ ont pour somme la colonne de uns. Si le
+modèle contient déjà une constante, il y a une colonne de trop ([exercice @exr-piege]).
+:::
+
+## Effectifs, fréquences, cumuls {#sec-effectifs}
+
+### Effectifs et fréquences
+
+::: {#def-effectif}
+## Effectif, fréquence, distribution
+
+Soit une série de taille $n$, de valeurs distinctes $x_1,\dots,x_K$. L'**effectif** $n_k$ de $x_k$ est le nombre d'unités qui prennent cette
+valeur. Sa **fréquence** est
+$$f_k=\frac{n_k}n.$$
+La suite des couples $(x_k,n_k)$, ou $(x_k,f_k)$, est la **distribution** de la variable.
+:::
+
+::: {#prp-frequences}
+## Propriétés des fréquences
+
+1. $\sum_{k=1}^Kn_k=n$, $\ 0\le f_k\le1$ et $\ \sum_{k=1}^Kf_k=1$.
+2. **Regroupement.** La fréquence de « $x_k$ ou $x_l$ », avec $k\neq l$, est $f_k+f_l$.
+3. **Réunion de deux populations disjointes.** Si une modalité a la fréquence $f$ parmi $n$ unités et $f'$ parmi $n'$ autres, sa fréquence
+   dans l'ensemble est
+$$\frac{nf+n'f'}{n+n'}.$$
+Elle est comprise entre $f$ et $f'$.
+:::
+
+::: {.proof}
+1. Chaque unité est comptée une fois et une seule, donc $\sum n_k=n$. On divise par $n$ : $\sum f_k=1$. Comme $0\le n_k\le n$, on a
+   $0\le f_k\le1$.
+2. Aucune unité n'a les deux valeurs, donc l'effectif du groupe est $n_k+n_l$. On divise par $n$.
+3. L'effectif de la modalité est $nf$ dans le premier groupe et $n'f'$ dans le second, pour $n+n'$ unités. Supposons $f\le f'$. Alors
+   $(n+n')f\le nf+n'f'\le(n+n')f'$, et l'on divise par $n+n'>0$.
+:::
+
+::: {.attention titre="on n'ajoute pas, on ne moyenne pas des pourcentages"}
+Si 20 % d'un groupe et 40 % d'un autre ont un emploi, la part dans l'ensemble n'est ni 60 % ni forcément 30 %. Avec 900 et 100 personnes,
+elle vaut $\frac{900\times0{,}2+100\times0{,}4}{1000}=22\ \%$. La moyenne simple n'est juste que si $n=n'$, ou si $f=f'$.
+:::
+
+::: {#exm-menages}
+## Vingt ménages
+
+On relève le nombre de personnes de vingt ménages (exemple construit pour le calcul) :
+$$4,6,3,5,2,4,7,5,4,3,6,4,5,1,4,8,5,3,6,4.$$
+Dresser le tableau des effectifs et des fréquences.
+:::
+
+**Résolution.** On lit la liste **une seule fois**, et l'on pose une barre à chaque valeur. Relire la liste pour chaque valeur est plus
+long, et l'on oublie des unités.
+
+::: {#tbl-menages}
+
+| Personnes $x_k$ | Pointage | $n_k$ | $f_k$ | $N_k$ | $F_k$ |
+|:-:|:--|--:|--:|--:|--:|
+| 1 | I | 1 | 0,05 | 1 | 0,05 |
+| 2 | I | 1 | 0,05 | 2 | 0,10 |
+| 3 | III | 3 | 0,15 | 5 | 0,25 |
+| 4 | IIIII I | 6 | 0,30 | 11 | 0,55 |
+| 5 | IIII | 4 | 0,20 | 15 | 0,75 |
+| 6 | III | 3 | 0,15 | 18 | 0,90 |
+| 7 | I | 1 | 0,05 | 19 | 0,95 |
+| 8 | I | 1 | 0,05 | 20 | 1,00 |
+| **Total** | | **20** | **1,00** | | |
+
+Distribution du nombre de personnes, vingt ménages.
+:::
+
+**Contrôle.** $1+1+3+6+4+3+1+1=20$ : aucune unité n'est perdue. Les deux dernières colonnes sont expliquées plus bas.
+
+::: {.lecture titre="une phrase par nombre"}
+$n_4=6$ : six ménages comptent quatre personnes. $f_4=0{,}30$ : trois ménages sur dix comptent quatre personnes. Une phrase correcte
+nomme toujours l'unité (*ménages*), le nombre et la modalité. « 30 % sont 4 » ne veut rien dire.
+:::
+
+### Effectifs cumulés et fonction de répartition
+
+Combien de ménages ont **au plus** quatre personnes ? Si les valeurs sont ordonnées, on additionne les premières lignes.
+
+::: {#def-cumul}
+## Cumuls, fonction de répartition
+
+Soit une variable ordonnée, de valeurs $x_1<x_2<\dots<x_K$. L'**effectif cumulé** et la **fréquence cumulée** de $x_k$ sont
+$$N_k=n_1+\dots+n_k,\qquad F_k=f_1+\dots+f_k=\frac{N_k}n.$$
+Pour une variable quantitative, la **fonction de répartition** est la fonction $F:\mathbb R\to[0,1]$ définie par
+$$F(x)=\frac{\text{nombre d'unités }\omega\text{ telles que }X(\omega)\le x}n=\sum_{k\,:\,x_k\le x}f_k.$$
+:::
+
+$F_k$ est un nombre attaché à une ligne du tableau. $F$ est une fonction, définie **pour tout réel** $x$, même si aucune unité ne
+prend la valeur $x$. On a $F(x_k)=F_k$.
+
+::: {#thm-repartition}
+## Propriétés de la fonction de répartition
+
+1. $F$ est croissante, $F(x)=0$ pour $x<x_1$ et $F(x)=1$ pour $x\ge x_K$.
+2. $F$ est constante sur chaque intervalle $[x_k,x_{k+1}[$. Au point $x_k$, elle saute de $f_k$, et elle y est continue à droite.
+3. Pour $a<b$, la proportion d'unités telles que $a<X\le b$ est $F(b)-F(a)$.
+4. $F$ détermine la distribution : $f_1=F(x_1)$ et $f_k=F(x_k)-F(x_{k-1})$ pour $k\ge2$.
+:::
+
+::: {.proof}
+1. Si $x\le y$, toute unité telle que $X\le x$ vérifie $X\le y$ : on compte au moins autant d'unités, donc $F(x)\le F(y)$. Aucune unité
+   n'est sous $x_1$ ; toutes sont au plus égales à $x_K$.
+2. Si $x_k\le x<x_{k+1}$, les valeurs au plus égales à $x$ sont exactement $x_1,\dots,x_k$, donc $F(x)=F_k$. Juste avant $x_k$, $F$ vaut
+   $F_{k-1}$ (ou $0$ si $k=1$) ; en $x_k$, elle vaut $F_k=F_{k-1}+f_k$. La valeur en $x_k$ est celle de l'intervalle à droite :
+   c'est la continuité à droite.
+3. Les unités telles que $X\le b$ se séparent en deux groupes disjoints : $X\le a$, et $a<X\le b$. On compte, puis on divise par $n$ :
+   $F(b)=F(a)+{}$la proportion cherchée.
+4. On applique 3 avec $a=x_{k-1}$ et $b=x_k$ : seule la valeur $x_k$ est dans $]x_{k-1},x_k]$.
+:::
+
+::: {.pas titre="La preuve, pas à pas"}
+1. **L'idée.** Tout se ramène à compter des unités dans des ensembles emboîtés. Plus l'ensemble grandit, plus on compte.
+2. **Le geste à retenir.** Couper $\{X\le b\}$ en deux morceaux disjoints. Le même geste sert en probabilités, mot pour mot.
+3. **Le point 4 est un aller-retour.** Du tableau à $F$, on additionne ; de $F$ au tableau, on soustrait. Rien n'est perdu.
+:::
+
+::: {#fig-repartition}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.82\linewidth,height=66mm,xmin=-.4,xmax=9.6,ymin=0,ymax=1.08,xtick={0,...,9},ytick={0,.25,.55,.75,1},xlabel={nombre de personnes $x$},ylabel={$F(x)$},clip=false]
+\foreach \a/\b/\y in {-.4/1/0,1/2/.05,2/3/.1,3/4/.25,4/5/.55,5/6/.75,6/7/.9,7/8/.95,8/9.6/1}{\edef\t{\noexpand\draw[bleu,line width=1.4pt](axis cs:\a,\y)--(axis cs:\b,\y);}\t}
+\foreach \x/\y/\z in {1/.05/0,2/.1/.05,3/.25/.1,4/.55/.25,5/.75/.55,6/.9/.75,7/.95/.9,8/1/.95}{\edef\t{\noexpand\draw[gris,densely dotted](axis cs:\x,\z)--(axis cs:\x,\y);\noexpand\fill[bleu](axis cs:\x,\y)circle(1.9pt);\noexpand\draw[bleu,fill=white](axis cs:\x,\z)circle(1.9pt);}\t}
+\draw[orange2,line width=1pt,<->,>=Stealth](axis cs:4.18,.25)--(axis cs:4.18,.55)node[midway,right,font=\small]{$f_4=0{,}30$};
+\draw[gris,dashed](axis cs:-.4,.55)--(axis cs:4,.55);
+\end{axis}
+\end{tikzpicture}
+```
+
+Fonction de répartition des vingt ménages. Chaque marche a la hauteur d'une fréquence. Le point plein est la valeur prise.
+:::
+
+::: {#exm-lire-f}
+## Lire des proportions sur F
+
+Pour les vingt ménages : quelle proportion compte (a) au plus 4 personnes, (b) moins de 4, (c) plus de 5, (d) de 3 à 6 personnes ? Que valent
+$F(4{,}7)$ et $F(-2)$ ?
+:::
+
+**Résolution.** Le nombre de personnes est entier, donc « moins de 4 » équivaut à « au plus 3 ».
+
+- (a) $F(4)=0{,}55$. (b) $F(3)=0{,}25$. (c) $1-F(5)=0{,}25$.
+- (d) $3\le X\le6$ équivaut à $2<X\le6$ : $F(6)-F(2)=0{,}90-0{,}10=0{,}80$.
+- $F(4{,}7)=F(4)=0{,}55$, et $F(-2)=0$ : la fonction existe partout.
+
+```r
+x <- c(4,6,3,5,2,4,7,5,4,3,6,4,5,1,4,8,5,3,6,4)
+n <- table(x)
+rbind(n = n, N = cumsum(n))
+F <- ecdf(x)
+c(F(4), F(3), 1 - F(5), F(6) - F(2), F(4.7), F(-2))
+#>   1 2 3  4  5  6  7  8
+#> n 1 1 3  6  4  3  1  1
+#> N 1 2 5 11 15 18 19 20
+#> [1] 0.55 0.25 0.25 0.80 0.55 0.00
+```
+
+```python
+from collections import Counter
+x = [4,6,3,5,2,4,7,5,4,3,6,4,5,1,4,8,5,3,6,4]
+print(sorted(Counter(x).items()))
+F = lambda t: sum(v <= t for v in x) / len(x)
+print([round(v, 2) for v in (F(4), F(3), 1 - F(5), F(6) - F(2), F(4.7), F(-2))])
+#> [(1, 1), (2, 1), (3, 3), (4, 6), (5, 4), (6, 3), (7, 1), (8, 1)]
+#> [0.55, 0.25, 0.25, 0.8, 0.55, 0.0]
+```
+
+::: {.attention titre="pas de cumul sans ordre"}
+Additionner « gaz » et « électricité » pour dire « au plus électricité » n'a pas de sens. Les cumuls demandent une variable au moins
+ordinale. Et **strict ou large ?** $F(x)$ compte $X\le x$, valeur comprise. Pour « moins de $x$ », on retire la fréquence de $x$.
+:::
+
+### Quand la somme des pourcentages ne fait pas 100
+
+::: {#prp-arrondi}
+## Erreur d'arrondi d'un total
+
+On arrondit chacune des $K$ fréquences au plus proche, à $d$ décimales. Alors la somme des fréquences arrondies s'écarte de $1$ d'au plus
+$$\frac K2\times10^{-d}.$$
+:::
+
+::: {.proof}
+Notons $\tilde f_k$ la valeur arrondie. L'arrondi au plus proche donne $|\tilde f_k-f_k|\le\frac12\,10^{-d}$. Comme $\sum f_k=1$,
+$$\Bigl|\sum_k\tilde f_k-1\Bigr|=\Bigl|\sum_k(\tilde f_k-f_k)\Bigr|\le\sum_k|\tilde f_k-f_k|\le\frac K2\,10^{-d}.$$
+:::
+
+Trois groupes égaux donnent $33{,}3+33{,}3+33{,}3=99{,}9\ \%$. Ce n'est pas une faute, et l'on ne corrige pas une ligne pour « tomber
+juste ». On écrit sous le tableau : *le total peut différer de 100 à cause des arrondis*. La proposition sert aussi de contrôle : avec 7
+lignes en pourcentages à une décimale, un total de 99,2 révèle une vraie erreur, car l'écart d'arrondi ne dépasse pas $\frac72\times0{,}1=0{,}35$ point.
+
+## Regrouper en classes {#sec-classes}
+
+Les 48 populations de wilayas sont toutes différentes. Le tableau des effectifs aurait 48 lignes d'effectif 1 : il ne résume rien. On
+regroupe donc les valeurs voisines.
+
+::: {#def-classes}
+## Classes, amplitude, centre, densité
+
+Soient $a_0<a_1<\dots<a_K$ tels que toutes les valeurs soient dans $[a_0,a_K[$. Les intervalles
+$$[a_0,a_1[,\ [a_1,a_2[,\ \dots,\ [a_{K-1},a_K[$$
+sont les **classes**. La classe $k$ a pour **amplitude** $A_k=a_k-a_{k-1}$, pour **centre** $c_k=\frac{a_{k-1}+a_k}2$, pour effectif $n_k$ et pour
+fréquence $f_k$. Sa **densité de fréquence** est
+$$d_k=\frac{f_k}{A_k}.$$
+:::
+
+Des intervalles fermés à gauche et ouverts à droite forment une partition : chaque valeur est dans une classe et une seule. La valeur
+$a_1$ va dans la deuxième.
+
+### Combien de classes ?
+
+Trop de classes, et l'on retrouve la liste de départ. Trop peu, et tout se confond. Il n'existe pas de « bon » nombre, mais une règle
+simple donne un ordre de grandeur.
+
+::: {#prp-sturges}
+## Règle de Sturges
+
+Supposons que les $K$ classes d'une distribution symétrique idéale aient pour effectifs les coefficients binomiaux
+$\binom{K-1}0,\binom{K-1}1,\dots,\binom{K-1}{K-1}$. Alors
+$$n=2^{K-1},\qquad\text{soit}\qquad K=1+\log_2n.$$
+:::
+
+::: {.proof}
+La formule du binôme donne $n=\sum_{j=0}^{K-1}\binom{K-1}j=(1+1)^{K-1}=2^{K-1}$. On prend le logarithme en base 2.
+:::
+
+Avec $n=16$, les effectifs idéaux sont $1,4,6,4,1$ : cinq classes, et $1+\log_216=5$. La règle suppose une distribution en cloche. Sur des
+données très étalées, elle donne trop peu de classes. Une autre règle courante, plus simple, est $K\approx\sqrt n$.
+
+| $n$ | 20 | 48 | 100 | 500 | 1 000 | 10 000 |
+|:--|--:|--:|--:|--:|--:|--:|
+| $1+\log_2n$ | 5,3 | 6,6 | 7,6 | 10,0 | 11,0 | 14,3 |
+| $\sqrt n$ | 4,5 | 6,9 | 10 | 22,4 | 31,6 | 100 |
+
+Ensuite viennent l'usage et le bon sens : des bornes **rondes**, une **première classe** qui contient le minimum, une **dernière** qui
+contient le maximum.
+
+### Ce que l'on perd
+
+Une fois les données en classes, on ne sait plus où sont les valeurs à l'intérieur. On les remplace souvent par le centre. L'erreur
+commise est bornée.
+
+::: {#thm-centres}
+## Erreur due au regroupement
+
+Soit $\overline x$ la moyenne exacte des $n$ valeurs, et $\overline x_c=\sum_kf_kc_k$ la moyenne calculée avec les centres. Alors
+$$|\overline x_c-\overline x|\le\sum_{k=1}^Kf_k\,\frac{A_k}2.$$
+Si toutes les classes ont la même amplitude $A$, l'erreur est au plus $\dfrac A2$.
+:::
+
+::: {.proof}
+Soit $x$ une valeur de la classe $k$. Comme $a_{k-1}\le x<a_k$, sa distance au centre vérifie $|c_k-x|\le\frac{A_k}2$. Notons $C_k$ l'ensemble des unités de la
+classe $k$. Alors
+$$\overline x_c-\overline x=\frac1n\sum_{k=1}^K\sum_{i\in C_k}(c_k-x_i).$$
+L'inégalité triangulaire donne
+$$|\overline x_c-\overline x|\le\frac1n\sum_{k=1}^K\sum_{i\in C_k}|c_k-x_i|\le\frac1n\sum_{k=1}^Kn_k\frac{A_k}2=\sum_{k=1}^Kf_k\frac{A_k}2.$$
+Si $A_k=A$ pour tout $k$, la somme vaut $\frac A2\sum f_k=\frac A2$.
+:::
+
+En pratique, l'erreur est bien plus petite que la borne : les écarts positifs et négatifs se compensent.
+
+### Pourquoi diviser par l'amplitude
+
+Une classe deux fois plus large attrape, toutes choses égales, deux fois plus d'unités. Comparer les effectifs de classes inégales, c'est
+comparer la taille des filets, pas celle des poissons. La densité corrige cela.
+
+::: {#prp-densite}
+## La densité est une fréquence par unité
+
+1. $\sum_kd_kA_k=1$ : si l'on dessine sur chaque classe un rectangle de hauteur $d_k$, son aire est $f_k$, et l'aire totale est $1$.
+2. Si l'on coupe la classe $k$ en deux morceaux où les unités sont réparties proportionnellement aux longueurs, la densité ne change pas.
+:::
+
+::: {.proof}
+1. $d_kA_k=f_k$, et $\sum f_k=1$.
+2. Un morceau de longueur $\lambda A_k$, avec $0<\lambda<1$, reçoit la fréquence $\lambda f_k$. Sa densité est $\frac{\lambda f_k}{\lambda A_k}=d_k$. De même pour l'autre, avec
+   $1-\lambda$.
+:::
+
+### Interpoler dans une classe
+
+Quelle proportion des unités est sous une valeur $x$ située **à l'intérieur** d'une classe ? Le tableau ne le dit pas. On fait une
+hypothèse : dans chaque classe, les unités sont **réparties uniformément**. Pour $a_{k-1}\le x\le a_k$, on prend alors
+$$F(x)\approx F_{k-1}+f_k\,\frac{x-a_{k-1}}{A_k},\qquad F_0=0.$$ {#eq-interpolation}
+Aux bornes des classes, la formule donne la proportion exacte d'unités strictement sous la borne. À l'intérieur, c'est une approximation.
+
+## Les 48 wilayas {#sec-wilayas}
+
+Nous avons les outils. Revenons à la question du début, avec les données du recensement de 2008 [@ons2008]. Le fichier `wilayas_2008.csv` a 48
+lignes et six colonnes.
+
+| Colonne | Contenu | Type |
+|:--|:--|:--|
+| `code` | numéro officiel | qualitative nominale |
+| `wilaya` | nom | identifiant de l'unité |
+| `zone` | Nord, Hauts-Plateaux ou Sud | qualitative nominale |
+| `population` | nombre d'habitants | quantitative, de rapport |
+| `urbanisation` | part de la population urbaine, en % | quantitative, de rapport |
+| `analphabetisme` | taux d'analphabétisme, en % | quantitative, de rapport |
+
+Le découpage en trois zones est un choix fait pour ce cours. Il n'est pas officiel : un autre auteur rangerait autrement certaines
+wilayas, et aurait d'autres effectifs.
+
+### Une variable qualitative : la zone
+
+::: {#exm-zones}
+## Combien de wilayas, combien d'habitants ?
+
+Le Nord compte 25 wilayas et 21 514 001 habitants, les Hauts-Plateaux 14 et 9 327 075, le Sud 9 et 3 238 954. Dresser le tableau des fréquences
+avec les deux unités.
+:::
+
+**Résolution.** Totaux : $25+14+9=48$ wilayas, et $21\,514\,001+9\,327\,075+3\,238\,954=34\,080\,030$ habitants.
+
+| Zone | Wilayas | % des wilayas | Habitants | % des habitants |
+|:--|--:|--:|--:|--:|
+| Nord | 25 | 52,1 | 21 514 001 | 63,1 |
+| Hauts-Plateaux | 14 | 29,2 | 9 327 075 | 27,4 |
+| Sud | 9 | 18,8 | 3 238 954 | 9,5 |
+| **Total** | **48** | **100,1** | **34 080 030** | **100,0** |
+
+Le total de 100,1 vient des arrondis ; la [proposition @prp-arrondi] autorise jusqu'à 0,15 point d'écart. Près d'une wilaya sur cinq est au Sud, mais
+moins d'un habitant sur dix y vit.
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+z <- factor(w$zone, levels = c("Nord", "Hauts-Plateaux", "Sud"))
+h <- tapply(w$population, z, sum)
+data.frame(n = c(table(z)), pct_wilayas = round(100 * c(prop.table(table(z))), 1),
+           habitants = c(h), pct_hab = round(100 * c(h) / sum(h), 1))
+#>                 n pct_wilayas habitants pct_hab
+#> Nord           25        52.1  21514001    63.1
+#> Hauts-Plateaux 14        29.2   9327075    27.4
+#> Sud             9        18.8   3238954     9.5
+```
+
+```python
+import csv
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+total = sum(int(r["population"]) for r in w)
+for zone in ("Nord", "Hauts-Plateaux", "Sud"):
+    p = [int(r["population"]) for r in w if r["zone"] == zone]
+    print(zone, len(p), round(100 * len(p) / 48, 1), sum(p),
+          round(100 * sum(p) / total, 1))
+#> Nord 25 52.1 21514001 63.1
+#> Hauts-Plateaux 14 29.2 9327075 27.4
+#> Sud 9 18.8 3238954 9.5
+```
+
+### Une variable en classes égales : l'urbanisation
+
+::: {#exm-urbanisation}
+## Le taux d'urbanisation des wilayas
+
+Le plus petit taux est 36,49 % (Adrar), le plus grand 96,20 % (Ghardaïa). Choisir des classes et dresser le tableau.
+:::
+
+**Résolution.** *Nombre de classes.* $1+\log_248=1+\frac{\ln48}{\ln2}\approx1+5{,}585=6{,}585$, soit 7 classes.
+
+*Amplitude.* L'étendue est $96{,}20-36{,}49=59{,}71$, et $\frac{59{,}71}7\approx8{,}53$. On prend une amplitude ronde, 10, et l'on commence à 30. Il faut aller
+jusqu'à 100 : cela fait bien 7 classes.
+
+*Comptage.*
+
+::: {#tbl-urbanisation}
+
+| Taux (%) | Centre $c_k$ | $n_k$ | $f_k$ (%) | $N_k$ | $F_k$ (%) |
+|:--|--:|--:|--:|--:|--:|
+| $[30,40[$ | 35 | 2 | 4,2 | 2 | 4,2 |
+| $[40,50[$ | 45 | 4 | 8,3 | 6 | 12,5 |
+| $[50,60[$ | 55 | 13 | 27,1 | 19 | 39,6 |
+| $[60,70[$ | 65 | 17 | 35,4 | 36 | 75,0 |
+| $[70,80[$ | 75 | 5 | 10,4 | 41 | 85,4 |
+| $[80,90[$ | 85 | 3 | 6,3 | 44 | 91,7 |
+| $[90,100[$ | 95 | 4 | 8,3 | 48 | 100,0 |
+| **Total** | | **48** | **100,0** | | |
+
+Les 48 wilayas selon leur taux d'urbanisation, RGPH 2008.
+:::
+
+*Moyenne par les centres.*
+$$\overline x_c=\frac{2\cdot35+4\cdot45+13\cdot55+17\cdot65+5\cdot75+3\cdot85+4\cdot95}{48}=\frac{3080}{48}\approx64{,}17.$$
+La moyenne exacte des 48 taux est $64{,}81$. L'erreur, $0{,}64$ point, est loin de la borne $\frac A2=5$ du [théorème @thm-centres].
+
+::: {.lecture titre="ce que le tableau montre"}
+Près des deux tiers des wilayas (30 sur 48) ont un taux compris entre 50 % et 70 %. Quatre dépassent 90 % : Ghardaïa, Alger, Tindouf et Oran. Deux
+grandes villes du Nord, deux wilayas du Sud où presque toute la population vit dans des agglomérations. Un même nombre peut
+donc cacher des réalités opposées : le tableau dit *combien*, jamais *pourquoi*.
+:::
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+u <- w$urbanisation
+cl <- cut(u, seq(30, 100, 10), right = FALSE)
+n <- table(cl)
+cbind(n = n, f = round(100 * n / 48, 1),
+      N = cumsum(n), F = round(100 * cumsum(n) / 48, 1))
+round(c(centres = sum(n * seq(35, 95, 10)) / 48, exacte = mean(u)), 2)
+#>           n    f  N     F
+#> [30,40)   2  4.2  2   4.2
+#> [40,50)   4  8.3  6  12.5
+#> [50,60)  13 27.1 19  39.6
+#> [60,70)  17 35.4 36  75.0
+#> [70,80)   5 10.4 41  85.4
+#> [80,90)   3  6.2 44  91.7
+#> [90,100)  4  8.3 48 100.0
+#> centres  exacte
+#>   64.17   64.81
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+u = np.array([float(r["urbanisation"]) for r in w])
+n, bornes = np.histogram(u, bins=np.arange(30, 101, 10))
+print(n, n.cumsum())
+print(round((n * np.arange(35, 96, 10)).sum() / 48, 2), round(u.mean(), 2))
+#> [ 2  4 13 17  5  3  4] [ 2  6 19 36 41 44 48]
+#> 64.17 64.81
+```
+
+::: {.attention titre="deux détails de logiciel"}
+**La borne de droite.** En R, `cut` ferme les classes à droite par défaut : il faut écrire `right = FALSE`. En Python, `numpy.histogram` ferme
+à gauche, sauf la dernière classe, fermée des deux côtés.
+
+**L'arrondi d'un 5.** La fréquence $\frac3{48}$ vaut exactement 6,25 %. L'usage scolaire l'arrondit à 6,3 ; R affiche 6,2, car il arrondit au
+chiffre pair. Les deux sont à égale distance.
+:::
+
+### Une variable en classes inégales : la population
+
+::: {#exm-population}
+## Petites et grandes wilayas
+
+Les populations vont de 49 149 (Tindouf) à 2 988 145 (Alger). Dresser un tableau et comparer les classes.
+:::
+
+**Résolution.** À partir du minimum, sept classes égales auraient une amplitude de 420 000 environ. Alger serait seule dans la dernière, après deux classes vides,
+et les 47 autres wilayas s'entasseraient dans les quatre premières. On choisit des classes **inégales**, plus fines là où les
+wilayas sont nombreuses. Les populations sont en milliers.
+
+::: {#tbl-population}
+
+| Classe (milliers) | $A_k$ | $n_k$ | $f_k$ (%) | $F_k$ (%) | Densité | % des hab. |
+|:--|--:|--:|--:|--:|--:|--:|
+| $[0,250[$ | 250 | 5 | 10,4 | 10,4 | 2,00 | 2,1 |
+| $[250,500[$ | 250 | 11 | 22,9 | 33,3 | 4,40 | 12,3 |
+| $[500,750[$ | 250 | 13 | 27,1 | 60,4 | 5,20 | 24,7 |
+| $[750,1000[$ | 250 | 11 | 22,9 | 83,3 | 4,40 | 27,8 |
+| $[1000,1500[$ | 500 | 7 | 14,6 | 97,9 | 1,40 | 24,3 |
+| $[1500,3000[$ | 1500 | 1 | 2,1 | 100,0 | 0,07 | 8,8 |
+| **Total** | | **48** | **100,0** | | | **100,0** |
+
+Les 48 wilayas selon leur population, RGPH 2008.
+:::
+
+La densité est ici un nombre de wilayas par tranche de 100 000 habitants : $\frac{n_k}{A_k}\times100$. Par exemple, pour la cinquième classe, $\frac7{500}\times100=1{,}40$. Avec
+les seuls effectifs, cette classe (7 wilayas) semble plus fournie que la première (5). Avec les densités, c'est l'inverse : 1,40 contre 2,00.
+
+::: {#fig-densite}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=58mm,xmin=0,xmax=3000,ymin=0,ymax=5.9,xtick={0,250,500,750,1000,1500,3000},xticklabel style={font=\sffamily\scriptsize},ylabel={wilayas par 100 000 hab.},xlabel={population de la wilaya, en milliers d'habitants}]
+\addplot[draw=encre,fill=peche,ybar interval] coordinates {(0,2)(250,4.4)(500,5.2)(750,4.4)(1000,1.4)(1500,.0667)(3000,0)};
+\foreach \x/\y/\n in {125/2/5,375/4.4/11,625/5.2/13,875/4.4/11,1250/1.4/7,2250/.0667/1}{\edef\t{\noexpand\node[above,font=\noexpand\sffamily\noexpand\footnotesize,bleu]at(axis cs:\x,\y){\n};}\t}
+\end{axis}
+\end{tikzpicture}
+```
+
+Hauteur : densité. Aire : effectif, rappelé en bleu. La classe d'Alger est très large et presque plate.
+:::
+
+::: {.lecture titre="deux unités, deux histoires"}
+Un tiers des wilayas (33,3 %) ont moins de 500 000 habitants, mais elles ne réunissent que 14,4 % de la population. À l'autre bout, 8 wilayas
+sur 48 dépassent le million. C'est une wilaya sur six, mais un tiers des habitants : $24{,}3+8{,}8=33{,}1\ \%$. Ce déséquilibre a un nom, la
+**concentration** ; le chapitre 6 apprendra à le mesurer.
+:::
+
+*Moyenne par les centres*, en milliers :
+$$\overline x_c=\frac{5\cdot125+11\cdot375+13\cdot625+11\cdot875+7\cdot1250+1\cdot2250}{48}=\frac{33\,500}{48}\approx697{,}9.$$
+La moyenne exacte est $\frac{34\,080\,030}{48}\approx710\,001$ habitants. L'erreur est de $12{,}1$ milliers, soit $1{,}7\ \%$. La borne du
+théorème est $\frac{40\cdot125+7\cdot250+1\cdot750}{48}=156{,}25$ milliers.
+
+::: {#exm-interpolation}
+## Jusqu'où croire l'interpolation ?
+
+À partir du seul [tableau @tbl-population], estimer la proportion de wilayas de moins de 600 000 habitants. Comparer avec la vraie valeur, 18 sur 48.
+:::
+
+**Résolution.** $600$ est dans $[500,750[$. D'après la [relation @eq-interpolation], en effectifs :
+$$16+13\times\frac{600-500}{250}=16+5{,}2=21{,}2,\qquad\frac{21{,}2}{48}\approx44{,}2\ \%.$$
+La vraie proportion est $\frac{18}{48}=37{,}5\ \%$. L'écart est de près de sept points. Pourquoi ? L'hypothèse d'uniformité est
+fausse ici : deux wilayas seulement ont entre 500 000 et 600 000 habitants, et onze entre 600 000 et 750 000. **Quand on a les
+données, on compte ; on n'interpole que si l'on n'a que le tableau.**
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+p <- w$population / 1000
+b <- c(0, 250, 500, 750, 1000, 1500, 3000)
+n <- table(cut(p, b, right = FALSE))
+rbind(n = as.vector(n), densite = round(100 * as.vector(n) / diff(b), 2))
+c(interpolee = approx(b, c(0, cumsum(n)) / 48, 600)$y, exacte = mean(p < 600))
+#>         [,1] [,2] [,3] [,4] [,5] [,6]
+#> n          5 11.0 13.0 11.0  7.0 1.00
+#> densite    2  4.4  5.2  4.4  1.4 0.07
+#> interpolee     exacte
+#>  0.4416667  0.3750000
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+p = np.array([int(r["population"]) for r in w]) / 1000
+b = np.array([0, 250, 500, 750, 1000, 1500, 3000])
+n, _ = np.histogram(p, b)
+print(n, (100 * n / np.diff(b)).round(2))
+print(np.interp(600, b, np.r_[0, n.cumsum()] / 48).round(4), (p < 600).mean())
+#> [ 5 11 13 11  7  1] [2.   4.4  5.2  4.4  1.4  0.07]
+#> 0.4417 0.375
+```
+
+::: {.application titre="les classes en apprentissage automatique"}
+Les algorithmes modernes d'arbres de décision par *boosting* commencent par ranger chaque variable en classes, souvent 255 ou 256. Chercher la
+meilleure coupure parmi 255 bornes va bien plus vite que parmi des millions de valeurs. Le prix à payer est celui du [théorème @thm-centres] : deux
+valeurs de la même classe deviennent indiscernables.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes}
+
+| Pour... | on... |
+|:--|:--|
+| commencer une étude | précise la nature, le lieu et la date des unités ([définition @def-population]) |
+| choisir ce que l'on peut calculer | cherche l'échelle de la variable ([tableau @tbl-echelles]) |
+| calculer avec une variable qualitative | crée une indicatrice par modalité ([définition @def-disjonctif]) |
+| faire un tableau d'effectifs | lit la liste une fois, pointe, puis vérifie que la somme est $n$ |
+| réunir deux groupes | pondère les fréquences par les tailles ([proposition @prp-frequences]) |
+| répondre à « au plus », « entre » | lit $F(b)$, ou $F(b)-F(a)$ ([théorème @thm-repartition]) |
+| choisir des classes | calcule $1+\log_2n$, puis arrondit les bornes ([proposition @prp-sturges]) |
+| comparer des classes inégales | divise par l'amplitude ([proposition @prp-densite]) |
+| estimer une proportion dans une classe | interpole, en annonçant l'hypothèse ([relation @eq-interpolation]) |
+| contrôler un tableau | additionne : $\sum n_k=n$, et $\sum f_k=1$ aux arrondis près ([proposition @prp-arrondi]) |
+
+: {tbl-colwidths="[36,64]"}
+
+## Exercices corrigés {#sec-exercices}
+
+### Population et variables
+
+::: {#exr-identifier}
+## Identifier
+
+Pour chaque étude, donner la population, l'unité, la variable et son type.
+
+1. Le ministère relève la note au baccalauréat de tous les candidats d'une session.
+2. Une banque classe ses crédits de 2025 en « remboursé », « en retard », « défaut ».
+3. On relève le cours de clôture de l'euro en dinars, chaque jour ouvré d'une année.
+4. On interroge 800 ménages d'une commune sur leur nombre d'enfants.
+:::
+
+**Solution.**
+
+| | Population | Unité | Variable | Type |
+|:-:|:--|:--|:--|:--|
+| 1 | candidats de la session | un candidat | note | quantitative ; bornée, sur 20 |
+| 2 | crédits de la banque en 2025 | un crédit | état | qualitative ; ordinale si l'on admet que « retard » est entre les deux autres |
+| 3 | jours ouvrés de l'année | un jour | cours | quantitative continue ; série temporelle |
+| 4 | ménages de la commune | un ménage | nombre d'enfants | quantitative discrète |
+
+: {tbl-colwidths="[5,25,17,18,35]"}
+
+En 4, la population est l'ensemble des ménages de la commune, pas les 800 interrogés, qui forment un échantillon. En 1, la distance entre 9 et 10 a-t-elle la même
+valeur que celle entre 15 et 16 ? Les calculs de moyenne l'admettent : c'est une convention de l'école.
+
+::: {#exr-celsius}
+## Celsius et Fahrenheit
+
+On passe des degrés Celsius aux degrés Fahrenheit par $g(x)=1{,}8x+32$. Hier, il faisait 10 °C à Béjaïa et 20 °C à Biskra.
+
+1. « Il fait deux fois plus chaud à Biskra. » Vérifier en Fahrenheit.
+2. L'écart entre deux villes est-il doublé quand il l'est en Celsius ?
+3. Une semaine a une température moyenne de 15 °C. Quelle est sa moyenne en Fahrenheit ?
+:::
+
+**Solution.**
+
+1. $g(10)=50$ et $g(20)=68$ ; $\frac{68}{50}=1{,}36$. Le rapport dépend de l'échelle : la phrase n'a pas de sens ([proposition @prp-invariance], point 4).
+2. Oui. $g(x)-g(y)=1{,}8(x-y)$ : tous les écarts sont multipliés par le même nombre, donc le rapport de deux écarts est conservé.
+3. $g(15)=59$ °F, d'après le point 2 de la proposition. On n'a pas besoin des sept relevés.
+
+::: {#exr-indicatrices}
+## Six entreprises
+
+Six entreprises appartiennent aux secteurs : industrie, services, services, agriculture, services, industrie.
+
+1. Écrire $Z$, dans l'ordre agriculture, industrie, services.
+2. Calculer $Z^\top\mathbf 1$ et $Z^\top Z$.
+3. Leurs effectifs sont $y=(50,10,30,8,20,70)^\top$ salariés. Calculer $Z^\top y$ et l'interpréter.
+:::
+
+**Solution.**
+$$Z=\begin{pmatrix}0&1&0\\0&0&1\\0&0&1\\1&0&0\\0&0&1\\0&1&0\end{pmatrix},\quad
+Z^\top\mathbf 1=\begin{pmatrix}1\\2\\3\end{pmatrix},\quad
+Z^\top Z=\begin{pmatrix}1&0&0\\0&2&0\\0&0&3\end{pmatrix},\quad
+Z^\top y=\begin{pmatrix}8\\50+70\\10+30+20\end{pmatrix}=\begin{pmatrix}8\\120\\60\end{pmatrix}.$$
+$Z^\top y$ donne le nombre de salariés par secteur. En divisant ligne à ligne par $n_k$, on obtient les moyennes : $8$, $60$ et $20$ salariés. Autrement dit,
+$(Z^\top Z)^{-1}Z^\top y$ est le vecteur des moyennes par groupe. C'est exactement la formule des moindres carrés, avec les indicatrices comme variables.
+
+```r
+s <- factor(c("I", "S", "S", "A", "S", "I"))
+y <- c(50, 10, 30, 8, 20, 70)
+Z <- outer(as.character(s), levels(s), "==") * 1
+drop(solve(crossprod(Z), crossprod(Z, y)))
+#> [1]  8 60 20
+```
+
+```python
+import numpy as np
+s, y = np.array(list("ISSASI")), np.array([50, 10, 30, 8, 20, 70])
+Z = (s[:, None] == np.array(list("AIS"))).astype(float)
+print(np.linalg.solve(Z.T @ Z, Z.T @ y).round(6))
+#> [ 8. 60. 20.]
+```
+
+### Effectifs, fréquences, cumuls
+
+::: {#exr-reconstruire}
+## Reconstruire un tableau
+
+Quarante magasins ont été classés selon leur nombre d'employés, de 1 à 5. On a perdu le tableau, mais il reste les fréquences cumulées :
+$F_1=0{,}10$ ; $F_2=0{,}35$ ; $F_3=0{,}70$ ; $F_4=0{,}90$ ; $F_5=1$. Retrouver les effectifs. Combien de magasins ont au moins 3 employés ?
+:::
+
+**Solution.** D'après le [théorème @thm-repartition], point 4, on soustrait : $f=(0{,}10 ; 0{,}25 ; 0{,}35 ; 0{,}20 ; 0{,}10)$. On multiplie par 40 :
+$n=(4,10,14,8,4)$, de somme 40. « Au moins 3 » est le contraire de « au plus 2 » : $1-F_2=0{,}65$, soit $0{,}65\times40=26$ magasins. Contrôle :
+$14+8+4=26$.
+
+::: {#exr-trous}
+## Un tableau à trous
+
+Une variable a quatre modalités, observées sur 80 unités. On sait que $f_1=0{,}15$, que $n_2=20$ et que la troisième modalité est deux fois plus
+fréquente que la quatrième. Compléter le tableau.
+:::
+
+**Solution.** $n_1=0{,}15\times80=12$. Il reste $80-12-20=48$ unités, avec $n_3=2n_4$. Donc $3n_4=48$, $n_4=16$ et $n_3=32$. Les fréquences sont
+$0{,}15 ; 0{,}25 ; 0{,}40 ; 0{,}20$, de somme $1$.
+
+::: {#exr-reunion}
+## Réunir deux enquêtes
+
+Dans une première enquête, 30 % de 200 ménages ont un ordinateur. Dans une seconde, 50 % de 50 autres ménages.
+
+1. Quelle est la proportion dans l'ensemble ?
+2. Quelle taille $n'$ aurait dû avoir la seconde enquête pour que la proportion d'ensemble soit 40 % ?
+3. Peut-on obtenir 55 % en augmentant $n'$ ?
+:::
+
+**Solution.**
+
+1. $\frac{200\times0{,}3+50\times0{,}5}{250}=\frac{60+25}{250}=0{,}34$. La moyenne simple, 40 %, serait fausse.
+2. $\frac{60+0{,}5n'}{200+n'}=0{,}4$ donne $60+0{,}5n'=80+0{,}4n'$, soit $n'=200$. Il faut des tailles égales : c'est le cas où la moyenne simple est juste.
+3. Non. La fréquence d'ensemble reste entre $0{,}3$ et $0{,}5$ ([proposition @prp-frequences], point 3).
+
+::: {#exr-controle}
+## Trouver l'erreur sans les données
+
+Un rapport donne, pour six catégories, les pourcentages : 12,4 ; 18,9 ; 25,3 ; 21,7 ; 14,2 ; 9,1. Peut-on croire ce tableau ?
+:::
+
+**Solution.** La somme vaut $101{,}6$. Avec 6 lignes arrondies à $0{,}1$ point, l'écart à 100 est au plus $\frac62\times0{,}1=0{,}3$ point
+([proposition @prp-arrondi]). Or il est de $1{,}6$. Les arrondis n'expliquent pas cet écart : il y a une faute de copie ou une unité comptée deux fois.
+
+### Classes
+
+::: {#exr-delais}
+## Les délais de livraison
+
+Une entreprise relève 24 délais de livraison, en jours (exemple construit) :
+$$3,7,12,5,9,14,21,8,6,11,17,4,10,13,25,7,9,15,19,8,12,6,10,16.$$
+
+1. Choisir des classes par la règle de Sturges, en partant de 2.
+2. Dresser le tableau.
+3. Calculer la moyenne par les centres. La comparer à la moyenne exacte et à la borne du théorème.
+4. Estimer la proportion de délais de moins de 12 jours, puis la compter.
+:::
+
+**Solution.**
+
+1. $1+\log_224\approx5{,}58$ : 6 classes. L'étendue est $25-3=22$, et $\frac{22}6\approx3{,}67$ ; on prend $A=4$. De 2 à 26, cela fait 6 classes.
+2. On pointe les 24 valeurs.
+
+| Délai | Valeurs | $n_k$ | $N_k$ | $F_k$ | $n_kc_k$ |
+|:--|:--|--:|--:|--:|--:|
+| $[2,6[$ | 3, 5, 4 | 3 | 3 | 0,125 | 12 |
+| $[6,10[$ | 7, 9, 8, 6, 7, 9, 8, 6 | 8 | 11 | 0,458 | 64 |
+| $[10,14[$ | 12, 11, 10, 13, 12, 10 | 6 | 17 | 0,708 | 72 |
+| $[14,18[$ | 14, 17, 15, 16 | 4 | 21 | 0,875 | 64 |
+| $[18,22[$ | 21, 19 | 2 | 23 | 0,958 | 40 |
+| $[22,26[$ | 25 | 1 | 24 | 1,000 | 24 |
+| **Total** | | **24** | | | **276** |
+
+3. $\overline x_c=\frac{276}{24}=11{,}5$. La somme exacte est 267, donc $\overline x=\frac{267}{24}=11{,}125$. L'erreur est $0{,}375$ jour, sous la borne $\frac A2=2$.
+4. Interpolation : $\frac{11+6\times\frac{12-10}4}{24}=\frac{14}{24}\approx0{,}583$. Comptage : les valeurs sous 12 sont les 11 premières, plus 11, 10 et 10, soit 14.
+   Ici l'interpolation tombe juste, car la classe $[10,14[$ est bien équilibrée.
+
+```r
+x <- c(3,7,12,5,9,14,21,8,6,11,17,4,10,13,25,7,9,15,19,8,12,6,10,16)
+n <- table(cut(x, seq(2, 26, 4), right = FALSE))
+as.vector(n)
+c(centres = sum(n * seq(4, 24, 4)) / 24, exacte = mean(x),
+  moins12 = round(mean(x < 12), 3))
+#> [1] 3 8 6 4 2 1
+#> centres  exacte moins12
+#>  11.500  11.125   0.583
+```
+
+```python
+import numpy as np
+x = np.array([3,7,12,5,9,14,21,8,6,11,17,4,10,13,25,7,9,15,19,8,12,6,10,16])
+n, b = np.histogram(x, np.arange(2, 27, 4))
+print(n, (n * np.arange(4, 25, 4)).sum() / 24, x.mean(),
+      round((x < 12).mean(), 3))
+#> [3 8 6 4 2 1] 11.5 11.125 0.583
+```
+
+::: {#exr-neufcent}
+## Moins de 900 000 habitants
+
+À partir du [tableau @tbl-population], estimer la proportion de wilayas de moins de 900 000 habitants. La vraie valeur est 36 sur 48. Pourquoi l'erreur est-elle
+plus petite que dans l'[exemple @exm-interpolation] ?
+:::
+
+**Solution.** $900$ est dans $[750,1000[$ : $\frac{29+11\times\frac{150}{250}}{48}=\frac{35{,}6}{48}\approx74{,}2\ \%$. La vraie valeur est $75\ \%$. L'erreur est de moins d'un point,
+parce que les onze wilayas de cette classe sont à peu près régulièrement réparties : sept sous 900 000, quatre au-dessus ; l'hypothèse
+d'uniformité en prévoit $6{,}6$ et $4{,}4$.
+
+## Exercices complémentaires {#sec-complementaires}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-invariance-f] | Fonction croissante | Les rangs survivent à tout changement d'échelle |
+| [-@exr-series] | Dénombrement | Combien d'information un tableau efface |
+| [-@exr-entropie] | Fréquences, logarithme | L'entropie, critère des arbres de décision |
+| [-@exr-piege] | Tableau disjonctif | Le piège des variables muettes en économétrie |
+| [-@exr-panel] | Unité statistique | Compter les lignes d'un panel |
+| [-@exr-bits] | Classes, erreur | Compresser les poids d'un réseau de neurones |
+| [-@exr-serveurs] | Effectifs additifs | Compter sur plusieurs serveurs |
+| [-@exr-interpolation] | Fonction $F$ | La pire erreur d'une interpolation |
+
+: {tbl-colwidths="[14,34,52]"}
+
+::: {#exr-invariance-f}
+## Les rangs survivent
+
+Soit $g$ strictement croissante sur $\mathbb R$, et $Y=g(X)$. Montrer que $F_Y(g(x))=F_X(x)$ pour tout $x$. Application : 55 % des vingt ménages ont au plus 4
+personnes. Que dire de leurs carrés, et de $\ln X$ ?
+:::
+
+**Solution.** $g$ étant strictement croissante, $X(\omega)\le x\iff g(X(\omega))\le g(x)$. Les deux ensembles d'unités sont les mêmes, donc les
+proportions aussi. Le carré est strictement croissant sur les nombres positifs : 55 % des carrés valent au plus 16. De même, 55 % des $\ln X$ valent au plus
+$\ln4\approx1{,}386$. C'est pourquoi une médiane, contrairement à une moyenne, traverse les logarithmes.
+
+::: {#exr-series}
+## Ce qu'un tableau efface
+
+1. Combien de séries ordonnées de $n$ unités donnent le même tableau d'effectifs $(n_1,\dots,n_K)$ ? Calculer ce nombre pour les cinq logements de
+   l'[exemple @exm-disjonctif].
+2. Combien y a-t-il de tableaux d'effectifs différents, pour $n$ unités et $K$ modalités ? Calculer pour $n=5$ et $K=3$.
+3. Vérifier le lien entre les deux résultats pour $n=2$ et $K=2$.
+:::
+
+**Solution.**
+
+1. On choisit la place des $n_1$ premières modalités, puis celle des $n_2$ suivantes, etc. Le produit des coefficients binomiaux se simplifie en
+   $\frac{n!}{n_1!\cdots n_K!}$. Pour $(3,1,1)$ : $\frac{120}{6}=20$ séries. Le tableau a effacé **qui** est propriétaire.
+2. On range $n$ croix en $K$ paquets à l'aide de $K-1$ barres : il faut choisir la place des barres parmi $n+K-1$ signes, soit $\binom{n+K-1}{K-1}$. Pour $n=5$, $K=3$ :
+   $\binom72=21$.
+3. Les séries sont AA, AB, BA, BB : $2^2=4$. Les tableaux sont $(2,0),(1,1),(0,2)$ : $\binom31=3$, avec $1$, $2$ et $1$ séries. Total : 4.
+
+::: {#exr-entropie}
+## L'entropie d'un tableau
+
+L'**entropie** d'une distribution est $H=-\sum_kf_k\log_2f_k$, avec la convention $0\log_20=0$.
+
+1. Calculer $H$ pour $(1,0)$, $(\frac12,\frac12)$ et $(\frac34,\frac14)$.
+2. En utilisant $\ln t\le t-1$, montrer que $H\le\log_2K$. Quand y a-t-il égalité ?
+3. Un arbre de décision doit séparer 8 crédits remboursés et 8 défauts. La question A donne les groupes $(8,2)$ et $(0,6)$ ; la question B donne $(6,2)$ et $(2,6)$, où chaque
+   couple est (remboursés, défauts). Quelle question laisse le moins d'entropie en moyenne ?
+:::
+
+**Solution.**
+
+1. $H(1,0)=0$ : aucune incertitude. $H(\frac12,\frac12)=-2\cdot\frac12\cdot(-1)=1$. $H(\frac34,\frac14)=\frac34\log_2\frac43+\frac14\cdot2\approx0{,}311+0{,}5=0{,}811$.
+2. Sur les $k$ tels que $f_k>0$ :
+$$H-\log_2K=\sum_kf_k\log_2\frac1{Kf_k}\le\frac1{\ln2}\sum_kf_k\Bigl(\frac1{Kf_k}-1\Bigr)=\frac1{\ln2}\Bigl(\sum_k\frac1K-1\Bigr)\le0,$$
+car il y a au plus $K$ termes. L'égalité demande $\frac1{Kf_k}=1$ pour tout $k$ : toutes les fréquences valent $\frac1K$.
+3. *Question A.* Groupe de 10 : $H(0{,}8 ; 0{,}2)\approx0{,}722$. Groupe de 6 : $0$. Moyenne pondérée : $\frac{10}{16}\times0{,}722\approx0{,}451$. *Question B.* Deux groupes de 8, chacun
+   d'entropie $0{,}811$ : moyenne $0{,}811$. La question A est meilleure.
+
+```r
+H <- function(n) { f <- n[n > 0] / sum(n); sum(f * log2(1 / f)) }
+c(H(c(3, 1)), 10/16 * H(c(8, 2)) + 6/16 * H(c(0, 6)),
+  0.5 * H(c(6, 2)) + 0.5 * H(c(2, 6)))
+#> [1] 0.8112781 0.4512051 0.8112781
+```
+
+```python
+from math import log2
+H = lambda n: sum(k / sum(n) * log2(sum(n) / k) for k in n if k)
+print(round(H((3, 1)), 4), round(10/16 * H((8, 2)) + 6/16 * H((0, 6)), 4),
+      round((H((6, 2)) + H((2, 6))) / 2, 4))
+#> 0.8113 0.4512 0.8113
+```
+
+::: {#exr-piege}
+## Le piège des variables muettes
+
+On reprend la matrice $Z$ des cinq logements, et l'on ajoute devant elle la colonne de uns : $X=(\mathbf 1\mid Z)$.
+
+1. Calculer $X^\top X$.
+2. Montrer que $\det(X^\top X)=0$. D'où cela vient-il ?
+3. Que se passe-t-il si l'on retire une colonne de $Z$ ?
+:::
+
+**Solution.**
+
+1. Le premier terme est $n=5$, la première ligne contient les effectifs, et le bloc restant est $Z^\top Z$ :
+$$X^\top X=\begin{pmatrix}5&3&1&1\\3&3&0&0\\1&0&1&0\\1&0&0&1\end{pmatrix}.$$
+2. La première ligne est la somme des trois autres : le déterminant est nul. Cela vient de $Z\mathbf 1_K=\mathbf 1$ ([proposition @prp-disjonctif]) : la constante est déjà dans les indicatrices.
+3. Sans la colonne G :
+$$\begin{vmatrix}5&3&1\\3&3&0\\1&0&1\end{vmatrix}=5(3-0)-3(3-0)+1(0-3)=15-9-3=3\neq0.$$
+La matrice est inversible, et les moindres carrés ont une solution unique. La modalité retirée devient la **référence** : les autres coefficients se lisent comme des écarts par rapport à elle.
+
+::: {#exr-panel}
+## Combien de lignes ?
+
+On suit les 48 wilayas de 2015 à 2019. Le fichier contient 228 lignes, une par couple (wilaya, année).
+
+1. Combien de lignes aurait le panel complet ? Quelle est la proportion de lignes manquantes ?
+2. Peut-on affirmer qu'aucune wilaya n'a disparu du fichier ?
+3. Quelqu'un présente les 228 lignes comme « un échantillon de 228 wilayas ». Que répondre ?
+:::
+
+**Solution.**
+
+1. $48\times5=240$ lignes ; il en manque 12, soit $5\ \%$.
+2. Non. Douze lignes manquantes peuvent être douze wilayas absentes une année, ou deux wilayas absentes toutes les années et deux lignes ailleurs : $2\times5+2=12$. Il faut
+   compter les lignes **par wilaya**.
+3. L'unité n'est pas la wilaya, mais le couple (wilaya, année). Il y a au plus 48 wilayas. Deux lignes de la même wilaya se ressemblent : elles apportent moins d'information que deux wilayas
+   différentes.
+
+::: {#exr-bits}
+## Ranger des nombres en 256 classes
+
+Les poids d'un réseau de neurones sont dans $[-1,1[$. On les range en $2^b$ classes égales, et l'on garde le centre de la classe.
+
+1. Quelle est l'erreur maximale sur un poids, en fonction de $b$ ?
+2. La calculer pour $b=8$ et $b=4$.
+3. Combien de bits faut-il pour garantir une erreur d'au plus $0{,}001$ ?
+:::
+
+**Solution.**
+
+1. $A=\frac2{2^b}$, donc l'erreur est au plus $\frac A2=2^{-b}$.
+2. $2^{-8}=\frac1{256}\approx0{,}0039$ et $2^{-4}=0{,}0625$.
+3. $2^{-b}\le0{,}001$ équivaut à $b\ge\log_21000\approx9{,}97$ : il faut 10 bits, au lieu des 32 d'un nombre réel ordinaire en simple précision.
+
+::: {#exr-serveurs}
+## Compter sur plusieurs serveurs
+
+Une série trop longue est coupée en morceaux, répartis sur plusieurs serveurs. Chacun renvoie un résumé.
+
+1. Montrer que l'on retrouve le tableau d'effectifs complet en additionnant ceux des morceaux.
+2. Que faut-il renvoyer pour retrouver la moyenne ?
+3. Montrer par un exemple que les médianes des morceaux ne suffisent pas à retrouver la médiane.
+:::
+
+**Solution.**
+
+1. Les morceaux sont disjoints et couvrent tout : chaque unité de valeur $x_k$ est comptée dans un morceau et un seul. Donc $n_k=\sum_sn_k^{(s)}$.
+2. La somme et l'effectif de chaque morceau : $\overline x=\frac{\sum_sS^{(s)}}{\sum_sn^{(s)}}$. La moyenne des moyennes serait fausse dès que les tailles diffèrent.
+3. Morceaux $\{1,2,3\}$ et $\{4,5,100\}$ : médianes 2 et 5. Morceaux $\{2,2,2\}$ et $\{3,5,6\}$ : médianes 2 et 5 également. Les médianes d'ensemble sont $\frac{3+4}2=3{,}5$ pour
+   $1,2,3,4,5,100$, et $\frac{2+3}2=2{,}5$ pour $2,2,2,3,5,6$. Mêmes médianes partielles, médianes totales différentes.
+
+Le tableau d'effectifs, lui, contient tout ce qu'il faut. C'est une raison de son importance dans le traitement des données massives.
+
+::: {#exr-interpolation}
+## La pire erreur d'une interpolation
+
+Soit $x$ dans la classe $[a_{k-1},a_k[$, et $\hat F(x)$ la valeur interpolée. On note $F^-(x)$ la vraie proportion d'unités strictement sous $x$.
+
+1. Montrer que $|\hat F(x)-F^-(x)|\le f_k$.
+2. Peut-on s'approcher de cette borne ?
+3. Quel conseil pratique en tirer pour le choix des classes ?
+:::
+
+**Solution.**
+
+1. Les deux nombres sont entre $F_{k-1}$ et $F_k$, intervalle de longueur $f_k$.
+2. Oui. Si toutes les unités de la classe sont en $a_{k-1}$, alors pour $x$ juste au-dessus de $a_{k-1}$, $F^-(x)=F_k$ alors que $\hat F(x)$ est proche de $F_{k-1}$.
+3. Une classe qui contient beaucoup d'unités est celle où l'interpolation risque le plus. On coupe donc plus finement là où les effectifs sont forts, comme dans le
+   [tableau @tbl-population].
+
+## Banque d'exercices et de sujets {#sec-banque}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Dans une étude qui compare les wilayas entre elles, la population est la population algérienne.
+2. Le numéro d'étudiant est une variable quantitative discrète.
+3. Une moyenne de degrés Celsius a un sens, un rapport de degrés Celsius n'en a pas.
+4. Si $F(3)=0{,}6$ et $F(5)=0{,}6$, aucune unité n'a la valeur 4.
+5. Dans un tableau à 5 lignes arrondies à 1 %, un total de 98 % est possible.
+6. Si 10 % des hommes et 20 % des femmes d'une entreprise sont cadres, 15 % des salariés le sont.
+7. Deux classes de même effectif ont la même densité.
+8. Chaque ligne d'un tableau disjonctif a pour somme 1.
+
+**Corrigé.** 1. Faux : l'unité est la wilaya. 2. Faux : c'est une étiquette, donc nominale. 3. Vrai : échelle d'intervalle. 4. Vrai : la proportion telle que $3<X\le5$ est $F(5)-F(3)=0$.
+5. Vrai : l'écart peut aller jusqu'à $\frac52\times1=2{,}5$ points. 6. Faux en général : vrai seulement s'il y a autant d'hommes que de femmes. 7. Faux : il faut aussi la même
+amplitude. 8. Vrai : une modalité et une seule par unité.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On relève le nombre d'absences de 25 étudiants (exemple construit) :
+$$0,2,1,0,3,1,0,5,2,1,0,0,4,1,2,0,1,3,0,2,1,0,1,2,0.$$
+
+1. Donner la population, l'unité, la variable et son type. (3 points)
+2. Dresser le tableau des effectifs, des fréquences et des cumuls. (8 points)
+3. Tracer la fonction de répartition. (4 points)
+4. Quelle proportion d'étudiants a au moins 2 absences ? entre 1 et 3 absences ? (5 points)
+
+**Corrigé.** 1. Les 25 étudiants ; un étudiant ; le nombre d'absences ; quantitative discrète. 2. On pointe :
+
+| Absences | 0 | 1 | 2 | 3 | 4 | 5 | Total |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| $n_k$ | 9 | 7 | 5 | 2 | 1 | 1 | 25 |
+| $f_k$ | 0,36 | 0,28 | 0,20 | 0,08 | 0,04 | 0,04 | 1,00 |
+| $N_k$ | 9 | 16 | 21 | 23 | 24 | 25 | |
+| $F_k$ | 0,36 | 0,64 | 0,84 | 0,92 | 0,96 | 1,00 | |
+
+3. Une fonction en escalier : elle vaut 0 avant 0, puis saute de $f_k$ en chaque valeur ; point plein à gauche de chaque marche. 4. $1-F(1)=0{,}36$ ; $F(3)-F(0)=0{,}92-0{,}36=0{,}56$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (5 points).** Une enquête porte sur 500 ménages d'une wilaya. On relève : le statut d'occupation du logement, le nombre d'enfants, le revenu mensuel, la satisfaction (de 1 à 5), l'année d'installation.
+
+1. Population, unité, taille de l'échantillon. (1,5 point)
+2. Type et échelle de chaque variable. (2,5 points)
+3. Pour quelle variable la moyenne est-elle discutable, et pourquoi ? (1 point)
+
+**Exercice 2 (9 points).** Les salaires mensuels de 100 employés, en milliers de dinars (exemple construit) :
+
+| Salaire | $[20,30[$ | $[30,40[$ | $[40,60[$ | $[60,100[$ | $[100,200[$ |
+|:--|--:|--:|--:|--:|--:|
+| Effectif | 12 | 30 | 36 | 18 | 4 |
+
+1. Calculer les fréquences cumulées. (2 points)
+2. Quelle classe a le plus grand effectif ? Laquelle a la plus forte densité ? Commenter. (3 points)
+3. Estimer la proportion d'employés qui gagnent moins de 50 000 dinars. (2 points)
+4. Calculer le salaire moyen par les centres, et borner l'erreur. (2 points)
+
+**Exercice 3 (6 points).** Une modalité a la fréquence $f$ dans un groupe de taille $n$ et $f'$ dans un groupe disjoint de taille $n'$, avec $f<f'$. On note $\varphi$ sa fréquence dans l'ensemble.
+
+1. Démontrer que $f<\varphi<f'$. (2 points)
+2. Montrer que $\varphi=\frac{f+f'}2$ si et seulement si $n=n'$. (2 points)
+3. Le taux de réussite d'une faculté passe de 50 % à 48 %. Pourtant il a monté dans ses deux départements. Construire un exemple chiffré. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. Les ménages de la wilaya, à la date de l'enquête ; un ménage ; $n=500$. 2. Statut : nominale. Enfants : discrète, de rapport. Revenu : continue, de rapport. Satisfaction :
+ordinale. Année : quantitative, d'intervalle. 3. La satisfaction : l'écart entre 1 et 2 n'est pas forcément celui entre 4 et 5, et un autre codage peut inverser un classement.
+
+*Exercice 2.* 1. $0{,}12 ; 0{,}42 ; 0{,}78 ; 0{,}96 ; 1$. 2. Par tranche de 10 000 dinars, les densités d'effectif sont $12 ; 30 ; 18 ; 4{,}5 ; 0{,}4$. Le plus grand effectif est celui de $[40,60[$, la plus forte densité celle de
+$[30,40[$ : la classe $[40,60[$ ne gagne que parce qu'elle est deux fois plus large. 3. $0{,}42+0{,}36\times\frac{50-40}{20}=0{,}60$. 4. Les centres sont $25,35,50,80,150$ :
+$$\overline x_c=\frac{12\cdot25+30\cdot35+36\cdot50+18\cdot80+4\cdot150}{100}=\frac{5190}{100}=51{,}9.$$
+Borne : $0{,}12\cdot5+0{,}30\cdot5+0{,}36\cdot10+0{,}18\cdot20+0{,}04\cdot50=11{,}3$. Le salaire moyen est donc entre $40{,}6$ et $63{,}2$ milliers de dinars.
+
+*Exercice 3.* 1. $\varphi-f=\frac{n'(f'-f)}{n+n'}>0$ et $f'-\varphi=\frac{n(f'-f)}{n+n'}>0$. 2. $\varphi-\frac{f+f'}2=\frac{(n-n')(f-f')}{2(n+n')}$, nul si et seulement si $n=n'$, car $f\neq f'$. 3. Département A : de 40 % à
+42 % ; département B : de 60 % à 62 %. La première année, 100 étudiants dans chacun : $\frac{40+60}{200}=50\ \%$. La seconde, 140 dans A et 60 dans B : $\frac{140\times0{,}42+60\times0{,}62}{200}=\frac{58{,}8+37{,}2}{200}=48\ \%$.
+C'est la composition de la faculté qui a changé.
+
+### Problème : l'analphabétisme dans les 48 wilayas {.unnumbered}
+
+Le fichier `wilayas_2008.csv` donne le taux d'analphabétisme de chaque wilaya en 2008. Le plus faible est 11,6 % (Alger), le plus élevé 35,5 % (Djelfa).
+
+1. Combien de classes propose la règle de Sturges ? Montrer que des classes d'amplitude 5, à partir de 10, conviennent.
+2. On trouve les effectifs $5,6,20,10,6,1$. Dresser le tableau complet.
+3. Quelle proportion de wilayas a un taux inférieur à 25 % ? à 22 % ? Comparer la seconde réponse à la valeur exacte, 17 sur 48.
+4. Calculer la moyenne par les centres. La moyenne exacte est 23,22.
+5. Cette moyenne est-elle le taux d'analphabétisme de l'Algérie en 2008 ? Que faudrait-il connaître pour le calculer ?
+
+**Corrigé.**
+
+1. $1+\log_248\approx6{,}6$. L'étendue est $23{,}9$. Avec $A=5$ à partir de 10, il faut aller jusqu'à 40, car $35{,}5\ge35$ : 6 classes, proche de la règle.
+2. Les effectifs cumulés sont $5,11,31,41,47,48$.
+
+| Taux (%) | $[10,15[$ | $[15,20[$ | $[20,25[$ | $[25,30[$ | $[30,35[$ | $[35,40[$ |
+|:--|--:|--:|--:|--:|--:|--:|
+| $n_k$ | 5 | 6 | 20 | 10 | 6 | 1 |
+| $f_k$ (%) | 10,4 | 12,5 | 41,7 | 20,8 | 12,5 | 2,1 |
+| $F_k$ (%) | 10,4 | 22,9 | 64,6 | 85,4 | 97,9 | 100,0 |
+
+3. $25$ est une borne : $\frac{31}{48}\approx64{,}6\ \%$, valeur exacte. Pour 22 : $\frac{11+20\times\frac25}{48}=\frac{19}{48}\approx39{,}6\ \%$, contre $\frac{17}{48}\approx35{,}4\ \%$.
+4. $\frac{5\cdot12{,}5+6\cdot17{,}5+20\cdot22{,}5+10\cdot27{,}5+6\cdot32{,}5+37{,}5}{48}=\frac{1125}{48}\approx23{,}44$. L'erreur est $0{,}22$ point, sous la borne $2{,}5$.
+5. Non. C'est la moyenne des 48 taux, où Tindouf pèse autant qu'Alger. Il faudrait, pour chaque wilaya, le nombre de personnes en âge d'être comptées (l'analphabétisme se mesure à partir d'un certain âge), puis
+   pondérer chaque taux par ce nombre. Les 48 populations **totales** du fichier n'en donneraient qu'une approximation.
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+a <- w$analphabetisme
+n <- table(cut(a, seq(10, 40, 5), right = FALSE))
+as.vector(n)
+round(c(sum(n * seq(12.5, 37.5, 5)) / 48, mean(a), mean(a < 22)), 4)
+#> [1]  5  6 20 10  6  1
+#> [1] 23.4375 23.2167  0.3542
+```
+
+```python
+import csv, numpy as np
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+a = np.array([float(r["analphabetisme"]) for r in w])
+n, _ = np.histogram(a, np.arange(10, 41, 5))
+print(n, (n * np.arange(12.5, 38, 5)).sum() / 48,
+      a.mean().round(4), (a < 22).mean().round(4))
+#> [ 5  6 20 10  6  1] 23.4375 23.2167 0.3542
+```

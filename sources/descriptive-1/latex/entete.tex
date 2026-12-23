@@ -1,0 +1,93 @@
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\usepackage{scrlayer-scrpage}
+\usepackage{unicode-math}
+\usepackage{fvextra}
+\usepackage[most]{tcolorbox}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{booktabs,longtable,array,microtype,needspace,enumitem,multirow}
+% Polices livrées avec le manuel (licence OFL), appelées par nom de fichier.
+\setmainfont{STIX2Text}[Path=polices/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setsansfont{ArchivoSemiCondensed}[Path=polices/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic]
+\newfontfamily\titre{ArchivoCondensed-ExtraBold}[Path=polices/,Extension=.otf,BoldFont=ArchivoCondensed-ExtraBold]
+\setmathfont{STIX2Math}[Path=polices/,Extension=.otf]
+% Césure française sans babel : motifs chargés directement par LuaTeX.
+\AtBeginDocument{\directlua{
+  local p = kpse.find_file("hyph-fr.pat.txt", "tex") or kpse.find_file("hyph-fr.pat.txt")
+  if p then local f = io.open(p); local s = f:read("*a"); f:close()
+    local l = lang.new(); l:patterns(s); tex.language = l:id() end}%
+  \lccode`\'=`\'\lccode`\’=`\’\lefthyphenmin=2\righthyphenmin=3}
+\definecolor{encre}{HTML}{26120A}
+\definecolor{orangef}{HTML}{F58B3F}
+\definecolor{orange2}{HTML}{B4480C}
+\definecolor{pale}{HTML}{FDF0E6}
+\definecolor{peche}{HTML}{FBD3B5}
+\definecolor{bleu}{HTML}{1B3CB4}
+\definecolor{bleupale}{HTML}{EDF0FC}
+\definecolor{bleuclair}{HTML}{C9D3F6}
+\definecolor{gris}{HTML}{6B554A}
+\definecolor{filet}{HTML}{E7CDBB}
+\definecolor{rouge}{HTML}{A3142A}
+\color{encre}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt,beginpenalty=10000}
+% titres
+\setkomafont{disposition}{\sffamily\bfseries\color{encre}}
+\setkomafont{section}{\titre\LARGE\color{encre}}
+\setkomafont{subsection}{\sffamily\bfseries\large\color{encre}}
+\setkomafont{pagehead}{\normalfont\small\sffamily\color{gris}}
+\setkomafont{pagefoot}{\normalfont\small\sffamily\color{gris}}
+\setkomafont{caption}{\small}\setkomafont{captionlabel}{\small\sffamily\bfseries}
+\clearpairofpagestyles
+\ihead{\headmark}\ohead{\pagemark}\automark[section]{chapter}
+\KOMAoptions{headsepline=.6pt}\setkomafont{headsepline}{\color{orangef}}
+\areaset[current]{160mm}{240mm}
+\setlength{\lineskip}{2.5pt}\setlength{\lineskiplimit}{1.5pt}\renewcommand{\arraystretch}{1.12}
+\makeatletter
+\AddToHook{cmd/section/before}{\Needspace{16\baselineskip}}
+% pas de saut entre un titre de section et le titre de sous-section qui le suit
+\AddToHook{cmd/subsection/before}{\if@nobreak\else\Needspace{9\baselineskip}\fi}
+\makeatother
+\renewcommand*{\captionformat}{~: }
+% bandeau de chapitre : papier à probabilités, horizontales aux quantiles de la loi normale
+\newcommand{\papier}[2]{%
+  \foreach \q in {0,.0586,.1465,.2246,.3191,.3873,.4456,.5,.5544,.6127,.6809,.7754,.8535,.9414,1}
+    \draw[white,opacity=.55,line width=.4pt] ([yshift=\q*#1]#2.south west)--([yshift=\q*#1]#2.south east);
+  \foreach \k in {0,...,42}\draw[white,opacity=.3,line width=.4pt] ([xshift=\k*5mm]#2.south west)--++(0,#1);}
+\newcommand{\bandeau}[2]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[fill=orangef,anchor=north west,minimum width=\paperwidth,minimum height=62mm,inner sep=0](b) at (current page.north west){};
+    \papier{62mm}{b}
+    \node[anchor=south west,fill=orangef,inner xsep=0,inner ysep=5pt,text width=.74\paperwidth,align=left] at ([xshift=26mm,yshift=11mm]b.south west)
+      {#1{\titre\fontsize{30}{32}\selectfont\color{encre}\raggedright #2\par}};
+  \end{tikzpicture}\vspace*{44mm}\par}
+\renewcommand*{\chapterheadstartvskip}{}\renewcommand*{\chapterheadendvskip}{\vspace{4mm}}
+\renewcommand*{\chapterlinesformat}[3]{\bandeau{\Ifstr{#2}{}{}{{\sffamily\bfseries\large\color{encre}Chapitre \thechapter\par\vspace{2pt}}}}{#3}}
+\renewcommand*{\chapterpagestyle}{empty}
+% énoncés
+\tcbset{enonce/.style 2 args={enhanced,breakable,colback=#2,colframe=#1,boxrule=0pt,leftrule=3pt,arc=0pt,outer arc=0pt,left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=11pt,after skip=11pt}}
+\newcommand{\cadre}[4]{\newtcolorbox{#1}[1]{enhanced,breakable,colback=#3,colframe=#2,boxrule=.6pt,arc=0pt,outer arc=0pt,colbacktitle=#2,coltitle=white,title={\Ifstr{##1}{}{#4}{#4 : ##1}},fonttitle=\sffamily\small\bfseries,left=9pt,right=9pt,top=5pt,bottom=5pt,toptitle=1.5pt,bottomtitle=1.5pt,before skip=11pt,after skip=11pt,before upper={\setlength{\parskip}{5pt}}}}
+\cadre{attention}{rouge}{white}{Attention}
+\cadre{lecture}{gris}{white}{Lecture}
+\cadre{application}{orange2}{white}{Application}
+\cadre{retenir}{encre}{white}{À retenir}
+\cadre{reperes}{gris}{pale}{Repères}
+\newenvironment{pas}[1]{\par\medskip\noindent{\sffamily\bfseries\color{orange2}\Ifstr{#1}{}{La preuve, pas à pas}{#1}}\par\nobreak\begingroup\small}{\par\endgroup\medskip}
+\newtcolorbox{entreeR}{colback=bleupale,colframe=bleu,title={Entrée R},enhanced,breakable,boxrule=.5pt,arc=0pt,fonttitle=\sffamily\footnotesize\bfseries,left=6pt,right=6pt,top=0pt,bottom=0pt,toptitle=1pt,bottomtitle=1pt,before skip=9pt,after skip=0pt}
+\newtcolorbox{entreePython}{colback=pale,colframe=orange2,title={Entrée Python},enhanced,breakable,boxrule=.5pt,arc=0pt,fonttitle=\sffamily\footnotesize\bfseries,left=6pt,right=6pt,top=0pt,bottom=0pt,toptitle=1pt,bottomtitle=1pt,before skip=9pt,after skip=0pt}
+\newtcolorbox{sortie}{enhanced,breakable,colback=white,colframe=gris,boxrule=.5pt,arc=0pt,title={Sortie},fonttitle=\sffamily\footnotesize\bfseries,left=6pt,right=6pt,top=0pt,bottom=0pt,toptitle=1pt,bottomtitle=1pt,before skip=2pt,after skip=10pt}
+\newtcolorbox{portrait}[3]{enhanced,colback=white,colframe=bleu,boxrule=.6pt,arc=0pt,title={Portrait : #1},fonttitle=\sffamily\small\bfseries,sidebyside,sidebyside align=top,lefthand width=27mm,sidebyside gap=6mm,left=8pt,right=9pt,before skip=11pt,after skip=11pt,
+  before upper={\centering\begin{tikzpicture}\node[circle,fill=bleu,text=white,minimum size=21mm,font=\titre\huge]{#2};\end{tikzpicture}\par\smallskip{\sffamily\footnotesize #3\par}}}
+\AtBeginDocument{%
+  \hypersetup{colorlinks=true,linkcolor=bleu,citecolor=bleu,urlcolor=bleu}%
+  \RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,fontsize=\footnotesize}%
+  \ifcsname Highlighting\endcsname\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\},fontsize=\footnotesize}\fi
+  \ifcsname theorem\endcsname\tcolorboxenvironment{theorem}{enonce={orange2}{pale}}\fi
+  \ifcsname proposition\endcsname\tcolorboxenvironment{proposition}{enonce={orange2}{pale}}\fi
+  \ifcsname definition\endcsname\tcolorboxenvironment{definition}{enonce={bleu}{bleupale}}\fi
+  \ifcsname example\endcsname\tcolorboxenvironment{example}{enonce={encre}{white},borderline north={.4pt}{0pt}{filet},borderline south={.4pt}{0pt}{filet}}\fi
+  \ifcsname exercise\endcsname\tcolorboxenvironment{exercise}{enonce={gris}{white},borderline north={.4pt}{0pt}{filet},borderline south={.4pt}{0pt}{filet}}\fi
+  \renewcommand{\contentsname}{Table des matières}\renewcommand{\figurename}{Figure}\renewcommand{\tablename}{Tableau}%
+  \renewcommand{\chaptername}{Chapitre}\renewcommand{\bibname}{Bibliographie}\providecommand{\proofname}{}\renewcommand{\proofname}{Démonstration}}
+\pgfplotsset{sobre/.style={axis lines=left,axis line style={encre,-},tick style={encre},ticklabel style={font=\sffamily\footnotesize},label style={font=\sffamily\small},/pgf/number format/use comma,/pgf/number format/1000 sep={\,}}}
+\renewcommand{\maketitle}{}

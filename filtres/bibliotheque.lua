@@ -53,7 +53,7 @@ local function carte()
     end
     h[#h+1] = '</div>'
   end
-  h[#h+1] = '</div><div class="fiche" aria-live="polite"><p class="legende"><i class="r plein" aria-hidden="true"></i> paru <i class="r" aria-hidden="true"></i> prévu. Choisissez un point : son sujet et ce qu’il faut savoir avant s’affichent ici.</p></div>'
+  h[#h+1] = '</div><div class="fiche" aria-live="polite"><p class="legende"><i class="r plein" aria-hidden="true"></i> paru <i class="r demi" aria-hidden="true"></i> en cours <i class="r" aria-hidden="true"></i> prévu. Choisissez un point : son sujet et ce qu’il faut savoir avant s’affichent ici.</p></div>'
   return table.concat(h)
 end
 
@@ -86,12 +86,13 @@ local function volume(d)
   h[#h+1] = '<dl class="carton"><div><dt>Niveau</dt><dd>'..S(v.niveau)..'</dd></div><div><dt>État</dt><dd>'..ETAT[e]..'</dd></div><div><dt>Langages</dt><dd>R et Python</dd></div>'
   if v.pages then h[#h+1] = '<div><dt>Pages</dt><dd>'..S(v.pages)..'</dd></div>' end
   h[#h+1] = '</dl>'
-  if v.pdf then h[#h+1] = '<p><a class="action" href="'..rac()..'telechargements/'..S(v.pdf)..'">Ouvrir le manuel (PDF)</a></p>' end
+  if v.pdf then h[#h+1] = '<p><a class="action" href="'..rac()..'telechargements/'..S(v.pdf)..'">'..(e == "disponible" and "Ouvrir le manuel (PDF)" or "Lire les chapitres parus (PDF)")..'</a></p>' end
   h[#h+1] = '<div class="deux-tiers"><section><h2>Programme</h2>'
   if e == "prevu" then h[#h+1] = '<p class="note">Ce volume n’est pas encore rédigé. Le programme peut changer.</p>' end
+  if e == "preparation" then h[#h+1] = '<p class="note">Volume en cours de rédaction. Les chapitres parus sont en bleu.</p>' end
   h[#h+1] = '<ol class="programme">'
   local parus = tonumber(S(v.chapitres_parus)) or 0
-  for i, x in ipairs(v.chapitres) do h[#h+1] = '<li'..(i <= parus and ' class="paru"' or '')..'>'..T(x)..'</li>' end
+  for i, x in ipairs(v.chapitres) do h[#h+1] = '<li'..(i <= parus and ' class="paru"' or '')..'>'..((i <= parus and v.pages_chapitres and v.pdf) and '<a href="'..rac()..'telechargements/'..S(v.pdf)..'#page='..S(v.pages_chapitres[i])..'">'..T(x)..'</a>' or T(x))..'</li>' end
   h[#h+1] = '</ol></section><section class="voisins">'
   local function bloc(titre, xs, vide)
     h[#h+1] = '<h2>'..titre..'</h2>'
@@ -150,10 +151,10 @@ local function references()
 end
 
 local function compte()
-  local n, ch, d = 0, 0, 0
-  for _, id in ipairs(ORDRE) do n = n + 1; ch = ch + #V[id].chapitres; if S(V[id].etat) == "disponible" then d = d + 1 end end
-  local paru = d == 0 and "Aucun n’est encore paru" or (d == 1 and "Un seul est paru" or d.." sont parus")
-  return '<p>Le programme compte '..#M.collections..' collections, '..n..' volumes et '..ch..' chapitres. '..paru..'.</p>'
+  local n, ch, d, enc = 0, 0, 0, {}
+  for _, id in ipairs(ORDRE) do n = n + 1; ch = ch + #V[id].chapitres; if S(V[id].etat) == "disponible" then d = d + 1 elseif S(V[id].etat) == "preparation" then enc[#enc+1] = lien(id) end end
+  local paru = d == 0 and "Aucun volume n’est encore complet" or (d == 1 and "Un seul est complet" or d.." sont complets")
+  return '<p>Le programme compte '..#M.collections..' collections, '..n..' volumes et '..ch..' chapitres. '..paru..'.'..(#enc > 0 and ' En cours de rédaction : '..table.concat(enc, ", ")..'.' or '')..'</p>'
 end
 
 local F = {carte=carte, catalogue=catalogue, volume=volume, parcours=parcours, niveaux=niveaux, ponts=ponts, references=references, compte=compte}
