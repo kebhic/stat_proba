@@ -1,0 +1,745 @@
+# Corrélation des rangs {#sec-rangs}
+
+Les grands animaux ont-ils un grand cerveau ? Voici 28 espèces, de la souris au brachiosaure, avec le poids du corps et celui du cerveau [@rousseeuw1987]. On calcule le coefficient de corrélation : $r=-0{,}005$. Aucun lien, dit le nombre.
+
+Regardons le nuage.
+
+::: {#fig-animaux}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=80mm,xmode=log,ymode=log,xmin=.01,xmax=600000,ymin=.2,ymax=20000,xtick={.01,1,100,10000},xticklabels={{0,01},1,100,{10 000}},ytick={1,10,100,1000,10000},yticklabels={1,10,100,{1 000},{10 000}},minor tick style={draw=none},xlabel={poids du corps (kg)},ylabel={poids du cerveau (g)}]
+\addplot[only marks,mark=*,mark size=2pt,bleu]coordinates{(0.023,0.4)(0.12,1)(0.122,3)(0.28,1.9)(1.04,5.5)(1.35,8.1)(2.5,12.1)(3.3,25.6)(6.8,179)(10,115)(27.66,115)(35,56)(36.33,119.5)(52.16,440)(55.5,175)(62,1320)(100,157)(187.1,419)(192,180)(207,406)(465,423)(521,655)(529,680)(2547,4603)(6654,5712)};
+\addplot[only marks,mark=*,mark size=2.6pt,orange2]coordinates{(9400,70)(11700,50)(87000,154.5)};
+\node[font=\small,anchor=west]at(axis cs:.032,.38){souris};
+\node[font=\small,anchor=south]at(axis cs:62,1500){humain};
+\node[font=\small,anchor=south]at(axis cs:6000,6500){éléphant d'Afrique};
+\node[font=\small,orange2,anchor=west]at(axis cs:16000,42){diplodocus};
+\node[font=\small,orange2,anchor=south]at(axis cs:95000,190){brachiosaure};
+\end{axis}
+\end{tikzpicture}
+```
+
+Poids du corps et du cerveau de 28 espèces. Les deux axes sont logarithmiques, sinon tous les petits animaux seraient écrasés dans un coin. En orange, trois dinosaures.
+:::
+
+Le lien saute aux yeux. Trois dinosaures, énormes et peu dotés, suffisent à l'effacer du calcul. Sans eux, $r=0{,}93$.
+
+Faut-il les retirer ? Ils sont réels. Une autre idée existe : oublier les poids, et ne garder que les **places**. La souris est première, le hamster deuxième, et le brachiosaure n'est plus que le vingt-huitième, juste après le diplodocus. La corrélation des places vaut $0{,}72$. Ce chapitre construit cette mesure, puis une seconde, plus simple encore à interpréter.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Rangs}\\oublier les valeurs};
+\node[b](s) at (0,0){\textbf{Spearman} $r_S$\\corréler les rangs};
+\node[b](r) at (5,0){\textbf{Kendall} $\tau$\\comparer les paires};
+\node[b](m) at (5,-2.2){\textbf{Résistance}\\un point pèse moins};
+\node[b](p) at (0,-2.2){\textbf{Limites}\\ce que l'on perd};
+\node[b](t) at (-5,-2.2){\textbf{Classements}\\juges, scores, tendances};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Deux coefficients, une même idée : seul l'ordre compte.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.reperes titre="l'ordre plutôt que la mesure"}
+**1897.** Gustav Fechner propose, pour les séries temporelles, une mesure voisine de celle de Kendall [@wiki_kendall].
+
+**1904.** Charles Spearman, qui veut mesurer les liens entre des aptitudes, propose de corréler les rangs [@spearman1904].
+
+**1938.** Maurice Kendall redécouvre l'idée, sans lien avec ses prédécesseurs, et en fait une théorie [@kendall1938; @eom_kendall].
+:::
+
+```{=latex}
+\begin{portrait}{le capitaine devenu psychologue}{CS}{\textbf{Charles Spearman}\\1863–1945\\[3pt]Londres, Leipzig}\tcblower
+```
+
+Officier de l'armée britannique pendant une quinzaine d'années, Spearman démissionne à trente-quatre ans pour étudier la psychologie à Leipzig, auprès de Wilhelm Wundt. La guerre des Boers le rappelle sous les drapeaux. Il publie ses deux articles les plus connus en 1904, avant même d'avoir son doctorat, obtenu en 1906. À Londres, une longue querelle l'oppose à Karl Pearson [@york_spearman].
+
+**Dans ce chapitre.** On lui doit la corrélation des rangs. On lui doit aussi l'analyse factorielle, et la correction de l'atténuation rencontrée au chapitre 2.
+
+```{=latex}
+\end{portrait}
+```
+
+## Des valeurs aux rangs {#sec-definition-rangs}
+
+::: {#def-rang}
+## Rang, rang moyen
+
+On range les valeurs $x_1,\dots,x_n$ de la plus petite à la plus grande. Le **rang** $R_i$ de l'unité $i$ est sa place dans cet ordre. Des unités de même valeur sont **ex æquo** : elles reçoivent toutes la moyenne des places qu'elles occupent.
+:::
+
+Pour les valeurs $12,7,12,20$, l'ordre est $7,12,12,20$. Les deux 12 occupent les places 2 et 3 : chacun a le rang $2{,}5$. Les rangs sont donc $2{,}5\,;1\,;2{,}5\,;4$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#prp-rangs}
+## Moyenne et variance des rangs
+
+1. La moyenne des rangs est toujours $\dfrac{n+1}2$.
+2. S'il n'y a pas d'ex æquo, leur variance est $\dfrac{n^2-1}{12}$.
+3. Si $f$ est strictement croissante, $x$ et $f(x)$ ont les mêmes rangs.
+:::
+
+::: {.proof}
+*Point 1.* Remplacer des places par leur moyenne ne change pas leur somme, qui est $1+\dots+n=\frac{n(n+1)}2$. *Point 2.* $\frac1n\sum k^2=\frac{(n+1)(2n+1)}6$ ; on retire $\frac{(n+1)^2}4$, et il reste $\frac{(n+1)(n-1)}{12}$. *Point 3.* $f$ conserve l'ordre et les égalités.
+:::
+
+Le troisième point est la clé. Que l'on mesure en grammes ou en tonnes, sur une échelle ordinaire ou logarithmique, les rangs sont les mêmes.
+
+## Le coefficient de Spearman {#sec-spearman}
+
+### Définition et calcul
+
+::: {#def-spearman}
+## Corrélation des rangs de Spearman
+
+Soit $R_i$ le rang de $x_i$ et $S_i$ celui de $y_i$. Le **coefficient de Spearman** $r_S$ est le coefficient de corrélation linéaire entre les rangs :
+$$r_S=r_{RS}=\frac{s_{RS}}{s_R\,s_S}.$$
+:::
+
+::: {#thm-spearman}
+## La formule des écarts
+
+S'il n'y a pas d'ex æquo, avec $d_i=R_i-S_i$,
+$$r_S=1-\frac{6\sum_id_i^2}{n(n^2-1)}.$$
+:::
+
+::: {.proof}
+Les deux suites de rangs ont la même moyenne et la même variance $v=\frac{n^2-1}{12}$. La moyenne des $d_i$ est nulle, donc $\frac1n\sum d_i^2=s^2_{R-S}=v+v-2s_{RS}$, d'après la [proposition @prp-covariance]. D'où $r_S=\frac{s_{RS}}v=1-\frac{\sum d_i^2}{2nv}$, et $2nv=\frac{n(n^2-1)}6$.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exm-sept}
+## Sept animaux
+
+Calculer $r_S$ entre le corps et le cerveau.
+
+| | souris | rat | chat | mouton | humain | vache | brachiosaure |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| corps (kg) | 0,023 | 0,28 | 3,3 | 55,5 | 62 | 465 | 87 000 |
+| cerveau (g) | 0,4 | 1,9 | 25,6 | 175 | 1 320 | 423 | 154,5 |
+:::
+
+**Résolution.** On écrit les rangs, puis leurs écarts.
+
+| | souris | rat | chat | mouton | humain | vache | brachiosaure | somme |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| $R_i$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 28 |
+| $S_i$ | 1 | 2 | 3 | 5 | 7 | 6 | 4 | 28 |
+| $d_i$ | 0 | 0 | 0 | −1 | −2 | 0 | 3 | 0 |
+| $d_i^2$ | 0 | 0 | 0 | 1 | 4 | 0 | 9 | 14 |
+
+$r_S=1-\frac{6\times14}{7\times48}=1-\frac{84}{336}=0{,}75$. Sur les mêmes données, $r=-0{,}13$.
+
+### Ce qu'il mesure
+
+::: {#thm-monotone}
+## Un lien croissant, et non une droite
+
+1. $-1\le r_S\le1$.
+2. Sans ex æquo, $r_S=1$ si et seulement si $x$ et $y$ rangent les unités dans le même ordre ; $r_S=-1$ si et seulement si les ordres sont inverses.
+3. $r_S$ ne change pas si l'on remplace $x$ ou $y$ par une fonction strictement croissante d'elle-même.
+:::
+
+::: {.proof}
+*Point 1.* C'est une corrélation. *Point 2.* $r_S=1$ équivaut à $\sum d_i^2=0$, donc à $R_i=S_i$ pour tout $i$. Pour $-1$, on remplace $y$ par $-y$ : le rang $S_i$ devient $n+1-S_i$, et $r_S$ change de signe. *Point 3.* C'est le point 3 de la [proposition @prp-rangs].
+:::
+
+$r$ demande : « le nuage est-il proche d'une **droite** ? » $r_S$ demande : « quand $x$ augmente, $y$ augmente-t-il **toujours** ? » Pour $y=e^x$ avec $x=1,2,3,4,5$, on a $r_S=1$ et $r=0{,}89$.
+
+::: {.attention titre="avec des ex æquo"}
+La formule des écarts n'est plus exacte. Elle suppose que la variance des rangs vaut $\frac{n^2-1}{12}$, or les ex æquo la diminuent. On revient à la définition : on calcule la corrélation linéaire des rangs moyens. S'il y a peu d'ex æquo, la différence est petite.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exm-agences}
+## Deux agences de notation
+
+Deux agences notent cinq entreprises, de D (risquée) à A (sûre) ; exemple construit. Calculer $r_S$.
+
+| Entreprise | 1 | 2 | 3 | 4 | 5 |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| Agence 1 | D | C | C | B | A |
+| Agence 2 | D | B | C | A | A |
+:::
+
+**Résolution.** Des lettres n'ont pas de moyenne, mais elles ont un ordre. Rangs : $R=(1\,;2{,}5\,;2{,}5\,;4\,;5)$ et $S=(1\,;3\,;2\,;4{,}5\,;4{,}5)$. Les écarts à la moyenne 3 sont $(-2\,;-0{,}5\,;-0{,}5\,;1\,;2)$ et $(-2\,;0\,;-1\,;1{,}5\,;1{,}5)$. Les deux sommes de carrés valent $9{,}5$, et la somme des produits $4+0+0{,}5+1{,}5+3=9$. Donc $r_S=\frac9{9{,}5}\approx0{,}947$. La formule des écarts aurait donné $1-\frac{6\times1}{120}=0{,}95$.
+
+## Le coefficient de Kendall {#sec-kendall}
+
+### Comparer deux à deux
+
+Prenons deux animaux au hasard. Le plus lourd a-t-il le plus gros cerveau ? On pose la question pour **toutes** les paires.
+
+::: {#def-kendall}
+## Paires concordantes, coefficient de Kendall
+
+Une paire d'unités $\{i,j\}$ est **concordante** si $(x_i-x_j)(y_i-y_j)>0$, **discordante** si ce produit est négatif. Soit $C$ et $D$ leurs nombres. Il y a $N=\frac{n(n-1)}2$ paires. S'il n'y a pas d'ex æquo, le **coefficient de Kendall** est
+$$\tau=\frac{C-D}N.$$
+:::
+
+$\tau$ se lit directement. La part des paires concordantes est $\frac{1+\tau}2$. Pour $\tau=0{,}6$, 80 % des paires sont dans le même ordre, et 20 % dans l'ordre contraire. Aucun autre coefficient de corrélation n'a une lecture aussi simple.
+
+::: {#prp-inversions}
+## Compter les inversions
+
+On range les unités par $x$ croissant et l'on écrit la suite des rangs de $y$. S'il n'y a pas d'ex æquo, $D$ est le nombre d'**inversions** : les couples de places où un grand rang précède un petit. Donc $\tau=1-\dfrac{2D}N$. De plus, $D$ est le plus petit nombre d'échanges entre voisins qui remettent la suite en ordre.
+:::
+
+::: {.proof}
+Une paire est discordante quand l'ordre de $y$ contredit celui de $x$ : c'est une inversion. Comme $C+D=N$, on a $C-D=N-2D$. Échanger deux voisins ne modifie que leur ordre mutuel, donc change $D$ de 1 exactement : il faut au moins $D$ échanges. Et tant que la suite n'est pas rangée, deux voisins au moins sont inversés ; on les échange, et $D$ diminue de 1. On finit en $D$ échanges.
+:::
+
+::: {#fig-croisements}
+```{=latex}
+\begin{tikzpicture}[y=8mm]
+\foreach \n/\a/\b/\e in {souris/1/1/0,rat/2/2/0,chat/3/3/0,mouton/4/5/1,humain/5/7/1,vache/6/6/1,brachiosaure/7/4/2}{
+\ifnum\e=2\def\c{orange2}\else\def\c{bleu}\fi
+\draw[\c,line width=1.1pt](0,-\a)--(7,-\b);
+\fill[\c](0,-\a)circle(2.2pt)(7,-\b)circle(2.2pt);
+\node[font=\small,anchor=east]at(-.2,-\a){\n\quad\a};\node[font=\small,anchor=west]at(7.2,-\b){\b\quad\n};}
+\node[font=\sffamily\small\bfseries]at(0,-.2){corps};\node[font=\sffamily\small\bfseries]at(7,-.2){cerveau};
+\end{tikzpicture}
+```
+
+Les sept animaux, rangés deux fois. Chaque croisement est une paire discordante : il y en a quatre.
+:::
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-sept2}
+## Sept animaux, suite
+
+Calculer $\tau$ pour l'[exemple @exm-sept].
+:::
+
+**Résolution.** La suite des rangs du cerveau est $1,2,3,5,7,6,4$. Inversions : $(5,4)$, $(7,6)$, $(7,4)$ et $(6,4)$. $D=4$, $N=21$, $C=17$ : $\tau=\frac{17-4}{21}\approx0{,}62$. Dans 81 % des paires, le plus lourd a le plus gros cerveau.
+
+### Quand il y a des ex æquo
+
+::: {#def-taub}
+## Le coefficient $\tau_b$
+
+Une paire ex æquo en $x$ ou en $y$ n'est ni concordante ni discordante. Soit $N_x$ le nombre de paires **non** ex æquo en $x$, et $N_y$ en $y$. Si $N_x>0$ et $N_y>0$, on pose
+$$\tau_b=\frac{C-D}{\sqrt{N_x\,N_y}}.$$
+:::
+
+Sans ex æquo, $N_x=N_y=N$ et l'on retrouve $\tau$. Avec R et Python, la fonction usuelle calcule $\tau_b$. Pour les deux agences : la paire $(2,3)$ est ex æquo en $x$, la paire $(4,5)$ en $y$. Les huit autres sont concordantes. $\tau_b=\frac8{\sqrt{9\times9}}\approx0{,}89$.
+
+### Trois coefficients, une seule formule
+
+::: {#prp-famille}
+## La famille
+
+Pour chaque couple $(i,j)$, soit $a_{ij}$ un nombre qui compare $x_i$ à $x_j$, et $b_{ij}$ un nombre qui compare $y_i$ à $y_j$. On pose
+$$\Gamma=\frac{\sum_{i,j}a_{ij}b_{ij}}{\sqrt{\sum_{i,j}a_{ij}^2}\,\sqrt{\sum_{i,j}b_{ij}^2}}.$$
+
+- Si $a_{ij}=x_i-x_j$ et $b_{ij}=y_i-y_j$, alors $\Gamma=r$.
+- Si $a_{ij}=R_i-R_j$ et $b_{ij}=S_i-S_j$, alors $\Gamma=r_S$.
+- Si $a_{ij}$ et $b_{ij}$ sont les **signes** de ces différences ($-1$, 0 ou 1), alors $\Gamma=\tau_b$.
+:::
+
+::: {.proof}
+D'après l'[exercice @exr-paires] du chapitre 2, $\sum_{i,j}(x_i-x_j)(y_i-y_j)=2n^2s_{xy}$. De même au dénominateur, avec $2n^2s_x^2$ et $2n^2s_y^2$. Le quotient est $r$ ; appliqué aux rangs, il est $r_S$. Pour les signes, chaque paire compte deux fois : le numérateur est $2(C-D)$, et les sommes de carrés sont $2N_x$ et $2N_y$.
+:::
+
+Les trois coefficients comparent toutes les paires. Pearson pèse chaque paire par la **taille** des écarts, Spearman par la **différence des rangs**, Kendall ne regarde que le **sens**. On ne compare donc pas un $r_S$ à un $\tau$ : sur les mêmes données, $\tau$ est en général plus proche de zéro.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+a <- read.csv("donnees/animaux.csv")
+x <- a$corps; y <- a$cerveau; n <- nrow(a)
+rs <- cor(rank(x), rank(y))
+signes <- function(u) sign(outer(u, u, "-"))
+produit <- signes(x) * signes(y)
+C <- sum(produit > 0) / 2; D <- sum(produit < 0) / 2
+c(paires = n * (n - 1) / 2, C = C, D = D)
+taub <- (C - D) / sqrt(sum(signes(x)^2) / 2 * sum(signes(y)^2) / 2)
+round(c(r = cor(x, y), rS = rs, tau_b = taub), 3)
+trois <- function(u, v) sapply(c("pearson", "spearman", "kendall"), function(m) cor(u, v, method = m))
+dino <- a$espece %in% c("Triceratops", "Diplodocus", "Brachiosaure")
+round(rbind(toutes = trois(x, y), logarithmes = trois(log(x), log(y)), sans_dinosaures = trois(x[!dino], y[!dino])), 3)
+#> paires      C      D
+#>    378    305     72
+#>      r     rS  tau_b
+#> -0.005  0.716  0.617
+#>                 pearson spearman kendall
+#> toutes           -0.005    0.716   0.617
+#> logarithmes       0.779    0.716   0.617
+#> sans_dinosaures   0.932    0.933   0.831
+```
+
+On lit la deuxième ligne : le logarithme change $r$, qui passe de $-0{,}005$ à $0{,}78$. Les deux autres ne bougent pas. Sans les dinosaures, les trois coefficients s'accordent sur un lien fort.
+
+## La résistance {#sec-resistance}
+
+### Combien pèse un point ?
+
+::: {#prp-resistance}
+## Un point ne déplace pas $\tau$ de plus de $\frac4n$
+
+On modifie une seule unité, de façon quelconque, sans créer d'ex æquo. Alors $\tau$ change d'au plus $\dfrac4n$. Au contraire, si les autres $x$ ne sont pas tous égaux ni les autres $y$ tous égaux, un seul point bien choisi peut rapprocher $r$ autant que l'on veut de 1, ou de $-1$.
+:::
+
+::: {.proof}
+L'unité modifiée figure dans $n-1$ paires. Chacune passe au plus de discordante à concordante, ou l'inverse : $C-D$ change d'au plus $2(n-1)$, et $\tau$ d'au plus $\frac{2(n-1)}{n(n-1)/2}=\frac4n$. Pour $r$, on place le point en $(M,M)$. Quand $M$ grandit, les sommes $\sum(x_i-\bar x)(y_i-\bar y)$, $\sum(x_i-\bar x)^2$ et $\sum(y_i-\bar y)^2$ sont toutes équivalentes à $\frac{n-1}nM^2$ : leur quotient $r$ tend vers 1. En $(M,-M)$, il tend vers $-1$.
+:::
+
+Dans les données des animaux, donnons au brachiosaure un cerveau d'une tonne. $r$ passe de $-0{,}005$ à $0{,}98$. $r_S$ passe de $0{,}72$ à $0{,}78$, et $\tau_b$ de $0{,}62$ à $0{,}69$.
+
+Voici les trois coefficients sur le quartet d'Anscombe :
+
+| Nuage | $r$ | $r_S$ | $\tau_b$ | Ce qui se passe |
+|:--|:-:|:-:|:-:|:--|
+| 1. une tendance | 0,82 | 0,82 | 0,64 | ils s'accordent |
+| 2. une courbe en cloche | 0,82 | 0,69 | 0,56 | la descente finale coûte des paires |
+| 3. une droite et un point aberrant | 0,82 | 0,99 | 0,96 | les rangs ignorent presque le point |
+| 4. un seul point fait tout | 0,82 | 0,50 | 0,43 | les ex æquo révèlent le vide |
+
+: {tbl-colwidths="[31,9,9,9,42]"}
+
+Le premier nombre était partout le même. Les rangs les distinguent. Une règle pratique en découle : on calcule $r$ **et** $r_S$ ; s'ils diffèrent beaucoup, on retourne au graphique.
+
+### Les wilayas, une dernière fois
+
+::: {#exm-wilayas4}
+## Trois coefficients, trois zones
+
+Commenter ce tableau, pour l'urbanisation et l'analphabétisme en 2008.
+
+| Wilayas | nombre | $r$ | $r_S$ | $\tau_b$ |
+|:--|:-:|:-:|:-:|:-:|
+| Toutes | 48 | −0,50 | −0,35 | −0,24 |
+| Urbanisées à moins de 80 % | 41 | −0,13 | −0,05 | −0,03 |
+| Nord | 25 | −0,83 | −0,78 | −0,62 |
+| Hauts-Plateaux | 14 | 0,22 | 0,23 | 0,14 |
+| Sud | 9 | −0,45 | −0,52 | −0,39 |
+:::
+
+**Résolution.** Sur le pays, $r_S$ est nettement plus faible que $r$ : un signal. La deuxième ligne l'explique. Sept wilayas très urbaines, dont Alger, Oran et Constantine, portent presque tout le lien national. Parmi les 41 autres, il n'en reste à peu près rien. Dans le Nord, en revanche, les trois coefficients sont forts : le lien y existe à tous les niveaux d'urbanisation. Le mélange des zones le cache ailleurs.
+
+$\tau_b=-0{,}24$ se lit ainsi : sur 1 128 paires de wilayas, 697 sont discordantes et 423 concordantes, les autres ex æquo. Prenons deux wilayas au hasard : la plus urbaine a le taux d'analphabétisme le plus faible six fois sur dix.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```python
+import csv, numpy as np
+from scipy.stats import spearmanr, kendalltau
+w = list(csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8")))
+x = np.array([float(r["urbanisation"]) for r in w]); y = np.array([float(r["analphabetisme"]) for r in w])
+zone = np.array([r["zone"] for r in w])
+def trois(u, v):
+    return [round(float(c), 2) + 0.0 for c in (np.corrcoef(u, v)[0, 1], spearmanr(u, v)[0], kendalltau(u, v)[0])]
+print("toutes        ", trois(x, y))
+print("moins de 80 % ", trois(x[x < 80], y[x < 80]))
+for z in ("Nord", "Hauts-Plateaux", "Sud"):
+    print(f"{z:<14}", trois(x[zone == z], y[zone == z]))
+print("tres urbaines :", ", ".join(r["wilaya"] for r in w if float(r["urbanisation"]) >= 80))
+#> toutes         [-0.5, -0.35, -0.24]
+#> moins de 80 %  [-0.13, -0.05, -0.03]
+#> Nord           [-0.83, -0.78, -0.62]
+#> Hauts-Plateaux [0.22, 0.23, 0.14]
+#> Sud            [-0.45, -0.52, -0.39]
+#> tres urbaines : Alger, Annaba, Constantine, Ouargla, Oran, Tindouf, Ghardaia
+```
+
+### Ce que l'on perd
+
+::: {.attention titre="les rangs ne guérissent pas tout"}
+**La taille des écarts.** Les places ne disent pas si l'écart est d'un gramme ou d'une tonne. On ne peut tirer de $r_S$ ni pente, ni prévision, ni élasticité.
+
+**Un lien qui monte puis descend.** Pour $y=x^2$ et $x=-2,-1,0,1,2$, $r_S$ et $\tau_b$ sont nuls, comme $r$.
+
+**Les tendances.** Pour le PNB et la population de Longley, $r_S=0{,}99$ en niveaux et $0{,}01$ en variations. Deux séries qui montent sont d'accord sur l'ordre des années, sans autre raison.
+
+**Les causes.** Un classement ne dit pas pourquoi.
+:::
+
+| Situation | On préfère |
+|:--|:--|
+| nuage allongé, sans point isolé | $r$, puis la droite des moindres carrés |
+| lien croissant mais courbe | $r_S$, ou $r$ après un logarithme |
+| points extrêmes que l'on ne peut pas écarter | $r_S$ ou $\tau_b$ |
+| données ordinales : notes, avis, classements | $r_S$ ou $\tau_b$ |
+| petit effectif, lecture simple | $\tau_b$ |
+
+: {tbl-colwidths="[56,44]"}
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {.application titre="ordonner, le métier de beaucoup d'algorithmes"}
+Un moteur de recherche n'a pas à prévoir une note exacte : il doit mettre la bonne page en premier. On juge donc son ordre, souvent en comptant les paires bien rangées. Un modèle de **crédit** se juge de même : on tire un client qui a fait défaut et un client qui a remboursé ; le modèle donne-t-il le score le plus risqué au premier ? La part des paires bien rangées s'appelle l'**AUC** ([exercice @exr-auc]). Et l'on améliore des assistants comme les grands modèles de langue avec des avis humains de la forme « cette réponse est meilleure que celle-là » : des paires, encore.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Pour... | on... |
+|:--|:--|
+| passer aux rangs | range, puis donne aux ex æquo la moyenne de leurs places ([définition @def-rang]) |
+| vérifier des rangs | contrôle que leur somme est $\frac{n(n+1)}2$ |
+| calculer $r_S$ sans ex æquo | calcule $1-\frac{6\sum d_i^2}{n(n^2-1)}$ ([théorème @thm-spearman]) |
+| calculer $r_S$ avec des ex æquo | corrèle les rangs moyens ([définition @def-spearman]) |
+| calculer $\tau$ à la main | range par $x$, puis compte les inversions de $y$ ([proposition @prp-inversions]) |
+| calculer $\tau$ avec des ex æquo | divise $C-D$ par $\sqrt{N_xN_y}$ ([définition @def-taub]) |
+| expliquer $\tau$ à un non-spécialiste | donne la part des paires concordantes, $\frac{1+\tau}2$ |
+| repérer un point qui commande | compare $r$ et $r_S$ |
+
+: {tbl-colwidths="[40,60]"}
+
+::: {.retenir titre="deux questions différentes"}
+$r$ : le nuage est-il proche d'une **droite** ? $r_S$ et $\tau$ : les deux variables donnent-elles le même **ordre** ? Si les réponses diffèrent, c'est une information, pas une erreur.
+:::
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer
+
+::: {#exr-jurys}
+## Deux jurys
+
+Deux jurys classent six candidats, A à F. Premier jury : A, B, C, D, E, F. Second jury : B, A, D, C, F, E.
+
+1. Calculer $r_S$.
+2. Calculer $\tau$.
+3. Dans quelle proportion des paires les jurys sont-ils d'accord ?
+:::
+
+**Solution.**
+
+1. Rangs $1,2,3,4,5,6$ et $2,1,4,3,6,5$. $\sum d_i^2=6$ : $r_S=1-\frac{36}{210}\approx0{,}83$.
+2. Trois inversions sur $N=15$ : $\tau=1-\frac6{15}=0{,}6$.
+3. $\frac{1+0{,}6}2=80$ %, soit 12 paires sur 15.
+
+::: {#exr-satisfaction}
+## Salaire et satisfaction
+
+Cinq employés : tranche de salaire $x=1,1,2,3,3$ et satisfaction $y=2,1,2,3,4$ (exemple construit).
+
+1. Donner les rangs moyens et vérifier leur somme.
+2. Calculer $r_S$.
+3. Calculer $\tau_b$.
+:::
+
+**Solution.**
+
+1. $R=1{,}5\,;1{,}5\,;3\,;4{,}5\,;4{,}5$ et $S=2{,}5\,;1\,;2{,}5\,;4\,;5$. Les deux sommes valent 15.
+2. Écarts à 3 : $-1{,}5\,;-1{,}5\,;0\,;1{,}5\,;1{,}5$ et $-0{,}5\,;-2\,;-0{,}5\,;1\,;2$. Sommes de carrés 9 et $9{,}5$ ; somme des produits $0{,}75+3+0+1{,}5+3=8{,}25$. $r_S=\frac{8{,}25}{\sqrt{85{,}5}}\approx0{,}89$.
+3. Paires ex æquo en $x$ : $(1,2)$ et $(4,5)$ ; en $y$ : $(1,3)$. Les sept autres sont concordantes. $\tau_b=\frac7{\sqrt{8\times9}}\approx0{,}82$.
+
+::: {#exr-extreme4}
+## Le point de trop
+
+Au chapitre 2, les points $(0,0),(0,1),(1,0),(1,1)$ avaient $r=0$. En ajoutant $(10,10)$, on trouvait $r\approx0{,}99$.
+
+1. Calculer $r_S$ pour les cinq points.
+2. Calculer $\tau_b$.
+3. Que valent-ils si le dernier point est $(1\,000,1\,000)$ ?
+4. Les rangs ont-ils « guéri » le problème ?
+:::
+
+**Solution.**
+
+1. Rangs $1{,}5\,;1{,}5\,;3{,}5\,;3{,}5\,;5$ et $1{,}5\,;3{,}5\,;1{,}5\,;3{,}5\,;5$. Sommes de carrés 9 et 9 ; somme des produits $2{,}25-0{,}75-0{,}75+0{,}25+4=5$. $r_S\approx0{,}56$.
+2. $C=5$, $D=1$, $N_x=N_y=8$ : $\tau_b=\frac48=0{,}5$.
+3. La même chose : l'ordre n'a pas changé.
+4. En partie. Avec cinq points, un seul pèse encore beaucoup. La borne $\frac4n$ ne devient petite que si $n$ est grand.
+
+::: {#exr-tendance4}
+## Une tendance sans droite
+
+Les exportations d'une entreprise, de 2016 à 2023, sont $12,15,14,18,17,21,20,25$ (exemple construit).
+
+1. Calculer $\tau$ entre l'année et les exportations.
+2. Interpréter en une phrase.
+3. Que deviendrait $\tau$ si la dernière valeur était 250, à cause d'un contrat exceptionnel ?
+:::
+
+**Solution.**
+
+1. Inversions : $(15,14)$, $(18,17)$, $(21,20)$. $D=3$, $N=28$, $\tau=\frac{25-3}{28}\approx0{,}79$.
+2. Quand on compare deux années, la plus récente a les plus fortes exportations 25 fois sur 28.
+3. Rien. C'est l'idée du test de Mann-Kendall, très utilisé pour chercher une tendance dans les débits des rivières ou les températures.
+
+### Interpréter
+
+::: {#exr-choisir}
+## Trois diagnostics
+
+Pour chaque cas, imaginer le nuage et dire ce qu'il faut faire.
+
+1. $r=0{,}35$ et $r_S=0{,}97$.
+2. $r=0{,}90$ et $r_S=0{,}15$.
+3. $r=0{,}02$ et $r_S=0{,}01$.
+:::
+
+**Solution.**
+
+1. Un lien croissant, presque parfait, mais très courbe ou étiré par des valeurs énormes. Passer aux logarithmes.
+2. Un nuage sans forme et un point très loin. Donner les résultats avec et sans lui, et l'identifier.
+3. Aucun lien croissant ou décroissant. Regarder quand même : il peut y avoir une courbe en U.
+
+::: {#exr-sens}
+## Premier ou dernier ?
+
+Un journal classe les pays par revenu, le **premier** étant le plus riche. Un autre donne le taux de mortalité infantile en pour mille.
+
+1. On trouve $r_S=0{,}9$ entre le classement et la mortalité. Est-ce choquant ?
+2. Que vaut $r_S$ entre le revenu et la mortalité ?
+3. Quelle précaution en tirer ?
+:::
+
+**Solution.**
+
+1. Non : un grand numéro de classement signifie un pays pauvre.
+2. $-0{,}9$ : renverser l'ordre d'une variable change le signe, et rien d'autre.
+3. Toujours écrire dans quel sens on a rangé. L'erreur est très fréquente.
+
+::: {#exr-barometre}
+## Un classement d'universités
+
+Entre deux années, le classement de 200 universités a un $\tau$ de $0{,}90$. Une université est passée de la 80^e^ à la 65^e^ place et annonce « un bond historique ».
+
+1. Quelle part des paires a changé d'ordre ?
+2. Les scores des universités classées 60 à 100 vont de $41{,}2$ à $43{,}8$ sur 100. Que penser du bond ?
+3. Quelle information le classement a-t-il effacée ?
+:::
+
+**Solution.**
+
+1. $\frac{1-0{,}9}2=5$ %, soit 995 paires sur 19 900.
+2. Quarante places tiennent dans $2{,}6$ points : une quinzaine de places vaut environ un point. Une petite variation du score suffit.
+3. La taille des écarts. Les places sont toutes à distance 1, que les scores soient proches ou éloignés.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-croissante}
+## Vrai pour les rangs, faux pour les valeurs
+
+$x$ et $y$ sont strictement positives. Quels coefficients, parmi $r$, $r_S$ et $\tau$, sont inchangés si l'on remplace :
+
+1. $x$ par $3x+2$ ?
+2. $x$ par $\ln x$ ?
+3. $x$ par $\frac1x$ ?
+4. $x$ par $(x-5)^2$ ?
+:::
+
+**Solution.**
+
+1. Les trois : c'est une fonction affine croissante.
+2. $r_S$ et $\tau$ seulement.
+3. Aucun. $r_S$ et $\tau$ changent de signe, car la fonction est décroissante ; $r$ change de signe ou de valeur sans règle simple.
+4. Aucun en général : la fonction décroît, puis croît. Si toutes les valeurs dépassent 5, elle est croissante, et $r_S$ et $\tau$ sont conservés.
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-exaequo] | Variance | Ce que coûtent les ex æquo |
+| [-@exr-auc] | Paires | L'AUC d'un modèle de crédit |
+| [-@exr-pire] | Optimisation | Le plus grand désaccord possible |
+| [-@exr-concordance] | Plusieurs juges | Le coefficient de concordance $W$ |
+| [-@exr-tauphi] | Tableau $2\times2$ | Retrouver le $\varphi$ du chapitre 1 |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-exaequo}
+## La variance avec des ex æquo
+
+1. On remplace $t$ places consécutives par leur moyenne. Montrer que la somme des carrés des rangs diminue de $\frac{t^3-t}{12}$.
+2. En déduire la variance des rangs quand il y a des groupes d'ex æquo de tailles $t_1,t_2,\dots$
+3. Vérifier sur $R=(1{,}5\,;1{,}5\,;3\,;4{,}5\,;4{,}5)$.
+:::
+
+**Solution.**
+
+1. La somme des carrés de $t$ nombres est $t$ fois leur variance plus $t$ fois le carré de leur moyenne. Le second terme ne change pas ; le premier, $t\times\frac{t^2-1}{12}$, disparaît.
+2. $\frac{n^2-1}{12}-\frac1n\sum_k\frac{t_k^3-t_k}{12}$.
+3. $\frac{24}{12}-\frac15\times\left(\frac6{12}+\frac6{12}\right)=2-0{,}2=1{,}8$, et la somme des carrés des écarts, 9, divisée par 5, donne bien $1{,}8$.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-auc}
+## L'AUC d'un score de crédit
+
+Un modèle donne un score de risque à sept clients. Trois ont fait défaut : $0{,}9\,;0{,}6\,;0{,}5$. Quatre ont remboursé : $0{,}7\,;0{,}4\,;0{,}3\,;0{,}2$ (exemple construit).
+
+1. Combien y a-t-il de paires (défaut, remboursé) ? Combien sont bien rangées ?
+2. En déduire l'AUC.
+3. Soit $y=1$ en cas de défaut et 0 sinon. Sans ex æquo sur le score, exprimer $C-D$, puis $\tau_b$, en fonction de l'AUC.
+4. Que vaut l'AUC d'un modèle qui range au hasard ? Que devient-elle si l'on remplace le score par son logarithme ?
+:::
+
+**Solution.**
+
+1. $3\times4=12$ paires. Bien rangées : 4 pour $0{,}9$, 3 pour $0{,}6$, 3 pour $0{,}5$, soit 10.
+2. $\frac{10}{12}\approx0{,}83$.
+3. Les paires de même $y$ sont ex æquo. Avec $n_1$ défauts et $n_0$ remboursés, $C=n_1n_0\,\text{AUC}$ et $D=n_1n_0(1-\text{AUC})$ : $C-D=n_1n_0(2\,\text{AUC}-1)$, et $\tau_b=(2\,\text{AUC}-1)\sqrt{\frac{n_1n_0}N}$.
+4. Environ $\frac12$. Rien : seul l'ordre compte. Une bonne AUC ne garantit donc pas que les probabilités annoncées soient justes.
+
+::: {#exr-pire}
+## Le plus grand désaccord
+
+Sans ex æquo :
+
+1. montrer que $\sum d_i^2\le\frac{n(n^2-1)}3$, et dire quand il y a égalité ;
+2. montrer que $\sum d_i^2$ est toujours pair ;
+3. en déduire toutes les valeurs que peut prendre $r_S$ pour $n=3$.
+:::
+
+**Solution.**
+
+1. $r_S\ge-1$ donne $\frac{6\sum d_i^2}{n(n^2-1)}\le2$. Égalité pour deux ordres inverses.
+2. $\sum d_i=0$ est pair, et $d_i^2$ a la même parité que $d_i$.
+3. $\sum d_i^2\in\{0,2,4,6,8\}$, et $r_S=1-\frac{\sum d_i^2}4$. La valeur 4 est impossible : les six ordres donnent 0, 2, 2, 6, 6 et 8. Donc $r_S\in\{1\,;\frac12\,;-\frac12\,;-1\}$.
+
+::: {#exr-concordance}
+## Trois juges et plus
+
+$m$ juges classent $n$ objets, sans ex æquo. Soit $T_i$ la somme des rangs de l'objet $i$. On pose $W=\dfrac{12\sum_i(T_i-\bar T)^2}{m^2\,n(n^2-1)}$.
+
+1. Montrer que $0\le W\le1$, et que $W=1$ quand tous les juges sont d'accord.
+2. Montrer que la moyenne des $r_S$ entre toutes les paires de juges est $\dfrac{mW-1}{m-1}$.
+3. Application : trois juges donnent les rangs $(1,2,3,4)$, $(2,1,3,4)$ et $(1,3,2,4)$.
+:::
+
+**Solution.**
+
+1. $\frac1n\sum(T_i-\bar T)^2$ est la variance d'une somme de $m$ variables de même écart-type $s$, avec $s^2=\frac{n^2-1}{12}$. Elle est comprise entre 0 et $(ms)^2$ ; $W$ est leur rapport. Il vaut 1 si toutes les corrélations valent 1.
+2. Cette variance est $ms^2+\sum_{j\ne k}s^2r_{jk}=ms^2\,(1+(m-1)\bar r_S)$. On divise par $m^2s^2$ : $W=\frac{1+(m-1)\bar r_S}m$.
+3. $T=(4,6,8,12)$, de moyenne $7{,}5$ ; $\sum(T_i-\bar T)^2=35$ ; $W=\frac{420}{9\times60}\approx0{,}78$. Les $r_S$ sont $0{,}8\,;0{,}8\,;0{,}4$, de moyenne $0{,}67$, et $\frac{3W-1}2\approx0{,}67$.
+
+::: {#exr-tauphi}
+## Deux variables à deux valeurs
+
+Dans un tableau $2\times2$ d'effectifs $a,b,c,d$, les deux variables valent 1 ou 0 ; $a$ compte les unités $(1,1)$, $b$ les $(1,0)$, $c$ les $(0,1)$ et $d$ les $(0,0)$.
+
+1. Montrer que $C=ad$ et $D=bc$.
+2. Calculer $N_x$ et $N_y$, et en déduire $\tau_b$.
+3. Quel coefficient du chapitre 1 retrouve-t-on ?
+:::
+
+**Solution.**
+
+1. Une paire est concordante si l'une des unités est $(1,1)$ et l'autre $(0,0)$ ; discordante si l'une est $(1,0)$ et l'autre $(0,1)$.
+2. $N_x=(a+b)(c+d)$ et $N_y=(a+c)(b+d)$. $\tau_b=\frac{ad-bc}{\sqrt{(a+b)(c+d)(a+c)(b+d)}}$.
+3. Le $\varphi$ de la [proposition @prp-quatre]. Pour deux valeurs, $r$, $r_S$, $\tau_b$ et $\varphi$ sont égaux : toutes les mesures du lien se rejoignent.
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Si $r=1$, alors $r_S=1$.
+2. Si $r_S=1$, alors $r=1$.
+3. $r_S$ change si l'on mesure $x$ en kilogrammes plutôt qu'en grammes.
+4. Si $\tau=0$ sans ex æquo, la moitié des paires est concordante.
+5. Avec des ex æquo, la formule $1-\frac{6\sum d_i^2}{n(n^2-1)}$ reste exacte.
+6. $\tau$ et $r_S$ ont toujours la même valeur.
+7. On peut calculer $r_S$ entre deux listes de mentions (passable, bien, très bien).
+8. Si $r_S=0$, il n'y a aucun lien entre $x$ et $y$.
+
+**Corrigé.** 1. Vrai : une droite croissante conserve l'ordre. 2. Faux : $y=e^x$. 3. Faux : l'ordre est le même. 4. Vrai : $\frac{1+0}2$. 5. Faux : la variance des rangs est plus petite. 6. Faux : pour sept animaux, $0{,}62$ et $0{,}75$. 7. Vrai : elles ont un ordre. 8. Faux : courbe en U.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Cinq étudiants ont $x=8,11,12,15,17$ en statistique et $y=9,7,12,14,13$ en économie.
+
+1. Donner les rangs. (4 points)
+2. Calculer $r_S$. (6 points)
+3. Compter les paires discordantes et calculer $\tau$. (6 points)
+4. Que deviennent $r_S$ et $\tau$ si le dernier étudiant a 20 en statistique au lieu de 17 ? (4 points)
+
+**Corrigé.** 1. $1,2,3,4,5$ et $2,1,3,5,4$. 2. $\sum d_i^2=1+1+0+1+1=4$ ; $r_S=1-\frac{24}{120}=0{,}8$. 3. $D=2$, $N=10$ : $\tau=0{,}6$. 4. Rien : il reste cinquième.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Six entreprises : dépenses de recherche $x=10,15,22,30,41,60$ et brevets $y=5,3,8,20,11,14$ (exemple construit).
+
+1. Calculer $r_S$. (3 points)
+2. Calculer $\tau$ et l'interpréter en une phrase. (3 points)
+3. La sixième entreprise dépense en fait 600. Le coefficient $r$ passe de $0{,}61$ à $0{,}33$. Que deviennent $r_S$ et $\tau$ ? Commenter. (2 points)
+
+**Exercice 2 (6 points).**
+
+1. Démontrer que la variance des rangs, sans ex æquo, est $\frac{n^2-1}{12}$. (2 points)
+2. En déduire la formule $r_S=1-\frac{6\sum d_i^2}{n(n^2-1)}$. (4 points)
+
+**Exercice 3 (6 points).** Une étude sur 60 pays trouve, entre le revenu par habitant et l'espérance de vie, $r=0{,}55$ et $r_S=0{,}85$.
+
+1. Quelle forme de nuage peut expliquer cet écart ? (2 points)
+2. Quelle transformation proposer, et sur quelle variable ? (2 points)
+3. L'étude conclut : « 1 000 dollars de plus allongent la vie de la même durée partout ». Répondre. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. Rangs de $y$ : $2,1,3,6,4,5$ ; $\sum d_i^2=1+1+0+4+1+1=8$ ; $r_S=1-\frac{48}{210}\approx0{,}77$. 2. Inversions : $(2,1)$, $(6,4)$, $(6,5)$ ; $\tau=\frac{12-3}{15}=0{,}6$ : quand on compare deux entreprises, celle qui dépense le plus a le plus de brevets 4 fois sur 5. 3. Ils ne changent pas. La grande entreprise tire $r$ vers le bas, car ses brevets ne suivent pas en proportion ; l'ordre, lui, est le même.
+
+*Exercice 2.* Voir la [proposition @prp-rangs] et le [théorème @thm-spearman].
+
+*Exercice 3.* 1. Une courbe croissante qui s'aplatit : la vie s'allonge vite quand un pays pauvre s'enrichit, puis lentement. 2. Le logarithme du revenu. 3. Faux, d'après cette forme : le gain est plus grand dans les pays pauvres. De plus, une corrélation entre pays ne prouve pas l'effet du revenu.
+
+### Problème : le hasard peut-il ranger ? {.unnumbered}
+
+On trouve $\tau=0{,}67$ entre deux classements de quatre objets. Est-ce impressionnant ? On compare avec ce que donnerait le hasard : le second classement est l'un des $n!$ ordres possibles, tous également probables (*Probabilités I*, chapitres 1, 2 et 6). Soit $D$ le nombre d'inversions.
+
+1. Pour $n=3$, donner la liste des ordres et de leurs inversions.
+2. On construit un ordre de $n$ objets en insérant l'objet $n$ dans un ordre des $n-1$ premiers. Combien d'inversions ajoute-t-il, selon la place choisie ? En déduire que $D=U_2+U_3+\dots+U_n$, où $U_k$ prend les valeurs $0,1,\dots,k-1$ avec la même probabilité, et où les $U_k$ sont indépendantes.
+3. En déduire que $\mathbb E(D)=\frac{n(n-1)}4$ et $\mathbb V(D)=\frac{n(n-1)(2n+5)}{72}$. Que vaut $\mathbb E(\tau)$ ?
+4. Pour $n=4$, le nombre d'ordres ayant $0,1,2,\dots,6$ inversions est $1,3,5,6,5,3,1$. Calculer la probabilité que $\tau\ge0{,}67$ par hasard. Répondre à la question du début.
+5. Pour les 28 animaux, $D=72$. De combien d'écarts-types $D$ est-il au-dessous de la moyenne du hasard ? (On néglige la seule paire ex æquo.)
+
+**Corrigé.**
+
+1. $123$ : 0 ; $132$ et $213$ : 1 ; $231$ et $312$ : 2 ; $321$ : 3.
+2. L'objet $n$ est plus grand que tous les autres. Placé en dernier, il n'ajoute rien ; avec $u$ objets après lui, il ajoute $u$ inversions, et $u$ va de 0 à $n-1$. Chaque ordre s'obtient d'une seule manière en choisissant une place à chaque étape : les choix sont équiprobables et indépendants.
+3. $\mathbb E(U_k)=\frac{k-1}2$, de somme $\frac{n(n-1)}4$. $\mathbb V(U_k)=\frac{k^2-1}{12}$, et la somme de $k=1$ à $n$ est $\frac1{12}\left(\frac{n(n+1)(2n+1)}6-n\right)=\frac{n(2n^2+3n-5)}{72}=\frac{n(n-1)(2n+5)}{72}$. $\tau=1-\frac{4D}{n(n-1)}$ a pour espérance 0.
+4. $\tau=1-\frac D3\ge0{,}67$ (arrondi de $\frac23$) signifie $D\le1$ : $\frac{1+3}{24}=\frac16$. Le hasard fait aussi bien une fois sur six. Avec quatre objets, ce n'est pas impressionnant.
+5. $\mathbb E(D)=189$ et $\mathbb V(D)=\frac{28\times27\times61}{72}=640{,}5$, d'écart-type $25{,}3$. $\frac{189-72}{25{,}3}\approx4{,}6$ : le hasard n'explique pas ce nuage.
+
+```python
+import numpy as np
+from itertools import permutations
+inversions = lambda p: sum(p[i] > p[j] for i in range(len(p)) for j in range(i + 1, len(p)))
+D = [inversions(p) for p in permutations(range(4))]
+print("n = 4 :", np.bincount(D), "  P(D <= 1) =", round(np.mean(np.array(D) <= 1), 4))
+loi = np.array([1.0])
+for k in range(2, 29): loi = np.convolve(loi, np.ones(k) / k)
+d = np.arange(len(loi)); m = (d * loi).sum()
+print(f"n = 28 : moyenne {m:.1f}   ecart-type {np.sqrt(((d - m)**2 * loi).sum()):.1f}   P(D <= 72) = {loi[:73].sum():.1e}")
+#> n = 4 : [1 3 5 6 5 3 1]   P(D <= 1) = 0.1667
+#> n = 28 : moyenne 189.0   ecart-type 25.3   P(D <= 72) = 3.7e-07
+```
+
+Cette façon de raisonner, « que donnerait le hasard seul ? », est celle des **tests statistiques**. On la retrouvera dans la partie de statistique inférentielle.
