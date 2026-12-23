@@ -1,0 +1,747 @@
+# Lois usuelles discrètes {#sec-lois}
+
+De 1875 à 1894, l'armée prussienne note chaque année, pour chacun de ses corps, combien de soldats sont morts d'un coup de pied de cheval. L'économiste Ladislaus von Bortkiewicz reprend ces chiffres en 1898. En gardant les dix corps de composition comparable, il obtient 200 observations [@york_bortkiewicz] :
+
+| morts dans l'année | 0 | 1 | 2 | 3 | 4 | total |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| nombre d'observations | 109 | 65 | 22 | 3 | 1 | 200 |
+
+Une année, dans un corps, il y a eu quatre morts. Fallait-il chercher un coupable ? Ou bien le hasard produit-il, de lui-même, une telle année sur 200 ?
+
+Avec une seule information, la moyenne ($122/200=0{,}61$ mort par an), une formule va retrouver presque toute la ligne. Ce chapitre présente les cinq lois qui reviennent sans cesse, et surtout la **situation** qui appelle chacune.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=14mm,font=\small},>={Stealth},n/.style={font=\scriptsize,fill=white,inner sep=1.5pt,align=center}]
+\node[b,fill=peche](a) at (-5,0){\textbf{Bernoulli}\\un essai : 0 ou 1};
+\node[b](bi) at (1,0){\textbf{Binomiale}\\succès en $n$ essais};
+\node[b](g) at (-5,-2.9){\textbf{Géométrique}\\essais avant un succès};
+\node[b](h) at (1,-2.9){\textbf{Hypergéométrique}\\tirage sans remise};
+\node[b](p) at (6.4,-1.45){\textbf{Poisson}\\événements rares};
+\draw[->](a)--node[n]{on répète\\$n$ fois}(bi);\draw[->](a)--node[n]{jusqu'au succès}(g);
+\draw[->](h)--node[n]{grande population}(bi);\draw[->](bi.east)to[bend left=18]node[n,pos=.55]{$n$ grand, $p$ petit}(p.north);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Les flèches disent comment on passe d'une loi à une autre.
+:::
+
+::: {.reperes titre="des lois qui ont une histoire"}
+**1837.** Poisson obtient la loi qui porte son nom, comme limite de la loi binomiale [@mactutor_poisson].
+
+**1898.** Bortkiewicz publie *La loi des petits nombres* : des événements rares, dans une grande population, suivent la loi de Poisson [@mactutor_bortkiewicz].
+
+**1935.** Dans son livre sur les expériences, Ronald Fisher raconte l'histoire d'une dame qui goûte huit tasses de thé. Le calcul utilise la loi hypergéométrique [@fisher1935].
+:::
+
+```{=latex}
+\begin{portrait}{l’économiste des petits nombres}{LB}{\textbf{L. von Bortkiewicz}\\1868–1931\\[3pt]Saint-Pétersbourg, Berlin}\tcblower
+```
+
+Né à Saint-Pétersbourg dans une famille d'origine polonaise, fils d'un colonel qui enseigne les mathématiques, il étudie le droit, puis l'économie politique et la statistique. Il soutient sa thèse à Göttingen en 1893, travaille un temps dans l'administration des chemins de fer, et enseigne à Berlin à partir de 1901. Économiste autant que statisticien, il corrige le schéma de Marx sur les profits et les prix [@mactutor_bortkiewicz].
+
+**Dans ce chapitre.** Ses données, copiées dans le fichier `ruades_1875_1894.csv`, avec les quatre corps qu'il avait mis à part.
+
+```{=latex}
+\end{portrait}
+```
+
+## Bernoulli et binomiale {#sec-binomiale}
+
+::: {#def-binomiale}
+## Lois de Bernoulli et binomiale
+
+Soit $p\in[0,1]$ et $q=1-p$.
+
+- $X$ suit la loi de **Bernoulli** $\mathcal B(p)$ si $P(X=1)=p$ et $P(X=0)=q$.
+- $X$ suit la loi **binomiale** $\mathcal B(n,p)$ si $P(X=k)=\binom nkp^kq^{n-k}$, pour $k=0,1,\dots,n$.
+:::
+
+D'après le [théorème @thm-bernoulli], une somme de $n$ variables de Bernoulli **indépendantes** et de même paramètre $p$ suit la loi $\mathcal B(n,p)$.
+
+**La situation.** Un nombre d'essais fixé d'avance ; deux issues à chaque essai ; la même probabilité ; des essais indépendants. Les quatre conditions comptent.
+
+::: {#prp-binomiale}
+## Moments et somme
+
+Soit $X$ de loi $\mathcal B(n,p)$.
+
+1. $E(X)=np$ et $V(X)=npq$.
+2. Si $Y$ suit $\mathcal B(m,p)$ et est indépendante de $X$, alors $X+Y$ suit $\mathcal B(n+m,p)$.
+3. Si $0<p<1$, les probabilités $P(X=k)$ croissent, puis décroissent. Le maximum est atteint en $\lfloor(n+1)p\rfloor$.
+:::
+
+::: {.proof}
+*Point 1.* Ces nombres ne dépendent que de la loi ; on prend donc $X=X_1+\dots+X_n$, avec des $X_i$ de Bernoulli indépendantes. $E(X_i)=p$, $E(X_i^2)=p$, donc $V(X_i)=p-p^2=pq$. Les espérances s'ajoutent, et les variances aussi, par indépendance.
+
+*Point 2.* La loi de $X+Y$ ne dépend que des deux lois ([proposition @prp-somme]) ; on peut donc prendre pour $X$ et $Y$ les succès aux $n$ premiers et aux $m$ derniers de $n+m$ essais indépendants.
+
+*Point 3.* $\dfrac{P(X=k)}{P(X=k-1)}=\dfrac{(n-k+1)\,p}{k\,q}$, qui est au moins 1 si et seulement si $k\le(n+1)p$.
+:::
+
+::: {#exm-controle7}
+## Un contrôle de qualité
+
+Une machine produit 10 % de pièces défectueuses, indépendamment les unes des autres. On en contrôle 20. Quelles sont l'espérance et l'écart-type du nombre $X$ de défauts ? Quelle est la probabilité d'en trouver au plus 2 ?
+:::
+
+**Résolution.** $E(X)=2$ ; $\sigma(X)=\sqrt{1{,}8}\approx1{,}34$. Et $P(X\le2)=0{,}9^{20}+20\times0{,}1\times0{,}9^{19}+190\times0{,}1^2\times0{,}9^{18}\approx0{,}122+0{,}270+0{,}285=0{,}677$.
+
+::: {.application titre="la loi derrière un classifieur"}
+Le **logit** de l'économètre et la régression logistique de l'apprentissage supposent que $Y$ vaut 0 ou 1, avec une loi de Bernoulli dont le paramètre $p(x)$ dépend des variables $x$. La méthode du *dropout*, dans les réseaux de neurones, multiplie chaque neurone par une variable de Bernoulli pendant l'entraînement : sur 1 000 neurones gardés avec la probabilité $0{,}8$, il en reste $800$ en moyenne, avec un écart-type de $\sqrt{160}\approx12{,}6$.
+:::
+
+## Hypergéométrique : tirer sans remise {#sec-hypergeometrique}
+
+::: {#def-hyper}
+## Loi hypergéométrique
+
+Une population de $N$ individus en contient $K$ d'un type donné. On en tire $n$ sans remise, tous les choix étant équiprobables. Le nombre $X$ d'individus de ce type dans l'échantillon suit la loi hypergéométrique :
+$$P(X=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn},$$
+avec la convention $\binom ab=0$ si $b>a$ ou $b<0$.
+:::
+
+La formule s'obtient en comptant : on choisit $k$ individus parmi les $K$ du type voulu, puis les $n-k$ autres parmi les $N-K$ restants, sur $\binom Nn$ échantillons équiprobables.
+
+::: {#prp-hyper}
+## Moments
+
+Avec $p=\dfrac KN$, $q=1-p$ et $N\ge2$ : $E(X)=np$ et $V(X)=npq\,\dfrac{N-n}{N-1}$.
+:::
+
+::: {.proof}
+On tire les individus un par un. Soit $X_i=1$ si le $i$-ième est du type voulu. Par symétrie, chaque $X_i$ suit $\mathcal B(p)$ : $E(X)=np$. Toujours par symétrie, $c=\mathrm{Cov}(X_i,X_j)$ est le même pour tous $i\ne j$.
+
+Pour trouver $c$ sans calcul, on tire **toute** la population. La somme $X_1+\dots+X_N$ vaut toujours $K$ : sa variance est nulle. Donc $Npq+N(N-1)c=0$, et $c=-\frac{pq}{N-1}$. Pour $n$ tirages, $V(X)=npq+n(n-1)c=npq\left(1-\frac{n-1}{N-1}\right)$.
+:::
+
+La covariance est négative : tirer un individu du type voulu en laisse moins. Le facteur $\frac{N-n}{N-1}$ mesure ce que l'on gagne à ne pas remettre.
+
+::: {.lecture titre="la taille de la population compte peu"}
+Pour un échantillon de 1 000 personnes, le facteur vaut $0{,}99$ dans une ville de 100 000 habitants et $0{,}9999$ dans un pays de 10 millions. Dans les deux cas, on retrouve presque la variance binomiale $npq$. La précision d'un sondage dépend de $n$, presque pas de $N$. C'est l'idée la moins intuitive de la statistique, et l'une des plus utiles.
+:::
+
+```{=latex}
+\Needspace{7\baselineskip}
+```
+
+::: {#exm-sud7}
+## Des wilayas du Sud
+
+On tire 10 wilayas distinctes parmi les 48 de 2008, dont 9 sont au Sud. Quelle est la probabilité de n'en avoir aucune du Sud ? Comparer au tirage avec remise.
+:::
+
+**Résolution.** Sans remise : $\binom{39}{10}/\binom{48}{10}\approx0{,}097$. Avec remise : $\left(\frac{39}{48}\right)^{10}\approx0{,}125$. Ici, l'échantillon représente un cinquième de la population, et la différence se voit. Dans les deux cas, une fois sur dix environ, le Sud serait oublié : c'est pourquoi les enquêtes tirent séparément dans chaque zone. On appelle cela la **stratification**.
+
+::: {#exm-the}
+## La dame et le thé
+
+Une dame affirme distinguer si l'on a versé d'abord le thé ou le lait. Fisher lui présente huit tasses, quatre de chaque sorte, dans un ordre tiré au hasard ; elle doit désigner les quatre où le lait est venu en premier. Si elle répond au hasard, quelle est la probabilité qu'elle ait tout juste ? trois sur quatre au moins ?
+:::
+
+**Résolution.** Le nombre $X$ de tasses bien choisies suit la loi hypergéométrique avec $N=8$, $K=4$, $n=4$. $P(X=4)=\frac1{70}\approx0{,}014$ et $P(X=3)=\frac{4\times4}{70}\approx0{,}229$. Tout réussir serait surprenant pour quelqu'un qui devine. Trois sur quatre ne prouve rien : cela arrive une fois sur quatre, par chance.
+
+```r
+round(dbinom(0:2, 20, 0.1), 3); pbinom(2, 20, 0.1)
+round(c(sans = dhyper(0, 9, 39, 10), avec = dbinom(0, 10, 9 / 48)), 4)
+round(dhyper(0:4, 4, 4, 4), 4)
+set.seed(1935)
+x <- replicate(50000, sum(sample(48, 10) <= 9))
+round(c(moyenne = mean(x), exacte = 10 * 9 / 48, variance = var(x), exacte = 10 * 9 / 48 * 39 / 48 * 38 / 47), 3)
+#> [1] 0.122 0.270 0.285
+#> [1] 0.6769268
+#>   sans   avec
+#> 0.0972 0.1254
+#> [1] 0.0143 0.2286 0.5143 0.2286 0.0143
+#>  moyenne   exacte variance   exacte
+#>    1.868    1.875    1.217    1.232
+```
+
+En R, `dhyper(k, K, N - K, n)` demande les deux effectifs, pas le total. En Python, la fonction `hypergeom(N, K, n)` de `scipy.stats` demande le total. Se tromper d'ordre ne provoque aucune erreur, seulement un résultat faux.
+
+## Géométrique : attendre {#sec-geometrique}
+
+::: {#def-geometrique}
+## Loi géométrique
+
+Soit $p\in\left]0,1\right]$. $T$ suit la loi géométrique $\mathcal G(p)$ si $P(T=k)=q^{k-1}p$, pour $k=1,2,3,\dots$
+:::
+
+**La situation.** On répète des essais indépendants **jusqu'au** premier succès. Le nombre d'essais n'est plus fixé : c'est lui, le hasard.
+
+::: {#prp-geometrique}
+## Moments, queue, absence de mémoire
+
+1. $P(T>k)=q^k$, et $P(T>m+k\mid T>m)=P(T>k)$ si $p<1$.
+2. $E(T)=\dfrac1p$ et $V(T)=\dfrac q{p^2}$.
+:::
+
+::: {.proof}
+Le point 1 et l'espérance ont été démontrés ([exercice @exr-attente5] et [exemple @exm-attente6]). Pour la variance, on remarque que $T^2=\sum_{k=0}^{T-1}(2k+1)$, donc
+$$E(T^2)=\sum_{k\ge0}(2k+1)P(T>k)=2\sum_{k\ge0}kq^k+\sum_{k\ge0}q^k=\frac{2q}{p^2}+\frac1p.$$
+D'où $V(T)=\frac{2q}{p^2}+\frac1p-\frac1{p^2}=\frac{2q+p-1}{p^2}=\frac q{p^2}$.
+:::
+
+::: {#exm-appels7}
+## Chercher un client
+
+Un vendeur réussit un appel sur 20, indépendamment des autres. Combien d'appels doit-il prévoir en moyenne ? Quelle est la probabilité que 20 appels ne suffisent pas ? Quelle est la médiane ?
+:::
+
+**Résolution.** $E(T)=20$. $P(T>20)=0{,}95^{20}\approx0{,}358$ : plus d'une fois sur trois, 20 appels ne suffisent pas. La médiane est le plus petit $k$ tel que $1-0{,}95^k\ge0{,}5$ : $k\ge\frac{\ln0{,}5}{\ln0{,}95}\approx13{,}5$, donc 14. La moyenne est tirée vers la droite par quelques attentes très longues.
+
+::: {.attention titre="deux conventions"}
+Certains livres et logiciels comptent les **échecs** avant le succès, c'est-à-dire $T-1$, qui commence à 0. C'est le cas de `dgeom` en R : $P(T=k)$ s'écrit `dgeom(k - 1, p)`. En Python, `scipy.stats.geom` et `numpy` comptent les essais, à partir de 1. On vérifie toujours en calculant $P(T=1)$, qui doit valoir $p$.
+:::
+
+## Poisson : les événements rares {#sec-poisson}
+
+### La loi et ses moments
+
+::: {#def-poisson}
+## Loi de Poisson
+
+Soit $\lambda>0$. $X$ suit la loi de Poisson $\mathcal P(\lambda)$ si
+$$P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!},\qquad k=0,1,2,\dots$$
+:::
+
+La somme est 1, car $\sum_{k\ge0}\frac{\lambda^k}{k!}=e^\lambda$.
+
+::: {#thm-poissonlimite}
+## Limite de la loi binomiale
+
+Soit $X_n$ de loi $\mathcal B(n,p_n)$, avec $np_n\to\lambda>0$ quand $n\to+\infty$. Alors, pour tout $k$ fixé, $P(X_n=k)\to e^{-\lambda}\dfrac{\lambda^k}{k!}$.
+:::
+
+::: {.proof}
+$$\binom nkp_n^k(1-p_n)^{n-k}=\frac1{k!}\cdot\frac{n(n-1)\cdots(n-k+1)}{n^k}\cdot(np_n)^k\cdot(1-p_n)^n\cdot(1-p_n)^{-k}.$$
+Le deuxième facteur tend vers 1, le troisième vers $\lambda^k$. Comme $p_n\to0$, le dernier tend vers 1, et $n\ln(1-p_n)\sim-np_n\to-\lambda$, donc $(1-p_n)^n\to e^{-\lambda}$.
+:::
+
+**La situation.** On compte des événements qui ont **beaucoup d'occasions** d'arriver, avec à chaque fois une **très petite** probabilité, et à peu près sans lien entre eux : accidents, pannes, clients d'une heure, fautes de frappe, sinistres. On n'a besoin de connaître ni $n$ ni $p$, seulement leur produit.
+
+::: {#fig-limite}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=56mm,xmin=-.6,xmax=8.6,ymin=0,ymax=.33,xtick={0,...,8},ytick={0,.1,.2,.3},yticklabels={0,{0,1},{0,2},{0,3}},xlabel={valeur}]
+\addplot[ycomb,peche!70!orange2,line width=5pt] coordinates {(-.2,.1074)(.8,.2684)(1.8,.3020)(2.8,.2013)(3.8,.0881)(4.8,.0264)(5.8,.0055)(6.8,.0008)(7.8,.0001)};
+\addplot[ycomb,bleu,line width=5pt] coordinates {(0.05,.1326)(1.05,.2707)(2.05,.2734)(3.05,.1823)(4.05,.0902)(5.05,.0353)(6.05,.0114)(7.05,.0031)(8.05,.0007)};
+\addplot[ycomb,encre,line width=5pt] coordinates {(.3,.1353)(1.3,.2707)(2.3,.2707)(3.3,.1804)(4.3,.0902)(5.3,.0361)(6.3,.0120)(7.3,.0034)(8.3,.0009)};
+\fill[peche!70!orange2](axis cs:4.9,.262)rectangle(axis cs:5.15,.278);\node[font=\small,anchor=west]at(axis cs:5.2,.27){$\mathcal B(10;\,0{,}2)$};
+\fill[bleu](axis cs:4.9,.227)rectangle(axis cs:5.15,.243);\node[font=\small,anchor=west]at(axis cs:5.2,.235){$\mathcal B(100;\,0{,}02)$};
+\fill[encre](axis cs:4.9,.192)rectangle(axis cs:5.15,.208);\node[font=\small,anchor=west]at(axis cs:5.2,.2){$\mathcal P(2)$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Trois lois de même moyenne, 2. Avec 100 essais, la loi binomiale et celle de Poisson se distinguent à peine. L'[exercice @exr-lecam] borne l'écart.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#thm-poisson}
+## Propriétés de la loi de Poisson
+
+1. Si $X$ suit $\mathcal P(\lambda)$, alors $E(X)=\lambda$ et $V(X)=\lambda$.
+2. Si $X$ et $Y$ sont indépendantes, de lois $\mathcal P(\lambda)$ et $\mathcal P(\mu)$, alors $X+Y$ suit $\mathcal P(\lambda+\mu)$.
+3. (Tri) Si $X$ suit $\mathcal P(\lambda)$ et si chaque événement est classé « type 1 » avec la probabilité $p$, sinon « type 2 », indépendamment des autres et de $X$, alors les nombres $X_1$ et $X_2$ d'événements de chaque type sont **indépendants**, de lois $\mathcal P(\lambda p)$ et $\mathcal P(\lambda q)$.
+:::
+
+::: {.proof}
+*Point 1.* $E(X)=\sum_{k\ge1}e^{-\lambda}\frac{\lambda^k}{(k-1)!}=\lambda$. De même, $E(X(X-1))=\sum_{k\ge2}e^{-\lambda}\frac{\lambda^k}{(k-2)!}=\lambda^2$. Donc $V(X)=\lambda^2+\lambda-\lambda^2=\lambda$.
+
+*Point 2.* Par convolution et par la formule du binôme,
+$$P(X+Y=s)=\sum_{k=0}^se^{-\lambda}\frac{\lambda^k}{k!}\,e^{-\mu}\frac{\mu^{s-k}}{(s-k)!}=\frac{e^{-(\lambda+\mu)}}{s!}\sum_{k=0}^s\binom sk\lambda^k\mu^{s-k}=e^{-(\lambda+\mu)}\frac{(\lambda+\mu)^s}{s!}.$$
+
+*Point 3.* $P(X_1=i,X_2=j)=e^{-\lambda}\frac{\lambda^{i+j}}{(i+j)!}\binom{i+j}ip^iq^j=\left(e^{-\lambda p}\frac{(\lambda p)^i}{i!}\right)\left(e^{-\lambda q}\frac{(\lambda q)^j}{j!}\right)$. La loi conjointe est un produit.
+:::
+
+Le point 1 est la signature de la loi : **moyenne et variance égales**. Le point 3 surprend : si le nombre total était fixé, plus de type 1 voudrait dire moins de type 2.
+
+### Les chevaux de Bortkiewicz
+
+::: {#exm-chevaux}
+## Observé et attendu
+
+Avec $\lambda=0{,}61$, calculer les effectifs attendus sur 200 observations. Comparer la moyenne et la variance observées. L'année à quatre morts est-elle étonnante ?
+:::
+
+**Résolution.** On calcule $200\,e^{-0{,}61}\frac{0{,}61^k}{k!}$. Chaque terme se déduit du précédent en multipliant par $\frac{0{,}61}k$.
+
+| morts | 0 | 1 | 2 | 3 | 4 | 5 et plus |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| observé | 109 | 65 | 22 | 3 | 1 | 0 |
+| attendu | 108,7 | 66,3 | 20,2 | 4,1 | 0,6 | 0,1 |
+
+La moyenne observée est $0{,}61$ ; la variance, $\frac{65+4\times22+9\times3+16}{200}-0{,}61^2=0{,}98-0{,}372=0{,}608$. Elles sont presque égales. Une année à quatre morts ou plus était attendue $0{,}7$ fois sur 200 : en voir une n'a rien d'étonnant. **Il n'y avait pas de coupable à chercher.**
+
+::: {#fig-chevaux}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.72\linewidth,height=54mm,xmin=-.6,xmax=5.6,ymin=0,ymax=122,xtick={0,...,5},ytick={0,50,100},xlabel={morts dans l'année}]
+\addplot[ybar,bar width=26pt,fill=bleuclair,draw=bleu] coordinates {(0,109)(1,65)(2,22)(3,3)(4,1)(5,0)};
+\addplot[only marks,mark=*,mark size=2.4pt,orange2] coordinates {(0,108.7)(1,66.3)(2,20.2)(3,4.1)(4,.6)(5,.1)};
+\filldraw[fill=bleuclair,draw=bleu](axis cs:3,91)rectangle(axis cs:3.22,99);\node[font=\small,anchor=west]at(axis cs:3.25,95){observé};
+\fill[orange2](axis cs:3.11,80)circle(2.4pt);\node[font=\small,anchor=west]at(axis cs:3.25,80){loi $\mathcal P(0{,}61)$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux cents observations, un seul paramètre.
+:::
+
+::: {.attention titre="bien ajusté ne veut pas dire prouvé"}
+Bortkiewicz avait écarté quatre corps, dont la composition était différente. Avec les 14 corps, la moyenne est $0{,}70$ et la variance $0{,}76$ : un peu plus grande. L'écart est faible, mais il va dans le sens attendu quand on mélange des groupes inégaux ([proposition @prp-surdispersion]). Choisir les données qui entrent dans l'analyse fait partie de l'analyse ; il faut le dire, comme il l'a fait.
+:::
+
+```r
+d <- read.csv("donnees/ruades_1875_1894.csv")
+g <- subset(d, retenu == 1)$morts
+rbind(observe = table(factor(g, 0:5)), attendu = round(200 * dpois(0:5, mean(g)), 1))
+v <- function(x) mean(x^2) - mean(x)^2
+round(c(moyenne = mean(g), variance = v(g), moyenne14 = mean(d$morts), variance14 = v(d$morts)), 3)
+sort(tapply(d$morts, d$corps, sum), decreasing = TRUE)
+#>             0    1    2   3   4   5
+#> observe 109.0 65.0 22.0 3.0 1.0 0.0
+#> attendu 108.7 66.3 20.2 4.1 0.6 0.1
+#>    moyenne   variance  moyenne14 variance14
+#>      0.610      0.608      0.700      0.760
+#>   XI  XIV   VI    G    I    X   IX   II  III  VII    V   IV   XV VIII
+#>   25   24   17   16   16   15   13   12   12   12   11    8    8    7
+```
+
+```python
+import numpy as np
+from math import comb, exp, factorial
+P = lambda k, l: exp(-l) * l**k / factorial(k)
+B = lambda k, n, p: comb(n, k) * p**k * (1 - p) ** (n - k)
+print("n = 1000", [round(B(k, 1000, 0.002), 4) for k in range(5)])
+print("Poisson ", [round(P(k, 2), 4) for k in range(5)])
+rng = np.random.default_rng(1898)
+X = rng.poisson(5, 200_000); X1 = rng.binomial(X, 0.3); X2 = X - X1
+print(round(X1.mean(), 2), round(X1.var(), 2), round(np.corrcoef(X1, X2)[0, 1], 2))
+#> n = 1000 [0.1351, 0.2707, 0.2709, 0.1806, 0.0902]
+#> Poisson  [0.1353, 0.2707, 0.2707, 0.1804, 0.0902]
+#> 1.5 1.5 0.0
+```
+
+Dernière ligne : $X_1$ a pour moyenne et variance $1{,}5$, et n'est pas corrélée à $X_2$.
+
+## Choisir une loi {#sec-choisir}
+
+### Le bon réflexe
+
+On ne choisit pas une loi parce que la courbe ressemble. On la choisit parce que la **situation** correspond, puis on vérifie sur les données.
+
+| Loi | On compte... | $P(X=k)$ | $E(X)$ | $V(X)$ |
+|:--|:---|:-:|:-:|:-:|
+| $\mathcal B(n,p)$ | les succès en $n$ essais indépendants | $\binom nkp^kq^{n-k}$ | $np$ | $npq$ |
+| hypergéométrique | les succès en $n$ tirages sans remise | $\binom Kk\binom{N-K}{n-k}/\binom Nn$ | $np$ | $npq\,\frac{N-n}{N-1}$ |
+| $\mathcal G(p)$ | les essais jusqu'au premier succès | $q^{k-1}p$ | $1/p$ | $q/p^2$ |
+| $\mathcal P(\lambda)$ | des événements rares, sans nombre d'essais connu | $e^{-\lambda}\lambda^k/k!$ | $\lambda$ | $\lambda$ |
+
+: {tbl-colwidths="[17,34,24,9,16]"}
+
+::: {#exm-appels-centre}
+## Combien d'agents ?
+
+Un service reçoit en moyenne 3 appels urgents par heure. Proposer une loi. Combien d'appels faut-il pouvoir traiter pour suffire 95 heures sur 100 ?
+:::
+
+**Résolution.** Beaucoup de personnes pourraient appeler, chacune avec une faible probabilité : on propose $\mathcal P(3)$. On cumule : $F(5)\approx0{,}916$ et $F(6)\approx0{,}966$. Il faut pouvoir en traiter 6, le double de la moyenne. Pour un service quatre fois plus grand ($\lambda=12$), le même calcul donne 18, et non 24 : c'est l'avantage de la taille, **si** les appels sont indépendants.
+
+### Quand la variance dépasse la moyenne
+
+::: {#prp-surdispersion}
+## Surdispersion
+
+On suppose que le paramètre est lui-même au hasard : $\Lambda$ est une variable positive, et, sachant $\Lambda=\lambda$, $X$ suit $\mathcal P(\lambda)$. Alors
+$$E(X)=E(\Lambda),\qquad V(X)=E(\Lambda)+V(\Lambda)\ \ge\ E(X).$$
+:::
+
+::: {.proof}
+$E(X\mid\Lambda)=\Lambda$, donc $E(X)=E(\Lambda)$. Le [théorème @thm-prevision] donne $V(X)=V(E(X\mid\Lambda))+E\left[(X-\Lambda)^2\right]$. Sachant $\Lambda=\lambda$, l'espérance de $(X-\lambda)^2$ est la variance de $\mathcal P(\lambda)$, soit $\lambda$. Le dernier terme est donc $E(\Lambda)$.
+:::
+
+::: {.application titre="compter en économétrie"}
+Le nombre de brevets d'une entreprise, de visites chez le médecin, de grèves dans une année : on les étudie par la **régression de Poisson**, où $\lambda$ dépend des variables explicatives. Très souvent, la variance observée dépasse la moyenne, car les individus diffèrent par des traits que l'on n'a pas mesurés. Négliger cette surdispersion fait croire à des effets qui n'existent pas. On utilise alors la loi binomiale négative ([exercice @exr-negbin]).
+:::
+
+```r
+set.seed(1931)
+n <- 1e5
+lambda <- sample(c(0.5, 1.5), n, replace = TRUE)
+x <- rpois(n, lambda); y <- rpois(n, 1)
+round(rbind(melange = c(moy = mean(x), var = var(x), zeros = mean(x == 0)),
+            poisson = c(mean(y), var(y), mean(y == 0))), 2)
+c(q3 = qpois(0.95, 3), q12 = qpois(0.95, 12))
+#>          moy  var zeros
+#> melange 1.01 1.26  0.41
+#> poisson 1.00 1.01  0.37
+#>  q3 q12
+#>   6  18
+```
+
+```python
+import numpy as np
+def ajuste(x):
+    m, v = float(x.mean()), float(x.var())
+    return round(m, 2), round(v, 2), round(v / m, 2)
+rng = np.random.default_rng(1868)
+print("indépendants ", ajuste(rng.poisson(4, 5000)))
+print("groupes      ", ajuste(rng.poisson(rng.choice([2, 6], 5000))))
+print("contagion    ", ajuste(np.array([rng.poisson(1, k).sum() + k for k in rng.poisson(2, 5000)])))
+print("nombre fixé  ", ajuste(rng.binomial(8, 0.5, 5000)))
+#> indépendants  (3.95, 3.94, 1.0)
+#> groupes       (4.02, 7.93, 1.97)
+#> contagion     (4.04, 10.11, 2.5)
+#> nombre fixé   (4.02, 1.97, 0.49)
+```
+
+Les quatre lignes ont la même moyenne, 4. Le rapport variance sur moyenne les distingue : près de 1 pour Poisson, au-dessus quand il y a des groupes ou de la contagion, au-dessous quand le nombre d'essais est limité.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Pour... | on... |
+|:--|:--|
+| reconnaître une loi binomiale | vérifie : $n$ fixé, deux issues, même $p$, indépendance |
+| choisir entre binomiale et hypergéométrique | regarde si l'on remet, et si $n/N$ est petit |
+| traiter une attente | utilise $P(T>k)=q^k$ ([proposition @prp-geometrique]) |
+| simplifier une binomiale avec $n$ grand et $p$ petit | passe à $\mathcal P(np)$ ([théorème @thm-poissonlimite]) |
+| additionner des comptages indépendants | ajoute les $\lambda$ ([théorème @thm-poisson]) |
+| séparer un comptage en types | multiplie $\lambda$ par chaque proportion ([théorème @thm-poisson]) |
+| vérifier une loi de Poisson | compare moyenne et variance, puis les effectifs ([exemple @exm-chevaux]) |
+| expliquer une variance trop grande | cherche des groupes ou de la contagion ([proposition @prp-surdispersion]) |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices7}
+
+### Reconnaître et calculer
+
+::: {#exr-reconnaitre7}
+## Quelle loi ?
+
+Donner la loi, avec ses paramètres, ou dire pourquoi aucune ne convient.
+
+1. Le nombre de filles dans une famille de 5 enfants, si chaque naissance donne une fille avec la probabilité $0{,}49$.
+2. Le nombre de femmes dans un comité de 4 personnes tiré au sort parmi 12 femmes et 18 hommes.
+3. Le nombre de lancers d'un dé jusqu'au premier six.
+4. Le nombre de fautes dans une page, s'il y en a en moyenne une toutes les deux pages.
+5. Le nombre de jours de pluie en avril à Béjaïa.
+:::
+
+**Solution.**
+
+1. $\mathcal B(5;\,0{,}49)$, si les naissances sont indépendantes.
+2. Hypergéométrique, avec $N=30$, $K=12$, $n=4$.
+3. $\mathcal G\left(\frac16\right)$.
+4. $\mathcal P(0{,}5)$ : beaucoup de caractères, une faible probabilité de faute pour chacun.
+5. Aucune de façon évidente. $n=30$ est fixé, mais la pluie d'un jour rend plus probable celle du lendemain : il n'y a pas indépendance. La binomiale aurait la bonne moyenne, et une variance trop petite.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-audit7}
+## Un audit
+
+Un dossier contient 50 factures, dont 5 fausses. Un auditeur en contrôle 10, choisies au hasard, sans remise.
+
+1. Quelle est la probabilité qu'il n'en trouve aucune fausse ? Comparer à l'approximation binomiale.
+2. On donne $\binom{45}{22}\big/\binom{50}{22}\approx0{,}046$ et $\binom{45}{21}\big/\binom{50}{21}\approx0{,}056$. Combien doit-il en contrôler pour avoir au moins 95 % de chances d'en trouver une ?
+:::
+
+**Solution.**
+
+1. $\binom{45}{10}/\binom{50}{10}\approx0{,}311$, contre $0{,}9^{10}\approx0{,}349$. Sans remise, chaque contrôle apprend un peu plus.
+2. 22 factures, soit 44 % du dossier. Une fraude rare se cache facilement.
+
+::: {#exr-zero7}
+## Aucun accident
+
+Un nouveau procédé a été utilisé 300 fois, sans aucun accident.
+
+1. Si la probabilité d'accident était $p$, quelle serait celle d'observer cela ?
+2. Pour quelles valeurs de $p$ cette probabilité est-elle d'au moins $0{,}05$ ? Utiliser $\ln(1-p)\approx-p$ et $\ln0{,}05\approx-3$.
+3. Énoncer la « règle de trois ».
+:::
+
+**Solution.**
+
+1. $(1-p)^{300}$.
+2. $300\ln(1-p)\ge\ln0{,}05$, soit $p\le\frac3{300}=1\ \%$ environ. Zéro accident observé reste compatible avec un accident sur cent.
+3. Après $n$ essais sans événement, les valeurs de $p$ jusqu'à $\frac3n$ environ restent plausibles. « Jamais vu » ne veut pas dire « impossible ».
+
+::: {#exr-fautes7}
+## Les fautes de frappe
+
+Le nombre de fautes par page suit $\mathcal P(0{,}5)$, indépendamment d'une page à l'autre.
+
+1. Quelle est la probabilité qu'une page soit sans faute ?
+2. Quelle est la loi du nombre total de fautes dans un chapitre de 10 pages ? Quelle est la probabilité que le chapitre soit sans faute ?
+3. Quelle est la loi du nombre de pages sans faute ? son espérance ?
+4. Un correcteur trouve chaque faute avec la probabilité $0{,}8$. Quelle est la loi du nombre de fautes restantes dans le chapitre ?
+:::
+
+**Solution.**
+
+1. $e^{-0{,}5}\approx0{,}607$.
+2. $\mathcal P(5)$ ; $e^{-5}\approx0{,}0067$.
+3. $\mathcal B(10;\,0{,}607)$, d'espérance $6{,}07$.
+4. $\mathcal P(5\times0{,}2)=\mathcal P(1)$, d'après le tri. Et le nombre de fautes **trouvées** n'apprend rien sur celui des fautes restantes, si $\lambda$ et l'efficacité du correcteur sont connus.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Combiner
+
+::: {#exr-clients7}
+## Visiteurs et acheteurs
+
+Une boutique reçoit un nombre de visiteurs de loi $\mathcal P(20)$ par heure. Chacun achète avec la probabilité $0{,}3$, indépendamment.
+
+1. Quelle est la loi du nombre d'acheteurs ? son écart-type ?
+2. On sait qu'il y a eu 9 acheteurs. Quelle est l'espérance du nombre de visiteurs ?
+3. On sait qu'il y a eu 30 visiteurs. Quelle est la loi du nombre d'acheteurs ?
+:::
+
+**Solution.**
+
+1. $\mathcal P(6)$, d'écart-type $\sqrt6\approx2{,}45$.
+2. Le nombre de non-acheteurs suit $\mathcal P(14)$, et il est indépendant : $9+14=23$.
+3. $\mathcal B(30;\,0{,}3)$, d'espérance 9. Les deux questions semblent symétriques ; elles ne le sont pas.
+
+::: {#exr-melange7}
+## Bons et mauvais conducteurs
+
+Dans une population, la moitié des conducteurs a un nombre annuel d'accidents de loi $\mathcal P(0{,}5)$, l'autre moitié de loi $\mathcal P(1{,}5)$. On choisit un conducteur au hasard.
+
+1. Calculer l'espérance et la variance de son nombre $X$ d'accidents.
+2. Calculer $P(X=0)$, et comparer à la loi de Poisson de même moyenne.
+3. Il n'a eu aucun accident. Quelle est la probabilité qu'il soit du premier groupe ? En déduire l'espérance de son nombre d'accidents l'année suivante.
+:::
+
+**Solution.**
+
+1. $E(X)=1$ ; $V(X)=1+0{,}25=1{,}25$, car $V(\Lambda)=0{,}5^2$.
+2. $\frac12(e^{-0{,}5}+e^{-1{,}5})\approx0{,}415$, contre $e^{-1}\approx0{,}368$ : le mélange produit plus de zéros, et aussi plus de grandes valeurs.
+3. $\frac{0{,}607}{0{,}607+0{,}223}\approx0{,}731$. Espérance : $0{,}731\times0{,}5+0{,}269\times1{,}5\approx0{,}77$. C'est le principe du **bonus** des assureurs : le passé n'influence pas l'avenir, il renseigne sur le conducteur.
+
+::: {#exr-comparer7}
+## Avant et après
+
+$X$ et $Y$ sont indépendantes, de lois $\mathcal P(\lambda)$ et $\mathcal P(\mu)$.
+
+1. Montrer que, sachant $X+Y=n$, $X$ suit $\mathcal B\left(n,\frac\lambda{\lambda+\mu}\right)$.
+2. Un carrefour a connu 9 accidents l'année précédant des travaux, et 3 l'année suivante. Si les travaux n'avaient rien changé ($\lambda=\mu$), quelle serait la probabilité d'un partage au moins aussi favorable, sachant qu'il y a eu 12 accidents ?
+3. On avait choisi ce carrefour **parce qu'**il avait connu beaucoup d'accidents. Que faut-il craindre ?
+:::
+
+**Solution.**
+
+1. $\frac{P(X=k)P(Y=n-k)}{P(X+Y=n)}=\frac{e^{-\lambda}\frac{\lambda^k}{k!}\,e^{-\mu}\frac{\mu^{n-k}}{(n-k)!}}{e^{-(\lambda+\mu)}\frac{(\lambda+\mu)^n}{n!}}=\binom nk\left(\frac\lambda{\lambda+\mu}\right)^k\left(\frac\mu{\lambda+\mu}\right)^{n-k}$.
+2. $\frac{220+66+12+1}{4096}\approx0{,}073$. Une fois sur quatorze, sans aucun effet : l'indice est faible.
+3. La **régression vers la moyenne** : un carrefour choisi pour son année exceptionnelle fera presque sûrement mieux l'année suivante, travaux ou non. Il fallait un groupe de comparaison.
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-lecam] | Distance entre lois | L'erreur de l'approximation de Poisson |
+| [-@exr-sansmemoire] | Équation fonctionnelle | La seule loi sans mémoire |
+| [-@exr-multinomiale] | Dénombrement, covariance | La loi de plusieurs catégories |
+| [-@exr-negbin] | Somme d'attentes | La loi binomiale négative |
+| [-@exr-hashage] | Poisson, indicatrices | Le remplissage d'une table |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-lecam}
+## L'inégalité de Le Cam
+
+On reprend la distance $d(p,q)=\frac12\sum_x|p(x)-q(x)|$ de l'[exercice @exr-variation], étendue aux lois sur $\mathbb N$.
+
+1. Montrer que la distance entre $\mathcal B(p)$ et $\mathcal P(p)$ est $p\,(1-e^{-p})$, et qu'elle est au plus $p^2$.
+2. Soit $a,a',b,b'$ des lois sur $\mathbb N$, et $a*b$ la loi de la somme de deux variables indépendantes de lois $a$ et $b$. Montrer que $d(a*b,\,a'*b)\le d(a,a')$, puis que $d(a*b,\,a'*b')\le d(a,a')+d(b,b')$.
+3. En déduire que la distance entre $\mathcal B(n,p)$ et $\mathcal P(np)$ est au plus $np^2$. Application : $n=1\,000$, $p=0{,}002$.
+:::
+
+**Solution.**
+
+1. La loi de Bernoulli ne dépasse celle de Poisson qu'en 1 : en 0, $1-p\le e^{-p}$ ; en $k\ge2$, elle est nulle. La distance est donc $p-pe^{-p}$, et $1-e^{-p}\le p$.
+2. $\sum_s\left|\sum_x(a(x)-a'(x))\,b(s-x)\right|\le\sum_x|a(x)-a'(x)|\sum_sb(s-x)=\sum_x|a(x)-a'(x)|$. Puis on intercale $a'*b$ et l'on applique l'inégalité triangulaire.
+3. On ajoute $n$ variables : la somme des distances est au plus $n\,p^2$. Ici, $0{,}004$ : aucune probabilité calculée avec la loi de Poisson n'est fausse de plus de $0{,}004$. La preuve marche encore si les $p_i$ sont **différents**, avec la borne $\sum_ip_i^2$ : c'est ce que Bortkiewicz avait compris.
+
+::: {#exr-sansmemoire}
+## La seule loi sans mémoire
+
+$T$ prend ses valeurs dans $\{1,2,3,\dots\}$, avec $0<P(T=1)<1$ et $P(T>m+k)=P(T>m)\,P(T>k)$ pour tous entiers $m,k\ge0$.
+
+1. Montrer que $T$ suit une loi géométrique.
+2. La durée de vie d'une ampoule, d'un être humain, d'une entreprise est-elle sans mémoire ?
+:::
+
+**Solution.**
+
+1. Soit $q=P(T>1)\in\left]0,1\right[$. Avec $m=1$, par récurrence, $P(T>k)=q^k$. Donc $P(T=k)=q^{k-1}-q^k=q^{k-1}(1-q)$.
+2. Une ampoule s'use : avoir duré est mauvais signe. Pour un nouveau-né ou une jeune entreprise, avoir survécu aux premiers temps est plutôt bon signe. L'absence de mémoire est la frontière entre ces deux cas ; elle sert de point de comparaison dans l'étude des durées, par exemple celle du chômage.
+
+::: {#exr-multinomiale}
+## Plusieurs catégories
+
+On répète $n$ fois, indépendamment, une expérience à $r$ issues de probabilités $p_1,\dots,p_r$. Soit $N_i$ le nombre de fois où l'issue $i$ arrive.
+
+1. Montrer que $P(N_1=n_1,\dots,N_r=n_r)=\dfrac{n!}{n_1!\cdots n_r!}\,p_1^{n_1}\cdots p_r^{n_r}$, si $n_1+\dots+n_r=n$.
+2. Quelle est la loi de $N_i$ ? celle de $N_i+N_j$ ?
+3. En déduire que $\mathrm{Cov}(N_i,N_j)=-n\,p_ip_j$ pour $i\ne j$.
+:::
+
+**Solution.**
+
+1. Une suite donnée a la probabilité $p_1^{n_1}\cdots p_r^{n_r}$ ; le nombre de suites est celui des anagrammes ([proposition @prp-anagrammes]).
+2. $\mathcal B(n,p_i)$ et $\mathcal B(n,p_i+p_j)$ : on regroupe les issues.
+3. $2\,\mathrm{Cov}=n(p_i+p_j)(1-p_i-p_j)-np_i(1-p_i)-np_j(1-p_j)=-2np_ip_j$. C'est la loi des effectifs d'un tableau, et des mots d'un texte de longueur $n$.
+
+::: {#exr-negbin}
+## La loi binomiale négative
+
+Soit $T_r$ le rang du $r$-ième succès, dans des essais indépendants de probabilité $p\in\left]0,1\right[$, et $Y=T_r-r$ le nombre d'échecs qui le précèdent.
+
+1. Montrer que $P(T_r=k)=\binom{k-1}{r-1}p^rq^{k-r}$ pour $k\ge r$.
+2. En écrivant $T_r$ comme une somme, calculer $E(T_r)$ et $V(T_r)$.
+3. Calculer $E(Y)$ et $V(Y)$. Montrer que $V(Y)>E(Y)$.
+:::
+
+**Solution.**
+
+1. Il faut $r-1$ succès dans les $k-1$ premiers essais, puis un succès.
+2. $T_r$ est la somme de $r$ attentes indépendantes de loi $\mathcal G(p)$ : $\frac rp$ et $\frac{rq}{p^2}$. Ces attentes sont indépendantes, car elles portent sur des essais différents : $P(G_1=k_1,\dots,G_r=k_r)=\prod_iq^{k_i-1}p$.
+3. $E(Y)=\frac{rq}p$ et $V(Y)=\frac{rq}{p^2}=\frac{E(Y)}p>E(Y)$. Deux paramètres permettent de régler séparément la moyenne et la variance : c'est la loi des comptages **surdispersés**.
+
+::: {#exr-hashage}
+## Remplir une table
+
+On range $n$ clés dans $n$ cases, chacune au hasard, indépendamment.
+
+1. Quelle est la loi du nombre $X$ de clés dans une case donnée ? Quelle loi l'approche quand $n$ est grand ?
+2. Quelle proportion des cases reste vide, en moyenne, quand $n\to+\infty$ ?
+3. On tire $n$ lignes **avec remise** dans un tableau de $n$ lignes. Quelle proportion des lignes n'est jamais tirée ?
+:::
+
+**Solution.**
+
+1. $\mathcal B\left(n,\frac1n\right)$, proche de $\mathcal P(1)$.
+2. Le nombre moyen de cases vides est $n\left(1-\frac1n\right)^n$ ; la proportion tend vers $e^{-1}\approx0{,}368$.
+3. C'est le même problème : environ 37 %. Ce tirage s'appelle un **bootstrap**. Dans une forêt aléatoire, les 37 % de lignes laissées de côté par chaque arbre servent à l'évaluer, sans données supplémentaires.
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. La somme de deux variables binomiales indépendantes est toujours binomiale.
+2. Une variable de loi de Poisson peut dépasser n'importe quel entier.
+3. Si $X$ suit $\mathcal P(\lambda)$, alors $2X$ suit $\mathcal P(2\lambda)$.
+4. Sans remise, le nombre de succès varie moins qu'avec remise.
+5. Après 10 échecs, un premier succès de loi géométrique est plus proche.
+6. Si $X$ suit $\mathcal B(n,p)$, alors $n-X$ suit $\mathcal B(n,1-p)$.
+7. Un sondage de 1 000 personnes est dix fois moins précis dans un pays dix fois plus peuplé.
+8. Si la variance d'un comptage est le triple de sa moyenne, la loi de Poisson convient.
+
+**Corrigé.** 1. Faux : il faut le même $p$. 2. Vrai : toutes les probabilités sont strictement positives. 3. Faux : $2X$ ne prend que des valeurs paires, et sa variance est $4\lambda$. 4. Vrai si $n\ge2$ et $0<p<1$ : [proposition @prp-hyper]. 5. Faux : absence de mémoire. 6. Vrai : on compte les échecs. 7. Faux : la précision dépend de $n$. 8. Faux : elles devraient être égales.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On lance un dé régulier.
+
+1. Quelle est la probabilité d'obtenir exactement deux six en 5 lancers ? (5 points)
+2. Quelle est la probabilité qu'il faille plus de 4 lancers pour voir le premier six ? (5 points)
+3. Combien de lancers faut-il en moyenne pour voir trois six ? Quel est l'écart-type de ce nombre ? (6 points)
+4. On lance 5 dés, 100 fois de suite, et l'on compte les « cinq six ». Quelle loi simple approche ce nombre ? (4 points)
+
+**Corrigé.** 1. $\binom52\left(\frac16\right)^2\left(\frac56\right)^3\approx0{,}161$. 2. $\left(\frac56\right)^4\approx0{,}482$. 3. $3\times6=18$ ; variance $3\times\frac{5/6}{1/36}=90$, écart-type $\approx9{,}5$. 4. $\mathcal B\left(100,\frac1{7776}\right)$, proche de $\mathcal P(0{,}0129)$ : presque toujours 0.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Un carton contient 12 ampoules, dont 3 défectueuses. On en prend 4 au hasard, sans remise. Soit $X$ le nombre d'ampoules défectueuses.
+
+1. Donner la loi de $X$ et calculer ses quatre probabilités. (3 points)
+2. Calculer $E(X)$ et $V(X)$. (2 points)
+3. Reprendre $P(X=0)$ pour un tirage avec remise. Expliquer le sens de l'écart. (2 points)
+
+**Exercice 2 (7 points).** Soit $X$ de loi $\mathcal P(\lambda)$.
+
+1. Démontrer que $E(X)=V(X)=\lambda$. (3 points)
+2. Démontrer que la somme de deux variables de Poisson indépendantes suit une loi de Poisson. (2 points)
+3. Montrer que $E\left(\frac1{X+1}\right)=\frac{1-e^{-\lambda}}\lambda$. (2 points)
+
+**Exercice 3 (6 points).** Un tronçon de route connaît en moyenne 2 accidents par mois ; on suppose la loi de Poisson et l'indépendance entre les mois.
+
+1. Quelle est la probabilité d'un mois sans accident ? d'au moins un tel mois dans l'année ? (2 points)
+2. Donner la loi, l'espérance et l'écart-type du nombre annuel d'accidents. (2 points)
+3. On compte 34 accidents une année. À combien d'écarts-types de la moyenne est-ce ? Quelle hypothèse du modèle pourrait être fausse ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. Hypergéométrique, $N=12$, $K=3$, $n=4$, sur $\binom{12}4=495$ : $\frac{126}{495}\approx0{,}255$ ; $\frac{252}{495}\approx0{,}509$ ; $\frac{108}{495}\approx0{,}218$ ; $\frac9{495}\approx0{,}018$. 2. $4\times\frac14=1$ ; $4\times\frac14\times\frac34\times\frac8{11}\approx0{,}545$. 3. $0{,}75^4\approx0{,}316$. Sans remise, chaque bonne ampoule retirée rend la suivante plus souvent mauvaise.
+
+*Exercice 2.* 1 et 2. Voir le [théorème @thm-poisson]. 3. $\sum_k\frac{e^{-\lambda}\lambda^k}{(k+1)!}=\frac{e^{-\lambda}}\lambda\sum_{j\ge1}\frac{\lambda^j}{j!}=\frac{e^{-\lambda}}\lambda(e^\lambda-1)$.
+
+*Exercice 3.* 1. $e^{-2}\approx0{,}135$ ; $1-0{,}865^{12}\approx0{,}825$. 2. $\mathcal P(24)$ ; 24 ; $4{,}9$. 3. $\frac{10}{4{,}9}\approx2$ : inhabituel, sans être exceptionnel. Le paramètre a pu changer (trafic, météo), ou les accidents se provoquer les uns les autres.
+
+### Problème : la réserve d'un assureur {.unnumbered}
+
+Un assureur a 10 000 clients. Chacun a un sinistre dans l'année avec la probabilité $0{,}002$. Le montant d'un sinistre a pour espérance 50 et pour écart-type 30 (en milliers de dinars). Tout est indépendant.
+
+1. Quelle loi proposer pour le nombre $N$ de sinistres ?
+2. Soit $S$ le total à payer. Calculer $E(S)$ et $V(S)$, à l'aide de l'[exercice @exr-wald]. Montrer que, si $N$ suit $\mathcal P(\lambda)$ et si un montant $M$ a un carré d'espérance finie, $V(S)=\lambda\,E(M^2)$.
+3. Calculer le rapport $\sigma(S)/E(S)$. Que devient-il avec 40 000 clients ?
+4. En réalité, une année sur deux est sèche ($\lambda=10$) et une sur deux pluvieuse ($\lambda=30$). Calculer $V(N)$, $V(S)$ et le rapport du point 3. Refaire le calcul avec 40 000 clients ($\lambda=40$ ou $120$).
+5. Conclure : quels risques un assureur peut-il faire disparaître en grandissant ?
+
+**Corrigé.**
+
+1. $\mathcal B(10\,000;\,0{,}002)$, très proche de $\mathcal P(20)$ : l'écart est au plus $np^2=0{,}04$.
+2. $E(S)=50\times20=1\,000$. $V(S)=\lambda\,V(M)+\lambda\,E(M)^2=\lambda\,E(M^2)=20\times(900+2\,500)=68\,000$, écart-type $\approx261$.
+3. $0{,}26$. Avec $\lambda=80$ : $\frac{\sqrt{272\,000}}{4\,000}\approx0{,}13$. Quatre fois plus de clients, deux fois moins de risque relatif.
+4. $V(N)=20+100=120$ ; $V(S)=900\times20+2\,500\times120=318\,000$, rapport $0{,}56$. Avec 40 000 clients : $V(N)=80+1\,600=1\,680$, $V(S)=72\,000+4\,200\,000$, rapport $\frac{2\,067}{4\,000}\approx0{,}52$.
+5. Le risque **individuel** disparaît par le nombre. Le risque **commun**, la pluie qui touche tout le monde, reste entier : grandir n'a presque rien changé. Il faut l'assurer ailleurs, chez un réassureur ou dans une autre région. La moyenne des sinistres, seule, ne disait rien de tout cela.
+
+```r
+set.seed(1893)
+simule <- function(lambdas, B = 40000) {
+  N <- rpois(B, sample(rep(lambdas, 2), B, replace = TRUE))
+  S <- sapply(N, function(n) sum(sample(c(20, 80), n, replace = TRUE)))
+  c(E = mean(S), rapport = sd(S) / mean(S), q99 = unname(quantile(S, 0.99))) }
+round(rbind(stable10 = simule(20), stable40 = simule(80), pluie10 = simule(c(10, 30)), pluie40 = simule(c(40, 120))), 2)
+#>                E rapport  q99
+#> stable10 1001.36    0.26 1660
+#> stable40 3998.43    0.13 5260
+#> pluie10  1004.52    0.56 2200
+#> pluie40  4007.69    0.52 7380
+```
+
+```python
+from math import comb, exp
+B = lambda k, n, p: comb(n, k) * p**k * (1 - p) ** (n - k)
+def distance(n, p, K=40):
+    poi, d, s = exp(-n * p), 0.0, 0.0
+    for k in range(min(n, K) + 1):
+        d += abs(B(k, n, p) - poi); s += poi; poi *= n * p / (k + 1)
+    return 0.5 * (d + 1 - s)
+for n, p in ((10, 0.2), (100, 0.02), (500, 0.004)):
+    print(n, p, "distance", round(distance(n, p), 5), " borne", round(n * p * p, 4))
+#> 10 0.2 distance 0.0522  borne 0.4
+#> 100 0.02 distance 0.00457  borne 0.04
+#> 500 0.004 distance 0.0009  borne 0.008
+```
+
+Le bloc R prend des sinistres de 20 ou 80, à parts égales : espérance 50, écart-type 30. La dernière colonne est la réserve qui suffit 99 années sur 100. Le bloc Python compare la distance exacte entre la loi binomiale et celle de Poisson à la borne de Le Cam.
