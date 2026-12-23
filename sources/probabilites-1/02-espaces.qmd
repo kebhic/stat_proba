@@ -1,0 +1,771 @@
+# Espaces probabilisés {#sec-espaces}
+
+On lance une pièce deux fois. On gagne si « face » apparaît au moins une fois. Quelle est la probabilité de gagner ?
+
+En 1754, dans l'*Encyclopédie*, d'Alembert répond : deux sur trois. Si la première pièce donne face, le jeu est fini. Il y a donc trois cas, « face », « pile puis face », « pile puis pile »,
+et deux sont gagnants. Laplace répond : trois sur quatre. Il compte quatre cas, face–face, face–pile, pile–face, pile–pile, et trois sont gagnants [@dalembert1754; @laplace1814].
+
+Tous deux ont bien compté. Ils ne sont pas d'accord sur ce que l'on a le **droit** de compter. Ce chapitre fixe les règles. Elles tiennent en deux lignes, écrites par Kolmogorov en 1933, et
+tout le reste du livre en découle.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=37mm,minimum height=14mm,font=\small},>={Stealth}]
+\node[b](o) at (-5,0){\textbf{Univers} $\Omega$\\tout ce qui peut arriver};
+\node[b](a) at (0,0){\textbf{Événements}\\des parties de $\Omega$};
+\node[b,fill=peche](p) at (5,0){\textbf{Probabilité} $P$\\deux axiomes};
+\node[b](e) at (-5,-2.4){\textbf{Cas égaux}\\compter};
+\node[b](q) at (0,-2.4){\textbf{Poids inégaux}\\additionner};
+\node[b](i) at (5,-2.4){\textbf{Une infinité de cas}\\sommer une série};
+\draw[->](o)--(a);\draw[->](a)--(p);\draw[->](p)--(e.north east);\draw[->](p)--(q);\draw[->](p)--(i);
+\end{tikzpicture}
+```
+
+Carte du chapitre. En haut, le vocabulaire et les règles ; en bas, les trois façons de s'en servir.
+:::
+
+::: {.reperes titre="de la table de jeu aux axiomes"}
+**Vers 1620.** On demande à Galilée pourquoi, avec trois dés, la somme 10 sort plus souvent que la somme 9, alors que chacune s'écrit de six façons. Il compte les 216 lancers [@galilee_des].
+
+**1754.** D'Alembert publie l'article « Croix ou pile » et sa réponse, deux tiers [@dalembert1754].
+
+**1814.** Laplace définit la probabilité par le rapport des cas favorables aux cas possibles, et ajoute aussitôt une condition : que ces cas soient **également possibles** [@laplace1814].
+
+**1933.** Kolmogorov fonde la théorie sur des axiomes, comme Euclide l'avait fait pour la géométrie [@kolmogorov1933; @mactutor_kolmogorov].
+:::
+
+```{=latex}
+\begin{portrait}{celui qui donna des axiomes au hasard}{AK}{\textbf{A. N. Kolmogorov}\\1903–1987\\[3pt]Tambov, Moscou}\tcblower
+```
+
+Orphelin de mère à la naissance, Kolmogorov est élevé par sa tante. Il est un temps contrôleur dans les trains, puis étudie à Moscou les mathématiques, la métallurgie et l'histoire russe. Il
+devient professeur en 1931. Il travaille aussi sur la turbulence et les systèmes dynamiques [@mactutor_kolmogorov].
+
+**Dans ce chapitre.** Son livre de 1933 ne dit pas ce qu'**est** une probabilité. Il dit à quelles règles elle doit obéir. C'est ce qui a mis fin à deux siècles de disputes comme celle de d'Alembert.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le vocabulaire {#sec-vocabulaire}
+
+::: {#def-univers}
+## Univers, événement
+
+Une **expérience aléatoire** est une expérience dont on ne peut prévoir le résultat, mais dont on connaît tous les résultats possibles. L'**univers** $\Omega$ est l'ensemble de ces résultats. Un **événement** est une partie de $\Omega$. Il **se réalise** si le résultat de l'expérience lui appartient.
+:::
+
+Dans tout ce livre, $\Omega$ est **fini ou dénombrable** : on peut numéroter ses éléments, $\omega_1,\omega_2,\dots$ Toute partie de $\Omega$ est alors un événement.
+
+::: {#tbl-dictionnaire tbl-colwidths="[24,36,40]"}
+
+| Ensembles | Événements | Pour un dé, avec $A=\{2,4,6\}$ et $B=\{5,6\}$ |
+|:--|:--|:--|
+| $\Omega$ | événement certain | $\{1,2,3,4,5,6\}$ |
+| $\emptyset$ | événement impossible | « obtenir 7 » |
+| $A^c$ | contraire de $A$ | « obtenir un nombre impair » |
+| $A\cup B$ | $A$ ou $B$, ou les deux | $\{2,4,5,6\}$ |
+| $A\cap B$ | $A$ et $B$ | $\{6\}$ |
+| $A\cap B=\emptyset$ | $A$ et $B$ incompatibles | faux ici |
+| $A\subset B$ | $A$ entraîne $B$ | faux ici |
+
+Le dictionnaire. Traduire une phrase en ensembles, c'est déjà la moitié du travail.
+:::
+
+Deux égalités, dites de De Morgan, reviennent sans cesse : $(A\cup B)^c=A^c\cap B^c$ et $(A\cap B)^c=A^c\cup B^c$. Le contraire de « au moins un » est « aucun » ; le contraire de « tous » est « au moins un ne… pas ».
+
+::: {.attention titre="l'univers est un choix"}
+Pour deux lancers d'une pièce, on peut prendre $\{FF,FP,PF,PP\}$, ou bien $\{0,1,2\}$, le nombre de faces, ou encore les trois cas de d'Alembert. Aucun n'est faux. Mais ils ne se prêtent pas tous au même calcul. Un bon univers est assez **détaillé** pour que l'on sache donner une probabilité à chacun de ses éléments.
+:::
+
+## Les axiomes {#sec-axiomes}
+
+::: {#def-probabilite}
+## Probabilité
+
+Une **probabilité** sur $\Omega$ est une fonction $P$ qui associe à chaque événement un nombre $P(A)\ge0$, et telle que
+
+1. $P(\Omega)=1$ ;
+2. pour toute suite $A_1,A_2,\dots$ d'événements **deux à deux incompatibles**, $P\Bigl(\displaystyle\bigcup_{k\ge1}A_k\Bigr)=\sum_{k\ge1}P(A_k)$.
+
+Le couple $(\Omega,P)$ est un **espace probabilisé**.
+:::
+
+Le second axiome s'appelle la **σ-additivité**. Il porte sur une infinité d'événements ; le cas d'un nombre fini en découle.
+
+::: {#prp-calcul}
+## Règles de calcul
+
+1. $P(\emptyset)=0$, et $P(A\cup B)=P(A)+P(B)$ si $A$ et $B$ sont incompatibles.
+2. $P(A^c)=1-P(A)$.
+3. Si $A\subset B$, alors $P(A)\le P(B)$. En particulier, $0\le P(A)\le1$.
+4. $P(A\cup B)=P(A)+P(B)-P(A\cap B)$.
+5. **Inégalité de Boole.** $P(A_1\cup\dots\cup A_r)\le P(A_1)+\dots+P(A_r)$.
+:::
+
+::: {.proof}
+*Point 1.* On applique l'axiome 2 à $A_1=\Omega$ et $A_k=\emptyset$ pour $k\ge2$ : $1=1+P(\emptyset)+P(\emptyset)+\cdots$, ce qui impose $P(\emptyset)=0$. On prend ensuite $A,B,\emptyset,\emptyset,\dots$
+
+*Point 2.* $A$ et $A^c$ sont incompatibles et de réunion $\Omega$ : $P(A)+P(A^c)=1$.
+
+*Point 3.* $B$ est la réunion disjointe de $A$ et de $B\cap A^c$, donc $P(B)=P(A)+P(B\cap A^c)\ge P(A)$. On prend $B=\Omega$ pour la borne 1.
+
+*Point 4.* $A\cup B$ est la réunion disjointe de $A$ et de $B\cap A^c$ ; et $P(B)=P(A\cap B)+P(B\cap A^c)$. On élimine $P(B\cap A^c)$.
+
+*Point 5.* Pour $r=2$, c'est le point 4 avec $P(A\cap B)\ge0$. On continue par récurrence.
+:::
+
+Ces règles ressemblent à celles des cardinaux ([proposition @prp-regles]) : une probabilité se comporte comme une **aire**, ou une masse totale de 1 répartie sur $\Omega$. La formule du crible se transpose de même, avec la même preuve ([exercice @exr-rencontre]).
+
+::: {#thm-poids}
+## Une probabilité, ce sont des poids
+
+Soit $\Omega=\{\omega_1,\omega_2,\dots\}$ fini ou dénombrable.
+
+1. Si $P$ est une probabilité, les nombres $p_k=P(\{\omega_k\})$ sont positifs ou nuls, de somme 1, et $P(A)=\displaystyle\sum_{k\,:\,\omega_k\in A}p_k$ pour tout $A$.
+2. Réciproquement, si des nombres $p_k\ge0$ ont pour somme 1, cette formule définit une probabilité sur $\Omega$, et une seule qui donne ces poids.
+:::
+
+::: {.proof}
+1. $A$ est la réunion, finie ou dénombrable, des $\{\omega_k\}$ avec $\omega_k\in A$, qui sont deux à deux incompatibles. On applique l'additivité. Avec $A=\Omega$, la somme est 1.
+2. $P(A)\ge0$ et $P(\Omega)=1$. Pour des $A_j$ deux à deux incompatibles, chaque $\omega_k$ de la réunion est dans un seul $A_j$. On regroupe donc les termes par paquets, ce qui ne change pas la somme d'une série à termes positifs (résultat d'analyse, admis). L'unicité vient du point 1.
+:::
+
+::: {.pas titre="Ce que dit le théorème"}
+1. **Pour construire** un modèle, il suffit de donner un poids à chaque résultat, et de vérifier que le total est 1.
+2. **Pour calculer**, on additionne les poids des résultats favorables.
+3. **Ce qu'il ne dit pas** : quels poids choisir. Les mathématiques vérifient la cohérence. Le choix vient de la symétrie, des données ou de l'expérience ([section @sec-origine]).
+:::
+
+::: {#exm-lois-dessus}
+## Un dé pipé
+
+Un dé est truqué de sorte que la probabilité d'une face est proportionnelle à son numéro. Calculer la probabilité d'un nombre pair.
+:::
+
+**Résolution.** $p_k=c\,k$ et $c(1+2+\dots+6)=21\,c=1$, donc $c=\frac1{21}$. $P(\text{pair})=\frac{2+4+6}{21}=\frac{12}{21}=\frac47$.
+
+::: {.application titre="tester vingt hypothèses"}
+Un chercheur fait 20 tests. Pour chacun, la probabilité de se tromper en criant à la découverte est au plus $0{,}05$. L'inégalité de Boole dit seulement que la probabilité d'**au moins une** fausse découverte est au plus $20\times0{,}05=1$ : aucune garantie. Pour que ce risque reste sous $0{,}05$, il suffit d'exiger $\frac{0{,}05}{20}=0{,}0025$ à chaque test. C'est
+la **correction de Bonferroni**. Elle est vraie quels que soient les liens entre les tests.
+:::
+
+## Quand les cas sont égaux {#sec-equiprobabilite}
+
+::: {#prp-equi}
+## Équiprobabilité
+
+Si $\Omega$ est fini et si tous les résultats ont la même probabilité, alors pour tout événement $A$,
+$$P(A)=\frac{|A|}{|\Omega|}=\frac{\text{nombre de cas favorables}}{\text{nombre de cas possibles}}.$$
+:::
+
+::: {.proof}
+Les $|\Omega|$ poids sont égaux et de somme 1 : chacun vaut $\frac1{|\Omega|}$. On additionne ceux de $A$.
+:::
+
+Tout le chapitre 1 devient alors du calcul de probabilités. Mais la formule a une **condition**, que l'on oublie facilement.
+
+::: {#exm-galilee}
+## Les trois dés de Galilée
+
+On lance trois dés. La somme 9 s'écrit $6{+}2{+}1$, $5{+}3{+}1$, $5{+}2{+}2$, $4{+}4{+}1$, $4{+}3{+}2$, $3{+}3{+}3$. La somme 10 s'écrit $6{+}3{+}1$, $6{+}2{+}2$, $5{+}4{+}1$, $5{+}3{+}2$, $4{+}4{+}2$, $4{+}3{+}3$. Six façons chacune. Ces sommes sont-elles également probables ?
+:::
+
+**Résolution.** Non. Les écritures ne sont pas également possibles. Imaginons les dés de trois couleurs : il y a $6^3=216$ lancers, tous équivalents. Une écriture à trois nombres différents correspond à $3!=6$ lancers ; à deux nombres égaux, 3 lancers ; à trois nombres égaux, un seul.
+
+| Somme | Trois différents | Deux égaux | Trois égaux | Lancers |
+|:--|:-:|:-:|:-:|--:|
+| 9 | 3 écritures, 18 | 2 écritures, 6 | 1 écriture, 1 | 25 |
+| 10 | 3 écritures, 18 | 3 écritures, 9 | aucune | 27 |
+
+$P(9)=\frac{25}{216}\approx0{,}116$ et $P(10)=\frac{27}{216}=0{,}125$.
+
+::: {.retenir titre="distinguer les objets"}
+Les dés ne savent pas s'ils sont de la même couleur. Même si on ne les distingue pas à l'œil, on les distingue **dans le modèle**, car ce sont les lancers ordonnés qui sont également probables.
+:::
+
+### Changer d'univers sans se tromper
+
+::: {#prp-image}
+## Modèle image
+
+Soit $(\Omega,P)$ un espace probabilisé et $f:\Omega\to\Omega'$ une fonction, où $\Omega'$ est l'ensemble de ses valeurs. On pose, pour toute partie $B$ de $\Omega'$, $P'(B)=P(\{\omega\in\Omega:f(\omega)\in B\})$. Alors $P'$ est une probabilité sur $\Omega'$, et le poids de $\omega'$ est la somme des poids de tous les $\omega$ tels que $f(\omega)=\omega'$.
+:::
+
+::: {.proof}
+$P'\ge0$, et $P'(\Omega')=P(\Omega)=1$. Si des parties $B_k$ sont deux à deux disjointes, les ensembles $\{f\in B_k\}$ le sont aussi, car $f(\omega)$ n'a qu'une valeur, et leur réunion est $\{f\in\bigcup B_k\}$. L'additivité de $P$ donne celle de $P'$. Le poids de $\omega'$ s'obtient avec $B=\{\omega'\}$.
+:::
+
+::: {#exm-dalembert}
+## D'Alembert et Laplace réconciliés
+
+Partir de l'univers de Laplace, équiprobable, et calculer les poids des trois cas de d'Alembert.
+:::
+
+**Résolution.** La fonction $f$ envoie $FF$ et $FP$ sur « face d'abord », $PF$ sur « pile puis face », $PP$ sur « pile puis pile ».
+
+::: {#fig-image}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},n/.style={draw=encre,line width=.7pt,minimum width=26mm,minimum height=8mm,font=\small,fill=white}]
+\foreach \t/\y in {FF/0,FP/-1.1,PF/-2.2,PP/-3.3}{\node[n](\t)at(0,\y){$\t$ : $\frac14$};}
+\node[n,fill=peche,minimum width=44mm](a)at(7,-.55){face d'abord : $\frac14+\frac14=\frac12$};
+\node[n,fill=peche,minimum width=44mm](b)at(7,-2.2){pile puis face : $\frac14$};
+\node[n,fill=peche,minimum width=44mm](c)at(7,-3.3){pile puis pile : $\frac14$};
+\draw[->,bleu,line width=.9pt](FF)--(a.west);\draw[->,bleu,line width=.9pt](FP)--(a.west);\draw[->,bleu,line width=.9pt](PF)--(b);\draw[->,bleu,line width=.9pt](PP)--(c);
+\node[font=\sffamily\small\bfseries]at(0,.9){Laplace};\node[font=\sffamily\small\bfseries]at(7,.9){d'Alembert};
+\end{tikzpicture}
+```
+
+Les poids voyagent avec la fonction. Les trois cas de droite sont permis, mais ils ne sont pas égaux.
+:::
+
+$P(\text{gagner})=\frac12+\frac14=\frac34$. L'univers de d'Alembert était acceptable. Son erreur est d'avoir donné le même poids à trois cas qui n'en ont pas le même.
+
+```r
+g <- expand.grid(1:6, 1:6, 1:6); s <- rowSums(g)
+table(s)[c("9", "10")]
+round(table(s)[c("9", "10")] / 216, 4)
+set.seed(1933)
+x <- replicate(1e5, sum(sample(6, 3, replace = TRUE)))
+round(c(neuf = mean(x == 9), dix = mean(x == 10)), 3)
+#> s
+#>  9 10
+#> 25 27
+#> s
+#>      9     10
+#> 0.1157 0.1250
+#>  neuf   dix
+#> 0.113 0.127
+```
+
+```python
+from itertools import product
+from fractions import Fraction
+import numpy as np
+s = [sum(t) for t in product(range(1, 7), repeat=3)]
+print(s.count(9), s.count(10), Fraction(s.count(9), 216), Fraction(s.count(10), 216))
+rng = np.random.default_rng(1933)
+x = rng.integers(1, 7, size=(100_000, 3)).sum(axis=1)
+f = rng.integers(0, 2, size=(100_000, 2)).any(axis=1)
+print(round((x == 9).mean(), 3), round((x == 10).mean(), 3), round(f.mean(), 3))
+#> 25 27 25/216 1/8
+#> 0.115 0.125 0.749
+```
+
+La simulation joue 100 000 fois. La dernière valeur en Python est la fréquence de « au moins une face » en deux lancers : elle est proche de $0{,}75$, pas de $0{,}667$. Une simulation ne prouve rien, mais elle réfute vite une mauvaise réponse. Encore faut-il simuler le bon modèle.
+
+## Une infinité de résultats {#sec-infini}
+
+On lance un dé jusqu'au premier six. Combien de lancers faudra-t-il ? Peut-être un, peut-être cent. L'univers est infini : $\Omega=\{1,2,3,\dots\}$.
+
+::: {#exm-attente}
+## Les poids de l'attente
+
+Trouver $p_k$, la probabilité que le premier six arrive au $k$-ième lancer. Vérifier que l'on a bien une probabilité. Quelle est la probabilité que le rang du premier six soit pair ?
+:::
+
+**Résolution.** Les $6^k$ résultats des $k$ premiers lancers sont équiprobables. Ceux où le premier six est au rang $k$ sont au nombre de $5^{k-1}\times1$. Donc
+$$p_k=\frac{5^{k-1}}{6^k}=\frac16\Bigl(\frac56\Bigr)^{k-1}.$$
+C'est une suite géométrique, de somme $\dfrac{1/6}{1-5/6}=1$. Pour un rang pair,
+$$\sum_{j\ge1}p_{2j}=\frac16\cdot\frac56\sum_{j\ge0}\Bigl(\frac{25}{36}\Bigr)^j=\frac{5}{36}\cdot\frac{36}{11}=\frac5{11}.$$
+
+Le premier joueur d'une partie où l'on lance à tour de rôle gagne donc avec la probabilité $\frac6{11}$ : commencer est un avantage.
+
+Un détail mérite attention. Le six pourrait ne **jamais** arriver. Cet événement n'est pas impossible en pensée ; mais les poids $p_k$ ont déjà pour somme 1, et il ne reste rien pour lui. Sa probabilité est nulle. Le théorème suivant dit la même chose sans série.
+
+::: {#thm-continuite}
+## Continuité
+
+1. Si $A_1\subset A_2\subset\cdots$, alors $P\Bigl(\displaystyle\bigcup_nA_n\Bigr)=\lim_{n\to\infty}P(A_n)$.
+2. Si $B_1\supset B_2\supset\cdots$, alors $P\Bigl(\displaystyle\bigcap_nB_n\Bigr)=\lim_{n\to\infty}P(B_n)$.
+:::
+
+::: {.proof}
+1. On découpe la réunion en anneaux : $C_1=A_1$ et $C_n=A_n\cap A_{n-1}^c$ pour $n\ge2$. Ils sont deux à deux incompatibles, $A_n=C_1\cup\dots\cup C_n$, et $\bigcup A_n=\bigcup C_n$. Donc
+$$P\Bigl(\bigcup_nA_n\Bigr)=\sum_{k\ge1}P(C_k)=\lim_{n\to\infty}\sum_{k=1}^nP(C_k)=\lim_{n\to\infty}P(A_n).$$
+2. On applique le point 1 aux contraires $B_n^c$, qui sont croissants, puis on passe au contraire avec De Morgan.
+:::
+
+« Pas de six en $n$ lancers » a pour probabilité $\left(\frac56\right)^n$, qui tend vers 0. L'événement « jamais de six » est contenu dans tous ceux-là : sa probabilité est nulle.
+
+::: {#prp-pasuniforme}
+## On ne tire pas un entier « au hasard »
+
+Il n'existe pas de probabilité sur $\mathbb N$ qui donne le même poids à tous les entiers.
+:::
+
+::: {.proof}
+Soit $c$ ce poids commun. Si $c=0$, la somme des poids est 0. Si $c>0$, elle est infinie. Elle n'est jamais 1.
+:::
+
+« Prendre un entier au hasard » n'a donc pas de sens tant que l'on ne dit pas **comment**. C'est la σ-additivité qui l'interdit.
+
+```r
+p <- (5/6)^(0:499) / 6
+round(c(total = sum(p), pair = sum(p[seq(2, 500, 2)]), cinq_onziemes = 5/11), 6)
+which(cumsum(p) >= 0.5)[1]; which(cumsum(p) >= 0.99)[1]
+#>         total          pair cinq_onziemes
+#>      1.000000      0.454545      0.454545
+#> [1] 4
+#> [1] 26
+```
+
+```python
+from fractions import Fraction
+import numpy as np
+r = Fraction(5, 6)
+print((r / 6) / (1 - r ** 2), [round(float(1 - r ** n), 4) for n in (4, 13, 26)])
+rng = np.random.default_rng(1754)
+t = rng.geometric(1 / 6, size=100_000)
+print(round((t % 2 == 0).mean(), 3), t.max())
+#> 5/11 [0.5177, 0.9065, 0.9913]
+#> 0.456 60
+```
+
+Il faut 4 lancers pour dépasser une chance sur deux d'avoir vu un six : c'est le pari de Méré. Il en faut 26 pour dépasser 99 %.
+
+## D'où viennent les probabilités ? {#sec-origine}
+
+Les axiomes ne donnent pas les poids. On les tire de trois sources.
+
+**La symétrie.** Un dé régulier n'a pas de raison de préférer une face. On pose l'équiprobabilité. C'est une hypothèse sur l'objet, et elle peut être fausse.
+
+**Les fréquences.** On a observé beaucoup de cas semblables, et l'on prend leur fréquence. Le chapitre 8 dira pourquoi cela marche. Remarquons déjà que les fréquences obéissent aux axiomes.
+
+::: {#prp-frequence}
+## Une fréquence est une probabilité
+
+On observe $n$ unités, et l'on note, pour chaque ensemble $B$ de modalités, $f(B)$ la proportion des unités dont la modalité est dans $B$. Alors $f$ est une probabilité sur l'ensemble des modalités observées.
+:::
+
+::: {.proof}
+C'est le modèle image ([proposition @prp-image]) de l'équiprobabilité sur les $n$ unités, par la fonction qui associe à chaque unité sa modalité.
+:::
+
+**Le jugement.** Quelle est la probabilité qu'un projet réussisse, ou qu'une loi soit votée ? On ne peut ni invoquer une symétrie, ni répéter l'expérience. La probabilité mesure alors un degré de confiance. Les axiomes gardent un rôle : ils empêchent de se contredire ([exercice @exr-hollandais]).
+
+::: {#exm-benford}
+## Le premier chiffre
+
+Dans beaucoup de listes de nombres, le premier chiffre est plus souvent 1 que 9. Newcomb l'a remarqué en 1881, puis Benford en 1938 [@benford1938; @ams_newcomb]. Le modèle donne au chiffre $d$ le poids $\log_{10}\left(1+\frac1d\right)$.
+
+1. Vérifier que c'est une probabilité.
+2. Les populations des 48 wilayas suivent-elles ce modèle ?
+:::
+
+**Résolution.**
+
+1. Les poids sont positifs, et $\sum_{d=1}^9\log_{10}\frac{d+1}d=\log_{10}\left(\frac21\cdot\frac32\cdots\frac{10}9\right)=\log_{10}10=1$.
+2. On compte les premiers chiffres et on les compare à $48\,p_d$.
+
+::: {#tbl-benford tbl-colwidths="[28,8,8,8,8,8,8,8,8,8]"}
+
+| Premier chiffre | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Poids du modèle | 0,301 | 0,176 | 0,125 | 0,097 | 0,079 | 0,067 | 0,058 | 0,051 | 0,046 |
+| Wilayas attendues | 14,4 | 8,5 | 6,0 | 4,7 | 3,8 | 3,2 | 2,8 | 2,5 | 2,2 |
+| Wilayas observées | 9 | 4 | 5 | 5 | 3 | 8 | 6 | 4 | 4 |
+
+Premier chiffre de la population des wilayas. Source : RGPH 2008.
+:::
+
+L'accord est mauvais : trop de 6 et de 7, trop peu de 1 et de 2. Faut-il soupçonner le recensement ? Non. Le modèle convient à des nombres étalés sur plusieurs puissances de 10. Or 38 wilayas sur 48 ont entre 100 000 et un million d'habitants. Un modèle n'est pas une loi de la nature : il a un **domaine**.
+
+::: {.attention titre="détecter la fraude ?"}
+On utilise parfois la loi de Benford pour repérer des comptes ou des chiffres falsifiés. L'exemple des wilayas montre le danger : un écart au modèle peut n'être qu'un mauvais choix de modèle. Il désigne une question à poser, jamais un coupable.
+:::
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+d <- as.integer(substr(w$population, 1, 1))
+b <- log10(1 + 1 / 1:9)
+rbind(attendu = round(48 * b, 1), observe = tabulate(d, 9)); sum(b)
+sum(w$population >= 1e5 & w$population < 1e6)
+#>         [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9]
+#> attendu 14.4  8.5    6  4.7  3.8  3.2  2.8  2.5  2.2
+#> observe  9.0  4.0    5  5.0  3.0  8.0  6.0  4.0  4.0
+#> [1] 1
+#> [1] 38
+```
+
+```python
+import csv, numpy as np
+p = [r["population"] for r in csv.DictReader(open("donnees/wilayas_2008.csv", encoding="utf-8"))]
+print(np.bincount([int(x[0]) for x in p], minlength=10)[1:])
+b = np.log10(1 + 1 / np.arange(1, 10))
+u = np.bincount([int(str(2 ** k)[0]) for k in range(1000)], minlength=10)[1:]
+print((1000 * b).round().astype(int)); print(u)
+#> [9 4 5 5 3 8 6 4 4]
+#> [301 176 125  97  79  67  58  51  46]
+#> [301 176 125  97  79  69  56  52  45]
+```
+
+Les deux dernières lignes comparent le modèle aux premiers chiffres de $1,2,4,8,\dots,2^{999}$, qui s'étalent sur 300 puissances de 10. Cette fois, l'accord est presque parfait.
+
+```{=latex}
+\clearpage
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Pour... | on... |
+|:--|:--|
+| construire un modèle | choisit $\Omega$, puis des poids de somme 1 ([théorème @thm-poids]) |
+| utiliser « favorables sur possibles » | vérifie d'abord l'équiprobabilité ([proposition @prp-equi]) |
+| lancer des dés identiques | les distingue dans le modèle ([exemple @exm-galilee]) |
+| regrouper des résultats | additionne leurs poids ([proposition @prp-image]) |
+| calculer « au moins un » | passe au contraire ([proposition @prp-calcul]) |
+| majorer sans connaître les liens | applique l'inégalité de Boole ([proposition @prp-calcul]) |
+| traiter une attente sans limite | somme une série géométrique ([exemple @exm-attente]) |
+| prouver qu'un événement est de probabilité nulle | l'enferme dans des événements de plus en plus petits ([théorème @thm-continuite]) |
+
+: {tbl-colwidths="[42,58]"}
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer
+
+::: {#exr-deuxdes}
+## Deux dés
+
+On lance deux dés réguliers.
+
+1. Quelle est la probabilité que la somme soit au moins 10 ?
+2. Quelle est la probabilité que les deux résultats diffèrent d'au plus 1 ?
+3. Un joueur dit : « La somme va de 2 à 12, donc chaque somme a une chance sur onze. » Répondre.
+:::
+
+**Solution.**
+
+1. 36 cas équiprobables. Somme 10 : 3 cas ; 11 : 2 ; 12 : 1. $\frac6{36}=\frac16$.
+2. Égaux : 6 cas ; différence 1 : $2\times5=10$. $\frac{16}{36}=\frac49$.
+3. Les onze sommes sont un modèle image, dont les poids ne sont pas égaux : 7 a six cas, 2 n'en a qu'un.
+
+::: {#exr-lampes}
+## Un contrôle
+
+Un lot de 20 lampes en contient 4 défectueuses. On en prélève 3 au hasard, sans remise. Quelle est la probabilité
+
+1. de n'en trouver aucune défectueuse ?
+2. d'en trouver au moins une ? exactement une ?
+:::
+
+**Solution.** Les $\binom{20}3=1\,140$ prélèvements sont équiprobables.
+
+1. $\frac{\binom{16}3}{1\,140}=\frac{560}{1\,140}\approx0{,}491$.
+2. $1-0{,}491=0{,}509$ ; $\frac{4\times\binom{16}2}{1\,140}=\frac{480}{1\,140}\approx0{,}421$.
+
+::: {#exr-trois-nombres}
+## Trois nombres suffisent
+
+On sait que $P(A)=0{,}6$, $P(B)=0{,}5$ et $P(A\cup B)=0{,}8$. Calculer la probabilité que se réalisent
+
+1. $A$ et $B$ ;
+2. $A$ sans $B$ ; aucun des deux ;
+3. exactement un des deux.
+:::
+
+**Solution.**
+
+1. $0{,}6+0{,}5-0{,}8=0{,}3$.
+2. $0{,}6-0{,}3=0{,}3$ ; $1-0{,}8=0{,}2$.
+3. $0{,}8-0{,}3=0{,}5$.
+
+::: {#exr-frechet}
+## Des bornes sans information
+
+1. Un rapport affirme : 70 % des ménages ont une voiture, 60 % un ordinateur, 20 % les deux. Est-ce possible ?
+2. Montrer que, pour tous événements, $\max(0,P(A)+P(B)-1)\le P(A\cap B)\le\min(P(A),P(B))$.
+3. Entre quelles bornes se trouve ici la proportion de ménages qui ont les deux ?
+:::
+
+**Solution.**
+
+1. Non : la proportion de ceux qui ont l'un ou l'autre serait $0{,}7+0{,}6-0{,}2=1{,}1$.
+2. $P(A\cap B)=P(A)+P(B)-P(A\cup B)\ge P(A)+P(B)-1$, et une probabilité est positive. Pour l'autre côté, $A\cap B$ est contenu dans $A$ et dans $B$.
+3. Entre $30\ \%$ et $60\ \%$. Connaître deux proportions ne dit pas la proportion commune : il faut croiser les données.
+
+::: {#exr-pile}
+## Pile ou face, encore
+
+On lance une pièce équilibrée jusqu'à obtenir pile. Quelle est la probabilité que le nombre de lancers
+
+1. soit exactement 3 ?
+2. dépasse 10 ?
+3. soit impair ?
+:::
+
+**Solution.** Le premier pile est au rang $k$ avec la probabilité $\frac1{2^k}$.
+
+1. $\frac18$.
+2. Il faut 10 faces de suite : $\frac1{2^{10}}\approx0{,}001$.
+3. $\frac12+\frac18+\frac1{32}+\dots=\frac{1/2}{1-1/4}=\frac23$.
+
+### Choisir le bon modèle
+
+::: {#exr-enfants}
+## Deux enfants
+
+On suppose les naissances équilibrées entre filles et garçons. Dans une famille de deux enfants, quelqu'un propose l'univers $\{$deux filles, une fille et un garçon, deux garçons$\}$.
+
+1. Cet univers est-il acceptable ? Quels poids faut-il lui donner ?
+2. Et pour trois enfants, si l'on ne retient que le nombre de filles ?
+:::
+
+**Solution.**
+
+1. Oui, avec les poids $\frac14,\frac12,\frac14$ : c'est l'image de $\{FF,FG,GF,GG\}$.
+2. Huit suites équiprobables : 0, 1, 2 ou 3 filles ont les poids $\frac18,\frac38,\frac38,\frac18$. Ce sont les coefficients de la ligne 3 du triangle, divisés par $2^3$.
+
+::: {#exr-anniv2}
+## Et si les naissances ne sont pas régulières ?
+
+Deux personnes ont pour jours d'anniversaire deux tirages, avec remise, dans une année de $N$ jours. Le jour $k$ a la probabilité $p_k$ ; le couple $(j,k)$ a la probabilité $p_jp_k$.
+
+1. Quelle est la probabilité $H$ qu'elles soient nées le même jour ?
+2. Montrer que $H\ge\frac1N$, avec égalité si et seulement si tous les jours sont équiprobables. On pourra développer $\sum_k\left(p_k-\frac1N\right)^2$.
+3. Le résultat « 23 personnes suffisent » du chapitre 1 est-il prudent ?
+:::
+
+**Solution.**
+
+1. $H=\sum_kp_k^2$.
+2. $0\le\sum_k\left(p_k-\frac1N\right)^2=H-\frac2N+\frac1N$, d'où $H\ge\frac1N$ ; l'égalité demande que chaque terme soit nul.
+3. Oui, pour deux personnes c'est démontré ici : l'irrégularité **augmente** les coïncidences. On peut montrer que c'est vrai pour tout groupe. $H$ est l'indice de Herfindahl de *Statistique descriptive I*.
+
+::: {#exr-bonferroni}
+## Mille gènes, mille tests
+
+Une étude teste 1 000 variables sans effet. Pour chacune, la probabilité d'une fausse alerte est $0{,}05$.
+
+1. Que dit l'inégalité de Boole de la probabilité d'au moins une fausse alerte ?
+2. Quel seuil par test garantit une probabilité d'au plus $0{,}05$ pour l'ensemble ?
+3. Montrer que $P(A_1\cap\dots\cap A_r)\ge1-\sum_iP(A_i^c)$. En déduire la probabilité que 10 intervalles de confiance à 99 % soient tous corrects, au moins.
+:::
+
+**Solution.**
+
+1. Elle est majorée par 50, donc par 1 : on n'apprend rien.
+2. $\frac{0{,}05}{1\,000}=0{,}00005$.
+3. Le contraire de l'intersection est la réunion des contraires ; on applique Boole. Pour 10 intervalles : au moins $1-10\times0{,}01=0{,}90$.
+
+::: {#exr-softmax}
+## La sortie d'un réseau de neurones
+
+Un réseau donne des scores réels $s_1,\dots,s_m$ à $m$ classes. On les transforme par $p_k=\dfrac{e^{s_k}}{\sum_je^{s_j}}$ (fonction *softmax*).
+
+1. Montrer que les $p_k$ définissent une probabilité.
+2. Calculer pour les scores $2,1,0$.
+3. Que se passe-t-il si l'on ajoute la même constante à tous les scores ?
+4. Cette probabilité est-elle une fréquence, une symétrie ou un jugement ?
+:::
+
+**Solution.**
+
+1. Positifs, de somme 1 ; on conclut par le [théorème @thm-poids].
+2. $e^2+e+1\approx11{,}107$ : $0{,}665\,;0{,}245\,;0{,}090$.
+3. Rien : $e^{s_k+c}=e^c\,e^{s_k}$, et $e^c$ se simplifie.
+4. Aucune des trois, au départ : seulement des poids cohérents. Pour qu'elle soit fiable, il faut vérifier que, parmi les cas annoncés à 80 %, environ 80 % sont justes. On dit alors que le modèle est **calibré**.
+
+::: {#exr-telescope}
+## Des poids inattendus
+
+Pour $k\ge1$, on pose $p_k=\dfrac1{k(k+1)}$.
+
+1. Montrer que ces poids définissent une probabilité sur $\{1,2,3,\dots\}$.
+2. Calculer la probabilité d'obtenir au moins $n$.
+3. Comparer avec l'attente d'un six : quelle probabilité d'obtenir au moins 100 dans chaque modèle ?
+:::
+
+**Solution.**
+
+1. $p_k=\frac1k-\frac1{k+1}$ : la somme de 1 à $n$ est $1-\frac1{n+1}$, qui tend vers 1.
+2. $\sum_{k\ge n}\left(\frac1k-\frac1{k+1}\right)=\frac1n$.
+3. Ici, $\frac1{100}$. Pour le six, 99 échecs : $\left(\frac56\right)^{99}\approx1{,}4\times10^{-8}$. Les deux modèles sont infinis, mais le premier a une **queue épaisse**.
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-rencontre] | Crible | La probabilité d'une rencontre, et le nombre $e$ |
+| [-@exr-jamais] | Continuité | Un singe, une machine à écrire et l'infini |
+| [-@exr-hollandais] | Cohérence | Pourquoi des paris doivent obéir aux axiomes |
+| [-@exr-matriceimage] | Matrices | Le modèle image comme produit de matrices |
+| [-@exr-efron] | Équiprobabilité | Des dés qui se battent en cercle |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-rencontre}
+## Le crible des probabilités
+
+1. Justifier que $P(A_1\cup\dots\cup A_r)=\sum_{k=1}^r(-1)^{k-1}\sum_{i_1<\dots<i_k}P(A_{i_1}\cap\dots\cap A_{i_k})$.
+2. $n$ personnes déposent leur manteau et le reprennent au hasard. Montrer que la probabilité qu'au moins une retrouve le sien est $\displaystyle\sum_{k=1}^n\frac{(-1)^{k-1}}{k!}$.
+3. Vers quoi tend-elle ?
+:::
+
+**Solution.**
+
+1. Par le [théorème @thm-poids], chaque membre est une somme de poids. Le poids d'un $\omega$ appartenant à $m\ge1$ des $A_i$ est compté $\sum_{k=1}^m(-1)^{k-1}\binom mk=1$ fois à droite, exactement comme dans le [théorème @thm-crible].
+2. $A_i$ : la personne $i$ retrouve le sien. $P(A_{i_1}\cap\dots\cap A_{i_k})=\frac{(n-k)!}{n!}$, et il y a $\binom nk$ termes : leur somme est $\frac1{k!}$.
+3. Vers $1-\frac1e\approx0{,}632$.
+
+::: {#exr-jamais}
+## Le singe dactylographe
+
+On tape au hasard des lettres parmi 26, toutes les suites de longueur donnée étant équiprobables. On découpe la frappe en blocs de 6 lettres.
+
+1. Quelle est la probabilité qu'aucun des $n$ premiers blocs ne soit BEJAIA ?
+2. Montrer que la probabilité que BEJAIA n'apparaisse **jamais** est nulle.
+3. Combien de blocs faut-il pour que la probabilité de l'avoir vu dépasse $\frac12$ ? À un bloc par seconde, combien de temps ?
+:::
+
+**Solution.**
+
+1. Avec $q=1-\frac1{26^6}$, c'est $q^n$ : parmi les $(26^6)^n$ suites de $n$ blocs, $(26^6-1)^n$ évitent ce mot.
+2. Ces événements sont décroissants et $q^n\to0$ ; on applique le [théorème @thm-continuite]. « Jamais dans un bloc » a une probabilité nulle, donc « jamais du tout », qui est contenu dedans, aussi.
+3. $n\ge\frac{\ln2}{-\ln q}\approx26^6\ln2=308\,915\,776\times0{,}6931\approx214$ millions de blocs : près de 7 ans. Pour un texte de quelques lignes, l'âge de l'univers ne suffirait pas. Probabilité 1 ne veut pas dire « bientôt ».
+
+::: {#exr-hollandais}
+## Le pari hollandais
+
+Une personne fixe ses prix : elle accepte d'acheter **ou** de vendre, au prix $x$, un billet qui rapporte 1 DA si $A$ se réalise ; et de même au prix $y$ pour $A^c$.
+
+1. Elle annonce $x=0{,}6$ et $y=0{,}6$. Montrer qu'un adversaire peut lui faire perdre de l'argent à coup sûr.
+2. Et si $x=0{,}3$ et $y=0{,}5$ ?
+3. Conclure.
+:::
+
+**Solution.**
+
+1. Il lui vend les deux billets pour $1{,}20$ DA. Un seul rapporte, toujours : elle reçoit 1 DA et perd $0{,}20$ DA quoi qu'il arrive.
+2. Il lui achète les deux billets pour $0{,}80$ DA et touche 1 DA à coup sûr.
+3. Pour ne pas être exploitable, il faut $x+y=1$, c'est-à-dire $P(A)+P(A^c)=1$. Même un jugement personnel doit respecter les axiomes. L'argument, dit du *Dutch book*, s'étend à l'additivité.
+
+::: {#exr-matriceimage}
+## Regrouper, en matrices
+
+On range les poids de Laplace dans $p=\left(\frac14,\frac14,\frac14,\frac14\right)^\top$, dans l'ordre $FF,FP,PF,PP$.
+
+1. Écrire la matrice $M$, de 0 et de 1, telle que $Mp$ donne les poids de d'Alembert.
+2. Pourquoi chaque colonne de $M$ a-t-elle pour somme 1 ? En déduire que $Mp$ est encore un vecteur de poids.
+3. Peut-on retrouver $p$ à partir de $Mp$ ?
+:::
+
+**Solution.**
+
+1. On trouve $$M=\begin{pmatrix}1&1&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix},\qquad Mp=\begin{pmatrix}0{,}50\\0{,}25\\0{,}25\end{pmatrix}.$$
+2. Chaque résultat va dans un seul groupe. Donc $\mathbf 1^\top M=\mathbf 1^\top$, et $\mathbf 1^\top Mp=\mathbf 1^\top p=1$.
+3. Non : $M$ a plus de colonnes que de lignes. On a perdu le détail de la première case. Regrouper, c'est perdre de l'information.
+
+::: {#exr-efron}
+## Trois dés étranges
+
+Trois dés réguliers portent les faces : A : $2,2,4,4,9,9$ ; B : $1,1,6,6,8,8$ ; C : $3,3,5,5,7,7$. Deux joueurs choisissent chacun un dé ; le plus grand résultat gagne.
+
+1. Calculer la probabilité que A batte B, que B batte C, que C batte A.
+2. Vaut-il mieux choisir en premier ou en second ?
+:::
+
+**Solution.** Chaque valeur occupe deux faces : on raisonne sur 9 couples équiprobables.
+
+1. A contre B : 2 bat 1 ; 4 bat 1 ; 9 bat 1, 6, 8 : 5 sur 9. B contre C : 6 bat 3 et 5 ; 8 bat 3, 5, 7 : 5 sur 9. C contre A : 3 bat 2 ; 5 bat 2 et 4 ; 7 bat 2 et 4 : 5 sur 9.
+2. En second : quel que soit le dé choisi par l'autre, il en existe un qui le bat avec la probabilité $\frac59$. « Être meilleur que » n'est pas toujours transitif, et un classement par duels peut tourner en rond.
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Si $P(A)=0$, alors $A$ est impossible.
+2. Si $A$ et $B$ sont incompatibles, $P(A)+P(B)\le1$.
+3. La probabilité d'obtenir une somme de 7 avec deux dés est $\frac1{11}$.
+4. $P(A\cup B)=P(A)+P(B)$ pour tous événements.
+5. Le contraire de « tous les clients paient » est « aucun client ne paie ».
+6. On peut choisir un entier naturel de sorte que tous soient équiprobables.
+7. Si $A\subset B$, alors $P(B\cap A^c)=P(B)-P(A)$.
+8. Un univers dont les résultats n'ont pas la même probabilité est mal choisi.
+
+**Corrigé.** 1. Faux : « jamais de six » a une probabilité nulle. 2. Vrai : c'est $P(A\cup B)$. 3. Faux : $\frac6{36}$. 4. Faux : il faut des événements incompatibles, ou du moins $P(A\cap B)=0$. 5. Faux : « au moins un ne paie pas ». 6. Faux : [proposition @prp-pasuniforme]. 7. Vrai : réunion disjointe. 8. Faux : il suffit de connaître les poids.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On choisit au hasard une délégation de 4 personnes parmi 7 femmes et 5 hommes.
+
+1. Décrire l'univers et la probabilité. (4 points)
+2. Quelle est la probabilité de n'avoir que des femmes ? au moins un homme ? (6 points)
+3. Quelle est la probabilité d'avoir deux femmes et deux hommes ? (5 points)
+4. Un étudiant prend pour univers le nombre d'hommes, $\{0,1,2,3,4\}$, avec des poids égaux. Que lui dire ? (5 points)
+
+**Corrigé.** 1. Les parties à 4 éléments d'un ensemble de 12 personnes, au nombre de $\binom{12}4=495$, équiprobables. 2. $\frac{\binom74}{495}=\frac{35}{495}=\frac7{99}\approx0{,}071$ ; $\frac{92}{99}\approx0{,}929$. 3. $\frac{21\times10}{495}=\frac{14}{33}\approx0{,}424$. 4. L'univers est permis, comme image du premier ; les poids égaux sont faux. Les bons sont $\frac{\binom5k\binom7{4-k}}{495}$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** D'un jeu de 32 cartes, on tire une main de 5 cartes.
+
+1. Combien de mains ? Quelle est la probabilité de n'avoir aucun as ? (3 points)
+2. Quelle est la probabilité d'avoir exactement deux as ? (3 points)
+
+**Exercice 2 (7 points).**
+
+1. À partir des axiomes, démontrer que $P(A\cup B)=P(A)+P(B)-P(A\cap B)$. (3 points)
+2. En déduire que $P(A\cup B\cup C)\le P(A)+P(B)+P(C)$. (2 points)
+3. Une installation a trois pièces, qui tombent en panne dans l'année avec des probabilités $0{,}02$, $0{,}03$ et $0{,}01$. On ne sait rien de leurs liens. Encadrer la probabilité qu'au moins une tombe en panne. (2 points)
+
+**Exercice 3 (7 points).** Pour $k\ge1$, on pose $p_k=\dfrac c{3^k}$.
+
+1. Pour quelle valeur de $c$ est-ce une probabilité ? (2 points)
+2. Calculer la probabilité d'un nombre pair. (2 points)
+3. Calculer la probabilité d'un résultat strictement supérieur à $n$. (2 points)
+4. En déduire que « tirer un résultat plus grand que tous les entiers » a une probabilité nulle. (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\binom{32}5=201\,376$ ; $\frac{\binom{28}5}{201\,376}=\frac{98\,280}{201\,376}\approx0{,}488$. 2. $\frac{\binom42\binom{28}3}{201\,376}=\frac{6\times3\,276}{201\,376}\approx0{,}098$.
+
+*Exercice 2.* 1. Voir la [proposition @prp-calcul]. 2. On l'applique à $A\cup B$ et $C$, en oubliant les termes retranchés. 3. Au plus $0{,}06$, par Boole. Au moins $0{,}03$, car la réunion contient chaque événement.
+
+*Exercice 3.* 1. $\sum\frac1{3^k}=\frac{1/3}{2/3}=\frac12$, donc $c=2$. 2. $2\sum_{j\ge1}\frac1{9^j}=2\times\frac18=\frac14$. 3. $2\times\frac{1/3^{n+1}}{2/3}=\frac1{3^n}$. 4. Cet événement est contenu dans chacun des précédents, dont la probabilité tend vers 0 ; il est d'ailleurs vide.
+
+### Problème : jouer à tour de rôle {.unnumbered}
+
+Deux joueurs, A puis B, jouent à tour de rôle. À chacun de ses coups, A réussit avec la probabilité $a$, B avec la probabilité $b$, où $0<a<1$ et $0<b<1$. Le premier qui réussit gagne. On admet que la probabilité d'une suite de coups est le produit des probabilités de chaque coup ; le chapitre 4 dira pourquoi. On pose $r=(1-a)(1-b)$.
+
+1. Quelle est la probabilité que A gagne à son $n$-ième coup ? Et B au sien ?
+2. En déduire que A gagne avec la probabilité $\dfrac a{1-r}$ et B avec la probabilité $\dfrac{(1-a)\,b}{1-r}$.
+3. Vérifier que la partie se termine avec la probabilité 1.
+4. À quelle condition sur $b$ le jeu est-il équitable ? Que faut-il si $a=\frac12$ ? si $a>\frac12$ ?
+5. A et B lancent un dé et cherchent un six. Quelle est la probabilité que A gagne ? B propose de compenser son retard en gagnant avec 5 ou 6. Qui est alors avantagé ?
+
+**Corrigé.**
+
+1. A : les deux joueurs ont échoué $n-1$ fois, puis A réussit : $r^{n-1}a$. B : $r^{n-1}(1-a)b$.
+2. On somme deux séries géométriques de raison $r\in\left]0,1\right[$.
+3. $a+(1-a)b=1-(1-a)(1-b)=1-r$ : la somme des deux probabilités est 1.
+4. $a=(1-a)b$, soit $b=\frac a{1-a}$. Pour $a=\frac12$, il faudrait $b=1$, exclu ici : B devrait réussir à coup sûr. Pour $a>\frac12$, aucune valeur ne convient : A gagne plus d'une fois sur deux dès son premier coup.
+5. $a=b=\frac16$ : $r=\frac{25}{36}$ et $\frac{1/6}{11/36}=\frac6{11}$. Avec $b=\frac13$ : $r=\frac56\cdot\frac23=\frac59$, et A gagne avec la probabilité $\frac{1/6}{4/9}=\frac38$. B est avantagé. L'équité demandait $b=\frac15$.
+
+```r
+duel <- function(a, b, n = 1e5) {
+  gagneA <- logical(n)
+  for (i in 1:n) repeat {
+    if (runif(1) < a) { gagneA[i] <- TRUE; break }
+    if (runif(1) < b) break
+  }
+  mean(gagneA)
+}
+set.seed(1654)
+exact <- function(a, b) a / (1 - (1 - a) * (1 - b))
+round(c(exact(1/6, 1/6), duel(1/6, 1/6), exact(1/6, 1/3), duel(1/6, 1/3), exact(1/6, 1/5)), 3)
+#> [1] 0.545 0.543 0.375 0.376 0.500
+```
+
+```python
+from fractions import Fraction as F
+exact = lambda a, b: a / (1 - (1 - a) * (1 - b))
+print(exact(F(1, 6), F(1, 6)), exact(F(1, 6), F(1, 3)), exact(F(1, 6), F(1, 5)))
+def serie(a, b, n): return sum(((1 - a) * (1 - b)) ** k * a for k in range(n))
+print([round(float(serie(F(1, 6), F(1, 6), n)), 4) for n in (1, 5, 20)])
+#> 6/11 3/8 1/2
+#> [0.1667, 0.4574, 0.5451]
+```
