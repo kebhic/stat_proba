@@ -1,0 +1,772 @@
+# Régression multiple sous forme matricielle {#sec-multiple}
+
+Au printemps 1927, l'économiste Paul Douglas trace trois courbes sur du papier logarithmique : la production de l'industrie américaine de 1899 à 1922, le nombre de ses ouvriers, et la valeur de ses machines. La production passe **entre** les deux autres. Il montre le dessin à un ami mathématicien, Charles Cobb. Peut-on dire quelle part revient au travail, et quelle part au capital [@cobbdouglas1928; @biddle2012] ?
+
+::: {#fig-courbes}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=66mm,xmin=1898.5,xmax=1922.6,ymin=4.5,ymax=6.15,xtick={1900,1905,...,1920},xticklabels={1900,1905,1910,1915,1920},ytick={4.60517,5.01064,5.29832,5.70378,5.99146},yticklabels={100,150,200,300,400},ylabel={indice (échelle logarithmique)},clip=false]
+\addplot[bleu,line width=1.2pt]coordinates{(1899,4.6052)(1900,4.6728)(1901,4.7362)(1902,4.8040)(1903,4.8752)(1904,4.9273)(1905,5.0039)(1906,5.0938)(1907,5.1705)(1908,5.2204)(1909,5.2883)(1910,5.3375)(1911,5.3753)(1912,5.4205)(1913,5.4638)(1914,5.4972)(1915,5.5835)(1916,5.6971)(1917,5.8141)(1918,5.9026)(1919,5.9584)(1920,6.0088)(1921,6.0331)(1922,6.0661)};\addplot[orange2,line width=1.6pt]coordinates{(1899,4.6052)(1900,4.6151)(1901,4.7185)(1902,4.8040)(1903,4.8203)(1904,4.8040)(1905,4.9628)(1906,5.0239)(1907,5.0173)(1908,4.8363)(1909,5.0434)(1910,5.0689)(1911,5.0304)(1912,5.1761)(1913,5.2149)(1914,5.1299)(1915,5.2417)(1916,5.4161)(1917,5.4250)(1918,5.4072)(1919,5.3845)(1920,5.4424)(1921,5.1874)(1922,5.4806)};\addplot[encre,line width=1.2pt]coordinates{(1899,4.6052)(1900,4.6540)(1901,4.7005)(1902,4.7707)(1903,4.8122)(1904,4.7536)(1905,4.8283)(1906,4.8903)(1907,4.9273)(1908,4.7958)(1909,4.9416)(1910,4.9698)(1911,4.9767)(1912,5.0239)(1913,5.0370)(1914,5.0039)(1915,5.0370)(1916,5.2040)(1917,5.2781)(1918,5.2983)(1919,5.2627)(1920,5.2627)(1921,4.9904)(1922,5.0814)};
+\node[font=\small,bleu,anchor=west]at(axis cs:1922.2,6.07){capital};\node[font=\small,orange2,anchor=west]at(axis cs:1922.2,5.48){production};\node[font=\small,anchor=west]at(axis cs:1922.2,5.08){travail};
+\end{axis}
+\end{tikzpicture}
+```
+
+Industrie américaine, 1899 = 100. La courbe de la production reste entre celle du travail et celle du capital.
+:::
+
+Essayons avec le chapitre 1. On régresse le logarithme de la production sur celui du capital : la pente est $0{,}55$. Un capital plus grand de 10 % irait avec une production plus grande de $5{,}5$ %. Mais pendant que les machines s'accumulaient, le nombre d'ouvriers augmentait aussi. La pente mélange les deux. C'est le biais de variable oubliée.
+
+Il faut mettre les deux variables **ensemble**. Le capital tombe alors à $0{,}23$. Ce chapitre dit comment on calcule ce nombre, et ce qu'il veut dire.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une matrice}\\une colonne par variable};
+\node[b](s) at (0,0){\textbf{Les équations}\\$X^\top X\hat\beta=X^\top Y$};
+\node[b](r) at (5,0){\textbf{Le sens}\\à autres variables égales};
+\node[b](m) at (5,-2.2){\textbf{La précision}\\$\sigma^2(X^\top X)^{-1}$};
+\node[b](p) at (0,-2.2){\textbf{Les colonnes}\\groupes, carrés, produits};
+\node[b](t) at (-5,-2.2){\textbf{Le calcul}\\sans perdre ses chiffres};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule formule remplace toutes les autres.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {.reperes titre="plusieurs causes à la fois"}
+**1899.** Udny Yule explique la variation de la pauvreté anglaise par trois variables à la fois. C'est l'une des premières régressions multiples des sciences sociales [@yule1899].
+
+**1928.** Charles Cobb et Paul Douglas publient « Une théorie de la production » [@cobbdouglas1928].
+
+**1936.** Alexander Aitken écrit les moindres carrés avec des matrices [@aitken1936].
+
+**1938.** Horst Mendershausen critique Douglas : ses séries montent ensemble, et l'on ne peut pas les séparer [@mendershausen1938].
+
+**1965.** Gene Golub montre comment calculer une régression sans perdre ses chiffres [@golub1965].
+:::
+
+```{=latex}
+\begin{portrait}{professeur, soldat, sénateur}{PHD}{\textbf{Paul H. Douglas}\\1892–1976\\[3pt]Chicago, Washington}\tcblower
+```
+
+Paul Douglas perd sa mère à quatre ans et grandit dans les forêts du Maine. Professeur d'économie à Chicago, il passe vingt ans à estimer des fonctions de production, sous les critiques. En 1942, à cinquante ans, il s'engage dans les Marines comme simple soldat. Il est blessé à Okinawa, et perd presque l'usage de la main gauche. En 1947, il préside l'Association américaine d'économie. L'année suivante, il est élu au Sénat ; il y reste dix-huit ans, et défend notamment les lois sur les droits civiques [@uudb_douglas].
+
+**Dans ce chapitre.** Sa question : quand deux causes avancent ensemble, que doit-on à chacune ?
+
+```{=latex}
+\end{portrait}
+```
+
+## Le modèle, en une ligne {#sec-matrice}
+
+::: {#def-multiple}
+## Modèle linéaire
+
+On observe $n$ individus. Pour chacun, une variable à expliquer $Y_i$ et $p$ nombres connus $x_{i1},\dots,x_{ip}$. On suppose
+$$Y_i=\beta_1x_{i1}+\beta_2x_{i2}+\dots+\beta_px_{ip}+\varepsilon_i.$$
+On range les nombres dans une matrice $X$ à $n$ lignes et $p$ colonnes. Le modèle devient
+$$Y=X\beta+\varepsilon,\qquad Y=\begin{pmatrix}Y_1\\\vdots\\Y_n\end{pmatrix},\quad \beta=\begin{pmatrix}\beta_1\\\vdots\\\beta_p\end{pmatrix},\quad\varepsilon=\begin{pmatrix}\varepsilon_1\\\vdots\\\varepsilon_n\end{pmatrix}.$$
+
+- **(H0)** $X$ est de rang $p$ : aucune colonne n'est combinaison des autres. Et $n>p$.
+- **(H1)** $E(\varepsilon)=0$.
+- **(H2)** $\operatorname{Cov}(\varepsilon)=\sigma^2I_n$ : même variance, pas de corrélation.
+- **(H3)** $\varepsilon$ suit $\mathcal N(0,\sigma^2I_n)$.
+:::
+
+Une **ligne** est un individu ; une **colonne** est une variable. La première colonne est presque toujours remplie de 1 : son coefficient est la **constante**. La régression simple est le cas $p=2$, avec une colonne de 1 et la colonne des $x_i$.
+
+Pour Cobb et Douglas, le modèle est $P=A\,L^{\beta_2}K^{\beta_3}$. En logarithmes, $\ln P=\beta_1+\beta_2\ln L+\beta_3\ln K+\varepsilon$. Il y a 24 lignes, une par année, et 3 colonnes.
+
+## Les équations normales {#sec-normales}
+
+On cherche le vecteur $b$ qui minimise $Q(b)=\sum_i(Y_i-b_1x_{i1}-\dots-b_px_{ip})^2=\|Y-Xb\|^2$.
+
+::: {#prp-rang}
+## Une matrice inversible
+
+$X^\top X$ est une matrice carrée $p\times p$, symétrique. Elle est inversible si et seulement si $X$ est de rang $p$. Dans ce cas, $u^\top X^\top Xu>0$ pour tout $u\ne0$.
+:::
+
+::: {.proof}
+Pour tout $u$, $u^\top X^\top Xu=\|Xu\|^2$. Si $X$ est de rang $p$ et $u\ne0$, alors $Xu\ne0$, et ce nombre est strictement positif ; en particulier $X^\top Xu\ne0$, donc $X^\top X$ est inversible. Si $X$ n'est pas de rang $p$, il existe $u\ne0$ avec $Xu=0$, donc $X^\top Xu=0$ : $X^\top X$ n'est pas inversible.
+:::
+
+::: {#thm-normales}
+## Moindres carrés
+
+Sous (H0), $Q$ a un minimum unique, atteint en
+$$\hat\beta=(X^\top X)^{-1}X^\top Y.$$
+C'est l'unique solution des **équations normales** $X^\top X\hat\beta=X^\top Y$. Le vecteur des résidus $e=Y-X\hat\beta$ vérifie $X^\top e=0$.
+:::
+
+::: {.proof}
+Soit $\hat\beta$ la solution des équations normales ; elle existe et elle est unique d'après la [proposition @prp-rang]. On a $X^\top e=X^\top Y-X^\top X\hat\beta=0$. Pour un vecteur $b$ quelconque, $Y-Xb=e+X(\hat\beta-b)$. Donc
+$$Q(b)=\|e\|^2+2\,(\hat\beta-b)^\top X^\top e+\|X(\hat\beta-b)\|^2=\|e\|^2+\|X(\hat\beta-b)\|^2.$$
+Le dernier terme est positif, et ne s'annule que si $b=\hat\beta$.
+:::
+
+$X^\top e=0$ dit que les résidus n'ont plus aucun lien avec les colonnes de $X$ : tout ce que ces variables pouvaient expliquer l'a été. Si $X$ contient une colonne de 1, on a en particulier $\sum e_i=0$, et le plan passe par le point moyen.
+
+::: {#prp-centre}
+## Avec une constante : on peut centrer
+
+Si le modèle est $Y_i=\beta_0+\beta_1x_{i1}+\beta_2x_{i2}+\varepsilon_i$, on pose $S_{jk}=\sum_i(x_{ij}-\bar x_j)(x_{ik}-\bar x_k)$ et $S_{jY}=\sum_i(x_{ij}-\bar x_j)(Y_i-\bar Y)$. Les pentes sont solutions de
+$$\begin{cases}S_{11}\hat\beta_1+S_{12}\hat\beta_2=S_{1Y}\\S_{12}\hat\beta_1+S_{22}\hat\beta_2=S_{2Y}\end{cases}\qquad\text{d'où}\qquad\hat\beta_1=\frac{S_{22}S_{1Y}-S_{12}S_{2Y}}{S_{11}S_{22}-S_{12}^2},$$
+$\hat\beta_2$ s'obtient en échangeant les indices, et $\hat\beta_0=\bar Y-\hat\beta_1\bar x_1-\hat\beta_2\bar x_2$.
+:::
+
+::: {.proof}
+La première équation normale donne $\sum e_i=0$, donc $\hat\beta_0$. On remplace : $e_i=(Y_i-\bar Y)-\hat\beta_1(x_{i1}-\bar x_1)-\hat\beta_2(x_{i2}-\bar x_2)$. Comme $\sum e_i=0$, l'équation $\sum x_{ij}e_i=0$ équivaut à $\sum(x_{ij}-\bar x_j)e_i=0$, ce qui donne les deux lignes du système.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-logements}
+## Cinq logements
+
+On relève le prix $y$ (en millions de dinars), la surface $x_1$ (en dizaines de m², au-delà de 50) et l'âge $x_2$ (en dizaines d'années) de cinq logements. Comment le prix dépend-il de l'âge ?
+
+| Logement | A | B | C | D | E | moyenne |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| surface $x_1$ | 1 | 2 | 3 | 4 | 5 | 3 |
+| âge $x_2$ | 2 | 1 | 3 | 5 | 4 | 3 |
+| prix $y$ | 2 | 3 | 4 | 3 | 8 | 4 |
+:::
+
+*Solution.* **Seul, l'âge fait monter le prix.** $S_{22}=10$ et $S_{2Y}=(-1)(-2)+(-2)(-1)+0+(2)(-1)+(1)(4)=6$ : la pente est $+0{,}6$. Les vieux logements seraient plus chers !
+
+**Avec la surface.** $S_{11}=10$, $S_{12}=(-2)(-1)+(-1)(-2)+0+(1)(2)+(2)(1)=8$, et $S_{1Y}=4+1+0-1+8=12$. Le déterminant vaut $100-64=36$.
+$$\hat\beta_1=\frac{10\times12-8\times6}{36}=2,\qquad\hat\beta_2=\frac{10\times6-8\times12}{36}=-1,\qquad\hat\beta_0=4-6+3=1.$$
+Le prix ajusté est $\hat y=1+2x_1-x_2$. **À surface égale**, un logement plus vieux de dix ans coûte un million de **moins**. Le signe a changé. Dans ces données, construites pour l'exemple, les vieux logements sont aussi les plus grands : l'âge seul portait le mérite de la surface.
+
+## Ce que veut dire un coefficient {#sec-sens}
+
+### À autres variables égales
+
+Dans $\hat y=1+2x_1-x_2$, si $x_2$ augmente de 1 **et que $x_1$ ne bouge pas**, $\hat y$ baisse de 1. Le coefficient $\hat\beta_j$ est l'écart prévu entre deux individus qui diffèrent d'une unité sur la variable $j$, et se ressemblent sur **toutes les autres variables du modèle**. Si l'on change la liste des variables, on change la question.
+
+::: {#thm-omission}
+## Modèle court, modèle long
+
+On coupe $X$ en deux blocs : $X=(X_1\;X_2)$. Le modèle **long** donne $\hat\beta=(\hat\beta_1,\hat\beta_2)$. Le modèle **court**, qui n'utilise que $X_1$, donne $\tilde\beta_1=(X_1^\top X_1)^{-1}X_1^\top Y$. Alors
+$$\tilde\beta_1=\hat\beta_1+\hat D\,\hat\beta_2,\qquad\hat D=(X_1^\top X_1)^{-1}X_1^\top X_2.$$
+Les colonnes de $\hat D$ sont les coefficients de la régression de chaque variable oubliée sur les variables gardées.
+:::
+
+::: {.proof}
+On écrit $Y=X_1\hat\beta_1+X_2\hat\beta_2+e$. Les résidus du modèle long vérifient $X_1^\top e=0$. On multiplie à gauche par $(X_1^\top X_1)^{-1}X_1^\top$.
+:::
+
+Ce n'est pas une approximation : l'égalité est exacte sur les données. *Pour les logements*, la pente de la surface sur l'âge est $\frac{S_{12}}{S_{22}}=0{,}8$, et $-1+2\times0{,}8=0{,}6$. *Pour Cobb et Douglas*, la pente de $\ln L$ sur $\ln K$ est $0{,}398$, et
+$$\underbrace{0{,}555}_{\text{capital seul}}=\underbrace{0{,}233}_{\text{capital, à travail égal}}+\underbrace{0{,}398\times0{,}807}_{\text{ce qui vient du travail}}.$$
+
+### Sur les données de Cobb et Douglas
+
+*À la main.* Avec $x_1=1$, $x_2=\ln L$ et $x_3=\ln K$ :
+$$X^\top X=\begin{pmatrix}24&119{,}11&128{,}56\\119{,}11&592{,}02&639{,}92\\128{,}56&639{,}92&693{,}46\end{pmatrix},\qquad X^\top Y=\begin{pmatrix}121{,}86\\605{,}94\\655{,}41\end{pmatrix}.$$
+Résoudre ce système à la main est pénible. Et les colonnes se ressemblent : avec ces valeurs arrondies au centième, on trouve $(-0{,}22\,;0{,}82\,;0{,}23)$ au lieu de $(-0{,}18\,;0{,}81\,;0{,}23)$. On laisse faire l'ordinateur, avec tous les chiffres.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cobb_douglas.csv")
+y <- log(d$production); L <- log(d$travail); K <- log(d$capital)
+X <- cbind(constante = 1, travail = L, capital = K)
+beta <- solve(t(X) %*% X, t(X) %*% y)                  # equations normales
+round(t(beta), 4)
+e <- y - X %*% beta
+s2 <- sum(e^2) / (nrow(X) - ncol(X))
+V <- s2 * solve(t(X) %*% X)                            # covariance estimee
+round(rbind(erreur_type = sqrt(diag(V))), 4)
+c(R2 = round(1 - sum(e^2) / sum((y - mean(y))^2), 3), s = round(sqrt(s2), 4))
+annee <- d$annee - 1899
+modeles <- list(capital_seul = lm(y ~ K), travail_seul = lm(y ~ L),
+                les_deux = lm(y ~ L + K), avec_annee = lm(y ~ L + K + annee))
+tableau <- sapply(modeles, function(m) coef(m)[c("L", "K", "annee")])
+rownames(tableau) <- c("travail", "capital", "annee")
+print(round(tableau, 3), na.print = "")
+#>      constante travail capital
+#> [1,]   -0.1773  0.8073  0.2331
+#>             constante travail capital
+#> erreur_type    0.4343  0.1451  0.0635
+#>     R2      s
+#> 0.9570 0.0581
+#>         capital_seul travail_seul les_deux avec_annee
+#> travail                     1.291    0.807      0.906
+#> capital        0.555                 0.233     -0.526
+#> annee                                           0.047
+```
+
+Le travail compte pour $0{,}81$, le capital pour $0{,}23$. Cobb et Douglas trouvaient trois quarts et un quart, en imposant que la somme fasse 1 ([exercice @exr-contrainte]). Le modèle reproduit 96 % de la variance. Pour l'économie, c'était un petit événement : une loi simple, lue dans les chiffres.
+
+La dernière colonne va tout gâcher. Nous y revenons à la section suivante.
+
+## La précision {#sec-precision}
+
+::: {#thm-covariance}
+## Justesse et précision
+
+Sous (H0) et (H1), $E(\hat\beta)=\beta$. Sous (H0), (H1) et (H2),
+$$\operatorname{Cov}(\hat\beta)=\sigma^2(X^\top X)^{-1},\qquad E(S^2)=\sigma^2\quad\text{avec}\quad S^2=\frac{\|e\|^2}{n-p}.$$
+:::
+
+::: {.proof}
+On remplace $Y$ par $X\beta+\varepsilon$ : $\hat\beta=\beta+A\varepsilon$, avec $A=(X^\top X)^{-1}X^\top$. Donc $E(\hat\beta)=\beta$, et
+$$\operatorname{Cov}(\hat\beta)=A\,(\sigma^2I_n)\,A^\top=\sigma^2(X^\top X)^{-1}X^\top X(X^\top X)^{-1}=\sigma^2(X^\top X)^{-1}.$$
+
+Pour $S^2$, posons $M=I_n-X(X^\top X)^{-1}X^\top$. On vérifie que $M^\top=M$, $MX=0$ et $M^2=M$. Alors $e=MY=M\varepsilon$, et
+$$\|e\|^2=\varepsilon^\top M^\top M\varepsilon=\varepsilon^\top M\varepsilon=\sum_{i,j}M_{ij}\varepsilon_i\varepsilon_j.$$
+Comme $E(\varepsilon_i\varepsilon_j)=0$ si $i\ne j$, et $\sigma^2$ sinon, $E\|e\|^2=\sigma^2\sum_iM_{ii}=\sigma^2\operatorname{tr}(M)$. Enfin, $\operatorname{tr}(M)=n-\operatorname{tr}\big(X(X^\top X)^{-1}X^\top\big)=n-\operatorname{tr}\big((X^\top X)^{-1}X^\top X\big)=n-p$.
+:::
+
+On estime $\operatorname{Cov}(\hat\beta)$ par $S^2(X^\top X)^{-1}$. L'erreur-type de $\hat\beta_j$ est la racine du $j$-ième terme de la diagonale. *Pour les logements*, les résidus sont $1,-1,0,-1,1$ ; $S^2=\frac4{5-3}=2$.
+
+### Quand les variables se ressemblent
+
+::: {#prp-vif}
+## Le prix de la ressemblance
+
+Dans le modèle à deux variables et une constante, soit $r$ la corrélation entre $x_1$ et $x_2$. Alors
+$$V(\hat\beta_1)=\frac{\sigma^2}{S_{11}}\times\frac1{1-r^2}.$$
+:::
+
+::: {.proof}
+$\hat\beta_1=\frac1\Delta\sum_i\big(S_{22}(x_{i1}-\bar x_1)-S_{12}(x_{i2}-\bar x_2)\big)Y_i$, avec $\Delta=S_{11}S_{22}-S_{12}^2$. La somme des carrés de ces poids est $\frac1{\Delta^2}\big(S_{22}^2S_{11}-2S_{12}^2S_{22}+S_{12}^2S_{22}\big)=\frac{S_{22}\Delta}{\Delta^2}=\frac{S_{22}}\Delta$. Or $\Delta=S_{11}S_{22}(1-r^2)$.
+:::
+
+Le premier facteur est la variance qu'aurait la pente si $x_1$ et $x_2$ n'étaient pas liées. Le second est le **facteur d'inflation**. Avec plus de deux variables, la formule reste vraie si l'on remplace $r^2$ par le $R^2$ de la régression de $x_1$ sur toutes les autres : le chapitre 3 le montrera.
+
+Pour Cobb et Douglas, $r=0{,}91$ entre travail et capital : la variance est multipliée par $5{,}8$. C'est gênant, mais supportable.
+
+**La colonne qui gâche tout.** Entre 1899 et 1922, l'industrie a aussi appris à mieux faire : électricité, travail à la chaîne. Pour en tenir compte, ajoutons une variable « année ». Le coefficient du capital passe de $+0{,}23$ à $-0{,}53$. Plus de machines feraient **baisser** la production ?
+
+Non. Le capital a augmenté si régulièrement que sa corrélation avec l'année est $0{,}997$. Le facteur d'inflation atteint 200, et l'erreur-type passe de $0{,}06$ à $0{,}34$. L'intervalle à 95 %, que le chapitre 5 justifiera, va de $-1{,}24$ à $+0{,}19$. Il ne contredit pas la théorie : il ne dit **rien**. Ces 24 années ne permettent pas de séparer les machines du progrès. C'était, pour l'essentiel, l'objection de Mendershausen.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.attention titre="la ressemblance n'est pas une faute de calcul"}
+Des variables très corrélées ne biaisent rien et ne violent aucune hypothèse. Elles signalent que les **données** manquent d'information. Retirer l'année redonne un joli $0{,}23$, avec une petite erreur-type ; mais on revient alors au biais de variable oubliée. Il n'y a que deux remèdes : d'autres données, où les variables bougent séparément, ou une hypothèse de plus, que l'on assume.
+:::
+
+## Que mettre dans les colonnes ? {#sec-colonnes}
+
+Le modèle est linéaire en $\beta$. Les colonnes, elles, peuvent contenir ce que l'on veut.
+
+::: {#def-indicatrice}
+## Variable indicatrice
+
+Une **indicatrice** vaut 1 si l'individu appartient à un groupe, et 0 sinon. Pour une variable à $g$ catégories, on met $g-1$ indicatrices ; la catégorie sans indicatrice est la **référence**.
+:::
+
+Pourquoi $g-1$ ? La somme des $g$ indicatrices est toujours 1 : c'est la colonne de la constante. Avec les $g$ indicatrices **et** la constante, (H0) est violée, et $\hat\beta$ n'existe plus. Chaque coefficient mesure l'écart à la référence, à autres variables égales.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+| Colonne | Modèle | Ce que l'on obtient |
+|:-------------|:---------------------|:-----------------------------|
+| indicatrice $g$ | $\beta_0+\beta_1x+\gamma g$ | deux droites parallèles |
+| produit $g\times x$ | $\beta_0+\beta_1x+\gamma g+\delta gx$ | deux droites quelconques |
+| carré $x^2$ | $\beta_0+\beta_1x+\beta_2x^2$ | une parabole ; sommet en $-\frac{\beta_1}{2\beta_2}$ |
+| logarithmes | $\ln y=\beta_0+\beta_1\ln x$ | une élasticité |
+
+Avec un carré ou un produit, un coefficient ne se lit plus **seul**. Dans la parabole, l'effet d'une unité de $x$ est à peu près $\beta_1+2\beta_2x$ : il dépend de $x$. Demander l'effet de $x$ « à $x^2$ constant » n'a pas de sens.
+
+Dans un modèle en $\ln y$, une indicatrice de coefficient $\gamma$ multiplie $y$ par $e^\gamma$. Pour $\gamma=-0{,}26$, c'est $-23$ %, et non $-26$ %.
+
+## Calculer sans perdre ses chiffres {#sec-calcul}
+
+La formule $(X^\top X)^{-1}X^\top Y$ est faite pour démontrer, pas pour calculer. L'ordinateur garde environ 16 chiffres. Une matrice presque non inversible peut lui en faire perdre beaucoup.
+
+::: {#prp-conditionnement}
+## Conditionnement
+
+Le **conditionnement** $\kappa(X)$ est le rapport entre la plus grande et la plus petite valeur singulière de $X$ : on perd environ $\log_{10}\kappa$ chiffres en résolvant un système. Et
+$$\kappa(X^\top X)=\kappa(X)^2.$$
+:::
+
+::: {.proof}
+Les valeurs propres de $X^\top X$ sont les carrés des valeurs singulières de $X$. Le rapport des extrêmes est donc élevé au carré. (Le lien avec le nombre de chiffres perdus est admis.)
+:::
+
+Former $X^\top X$ **double** donc le nombre de chiffres perdus. La méthode de Golub l'évite. On écrit $X=QR$, où les colonnes de $Q$ sont orthonormées et $R$ est triangulaire. Alors $X^\top X=R^\top R$, et les équations normales deviennent $R\hat\beta=Q^\top Y$, que l'on résout en remontant. C'est ce que fait la fonction `lm`.
+
+L'autre remède est de bon sens : **centrer** les variables. Voici une parabole en fonction de l'année, sans aucun bruit. On devrait retrouver exactement les coefficients.
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+
+```python
+import numpy as np
+annee = np.arange(1990, 2020.0)
+vrai = np.array([5.0, -3.0, 0.02])
+
+def colonnes(t):
+    return np.column_stack([np.ones_like(t), t, t**2])
+
+def juste(calcul, attendu):
+    return "oui" if np.allclose(calcul, attendu, rtol=1e-4) else "NON"
+
+X = colonnes(annee); y = X @ vrai
+print("conditionnement de X     : 10^%d" % round(np.log10(np.linalg.cond(X))))
+b = np.linalg.inv(X.T @ X) @ X.T @ y
+print("4 chiffres justes, par l'inverse de X'X :", juste(b, vrai))
+Q, R = np.linalg.qr(X)
+print("4 chiffres justes, par X = QR           :", juste(np.linalg.solve(R, Q.T @ y), vrai))
+t = annee - 2004.5                                     # on centre
+Z = colonnes(t)
+print("conditionnement, centre  : 10^%d" % round(np.log10(np.linalg.cond(Z))))
+b = np.linalg.solve(Z.T @ Z, Z.T @ y)
+attendu = [vrai @ [1, 2004.5, 2004.5**2], vrai @ [0, 1, 2 * 2004.5], vrai[2]]
+print("4 chiffres justes, apres centrage       :", juste(b, attendu))
+#> conditionnement de X     : 10^11
+#> 4 chiffres justes, par l'inverse de X'X : NON
+#> 4 chiffres justes, par X = QR           : oui
+#> conditionnement, centre  : 10^2
+#> 4 chiffres justes, apres centrage       : oui
+```
+
+Sur trente années seulement, la formule du cours ne donne même pas quatre chiffres justes. La décomposition $QR$ réussit. Et une fois les années centrées, même la formule du cours suffit.
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.application titre="contrôler, et prédire"}
+**En économétrie.** La régression multiple imite une expérience que l'on n'a pas faite : on compare des individus semblables sur tout ce que l'on a mesuré. Elle ne peut rien contre ce que l'on n'a **pas** mesuré. Et contrôler n'est pas toujours bon : si une variable est elle-même une **conséquence** de $x$, la mettre dans le modèle efface une partie de l'effet cherché ([exercice @exr-controle]).
+
+**En intelligence artificielle.** Une couche linéaire d'un réseau calcule $XB$ : c'est notre modèle, avec plusieurs $Y$ à la fois. On ne s'intéresse pas aux coefficients mais aux **prévisions**, et la ressemblance des colonnes gêne alors beaucoup moins. Quand il y a plus de colonnes que de lignes, (H0) est violée : une infinité de $\hat\beta$ donnent un ajustement parfait. Il faut une règle pour choisir ; ce sera le chapitre 8.
+:::
+
+```{=latex}
+\Needspace{25\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Question | Réponse |
+|:---------------------------|:-----------------------------------|
+| Quel est le modèle ? | $Y=X\beta+\varepsilon$, une colonne par variable |
+| Comment estimer $\beta$ ? | $X^\top X\hat\beta=X^\top Y$ |
+| Quand est-ce possible ? | $X$ de rang $p$ : pas de colonne inutile |
+| Que valent les résidus ? | $X^\top e=0$ |
+| Quel est le bruit ? | $S^2=\frac{\|e\|^2}{n-p}$ |
+| Quelle est la précision ? | $\widehat{\operatorname{Cov}}(\hat\beta)=S^2(X^\top X)^{-1}$ |
+| Et si l'on oublie des variables ? | $\tilde\beta_1=\hat\beta_1+\hat D\hat\beta_2$ |
+| Et si deux variables se ressemblent ? | variance multipliée par $\frac1{1-r^2}$ |
+
+::: {.retenir titre="lire un tableau de régression"}
+**1.** Chercher la liste **complète** des variables : elle fait partie du sens de chaque coefficient. **2.** Repérer les unités, les logarithmes, la catégorie de référence. **3.** Lire ensemble $x$ et $x^2$, ou $x$ et $g\times x$. **4.** Comparer le modèle court et le modèle long : le changement dit ce que portait la variable ajoutée. **5.** Une grande erreur-type veut dire « on ne sait pas », et non « pas d'effet ».
+:::
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer
+
+::: {#exr-deuxpentes}
+## Deux pentes
+
+Un modèle a une constante et deux variables. $S_{11}=20$ ; $S_{22}=5$ ; $S_{12}=6$ ; $S_{1Y}=34$ ; $S_{2Y}=7$.
+
+1. Calculer $\hat\beta_1$ et $\hat\beta_2$.
+2. Calculer la pente de $Y$ sur $x_2$ seule. Vérifier le [théorème @thm-omission].
+3. Calculer $r^2$ et le facteur d'inflation.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\Delta=100-36=64$ ; $\hat\beta_1=\frac{5\times34-6\times7}{64}=2$ ; $\hat\beta_2=\frac{20\times7-6\times34}{64}=-1$.
+2. $\frac75=1{,}4$. La pente de $x_1$ sur $x_2$ est $\frac65=1{,}2$, et $-1+1{,}2\times2=1{,}4$.
+3. $r^2=\frac{36}{100}=0{,}36$ ; $\frac1{0{,}64}=1{,}56$.
+:::
+
+::: {#exr-deuxgroupes}
+## Deux groupes, avec des matrices
+
+Quatre employés : deux sans formation, qui produisent 10 et 12 pièces ; deux avec, qui en produisent 15 et 19. $X$ a une colonne de 1 et une indicatrice de formation.
+
+1. Écrire $X$, $X^\top X$ et $X^\top Y$.
+2. Calculer $\hat\beta$ et l'interpréter.
+3. Calculer $S^2$ et l'erreur-type du second coefficient.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $X=\begin{pmatrix}1&0\\1&0\\1&1\\1&1\end{pmatrix}$ ; $X^\top X=\begin{pmatrix}4&2\\2&2\end{pmatrix}$ ; $X^\top Y=\begin{pmatrix}56\\34\end{pmatrix}$.
+2. $(X^\top X)^{-1}=\frac14\begin{pmatrix}2&-2\\-2&4\end{pmatrix}$ ; $\hat\beta=\begin{pmatrix}11\\6\end{pmatrix}$ : la moyenne du premier groupe, puis l'écart entre les deux.
+3. Résidus $-1,1,-2,2$ ; $S^2=\frac{10}2=5$ ; $\sqrt{5\times1}=2{,}24$.
+:::
+
+::: {#exr-secteurs}
+## Trois secteurs
+
+On explique le salaire (en milliers de dinars) par le secteur, avec l'industrie pour référence : $\hat y=60-8\times\text{commerce}+5\times\text{banque}$.
+
+1. Donner le salaire moyen de chaque secteur.
+2. On prend maintenant le commerce pour référence. Donner les nouveaux coefficients.
+3. Les prévisions, les résidus et $R^2$ changent-ils ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Industrie 60, commerce 52, banque 65.
+2. $\hat y=52+8\times\text{industrie}+13\times\text{banque}$.
+3. Non : c'est le même modèle, écrit autrement. Mais les tests affichés changent, puisqu'ils comparent à une autre référence.
+:::
+
+::: {#exr-carriere}
+## Une carrière
+
+On trouve $\ln(\text{salaire})=\dots+0{,}040\,x-0{,}0007\,x^2$, où $x$ est l'expérience en années.
+
+1. Quel est l'effet d'une année de plus à 5 ans d'expérience ? à 20 ans ?
+2. À quel moment le salaire est-il le plus haut ?
+3. Un lecteur dit : « Le coefficient de $x^2$ est presque nul, on peut le retirer. » Répondre.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}040-0{,}0014\,x$ : $3{,}3$ % à 5 ans ; $1{,}2$ % à 20 ans.
+2. $\frac{0{,}040}{0{,}0014}=28{,}6$ ans.
+3. Il dépend de l'unité. À 30 ans, $0{,}0007\times900=0{,}63$ : c'est énorme. On juge un coefficient à son effet et à son erreur-type, pas à son nombre de zéros.
+:::
+
+::: {#exr-echelle}
+## Rendements d'échelle
+
+Pour Cobb et Douglas, $\hat\beta_2=0{,}807$, $\hat\beta_3=0{,}233$ et $s=0{,}0581$. On donne les termes de $(X^\top X)^{-1}$ : $6{,}227$ pour le travail, $1{,}194$ pour le capital, $-2{,}480$ pour le couple.
+
+1. Si l'on double le travail et le capital, par combien la production est-elle multipliée ?
+2. Calculer l'erreur-type de $\hat\beta_2+\hat\beta_3$.
+3. La somme est-elle significativement différente de 1 ($t_{21}=2{,}08$) ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2^{0{,}807+0{,}233}=2^{1{,}040}=2{,}06$.
+2. $V=\sigma^2(6{,}227+1{,}194-2\times2{,}480)=2{,}461\,\sigma^2$ ; $0{,}0581\times1{,}569=0{,}091$.
+3. $T=\frac{0{,}040}{0{,}091}=0{,}44$ : non. Des rendements constants sont compatibles avec les données. Noter que la **somme** est mieux connue que le coefficient du travail ($0{,}145$) : quand deux variables se ressemblent, on sait mieux ce qu'elles font ensemble.
+:::
+
+### Interpréter
+
+::: {#exr-pompiers}
+## Les pompiers
+
+Sur 200 incendies, le coût des dégâts augmente avec le nombre de pompiers envoyés : pente $+12\,000$ dinars par pompier. Quand on ajoute la surface en feu à l'arrivée des secours, la pente devient $-3\,000$.
+
+1. Expliquer le premier signe.
+2. Que dit le [théorème @thm-omission] ?
+3. Peut-on conclure que chaque pompier épargne 3 000 dinars ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On envoie plus de pompiers aux grands incendies, qui coûtent plus cher.
+2. $12\,000=-3\,000+\hat d\times\hat\beta_{\text{surface}}$, avec $\hat d>0$ et $\hat\beta_{\text{surface}}>0$ : l'effet de la surface était attribué aux pompiers.
+3. Avec prudence. D'autres variables manquent peut-être : le vent, le type de bâtiment, le délai. Le vrai effet pourrait être plus fort encore, ou plus faible.
+:::
+
+::: {#exr-controle}
+## Un contrôle de trop
+
+Une étude imaginaire porte sur l'écart de salaire entre hommes et femmes. Sans autre variable, il est de $-20$ %. Avec le diplôme et l'expérience, $-22$ %. Avec, en plus, le poste occupé (cadre, employé, ouvrier), $-8$ %.
+
+1. Que mesure chacun des trois chiffres ?
+2. Un directeur retient $-8$ % : « à poste égal, l'écart est faible. » Quelle question oublie-t-il ?
+3. Quand faut-il ne pas contrôler une variable ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'écart brut ; l'écart entre personnes de même diplôme et de même expérience ; l'écart entre personnes qui ont, de plus, le même poste.
+2. Pourquoi les femmes ont-elles moins souvent les postes de cadre ? Si l'accès aux postes est lui-même inégal, le troisième chiffre a effacé une partie de ce que l'on cherche.
+3. Quand elle est une **conséquence** possible de la variable étudiée. Aucun des trois chiffres n'est faux : ils répondent à trois questions.
+:::
+
+::: {#exr-progres}
+## Le capital négatif
+
+Un étudiant refait la régression de Cobb et Douglas avec l'année. Il trouve $-0{,}53$ pour le capital (erreur-type $0{,}34$), et écrit : « Le capital nuit à la production. J'ai donc retiré le capital. »
+
+1. Que dit l'intervalle à 95 % ?
+2. Que devient le coefficient de l'année s'il retire le capital ? Raisonner avec le [théorème @thm-omission].
+3. Rédiger une conclusion correcte.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Avec $t_{20}=2{,}09$ : de $-1{,}24$ à $+0{,}19$. Un effet positif modéré n'est pas exclu.
+2. L'année et le capital montent ensemble : le coefficient de l'année absorbe celui du capital. Il mesure alors « progrès **et** machines », sans pouvoir les distinguer.
+3. « Sur cette période, le capital et le progrès technique ont avancé ensemble. Ces données ne permettent pas de séparer leurs effets. »
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-unites] | Changer de colonnes | Ce qui change, ce qui ne change pas |
+| [-@exr-orthogonales] | Colonnes orthogonales | Quand le simple suffit |
+| [-@exr-interaction] | Produit | Deux droites en une régression |
+| [-@exr-contrainte] | Contrainte linéaire | La régression de 1928 |
+| [-@exr-r2croit] | Ajouter une colonne | $R^2$ ne baisse jamais |
+
+::: {#exr-unites}
+## Changer de colonnes
+
+On remplace $X$ par $Z=XA$, où $A$ est une matrice $p\times p$ inversible.
+
+1. Montrer que le nouvel estimateur est $\hat\gamma=A^{-1}\hat\beta$.
+2. Montrer que les valeurs ajustées ne changent pas.
+3. Citer trois opérations courantes qui sont de ce type.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\hat\gamma=(A^\top X^\top XA)^{-1}A^\top X^\top Y=A^{-1}(X^\top X)^{-1}(A^\top)^{-1}A^\top X^\top Y=A^{-1}\hat\beta$.
+2. $Z\hat\gamma=XAA^{-1}\hat\beta=X\hat\beta$.
+3. Changer d'unité ; centrer les variables, s'il y a une constante ; changer de catégorie de référence. Les prévisions, les résidus et $R^2$ sont les mêmes.
+:::
+
+::: {#exr-orthogonales}
+## Quand le simple suffit
+
+Les colonnes de $X$ sont deux à deux orthogonales : $X_j^\top X_k=0$ si $j\ne k$.
+
+1. Que devient $X^\top X$ ? Montrer que $\hat\beta_j=\frac{X_j^\top Y}{\|X_j\|^2}$.
+2. En déduire que retirer une variable ne change pas les autres coefficients.
+3. On étudie l'effet de la lumière et de l'arrosage sur des plantes. Comment choisir les essais pour être dans ce cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle est diagonale, de termes $\|X_j\|^2$. Son inverse l'est aussi.
+2. $\hat\beta_j$ ne dépend que de la colonne $j$. C'est le cas $\hat D=0$ du [théorème @thm-omission].
+3. En croisant tous les niveaux, avec autant de plantes dans chaque case : une fois centrées, les deux colonnes sont orthogonales. C'est l'idée des **plans d'expériences**.
+:::
+
+::: {#exr-interaction}
+## Deux droites en une
+
+On ajuste $Y=\beta_0+\beta_1x+\gamma g+\delta gx+\varepsilon$, où $g$ est l'indicatrice d'un groupe.
+
+1. Écrire la droite de chaque groupe.
+2. Montrer que l'on obtient les mêmes droites en faisant deux régressions séparées.
+3. Quel est l'avantage de la régression unique ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $g=0$ : $\beta_0+\beta_1x$. $g=1$ : $(\beta_0+\gamma)+(\beta_1+\delta)x$.
+2. La somme des carrés se sépare en deux sommes, une par groupe. La première dépend de $(\beta_0,\beta_1)$, la seconde de $(\beta_0+\gamma,\beta_1+\delta)$. Ces deux couples peuvent être choisis librement : on minimise chaque somme de son côté.
+3. $\hat\delta$ et son erreur-type permettent de **tester** si les pentes diffèrent. Elle suppose en échange la même variance dans les deux groupes.
+:::
+
+::: {#exr-contrainte}
+## La régression de 1928
+
+Cobb et Douglas imposent $\beta_2+\beta_3=1$.
+
+1. Montrer que le modèle devient $\ln\frac PL=\beta_1+\beta_3\ln\frac KL+\varepsilon$. Quel est l'avantage ?
+2. On trouve $\hat\beta_3=0{,}254$, d'erreur-type $0{,}041$. En déduire $\hat\beta_2$ et son erreur-type.
+3. Pourquoi l'erreur-type est-elle plus petite que dans le modèle libre ($0{,}064$ pour le capital, $0{,}145$ pour le travail) ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On remplace $\beta_2$ par $1-\beta_3$ et l'on retranche $\ln L$ des deux côtés. C'est une régression **simple**, que l'on peut faire à la main.
+2. $0{,}746$, avec la même erreur-type $0{,}041$. Ce sont les trois quarts et le quart de Douglas.
+3. On a ajouté une information : la somme vaut 1. Si elle est vraie, on gagne en précision ; si elle est fausse, on gagne en précision autour d'une mauvaise valeur.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-r2croit}
+## $R^2$ ne baisse jamais
+
+1. Montrer que si l'on ajoute une colonne à $X$, la somme des carrés des résidus ne peut pas augmenter.
+2. Que se passe-t-il quand $p=n$, si les colonnes sont indépendantes ?
+3. Montrer que $S^2$, lui, peut augmenter. Qu'en conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le modèle court est un cas particulier du long, avec un coefficient nul. Le minimum sur un ensemble plus grand est plus petit ou égal.
+2. $X$ est inversible : $e=0$ et $R^2=1$. On a autant de coefficients que de données ; le modèle a tout appris par cœur.
+3. $S^2=\frac{\|e\|^2}{n-p}$ : si $\|e\|^2$ baisse très peu, la baisse de $n-p$ l'emporte. $R^2$ ne permet donc pas de choisir entre deux modèles de tailles différentes. Le chapitre 7 donnera de meilleurs outils.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Dans $X$, une ligne est une variable.
+2. $X^\top X$ est inversible si aucune colonne de $X$ n'est combinaison des autres.
+3. Le coefficient d'une variable ne dépend pas des autres variables du modèle.
+4. Pour quatre régions, on met quatre indicatrices et une constante.
+5. Des variables explicatives très corrélées biaisent les coefficients.
+6. On divise par $n-p$, où $p$ compte aussi la constante.
+7. Ajouter une variable peut faire changer de signe un autre coefficient.
+8. Un modèle avec $x$ et $x^2$ n'est pas linéaire.
+
+**Corrigé.** 1. Faux : un individu. 2. Vrai. 3. Faux : il se lit « à autres variables égales ». 4. Faux : trois. 5. Faux : elles les rendent imprécis. 6. Vrai. 7. Vrai : les cinq logements. 8. Faux : il est linéaire en $\beta$.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On a $X^\top X=\begin{pmatrix}10&0&0\\0&8&4\\0&4&5\end{pmatrix}$, $X^\top Y=\begin{pmatrix}50\\28\\17\end{pmatrix}$ et $\|Y\|^2=369$. La première colonne de $X$ est la constante.
+
+1. Combien y a-t-il d'observations ? Que valent $\bar x_1$ et $\bar x_2$ ? (3 points)
+2. Calculer $\hat\beta$. (7 points)
+3. Montrer que $\|e\|^2=\|Y\|^2-\hat\beta^\top X^\top Y$, et calculer $S^2$. (6 points)
+4. Calculer l'erreur-type de $\hat\beta_1$, coefficient de $x_1$. (4 points)
+
+**Corrigé.** 1. $n=10$ ; les deux moyennes sont nulles : les variables sont centrées. 2. $\hat\beta_0=5$ ; $\Delta=24$ ; $\hat\beta_1=\frac{5\times28-4\times17}{24}=3$ ; $\hat\beta_2=\frac{8\times17-4\times28}{24}=1$. 3. $\|e\|^2=Y^\top e=\|Y\|^2-Y^\top X\hat\beta$, car $X^\top e=0$ ; $369-(250+84+17)=18$ ; $S^2=\frac{18}7=2{,}57$. 4. $\sqrt{2{,}57\times\frac5{24}}=0{,}73$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** On fait quatre essais, avec deux réglages $x_1$ et $x_2$ valant $-1$ ou $1$.
+
+| $x_1$ | $-1$ | $-1$ | 1 | 1 |
+|:--|:-:|:-:|:-:|:-:|
+| $x_2$ | $-1$ | 1 | $-1$ | 1 |
+| $y$ | 10 | 14 | 20 | 28 |
+
+1. Écrire $X$ (avec une constante) et calculer $X^\top X$. (2 points)
+2. Calculer $\hat\beta$, les résidus et $S^2$. (3 points)
+3. Donner l'erreur-type de chaque coefficient. (1 point)
+4. On ajoute la colonne $x_1x_2$. Calculer son coefficient. Que deviennent les résidus ? (2 points)
+
+**Exercice 2 (6 points).** Sur 300 logements, on trouve $\ln(\text{prix})=1{,}5+0{,}80\ln(\text{surface})-0{,}006\,\text{âge}+0{,}12\,\text{ascenseur}$.
+
+1. Interpréter les trois coefficients. (3 points)
+2. Quel est l'écart de prix, en pourcentage, entre un logement de 100 m² et un de 80 m², tout le reste égal ? (1 point)
+3. Sans la surface, le coefficient de l'ascenseur est $0{,}20$. Que peut-on en déduire ? (2 points)
+
+**Exercice 3 (6 points).** On pose $H=X(X^\top X)^{-1}X^\top$.
+
+1. Montrer que $H^2=H$ et $H^\top=H$. (2 points)
+2. Montrer que $\hat Y=HY$ et que $\hat Y^\top e=0$. (2 points)
+3. En déduire $\|Y\|^2=\|\hat Y\|^2+\|e\|^2$. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $X^\top X=4I_3$ : les colonnes sont orthogonales. 2. $\hat\beta=\left(\frac{72}4,\frac{24}4,\frac{12}4\right)=(18,6,3)$ ; résidus $1,-1,-1,1$ ; $S^2=\frac41=4$. 3. $\sqrt{\frac44}=1$ pour chacun. 4. $\frac{10-14-20+28}4=1$ ; les résidus deviennent nuls : quatre coefficients pour quatre données.
+
+*Exercice 2.* 1. Une surface plus grande de 1 % va avec un prix plus élevé de $0{,}8$ % ; un an de plus, avec $0{,}6$ % de moins ; un ascenseur, avec $e^{0{,}12}-1=12{,}7$ % de plus ; chaque fois à autres variables égales. 2. $1{,}25^{0{,}8}=1{,}195$ : $+19{,}5$ %. 3. $0{,}20=0{,}12+0{,}80\,\hat d$, avec $\hat d=0{,}10$ : les logements avec ascenseur sont plus grands, d'environ 10 %.
+
+*Exercice 3.* 1. $H^2=X(X^\top X)^{-1}X^\top X(X^\top X)^{-1}X^\top=H$ ; $H^\top=H$ car $(X^\top X)^{-1}$ est symétrique. 2. $HY=X\hat\beta$ ; $\hat Y^\top e=\hat\beta^\top X^\top e=0$. 3. $\|Y\|^2=\|\hat Y+e\|^2$, et l'on développe : c'est le théorème de Pythagore, sujet du chapitre 3.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : que vaut une année d'études ? {.unnumbered}
+
+Une enquête américaine de 1985 porte sur 534 salariés : salaire horaire, sexe, années d'études, années d'expérience [@berndt1991]. On explique $\ln(\text{salaire})$. Quatre modèles (erreurs-types entre parenthèses) :
+
+| | (1) | (2) | (3) | (4) |
+|:-----------|:------:|:------:|:------:|:------:|
+| études | 0,0768 (0,0081) | | 0,0913 (0,0080) | 0,0922 (0,0080) |
+| femme | | $-0{,}231$ (0,045) | $-0{,}257$ (0,039) | $-0{,}102$ (0,068) |
+| expérience | | | 0,0360 (0,0054) | 0,0398 (0,0056) |
+| expérience² | | | $-0{,}00054$ (0,00012) | $-0{,}00053$ (0,00012) |
+| femme × expérience | | | | $-0{,}0086$ (0,0031) |
+
+1. Entre (1) et (3), le rendement d'une année d'études passe de $7{,}7$ à $9{,}1$ %. Que peut-on en déduire sur le lien entre études et expérience dans l'enquête ? Expliquer ce lien.
+2. À partir du modèle (3), calculer le nombre d'années d'expérience où le salaire est le plus haut.
+3. Donner l'écart de salaire entre femmes et hommes, en pourcentage, dans les modèles (2) et (3).
+4. Dans le modèle (4), écrire l'écart entre femmes et hommes en fonction de l'expérience. Le calculer à 0, 10 et 30 ans.
+5. Un lecteur dit : « Dans le modèle (4), le coefficient de femme n'est plus significatif ; il n'y a donc plus d'écart. » Répondre.
+6. Le modèle (3) prouve-t-il une discrimination ? Donner un argument dans chaque sens.
+
+**Corrigé.**
+
+1. Le modèle court donne moins : $\hat D\hat\beta_2<0$. L'expérience paie, donc elle est liée **négativement** aux études. C'est naturel : on n'a pas travaillé pendant que l'on étudiait, et les plus âgés ont fait moins d'études. À âge égal, un an d'études de plus est un an d'expérience de moins.
+2. $\frac{0{,}0360}{2\times0{,}00054}\approx33$ ans.
+3. (2) : $e^{-0{,}231}-1=-20{,}6$ %. (3) : $e^{-0{,}257}-1=-22{,}7$ %. Les différences d'études et d'expérience n'expliquent pas l'écart : il augmente légèrement.
+4. $-0{,}102-0{,}0086\,x$ : $-0{,}10$ à l'embauche, $-0{,}19$ à 10 ans, $-0{,}36$ à 30 ans, soit $-10$ %, $-17$ % et $-30$ %. L'écart se creuse avec la carrière.
+5. Dans (4), ce coefficient est l'écart **à zéro année d'expérience**, et non plus l'écart moyen. Le terme croisé, lui, est bien établi : $\frac{0{,}0086}{0{,}0031}=2{,}8$. On ne lit pas un coefficient sans son partenaire.
+6. Pour : l'écart demeure entre personnes de même diplôme et de même expérience. Contre : l'expérience est ici calculée d'après l'âge et les études ; elle ne tient pas compte des interruptions de carrière, ni du métier. Et ces interruptions peuvent elles-mêmes résulter d'inégalités. Le modèle **mesure** un écart ; il n'en donne pas la cause.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv")
+d$femme <- as.numeric(d$sexe == "femme")
+m1 <- lm(log(salaire) ~ etudes, d)
+m3 <- lm(log(salaire) ~ etudes + femme + experience + I(experience^2), d)
+m4 <- update(m3, . ~ . + femme:experience)
+round(coef(summary(m3))[, 1:2], 5)
+round(coef(summary(m4))[, 1:2], 5)
+b <- coef(m3)
+c(sommet = -b[["experience"]] / (2 * b[["I(experience^2)"]]))
+D <- sapply(list(femme = d$femme, exper = d$experience, exper2 = d$experience^2),
+            function(z) coef(lm(z ~ d$etudes))[[2]])
+round(c(court = coef(m1)[["etudes"]], long = b[["etudes"]], D * b[3:5]), 4)
+x <- c(0, 10, 30)
+g <- coef(m4)
+round(100 * (exp(g[["femme"]] + g[["femme:experience"]] * x) - 1), 1)   # ecart, en %
+#>                 Estimate Std. Error
+#> (Intercept)      0.60074    0.11949
+#> etudes           0.09129    0.00800
+#> femme           -0.25704    0.03871
+#> experience       0.03605    0.00544
+#> I(experience^2) -0.00054    0.00012
+#>                  Estimate Std. Error
+#> (Intercept)       0.52112    0.12213
+#> etudes            0.09216    0.00796
+#> femme            -0.10203    0.06765
+#> experience        0.03985    0.00557
+#> I(experience^2)  -0.00053    0.00012
+#> femme:experience -0.00865    0.00310
+#>  sommet
+#> 33.3085
+#>   court    long   femme   exper  exper2
+#>  0.0768  0.0913 -0.0001 -0.0602  0.0457
+#> [1]  -9.7 -17.2 -30.3
+```
+
+L'ordinateur confirme les calculs. La cinquième sortie applique le théorème du modèle court et du modèle long : $0{,}0768=0{,}0913-0{,}0001-0{,}0602+0{,}0457$. Le sexe ne joue aucun rôle dans l'écart entre $7{,}7$ et $9{,}1$ % ; c'est l'expérience, et elle seule. (Les deux derniers termes se lisent ensemble, comme toujours avec un carré : $-0{,}0145$.)
+
+Une seule formule, $X^\top X\hat\beta=X^\top Y$, a répondu à des questions très différentes : une fonction de production, un prix de logement, une carrière. Il reste à comprendre **pourquoi** elle marche. La réponse tient dans un dessin : une ombre sur un mur. C'est le chapitre 3.
