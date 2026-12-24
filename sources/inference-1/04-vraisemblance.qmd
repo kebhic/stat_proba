@@ -1,0 +1,763 @@
+# Méthode des moments et vraisemblance {#sec-vraisemblance}
+
+Le soir du 27 janvier 1986, des ingénieurs et des responsables de la NASA discutent par téléphone pendant des heures. La navette *Challenger* doit décoller le lendemain matin. Il va geler. Or des joints en caoutchouc ont déjà été abîmés lors de vols précédents. Le froid est-il dangereux ?
+
+On regarde les sept vols à incident. Températures : 12, 14, 14, 17, 21, 21 et 24 °C. Aucun lien évident. On conclut que les données « ne sont pas concluantes » [@portugues]. Le lendemain, par environ $-0{,}6$ °C, un joint cède. Les sept astronautes meurent.
+
+::: {#fig-navette}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=66mm,xmin=-3,xmax=29,ymin=-.12,ymax=1.14,xtick={0,5,...,25},ytick={0,.5,1},yticklabels={0,{0,5},1},xlabel={température au décollage (°C)},ylabel={probabilité d'incident},clip=false]
+\fill[bleuclair](axis cs:-3,-.12)rectangle(axis cs:11.7,1.14);
+\addplot[orange2,line width=1.7pt,domain=11.7:29,samples=60]{1/(1+exp(-7.5837+.41665*x))};
+\addplot[orange2,line width=1.4pt,densely dashed,domain=-3:11.7,samples=40]{1/(1+exp(-7.5837+.41665*x))};
+\addplot[only marks,mark=*,mark size=2.3pt,encre]coordinates{(11.7,1)(13.9,1)(14.4,1)(17.2,1)(21.1,1)(21.1,1.05)(23.9,1)};
+\addplot[only marks,mark=o,mark size=2.3pt,bleu,line width=.9pt]coordinates{(18.9,0)(19.4,0)(19.4,-.045)(19.4,.045)(20,0)(20.6,0)(21.1,0)(21.1,.045)(22.2,0)(22.8,0)(23.9,0)(24.4,0)(24.4,.045)(25.6,0)(26.1,0)(27.2,0)};
+\draw[encre,line width=.9pt,densely dotted](axis cs:-.6,-.12)--(axis cs:-.6,1.14);
+\node[font=\small,anchor=west]at(axis cs:-.3,.12){28 janvier 1986};\node[font=\small,anchor=west]at(axis cs:3.2,.5){jamais observé};
+\end{axis}
+\end{tikzpicture}
+```
+
+Vingt-trois vols. Points pleins : un incident au moins ; cercles : aucun. La courbe est estimée dans ce chapitre.
+:::
+
+Il manquait les **seize vols sans incident**. Tous avaient décollé à plus de 18 °C. Avec eux, le lien saute aux yeux. C'était d'abord une erreur d'échantillon, celle du chapitre 1.
+
+Reste à tracer la courbe. Elle dépend de deux nombres inconnus. On ne peut pas utiliser une moyenne : il n'y a qu'un vol par température, ou presque. Il faut une méthode **générale** pour estimer les paramètres de n'importe quel modèle. Ce chapitre en donne deux. La seconde, le maximum de vraisemblance, est la plus utilisée de toute la statistique.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Moments}\\égaler les moyennes};
+\node[b](s) at (0,0){\textbf{Vraisemblance}\\rendre les données probables};
+\node[b](r) at (5,0){\textbf{Pourquoi ça marche}\\convergence, précision};
+\node[b](m) at (5,-2.2){\textbf{Calculer}\\la méthode de Newton};
+\node[b](p) at (0,-2.2){\textbf{Expliquer}\\le modèle logit};
+\node[b](t) at (-5,-2.2){\textbf{Durées}\\données incomplètes};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Deux recettes pour estimer n'importe quel paramètre.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="une idée simple, une histoire longue"}
+**1778.** Daniel Bernoulli propose de choisir la valeur qui rend les observations les plus probables. Lagrange, Euler, Laplace et Gauss tournent autour de la même idée [@stigler2007].
+
+**1894.** Karl Pearson égale les moments d'un modèle à ceux des données, pour séparer deux populations de crabes [@pearson1894].
+
+**1912.** Ronald Fisher, encore étudiant, publie la méthode ; il ne l'appelle « maximum de vraisemblance » qu'en 1922, et en étudie alors la précision [@aldrich1997].
+
+**1989.** Siddhartha Dalal et ses collègues refont, par un modèle logit, l'analyse qui aurait dû précéder le vol de *Challenger* [@dalal1989].
+:::
+
+```{=latex}
+\begin{portrait}{un génie, et ses erreurs}{RAF}{\textbf{Ronald A. Fisher}\\1890–1962\\[3pt]Londres, Rothamsted, Cambridge, Adélaïde}\tcblower
+```
+
+Très myope, refusé par l'armée, Fisher enseigne d'abord dans des lycées. En 1919, il entre à la station agricole de Rothamsted. Il y trouve des dizaines d'années de récoltes, et y invente presque toute la statistique moderne : la vraisemblance, l'analyse de la variance, le tirage au sort des expériences. Il se brouille durablement avec Karl Pearson. Il fut aussi un défenseur actif de l'eugénisme ; en 2020, son ancien collège de Cambridge a retiré le vitrail qui l'honorait [@mactutor_fisher]. On peut utiliser ses théorèmes sans partager ses idées.
+
+**Dans ce chapitre.** Sa méthode, et la précision qu'elle garantit.
+
+```{=latex}
+\end{portrait}
+```
+
+## La méthode des moments {#sec-moments4}
+
+### Le principe
+
+La loi des grands nombres dit que la moyenne des données approche l'espérance. Il suffit de les **égaler**.
+
+::: {#def-moments}
+## Estimateur des moments
+
+Soit un modèle à $r$ paramètres. On écrit ses $r$ premiers moments en fonction des paramètres, on les remplace par les moments observés, et l'on résout le système. La solution est l'**estimateur des moments**.
+:::
+
+::: {#prp-moments}
+## Convergence
+
+Si les moments existent et si les paramètres en sont des fonctions continues, l'estimateur des moments est convergent. Si ces fonctions sont dérivables, et si les moments d'ordre double existent, il est asymptotiquement normal.
+:::
+
+::: {.proof}
+Loi des grands nombres, puis continuité ; théorème central limite, puis méthode delta (*Probabilités II*, chapitre 8).
+:::
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-gamma4}
+## Des délais de livraison
+
+Des délais ont pour moyenne 12 jours et pour variance 48. On choisit une loi gamma de forme $k$ et d'échelle $\beta$, de moyenne $k\beta$ et de variance $k\beta^2$. Estimer $k$ et $\beta$.
+:::
+
+**Résolution.** $\beta=\frac{\text{variance}}{\text{moyenne}}=\frac{48}{12}=4$, puis $k=\frac{12}4=3$. Deux divisions suffisent.
+
+La méthode est simple, et donne presque toujours une réponse. Mais elle choisit **quels** moments regarder, un peu au hasard. Et elle peut donner des valeurs absurdes : on l'a vu au chapitre 3, avec un temps d'attente maximal estimé à 8 minutes quand on en a attendu 12.
+
+## La vraisemblance {#sec-principe4}
+
+### Retourner la question
+
+Une pièce est tombée 7 fois sur pile en 23 lancers. Si $p=0{,}5$, ce résultat a une probabilité de $0{,}029$. Si $p=0{,}3$, elle est de $0{,}178$. La seconde valeur **explique mieux** les données. Quelle valeur les explique le mieux ?
+
+::: {#def-vraisemblance}
+## Vraisemblance
+
+Soit $x_1,\dots,x_n$ un échantillon observé, de densité (ou de probabilité) $f(x,\theta)$. La **vraisemblance** est la fonction de $\theta$
+$$L(\theta)=\prod_{i=1}^nf(x_i,\theta).$$
+On travaille avec son logarithme, la **log-vraisemblance** $\ell(\theta)=\sum_{i=1}^n\ln f(x_i,\theta)$. L'**estimateur du maximum de vraisemblance** $\hat\theta$ est la valeur qui rend $\ell$ maximale.
+:::
+
+Les données sont fixées, et c'est $\theta$ qui bouge. Le logarithme change le produit en somme sans déplacer le maximum. Pour des milliers de données, il est indispensable : le produit serait trop petit pour un ordinateur.
+
+::: {.attention titre="la vraisemblance n'est pas une probabilité du paramètre"}
+$L(0{,}3)$ est la probabilité des **données** si $p=0{,}3$. Ce n'est pas la probabilité que $p$ vaille $0{,}3$. D'ailleurs, l'aire sous $L$ ne vaut pas 1. Pour parler de la probabilité d'un paramètre, il faut une loi a priori et la formule de Bayes.
+:::
+
+::: {#fig-vraisemblance}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.82\linewidth,height=58mm,xmin=0,xmax=.8,ymin=0,ymax=1.12,xtick={0,.2,.4,.6,.8},xticklabels={0,{0,2},{0,4},{0,6},{0,8}},ytick={0,1},xlabel={$p$},ylabel={$L(p)/L(\hat p)$},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}},samples=200]
+\addplot[bleu,line width=1.4pt,domain=.01:.79]{exp(7*ln(x/.304348)+16*ln((1-x)/.695652))};
+\addplot[orange2,line width=1.7pt,domain=.1:.6]{exp(70*ln(x/.304348)+160*ln((1-x)/.695652))};
+\legend{7 sur 23,70 sur 230}
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux vraisemblances de même sommet. Plus la courbe est pointue, plus les données sont précises.
+:::
+
+### Quatre calculs à la main
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-quatre}
+## Bernoulli, exponentielle, normale, uniforme
+
+Calculer l'estimateur du maximum de vraisemblance de chaque loi.
+:::
+
+**Résolution.**
+
+*Bernoulli.* Avec $s$ succès : $\ell(p)=s\ln p+(n-s)\ln(1-p)$. La dérivée $\frac sp-\frac{n-s}{1-p}$ s'annule en $\hat p=\frac sn$. Pour 7 sur 23 : $0{,}304$.
+
+*Exponentielle de moyenne $\mu$.* $\ell(\mu)=-n\ln\mu-\frac{\sum x_i}\mu$. La dérivée $-\frac n\mu+\frac{\sum x_i}{\mu^2}$ s'annule en $\hat\mu=\bar x$.
+
+*Normale.* $\ell(m,\sigma^2)=-\frac n2\ln(2\pi\sigma^2)-\frac1{2\sigma^2}\sum(x_i-m)^2$. Pour tout $\sigma$, on doit rendre $\sum(x_i-m)^2$ minimale : $\hat m=\bar x$. Puis, en dérivant en $\sigma^2$ : $\hat\sigma^2=\frac1n\sum(x_i-\bar x)^2$. C'est la version **biaisée** : la méthode ne cherche pas à éviter les biais.
+
+*Uniforme sur $[0,\theta]$.* $L(\theta)=\frac1{\theta^n}$ si $\theta\ge\max x_i$, et 0 sinon. Elle décroît : $\hat\theta=\max x_i$. Ici, on ne dérive pas ; on **regarde**.
+
+Dans le cas normal, on retiendra ceci : maximiser la vraisemblance, c'est **minimiser une somme de carrés**. Les moindres carrés de Gauss sont un cas particulier.
+
+::: {#prp-invariance}
+## Invariance
+
+Si $\hat\theta$ est l'estimateur du maximum de vraisemblance de $\theta$, alors $g(\hat\theta)$ est celui de $g(\theta)$.
+:::
+
+::: {.proof}
+Quand $g$ est une bijection, on ne fait que changer le nom du paramètre : le sommet est atteint au même modèle. (Sinon, on prend cette égalité pour définition.)
+:::
+
+Le sans-biais n'a pas cette propriété : $S_n^2$ est sans biais pour $\sigma^2$, mais $S_n$ ne l'est pas pour $\sigma$.
+
+### Incendies : deux réponses différentes
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-pareto4}
+## Les deux méthodes en désaccord
+
+Les 2 167 grands incendies danois de *Probabilités II* ont tous coûté au moins 1 million de couronnes. Leur moyenne est $3{,}385$, et la moyenne de leurs logarithmes $0{,}787$. On adopte la loi de Pareto, de densité $\alpha x^{-\alpha-1}$ pour $x\ge1$. Estimer $\alpha$ des deux façons.
+:::
+
+**Résolution.** *Moments.* $E(X)=\frac\alpha{\alpha-1}$, donc $\hat\alpha=\frac{\bar x}{\bar x-1}=\frac{3{,}385}{2{,}385}\approx1{,}42$. *Vraisemblance.* $\ell(\alpha)=n\ln\alpha-(\alpha+1)\sum\ln x_i$, donc $\hat\alpha=\frac1{0{,}787}\approx1{,}27$.
+
+Laquelle croire ? Comptons les incendies de plus de 10 millions. Le modèle en prévoit $2\,167\times10^{-\alpha}$ : 83 avec les moments, 116 avec la vraisemblance. On en observe 109. La moyenne dépend trop de quelques sinistres énormes ; le logarithme écoute tout le monde. (Au-delà de 100 millions, il n'y a que trois incendies, et la loi de Pareto elle-même n'est plus qu'une approximation.)
+
+## Pourquoi cela marche {#sec-theorie4}
+
+### Le bon paramètre gagne en moyenne
+
+::: {#prp-kl}
+## Inégalité de Kullback
+
+Soit $\theta_0$ la vraie valeur du paramètre. Pour tout $\theta$,
+$$E_{\theta_0}\big(\ln f(X,\theta)\big)\le E_{\theta_0}\big(\ln f(X,\theta_0)\big),$$
+avec égalité seulement si les deux lois sont les mêmes.
+:::
+
+::: {.proof}
+Le logarithme est concave. Par l'inégalité de Jensen,
+$$E_{\theta_0}\left(\ln\frac{f(X,\theta)}{f(X,\theta_0)}\right)\le\ln E_{\theta_0}\left(\frac{f(X,\theta)}{f(X,\theta_0)}\right)\le\ln\int f(x,\theta)\,dx=0.$$
+Le logarithme est **strictement** concave : l'égalité impose un rapport constant.
+:::
+
+Or $\frac1n\ell(\theta)$ est une moyenne ; elle tend vers $E_{\theta_0}(\ln f(X,\theta))$, qui est maximale en $\theta_0$. Le sommet de la courbe observée se rapproche donc du sommet de la courbe idéale.
+
+::: {#thm-emv}
+## Propriétés du maximum de vraisemblance
+
+Si le modèle est régulier et si le paramètre est identifiable, alors, quand $n\to\infty$ :
+
+1. $\hat\theta_n$ est convergent ;
+2. $\sqrt n\,(\hat\theta_n-\theta_0)$ converge en loi vers $\mathcal N\left(0,\dfrac1{I(\theta_0)}\right)$.
+:::
+
+::: {.proof}
+*Point 1.* C'est l'argument précédent. (On admet que la convergence des courbes entraîne celle des sommets.) *Point 2.* La dérivée $\ell'$ s'annule en $\hat\theta_n$. On la développe autour de $\theta_0$ :
+$$0=\ell'(\hat\theta_n)\approx\ell'(\theta_0)+(\hat\theta_n-\theta_0)\,\ell''(\theta_0),\qquad\text{donc}\qquad\sqrt n\,(\hat\theta_n-\theta_0)\approx\frac{\ell'(\theta_0)/\sqrt n}{-\ell''(\theta_0)/n}.$$
+En haut, $\ell'(\theta_0)$ est une somme de scores, d'espérance nulle et de variance $I(\theta_0)$ : le numérateur tend vers $\mathcal N(0,I(\theta_0))$. En bas, la loi des grands nombres donne $-E\left(\frac{\partial^2}{\partial\theta^2}\ln f\right)$, qui est aussi égal à $I(\theta_0)$ : on le voit en dérivant une seconde fois $\int f\,dx=1$. Le rapport a pour variance $\frac{I}{I^2}=\frac1I$. (On admet que le reste du développement est négligeable.)
+:::
+
+La variance limite est exactement la borne de Cramér et Rao. Pour un grand échantillon, on ne peut guère faire mieux.
+
+En pratique, on lit la précision sur la **courbure** de la courbe : $-\ell''(\hat\theta)$ s'appelle l'**information observée**, et
+$$\text{erreur-type de }\hat\theta\approx\frac1{\sqrt{-\ell''(\hat\theta)}}.$$
+
+Pour les incendies, $\ell''(\alpha)=-\frac n{\alpha^2}$ : l'erreur-type est $\frac{1{,}27}{\sqrt{2\,167}}\approx0{,}027$.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+### Comparer les deux méthodes
+
+```python
+import numpy as np
+from scipy.special import digamma, polygamma
+rng = np.random.default_rng(1922)
+n, B = 50, 20_000
+rmse = lambda t, vrai: np.sqrt(np.mean((t - vrai)**2))
+
+def forme_gamma(x):
+    # vraisemblance : Newton sur ln k - psi(k) = c
+    c = np.log(x.mean(axis=1)) - np.log(x).mean(axis=1)
+    k = 0.5 / c
+    for _ in range(20):
+        k = k - (np.log(k) - digamma(k) - c) / (1 / k - polygamma(1, k))
+    return k
+
+g = rng.gamma(2, size=(B, n)); p = rng.random((B, n))**(-1 / 3); u = rng.random((B, n))
+borne_g = np.sqrt(2 / (n * (2 * polygamma(1, 2) - 1)))
+print("erreur typique, n = 50       moments  vraisemblance  borne")
+print("%-28s %7.3f %10.3f %10.3f" % ("gamma, forme 2",
+      rmse(g.mean(axis=1)**2 / g.var(axis=1), 2), rmse(forme_gamma(g), 2), borne_g))
+print("%-28s %7.3f %10.3f %10.3f" % ("Pareto, exposant 3",
+      rmse(p.mean(axis=1) / (p.mean(axis=1) - 1), 3),
+      rmse(n / np.log(p).sum(axis=1), 3), 3 / np.sqrt(n)))
+print("%-28s %7.3f %10.3f          -" % ("uniforme, borne 1",
+      rmse(2 * u.mean(axis=1), 1), rmse(u.max(axis=1), 1)))
+#> erreur typique, n = 50       moments  vraisemblance  borne
+#> gamma, forme 2                 0.548      0.431      0.371
+#> Pareto, exposant 3             0.468      0.442      0.424
+#> uniforme, borne 1              0.081      0.027          -
+```
+
+La vraisemblance gagne partout. Pour la loi gamma, les moments se trompent d'un quart de plus. Pour la loi de Pareto, l'écart est faible, mais avec un exposant 2 ou moins la variance de $X$ serait infinie, et les moments perdraient leur normalité asymptotique. Pour la loi uniforme, l'erreur est trois fois plus petite. Avec $n=50$, la borne n'est pas encore atteinte : la promesse ne vaut que pour les grands échantillons.
+
+::: {.attention titre="ce que le théorème ne garantit pas"}
+**Rien pour les petits échantillons.** L'estimateur peut être biaisé, parfois beaucoup. **Rien si le modèle est faux.** La méthode trouve alors le membre de la famille le plus **proche** de la vérité, au sens de l'inégalité de Kullback, et l'erreur-type usuelle devient fausse ([exercice @exr-sandwich]). **Rien si le modèle n'est pas régulier** : une loi uniforme, ou un paramètre au bord de son domaine.
+:::
+
+## Calculer : la méthode de Newton {#sec-newton}
+
+Souvent, l'équation $\ell'(\theta)=0$ n'a pas de solution écrite. On la résout pas à pas. À partir de $\theta_k$, on remplace la courbe par la parabole qui lui ressemble le plus, et l'on saute à son sommet :
+$$\theta_{k+1}=\theta_k-\frac{\ell'(\theta_k)}{\ell''(\theta_k)}.$$
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-newton}
+## Newton à la main
+
+On a observé 7 incidents sur 23 vols. On pose $p=\frac1{1+e^{-b}}$. La log-vraisemblance est $\ell(b)=7b-23\ln(1+e^b)$. Partir de $b_0=0$ et faire deux pas.
+:::
+
+**Résolution.** $\ell'(b)=7-23p$ et $\ell''(b)=-23p(1-p)$. *Premier pas* : $p=0{,}5$ ; $b_1=0+\frac{7-11{,}5}{5{,}75}=-0{,}783$. *Deuxième pas* : $p=0{,}314$ ; $b_2=-0{,}783+\frac{7-7{,}21}{4{,}95}\approx-0{,}826$. La solution exacte est $\ln\frac7{16}\approx-0{,}827$. Deux pas ont suffi : près du sommet, le nombre de chiffres exacts **double** à chaque fois.
+
+## Expliquer : le modèle logit {#sec-logit}
+
+### Le modèle
+
+Revenons à la navette. Soit $Y_i=1$ si le vol $i$ a eu un incident, et $x_i$ sa température. On suppose que
+$$P(Y_i=1)=p_i=\frac1{1+e^{-(a+bx_i)}},\qquad\text{c'est-à-dire}\qquad\ln\frac{p_i}{1-p_i}=a+bx_i.$$
+La courbe en S garantit une probabilité entre 0 et 1. Chaque degré de plus multiplie la **cote** $\frac p{1-p}$ par $e^b$.
+
+::: {#thm-logit}
+## Vraisemblance du logit
+
+Soit $X$ la matrice à deux colonnes, l'une de 1 et l'autre des $x_i$ ; $\beta=(a,b)^\top$ ; $W$ la matrice diagonale des $p_i(1-p_i)$. Alors
+$$\ell(\beta)=\sum_i\big(y_i\ln p_i+(1-y_i)\ln(1-p_i)\big),\qquad\ell'(\beta)=X^\top(y-p),\qquad\ell''(\beta)=-X^\top WX.$$
+La fonction $\ell$ est concave : si elle a un maximum, il n'y a pas de piège.
+:::
+
+::: {.proof}
+La dérivée de $p=\frac1{1+e^{-u}}$ est $p(1-p)$. Celle de $y\ln p+(1-y)\ln(1-p)$ par rapport à $u$ est donc $y(1-p)-(1-y)p=y-p$. On applique la dérivation composée à $u_i=a+bx_i$. Pour tout vecteur $v$, $v^\top X^\top WXv=\sum p_i(1-p_i)(Xv)_i^2\ge0$ : la courbure n'est jamais positive.
+:::
+
+L'équation $X^\top(y-p)=0$ se lit bien. Première ligne : $\sum y_i=\sum p_i$. Le modèle prévoit en tout **autant** d'incidents qu'il y en a eu.
+
+La méthode de Newton devient $\beta_{k+1}=\beta_k+(X^\top WX)^{-1}X^\top(y-p)$ : une régression pondérée à chaque pas. Et $(X^\top WX)^{-1}$, à l'arrivée, donne les variances.
+
+### Vingt-trois vols
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/navette.csv")                       # 23 vols avant Challenger
+X <- cbind(a = 1, b = d$temperature); y <- d$incident
+beta <- c(0, 0)
+for (k in 1:6) {
+  p <- c(plogis(X %*% beta))
+  info <- t(X) %*% (X * p * (1 - p))
+  beta <- c(beta + solve(info, t(X) %*% (y - p)))
+  cat(sprintf("pas %d : a = %7.4f  b = %7.4f\n", k, beta[1], beta[2]))
+}
+V <- solve(info)                                           # variances et covariance
+round(rbind(estimation = beta, erreur_type = sqrt(diag(V))), 3)
+prevoir <- function(t) {
+  u <- c(1, t); eta <- sum(u * beta); e <- sqrt(c(t(u) %*% V %*% u))
+  c(temperature = t, probabilite = plogis(eta),
+    bas = plogis(eta - 1.96 * e), haut = plogis(eta + 1.96 * e))
+}
+round(rbind(prevoir(25), prevoir(20), prevoir(15), prevoir(-0.6)), 3)
+#> pas 1 : a =  4.8283  b = -0.2690
+#> pas 2 : a =  6.8772  b = -0.3795
+#> pas 3 : a =  7.5308  b = -0.4139
+#> pas 4 : a =  7.5834  b = -0.4166
+#> pas 5 : a =  7.5837  b = -0.4166
+#> pas 6 : a =  7.5837  b = -0.4166
+#>                 a      b
+#> estimation  7.584 -0.417
+#> erreur_type 3.915  0.194
+#>      temperature probabilite   bas  haut
+#> [1,]        25.0       0.056 0.006 0.347
+#> [2,]        20.0       0.321 0.138 0.583
+#> [3,]        15.0       0.792 0.300 0.971
+#> [4,]        -0.6       1.000 0.484 1.000
+```
+
+Il a suffi de cinq pas. Chaque degré de plus multiplie la cote d'un incident par $e^{-0{,}417}\approx0{,}66$. À 25 °C, le risque est de 6 % ; à 15 °C, de 79 %. À $-0{,}6$ °C, le modèle annonce **$99{,}96$ %**.
+
+Soyons honnêtes sur ce dernier nombre. Aucun vol n'avait eu lieu au-dessous de 11,7 °C : c'est une **extrapolation**. L'intervalle va de 48 à 100 %. Et un incident n'est pas une catastrophe. En modélisant aussi cette seconde étape, Dalal et ses collègues trouvent une probabilité d'accident d'au moins 13 % à cette température, contre au moins 2 % à 16 °C [@dalal1989]. Personne n'aurait accepté un tel risque. La bonne conclusion n'exigeait pas la bonne courbe, mais les **bonnes données** : les seize vols oubliés.
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.application titre="une seule idée derrière presque tous les modèles"}
+**En économétrie.** Moindres carrés : vraisemblance normale. Logit et probit, pour le choix d'un transport ou le défaut d'un crédit : vraisemblance de Bernoulli. Modèles de durée du chômage, modèles ARMA et GARCH : encore la vraisemblance. Changer de modèle, c'est changer $f$ ; la méthode reste.
+
+**En intelligence artificielle.** Un classifieur est entraîné en minimisant l'**entropie croisée**, $-\frac1n\sum\ln p_\theta(y_i\mid x_i)$. C'est, au signe près, la log-vraisemblance. Un modèle de langue fait de même : il rend le plus probable possible le mot suivant de chaque phrase de son corpus. Avec des milliards de paramètres, on ne calcule plus $\ell''$ : on suit la pente $\ell'$, estimée sur quelques exemples à la fois. L'objectif, lui, est celui de Fisher.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Pour... | on... |
+|:--|:--|
+| obtenir vite une estimation | égale les moments ([définition @def-moments]) |
+| estimer un paramètre en général | maximise $\ell(\theta)=\sum\ln f(x_i,\theta)$ ([définition @def-vraisemblance]) |
+| trouver le sommet | résout $\ell'(\theta)=0$ et vérifie $\ell''<0$ ; ou regarde le domaine |
+| estimer $g(\theta)$ | calcule $g(\hat\theta)$ ([proposition @prp-invariance]) |
+| connaître la précision | calcule $1/\sqrt{-\ell''(\hat\theta)}$ ([théorème @thm-emv]) |
+| résoudre sans formule | itère $\theta-\ell'/\ell''$ ([section @sec-newton]) |
+| expliquer un oui ou un non | ajuste un logit ([théorème @thm-logit]) |
+| utiliser des durées incomplètes | met $P(X>c)$ dans la vraisemblance ([exercice @exr-ampoules]) |
+
+: {tbl-colwidths="[38,62]"}
+
+::: {.retenir titre="la recette"}
+**Écrire** la probabilité de ce que l'on a vraiment observé. **Prendre** le logarithme. **Trouver** le sommet. **Lire** la précision sur la courbure. Et se demander, à la fin, si le modèle est crédible là où on l'utilise.
+:::
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer
+
+::: {#exr-geo}
+## Combien d'essais ?
+
+Un commercial compte ses appels jusqu'à une vente : 3, 1, 5, 2 et 4. On suppose $P(X=k)=(1-p)^{k-1}p$.
+
+1. Écrire la log-vraisemblance et trouver $\hat p$.
+2. Calculer l'information observée et l'erreur-type.
+3. Estimer la probabilité de vendre au premier appel deux fois de suite.
+:::
+
+**Solution.**
+
+1. $\ell(p)=5\ln p+10\ln(1-p)$ ; $\hat p=\frac5{15}=\frac13$ : c'est $\frac1{\bar x}$.
+2. $-\ell''=\frac5{p^2}+\frac{10}{(1-p)^2}=45+22{,}5=67{,}5$ : erreur-type $0{,}12$.
+3. Par invariance, $\hat p^2=\frac19$.
+
+::: {#exr-puissance4}
+## Des notes entre 0 et 1
+
+La densité est $f(x)=\theta x^{\theta-1}$ sur $]0,1[$. On observe $0{,}5$ ; $0{,}8$ ; $0{,}9$ ; $0{,}6$.
+
+1. Estimer $\theta$ par les moments.
+2. Estimer $\theta$ par la vraisemblance ($\sum\ln x_i\approx-1{,}532$).
+3. Donner l'erreur-type de la seconde estimation.
+:::
+
+**Solution.**
+
+1. $E(X)=\frac\theta{\theta+1}$ : $\hat\theta=\frac{\bar x}{1-\bar x}=\frac{0{,}7}{0{,}3}\approx2{,}33$.
+2. $\ell=n\ln\theta+(\theta-1)\sum\ln x_i$ : $\hat\theta=\frac4{1{,}532}\approx2{,}61$.
+3. $-\ell''=\frac n{\theta^2}$ : $\frac{2{,}61}{\sqrt4}\approx1{,}3$. Avec quatre notes, on ne sait presque rien.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-normale4}
+## Quatre mesures
+
+On observe 4, 6, 8 et 10, supposées normales.
+
+1. Donner $\hat m$ et $\hat\sigma^2$ par la vraisemblance, puis $s^2$.
+2. Montrer que la log-vraisemblance maximale vaut $-\frac n2\big(\ln(2\pi\hat\sigma^2)+1\big)$. La calculer.
+3. Donner l'estimation de $P(X>10)$ par invariance.
+:::
+
+**Solution.**
+
+1. 7 ; $\frac{9+1+1+9}4=5$ ; $s^2=\frac{20}3\approx6{,}7$.
+2. $\frac1{2\hat\sigma^2}\sum(x_i-\hat m)^2=\frac n2$. On trouve $-2(3{,}447+1)\approx-8{,}89$.
+3. $1-\Phi\left(\frac3{\sqrt5}\right)=1-\Phi(1{,}34)\approx0{,}09$.
+
+::: {#exr-ampoules}
+## Deux ampoules encore allumées
+
+On teste cinq ampoules pendant 10 mois. Trois grillent à 2, 5 et 9 mois ; deux brillent toujours. La durée est exponentielle, de moyenne $\mu$.
+
+1. Quelle est la probabilité de ce que l'on a observé pour une ampoule encore allumée ?
+2. Écrire la log-vraisemblance et trouver $\hat\mu$.
+3. Comparer à la moyenne des trois durées connues, et à la moyenne des cinq nombres 2, 5, 9, 10, 10.
+:::
+
+**Solution.**
+
+1. $P(X>10)=e^{-10/\mu}$.
+2. $\ell=-3\ln\mu-\frac{2+5+9+10+10}\mu$ : $\hat\mu=\frac{36}3=12$ mois. On divise le temps **total** de fonctionnement par le nombre de **pannes**.
+3. $5{,}3$ et $7{,}2$ : les deux sont beaucoup trop courts.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-cote}
+## Lire un logit
+
+Pour un crédit, le logit de la probabilité de défaut est $-3+0{,}08\,d$, où $d$ est le taux d'endettement en %.
+
+1. Calculer la probabilité de défaut pour $d=20$ et $d=50$.
+2. Par combien la cote est-elle multipliée quand $d$ augmente de 10 points ?
+3. Pour quel $d$ la probabilité vaut-elle $\frac12$ ?
+:::
+
+**Solution.**
+
+1. $\frac1{1+e^{1{,}4}}\approx0{,}20$ ; $\frac1{1+e^{-1}}\approx0{,}73$.
+2. $e^{0{,}8}\approx2{,}2$.
+3. $\frac3{0{,}08}=37{,}5$ %.
+
+### Interpréter
+
+::: {#exr-plausible}
+## Une phrase de trop
+
+Un rapport conclut : « La vraisemblance est maximale pour un taux de 12 %. Il est donc le plus probable que le taux soit de 12 %. »
+
+1. Corriger la phrase.
+2. La vraisemblance relative $\frac{L(0{,}10)}{L(0{,}12)}$ vaut $0{,}85$. Qu'en conclure ?
+3. Que faudrait-il ajouter au rapport ?
+:::
+
+**Solution.**
+
+1. « C'est avec un taux de 12 % que les données observées seraient les plus probables. »
+2. Que 10 % explique presque aussi bien les données : on ne peut pas l'écarter.
+3. L'erreur-type, ou la courbe entière.
+
+::: {#exr-aic}
+## Deux modèles
+
+Un modèle à 2 paramètres atteint $\ell=-120{,}0$ ; un autre, qui le contient, à 5 paramètres, atteint $-118{,}5$.
+
+1. Pourquoi le second atteint-il forcément une valeur plus haute ?
+2. Le critère d'Akaike est $\text{AIC}=2k-2\ell(\hat\theta)$, où $k$ est le nombre de paramètres. On choisit le plus petit. Conclure.
+3. Quel chapitre a déjà raconté cette histoire ?
+:::
+
+**Solution.**
+
+1. Il contient le premier : son maximum est pris sur un ensemble plus grand.
+2. 244 contre 247 : le premier.
+3. Le chapitre 3 : l'erreur d'apprentissage diminue toujours quand le modèle grossit.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-separation}
+## Un résultat trop beau
+
+Un logit est ajusté sur 12 clients. Tous ceux qui gagnent plus de 50 000 dinars ont acheté ; aucun des autres. Le logiciel affiche un coefficient de $843$ et une erreur-type de $52\,000$.
+
+1. Que devient la vraisemblance quand $b$ grandit ?
+2. L'estimateur existe-t-il ?
+3. Que faire ?
+:::
+
+**Solution.**
+
+1. La courbe devient une marche, et chaque observation a une probabilité proche de 1 : $\ell$ croît vers 0.
+2. Non : le maximum est « à l'infini ». Le logiciel s'est arrêté en chemin.
+3. Réunir plus de données, ou pénaliser les coefficients ([exercice @exr-map]).
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-multinomiale] | Multiplicateur de Lagrange | Les fréquences sont optimales |
+| [-@exr-mediane4] | Loi de Laplace | D'où vient la régression médiane |
+| [-@exr-ar1] | Données dépendantes | La vraisemblance d'une série temporelle |
+| [-@exr-map] | Loi a priori | La régularisation, vue par Bayes |
+| [-@exr-sandwich] | Modèle faux | L'erreur-type robuste, dite « sandwich » |
+
+: {tbl-colwidths="[14,34,52]"}
+
+::: {#exr-multinomiale}
+## Plusieurs réponses possibles
+
+On observe $n_1,\dots,n_K$ réponses dans $K$ catégories de probabilités $p_1,\dots,p_K$, de somme 1.
+
+1. Écrire la log-vraisemblance, à une constante près.
+2. La maximiser sous la contrainte.
+3. Application : un modèle de langue compte 40 fois « le chat dort », 10 fois « le chat mange ». Que prévoit-il après « le chat » ?
+:::
+
+**Solution.**
+
+1. $\sum n_k\ln p_k$.
+2. $\frac{n_k}{p_k}=\lambda$ pour tout $k$ : $\hat p_k=\frac{n_k}n$.
+3. $0{,}8$ et $0{,}2$ ; et 0 pour tout le reste, d'où l'intérêt du chapitre 3 (estimateur de Laplace).
+
+::: {#exr-mediane4}
+## Une autre loi pour les erreurs
+
+Les observations ont la densité de Laplace $\frac1{2\beta}e^{-|x-m|/\beta}$.
+
+1. Que faut-il minimiser pour estimer $m$ ?
+2. En déduire $\hat m$, puis $\hat\beta$.
+3. Que devient la régression si les erreurs suivent cette loi ? Quel avantage ?
+:::
+
+**Solution.**
+
+1. $\sum|x_i-m|$.
+2. La médiane ; $\hat\beta=\frac1n\sum|x_i-\hat m|$.
+3. On minimise la somme des valeurs absolues des résidus : c'est la régression médiane, peu sensible aux points aberrants.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ar1}
+## Une série qui se souvient
+
+$Y_t=\rho Y_{t-1}+\varepsilon_t$, où les $\varepsilon_t$ sont indépendants, de loi $\mathcal N(0,\sigma^2)$. On connaît $Y_0$.
+
+1. Quelle est la loi de $Y_t$ sachant le passé ? Écrire la vraisemblance comme un produit de lois conditionnelles.
+2. Montrer que $\hat\rho=\frac{\sum y_ty_{t-1}}{\sum y_{t-1}^2}$.
+3. Calculer $\hat\rho$ pour la série 2, 1, 2, 1.
+:::
+
+**Solution.**
+
+1. $\mathcal N(\rho Y_{t-1},\sigma^2)$ : $L=\prod_tf(y_t\mid y_{t-1})$. L'indépendance n'est pas nécessaire : il suffit de savoir écrire chaque loi **sachant** le passé.
+2. On minimise $\sum(y_t-\rho y_{t-1})^2$ : une régression de la série sur son passé.
+3. $\frac{2+2+2}{4+1+4}=\frac23$.
+
+::: {#exr-map}
+## Vraisemblance et croyance
+
+On donne à chaque coefficient d'un modèle une loi a priori $\mathcal N(0,\tau^2)$. On cherche les coefficients les plus probables **après** les données.
+
+1. Montrer que l'on maximise $\ell(\beta)-\frac1{2\tau^2}\sum\beta_j^2$.
+2. Pour un modèle linéaire à erreurs normales, reconnaître la méthode.
+3. Et si la loi a priori est celle de Laplace ? Que devient l'[exercice @exr-separation] ?
+:::
+
+**Solution.**
+
+1. Formule de Bayes : la densité a posteriori est proportionnelle à $L(\beta)\prod e^{-\beta_j^2/2\tau^2}$ ; on prend le logarithme.
+2. La régression *ridge* du chapitre 3, avec $\lambda=\frac{\sigma^2}{\tau^2}$.
+3. La pénalité devient $\sum|\beta_j|$ : c'est le *lasso*. Dans les deux cas, un coefficient infini coûte infiniment cher : le maximum existe toujours.
+
+::: {#exr-sandwich}
+## Un modèle faux, une moyenne juste
+
+Des nombres d'accidents ont pour moyenne $m$ et pour variance $v>m$. On les croit de loi de Poisson.
+
+1. Quel est l'estimateur du maximum de vraisemblance ? Est-il convergent pour $m$ ?
+2. Quelle erreur-type le modèle annonce-t-il ? Quelle est la vraie ?
+3. Dans le cas général, montrer que la variance limite est $\frac B{A^2}$, avec $A=-E\left(\frac{\partial^2\ln f}{\partial\theta^2}\right)$ et $B=V(s)$. Que se passe-t-il si le modèle est juste ?
+:::
+
+**Solution.**
+
+1. $\bar x$ ; oui, par la loi des grands nombres.
+2. $\sqrt{\frac{\bar x}n}$ ; la vraie est $\sqrt{\frac vn}$. Si $v=4m$, on annonce une précision deux fois trop belle.
+3. Dans la preuve du [théorème @thm-emv], le numérateur a pour variance $B$ et le dénominateur tend vers $A$ : $\frac B{A^2}$. Si le modèle est juste, $A=B=I$, et l'on retrouve $\frac1I$. Les logiciels appellent cette formule l'erreur-type **robuste**.
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. La vraisemblance est la probabilité du paramètre.
+2. Maximiser $L$ ou $\ln L$ donne le même estimateur.
+3. L'estimateur du maximum de vraisemblance est sans biais.
+4. Si $\hat\mu=5$ est l'estimateur du maximum de vraisemblance d'une moyenne, celui de $\frac1\mu$ est $0{,}2$.
+5. Pour des erreurs normales, il coïncide avec les moindres carrés.
+6. Une vraisemblance très pointue indique une grande incertitude.
+7. Les moments et la vraisemblance donnent toujours la même réponse.
+8. On peut comparer deux modèles emboîtés par leur seule log-vraisemblance.
+
+**Corrigé.** 1. Faux : celle des données. 2. Vrai : le logarithme est croissant. 3. Faux : voir $\hat\sigma^2$. 4. Vrai : invariance. 5. Vrai. 6. Faux : une grande précision. 7. Faux : loi uniforme, Pareto. 8. Faux : le plus grand gagne toujours.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Cinq jours, on compte 2, 0, 3, 1 et 4 pannes. On suppose la loi de Poisson, de paramètre $\lambda$.
+
+1. Écrire $\ell(\lambda)$ à une constante près. Trouver $\hat\lambda$ et vérifier que c'est un maximum. (7 points)
+2. Donner l'erreur-type. (4 points)
+3. Estimer la probabilité d'un jour sans panne, puis son erreur-type par la méthode delta. (5 points)
+4. On pourrait aussi estimer $\lambda$ par la variance $s^2$. La calculer, et dire ce que l'on préfère. (4 points)
+
+**Corrigé.** 1. $\ell=-5\lambda+10\ln\lambda$ ; $\hat\lambda=2$ ; $\ell''=-\frac{10}{\lambda^2}<0$. 2. $\sqrt{\frac{4}{10}}\approx0{,}63$. 3. $e^{-2}\approx0{,}135$ ; $e^{-2}\times0{,}63\approx0{,}086$. 4. $\frac{0+4+1+1+4}4=2{,}5$ ; la moyenne, qui atteint la borne de Cramér et Rao.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** La force du vent a la densité $f(x)=\frac x\theta e^{-x^2/2\theta}$ pour $x>0$. On admet que $X^2$ suit la loi exponentielle de moyenne $2\theta$.
+
+1. Calculer $\hat\theta$ par la vraisemblance. Est-il sans biais ? (3 points)
+2. Calculer l'information de Fisher. L'estimateur est-il efficace ? (3 points)
+3. On sait que $E(X)=\sqrt{\frac{\pi\theta}2}$. Donner l'estimateur des moments. Comparer les deux sur les données 1, 2, 2, 3. (2 points)
+
+**Exercice 2 (6 points).** Le logit de la probabilité de réussite à un examen est $-4+0{,}1\,h$, où $h$ est le nombre d'heures de travail.
+
+1. Calculer la probabilité pour $h=20$ et $h=40$. (2 points)
+2. Interpréter $e^{0{,}1\times10}$. (2 points)
+3. Dans l'échantillon, 60 étudiants sur 100 ont réussi. Que vaut la moyenne des probabilités prévues par le modèle estimé ? Justifier. (2 points)
+
+**Exercice 3 (6 points).** $X_1,\dots,X_n$ sont uniformes sur $[\theta,\theta+1]$. On observe $3{,}2$ ; $3{,}9$ ; $3{,}5$.
+
+1. Écrire la vraisemblance. (2 points)
+2. Pour quelles valeurs de $\theta$ est-elle maximale ? (2 points)
+3. Donner l'estimateur des moments. Est-il compatible avec les données ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\ell=-n\ln\theta-\frac{\sum x_i^2}{2\theta}+$ constante : $\hat\theta=\frac{\sum x_i^2}{2n}$, sans biais car $E(X^2)=2\theta$. 2. Score $\frac{x^2-2\theta}{2\theta^2}$, de variance $\frac{4\theta^2}{4\theta^4}=\frac1{\theta^2}$. $V(\hat\theta)=\frac{4\theta^2}{4n}=\frac{\theta^2}n$ : efficace. 3. $\frac{2\bar x^2}\pi=\frac8\pi\approx2{,}55$, contre $\frac{18}8=2{,}25$.
+
+*Exercice 2.* 1. $0{,}12$ et $0{,}50$. 2. Dix heures de plus multiplient la **cote** de réussite par $2{,}7$. 3. $0{,}60$ : la dérivée par rapport à la constante impose $\sum y_i=\sum p_i$.
+
+*Exercice 3.* 1. $L(\theta)=1$ si toutes les données sont dans $[\theta,\theta+1]$, et 0 sinon. 2. $2{,}9\le\theta\le3{,}2$ : le maximum n'est pas unique. 3. $\bar x-0{,}5\approx3{,}03$, qui est dans cet intervalle.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : combien de temps dure une grève ? {.unnumbered}
+
+John Kennan a réuni la durée, en jours, de 566 grèves dans l'industrie américaine, de 1968 à 1976 [@kennan1985]. La moyenne est de $43{,}6$ jours, l'écart-type de $44{,}7$, la plus longue dure 235 jours.
+
+::: {#fig-greves}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=52mm,xmin=0,xmax=240,ymin=0,ymax=.026,xtick={0,30,...,240},ytick=\empty,scaled y ticks=false,xlabel={durée (jours)},ylabel={densité},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}}]
+\addplot[draw=white,fill=peche,ybar interval,area legend]coordinates{(0,0.02403)(10,0.01572)(20,0.01237)(30,0.00919)(40,0.00936)(50,0.00618)(60,0.00406)(70,0.00124)(80,0.00212)(90,0.00212)(100,0.00318)(110,0.00159)(120,0.00212)(130,0.00141)(140,0.00177)(150,0.00106)(160,0.00071)(170,0.00053)(180,0.00000)(190,0.00035)(200,0.00035)(210,0.00018)(220,0.00018)(230,0.00018)(240,0)};
+\addplot[orange2,line width=1.6pt,domain=0:240,samples=80]{exp(-x/43.62)/43.62};
+\legend{566 grèves,loi exponentielle}
+\end{axis}
+\end{tikzpicture}
+```
+
+Les durées observées et la loi exponentielle de même moyenne.
+:::
+
+1. Pourquoi l'égalité de la moyenne et de l'écart-type suggère-t-elle une loi exponentielle ? Que dirait ce modèle à un patron dont l'usine est arrêtée depuis 30 jours ?
+2. Donner $\hat\mu$ et son erreur-type.
+3. Un institut pressé arrête l'enquête au bout de 30 jours. Il a vu finir 290 grèves, d'une durée moyenne de $12{,}6$ jours ; les 276 autres continuent. Il annonce « $12{,}6$ jours en moyenne ». Que dire ?
+4. Écrire la vraisemblance de **toutes** les observations. En déduire $\hat\mu_c=\frac{\text{temps total observé}}{\text{nombre de grèves finies}}$, et le calculer. Donner son erreur-type.
+5. La loi de Weibull, $P(X>x)=e^{-(x/\lambda)^k}$, redonne l'exponentielle pour $k=1$. Écrire $\ell(k,\lambda)$ sans censure, et montrer qu'à $k$ fixé, $\hat\lambda=\left(\frac1n\sum x_i^k\right)^{1/k}$.
+6. Estimer $k$ par ordinateur. Le modèle plus riche apporte-t-il quelque chose ?
+
+**Corrigé.**
+
+1. Pour une loi exponentielle, les deux sont égaux. Elle est sans mémoire : après 30 jours, il reste en moyenne **encore** $43{,}6$ jours.
+2. $\hat\mu=43{,}6$ ; erreur-type $\frac{43{,}6}{\sqrt{566}}\approx1{,}8$ jour.
+3. Il n'a gardé que les grèves **courtes** : c'est un biais de sélection. Il se trompe d'un facteur $3{,}5$.
+4. Une grève finie compte pour $\frac1\mu e^{-x_i/\mu}$, une grève en cours pour $e^{-30/\mu}$. $\ell=-290\ln\mu-\frac1\mu\left(290\times12{,}56+276\times30\right)$. Donc $\hat\mu_c=\frac{11\,922}{290}\approx41{,}1$ jours, avec une erreur-type de $\frac{41{,}1}{\sqrt{290}}\approx2{,}4$. En un mois, on retrouve presque la réponse obtenue après 235 jours.
+5. La densité est $\frac k\lambda\left(\frac x\lambda\right)^{k-1}e^{-(x/\lambda)^k}$ : $\ell=n\ln k-nk\ln\lambda+(k-1)\sum\ln x_i-\lambda^{-k}\sum x_i^k$. On dérive en $\lambda$ : $-\frac{nk}\lambda+k\lambda^{-k-1}\sum x_i^k=0$.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+x <- read.csv("donnees/greves.csv")$duree; n <- length(x)
+fini <- x < 30; vu <- pmin(x, 30)                          # enquete arretee a 30 jours
+c(moyenne = mean(x), finies = sum(fini),
+  naive = mean(x[fini]), corrigee = sum(vu) / sum(fini))
+profil <- function(k) {                                    # log-vraisemblance de Weibull
+  lk <- mean(x^k)                                          # lambda^k, a k fixe
+  n * log(k) - n * log(lk) + (k - 1) * sum(log(x)) - n
+}
+o <- optimize(profil, c(0.3, 3), maximum = TRUE, tol = 1e-8)
+h <- 1e-3; k <- o$maximum
+courbure <- (profil(k + h) - 2 * profil(k) + profil(k - h)) / h^2
+round(c(k = k, erreur_type = 1 / sqrt(-courbure)), 3)
+round(c(exponentielle = profil(1), Weibull = o$objective), 2)
+#>   moyenne    finies     naive  corrigee
+#>  43.62367 290.00000  12.55862  41.11034
+#>           k erreur_type
+#>       0.971       0.032
+#> exponentielle       Weibull
+#>      -2702.99      -2702.57
+```
+
+6. $\hat k=0{,}97$, avec une erreur-type de $0{,}03$ : la valeur 1 est tout à fait plausible. La log-vraisemblance ne gagne que $0{,}4$. L'AIC préfère le modèle simple ($5\,408{,}0$ contre $5\,409{,}1$). Le risque qu'une grève s'arrête ne semble pas dépendre de sa durée déjà écoulée. (Kennan montre aussi que la durée dépend de la conjoncture, ce que nous avons ignoré.)
+
+Écrire honnêtement ce que l'on a vu, et ce que l'on n'a pas vu : c'est toute la force de la vraisemblance.
