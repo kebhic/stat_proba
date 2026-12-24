@@ -1,0 +1,764 @@
+# Tests sur moyennes, proportions et variances {#sec-usuels}
+
+Au début des années 2000, deux économistes répondent à plus de 1 300 offres d'emploi à Boston et à Chicago. Les candidats n'existent pas : Marianne Bertrand et Sendhil Mullainathan ont **inventé** 4 870 curriculum vitæ. Sur chacun, un nom est tiré au sort. La moitié porte un nom fréquent chez les Blancs américains, comme Emily Walsh ; l'autre moitié, un nom fréquent chez les Noirs américains, comme Lakisha Washington. Le reste du CV n'a aucun lien avec le nom.
+
+On compte les employeurs qui rappellent : 235 sur 2 435 pour le premier groupe, 157 sur 2 435 pour le second [@bertrand2004]. Soit $9{,}7$ % contre $6{,}4$ %.
+
+::: {#fig-cv}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=56mm,xmin=3,xmax=12.4,ymin=.4,ymax=6.8,xtick={4,6,8,10,12},ytick={1.5,3.5,5.5},yticklabels={hommes,femmes,ensemble},xlabel={taux de rappel (\%)},axis y line*=left,y axis line style={draw=none},tick style={draw=none},clip=false]
+\addplot[orange2,line width=1.8pt]coordinates{(8.54,5.78)(10.89,5.78)};\addplot[only marks,mark=*,mark size=2.3pt,orange2]coordinates{(9.65,5.78)};
+\addplot[bleu,line width=1.8pt]coordinates{(5.54,5.22)(7.49,5.22)};\addplot[only marks,mark=*,mark size=2.3pt,bleu]coordinates{(6.45,5.22)};
+\addplot[orange2,line width=1.8pt]coordinates{(8.62,3.7800000000000002)(11.33,3.7800000000000002)};\addplot[only marks,mark=*,mark size=2.3pt,orange2]coordinates{(9.89,3.7800000000000002)};
+\addplot[bleu,line width=1.8pt]coordinates{(5.59,3.2199999999999998)(7.84,3.2199999999999998)};\addplot[only marks,mark=*,mark size=2.3pt,bleu]coordinates{(6.63,3.2199999999999998)};
+\addplot[orange2,line width=1.8pt]coordinates{(6.81,1.78)(11.47,1.78)};\addplot[only marks,mark=*,mark size=2.3pt,orange2]coordinates{(8.87,1.78)};
+\addplot[bleu,line width=1.8pt]coordinates{(4.16,1.22)(8.11,1.22)};\addplot[only marks,mark=*,mark size=2.3pt,bleu]coordinates{(5.83,1.22)};
+\node[font=\small,bleu]at(axis cs:5.0,6.55){noms « noirs »};\node[font=\small,orange2]at(axis cs:9.9,6.6){noms « blancs »};
+\end{axis}
+\end{tikzpicture}
+```
+
+Taux de rappel et intervalles de Wilson à 95 %.
+:::
+
+Trois points d'écart : est-ce le hasard des réponses ? Le chapitre 6 a donné le principe. Celui-ci donne les outils : comment comparer deux proportions, deux moyennes, deux variances ; quand les données vont par paires ; et ce qui arrive quand on se trompe d'outil.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une moyenne}\\Student};
+\node[b](s) at (0,0){\textbf{Deux moyennes}\\Welch, par défaut};
+\node[b](r) at (5,0){\textbf{Des paires}\\une seule colonne};
+\node[b](m) at (5,-2.2){\textbf{Proportions}\\deux groupes, ou le même};
+\node[b](p) at (0,-2.2){\textbf{Variances}\\un test fragile};
+\node[b](t) at (-5,-2.2){\textbf{La régression}\\tout en un};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Presque tous les tests usuels ont la même forme : une estimation divisée par son erreur-type.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="des outils pour comparer"}
+**1908.** Student compare une moyenne à une valeur, puis deux colonnes de mesures sur les mêmes patients.
+
+**1947.** Bernard Welch règle le cas de deux variances différentes [@welch1947]. La même année, Quinn McNemar traite les proportions mesurées deux fois sur les mêmes personnes [@mcnemar1947].
+
+**1953.** George Box montre que les tests sur les moyennes résistent aux lois non normales, et que les tests sur les variances s'effondrent [@box1953].
+
+**1986.** Robert LaLonde compare une expérience à des enquêtes : sans tirage au sort, les économètres trouvent souvent autre chose [@lalonde1986].
+
+**2004.** L'expérience des CV devient un modèle pour mesurer les discriminations [@bertrand2004].
+:::
+
+```{=latex}
+\begin{portrait}{une note en bas de page}{GMC}{\textbf{Gertrude M. Cox}\\1900–1978\\[3pt]Iowa, Caroline du Nord}\tcblower
+```
+
+Née dans une ferme de l'Iowa, Gertrude Cox se destine d'abord à une vie religieuse, puis étudie les mathématiques. Elle calcule à la main pour George Snedecor, et rejoint son laboratoire en 1933. En 1940, une université de Caroline du Nord demande à Snedecor des noms pour diriger un nouveau département de statistique. Il prépare une liste d'hommes. Elle lui demande pourquoi elle n'y est pas. Il ajoute alors son nom, en note. C'est elle que l'on choisit : première femme à diriger un département dans cette université. Son livre avec William Cochran, *Experimental Designs* (1950), apprend à des générations de chercheurs à **bien comparer** [@mactutor_cox; @nas_cox].
+
+**Dans ce chapitre.** Son principe : une bonne comparaison se prépare avant la récolte, par le tirage au sort et par l'appariement.
+
+```{=latex}
+\end{portrait}
+```
+
+## Une moyenne {#sec-une}
+
+::: {#prp-unemoyenne}
+## Test de Student pour une moyenne
+
+Pour un échantillon normal, on teste $H_0:m=m_0$ avec $T=\dfrac{\bar X_n-m_0}{S_n/\sqrt n}$, qui suit $t_{n-1}$ sous $H_0$. Pour un grand échantillon, la normalité n'est pas nécessaire.
+:::
+
+::: {.proof}
+Chapitre 2 ; puis le théorème central limite et le lemme de Slutsky.
+:::
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-dosage}
+## Un dosage
+
+Douze comprimés contiennent en moyenne $52{,}4$ mg, avec $s=4{,}2$. La boîte annonce 50 mg. Tester, au niveau 5 % ($t_{11}$ : $2{,}20$).
+:::
+
+**Résolution.** Erreur-type : $\frac{4{,}2}{\sqrt{12}}=1{,}21$. $T=\frac{2{,}4}{1{,}21}=1{,}98<2{,}20$ : on ne rejette pas. L'intervalle est $52{,}4\pm2{,}7$ : il contient 50, mais aussi 55. L'écart n'est pas établi ; il n'est pas exclu non plus.
+
+**Presque tous les tests du chapitre ont cette forme** :
+$$\frac{\text{estimation}-\text{valeur sous }H_0}{\text{erreur-type}},$$
+que l'on compare à 2, ou à un quantile de Student si $n$ est petit. Tout l'art est de trouver la bonne erreur-type.
+
+## Deux moyennes {#sec-deux}
+
+### Deux formules
+
+Deux échantillons indépendants, de tailles $n_1$ et $n_2$. On teste $H_0:m_1=m_2$. Il y a deux façons d'estimer l'erreur-type de $\bar X_1-\bar X_2$.
+
+- **Student** suppose les deux variances égales et les réunit en une seule, $S_c^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2}$. La statistique $T=\frac{\bar X_1-\bar X_2}{S_c\sqrt{1/n_1+1/n_2}}$ suit alors exactement $t_{n_1+n_2-2}$ (chapitre 2).
+- **Welch** ne suppose rien : $T=\frac{\bar X_1-\bar X_2}{\sqrt{S_1^2/n_1+S_2^2/n_2}}$.
+
+::: {#thm-welch}
+## Degrés de liberté de Welch
+
+Posons $a_j=\dfrac{\sigma_j^2}{n_j}$. La variable $W=\dfrac{S_1^2}{n_1}+\dfrac{S_2^2}{n_2}$ a la même espérance et la même variance que $\dfrac{a_1+a_2}\nu\,\chi^2_\nu$, avec
+$$\nu=\frac{(a_1+a_2)^2}{\dfrac{a_1^2}{n_1-1}+\dfrac{a_2^2}{n_2-1}}.$$
+La statistique de Welch suit donc à peu près $t_\nu$. En pratique, on remplace $\sigma_j^2$ par $S_j^2$.
+:::
+
+::: {.proof}
+$\frac{(n_j-1)S_j^2}{\sigma_j^2}$ suit $\chi^2_{n_j-1}$, de variance $2(n_j-1)$. Donc $E(W)=a_1+a_2$ et $V(W)=\frac{2a_1^2}{n_1-1}+\frac{2a_2^2}{n_2-1}$. De son côté, $\frac{a_1+a_2}\nu\chi^2_\nu$ a pour espérance $a_1+a_2$ et pour variance $\frac{2(a_1+a_2)^2}\nu$. On égale les variances. (Remplacer $W$ par une loi de mêmes moments est une approximation ; elle est excellente.)
+:::
+
+### Se tromper de formule
+
+::: {#prp-melange}
+## Le prix d'une hypothèse fausse
+
+Pour de grands échantillons, l'erreur-type de Student, au carré, ne tend pas vers $\frac{\sigma_1^2}{n_1}+\frac{\sigma_2^2}{n_2}$, mais vers
+$$\frac{\sigma_1^2}{n_2}+\frac{\sigma_2^2}{n_1}:$$
+les tailles sont **échangées**.
+:::
+
+::: {.proof}
+$S_c^2\approx\frac{n_1\sigma_1^2+n_2\sigma_2^2}{n_1+n_2}$ et $\frac1{n_1}+\frac1{n_2}=\frac{n_1+n_2}{n_1n_2}$. Le produit est $\frac{n_1\sigma_1^2+n_2\sigma_2^2}{n_1n_2}$.
+:::
+
+Si $n_1=n_2$, l'échange ne change rien. Si les tailles diffèrent, tout dépend du groupe le plus variable. Quand c'est le **petit**, l'erreur-type est sous-estimée, et les fausses alertes se multiplient.
+
+::: {#fig-niveau}
+```{=latex}
+\begin{tikzpicture}[declare function={PH(\x)=1/(1+exp(-0.07056*(\x)^3-1.5976*(\x)));NV(\s,\a,\b)=200*(1-PH(1.96*sqrt((\s*\s/\b+1/\a)/(\s*\s/\a+1/\b))));}]
+\begin{axis}[sobre,width=.86\linewidth,height=60mm,xmin=.25,xmax=4,ymin=0,ymax=34,xmode=log,xtick={.25,.5,1,2,4},xticklabels={1/4,1/2,1,2,4},ytick={0,5,10,20,30},xlabel={$\sigma_1/\sigma_2$, avec 50 observations en tout},ylabel={vrai niveau (\%)},samples=80,domain=.25:4,clip=false,legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(.5,.97)},anchor=north}]
+\addplot[gris,line width=.7pt,densely dashed,forget plot]{5};
+\addplot[orange2,line width=1.7pt]{NV(x,10,40)};\addplot[encre,line width=1.3pt]{NV(x,25,25)};\addplot[bleu,line width=1.4pt]{NV(x,40,10)};
+\legend{$n_1=10$ et $n_2=40$,$n_1=n_2=25$,$n_1=40$ et $n_2=10$}
+\end{axis}
+\end{tikzpicture}
+```
+
+Niveau réel du test de Student « à 5 % » quand les variances diffèrent (approximation des grands échantillons).
+:::
+
+Conclusion pratique : on utilise **Welch par défaut**. Si les variances sont égales, on ne perd presque rien ; sinon, on évite une grosse erreur.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-classes}
+## Deux méthodes d'enseignement
+
+Méthode A : 15 élèves, moyenne 84, écart-type 9. Méthode B : 20 élèves, moyenne 77, écart-type 12. Tester l'égalité.
+:::
+
+**Résolution.** $\frac{81}{15}+\frac{144}{20}=5{,}4+7{,}2=12{,}6$ ; erreur-type $3{,}55$ ; $T=\frac7{3{,}55}=1{,}97$. $\nu=\frac{12{,}6^2}{5{,}4^2/14+7{,}2^2/19}=\frac{158{,}8}{4{,}81}\approx33$, de quantile $2{,}03$. On ne rejette pas, de peu. L'intervalle est $7\pm7{,}2$. L'étude est trop petite pour trancher.
+
+## Des paires {#sec-paires}
+
+::: {#thm-paires}
+## Le gain de l'appariement
+
+On mesure $X_i$ et $Y_i$ sur la même unité $i$, avec la même variance $\sigma^2$ et une corrélation $\rho$. Alors
+$$V(\bar X-\bar Y)=\frac{2\sigma^2(1-\rho)}n,$$
+contre $\frac{2\sigma^2}n$ pour deux groupes indépendants de $n$ unités.
+:::
+
+::: {.proof}
+$V(X_i-Y_i)=\sigma^2+\sigma^2-2\rho\sigma^2$, et l'on fait la moyenne de $n$ différences indépendantes.
+:::
+
+Avec $\rho=0{,}8$, la variance est divisée par **cinq** : dix paires valent cinquante personnes par groupe. Le test est celui de la [proposition @prp-unemoyenne], appliqué à la seule colonne des **différences**.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-dormeurs7}
+## Les dormeurs, bien et mal traités
+
+Au chapitre 2, dix patients ont reçu deux substances. Gains moyens de sommeil : $0{,}75$ et $2{,}33$ heures ; écarts-types : $1{,}79$ et $2{,}00$. Les différences ont une moyenne de $1{,}58$ et un écart-type de $1{,}23$. Comparer les deux tests.
+:::
+
+**Résolution.** *En oubliant les paires* : $\sqrt{\frac{3{,}20}{10}+\frac{4{,}01}{10}}=0{,}849$ et $T=1{,}86$ : on ne rejette pas (valeur p : $0{,}08$). *Avec les paires* : $\frac{1{,}23}{\sqrt{10}}=0{,}389$ et $T=4{,}06$ : on rejette nettement ($0{,}003$). Certains patients dorment bien quelle que soit la substance ; la différence efface ce trait. La corrélation est de $0{,}80$.
+
+Un appariement se décide **avant**. Et l'erreur inverse est grave aussi : traiter comme indépendantes des mesures répétées qui se ressemblent (les grappes du chapitre 5) fait **sous-estimer** l'erreur.
+
+## Des proportions {#sec-prop7}
+
+### Deux groupes
+
+::: {#prp-deuxprop}
+## Test de deux proportions
+
+Deux groupes indépendants, $S_1$ succès sur $n_1$ et $S_2$ sur $n_2$. Sous $H_0:p_1=p_2$, on estime la proportion commune par $\hat p=\frac{S_1+S_2}{n_1+n_2}$, et
+$$Z=\frac{\hat p_1-\hat p_2}{\sqrt{\hat p(1-\hat p)\left(\frac1{n_1}+\frac1{n_2}\right)}}$$
+suit à peu près $\mathcal N(0,1)$ pour de grands échantillons.
+:::
+
+::: {.proof}
+Sous $H_0$, $V(\hat p_1-\hat p_2)=p(1-p)\left(\frac1{n_1}+\frac1{n_2}\right)$ ; $\hat p$ converge vers $p$. Théorème central limite et lemme de Slutsky.
+:::
+
+Dans l'intervalle de confiance, on garde deux proportions différentes ; dans le test, on les réunit, puisque $H_0$ les dit égales. Pour de petits effectifs, on calcule la probabilité **exacte** ([exercice @exr-exact]).
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-cv}
+## Les CV, à la main
+
+Tester l'égalité des deux taux de rappel.
+:::
+
+**Résolution.** $\hat p=\frac{392}{4\,870}=0{,}0805$. Erreur-type : $\sqrt{0{,}0805\times0{,}9195\times\frac2{2\,435}}=0{,}00780$. $Z=\frac{0{,}0965-0{,}0645}{0{,}0078}=4{,}11$. La valeur p est de $4\times10^{-5}$. L'écart est de $3{,}2$ points, entre $1{,}7$ et $4{,}7$. Autrement dit, un nom « blanc » reçoit **50 %** de rappels en plus.
+
+Ici, la conclusion causale est permise. Ce n'est pas le test qui l'autorise, c'est le **tirage au sort** des noms : rien d'autre ne distingue les deux groupes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cv.csv")
+comparer <- function(x) {                            # test, ecart et intervalle
+  a <- x$rappel[x$nom == "blanc"]; b <- x$rappel[x$nom == "noir"]
+  p <- mean(c(a, b)); ecart <- mean(a) - mean(b)
+  z <- ecart / sqrt(p * (1 - p) * (1 / length(a) + 1 / length(b)))
+  e <- sqrt(mean(a) * (1 - mean(a)) / length(a) + mean(b) * (1 - mean(b)) / length(b))
+  c(n = nrow(x), blanc = 100 * mean(a), noir = 100 * mean(b), ecart = 100 * ecart,
+    bas = 100 * (ecart - 1.96 * e), haut = 100 * (ecart + 1.96 * e), z = z)
+}
+round(rbind(ensemble = comparer(d), t(sapply(split(d, d$sexe), comparer)),
+            t(sapply(split(d, d$ville), comparer))), 2)
+c(p_approchee = 2 * pnorm(-comparer(d)[["z"]]),
+  p_exacte = fisher.test(table(d$nom, d$rappel))$p.value)
+#>             n blanc noir ecart  bas haut    z
+#> ensemble 4870  9.65 6.45  3.20 1.68 4.73 4.11
+#> femme    3746  9.89 6.63  3.26 1.50 5.03 3.63
+#> homme    1124  8.87 5.83  3.04 0.00 6.08 1.95
+#> boston   2166 11.63 7.76  3.88 1.39 6.37 3.05
+#> chicago  2704  8.06 5.40  2.66 0.78 4.55 2.76
+#>  p_approchee     p_exacte
+#> 3.983887e-05 4.758747e-05
+```
+
+L'écart est voisin de 3 points partout : chez les femmes, chez les hommes, à Boston et à Chicago. Pour les hommes seuls, $Z=1{,}95$ n'atteint pas tout à fait le seuil. Il serait absurde d'en conclure qu'ils ne sont pas concernés : l'effet est **le même**, seul l'échantillon est trois fois plus petit. Le calcul exact confirme l'approximation.
+
+Une réserve : chaque employeur a reçu plusieurs CV. Les réponses d'un même employeur se ressemblent, et l'on devrait en tenir compte (chapitre 5). Avec un $Z$ de 4, la conclusion n'est pas menacée.
+
+### Les mêmes individus, deux fois
+
+Deux modèles répondent aux **mêmes** 1 000 questions. Les deux proportions ne sont pas indépendantes. On range les questions en quatre cases.
+
+::: {#prp-mcnemar}
+## Test de McNemar
+
+Soit $B$ le nombre d'unités où seul le premier réussit, et $C$ celles où seul le second réussit. Sous $H_0$ (mêmes taux de réussite), $B$ suit, sachant $B+C=m$, la loi binomiale $\left(m,\frac12\right)$. Pour $m$ assez grand, $Z=\dfrac{B-C}{\sqrt{B+C}}$ suit à peu près $\mathcal N(0,1)$.
+:::
+
+::: {.proof}
+Soit $q_{10}$ et $q_{01}$ les probabilités des deux cases de désaccord. Les taux de réussite sont égaux si et seulement si $q_{10}=q_{01}$. Alors chaque désaccord est un pile ou face. $E(B-C)=0$, et $V(B-C)=V(2B-m)=m$.
+:::
+
+Les questions où les deux modèles sont d'accord n'apprennent rien sur leur **différence**.
+
+## Des variances {#sec-var7}
+
+Pour deux échantillons **normaux**, le rapport $\frac{S_1^2}{S_2^2}$ suit une loi de Fisher sous $H_0:\sigma_1=\sigma_2$ (chapitre 2). C'est un test exact, et presque inutilisable. Une loi un peu trop aplatie, et il crie au loup.
+
+::: {#def-bf}
+## Test de Brown et Forsythe
+
+On remplace chaque observation par sa distance à la médiane de son groupe, $D_{ij}=|X_{ij}-M_j|$. On compare ensuite les deux **moyennes** des $D_{ij}$ par un test de Student.
+:::
+
+L'idée est jolie : pour comparer deux dispersions, on compare deux moyennes, ce que l'on sait bien faire.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1947)
+B = 20_000
+def rejet(x, y, **options):
+    return 100 * np.mean(stats.ttest_ind(x, y, axis=1, **options).pvalue < 0.05)
+
+print("Moyennes egales : fausses alertes (%)      Student   Welch")
+for n1, n2, s1 in ((25, 25, 1), (25, 25, 3), (10, 40, 3), (40, 10, 3)):
+    x = s1 * rng.normal(size=(B, n1)); y = rng.normal(size=(B, n2))
+    print("  n1 = %d, n2 = %d, ecarts-types %d et 1 %12.1f %8.1f"
+          % (n1, n2, s1, rejet(x, y), rejet(x, y, equal_var=False)))
+
+print("\nVariances egales, n = 50 et 50 (%)           Fisher   Brown-Forsythe")
+lois = {"normale": rng.normal, "uniforme": rng.random,
+        "Laplace": rng.laplace, "exponentielle": rng.exponential}
+distance = lambda x: np.abs(x - np.median(x, axis=1, keepdims=True))
+for nom, tirer in lois.items():
+    x = tirer(size=(B, 50)); y = tirer(size=(B, 50))
+    f = stats.f.cdf(x.var(axis=1, ddof=1) / y.var(axis=1, ddof=1), 49, 49)
+    fisher = 100 * np.mean(2 * np.minimum(f, 1 - f) < 0.05)
+    print("  %-38s %8.1f %8.1f" % (nom, fisher, rejet(distance(x), distance(y))))
+#> Moyennes egales : fausses alertes (%)      Student   Welch
+#>   n1 = 25, n2 = 25, ecarts-types 1 et 1          5.0      5.0
+#>   n1 = 25, n2 = 25, ecarts-types 3 et 1          5.6      5.2
+#>   n1 = 10, n2 = 40, ecarts-types 3 et 1         25.9      5.0
+#>   n1 = 40, n2 = 10, ecarts-types 3 et 1          0.2      4.9
+#>
+#> Variances egales, n = 50 et 50 (%)           Fisher   Brown-Forsythe
+#>   normale                                     5.0      4.6
+#>   uniforme                                    0.3      4.0
+#>   Laplace                                    20.1      4.9
+#>   exponentielle                              29.7      5.1
+```
+
+*Moyennes.* Welch reste à 5 % dans tous les cas. Student aussi, tant que les tailles sont égales. Mais avec 10 observations très variables contre 40 qui le sont peu, il se trompe **une fois sur quatre**. Dans le cas inverse, il ne rejette presque jamais : il a perdu toute puissance.
+
+*Variances.* Le test de Fisher est parfait pour la loi normale. Pour une loi de Laplace, il annonce à tort une différence une fois sur cinq ; pour une loi exponentielle, trois fois sur dix. Celui de Brown et Forsythe reste près de 5 %.
+
+::: {.attention titre="ne pas tester avant de tester"}
+On lit souvent : « tester d'abord l'égalité des variances, puis choisir entre Student et Welch ». C'est un mauvais conseil. Le premier test est bien plus fragile que le second. Box l'a dit avec une image : c'est mettre une barque à la mer pour savoir si un paquebot peut sortir du port [@box1953]. Utilisez Welch directement. Ne testez une variance que si la dispersion **elle-même** vous intéresse : régularité d'une machine, risque d'un placement.
+:::
+
+## Tout est régression {#sec-regression7}
+
+::: {#thm-regt}
+## Le test de Student est une régression
+
+On code le groupe par $G_i=1$ ou $0$, et l'on régresse $Y$ sur une constante et $G$. Alors :
+
+1. la constante estimée est $\bar Y_0$ et le coefficient de $G$ est $\bar Y_1-\bar Y_0$ ;
+2. la statistique $t$ de ce coefficient est exactement celle de Student, à variance commune.
+:::
+
+::: {.proof}
+*Point 1.* On minimise $\sum_{G_i=0}(Y_i-a)^2+\sum_{G_i=1}(Y_i-a-b)^2$. Chaque somme est minimale à la moyenne de son groupe : $a=\bar Y_0$ et $a+b=\bar Y_1$. *Point 2.* Les résidus sont les écarts aux moyennes des groupes : leur somme des carrés, divisée par $n-2$, est $S_c^2$. La variance estimée de $\hat b$ est $\frac{S_c^2}{\sum(G_i-\bar G)^2}$, et $\sum(G_i-\bar G)^2=\frac{n_0n_1}n$, d'où $S_c^2\left(\frac1{n_0}+\frac1{n_1}\right)$.
+:::
+
+La régression permet d'aller plus loin : ajouter d'autres variables, plusieurs groupes, des erreurs-types robustes (l'équivalent de Welch) ou groupées. C'est pourquoi les économètres utilisent peu les tests de ce chapitre sous leur nom : ils les lisent dans un tableau de régression.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {.application titre="expériences de terrain, bancs d'essai"}
+**En économétrie.** Une expérience de terrain se résume à une comparaison de deux moyennes. Si l'on connaît une mesure $X$ **avant** l'expérience, on la met dans la régression : la variance est multipliée par $1-\rho^2$ ([exercice @exr-avant]). Avec $\rho=0{,}7$, c'est comme doubler l'échantillon, gratuitement.
+
+**En intelligence artificielle.** Pour comparer deux modèles sur un même banc d'essai, on compare par paires : McNemar pour des réponses justes ou fausses, un test de Student sur les différences pour des notes. Pour comparer deux versions d'un site, deux proportions suffisent, mais il faut tirer au sort des **personnes**, pas des clics.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Situation | Statistique | Référence |
+|:--|:--|:--|
+| une moyenne, contre $m_0$ | $\frac{\bar x-m_0}{s/\sqrt n}$ | $t_{n-1}$ |
+| deux moyennes, groupes indépendants | $\frac{\bar x_1-\bar x_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}}$ | $t_\nu$ (Welch) |
+| deux moyennes, mêmes unités | $\frac{\bar d}{s_d/\sqrt n}$ | $t_{n-1}$ |
+| une proportion, contre $p_0$ | $\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}$ | $\mathcal N(0,1)$ |
+| deux proportions, groupes indépendants | [proposition @prp-deuxprop] | $\mathcal N(0,1)$, ou exact |
+| deux proportions, mêmes unités | $\frac{b-c}{\sqrt{b+c}}$ | $\mathcal N(0,1)$ (McNemar) |
+| deux dispersions | Student sur $\lvert x-\text{médiane}\rvert$ | $t_{n_1+n_2-2}$ |
+| tout effet, après tirage au sort | permutation des étiquettes | loi simulée |
+
+: {tbl-colwidths="[38,34,28]"}
+
+::: {.retenir titre="quatre questions pour choisir"}
+**Que compare-t-on** : des moyennes, des proportions, des dispersions ? **Une ou deux** populations ? Les mesures vont-elles par **paires** ou par **grappes** ? Et surtout : les groupes ont-ils été **tirés au sort** ? Les trois premières choisissent le test. La dernière décide de ce que l'on a le droit de conclure.
+:::
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer
+
+::: {#exr-machines7}
+## Six machines réglées
+
+On mesure la production de six machines avant et après un réglage. Différences : $3,\ 5,\ -1,\ 4,\ 2,\ 5$.
+
+1. Tester l'effet du réglage au niveau 5 % ($t_5$ : $2{,}57$).
+2. Donner l'intervalle à 95 %.
+3. Que manque-t-il pour conclure que **le réglage** est la cause ?
+:::
+
+**Solution.**
+
+1. $\bar d=3$ ; $s^2=\frac{0+4+16+1+1+4}5=5{,}2$ ; erreur-type $\frac{2{,}28}{\sqrt6}=0{,}93$ ; $T=3{,}2$ : on rejette.
+2. $3\pm2{,}4$.
+3. Des machines témoins, non réglées : tout a pu changer entre les deux dates.
+
+::: {#exr-vote7}
+## Un vote
+
+224 personnes sur 400 sont favorables à un projet.
+
+1. Tester $p=\frac12$, en bilatéral.
+2. Donner la valeur p et l'intervalle de Wald.
+3. Combien de personnes aurait-il fallu pour détecter $p=0{,}53$ avec une puissance de 80 % ?
+:::
+
+**Solution.**
+
+1. $Z=\frac{0{,}56-0{,}50}{0{,}5/20}=2{,}4>1{,}96$ : on rejette.
+2. $0{,}016$ ; $0{,}56\pm0{,}049$.
+3. $0{,}03=2{,}8\times\frac{0{,}5}{\sqrt n}$ : $n\approx2\,180$.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-commune}
+## Student ou Welch ?
+
+Reprendre l'[exemple @exm-classes] avec la formule à variance commune.
+
+1. Calculer $s_c^2$, l'erreur-type et $T$.
+2. Comparer à Welch.
+3. On échange les tailles : 20 élèves pour A et 15 pour B, avec les mêmes écarts-types. Refaire les deux calculs.
+:::
+
+**Solution.**
+
+1. $\frac{14\times81+19\times144}{33}=117{,}3$ ; $10{,}83\sqrt{\frac1{15}+\frac1{20}}=3{,}70$ ; $T=1{,}89$.
+2. $1{,}97$ : Student est ici un peu trop prudent, car le grand groupe est le plus variable.
+3. Welch : $\sqrt{\frac{81}{20}+\frac{144}{15}}=3{,}69$, $T=1{,}90$. Student : $s_c^2=\frac{19\times81+14\times144}{33}=107{,}7$, erreur-type $3{,}54$, $T=1{,}97$. C'est l'inverse : il devient trop optimiste.
+
+::: {#exr-modeles7}
+## Deux modèles, mille questions
+
+Le modèle A réussit 920 questions, le modèle B 900. A est seul à réussir 45 questions ; B, 25.
+
+1. Vérifier la cohérence de ces nombres.
+2. Faire le test de McNemar.
+3. Faire, à tort, le test de deux groupes indépendants. Commenter.
+:::
+
+**Solution.**
+
+1. Les deux réussissent ensemble $920-45=875=900-25$ questions.
+2. $Z=\frac{20}{\sqrt{70}}=2{,}39$ ; valeur p $0{,}017$ : on rejette.
+3. $\hat p=0{,}91$ ; $Z=\frac{0{,}02}{\sqrt{0{,}0819\times0{,}002}}=1{,}56$ : on ne rejetterait pas. Ignorer les paires gaspille l'information.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-regularite}
+## La plus régulière
+
+Deux machines remplissent des sacs. Distances à la médiane, en grammes. Machine 1 : 1, 2, 2, 3, 2. Machine 2 : 4, 6, 3, 5, 7.
+
+1. Faire le test de Brown et Forsythe ($t_8$ : $2{,}31$).
+2. Pourquoi ne pas calculer simplement un rapport de variances ?
+:::
+
+**Solution.**
+
+1. Moyennes 2 et 5 ; variances $\frac24=0{,}5$ et $\frac{10}4=2{,}5$ ; $s_c^2=1{,}5$ ; erreur-type $\sqrt{1{,}5\times\frac25}=0{,}77$ ; $T=-3{,}9$ : la première est plus régulière.
+2. Il n'est fiable que pour des données normales, ce que cinq mesures ne permettent pas de vérifier.
+
+### Interpréter
+
+::: {#exr-qualite}
+## Un meilleur CV
+
+Dans l'expérience de Bertrand et Mullainathan, certains CV étaient meilleurs. Rappels :
+
+| | CV ordinaire | bon CV | écart | erreur-type | $Z$ |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| noms « blancs » | 8,50 % | 10,79 % | 2,29 | 1,20 | 1,92 |
+| noms « noirs » | 6,19 % | 6,70 % | 0,52 | 1,00 | 0,52 |
+
+Un lecteur conclut : « Un bon CV aide les candidats aux noms « blancs », mais pas les autres. »
+
+1. Sur quoi s'appuie-t-il ? Quelle est la bonne question ?
+2. Tester la différence des deux écarts.
+3. Conclure.
+:::
+
+**Solution.**
+
+1. Sur deux tests séparés, l'un presque significatif, l'autre non. Il faut comparer les deux **effets** entre eux.
+2. $\frac{2{,}29-0{,}52}{\sqrt{1{,}20^2+1{,}00^2}}=\frac{1{,}77}{1{,}56}=1{,}1$ : non significatif.
+3. L'expérience ne permet pas de l'affirmer avec ce calcul. **La différence entre « significatif » et « non significatif » n'est pas elle-même significative.**
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-equilibre}
+## Vérifier le tirage au sort
+
+Une étude tire au sort 100 personnes traitées et 100 témoins. Un tableau compare les deux groupes sur 20 caractéristiques, avec 20 tests. L'un d'eux donne une valeur p de $0{,}03$ (l'âge). Un rapporteur exige de refaire l'expérience.
+
+1. Quelle hypothèse ces tests vérifient-ils ? Est-elle en doute ?
+2. Combien de tests sur 20 devraient passer sous $0{,}05$ ?
+3. Que faire de l'âge ?
+:::
+
+**Solution.**
+
+1. Que les écarts sont dus au hasard. On le **sait** : on a tiré au sort.
+2. Un, en moyenne.
+3. L'ajouter dans la régression, surtout s'il est lié au résultat.
+
+::: {#exr-classes7}
+## Deux classes
+
+On compare deux manuels. La classe de M. A (30 élèves) utilise le premier, celle de Mme B (30 élèves) le second. Test de Student : $T=2{,}9$. « Le premier manuel est meilleur. »
+
+1. Combien d'unités ont vraiment reçu le « traitement » ?
+2. Qu'est-ce qui distingue encore les deux groupes ?
+3. Proposer une meilleure expérience.
+:::
+
+**Solution.**
+
+1. Deux classes, une par manuel. Les élèves d'une même classe forment une **grappe**.
+2. L'enseignant, l'horaire, l'ambiance : on ne peut pas les séparer du manuel.
+3. Tirer au sort vingt classes, et comparer les vingt moyennes de classe.
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-exact] | Test exact de Fisher | Comparer deux proportions avec huit personnes |
+| [-@exr-avant] | Ajuster par une mesure d'avant | Diviser la variance sans données de plus |
+| [-@exr-repartition] | Répartition optimale | Combien de traités, combien de témoins |
+| [-@exr-equivalence] | Test d'équivalence | **Montrer** que deux choses se valent |
+| [-@exr-ecartes] | Données absentes | Un tirage au sort que l'on casse après coup |
+
+: {tbl-colwidths="[14,34,52]"}
+
+::: {#exr-exact}
+## Huit malades
+
+Quatre malades sur quatre guérissent avec un traitement, un sur quatre sans.
+
+1. Sous $H_0$, avec cinq guérisons au total, quelle est la loi du nombre de guérisons chez les traités ?
+2. Calculer la probabilité d'obtenir 4, puis la valeur p unilatérale.
+3. Quelle est la plus petite valeur p possible avec ces effectifs ?
+:::
+
+**Solution.**
+
+1. Hypergéométrique : parmi 8 malades dont 5 guérissent, on en a choisi 4.
+2. $\frac{\binom54\binom30}{\binom84}=\frac5{70}\approx0{,}071$. C'est aussi la valeur p : on ne peut pas faire mieux que 4.
+3. $\frac1{70}\approx0{,}014$, avec 4 sur 4 contre 0 sur 4.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-avant}
+## Une mesure d'avant
+
+Dans une expérience tirée au sort, $Y$ est le résultat et $X$ la même grandeur mesurée avant. Même variance $\sigma^2$, corrélation $\rho$. On compare les moyennes de $Y-\theta X$ dans les deux groupes.
+
+1. Pourquoi l'estimateur reste-t-il sans biais, pour tout $\theta$ fixé ?
+2. Trouver le meilleur $\theta$ et la variance obtenue.
+3. Comparer, pour $\rho=0{,}4$, à la simple différence $Y-X$. Commenter.
+:::
+
+**Solution.**
+
+1. Grâce au tirage au sort, $E(X)$ est la même dans les deux groupes.
+2. $V(Y-\theta X)=\sigma^2(1+\theta^2-2\theta\rho)$ : $\theta=\rho$, et $\sigma^2(1-\rho^2)$.
+3. $0{,}84\,\sigma^2$, contre $2(1-\rho)\sigma^2=1{,}2\,\sigma^2$ : la différence simple est ici **pire** que d'ignorer $X$. Elle n'est utile que si $\rho>\frac12$. La régression, elle, choisit $\theta$ toute seule.
+
+::: {#exr-repartition}
+## Partager le budget
+
+On dispose de $n$ observations à répartir entre deux groupes d'écarts-types $\sigma_1$ et $\sigma_2$.
+
+1. Montrer que la variance de $\bar X_1-\bar X_2$ est minimale pour $\frac{n_1}{n_2}=\frac{\sigma_1}{\sigma_2}$.
+2. À variances égales, combien perd-on avec 80 % de témoins et 20 % de traités ?
+3. Quand un partage inégal est-il raisonnable ?
+:::
+
+**Solution.**
+
+1. Par Cauchy-Schwarz, $(\sigma_1+\sigma_2)^2\le\left(\frac{\sigma_1^2}{n_1}+\frac{\sigma_2^2}{n_2}\right)(n_1+n_2)$, avec égalité si $\frac{\sigma_j}{n_j}$ est constant.
+2. $\frac1{0{,}2n}+\frac1{0{,}8n}=\frac{6{,}25}n$ contre $\frac4n$ : 56 % de variance en plus.
+3. Quand traiter coûte beaucoup plus cher qu'observer.
+
+::: {#exr-equivalence}
+## Montrer que l'on fait aussi bien
+
+Un médicament générique est jugé équivalent si l'écart moyen $\delta$ avec l'original est compris entre $-5$ et $+5$ unités.
+
+1. Pourquoi « le test de $\delta=0$ n'est pas significatif » ne prouve-t-il rien ?
+2. On prend pour hypothèse nulle $|\delta|\ge5$. Montrer que l'on peut la rejeter, au niveau 5 %, quand l'intervalle à **90 %** est tout entier dans $[-5\,;5]$.
+3. On observe $1{,}2$, avec une erreur-type de $2$. Conclure. Et avec une erreur-type de 3 ?
+:::
+
+**Solution.**
+
+1. Une étude trop petite n'est jamais significative : elle « prouverait » l'équivalence de n'importe quoi.
+2. On rejette à la fois $\delta\le-5$ et $\delta\ge5$ par deux tests unilatéraux à 5 % : $\hat\delta-1{,}645e>-5$ et $\hat\delta+1{,}645e<5$. Sous $H_0$, l'une des deux hypothèses est vraie, et on la rejette à tort au plus 5 fois sur 100.
+3. $1{,}2\pm3{,}3=[-2{,}1\,;4{,}5]$ : équivalents. Avec 3 : $1{,}2\pm4{,}9$, qui dépasse 5 : on ne peut pas conclure.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-ecartes}
+## Ceux qui abandonnent
+
+Une formation est proposée à 500 chômeurs tirés au sort sur 1 000. Parmi eux, 200 l'abandonnent. On compare l'emploi des 300 qui l'ont suivie à celui des 500 témoins.
+
+1. Les deux groupes sont-ils encore comparables ?
+2. Quelle comparaison reste valable ? Que mesure-t-elle ?
+3. Emploi : 48 % chez les 500 invités, 42 % chez les témoins. Si l'invitation seule n'a aucun effet sur ceux qui abandonnent, quel est l'effet de la formation sur ceux qui la suivent ?
+:::
+
+**Solution.**
+
+1. Non : ceux qui restent sont sans doute plus motivés. On a cassé le tirage au sort.
+2. Tous les **invités** contre tous les témoins : l'effet de proposer la formation.
+3. $6=0{,}6\times$ effet : 10 points. Les économètres appellent cela la méthode des variables **instrumentales**.
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Le test de Welch suppose les variances égales.
+2. Avec des groupes de même taille, Student et Welch donnent presque le même niveau.
+3. Des données par paires se testent sur une seule colonne.
+4. L'appariement est utile surtout quand $\rho$ est proche de 0.
+5. Le test de McNemar utilise toutes les réponses, y compris les accords.
+6. Il faut tester les variances avant de comparer les moyennes.
+7. Le test $t$ d'un coefficient de variable 0/1, seule dans une régression, est un test de Student.
+8. Si A diffère de 0 de façon significative et pas B, alors A diffère de B.
+
+**Corrigé.** 1. Faux. 2. Vrai. 3. Vrai : les différences. 4. Faux : proche de 1. 5. Faux : les désaccords seulement. 6. Faux : Welch directement. 7. Vrai. 8. Faux : il faut tester la différence.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Cinq magasins ont vendu, avant une publicité, 20, 30, 40, 50 et 60 unités ; après, 24, 33, 45, 53 et 65.
+
+1. Faire le test par paires ($t_4$ : $2{,}78$). (7 points)
+2. Faire le test de Welch comme si c'étaient dix magasins différents. (7 points)
+3. Expliquer l'écart entre les deux réponses. (3 points)
+4. Peut-on conclure que la publicité a fait vendre ? (3 points)
+
+**Corrigé.** 1. Différences 4, 3, 5, 3, 5 ; $\bar d=4$ ; $s=1$ ; $T=\frac4{1/\sqrt5}=8{,}9$ : on rejette. 2. Moyennes 40 et 44 ; variances 250 et 266 ; erreur-type $\sqrt{\frac{516}5}=10{,}2$ ; $T=0{,}39$ : on ne rejette pas. 3. Les magasins sont très différents entre eux, mais tous gagnent à peu près 4 ; la différence efface leur taille. 4. Pas sûrement : sans magasins témoins, la saison peut tout expliquer.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Salaires d'embauche (en milliers de dinars). Filière A : $n=50$, moyenne 62, écart-type 10. Filière B : $n=100$, moyenne 58, écart-type 15.
+
+1. Faire le test de Welch au niveau 5 % (quantile : $1{,}98$) et donner l'intervalle. (4 points)
+2. Refaire le calcul avec la variance commune. (2 points)
+3. Peut-on dire que la filière A **donne** de meilleurs salaires ? (2 points)
+
+**Exercice 2 (6 points).** Une nouvelle page d'accueil est testée : 260 inscriptions sur 4 000 visiteurs, contre 200 sur 4 000 pour l'ancienne.
+
+1. Tester l'égalité. (3 points)
+2. Donner l'intervalle à 95 % de l'écart, puis le gain relatif. (2 points)
+3. Un visiteur revient en moyenne trois fois. Quel problème cela pose-t-il ? (1 point)
+
+**Exercice 3 (6 points).** On régresse le salaire $Y$ sur une constante et $G$ ($G=1$ pour les femmes). On obtient $\hat Y=50-6G$, avec $s=12$, 40 hommes et 60 femmes.
+
+1. Donner le salaire moyen de chaque groupe. (2 points)
+2. Calculer l'erreur-type du coefficient de $G$ et son $t$. (2 points)
+3. En ajoutant l'expérience, le coefficient devient $-2$, d'erreur-type 2. Commenter. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\sqrt{\frac{100}{50}+\frac{225}{100}}=2{,}06$ ; $T=1{,}94<1{,}98$ : on ne rejette pas, de peu ; $4\pm4{,}1$. 2. $s_c^2=\frac{49\times100+99\times225}{148}=183{,}6$ ; erreur-type $13{,}55\sqrt{0{,}03}=2{,}35$ ; $T=1{,}70$. 3. Non : les étudiants n'ont pas été répartis au hasard.
+
+*Exercice 2.* 1. $\hat p=0{,}0575$ ; erreur-type $\sqrt{0{,}0542\times\frac2{4\,000}}=0{,}00521$ ; $Z=\frac{0{,}015}{0{,}00521}=2{,}88$ : on rejette. 2. $1{,}5\pm1{,}0$ point ; $+30$ %. 3. Les 4 000 visites ne sont pas 4 000 personnes indépendantes : l'erreur-type est trop petite.
+
+*Exercice 3.* 1. 50 et 44. 2. $12\sqrt{\frac1{40}+\frac1{60}}=2{,}45$ ; $t=-2{,}45$. 3. Une partie de l'écart vient de l'expérience. À expérience égale, l'écart restant est estimé à $-2\pm4$ : il n'est ni établi, ni exclu.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : une formation augmente-t-elle les revenus ? {.unnumbered}
+
+Dans les années 1970, un programme américain offre à des personnes en grande difficulté un emploi encadré pendant plusieurs mois. On **tire au sort** les bénéficiaires. On dispose de 185 hommes formés et de 260 témoins [@lalonde1986; @dehejia1999]. Revenu annuel en 1978, en dollars :
+
+| Groupe | $n$ | moyenne | écart-type | part ayant un revenu |
+|:--|:-:|:-:|:-:|:-:|
+| formés | 185 | 6 349 | 7 867 | 75,7 % |
+| témoins | 260 | 4 555 | 5 484 | 64,6 % |
+
+1. Poser les hypothèses. Quel test choisir pour les moyennes ? Pourquoi pas celui à variance commune ?
+2. Faire le test de Welch, à la main. Donner l'intervalle à 95 %.
+3. Un quart des formés et un tiers des témoins ont un revenu nul. Le test est-il encore valable ? Proposer un contrôle.
+4. Tester l'égalité des proportions de personnes ayant un revenu (140 sur 185 et 168 sur 260).
+5. Supposons que l'on n'ait **pas** tiré au sort de témoins. On compare les formés à 429 hommes d'une grande enquête nationale, dont le revenu moyen en 1978 est de 6 984 dollars. Que conclurait-on ? Expliquer.
+6. En 1975, avant le programme, les revenus moyens étaient de 1 532 (formés), 1 267 (témoins) et 2 466 (enquête). Comparer les **progressions**. Ce remède suffit-il ?
+
+**Corrigé.**
+
+1. $H_0:m_1=m_0$ contre $m_1\ne m_0$. Les variances sont dans un rapport de 2, et le petit groupe est le plus variable : c'est le mauvais cas pour Student. On prend Welch.
+2. $\sqrt{\frac{7\,867^2}{185}+\frac{5\,484^2}{260}}=\sqrt{334\,500+115\,700}=671$. $T=\frac{1\,794}{671}=2{,}67$ : on rejette ($\nu\approx307$). Intervalle : $1\,794\pm1\,320$, soit de 470 à 3 110 dollars. Le gain est établi ; sa taille est mal connue.
+3. Les données ne sont pas normales du tout. Mais les **moyennes** de 185 et 260 valeurs le sont presque. Comme on a tiré au sort, un test de permutation donne un contrôle sans hypothèse.
+4. $\hat p=\frac{308}{445}=0{,}692$ ; erreur-type $\sqrt{0{,}213\left(\frac1{185}+\frac1{260}\right)}=0{,}0444$ ; $Z=\frac{0{,}111}{0{,}0444}=2{,}49$ : on rejette aussi.
+5. Écart : $-635$ dollars. On croirait la formation inutile, ou même nuisible. Mais les hommes de l'enquête étaient **moins en difficulté** au départ. On ne compare plus des semblables.
+6. Progressions : 4 817 (formés), 3 288 (témoins), 4 518 (enquête). Contre les témoins : $+1\,529$. Contre l'enquête : $+299$. Le signe est corrigé, pas la taille. Les deux populations n'auraient pas progressé de la même façon sans la formation.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/formation.csv")
+g <- split(d, d$groupe)
+welch <- function(a, b) {
+  e2 <- c(var(a) / length(a), var(b) / length(b))
+  nu <- sum(e2)^2 / sum(e2^2 / (c(length(a), length(b)) - 1))
+  e <- sqrt(sum(e2)); q <- qt(0.975, nu); ecart <- mean(a) - mean(b)
+  round(c(ecart = ecart, bas = ecart - q * e, haut = ecart + q * e,
+          t = ecart / e, ddl = nu, p = 2 * pt(-abs(ecart) / e, nu)), 4)
+}
+progres <- lapply(g, function(x) x$revenu78 - x$revenu75)
+rbind(experience = welch(g$forme$revenu78, g$temoin$revenu78),
+      enquete = welch(g$forme$revenu78, g$enquete$revenu78),
+      progres_experience = welch(progres$forme, progres$temoin),
+      progres_enquete = welch(progres$forme, progres$enquete))
+y <- c(g$forme$revenu78, g$temoin$revenu78)
+set.seed(1986)
+melange <- replicate(20000, { i <- sample(445, 185); mean(y[i]) - mean(y[-i]) })
+c(p_permutation = mean(abs(melange) >= mean(y[1:185]) - mean(y[-(1:185)])))
+#>                        ecart        bas      haut       t      ddl      p
+#> experience         1794.3499   474.0180 3114.6818  2.6742 307.1326 0.0079
+#> enquete            -635.0252 -1967.2442  697.1939 -0.9377 326.4130 0.3491
+#> progres_experience 1529.1981   122.2236 2936.1726  2.1384 318.2750 0.0332
+#> progres_enquete     299.4142 -1066.4292 1665.2576  0.4314 299.8910 0.6665
+#> p_permutation
+#>       0.00505
+```
+
+L'ordinateur confirme les calculs. Le test de permutation donne une valeur p de $0{,}005$, voisine de celle de Welch ($0{,}008$), sans supposer aucune loi. Avec les bons témoins, l'effet reste établi quand on compare les progressions. Avec l'enquête nationale, on ne trouve rien, même après cette correction.
+
+C'est la leçon de LaLonde : les méthodes de son époque ne retrouvaient pas, à partir d'enquêtes, le résultat de l'expérience. Son article a changé l'économie du travail. Depuis, on tire au sort quand on le peut, et l'on cherche des groupes vraiment comparables quand on ne le peut pas.
+
+Un bon test sur une mauvaise comparaison donne une réponse précise, et fausse. Gertrude Cox l'aurait dit plus simplement : il fallait y penser avant.
