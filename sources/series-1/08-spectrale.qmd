@@ -1,0 +1,718 @@
+# Analyse spectrale {#sec-spectrale}
+
+En 1921, William Beveridge dirige la London School of Economics. Il a réuni les prix du blé en Europe de l'Ouest, année après année, de 1500 à 1869. Les récoltes dépendent du temps qu'il fait. Et si le temps avait des **rythmes** ? On pourrait prévoir les famines.
+
+::: {#fig-ble}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=17mm},sobre,width=.96\linewidth,height=46mm]
+\nextgroupplot[xmin=1543,xmax=1846,ymin=30,ymax=200,xtick={1550,1600,...,1800},xticklabels={1550,1600,1650,1700,1750,1800},ytick={50,100,150},title style={font=\sffamily\footnotesize\bfseries},title={Prix du blé, en \% de sa moyenne sur 31 ans}]
+\addplot[bleu,line width=.7pt]coordinates{(1545,143.6)(1546,78.7)(1547,54.2)(1548,68.4)(1549,100.8)(1550,104.4)(1551,126.7)(1552,100.3)(1553,91.6)(1554,99.9)(1555,123.1)(1556,155.8)(1557,71.5)(1558,70.5)(1559,82)(1560,83.3)(1561,98.5)(1562,106.4)(1563,91.1)(1564,78.7)(1565,113.1)(1566,99.1)(1567,86.1)(1568,77.6)(1569,80.6)(1570,93.2)(1571,113.3)(1572,130.3)(1573,157.2)(1574,113.8)(1575,88)(1576,87.9)(1577,87.6)(1578,79)(1579,90.4)(1580,90.5)(1581,87.6)(1582,83.3)(1583,84.3)(1584,76.7)(1585,109.9)(1586,161.9)(1587,96.7)(1588,83.7)(1589,105.8)(1590,111.4)(1591,97.7)(1592,108.9)(1593,100)(1594,117.8)(1595,129.8)(1596,142.7)(1597,137.3)(1598,111.4)(1599,97.7)(1600,96.8)(1601,79)(1602,88.8)(1603,88.6)(1604,79.6)(1605,77)(1606,82.9)(1607,96.2)(1608,113.7)(1609,117.4)(1610,92.2)(1611,99.3)(1612,97.6)(1613,99.3)(1614,93.6)(1615,87.7)(1616,92.3)(1617,98.7)(1618,80.8)(1619,72.3)(1620,81.2)(1621,98.3)(1622,122.2)(1623,104.3)(1624,104.1)(1625,120.7)(1626,105.1)(1627,92.8)(1628,97.1)(1629,109.8)(1630,149.2)(1631,113.1)(1632,107.7)(1633,97.5)(1634,92.7)(1635,96.8)(1636,97.8)(1637,105.9)(1638,97)(1639,93.4)(1640,99)(1641,98.5)(1642,108.3)(1643,107.1)(1644,96.3)(1645,82.5)(1646,88.2)(1647,117.5)(1648,121.7)(1649,134.2)(1650,119.2)(1651,135.7)(1652,101.9)(1653,72.5)(1654,62.9)(1655,76.3)(1656,75)(1657,76.9)(1658,102.5)(1659,103.4)(1660,119.6)(1661,167.3)(1662,126.1)(1663,108.5)(1664,90.9)(1665,85.7)(1666,73.2)(1667,73.8)(1668,80.2)(1669,74.8)(1670,78)(1671,82.7)(1672,84.1)(1673,104.3)(1674,134.7)(1675,121.4)(1676,101.9)(1677,106.7)(1678,115.6)(1679,111.6)(1680,103.4)(1681,91.7)(1682,83.8)(1683,86.2)(1684,101)(1685,73.4)(1686,75)(1687,65.5)(1688,61.9)(1689,76.6)(1690,78.7)(1691,96.6)(1692,134.2)(1693,168.8)(1694,111.1)(1695,109.4)(1696,110.7)(1697,129)(1698,161.4)(1699,137.8)(1700,99.4)(1701,85.4)(1702,72.6)(1703,88)(1704,76.5)(1705,65.9)(1706,64)(1707,69.6)(1708,125.4)(1709,173.9)(1710,107.3)(1711,102.7)(1712,115.6)(1713,134.1)(1714,107.8)(1715,90.4)(1716,89)(1717,89.4)(1718,94.2)(1719,107.4)(1720,89.8)(1721,78.9)(1722,90.1)(1723,94.4)(1724,109.4)(1725,111.2)(1726,103.2)(1727,93.7)(1728,98.9)(1729,90.2)(1730,96.4)(1731,82.5)(1732,77.9)(1733,84.1)(1734,91.4)(1735,95.6)(1736,100.8)(1737,93)(1738,95.5)(1739,121.9)(1740,158.4)(1741,109.5)(1742,90.2)(1743,81)(1744,84.3)(1745,102.5)(1746,102.5)(1747,100.2)(1748,109.2)(1749,104.4)(1750,89.9)(1751,99.4)(1752,94.6)(1753,90)(1754,79.6)(1755,85.2)(1756,117)(1757,110.5)(1758,95.3)(1759,91.4)(1760,87.4)(1761,99.8)(1762,96.8)(1763,87.9)(1764,95)(1765,100.8)(1766,105.4)(1767,113)(1768,107.4)(1769,107.1)(1770,130.5)(1771,135.2)(1772,120.1)(1773,105.8)(1774,104.9)(1775,87.7)(1776,83.7)(1777,94.3)(1778,86.7)(1779,79.1)(1780,87.5)(1781,87.2)(1782,93.8)(1783,93.9)(1784,92.6)(1785,85)(1786,84.3)(1787,92.6)(1788,107.9)(1789,107.6)(1790,86.1)(1791,78)(1792,86.7)(1793,84.6)(1794,102.7)(1795,130.8)(1796,94.9)(1797,84.4)(1798,87.5)(1799,119.6)(1800,139.2)(1801,116.5)(1802,105.7)(1803,93.7)(1804,125)(1805,113.5)(1806,98)(1807,92.8)(1808,93.5)(1809,94.6)(1810,103.6)(1811,140.2)(1812,121.1)(1813,95.2)(1814,95.9)(1815,129)(1816,177.8)(1817,126.1)(1818,94.6)(1819,85.9)(1820,84.3)(1821,76.5)(1822,78.9)(1823,71.2)(1824,71.7)(1825,69.5)(1826,82)(1827,98.2)(1828,119.1)(1829,102.7)(1830,114.5)(1831,105)(1832,82.5)(1833,80.2)(1834,77.5)(1835,81.7)(1836,87.7)(1837,102.1)(1838,117)(1839,107.5)(1840,95.5)(1841,99.6)(1842,92.3)(1843,88.4)(1844,92.6)};
+\nextgroupplot[xmin=0,xmax=.505,ymin=0,ymax=9,xtick={.0667,.1,.2,.3333,.5},xticklabels={15 ans,10,5,3,2},ytick={0,4,8},title style={font=\sffamily\footnotesize\bfseries},title={Force de chaque rythme (1 = moyenne)},xlabel={période, en années}]
+\addplot[ycomb,orange2,line width=1.2pt]coordinates{(0.0033,0.08)(0.0067,0.19)(0.01,0.57)(0.0133,0.42)(0.0167,1.87)(0.02,1.41)(0.0233,1.73)(0.0267,2.22)(0.03,1.06)(0.0333,1.25)(0.0367,0.12)(0.04,2.37)(0.0433,1.6)(0.0467,0.85)(0.05,5.67)(0.0533,0.69)(0.0567,7.52)(0.06,5.3)(0.0633,6.31)(0.0667,8.16)(0.07,2.12)(0.0733,1.96)(0.0767,3.91)(0.08,3.47)(0.0833,3.58)(0.0867,1.41)(0.09,5.1)(0.0933,1.8)(0.0967,0.26)(0.1,1.06)(0.1033,3.15)(0.1067,0.19)(0.11,0.14)(0.1133,1.45)(0.1167,2.11)(0.12,0.29)(0.1233,1.7)(0.1267,1)(0.13,0.83)(0.1333,0.07)(0.1367,1.04)(0.14,1.27)(0.1433,2.27)(0.1467,0.29)(0.15,0.29)(0.1533,0.44)(0.1567,0.59)(0.16,1.27)(0.1633,1.17)(0.1667,2.15)(0.17,1.32)(0.1733,1.76)(0.1767,5.05)(0.18,1.02)(0.1833,3.41)(0.1867,2.45)(0.19,2.24)(0.1933,0.53)(0.1967,4.75)(0.2,0.74)(0.2033,1.47)(0.2067,0.62)(0.21,0.77)(0.2133,0.25)(0.2167,0.35)(0.22,0.26)(0.2233,0.19)(0.2267,2.22)(0.23,1.3)(0.2333,0.37)(0.2367,0.41)(0.24,0.14)(0.2433,0.78)(0.2467,0.39)(0.25,0.64)(0.2533,1.01)(0.2567,0.22)(0.26,0.31)(0.2633,0.37)(0.2667,0.12)(0.27,0.61)(0.2733,0.45)(0.2767,0.25)(0.28,0.36)(0.2833,0.59)(0.2867,0.52)(0.29,0.14)(0.2933,2.35)(0.2967,0.25)(0.3,0.56)(0.3033,0.06)(0.3067,0.28)(0.31,0.28)(0.3133,0.08)(0.3167,0.4)(0.32,0.83)(0.3233,0.06)(0.3267,0.08)(0.33,0.41)(0.3333,0.03)(0.3367,0.04)(0.34,0.28)(0.3433,0.42)(0.3467,0.37)(0.35,0.13)(0.3533,0.3)(0.3567,0.06)(0.36,0.58)(0.3633,0.15)(0.3667,0.45)(0.37,0.24)(0.3733,0.19)(0.3767,0.1)(0.38,0.49)(0.3833,0.19)(0.3867,0.02)(0.39,0.24)(0.3933,0.31)(0.3967,0.02)(0.4,0.14)(0.4033,0)(0.4067,0.39)(0.41,0)(0.4133,0.07)(0.4167,0.05)(0.42,0.33)(0.4233,0.2)(0.4267,0.06)(0.43,0.62)(0.4333,0)(0.4367,0.01)(0.44,0.41)(0.4433,0.07)(0.4467,0.15)(0.45,0.13)(0.4533,0.02)(0.4567,0.06)(0.46,0.16)(0.4633,0.07)(0.4667,0.18)(0.47,0.18)(0.4733,0.25)(0.4767,0.25)(0.48,0.31)(0.4833,0.06)(0.4867,0.18)(0.49,0.06)(0.4933,0.14)(0.4967,0.05)};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+En haut, le prix du blé de 1545 à 1844, corrigé de sa tendance comme le faisait Beveridge [@beveridge1921; @tseries]. En bas, la même série, découpée en 149 rythmes.
+:::
+
+La courbe du bas est un **périodogramme**. Elle mesure la force de chaque rythme. Un pic domine : 15 ans, huit fois plus haut que la moyenne. Beveridge annonce ainsi toute une famille de cycles, de 2 à 68 ans [@nature1922]. Il en tire une courbe, et la compare à la pluie.
+
+Gilbert Walker, l'homme des moussons du chapitre 3, écrit aussitôt à la revue *Nature*. Son objection tient en une phrase : quand on regarde 149 rythmes, le plus fort est **forcément** fort. Beveridge reconnaît que l'argument est juste, et garde ses cycles [@shafer2026].
+
+Qui a raison ? Ce chapitre donne les outils pour répondre. Il termine le livre par sa plus vieille question : un cycle est-il dans la nature, ou dans notre œil ?
+
+::: {#fig-carte8}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Découper}\\une série en rythmes};
+\node[b](s) at (0,0){\textbf{Le spectre}\\la variance par rythme};
+\node[b](r) at (5,0){\textbf{Estimer}\\un dessin qui tremble};
+\node[b](m) at (5,-2.2){\textbf{Tester un pic}\\le bruit, puis la mémoire};
+\node[b](p) at (0,-2.2){\textbf{Horloge ou pendule}\\allonger la série};
+\node[b](t) at (-5,-2.2){\textbf{Filtrer}\\sans créer de cycles};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Voir un cycle est facile ; le prouver ne l'est pas.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="à la recherche des rythmes cachés"}
+**1898.** Arthur Schuster invente le mot *périodogramme*, et demande : ce pic peut-il venir du hasard ? [@schuster1898]
+
+**1914–1922.** Gilbert Walker corrige la réponse : il faut compter **tous** les rythmes que l'on a regardés [@shafer2026].
+
+**1929.** Ronald Fisher donne le test exact du plus grand pic [@fisher1929].
+
+**1934.** Alexandre Khintchine relie le spectre aux autocovariances [@khinchin1934].
+
+**1950.** Maurice Bartlett montre que le périodogramme brut tremble toujours, et propose de le lisser [@bartlett1950].
+
+**1965.** James Cooley et John Tukey publient un calcul très rapide, la transformée de Fourier rapide [@cooleytukey1965].
+
+**1966.** Clive Granger remarque que presque toutes les séries économiques ont le **même** spectre : très haut aux rythmes lents, sans pic net [@granger1966].
+:::
+
+```{=latex}
+\begin{portrait}{le physicien qui se méfiait des cycles}{AS}{\textbf{Arthur Schuster}\\1851–1934\\[3pt]Francfort, Manchester}\tcblower
+```
+
+Arthur Schuster naît à Francfort. Sa famille, qui fait commerce de textile, s'installe à Manchester, et il choisit la physique. Il part photographier des éclipses, du Siam aux Antilles. Un jour, on annonce que les tremblements de terre suivent les rythmes de la Lune. Il refait les calculs, et n'y croit pas. L'expérience le marque : partout, des savants trouvent des périodes dans la pluie, le magnétisme ou les taches du Soleil. Il leur faut un outil, et surtout un **seuil**. Ce sera le périodogramme. En 1907, il quitte sa chaire, après s'être assuré qu'un jeune physicien la reprendrait : Ernest Rutherford [@howarth_schuster].
+
+**Dans ce chapitre.** Son outil, et sa question : que ferait le hasard seul ?
+
+```{=latex}
+\end{portrait}
+```
+
+## Découper une série en rythmes {#sec-rythmes}
+
+Une **fréquence** $\nu$ est un nombre de tours par date. La **période** est $\frac1\nu$. Un cycle de 12 mois a la fréquence $\frac1{12}$. La plus grande fréquence visible est $\frac12$ : un cycle dure au moins deux dates.
+
+::: {#def-periodogramme}
+## Le périodogramme
+
+Soit $x_1,\dots,x_n$ de moyenne $\bar x$. Pour une fréquence $\nu$,
+$$I(\nu)=\frac1n\left|\sum_{t=1}^n(x_t-\bar x)\,e^{-2i\pi\nu t}\right|^2=\frac1n\left[\Big(\sum(x_t-\bar x)\cos2\pi\nu t\Big)^2+\Big(\sum(x_t-\bar x)\sin2\pi\nu t\Big)^2\right].$$
+On le calcule aux **fréquences de Fourier** $\nu_k=\frac kn$.
+:::
+
+L'idée est simple. On superpose la série à une onde de fréquence $\nu$. Si elles vont ensemble, les produits s'ajoutent. Sinon, ils se détruisent.
+
+::: {#prp-parseval}
+## La variance se partage entre les rythmes
+
+$$\hat\gamma(0)=\frac1n\sum_{k=1}^{n-1}I\Big(\frac kn\Big),\qquad\text{et}\qquad I\Big(\frac{n-k}n\Big)=I\Big(\frac kn\Big).$$
+:::
+
+::: {.proof}
+Soit $J_k=\frac1{\sqrt n}\sum_t(x_t-\bar x)e^{-2i\pi kt/n}$, de sorte que $I(\frac kn)=|J_k|^2$, et $J_0=0$. Alors $\sum_{k=0}^{n-1}|J_k|^2=\frac1n\sum_{s,t}(x_s-\bar x)(x_t-\bar x)\sum_ke^{-2i\pi k(s-t)/n}$. La dernière somme vaut $n$ si $s=t$, et 0 sinon : c'est une somme de racines de l'unité. Il reste $\sum_t(x_t-\bar x)^2=n\,\hat\gamma(0)$. La symétrie vient de $J_{n-k}=\overline{J_k}$.
+:::
+
+Rien n'est perdu, rien n'est ajouté. Le périodogramme est une **analyse de la variance** : quelle part revient aux rythmes lents, quelle part aux rapides ?
+
+*À la main.* $x=(5\,;1\,;3\,;3)$, de moyenne 3. Écarts : $2,-2,0,0$. Pour $\nu=\frac14$, les ondes valent $-i,-1,i,1$ : la somme est $-2i+2$, de carré 8, et $I=2$. Pour $\nu=\frac12$, elles valent $-1,1,-1,1$ : la somme est $-4$, et $I=4$. Pour $\nu=\frac34$, $I=2$. Total $8$ ; et $n\,\hat\gamma(0)=4+4=8$. Le compte est bon.
+
+## Le spectre {#sec-spectre}
+
+Le périodogramme décrit **une** histoire. Le modèle, lui, a un spectre.
+
+::: {#def-spectre}
+## Densité spectrale
+
+Soit $(X_t)$ stationnaire, avec $\sum|\gamma(h)|<\infty$. Sa **densité spectrale** est
+$$S(\nu)=\sum_{h=-\infty}^\infty\gamma(h)\,e^{-2i\pi\nu h}=\gamma(0)+2\sum_{h\ge1}\gamma(h)\cos2\pi\nu h,\qquad-\tfrac12\le\nu\le\tfrac12.$$
+:::
+
+::: {#prp-spectre}
+## Ce que dit le spectre
+
+1. $\gamma(h)=\int_{-1/2}^{1/2}S(\nu)\,e^{2i\pi\nu h}d\nu$. En particulier, la variance est l'**aire** sous le spectre.
+2. $S(0)=\sum\gamma(h)$ est la variance de long terme du chapitre 1.
+3. Le périodogramme a la même forme : $I(\nu)=\sum_{|h|<n}\hat\gamma(h)\,e^{-2i\pi\nu h}$.
+4. Un bruit blanc a un spectre plat : $S(\nu)=\sigma^2$.
+:::
+
+::: {.proof}
+1\. On intègre terme à terme : $\int_{-1/2}^{1/2}e^{2i\pi\nu(h-k)}d\nu$ vaut 1 si $h=k$, et 0 sinon. 2. On pose $\nu=0$. 3. On développe le carré du module dans la définition, et l'on regroupe les couples de dates par écart $h$. 4. Seul $\gamma(0)$ n'est pas nul.
+:::
+
+Le spectre et le corrélogramme contiennent donc la **même** information. L'un la range par retard, l'autre par rythme. Comme la lumière blanche mélange toutes les couleurs, le bruit blanc mélange tous les rythmes à parts égales : d'où son nom.
+
+::: {#thm-filtre}
+## Ce que fait un filtre
+
+Soit $Y_t=\sum_ja_jX_{t-j}$, avec $\sum|a_j|<\infty$. Alors
+$$S_Y(\nu)=\Big|\sum_ja_je^{-2i\pi\nu j}\Big|^2S_X(\nu).$$
+En particulier, le spectre d'un ARMA est $S(\nu)=\sigma^2\,\dfrac{|\Theta(e^{-2i\pi\nu})|^2}{|\Phi(e^{-2i\pi\nu})|^2}$.
+:::
+
+::: {.proof}
+$\gamma_Y(h)=\sum_{j,k}a_ja_k\gamma_X(h-j+k)$. On porte dans la définition, et l'on pose $m=h-j+k$ : $e^{-2i\pi\nu h}=e^{-2i\pi\nu m}e^{-2i\pi\nu j}e^{2i\pi\nu k}$. La somme se factorise en $\sum_ja_je^{-2i\pi\nu j}\cdot\sum_ka_ke^{2i\pi\nu k}\cdot S_X(\nu)$. Les deux premiers facteurs sont conjugués. Pour un ARMA, $\Phi(B)X=\Theta(B)\varepsilon$ : on égale les deux spectres, et $\Phi$ ne s'annule pas sur le cercle.
+:::
+
+Le facteur $|\sum a_je^{-2i\pi\nu j}|^2$ s'appelle le **gain**. Il dit quels rythmes le filtre garde, et lesquels il efface.
+
+*Trois exemples.* L'AR(1) avec $\varphi=0{,}8$ a pour spectre $\frac{\sigma^2}{1{,}64-1{,}6\cos2\pi\nu}$ : il descend de $25\sigma^2$, aux rythmes lents, à $0{,}3\sigma^2$, aux rythmes rapides. Il n'a **aucun** pic, et pourtant sa courbe a de grandes vagues. La différence $\nabla$ a un gain de $4\sin^2\pi\nu$ : elle efface la tendance, et amplifie quatre fois l'agitation. Enfin, un AR(2) à racines complexes peut avoir un pic, large, sans aucune horloge :
+
+::: {#prp-picar2}
+## Le pic d'un AR(2)
+
+Si $\varphi_2<0$ et $|\varphi_1(1-\varphi_2)|<4|\varphi_2|$, le spectre d'un AR(2) est maximal à la fréquence $\nu^*$ telle que
+$$\cos2\pi\nu^*=-\frac{\varphi_1(1-\varphi_2)}{4\varphi_2}.$$
+:::
+
+::: {.proof}
+On pose $c=\cos2\pi\nu$. On trouve $|\Phi|^2=1+\varphi_1^2+\varphi_2^2-2\varphi_1(1-\varphi_2)\,c-2\varphi_2(2c^2-1)$. C'est une parabole en $c$, tournée vers le haut car $\varphi_2<0$. Son minimum est au point annoncé, qui est entre $-1$ et 1.
+:::
+
+*Pour le Soleil.* Avec $1{,}336$ et $-0{,}641$ : $\cos2\pi\nu^*=\frac{1{,}336\times1{,}641}{2{,}564}=0{,}855$, soit $\nu^*=0{,}087$ et une période de $11{,}5$ ans.
+
+## Un dessin qui tremble {#sec-tremble}
+
+::: {#prp-exponentielle}
+## Le périodogramme d'un bruit
+
+Soit $x_1,\dots,x_n$ un bruit blanc **gaussien** de variance $\sigma^2$, et $m$ le nombre de fréquences $\frac kn$ strictement entre 0 et $\frac12$. Alors les variables $\frac{I(k/n)}{\sigma^2}$ sont indépendantes, de loi **exponentielle** de moyenne 1. Donc, pour $u>0$,
+$$P\Big(\frac{I(k/n)}{\sigma^2}>u\Big)=e^{-u},\qquad P\Big(\max_k\frac{I(k/n)}{\sigma^2}>u\Big)=1-(1-e^{-u})^m.$$
+:::
+
+::: {.proof}
+Les vecteurs $\sqrt{\frac2n}(\cos\frac{2\pi kt}n)_t$ et $\sqrt{\frac2n}(\sin\frac{2\pi kt}n)_t$ sont orthonormés, et orthogonaux aux constantes. Les coordonnées $A_k$ et $B_k$ d'un vecteur gaussien y sont donc indépendantes, de loi $\mathcal N(0,\sigma^2)$. Or $I(\frac kn)=\frac{A_k^2+B_k^2}2$, et $\frac{A_k^2+B_k^2}{\sigma^2}$ suit un $\chi^2$ à deux degrés, dont la moitié est exponentielle de moyenne 1.
+:::
+
+Deux conséquences.
+
+**Le périodogramme ne se calme jamais.** Son écart-type est égal à sa moyenne, quel que soit $n$. Avec plus de données, on obtient plus de bâtons, tout aussi agités. Il faut donc **lisser** : remplacer chaque bâton par la moyenne de ses $2q+1$ voisins. L'écart-type est divisé par $\sqrt{2q+1}$, mais les pics s'élargissent. C'est encore le dilemme du chapitre 7.
+
+**Schuster et Walker.** Pour un rythme choisi **d'avance**, un bâton huit fois plus haut que la moyenne est très rare : $e^{-8}$, une chance sur 3 000. C'est le seuil de Schuster. Mais pour le **plus grand** de 149 bâtons, la probabilité est $1-(1-e^{-8})^{149}=5$ %. C'est la correction de Walker. La même que pour les prophètes de Cowles.
+
+### Le Soleil
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+periodogramme <- function(x) {
+  n <- length(x); k <- 1:floor((n - 1) / 2)
+  data.frame(nu = k / n, I = (Mod(fft(x - mean(x)))^2 / n)[k + 1])
+}
+lisser <- function(I, q) {                       # moyenne de 2q + 1 voisins
+  m <- length(I); y <- c(rev(I[1:q]), I, rev(I[(m - q + 1):m]))
+  as.numeric(stats::filter(y, rep(1, 2 * q + 1) / (2 * q + 1)))[(q + 1):(q + m)]
+}
+x <- read.csv("donnees/taches.csv")[[2]]; p <- periodogramme(x)
+p$part <- 100 * p$I / sum(p$I); p$hauteur <- p$I / mean(p$I); p$periode <- 1 / p$nu
+round(head(p[order(-p$I), c("periode", "part", "hauteur")], 5), 1)
+p$lisse <- lisser(p$I, 3)
+round(1 / p$nu[which.max(p$lisse)], 1)           # sommet du spectre lisse
+a <- ar(x, order.max = 2, aic = FALSE)           # le pendule de Yule
+S <- a$var.pred / Mod(1 - a$ar[1] * exp(-2i * pi * p$nu) - a$ar[2] * exp(-4i * pi * p$nu))^2
+c(sommet_AR2 = round(1 / p$nu[which.max(S)], 1),
+  part_9_13_ans = round(sum(p$part[p$periode > 9 & p$periode < 13])))
+#>    periode part hauteur
+#> 26    11.1 25.1    36.1
+#> 29    10.0 16.5    23.8
+#> 3     96.3 10.3    14.8
+#> 24    12.0  8.0    11.6
+#> 27    10.7  3.9     5.7
+#> [1] 10.7
+#>    sommet_AR2 part_9_13_ans
+#>          11.6          58.0
+```
+
+::: {#fig-spectresoleil}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=60mm,xmin=0,xmax=.3,ymin=0,ymax=60,xtick={.02,.0901,.2,.3},xticklabels={50 ans,11,5,3{,}3},ytick={0,20,40},yticklabels={0,20,40},ylabel={milliers},xlabel={période},legend style={draw=none,fill=none,font=\sffamily\footnotesize,at={(1,1)},anchor=north east,cells={anchor=west}}]
+\addplot[ycomb,gris!60,line width=1pt]coordinates{(0.0035,3.05)(0.0069,2.92)(0.0104,23.1)(0.0138,0.23)(0.0173,8.51)(0.0208,4.38)(0.0242,0.89)(0.0277,1.81)(0.0311,0.92)(0.0346,3.45)(0.0381,0.35)(0.0415,1.29)(0.045,1.24)(0.0484,1.24)(0.0519,0.59)(0.0554,0.45)(0.0588,0.62)(0.0623,1.2)(0.0657,0.76)(0.0692,1.08)(0.0727,1.93)(0.0761,1.14)(0.0796,1.9)(0.083,18.03)(0.0865,0.19)(0.09,56.21)(0.0934,8.85)(0.0969,3.35)(0.1003,37.12)(0.1038,2.32)(0.1073,2.61)(0.1107,0.13)(0.1142,1.7)(0.1176,4.78)(0.1211,1.37)(0.1246,2.92)(0.128,1.62)(0.1315,0.02)(0.1349,2.01)(0.1384,1.26)(0.1419,0.15)(0.1453,0.52)(0.1488,0.19)(0.1522,0.13)(0.1557,0.27)(0.1592,0.31)(0.1626,0.07)(0.1661,0.49)(0.1696,0.55)(0.173,1.56)(0.1765,0.25)(0.1799,0.4)(0.1834,1.3)(0.1869,0.07)(0.1903,1.06)(0.1938,0.4)(0.1972,0.15)(0.2007,0.72)(0.2042,0.26)(0.2076,0.46)(0.2111,0.05)(0.2145,0.36)(0.218,0.52)(0.2215,0.02)(0.2249,0.28)(0.2284,0.26)(0.2318,0.1)(0.2353,0.03)(0.2388,0.25)(0.2422,0.25)(0.2457,0.07)(0.2491,0.01)(0.2526,0.38)(0.2561,0.08)(0.2595,0.07)(0.263,0.01)(0.2664,0.09)(0.2699,0.01)(0.2734,0.25)(0.2768,0.1)(0.2803,0.08)(0.2837,0.06)(0.2872,0.05)(0.2907,0.25)(0.2941,0)(0.2976,0.01)};
+\addplot[bleu,line width=1.4pt]coordinates{(0.0035,8.34)(0.0069,6.25)(0.0104,6.46)(0.0138,6.15)(0.0173,5.98)(0.0208,5.69)(0.0242,2.88)(0.0277,2.9)(0.0311,1.87)(0.0346,1.42)(0.0381,1.47)(0.0415,1.3)(0.045,1.23)(0.0484,0.83)(0.0519,0.95)(0.0554,0.87)(0.0588,0.85)(0.0623,0.95)(0.0657,1.03)(0.0692,1.23)(0.0727,3.72)(0.0761,3.57)(0.0796,11.5)(0.083,12.61)(0.0865,12.81)(0.09,17.95)(0.0934,18.01)(0.0969,15.81)(0.1003,15.8)(0.1038,8.01)(0.1073,7.43)(0.1107,7.15)(0.1142,2.26)(0.1176,2.16)(0.1211,1.79)(0.1246,2.06)(0.128,2)(0.1315,1.33)(0.1349,1.21)(0.1384,0.82)(0.1419,0.61)(0.1453,0.65)(0.1488,0.41)(0.1522,0.24)(0.1557,0.28)(0.1592,0.29)(0.1626,0.48)(0.1661,0.5)(0.1696,0.52)(0.173,0.66)(0.1765,0.66)(0.1799,0.74)(0.1834,0.72)(0.1869,0.52)(0.1903,0.59)(0.1938,0.57)(0.1972,0.45)(0.2007,0.44)(0.2042,0.34)(0.2076,0.36)(0.2111,0.34)(0.2145,0.28)(0.218,0.28)(0.2215,0.23)(0.2249,0.22)(0.2284,0.21)(0.2318,0.17)(0.2353,0.18)(0.2388,0.14)(0.2422,0.16)(0.2457,0.15)(0.2491,0.16)(0.2526,0.12)(0.2561,0.1)(0.2595,0.09)(0.263,0.13)(0.2664,0.09)(0.2699,0.09)(0.2734,0.09)(0.2768,0.09)(0.2803,0.12)(0.2837,0.11)(0.2872,0.08)(0.2907,0.07)(0.2941,0.06)(0.2976,0.06)};
+\addplot[orange2,line width=1.3pt,densely dashed]coordinates{(0,3.36)(0.005,3.37)(0.01,3.41)(0.015,3.48)(0.02,3.58)(0.025,3.71)(0.03,3.87)(0.035,4.07)(0.04,4.32)(0.045,4.62)(0.05,4.97)(0.055,5.37)(0.06,5.83)(0.065,6.33)(0.07,6.85)(0.075,7.33)(0.08,7.72)(0.085,7.93)(0.09,7.89)(0.095,7.56)(0.1,6.98)(0.105,6.23)(0.11,5.41)(0.115,4.62)(0.12,3.9)(0.125,3.27)(0.13,2.74)(0.135,2.3)(0.14,1.94)(0.145,1.65)(0.15,1.4)(0.155,1.2)(0.16,1.04)(0.165,0.9)(0.17,0.79)(0.175,0.69)(0.18,0.61)(0.185,0.54)(0.19,0.48)(0.195,0.43)(0.2,0.39)(0.205,0.35)(0.21,0.32)(0.215,0.29)(0.22,0.26)(0.225,0.24)(0.23,0.22)(0.235,0.2)(0.24,0.19)(0.245,0.18)(0.25,0.16)(0.255,0.15)(0.26,0.14)(0.265,0.13)(0.27,0.12)(0.275,0.12)(0.28,0.11)(0.285,0.1)(0.29,0.1)(0.295,0.09)(0.3,0.09)};
+\legend{périodogramme,lissé sur 7 voisins,autorégression d'ordre 2}
+\end{axis}
+\end{tikzpicture}
+```
+
+Taches solaires, 1700–1988. Le périodogramme, son lissage, et le spectre du pendule de Yule.
+:::
+
+Le résultat est net. Les périodes de 9 à 13 ans portent à elles seules 58 % de la variance. Le plus haut bâton, à $11{,}1$ ans, vaut 36 fois la moyenne : aucun hasard sans mémoire ne ferait cela. Mais remarquez le second, à 10 ans, presque aussi grand. Faut-il croire à **deux** horloges ? Le spectre du pendule de Yule propose mieux : un seul rythme, large, autour de 11 ans, qui avance et retarde. Quant au bâton de 96 ans, trois tours en trois siècles, il ne permet aucune conclusion.
+
+## Tester un pic {#sec-tester}
+
+Un pic peut surprendre de trois façons, contre trois hypothèses de plus en plus exigeantes.
+
+1. **Schuster** : le rythme était fixé d'avance, le reste est un bruit blanc.
+2. **Walker, puis Fisher** : on a pris le plus haut, le reste est un bruit blanc. Fisher donne la probabilité exacte quand $\sigma^2$ est estimé, à partir de la part $g=\frac{\max I}{\sum I}$ :
+$$P(g>u)=\sum_{j\ge1,\;ju<1}(-1)^{j-1}\binom mj(1-ju)^{m-1}.$$
+3. **La mémoire** : le reste est une série **autocorrélée**, comme le sont toutes les séries économiques. On ajuste une autorégression, et l'on compare chaque bâton au spectre de cette autorégression, et non à la moyenne.
+
+La troisième épreuve est la seule juste. Une série qui a de la mémoire a naturellement des bâtons plus hauts à certains rythmes. Rejeter le bruit blanc prouve qu'il y a de la **mémoire**, pas un cycle.
+
+### Le blé de Beveridge
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```python
+import numpy as np
+from math import comb, exp
+an, prix = np.loadtxt("donnees/ble_beveridge.csv", delimiter=",", skiprows=1).T
+r = 100 * prix[15:-15] / np.convolve(prix, np.ones(31) / 31, "valid")
+an = an[15:-15]; x = r[(an >= 1545) & (an <= 1844)]
+
+def periodo(x):
+    n = x.shape[-1]; m = (n - 1) // 2
+    d = np.fft.fft(x - x.mean(-1, keepdims=True))
+    return np.arange(1, m + 1) / n, (abs(d)**2 / n)[..., 1:m + 1]
+
+def yule_walker(x):
+    z = x - x.mean(-1, keepdims=True); n = z.shape[-1]
+    c = [(z[..., k:] * z[..., :n - k]).sum(-1) / n for k in range(3)]
+    r1, r2 = c[1] / c[0], c[2] / c[0]
+    f2 = (r2 - r1**2) / (1 - r1**2); f1 = r1 * (1 - f2)
+    return f1, f2, c[0] * (1 - f1 * r1 - f2 * r2)
+
+def rapport(x):
+    """Chaque baton, divise par le spectre de l'AR(2) ajuste."""
+    nu, I = periodo(x); f1, f2, s = [np.asarray(v)[..., None] for v in yule_walker(x)]
+    return I * abs(1 - f1 * np.exp(-2j * np.pi * nu) - f2 * np.exp(-4j * np.pi * nu))**2 / s
+
+nu, I = periodo(x); m = len(nu); k = I.argmax(); h = I[k] / I.mean(); g = I[k] / I.sum()
+fisher = sum((-1)**(j - 1) * comb(m, j) * (1 - j * g)**(m - 1)
+             for j in range(1, int(1 / g) + 1))
+print("pic a %.1f ans, hauteur %.2f, sur %d rythmes" % (1 / nu[k], h, m))
+print("Schuster %.4f   Walker %.3f   Fisher %.3f" % (exp(-h), 1 - (1 - exp(-h))**m, fisher))
+
+# la memoire : 5 000 series simulees selon l'AR(2) ajuste
+f1, f2, s = yule_walker(x); rng = np.random.default_rng(1922)
+y = rng.normal(0, np.sqrt(s), (5000, 500))
+for t in range(2, 500):
+    y[:, t] += f1 * y[:, t - 1] + f2 * y[:, t - 2]
+y = y[:, 200:]; R = rapport(x)
+print("AR(2) : %.2f et %.2f ; pic de 15 ans : %.1f fois ce spectre" % (f1, f2, R[k]))
+print("plus grand rapport : %.1f ; probabilite %.2f"
+      % (R.max(), np.mean(rapport(y).max(1) >= R.max())))
+J = periodo(y)[1]; hj = J.max(1) / J.mean(1)
+print("series simulees ou Walker verrait un cycle : %.0f %%"
+      % (100 * np.mean(1 - (1 - np.exp(-hj))**m < 0.05)))
+#> pic a 15.0 ans, hauteur 8.16, sur 149 rythmes
+#> Schuster 0.0003   Walker 0.042   Fisher 0.035
+#> AR(2) : 0.72 et -0.28 ; pic de 15 ans : 3.8 fois ce spectre
+#> plus grand rapport : 6.1 ; probabilite 0.24
+#> series simulees ou Walker verrait un cycle : 70 %
+```
+
+Lisons les trois verdicts.
+
+**Schuster** est convaincu : $0{,}0003$. **Walker et Fisher** hésitent : 4 %, tout juste sous le seuil habituel. Beveridge pouvait encore y croire. **La mémoire** tranche : comparé à une simple autorégression d'ordre 2, le pic de 15 ans n'a plus rien d'étonnant. Et la dernière ligne est la plus instructive. Parmi des séries fabriquées **sans aucune horloge**, sept sur dix auraient passé le test de Walker.
+
+Cela ne prouve pas que le climat n'a pas de rythme. Cela dit que ces prix, à eux seuls, ne le montrent pas.
+
+## Horloge ou pendule ? {#sec-horloge}
+
+Il reste une épreuve, très simple : **allonger** la série.
+
+::: {#prp-allonger}
+## Un vrai cycle grandit
+
+Soit $x_t=A\cos(2\pi\nu_0t+\delta)+\varepsilon_t$, avec un bruit blanc de variance $\sigma^2$ et $\nu_0=\frac kn$, $0<\nu_0<\frac12$. Alors
+$$E\big(I(\nu_0)\big)=\frac{nA^2}4+\sigma^2.$$
+Au contraire, pour un ARMA causal, $E(I(\nu))\to S(\nu)$ : le pic ne grandit pas (admis).
+:::
+
+::: {.proof}
+L'onde s'écrit $\frac A2\left(e^{i(2\pi\nu_0t+\delta)}+e^{-i(2\pi\nu_0t+\delta)}\right)$. Multipliée par $e^{-2i\pi\nu_0t}$ et sommée, elle donne $\frac{nA}2e^{i\delta}+0$, de module $\frac{nA}2$. Le bruit ajoute en moyenne $\sigma^2$, sans terme croisé.
+:::
+
+Si l'horloge est exacte, quatre fois plus de données donnent un pic quatre fois plus haut, et quatre fois plus fin. Pour un pendule poussé par le hasard, le pic garde à peu près sa hauteur.
+
+*Le Soleil.* Le plus grand bâton vaut 54 500 sur les 72 dernières années, 51 500 sur les 144 dernières, 60 900 sur les 288. Quatre fois plus de données, et un pic à peine plus haut. Le Soleil n'est pas une horloge. Yule avait raison en 1927 : c'est un pendule.
+
+::: {.attention titre="un cycle réel n'est pas une horloge"}
+Le cycle solaire existe bel et bien : c'est un phénomène physique, observé depuis trois siècles. Ce que l'on rejette, c'est la **régularité** parfaite, celle qui permettrait de prévoir le maximum de 2090. De même, l'économie connaît des expansions et des récessions. Cela ne lui donne pas une période.
+:::
+
+## Filtrer sans inventer {#sec-filtrer8}
+
+Pour « voir le cycle », on retire souvent la tendance avec un filtre. Le [théorème @thm-filtre] dit que tout filtre **choisit** des rythmes. Il peut donc en fabriquer.
+
+*La moyenne sur 31 ans de Beveridge.* Diviser par une moyenne mobile, c'est à peu près retirer cette moyenne. Le gain est presque nul au-delà de 100 ans, et vaut environ $1{,}5$ vers 22 ans : le filtre efface les vagues longues et **grossit** les moyennes. Il a sa part dans le dessin du blé.
+
+*L'effet Slutsky.* Slutsky additionnait des nombres au hasard, puis prenait des différences, encore et encore. Il obtenait de belles ondes, presque régulières. L'exercice [-@exr-slutsky] calcule leur période : elle ne dépend que du **nombre d'opérations**.
+
+*Le filtre de Hodrick et Prescott.* C'est le plus utilisé en macroéconomie [@hodrickprescott1997]. Il cherche une tendance $\tau$ proche de la série, et lisse :
+$$\min_\tau\;\sum_t(y_t-\tau_t)^2+\lambda\sum_t\big(\nabla^2\tau_{t+1}\big)^2,\qquad\lambda=1600\text{ pour des trimestres.}$$
+Cogley et Nason ont montré que, sur une marche aléatoire, il produit des « cycles » qui ne sont pas dans les données [@cogleynason1995]. James Hamilton en a fait un titre : *pourquoi il ne faut jamais utiliser le filtre de Hodrick et Prescott* [@hamilton2018]. Le problème final le vérifie.
+
+::: {.application titre="saisons, modes et réseaux"}
+**En économétrie.** Le spectre juge une correction des saisons. Il doit rester lisse aux fréquences saisonnières. Pour le chômage américain du chapitre 4, le spectre des variations présente un **trou** à la période d'un an : il y tombe à 13 % de sa hauteur moyenne. C'est la trace que nous avions trouvée aux retards 4 et 8, et elle ressemble à une correction trop forte.
+
+**En intelligence artificielle.** Un réseau de convolution est une collection de filtres appris ; le [théorème @thm-filtre] dit ce que chacun laisse passer. Les *transformers* repèrent la place d'un mot par des sinus et des cosinus de plusieurs périodes. Et la transformée de Fourier rapide fait tourner la reconnaissance de la parole, l'imagerie médicale et la compression du son.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes8}
+
+| Question | Outil | Piège |
+|:--|:--|:--|
+| quels rythmes dans ces données ? | périodogramme | il tremble toujours |
+| quel spectre derrière ? | périodogramme lissé, ou AR ajusté | trop lisser efface les pics |
+| ce rythme, fixé d'avance ? | Schuster, $e^{-u}$ | il était vraiment fixé ? |
+| le plus haut pic ? | Walker, Fisher | suppose un bruit blanc |
+| plus haut que la mémoire ? | rapport au spectre d'un AR | choix de l'ordre |
+| horloge ou pendule ? | allonger la série | il faut beaucoup de cycles |
+| que fait mon filtre ? | gain | il peut créer un cycle |
+
+: {tbl-colwidths="[33,36,31]"}
+
+::: {.retenir titre="avant d'annoncer un cycle"}
+**1.** Compter les rythmes regardés. **2.** Comparer à une série qui a de la mémoire, pas à un bruit blanc. **3.** Exiger plusieurs tours complets. **4.** Vérifier que le pic grandit avec la série. **5.** Passer du hasard dans le même filtre. **6.** Chercher une cause.
+:::
+
+## Exercices corrigés {#sec-exercices8}
+
+### Calculer {.unnumbered}
+
+::: {#exr-quatre}
+## Quatre trimestres
+
+$x=(2\,;0\,;4\,;6)$.
+
+1. Calculer $I(\frac14)$ et $I(\frac12)$.
+2. Vérifier la [proposition @prp-parseval].
+3. Interpréter.
+:::
+
+::: {.proof}
+**Corrigé.** Écarts : $-1,-3,1,3$. 1. Pour $\frac14$ : $-1(-i)-3(-1)+1(i)+3(1)=6+2i$, de carré 40 : $I=10$. Pour $\frac12$ : $1-3-1+3=0$. 2. $\frac{10+0+10}4=5$, et $\hat\gamma(0)=\frac{20}4=5$. 3. Toute la variance est dans l'onde annuelle, rien dans l'alternance d'un trimestre à l'autre.
+:::
+
+::: {#exr-frequences}
+## Traduire
+
+1. Données mensuelles : quelle fréquence a la saison ? Et les ventes du semestre ?
+2. Données quotidiennes : quelle fréquence a la semaine ?
+3. Avec des données annuelles, peut-on voir la saison ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac1{12}=0{,}083$ ; $\frac16=0{,}167$. 2. $\frac17=0{,}143$. 3. Non : la période la plus courte visible est de deux ans.
+:::
+
+::: {#exr-spectrema}
+## Lent ou rapide ?
+
+$X_t=\varepsilon_t+\theta\varepsilon_{t-1}$, avec $\sigma^2=1$.
+
+1. Montrer que $S(\nu)=1+\theta^2+2\theta\cos2\pi\nu$.
+2. Calculer $S(0)$, $S(\frac14)$ et $S(\frac12)$ pour $\theta=0{,}5$, puis pour $\theta=-0{,}5$.
+3. Laquelle des deux courbes est la plus agitée ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\gamma(0)=1+\theta^2$, $\gamma(1)=\theta$, puis 0. 2. $2{,}25$ ; $1{,}25$ ; $0{,}25$. Puis $0{,}25$ ; $1{,}25$ ; $2{,}25$. 3. La seconde : sa variance est aux rythmes rapides.
+:::
+
+::: {#exr-seuilwalker}
+## Le seuil qui convient
+
+On regarde $m=50$ rythmes. Le plus haut bâton vaut 6 fois la moyenne.
+
+1. Que dit Schuster ? Que dit Walker ?
+2. Quelle hauteur faut-il pour un risque de 5 % sur le plus grand ?
+3. Et si $m=500$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $e^{-6}=0{,}0025$ ; $1-(1-0{,}0025)^{50}=0{,}12$. 2. $m\,e^{-u}\approx0{,}05$ : $u=\ln\frac{50}{0{,}05}=6{,}9$. 3. $\ln10\,000=9{,}2$ : plus on cherche, plus il faut trouver haut.
+:::
+
+::: {#exr-gains}
+## Trois gains
+
+Calculer le gain des filtres suivants, et dire quels rythmes ils effacent.
+
+1. $\nabla=1-B$.
+2. $\nabla_{12}=1-B^{12}$.
+3. La moyenne $\frac{1+B}2$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $|1-e^{-2i\pi\nu}|^2=4\sin^2\pi\nu$ : la tendance ($\nu=0$). 2. $4\sin^2(12\pi\nu)$ : nul pour $\nu=\frac k{12}$, soit la tendance, l'année et toutes ses fractions. 3. $\cos^2\pi\nu$ : l'alternance ($\nu=\frac12$).
+:::
+
+### Interpréter {.unnumbered}
+
+::: {#exr-dixcycles}
+## Dix cycles d'un coup
+
+Un cabinet analyse 200 rythmes d'un cours de matière première. Il annonce dix cycles « significatifs à 5 % », car leurs bâtons dépassent 3 fois la moyenne.
+
+1. Que vaut $e^{-3}$ ?
+2. Combien de tels bâtons un bruit blanc donnerait-il en moyenne ?
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}05$.
+2. $200\times0{,}05=10$.
+3. Le cabinet a trouvé exactement ce que donne le hasard. Aucun de ces cycles n'est établi.
+:::
+
+::: {#exr-deuxtours}
+## Un cycle de vingt ans
+
+On dispose de 42 ans de prix du pétrole. Le plus haut bâton est à la période de 21 ans. Un analyste annonce « le cycle de vingt ans », et prévoit un sommet.
+
+1. Combien de tours complets a-t-on observés ?
+2. Quelle période aurait le bâton voisin ? Que dire de la précision ?
+3. Quelle autre explication donner à un grand bâton à gauche ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Deux. Deux bosses ne font pas un rythme.
+2. Les bâtons sont à 42, 21, 14 ans. On ne distingue pas 17 ans de 28 ans.
+3. Une marche aléatoire, ou toute série à longue mémoire, a ses plus grands bâtons à gauche : c'est le spectre typique de Granger.
+:::
+
+::: {#exr-trou}
+## Le trou dans le spectre
+
+Au chapitre 4, le modèle C des variations du chômage était $u_t=0{,}66\,u_{t-1}+\varepsilon_t-0{,}42\,\varepsilon_{t-4}-0{,}26\,\varepsilon_{t-8}$.
+
+1. Calculer le facteur $|\Theta_4|^2=|1-0{,}42e^{-8i\pi\nu}-0{,}26e^{-16i\pi\nu}|^2$ pour $\nu=\frac14$ et $\nu=\frac18$.
+2. À quelles périodes correspondent ces fréquences ?
+3. Quelle hypothèse ce trou suggère-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(1-0{,}42-0{,}26)^2=0{,}10$ ; $(1+0{,}42-0{,}26)^2=1{,}35$.
+2. Un an ; deux ans.
+3. La série a été corrigée des saisons, et la correction a enlevé plus que la saison. Ce n'est qu'une hypothèse : il faudrait la série brute pour la vérifier.
+:::
+
+## Exercices complémentaires {#sec-complementaires8}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-somme2] | Addition | Un signal et un bruit |
+| [-@exr-lent] | Sens de variation | Vagues sans cycle |
+| [-@exr-slutsky] | Maximum d'un gain | Fabriquer un cycle |
+| [-@exr-mobile] | Somme géométrique | Le gain d'une moyenne mobile |
+| [-@exr-longterme] | Spectre en 0 | Différencier une fois de trop |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-somme2}
+## Un signal et un bruit
+
+$X_t=Z_t+w_t$, où $(Z_t)$ et $(w_t)$ sont stationnaires et non corrélés.
+
+1. Montrer que $S_X=S_Z+S_w$.
+2. $Z$ est un AR(1) avec $\varphi=0{,}8$ et $\sigma^2=1$, et $w$ un bruit blanc de variance 5. À quels rythmes le signal domine-t-il ?
+3. Quel genre de filtre faut-il pour retrouver $Z$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les autocovariances s'ajoutent, donc leurs sommes aussi.
+2. $\frac1{1{,}64-1{,}6\cos2\pi\nu}>5$ équivaut à $\cos2\pi\nu>0{,}9$ : $\nu<0{,}072$, soit des périodes de plus de 14 dates.
+3. Un filtre qui garde les rythmes lents : une moyenne mobile, ou un lissage exponentiel.
+:::
+
+::: {#exr-lent}
+## Des vagues sans cycle
+
+$(X_t)$ est un AR(1) avec $0<\varphi<1$.
+
+1. Montrer que son spectre est décroissant sur $[0,\frac12]$.
+2. Calculer $\frac{S(0)}{S(1/2)}$. Application : $\varphi=0{,}9$.
+3. Pourquoi voit-on pourtant de longues vagues sur sa courbe ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\sigma^2}{1+\varphi^2-2\varphi\cos2\pi\nu}$ : le dénominateur augmente avec $\nu$.
+2. $\left(\frac{1+\varphi}{1-\varphi}\right)^2=361$.
+3. Les rythmes lents dominent, mais aucun n'est préféré. L'œil cherche une période, et en trouve toujours une.
+:::
+
+::: {#exr-slutsky}
+## Fabriquer un cycle
+
+On part d'un bruit blanc. On prend $m$ fois la somme $1+B$, puis $k$ fois la différence $1-B$.
+
+1. Montrer que le gain total est $4^{m+k}\cos^{2m}(\pi\nu)\sin^{2k}(\pi\nu)$.
+2. Montrer qu'il est maximal quand $\tan^2(\pi\nu)=\frac km$.
+3. Quelle période obtient-on pour $m=k$ ? Pour $m=9$ et $k=1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $|1+e^{-2i\pi\nu}|^2=4\cos^2\pi\nu$ et $|1-e^{-2i\pi\nu}|^2=4\sin^2\pi\nu$ ; les gains se multiplient.
+2. On dérive $m\ln\cos^2+k\ln\sin^2$ : $-2m\tan+\frac{2k}\tan=0$.
+3. $\nu=\frac14$ : 4 dates. Puis $\tan\pi\nu=\frac13$, $\nu=0{,}102$ : $9{,}8$ dates. Si les dates sont des années, on vient de « découvrir » un cycle des affaires dans du hasard pur.
+:::
+
+::: {#exr-mobile}
+## Le gain d'une moyenne mobile
+
+$Y_t=\frac1K(X_t+X_{t-1}+\dots+X_{t-K+1})$.
+
+1. Montrer que son gain est $\left(\frac{\sin K\pi\nu}{K\sin\pi\nu}\right)^2$.
+2. Quelles fréquences efface-t-elle ?
+3. Pourquoi une moyenne sur 12 mois enlève-t-elle toute saison mensuelle fixe ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_{j<K}e^{-2i\pi\nu j}=\frac{1-e^{-2i\pi K\nu}}{1-e^{-2i\pi\nu}}$, et $|1-e^{-i a}|=2\,|\sin\frac a2|$.
+2. $\nu=\frac kK$, pour $k$ non multiple de $K$.
+3. Une saison de période 12 ne contient que les fréquences $\frac k{12}$ : toutes sont effacées.
+:::
+
+::: {#exr-longterme}
+## Différencier une fois de trop, vu du spectre
+
+$(X_t)$ est stationnaire, de spectre borné.
+
+1. Que vaut le spectre de $\nabla X$ en $\nu=0$ ?
+2. Retrouver ainsi le point 2 de la [proposition @prp-surdiff].
+3. Que vaut le spectre de $\nabla X$ en 0 si $(X_t)$ est une marche aléatoire ? Relier au chapitre 5.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4\sin^2(0)\,S_X(0)=0$.
+2. $S(0)$ est la somme des autocovariances : elle est nulle.
+3. $\sigma^2>0$. Une série I(1) garde, une fois différenciée, de la force à la fréquence 0. Une série stationnaire différenciée n'en a plus. C'est la condition $\sum\psi_j\ne0$ de la définition de I(1).
+:::
+
+## Banque d'exercices et de sujets {#sec-banque8}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le spectre et l'autocovariance contiennent la même information.
+2. Un bruit blanc a un pic à la fréquence 0.
+3. Avec beaucoup de données, le périodogramme brut devient une courbe régulière.
+4. Une grande vague sur un graphique prouve un pic dans le spectre.
+5. Sur 100 rythmes, il est normal que le plus haut dépasse 4 fois la moyenne.
+6. La différence $\nabla$ amplifie les rythmes rapides.
+7. Rejeter le bruit blanc prouve l'existence d'un cycle.
+8. Le pic d'une horloge exacte grandit avec la longueur de la série.
+
+**Corrigé.** 1. Vrai. 2. Faux : son spectre est plat. 3. Faux : il tremble autant. 4. Faux : l'AR(1) a des vagues sans pic. 5. Vrai : la probabilité est $1-(1-e^{-4})^{100}=0{,}84$. 6. Vrai. 7. Faux : il prouve une mémoire. 8. Vrai.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$x=(1\,;3\,;1\,;3\,;1\,;3)$.
+
+1. Sans calcul, à quelle fréquence toute la variance se trouve-t-elle ? (3 points)
+2. Calculer $I(\frac12)$, puis vérifier la [proposition @prp-parseval]. (6 points)
+3. On applique $\frac{1+B}2$, puis $\nabla$. Que donne chaque filtre, sur la série et par le gain ? (6 points)
+4. Une série de 6 valeurs suffit-elle à prouver un cycle ? Quelle probabilité a un bruit symétrique d'alterner ainsi autour de 2 ? (5 points)
+
+**Corrigé.** 1. $\nu=\frac12$. 2. Écarts $-1,1,-1,1,-1,1$ : la somme vaut 6, $I=\frac{36}6=6$ ; $\frac66=1=\hat\gamma(0)$. 3. La moyenne donne $2,2,2,2,2$ : gain $\cos^2\frac\pi2=0$. La différence donne $2,-2,2,-2,2$ : gain 4, la variance passe de 1 à 4. 4. Non. $2\times\frac1{2^6}=0{,}03$ : c'est peu, mais on aurait remarqué bien d'autres motifs.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $X_t=\varphi X_{t-1}+\varepsilon_t$, avec $\varphi=-0{,}5$ et $\sigma^2=3$.
+
+1. Écrire son spectre. Le calculer en $0$, $\frac14$ et $\frac12$. (4 points)
+2. Quel rythme domine ? Était-ce prévisible ? (2 points)
+3. Vérifier que $\gamma(0)=4$. Sans intégrer, dire ce que vaut $\int_{-1/2}^{1/2}S(\nu)\,d\nu$. (2 points)
+
+**Exercice 2 (6 points).** Sur 240 mois, le plus haut des $m=119$ bâtons est à la période de 40 mois. Il vaut $7{,}5$ fois la moyenne. On donne $e^{-7{,}5}=0{,}00055$.
+
+1. Calculer les probabilités de Schuster et de Walker. (3 points)
+2. Le spectre d'un AR(1) ajusté vaut, à cette fréquence, 3 fois la moyenne. Que devient la conclusion ? (3 points)
+
+**Exercice 3 (6 points).** On étudie $\nabla_4$ sur des données trimestrielles.
+
+1. Calculer son gain. Quels rythmes efface-t-il ? (3 points)
+2. À quelles fréquences est-il maximal ? À quelles périodes ? (2 points)
+3. Un collègue voit un cycle de deux ans dans une croissance en glissement annuel. Que lui dire ? (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\frac3{1{,}25+\cos2\pi\nu}$ : $1{,}33$ ; $2{,}4$ ; $12$. 2. L'alternance, $\nu=\frac12$ : un coefficient négatif renverse le signe à chaque date. 3. $\frac3{1-0{,}25}=4$ : c'est aussi l'aire.
+
+*Exercice 2.* 1. $0{,}00055$ ; $1-(1-0{,}00055)^{119}=0{,}06$. 2. Le rapport n'est plus que $2{,}5$. Une hauteur de $2{,}5$ est banale parmi 119 bâtons : la mémoire suffit à expliquer ce pic.
+
+*Exercice 3.* 1. $4\sin^24\pi\nu$ : nul en $0$, $\frac14$ et $\frac12$, soit la tendance et la saison. 2. En $\frac18$ et $\frac38$ : 8 trimestres et $2{,}7$ trimestres. 3. Le filtre multiplie par 4 le rythme de deux ans : il faut comparer au même calcul sur une marche aléatoire.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le cycle fabriqué {.unnumbered}
+
+On prend le logarithme du PIB américain, multiplié par 100, de 1950 à 2000. On retire la tendance avec le filtre de Hodrick et Prescott, $\lambda=1600$. Puis on fait **la même chose** avec 2 000 marches aléatoires, qui n'ont aucun cycle.
+
+| | PIB filtré | Marches aléatoires filtrées, en moyenne |
+|:--|:-:|:-:|
+| période du sommet du périodogramme | 5,7 ans | 7,3 ans |
+| autocorrélation à un trimestre | 0,82 | 0,70 |
+| autocorrélation à deux trimestres | 0,56 | 0,45 |
+| autocorrélation à un an | 0,07 | 0,09 |
+
+: {tbl-colwidths="[42,24,34]"}
+
+1. Une marche aléatoire a-t-elle un cycle ? Pourquoi son périodogramme filtré a-t-il un sommet ?
+2. Un manuel écrit : « le cycle des affaires dure cinq à sept ans, comme le montre le PIB filtré ». Critiquer.
+3. Les autocorrélations du PIB filtré prouvent-elles que l'économie a un cycle propre ? Quelle différence reste-t-il tout de même ?
+4. On étudie plutôt la croissance $\nabla y_t$, sans autre filtre. Le plus haut des 101 bâtons est à $8{,}8$ trimestres, et vaut $6{,}9$ fois la moyenne. Appliquer Schuster, puis Walker.
+5. Pourquoi le filtre est-il encore plus dangereux à la **fin** de la série ?
+6. Que répondre à qui demande : « à quelle date la prochaine récession ? »
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+**Corrigé.**
+
+1. Non : tous ses chocs sont permanents et sans rythme. Mais son spectre est immense aux rythmes lents, et le filtre efface les plus lents. Ce qui reste a une bosse, là où finit l'un et où commence l'autre.
+2. La même méthode donne sept ans sur du hasard pur. Le chiffre décrit surtout le filtre, avec $\lambda=1600$.
+3. Non : le hasard filtré a déjà des autocorrélations fortes. Celles du PIB sont plus élevées à un et deux trimestres. C'est la mémoire de la croissance, $\varphi=0{,}36$ au chapitre 5, et non un rythme.
+4. $e^{-6{,}9}=0{,}001$ ; $1-(1-0{,}001)^{101}=0{,}10$. Pas de cycle établi, même contre un bruit blanc.
+5. Au bord, il manque les données futures. La tendance s'accroche aux derniers points, et change quand de nouveaux chiffres arrivent. Or c'est la fin qui intéresse le décideur.
+6. Que rien ici ne permet de la dater. On peut décrire les récessions passées, donner une probabilité à court terme, et surveiller des signes. Une période, non.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+y <- 100 * log(read.csv("donnees/pib_usa.csv")$pib); n <- length(y)
+D <- diff(diag(n), differences = 2)
+cycle <- diag(n) - solve(diag(n) + 1600 * crossprod(D))     # Hodrick et Prescott
+per <- function(x) (Mod(fft(x - mean(x)))^2 / length(x))[2:floor((length(x) + 1) / 2)]
+r4 <- function(x) acf(x, 4, plot = FALSE)$acf[c(2, 3, 5)]
+pib <- as.numeric(cycle %*% y)
+set.seed(1995)
+hasard <- cycle %*% apply(matrix(rnorm(n * 2000), n), 2, cumsum)
+moyen <- rowMeans(apply(hasard, 2, per))
+c(pib = n / which.max(per(pib)), hasard = n / which.max(moyen)) / 4      # en annees
+round(rbind(pib = r4(pib), hasard = rowMeans(apply(hasard, 2, r4))), 2)
+g <- per(diff(y)); u <- max(g) / mean(g); m <- length(g)
+round(c(periode = (n - 1) / which.max(g), hauteur = u,
+        Schuster = exp(-u), Walker = 1 - (1 - exp(-u))^m), 3)
+#>      pib   hasard
+#> 5.666667 7.285714
+#>        [,1] [,2] [,3]
+#> pib    0.82 0.56 0.07
+#> hasard 0.70 0.45 0.09
+#>  periode  hauteur Schuster   Walker
+#>    8.826    6.890    0.001    0.098
+```
+
+Avec ce problème, le livre se referme sur sa première page. Nous n'avons qu'**une** histoire. Le hasard sait lui donner des tendances, des vagues et des rythmes. Le travail du statisticien est de demander, chaque fois : le hasard seul en aurait-il fait autant ?
