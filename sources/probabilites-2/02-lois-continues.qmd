@@ -1,0 +1,896 @@
+# Lois usuelles continues {#sec-lois2}
+
+Un tailleur doit livrer 10 000 uniformes. Il ne peut pas mesurer tous les soldats. Combien de vestes de chaque taille faut-il couper ?
+
+Une ancienne table peut l'aider. Elle donne le tour de poitrine de 5 732 miliciens écossais, au pouce près. En 1846, Adolphe Quetelet y reconnaît une courbe que les astronomes emploient pour leurs erreurs de mesure [@r_chest].
+
+::: {#fig-torses}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=70mm,xmin=31.5,xmax=49.5,ymin=0,ymax=.215,xtick={34,36,...,48},ytick={0,.05,.1,.15,.2},yticklabels={0,{0,05},{0,10},{0,15},{0,20}},scaled y ticks=false,xlabel={tour de poitrine (pouces)},ylabel={densité (par pouce)}]
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:32.5,0)rectangle(axis cs:33.5,0.0005);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:33.5,0)rectangle(axis cs:34.5,0.0033);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:34.5,0)rectangle(axis cs:35.5,0.0141);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:35.5,0)rectangle(axis cs:36.5,0.0330);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:36.5,0)rectangle(axis cs:37.5,0.0714);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:37.5,0)rectangle(axis cs:38.5,0.1314);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:38.5,0)rectangle(axis cs:39.5,0.1853);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:39.5,0)rectangle(axis cs:40.5,0.1888);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:40.5,0)rectangle(axis cs:41.5,0.1631);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:41.5,0)rectangle(axis cs:42.5,0.1127);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:42.5,0)rectangle(axis cs:43.5,0.0546);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:43.5,0)rectangle(axis cs:44.5,0.0293);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:44.5,0)rectangle(axis cs:45.5,0.0087);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:45.5,0)rectangle(axis cs:46.5,0.0031);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:46.5,0)rectangle(axis cs:47.5,0.0005);
+\draw[fill=peche,draw=orange2,line width=.4pt](axis cs:47.5,0)rectangle(axis cs:48.5,0.0002);
+\addplot[bleu,line width=1.5pt,domain=32:49,samples=120]{exp(-((x-39.849)^2)/(2*2.0732^2))/(2.0732*sqrt(2*pi))};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les 5 732 miliciens, dans la version corrigée par Stephen Stigler. La courbe n'a que deux réglages : la moyenne, $39{,}85$ pouces, et l'écart-type, $2{,}07$ pouces.
+:::
+
+Deux nombres remplacent la table entière. Avec eux, le tailleur peut répondre à toutes ses questions, même pour des tailles que la table ne donne pas. Voilà ce qu'offre une **loi usuelle** : une forme connue, quelques paramètres, et des calculs tout prêts.
+
+Ce chapitre présente celles qui servent chaque jour. Pour chacune, trois questions : **d'où** vient-elle ? que **vaut**-elle (moyenne, variance, queue) ? **quand** faut-il s'en méfier ?
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Exponentielle}\\attendre sans mémoire};
+\node[b](s) at (0,0){\textbf{Normale}\\ajouter des hasards};
+\node[b](r) at (5,0){\textbf{Gamma, bêta}\\attendre $n$ fois, ordonner};
+\node[b](m) at (5,-2.2){\textbf{Log-normale}\\multiplier des hasards};
+\node[b](p) at (0,-2.2){\textbf{Pareto}\\les queues épaisses};
+\node[b](t) at (-5,-2.2){\textbf{Choisir}\\devant des données};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une loi se choisit d'abord par le mécanisme qui la produit.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="la courbe aux nombreux noms"}
+**1733.** Abraham de Moivre l'obtient en approchant des coefficients du binôme [@deming1933].
+
+**1809.** Carl Friedrich Gauss en fait la loi des erreurs de mesure, dans un ouvrage sur le mouvement des corps célestes [@depaul_normal]. En 1810, Laplace explique pourquoi elle apparaît si souvent : ce sera le chapitre 8.
+
+**1846.** Quetelet l'applique aux corps humains [@r_chest].
+
+**Vers 1880.** Francis Galton prend l'habitude de l'appeler « normale » [@depaul_normal]. Le mot est resté ; il trompe encore, car beaucoup de grandeurs ne la suivent pas.
+
+**1909.** Agner Erlang étudie les appels téléphoniques à Copenhague, et fonde la théorie des files d'attente [@mactutor_erlang].
+:::
+
+```{=latex}
+\begin{portrait}{celui qui retrouva une planète}{CG}{\textbf{C. F. Gauss}\\1777–1855\\[3pt]Brunswick, Göttingen}\tcblower
+```
+
+Fils d'un maçon, Gauss est remarqué dès l'école. En 1801, l'astronome Piazzi découvre le petit astre Cérès, puis le perd derrière le Soleil après quelques semaines. À partir de rares observations, Gauss calcule où il doit reparaître ; on l'y retrouve en décembre. Il dirige ensuite l'observatoire de Göttingen jusqu'à sa mort [@mactutor_gauss].
+
+**Dans ce chapitre.** La loi normale. Gauss la choisit parce qu'elle rend la **moyenne** des mesures la plus vraisemblable. L'[exercice @exr-pertes] suit son idée, et montre quelle autre loi donnerait la médiane.
+
+```{=latex}
+\end{portrait}
+```
+
+## Attendre : la loi exponentielle {#sec-exponentielle}
+
+### L'uniforme, pour mémoire
+
+La loi **uniforme** sur $[a,b]$ a pour densité $\frac1{b-a}$. Son espérance est $\frac{a+b}2$ et sa variance $\frac{(b-a)^2}{12}$. C'est la loi d'une erreur d'arrondi, et la matière première de la simulation (chapitre 1).
+
+### Une attente sans mémoire
+
+::: {#def-exponentielle}
+## Loi exponentielle
+
+La loi **exponentielle** de paramètre $\lambda>0$ a pour densité $f(x)=\lambda e^{-\lambda x}$ pour $x\ge0$, et 0 ailleurs. Sa queue est $P(X>x)=e^{-\lambda x}$.
+:::
+
+::: {#prp-exponentielle}
+## Moments
+
+$E(X)=\dfrac1\lambda$, $V(X)=\dfrac1{\lambda^2}$ : l'écart-type est **égal** à la moyenne. La médiane est $\dfrac{\ln2}\lambda$, soit 69 % de la moyenne.
+:::
+
+::: {.proof}
+$E(X)=\int_0^\infty e^{-\lambda x}dx=\frac1\lambda$, par la queue. $E(X^2)=\int_0^\infty\lambda x^2e^{-\lambda x}dx=\frac2{\lambda^2}$, par deux intégrations par parties. La médiane résout $e^{-\lambda x}=\frac12$.
+:::
+
+Le paramètre $\lambda$ est un **taux** : le nombre moyen d'événements par unité de temps.
+
+::: {#thm-memoire}
+## La seule loi à densité sans mémoire
+
+Soit $X>0$ une variable à densité telle que $P(X>x)>0$ pour tout $x$. On a
+$$P(X>s+t\mid X>s)=P(X>t)\quad\text{pour tous }s,t\ge0$$
+si et seulement si $X$ suit une loi exponentielle.
+:::
+
+::: {.proof}
+Soit $S(x)=P(X>x)$. L'égalité s'écrit $S(s+t)=S(s)\,S(t)$. Pour $S(x)=e^{-\lambda x}$, elle est vraie. Réciproquement, soit $S(1)=e^{-\lambda}$. En additionnant $n$ fois $\frac1n$, on trouve $S(\frac1n)=e^{-\lambda/n}$, puis $S(\frac mn)=e^{-\lambda m/n}$ : la formule est vraie pour tous les rationnels. $S$ est continue, donc elle est vraie partout. Enfin $\lambda>0$, car $S$ tend vers 0.
+:::
+
+Avoir attendu une heure n'apprend rien sur la suite. C'est le pendant continu de la loi géométrique. Une machine qui s'use n'est donc **pas** exponentielle.
+
+::: {#prp-minimum}
+## Le premier de plusieurs
+
+Si $X_1,\dots,X_n$ sont indépendantes, exponentielles de paramètres $\lambda_1,\dots,\lambda_n$, leur minimum est exponentiel de paramètre $\lambda_1+\dots+\lambda_n$.
+:::
+
+::: {.proof}
+$P(\min X_i>x)=\prod_iP(X_i>x)=e^{-(\lambda_1+\dots+\lambda_n)x}$.
+:::
+
+### Les mines de charbon
+
+Un fichier donne les dates de 191 explosions qui ont tué au moins dix personnes dans des mines de charbon, de 1851 à 1962 [@r_coal]. Le temps entre deux catastrophes est-il exponentiel ?
+
+::: {#exm-mines}
+## Un écart-type qui parle
+
+Sur toute la période, les 190 intervalles ont une moyenne de 213 jours et un écart-type de 313 jours. De 1851 à 1889, les 122 intervalles ont une moyenne de $115{,}5$ jours et un écart-type de $122{,}5$. Commenter, puis comparer, pour la première période, la part des intervalles qui dépassent la moyenne et le double de la moyenne.
+:::
+
+**Résolution.** Sur toute la période, l'écart-type dépasse nettement la moyenne : la loi n'est pas exponentielle. Avant 1890, les deux nombres sont proches. La théorie prévoit $e^{-1}\approx0{,}368$ et $e^{-2}\approx0{,}135$ ; on observe $0{,}361$ et $0{,}123$. L'accord est bon. Sachant que l'on a dépassé 115 jours, la part de ceux qui dépassent 231 est $0{,}34$ : presque la part initiale. Les mines n'ont pas de mémoire.
+
+Le mélange de deux époques, l'une aux catastrophes fréquentes, l'autre aux catastrophes rares, a donc créé la dispersion en trop. La coupure en 1890 a été choisie en regardant les données : elle illustre, elle ne prouve pas.
+
+::: {#fig-mines}
+```{=latex}
+\begin{tikzpicture}
+\begin{semilogyaxis}[sobre,name=a,width=.49\linewidth,height=62mm,xmin=0,xmax=600,ymin=.004,ymax=1.3,xtick={0,200,400,600},ytick={.01,.1,1},yticklabels={{0,01},{0,1},1},minor tick style={draw=none},title={\sffamily\small\bfseries 1851–1889},xlabel={jours}]
+\addplot[only marks,mark=*,mark size=1.1pt,bleu]coordinates{(0,0.9918)(1,0.9836)(1,0.9754)(2,0.9672)(2,0.9590)(3,0.9508)(4,0.9426)(4,0.9344)(6,0.9262)(10,0.9180)(11,0.9098)(12,0.9016)(12,0.8934)(12,0.8852)(13,0.8770)(15,0.8689)(15,0.8607)(16,0.8525)(16,0.8443)(16,0.8361)(17,0.8279)(19,0.8197)(20,0.8115)(22,0.8033)(23,0.7951)(24,0.7869)(25,0.7787)(27,0.7705)(28,0.7623)(29,0.7541)(29,0.7459)(31,0.7377)(31,0.7295)(33,0.7213)(34,0.7131)(34,0.7049)(36,0.6967)(36,0.6885)(40,0.6803)(41,0.6721)(41,0.6639)(42,0.6557)(43,0.6475)(45,0.6393)(50,0.6311)(53,0.6230)(54,0.6148)(55,0.6066)(56,0.5984)(59,0.5902)(59,0.5820)(61,0.5738)(61,0.5656)(65,0.5574)(66,0.5492)(70,0.5410)(72,0.5328)(78,0.5246)(78,0.5164)(80,0.5082)(80,0.5000)(81,0.4918)(88,0.4836)(91,0.4754)(92,0.4672)(93,0.4590)(93,0.4508)(95,0.4426)(95,0.4344)(96,0.4262)(96,0.4180)(97,0.4098)(99,0.4016)(101,0.3934)(108,0.3852)(110,0.3770)(112,0.3689)(114,0.3607)(120,0.3525)(123,0.3443)(124,0.3361)(124,0.3279)(125,0.3197)(127,0.3115)(134,0.3033)(137,0.2951)(139,0.2869)(143,0.2787)(144,0.2705)(154,0.2623)(157,0.2541)(176,0.2459)(186,0.2377)(187,0.2295)(188,0.2213)(189,0.2131)(190,0.2049)(193,0.1967)(197,0.1885)(202,0.1803)(203,0.1721)(208,0.1639)(215,0.1557)(216,0.1475)(217,0.1393)(218,0.1311)(225,0.1230)(232,0.1148)(233,0.1066)(250,0.0984)(275,0.0902)(276,0.0820)(286,0.0738)(315,0.0656)(324,0.0574)(326,0.0492)(345,0.0410)(378,0.0328)(420,0.0246)(431,0.0164)(538,0.0082)};
+\addplot[orange2,line width=1.1pt,domain=0:600]{exp(-x/115.53)};
+\end{semilogyaxis}
+\begin{semilogyaxis}[sobre,at={($(a.south east)+(15mm,0)$)},width=.49\linewidth,height=62mm,xmin=0,xmax=1700,ymin=.004,ymax=1.3,xtick={0,500,1000,1500},xticklabels={0,500,{1 000},{1 500}},ytick={.01,.1,1},yticklabels={{0,01},{0,1},1},minor tick style={draw=none},title={\sffamily\small\bfseries 1851–1962},xlabel={jours}]
+\addplot[only marks,mark=*,mark size=1.1pt,bleu]coordinates{(0,0.9947)(1,0.9895)(1,0.9842)(2,0.9789)(2,0.9737)(3,0.9684)(4,0.9632)(4,0.9579)(4,0.9526)(6,0.9474)(7,0.9421)(10,0.9368)(11,0.9316)(12,0.9263)(12,0.9211)(12,0.9158)(13,0.9105)(15,0.9053)(15,0.9000)(16,0.8947)(16,0.8895)(16,0.8842)(17,0.8789)(17,0.8737)(18,0.8684)(19,0.8632)(19,0.8579)(19,0.8526)(20,0.8474)(20,0.8421)(22,0.8368)(23,0.8316)(24,0.8263)(25,0.8211)(27,0.8158)(28,0.8105)(29,0.8053)(29,0.8000)(29,0.7947)(31,0.7895)(31,0.7842)(32,0.7789)(33,0.7737)(34,0.7684)(34,0.7632)(36,0.7579)(36,0.7526)(37,0.7474)(40,0.7421)(41,0.7368)(41,0.7316)(42,0.7263)(43,0.7211)(45,0.7158)(47,0.7105)(48,0.7053)(49,0.7000)(50,0.6947)(53,0.6895)(54,0.6842)(54,0.6789)(55,0.6737)(56,0.6684)(59,0.6632)(59,0.6579)(61,0.6526)(61,0.6474)(65,0.6421)(66,0.6368)(66,0.6316)(70,0.6263)(72,0.6211)(75,0.6158)(78,0.6105)(78,0.6053)(78,0.6000)(80,0.5947)(80,0.5895)(81,0.5842)(88,0.5789)(91,0.5737)(92,0.5684)(93,0.5632)(93,0.5579)(95,0.5526)(95,0.5474)(96,0.5421)(96,0.5368)(97,0.5316)(99,0.5263)(101,0.5211)(108,0.5158)(110,0.5105)(112,0.5053)(113,0.5000)(114,0.4947)(120,0.4895)(120,0.4842)(123,0.4789)(123,0.4737)(124,0.4684)(124,0.4632)(125,0.4579)(127,0.4526)(129,0.4474)(131,0.4421)(134,0.4368)(137,0.4316)(139,0.4263)(143,0.4211)(144,0.4158)(145,0.4105)(151,0.4053)(154,0.4000)(156,0.3947)(157,0.3895)(176,0.3842)(182,0.3789)(186,0.3737)(187,0.3684)(188,0.3632)(189,0.3579)(190,0.3526)(193,0.3474)(194,0.3421)(197,0.3368)(202,0.3316)(203,0.3263)(208,0.3211)(215,0.3158)(216,0.3105)(217,0.3053)(217,0.3000)(217,0.2947)(218,0.2895)(224,0.2842)(225,0.2789)(228,0.2737)(232,0.2684)(233,0.2632)(250,0.2579)(255,0.2526)(275,0.2474)(275,0.2421)(275,0.2368)(276,0.2316)(286,0.2263)(292,0.2211)(307,0.2158)(307,0.2105)(312,0.2053)(312,0.2000)(315,0.1947)(324,0.1895)(326,0.1842)(326,0.1789)(329,0.1737)(330,0.1684)(336,0.1632)(345,0.1579)(348,0.1526)(354,0.1474)(361,0.1421)(364,0.1368)(368,0.1316)(378,0.1263)(388,0.1211)(420,0.1158)(431,0.1105)(456,0.1053)(462,0.1000)(467,0.0947)(498,0.0895)(517,0.0842)(536,0.0789)(538,0.0737)(566,0.0684)(632,0.0632)(644,0.0579)(745,0.0526)(806,0.0474)(826,0.0421)(871,0.0368)(952,0.0316)(1205,0.0263)(1312,0.0211)(1358,0.0158)(1630,0.0105)(1643,0.0053)};
+\addplot[orange2,line width=1.1pt,domain=0:1200]{exp(-x/213.42)};
+\end{semilogyaxis}
+\end{tikzpicture}
+```
+
+Part des intervalles dépassant $x$ jours, sur une échelle logarithmique. Une loi exponentielle y est une **droite**. À gauche, les points la suivent ; à droite, ils s'en écartent.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+date <- read.csv("donnees/mines.csv")$date
+jours <- function(d) diff(d) * 365.25
+bilan <- function(x) round(c(n = length(x), moyenne = mean(x), ecart_type = sd(x),
+                             dep_1 = mean(x > mean(x)), dep_2 = mean(x > 2 * mean(x))), 3)
+rbind(avant_1890 = bilan(jours(date[date < 1890])), apres_1890 = bilan(jours(date[date >= 1890])),
+      tout = bilan(jours(date)), theorie = c(NA, NA, NA, round(exp(-1:-2), 3)))
+set.seed(1909)
+a <- rexp(1e6, 1/2); b <- rexp(1e6, 1/3); c <- rexp(1e6, 1/6)   # trois guichets : 2, 3 et 6 minutes
+round(c(minimum = mean(pmin(a, b, c)), exact = 1 / (1/2 + 1/3 + 1/6)), 3)
+#>              n moyenne ecart_type dep_1 dep_2
+#> avant_1890 122 115.533    122.976 0.361 0.123
+#> apres_1890  67 393.149    450.720 0.284 0.134
+#> tout       190 213.416    313.548 0.321 0.116
+#> theorie     NA      NA         NA 0.368 0.135
+#> minimum   exact
+#>   1.002   1.000
+```
+
+## La loi normale {#sec-normale}
+
+### La courbe
+
+::: {#thm-gauss}
+## L'intégrale de Gauss
+
+$$\int_{-\infty}^{+\infty}e^{-x^2/2}\,dx=\sqrt{2\pi}.$$
+:::
+
+::: {.proof}
+Soit $I$ cette intégrale, qui converge. Le volume sous la surface $e^{-(x^2+y^2)/2}$ se calcule de deux façons. Par tranches parallèles : $I^2$. Par anneaux de rayon $r$ et de surface $2\pi r\,dr$ : $\int_0^\infty2\pi r\,e^{-r^2/2}\,dr=2\pi$. Donc $I^2=2\pi$. (Le passage aux coordonnées polaires est justifié au chapitre 3.)
+:::
+
+::: {#def-normale}
+## Lois normales
+
+La loi **normale centrée réduite** $\mathcal N(0,1)$ a pour densité $\varphi(z)=\dfrac1{\sqrt{2\pi}}e^{-z^2/2}$ et pour répartition $\Phi$. Si $Z$ suit cette loi et $\sigma>0$, la loi de $X=m+\sigma Z$ est la loi normale $\mathcal N(m,\sigma^2)$, de densité
+$$f(x)=\frac1{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-m)^2}{2\sigma^2}\right).$$
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#prp-normale}
+## Propriétés
+
+1. $E(X)=m$ et $V(X)=\sigma^2$.
+2. $P(X\le x)=\Phi\left(\dfrac{x-m}\sigma\right)$, et $\Phi(-z)=1-\Phi(z)$.
+3. $aX+b$ suit la loi $\mathcal N(am+b,a^2\sigma^2)$, pour $a\ne0$.
+:::
+
+::: {.proof}
+*Point 1.* $z\varphi(z)$ est impaire et intégrable : $E(Z)=0$. Comme $\varphi'(z)=-z\varphi(z)$, on intègre par parties : $E(Z^2)=\int z\times z\varphi(z)\,dz=\left[-z\varphi(z)\right]+\int\varphi=1$. *Point 2.* On centre et l'on réduit ; $\varphi$ est paire. *Point 3.* $aX+b=(am+b)+a\sigma Z$, et $-Z$ a la même loi que $Z$.
+:::
+
+$\Phi$ n'a pas de formule simple. On la lit dans une table, ou l'on appelle `pnorm` en R.
+
+| $z$ | 0 | 0,25 | 0,50 | 0,75 | 1 | 1,25 | 1,50 | 1,75 | 2 | 2,50 | 3 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| $\Phi(z)$ | 0,500 | 0,599 | 0,691 | 0,773 | 0,841 | 0,894 | 0,933 | 0,960 | 0,977 | 0,994 | 0,9987 |
+
+Dans l'autre sens, on cherche les quantiles $z_p$ tels que $\Phi(z_p)=p$ :
+
+| $p$ | 0,75 | 0,90 | 0,95 | 0,975 | 0,99 | 0,995 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| $z_p$ | 0,674 | 1,282 | 1,645 | 1,960 | 2,326 | 2,576 |
+
+::: {#fig-sigmas}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.82\linewidth,height=58mm,xmin=-3.6,xmax=3.6,ymin=0,ymax=.44,axis y line=none,xtick={-3,...,3},xticklabels={$m-3\sigma$,$m-2\sigma$,$m-\sigma$,$m$,$m+\sigma$,$m+2\sigma$,$m+3\sigma$},samples=80]
+\addplot[draw=none,fill=bleuclair,domain=-2:2]{exp(-x^2/2)/sqrt(2*pi)}\closedcycle;
+\addplot[draw=none,fill=peche,domain=-1:1]{exp(-x^2/2)/sqrt(2*pi)}\closedcycle;
+\addplot[encre,line width=1.4pt,domain=-3.6:3.6]{exp(-x^2/2)/sqrt(2*pi)};
+\node[font=\small]at(axis cs:0,.15){68,3 \%};
+\draw[encre,line width=.6pt,<->,>=Stealth](axis cs:-2,.03)--(axis cs:2,.03);\node[font=\small,fill=peche,inner sep=1pt]at(axis cs:0,.03){95,4 \%};
+\end{axis}
+\end{tikzpicture}
+```
+
+À moins d'un écart-type de la moyenne : 68 % des cas. À moins de deux : 95 %. À moins de trois : $99{,}7$ %.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exm-tailleur}
+## Les vestes du tailleur
+
+Le tour de poitrine suit à peu près $\mathcal N(39{,}85\,;2{,}07^2)$, en pouces. Une veste de taille $k$ va aux tours compris entre $k-\frac12$ et $k+\frac12$.
+
+1. Combien de vestes de taille 44 ou plus prévoir sur 10 000 ?
+2. Quelles tailles habillent 95 % des hommes ?
+:::
+
+**Résolution.** *1.* $z=\frac{43{,}5-39{,}85}{2{,}07}\approx1{,}76$, et $1-\Phi(1{,}76)\approx0{,}039$ : environ 390 vestes. Dans la table, la part observée est $0{,}042$. *2.* $39{,}85\pm1{,}96\times2{,}07$ : de $35{,}8$ à $43{,}9$ pouces, donc les tailles 36 à 44.
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+::: {.attention titre="« normale » ne veut pas dire « habituelle »"}
+Les revenus, les durées, les tailles d'entreprises ne sont pas normaux : ils sont positifs et étirés vers la droite. Les rendements boursiers ressemblent à une cloche au centre, mais pas dans les extrêmes. Pour une loi normale, une baisse de plus de 5 écarts-types a une probabilité de $3\times10^{-7}$, soit un jour tous les 14 000 ans environ. Les marchés en ont connu plusieurs en un siècle.
+
+Même les soldats de Quetelet ne sont pas parfaitement normaux : avec autant d'observations, plusieurs tests rejettent cette hypothèse [@gallagher2020]. Un modèle peut être **utile** sans être vrai.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+t <- read.csv("donnees/torses.csv"); n <- sum(t$effectif)
+m <- sum(t$tour * t$effectif) / n
+s <- sqrt(sum((t$tour - m)^2 * t$effectif) / n)
+round(c(moyenne = m, ecart_type = s), 3)
+prevu <- n * (pnorm(t$tour + 0.5, m, s) - pnorm(t$tour - 0.5, m, s))
+rbind(taille = t$tour, observe = t$effectif, prevu = round(prevu))[, 3:14]
+round(c(taille_44_et_plus = 1 - pnorm(43.5, m, s), observe = sum(t$effectif[t$tour >= 44]) / n), 3)
+round(qnorm(c(0.025, 0.975), m, s), 1)
+c(cinq_sigmas = pnorm(-5), annees = 1 / (250 * pnorm(-5)))
+#>    moyenne ecart_type
+#>     39.849      2.073
+#>         [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10] [,11] [,12]
+#> taille    35   36   37   38   39   40   41   42   43    44    45    46
+#> observe   81  189  409  753 1062 1082  935  646  313   168    50    18
+#> prevu     75  201  433  740 1006 1090  939  644  352   153    53    15
+#> taille_44_et_plus           observe
+#>             0.039             0.042
+#> [1] 35.8 43.9
+#>  cinq_sigmas       annees
+#> 2.866516e-07 1.395422e+04
+```
+
+## Gamma et bêta {#sec-gammabeta}
+
+### Attendre plusieurs fois
+
+::: {#def-gamma}
+## Fonction gamma, loi gamma
+
+Pour $a>0$, $\Gamma(a)=\int_0^\infty x^{a-1}e^{-x}\,dx$. On a $\Gamma(a+1)=a\,\Gamma(a)$, $\Gamma(n)=(n-1)!$ et $\Gamma(\frac12)=\sqrt\pi$.
+
+La loi **gamma** de forme $a>0$ et de taux $\lambda>0$ a pour densité $f(x)=\dfrac{\lambda^a}{\Gamma(a)}\,x^{a-1}e^{-\lambda x}$ pour $x>0$.
+:::
+
+La relation $\Gamma(a+1)=a\Gamma(a)$ vient d'une intégration par parties. Pour $\Gamma(\frac12)$, on pose $x=\frac{u^2}2$ et l'on retrouve l'intégrale de Gauss.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#prp-gamma}
+## D'où vient la loi gamma
+
+1. $E(X)=\dfrac a\lambda$ et $V(X)=\dfrac a{\lambda^2}$.
+2. Si le nombre d'événements dans toute durée $t$ suit une loi de Poisson de moyenne $\lambda t$, l'instant $T_n$ du $n$-ième événement suit la loi gamma de forme $n$ et de taux $\lambda$.
+3. Si $Z$ suit $\mathcal N(0,1)$, $Z^2$ suit la loi gamma de forme $\frac12$ et de taux $\frac12$, dite loi du **khi-deux** à un degré de liberté.
+:::
+
+::: {.proof}
+*Point 1.* $E(X^r)=\frac{\lambda^a}{\Gamma(a)}\int x^{a+r-1}e^{-\lambda x}dx=\frac{\Gamma(a+r)}{\Gamma(a)\lambda^r}$ ; on prend $r=1$ et $r=2$. *Point 2.* $T_n>t$ signifie « au plus $n-1$ événements avant $t$ » : $P(T_n>t)=\sum_{k=0}^{n-1}e^{-\lambda t}\frac{(\lambda t)^k}{k!}$. On dérive ; les termes se détruisent deux à deux, sauf le dernier : la densité est $\lambda e^{-\lambda t}\frac{(\lambda t)^{n-1}}{(n-1)!}$. *Point 3.* D'après le chapitre 1, la densité de $Z^2$ est $\frac{\varphi(\sqrt y)}{\sqrt y}=\frac1{\sqrt{2\pi}}y^{-1/2}e^{-y/2}$.
+:::
+
+Pour $n=1$, on retrouve la loi exponentielle. La loi gamma est une attente **répétée**. Elle décrit aussi des montants positifs et modérément étirés : pluies, sinistres courants.
+
+### Des proportions
+
+::: {#def-beta}
+## Loi bêta
+
+La loi **bêta** de paramètres $a,b>0$ a pour densité $f(x)=\dfrac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}\,x^{a-1}(1-x)^{b-1}$ sur $]0,1[$. Son espérance est $\dfrac a{a+b}$, sa variance $\dfrac{ab}{(a+b)^2(a+b+1)}$.
+:::
+
+::: {#prp-ordre}
+## Ranger des nombres uniformes
+
+On range $n$ variables uniformes indépendantes sur $[0,1]$. La $k$-ième plus petite suit la loi bêta de paramètres $k$ et $n-k+1$. Son espérance est $\dfrac k{n+1}$.
+:::
+
+::: {.proof}
+Elle est inférieure à $x$ si au moins $k$ variables le sont : $\sum_{j=k}^n\binom njx^j(1-x)^{n-j}$. On dérive ; les termes se détruisent deux à deux, et il reste $k\binom nkx^{k-1}(1-x)^{n-k}$, qui est la densité annoncée pour des paramètres entiers.
+:::
+
+En moyenne, $n$ points au hasard partagent donc $[0,1]$ en $n+1$ morceaux égaux. Les enchères du chapitre 1 utilisaient ce résultat pour les deux plus grandes valeurs. En statistique bayésienne, la loi bêta exprime ce que l'on sait d'une probabilité **inconnue** ; avec $a=b=1$, c'est la loi uniforme.
+
+::: {#fig-familles}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.49\linewidth,height=60mm,xmin=0,xmax=9,ymin=0,ymax=1.05,xtick={0,3,6,9},ytick={0,.5,1},yticklabels={0,{0,5},1},title={\sffamily\small\bfseries Gamma, taux 1},samples=90,legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}}]
+\addplot[bleu,line width=1.3pt,domain=0:9]{exp(-x)};\addplot[orange2,line width=1.3pt,domain=0:9]{x*exp(-x)};\addplot[gris,line width=1.3pt,densely dashed,domain=0:9]{x^4*exp(-x)/24};
+\legend{forme 1,forme 2,forme 5}
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(15mm,0)$)},width=.49\linewidth,height=60mm,xmin=0,xmax=1,ymin=0,ymax=3.4,xtick={0,.5,1},xticklabels={0,{0,5},1},ytick={0,1,2,3},title={\sffamily\small\bfseries Bêta},samples=90,legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(.98,1.02)}}]
+\addplot[bleu,line width=1.3pt,domain=.012:.988]{1/(pi*sqrt(x*(1-x)))};\addplot[orange2,line width=1.3pt,domain=0:1]{30*x*(1-x)^4};\addplot[gris,line width=1.3pt,densely dashed,domain=0:1]{140*x^3*(1-x)^3};
+\legend{{{1/2 et 1/2}},2 et 5,4 et 4}
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux familles souples. La loi gamma couvre les positifs, la loi bêta les proportions.
+:::
+
+::: {#exm-guichet}
+## Le troisième client
+
+Des clients arrivent à un guichet selon un modèle de Poisson, à raison d'un toutes les deux minutes en moyenne. Soit $T_3$ l'arrivée du troisième. Donner sa loi, son espérance et $P(T_3>6)$.
+:::
+
+**Résolution.** $\lambda=0{,}5$ par minute : loi gamma de forme 3 et de taux $0{,}5$, d'espérance 6 minutes et de variance 12. $T_3>6$ signifie « au plus deux clients en 6 minutes », où l'on en attend 3 : $e^{-3}\left(1+3+\frac92\right)\approx0{,}42$. Bien que la moyenne soit 6, on dépasse 6 minutes moins d'une fois sur deux, car la loi est étirée vers la droite.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats as st
+print("P(T3 > 6)      : gamma %.4f   Poisson %.4f" % (st.gamma(3, scale=2).sf(6), st.poisson(3).cdf(2)))
+rng = np.random.default_rng(1909)
+u = np.sort(rng.random((200_000, 4)), axis=1)
+print("4 uniformes rangees, moyennes :", u.mean(axis=0).round(3), "  theorie :", np.arange(1, 5) / 5)
+print("variances :", u.var(axis=0).round(4), "  beta :", np.array([st.beta(k, 5 - k).var() for k in range(1, 5)]).round(4))
+z2 = rng.normal(size=1_000_000)**2
+print("Z^2 : moyenne %.2f  variance %.2f   P(Z^2 > 3,84) = %.3f" % (z2.mean(), z2.var(), (z2 > 3.84).mean()))
+#> P(T3 > 6)      : gamma 0.4232   Poisson 0.4232
+#> 4 uniformes rangees, moyennes : [0.2 0.4 0.6 0.8]   theorie : [0.2 0.4 0.6 0.8]
+#> variances : [0.0267 0.04   0.04   0.0267]   beta : [0.0267 0.04   0.04   0.0267]
+#> Z^2 : moyenne 1.00  variance 1.99   P(Z^2 > 3,84) = 0.050
+```
+
+Le nombre $3{,}84=1{,}96^2$ est le seuil du khi-deux le plus employé en statistique.
+
+## Multiplier les hasards {#sec-lognormale}
+
+### La loi log-normale
+
+Un revenu augmente de 5 %, un prix baisse de 2 %, une ville grandit de 3 %. Ces hasards ne s'**ajoutent** pas, ils se **multiplient**. Leur logarithme, lui, s'ajoute.
+
+::: {#def-lognormale}
+## Loi log-normale
+
+$X>0$ suit la loi **log-normale** de paramètres $\mu$ et $\sigma^2$ si $\ln X$ suit $\mathcal N(\mu,\sigma^2)$.
+:::
+
+::: {#prp-lognormale}
+## Médiane, moyenne, variance
+
+La médiane est $e^\mu$. L'espérance est $e^{\mu+\sigma^2/2}$, toujours **plus grande**. La variance est $e^{2\mu+\sigma^2}\left(e^{\sigma^2}-1\right)$.
+:::
+
+::: {.proof}
+L'exponentielle est croissante : elle transporte la médiane. $E(e^{\mu+\sigma Z})=e^\mu\int e^{\sigma z}\varphi(z)\,dz$, et $\sigma z-\frac{z^2}2=-\frac{(z-\sigma)^2}2+\frac{\sigma^2}2$ : l'intégrale vaut $e^{\sigma^2/2}$. Enfin, $X^2$ est log-normale de paramètres $2\mu$ et $4\sigma^2$, d'où $E(X^2)=e^{2\mu+2\sigma^2}$.
+:::
+
+::: {#exm-revenus}
+## Médian et moyen
+
+Dans un pays, les revenus suivent une loi log-normale de médiane 40 000 et de $\sigma=0{,}8$ (exemple construit). Calculer le revenu moyen, la part de la population au-dessus de cette moyenne, et la part au-dessus de 100 000.
+:::
+
+**Résolution.** Moyenne : $40\,000\times e^{0{,}32}\approx55\,085$. Part au-dessus : $\ln\frac{55\,085}{40\,000}=0{,}32$, soit $0{,}4$ écart-type : $1-\Phi(0{,}4)\approx0{,}345$. Près des deux tiers de la population gagnent **moins** que la moyenne. Pour 100 000 : $\frac{\ln2{,}5}{0{,}8}\approx1{,}15$, et $1-\Phi(1{,}15)\approx0{,}126$.
+
+### Jusqu'où va la queue ?
+
+Trois lois peuvent avoir la même médiane et le même aspect au centre, et différer totalement dans les extrêmes.
+
+| Loi | Queue $P(X>x)$ | Quand $x$ double... |
+|:--|:--|:--|
+| normale | $\approx\frac{\varphi(z)}z$ | elle s'effondre |
+| exponentielle | $e^{-\lambda x}$ | elle est mise au carré |
+| log-normale | $1-\Phi\left(\frac{\ln x-\mu}\sigma\right)$ | elle diminue de plus en plus vite, mais lentement |
+| Pareto | $x^{-\alpha}$ | elle est divisée par $2^\alpha$, toujours |
+
+: {tbl-colwidths="[20,34,46]"}
+
+Pour une prime d'assurance contre les catastrophes, une digue ou un fonds de garantie, c'est la **queue** qui compte, et c'est elle que l'on connaît le moins : par définition, les données y sont rares.
+
+## Choisir une loi {#sec-choisir2}
+
+### Partir du mécanisme
+
+| Le phénomène... | Loi à essayer | Signe à vérifier |
+|:--|:--|:--|
+| erreur d'arrondi | uniforme | histogramme plat |
+| attente du prochain événement rare | exponentielle | écart-type égal à la moyenne |
+| attente du $n$-ième, montants modérés | gamma | asymétrie modérée |
+| somme de nombreux petits effets | normale | symétrie, règle des 68 % |
+| produit de nombreux petits effets | log-normale | logarithmes symétriques |
+| proportion, probabilité inconnue | bêta | valeurs entre 0 et 1 |
+| très grandes valeurs, sans échelle | Pareto | droite en échelle log-log |
+
+: {tbl-colwidths="[42,22,36]"}
+
+### Vérifier par les quantiles
+
+::: {#def-qq}
+## Diagramme quantile-quantile
+
+On range les observations : $x_{(1)}\le\dots\le x_{(n)}$. On trace les points $\left(Q\left(\frac{i-1/2}n\right),x_{(i)}\right)$, où $Q$ est la fonction quantile de la loi essayée.
+:::
+
+::: {#prp-qq}
+## Une droite suffit
+
+Si $X=m+sY$ avec $s>0$, alors $Q_X(u)=m+s\,Q_Y(u)$. Si les données suivent une loi obtenue par translation et changement d'échelle à partir de la loi essayée, les points sont donc proches d'une **droite**, d'ordonnée à l'origine $m$ et de pente $s$.
+:::
+
+::: {.proof}
+$P(X\le m+s\,y)=P(Y\le y)$. Et la fréquence observée au-dessous de $x_{(i)}$ est proche de $\frac in$, par la loi des grands nombres.
+:::
+
+On n'a donc pas besoin d'estimer les paramètres pour juger la **forme**. On juge mieux une droite qu'une courbe : c'est l'idée du papier à probabilités, qui orne les couvertures de cette collection.
+
+::: {#fig-qq}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.49\linewidth,height=62mm,xmin=0,xmax=660,ymin=0,ymax=860,xtick={0,300,600},ytick={0,400,800},title={\sffamily\small\bfseries Mines, 1851–1889},xlabel={quantiles exponentiels (jours)},ylabel={jours observés}]
+\addplot[orange2,line width=1pt,domain=0:650]{x};
+\addplot[only marks,mark=*,mark size=1.2pt,bleu]coordinates{(0,0)(1,1)(2,1)(3,2)(4,2)(5,3)(6,4)(7,4)(8,6)(9,10)(10,11)(11,12)(12,12)(14,12)(15,13)(16,15)(17,15)(18,16)(19,16)(20,16)(21,17)(22,19)(24,20)(25,22)(26,23)(27,24)(28,25)(30,27)(31,28)(32,29)(33,29)(35,31)(36,31)(37,33)(38,34)(40,34)(41,36)(42,36)(44,40)(45,41)(47,41)(48,42)(49,43)(51,45)(52,50)(54,53)(55,54)(57,55)(59,56)(60,59)(62,59)(63,61)(65,61)(67,65)(68,66)(70,70)(72,72)(74,78)(75,78)(77,80)(79,80)(81,81)(83,88)(85,91)(87,92)(89,93)(91,93)(93,95)(95,95)(97,96)(100,96)(102,97)(104,99)(107,101)(109,108)(111,110)(114,112)(117,114)(119,120)(122,123)(125,124)(127,124)(130,125)(133,127)(136,134)(139,137)(143,139)(146,143)(149,144)(153,154)(156,157)(160,176)(164,186)(168,187)(172,188)(176,189)(181,190)(185,193)(190,197)(195,202)(201,203)(206,208)(212,215)(218,216)(224,217)(231,218)(238,225)(246,232)(254,233)(263,250)(273,275)(283,276)(295,286)(308,315)(322,324)(339,326)(358,345)(381,378)(410,420)(449,431)(508,538)(635,826)};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=.49\linewidth,height=62mm,xmin=-2.6,xmax=2.6,ymin=10.4,ymax=15.6,xtick={-2,0,2},ytick={11,13,15},title={\sffamily\small\bfseries Population des 48 wilayas},xlabel={quantiles normaux},ylabel={log. de la population}]
+\addplot[orange2,line width=1pt,domain=-2.5:2.5]{13.2586+.7366*x};
+\addplot[only marks,mark=*,mark size=1.2pt,bleu]coordinates{(-2.31,10.80)(-1.86,10.87)(-1.62,12.08)(-1.45,12.17)(-1.32,12.34)(-1.20,12.51)(-1.10,12.59)(-1.01,12.71)(-0.93,12.80)(-0.85,12.82)(-0.78,12.87)(-0.71,12.90)(-0.64,12.92)(-0.58,12.99)(-0.52,13.03)(-0.46,13.09)(-0.40,13.23)(-0.35,13.29)(-0.29,13.31)(-0.24,13.32)(-0.18,13.34)(-0.13,13.35)(-0.08,13.36)(-0.03,13.38)(0.03,13.38)(0.08,13.45)(0.13,13.49)(0.18,13.50)(0.24,13.51)(0.29,13.55)(0.35,13.55)(0.40,13.57)(0.46,13.59)(0.52,13.62)(0.58,13.65)(0.64,13.71)(0.71,13.72)(0.78,13.75)(0.85,13.76)(0.93,13.81)(1.01,13.82)(1.10,13.82)(1.20,13.90)(1.32,13.93)(1.45,13.94)(1.62,14.19)(1.86,14.21)(2.31,14.91)};
+\end{axis}
+\end{tikzpicture}
+```
+
+À gauche, la loi exponentielle convient. À droite, la loi log-normale convient au centre, mais pas aux bouts : deux wilayas du Sud, très peu peuplées, sont loin sous la droite, et Alger est au-dessus.
+:::
+
+::: {#exm-wilayas5}
+## La population des wilayas
+
+Le logarithme de la population de 2008 a pour moyenne $13{,}26$ et pour écart-type $0{,}737$. Comparer le modèle log-normal aux données pour la médiane, la moyenne et la part des wilayas de plus d'un million d'habitants.
+:::
+
+**Résolution.** Médiane : $e^{13{,}26}\approx573\,000$, contre $648\,000$ observés. Moyenne : $e^{13{,}26+0{,}271}\approx752\,000$, contre $710\,000$. Plus d'un million : $\frac{\ln10^6-13{,}26}{0{,}737}\approx0{,}76$, soit $22$ %, contre $17$ % (8 sur 48). Le modèle donne l'ordre de grandeur, sans plus. Les wilayas sont des unités **administratives**, découpées par des décisions : aucun mécanisme ne garantit une loi log-normale. Le diagramme le montre mieux que les trois nombres.
+
+::: {.application titre="une loi cachée dans chaque fonction de perte"}
+Quand on entraîne un modèle en minimisant $\sum(y_i-\hat y_i)^2$, on suppose sans le dire des erreurs **normales** : $-\ln f(y)$ est, à une constante près, $\frac{(y-m)^2}{2\sigma^2}$. Avec $\sum|y_i-\hat y_i|$, on suppose une loi de **Laplace**, aux queues plus épaisses ; le modèle vise alors la médiane et résiste mieux aux valeurs extrêmes. Choisir une perte, c'est choisir une loi ([exercice @exr-pertes]). On tire aussi les poids de départ d'un réseau dans une loi normale ou uniforme, dont l'écart-type est réglé pour que les signaux ne s'éteignent ni n'explosent.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+p <- read.csv("donnees/wilayas_2008.csv", fileEncoding = "UTF-8")$population
+mu <- mean(log(p)); s <- sqrt(mean((log(p) - mu)^2))
+round(rbind(modele = c(mediane = exp(mu), moyenne = exp(mu + s^2 / 2), plus_1M = 1 - pnorm((log(1e6) - mu) / s)),
+            observe = c(median(p), mean(p), mean(p > 1e6))), 3)
+# correlation du diagramme quantile-quantile : proche de 1 = presque une droite
+droite <- function(x, q) cor(sort(x), q(ppoints(length(x), a = 0.5)))
+d <- read.csv("donnees/mines.csv")$date; mines <- diff(d[d < 1890]) * 365.25
+geyser <- read.csv("donnees/geyser.csv")$attente
+round(rbind(normale = sapply(list(p, mines, geyser), droite, qnorm),
+            exponentielle = sapply(list(p, mines, geyser), droite, qexp),
+            log_normale = c(droite(log(p), qnorm), NA, droite(log(geyser), qnorm))), 3) -> r
+colnames(r) <- c("wilayas", "mines", "geyser"); r
+#>          mediane  moyenne plus_1M
+#> modele  572984.7 751566.4   0.225
+#> observe 648125.5 710000.6   0.167
+#>               wilayas mines geyser
+#> normale         0.891 0.882  0.961
+#> exponentielle   0.948 0.990  0.811
+#> log_normale     0.940    NA  0.950
+```
+
+Pour les mines, l'exponentielle l'emporte nettement. Pour les wilayas, elle fait même un peu mieux ($0{,}948$) que la log-normale ($0{,}940$), pénalisée par les deux petites wilayas du Sud : avec 48 valeurs, plusieurs lois restent défendables. Pour le geyser, aucune de ces lois ne convient : il a **deux** bosses, et la corrélation de $0{,}96$ avec la loi normale le cache. Il faut un **mélange** de deux lois. Un nombre proche de 1 ne remplace pas le dessin.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Pour... | on... |
+|:--|:--|
+| calculer une probabilité normale | centre, réduit, lit $\Phi$ ([proposition @prp-normale]) |
+| trouver un seuil normal | calcule $m+\sigma z_p$ |
+| calculer une attente exponentielle | utilise la queue $e^{-\lambda x}$ |
+| traiter « sachant que l'on attend déjà » | utilise l'absence de mémoire ([théorème @thm-memoire]) |
+| trouver la première de plusieurs attentes | additionne les taux ([proposition @prp-minimum]) |
+| calculer l'attente du $n$-ième événement | compte les événements avec la loi de Poisson ([proposition @prp-gamma]) |
+| étudier un rang parmi $n$ uniformes | utilise la loi bêta ([proposition @prp-ordre]) |
+| étudier un produit de hasards | prend le logarithme ([proposition @prp-lognormale]) |
+| vérifier une forme de loi | trace le diagramme quantile-quantile ([définition @def-qq]) |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="avant de choisir une loi"}
+**Mécanisme** : d'où vient ce hasard ? **Support** : positif, borné, sans limite ? **Queue** : que se passe-t-il loin ? Puis on **dessine**.
+:::
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer
+
+::: {#exr-normale}
+## Lire la table
+
+$X$ suit $\mathcal N(100,15^2)$.
+
+1. Calculer $P(X>130)$, $P(85\le X\le115)$ et $P(X<92{,}5)$.
+2. Quelle valeur n'est dépassée que par 10 % des cas ?
+3. Calculer $P(X>130\mid X>115)$.
+:::
+
+**Solution.**
+
+1. $1-\Phi(2)\approx0{,}023$ ; $2\Phi(1)-1\approx0{,}683$ ; $\Phi(-0{,}5)\approx0{,}309$.
+2. $100+1{,}282\times15\approx119{,}2$.
+3. $\frac{0{,}0228}{0{,}1587}\approx0{,}14$. La loi normale a une mémoire : plus on est loin, plus il est difficile d'aller plus loin.
+
+::: {#exr-remplissage}
+## Régler une machine
+
+Une machine remplit des sachets marqués 500 grammes. Le poids suit $\mathcal N(m,8^2)$.
+
+1. Quel réglage $m$ garantit au plus 1 % de sachets trop légers ?
+2. On achète une machine d'écart-type 3 grammes. Combien gagne-t-on par sachet ?
+:::
+
+**Solution.**
+
+1. $m-2{,}326\times8=500$ : $m\approx518{,}6$ grammes.
+2. $m\approx507{,}0$ : $11{,}6$ grammes par sachet. Réduire la **dispersion** permet de baisser la moyenne : c'est tout l'intérêt du contrôle de qualité.
+
+::: {#exr-appels}
+## Au standard
+
+La durée d'un appel est exponentielle, de moyenne 4 minutes.
+
+1. Calculer la probabilité qu'un appel dure plus de 10 minutes.
+2. Un appel dure depuis 6 minutes. Quelle est la probabilité qu'il dépasse 10 minutes ? Combien de temps va-t-il encore durer, en moyenne ?
+3. Quelle est la durée médiane ?
+:::
+
+**Solution.**
+
+1. $e^{-2{,}5}\approx0{,}082$.
+2. $e^{-1}\approx0{,}368$ ; encore 4 minutes, comme au début.
+3. $4\ln2\approx2{,}8$ minutes.
+
+::: {#exr-pannes}
+## Trois machines
+
+Trois machines ont des durées de vie indépendantes et exponentielles, de moyennes 2, 3 et 6 ans.
+
+1. Quelle est la loi de la date de la première panne ? Sa moyenne ?
+2. Quelle est la probabilité que la première machine tombe en panne avant les deux autres ?
+3. L'atelier s'arrête dès la première panne. Quelle est la probabilité de tenir deux ans ?
+:::
+
+**Solution.**
+
+1. Taux $\frac12+\frac13+\frac16=1$ : exponentielle de moyenne 1 an.
+2. $\int_0^\infty\frac12e^{-t/2}\,e^{-t/3}e^{-t/6}\,dt=\frac12$. En général, c'est $\frac{\lambda_1}{\lambda_1+\lambda_2+\lambda_3}$.
+3. $e^{-2}\approx0{,}135$.
+
+### Interpréter
+
+::: {#exr-quelle}
+## Quelle loi essayer ?
+
+1. L'arrondi au dinar d'un prix calculé avec des centimes.
+2. Le temps entre deux ventes d'un site peu visité.
+3. La taille d'une population de bactéries après dix jours.
+4. La part du budget consacrée au logement.
+5. La moyenne de cent mesures d'une même longueur.
+:::
+
+**Solution.**
+
+1. Uniforme entre $-0{,}5$ et $0{,}5$.
+2. Exponentielle, si le rythme des visites est stable. La nuit et le jour créent un mélange.
+3. Log-normale : une suite de multiplications.
+4. Bêta, si aucun ménage n'est exactement à 0 ou 1.
+5. Normale (chapitre 8).
+
+::: {#exr-var}
+## Une valeur à risque
+
+Une banque suppose que le rendement quotidien d'un portefeuille suit une loi normale de moyenne $0{,}05$ % et d'écart-type $1{,}2$ %.
+
+1. Quelle perte n'est dépassée qu'un jour sur cent ?
+2. Sur 250 jours, combien de dépassements attend-on ? On en observe 9. Quelle est la probabilité d'en avoir au moins 9 si le modèle est juste, avec la loi de Poisson ?
+3. Quelle hypothèse mettre en cause ?
+:::
+
+**Solution.**
+
+1. $0{,}05-2{,}326\times1{,}2\approx-2{,}74$ : une perte de $2{,}74$ %.
+2. $2{,}5$ jours. $P(N\ge9)\approx0{,}001$ : le modèle est très douteux.
+3. La loi normale, dont les queues sont trop fines, ou un écart-type supposé constant alors que les périodes agitées se regroupent.
+
+::: {#exr-pluie}
+## Une moyenne trompeuse
+
+Un journal écrit : « Le délai moyen de paiement des factures est de 45 jours. La moitié des entreprises attend donc plus de 45 jours. » On suppose les délais exponentiels.
+
+1. Corriger la phrase.
+2. Quelle part attend plus de 45 jours ? Plus de 90 ?
+3. Avec une loi log-normale de même moyenne et de $\sigma=1$, quelle serait la médiane ?
+:::
+
+**Solution.**
+
+1. La moitié attend plus que la **médiane**, $45\ln2\approx31$ jours.
+2. $e^{-1}\approx37$ % ; $e^{-2}\approx14$ %.
+3. $e^\mu=45\,e^{-0{,}5}\approx27$ jours.
+
+::: {#exr-diagramme}
+## Lire un diagramme quantile-quantile
+
+Avec des quantiles normaux en abscisse, les points forment :
+
+1. une droite ;
+2. un arc qui monte de plus en plus vite ;
+3. une droite au centre, au-dessous à gauche et au-dessus à droite ;
+4. un escalier.
+
+Interpréter chaque dessin.
+:::
+
+**Solution.**
+
+1. La loi normale convient ; la pente est l'écart-type.
+2. La loi est étirée vers la droite : essayer le logarithme.
+3. Les deux queues sont plus épaisses que celles de la loi normale : c'est le cas des rendements boursiers.
+4. Les données sont arrondies : beaucoup d'observations ont la même valeur.
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-weibull] | Taux de panne | Usure, rodage et loi de Weibull |
+| [-@exr-mills] | Encadrement | Calculer une queue normale à la main |
+| [-@exr-stein] | Intégration par parties | Tous les moments de la loi normale |
+| [-@exr-option] | Log-normale | La formule de Black et Scholes |
+| [-@exr-pertes] | Vraisemblance | Quelle loi se cache derrière la moyenne |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-weibull}
+## Vieillir ou se roder
+
+Le **taux de panne** d'une durée $X$ de densité $f$ et de queue $S$ est $h(x)=\frac{f(x)}{S(x)}$.
+
+1. Montrer que $S(x)=\exp\left(-\int_0^xh(t)\,dt\right)$ pour $X\ge0$. Quelle loi a un taux constant ?
+2. La loi de **Weibull** a pour queue $e^{-(x/\theta)^k}$. Calculer $h$. Pour quels $k$ y a-t-il usure ?
+3. Montrer que $X=\theta E^{1/k}$, où $E$ est exponentielle de paramètre 1.
+:::
+
+**Solution.**
+
+1. $h=-\frac{S'}S=-(\ln S)'$, et $S(0)=1$. Taux constant : exponentielle.
+2. $h(x)=\frac k\theta\left(\frac x\theta\right)^{k-1}$. Croissant si $k>1$ : usure. Décroissant si $k<1$ : les pièces défectueuses partent les premières, ou l'on est de moins en moins susceptible de quitter le chômage.
+3. $P(\theta E^{1/k}>x)=P(E>(x/\theta)^k)=e^{-(x/\theta)^k}$.
+
+::: {#exr-mills}
+## La queue de la loi normale
+
+Soit $z>0$.
+
+1. Vérifier que $\left(\frac{\varphi(x)}x\right)'=-\varphi(x)\left(1+\frac1{x^2}\right)$.
+2. En déduire $1-\Phi(z)\le\frac{\varphi(z)}z$.
+3. Montrer de même que $1-\Phi(z)\ge\varphi(z)\left(\frac1z-\frac1{z^3}\right)$.
+4. Encadrer $1-\Phi(5)$, avec $\varphi(5)\approx1{,}487\times10^{-6}$.
+:::
+
+**Solution.**
+
+1. On dérive un quotient, avec $\varphi'(x)=-x\varphi(x)$.
+2. $\frac{\varphi(z)}z=\int_z^\infty\varphi(x)\left(1+\frac1{x^2}\right)dx\ge\int_z^\infty\varphi(x)\,dx$.
+3. La dérivée de $\varphi(x)\left(\frac1x-\frac1{x^3}\right)$ est $-\varphi(x)\left(1-\frac3{x^4}\right)$ : le membre de droite est $\int_z^\infty\varphi(x)\left(1-\frac3{x^4}\right)dx\le1-\Phi(z)$.
+4. Entre $2{,}855\times10^{-7}$ et $2{,}974\times10^{-7}$. La valeur exacte est $2{,}867\times10^{-7}$.
+
+::: {#exr-stein}
+## L'identité de Stein
+
+Soit $Z$ de loi $\mathcal N(0,1)$, et $g$ une fonction dérivable, de dérivée continue, telle que $g$ et $g'$ soient bornées par un polynôme.
+
+1. Montrer que $E(Z\,g(Z))=E(g'(Z))$.
+2. En déduire $E(Z^4)$ et $E(Z^6)$.
+3. Que vaut le coefficient d'aplatissement de toute loi normale ?
+:::
+
+**Solution.**
+
+1. $\int z\varphi(z)g(z)\,dz=\left[-\varphi(z)g(z)\right]+\int\varphi(z)g'(z)\,dz$, et le crochet est nul.
+2. Avec $g(z)=z^3$ : $E(Z^4)=3E(Z^2)=3$. Avec $g(z)=z^5$ : $E(Z^6)=5\times3=15$.
+3. $E\left(\left(\frac{X-m}\sigma\right)^4\right)=3$. C'est le 3 que l'on retranche pour définir l'excès d'aplatissement.
+
+::: {#exr-option}
+## Le prix d'une option
+
+Soit $X=e^{\mu+\sigma Z}$ le prix futur d'une action, de moyenne $F=e^{\mu+\sigma^2/2}$, et $K>0$. Une option rapporte $\max(X-K,0)$.
+
+1. Montrer que $X>K$ équivaut à $Z>-d_2$, avec $d_2=\frac{\ln(F/K)}\sigma-\frac\sigma2$.
+2. Montrer que $E\left(\max(X-K,0)\right)=F\,\Phi(d_1)-K\,\Phi(d_2)$, avec $d_1=d_2+\sigma$.
+3. Calculer ce gain moyen pour $F=K=100$ et $\sigma=0{,}2$.
+:::
+
+**Solution.**
+
+1. $\mu=\ln F-\frac{\sigma^2}2$, et $X>K$ signifie $Z>\frac{\ln K-\mu}\sigma=-d_2$.
+2. Le terme en $K$ est $K\,P(Z>-d_2)=K\Phi(d_2)$. L'autre est $\int_{-d_2}^\infty e^{\mu+\sigma z}\varphi(z)\,dz=F\int_{-d_2}^\infty\varphi(z-\sigma)\,dz=F\,\Phi(d_2+\sigma)$.
+3. $d_1=0{,}1$ et $d_2=-0{,}1$ : $100\,(\Phi(0{,}1)-\Phi(-0{,}1))\approx7{,}97$. C'est, sans l'actualisation, la formule de Black et Scholes. Plus $\sigma$ est grand, plus l'option vaut cher : elle ne garde que le bon côté du risque.
+
+::: {#exr-pertes}
+## La loi derrière la moyenne
+
+On observe $y_1,\dots,y_n$, supposées indépendantes et de densité $f(y-m)$, avec $m$ inconnu. On choisit la valeur de $m$ qui rend maximal le produit $\prod_if(y_i-m)$.
+
+1. Si $f$ est la densité $\mathcal N(0,\sigma^2)$, montrer que l'on trouve la moyenne $\bar y$.
+2. La loi de **Laplace** a pour densité $f(e)=\frac1{2b}e^{-|e|/b}$. Quelle valeur trouve-t-on ?
+3. Calculer la variance de la loi de Laplace.
+4. Laquelle des deux lois est la plus prudente face aux valeurs extrêmes ?
+:::
+
+**Solution.**
+
+1. Maximiser le produit, c'est minimiser $\sum_i\frac{(y_i-m)^2}{2\sigma^2}$ : la moyenne.
+2. On minimise $\sum_i|y_i-m|$ : une médiane.
+3. $E(e^2)=\int_0^\infty\frac{e^2}be^{-e/b}de=2b^2$.
+4. Celle de Laplace : une valeur extrême n'y est pas très improbable, donc elle n'attire pas l'estimation. Gauss avait fait le chemin inverse : il **voulait** la moyenne, et en a déduit la loi normale.
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Pour une loi exponentielle, la moitié des valeurs dépasse la moyenne.
+2. Si $X$ suit $\mathcal N(10,4)$, son écart-type est 4.
+3. $\Phi(-1)=1-\Phi(1)$.
+4. Une ampoule qui s'use a une durée de vie exponentielle.
+5. Le minimum de deux exponentielles indépendantes est exponentiel.
+6. Pour une loi log-normale, la moyenne dépasse la médiane.
+7. La loi bêta de paramètres 1 et 1 est uniforme.
+8. Si un diagramme quantile-quantile est une droite de pente 2, l'écart-type vaut 2 quand la loi essayée est $\mathcal N(0,1)$.
+
+**Corrigé.** 1. Faux : 37 %. 2. Faux : 2. 3. Vrai : symétrie. 4. Faux : l'exponentielle n'a pas de mémoire. 5. Vrai : les taux s'ajoutent. 6. Vrai : $e^{\mu+\sigma^2/2}>e^\mu$. 7. Vrai. 8. Vrai : [proposition @prp-qq].
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. $X$ suit $\mathcal N(50,8^2)$. Calculer $P(X<58)$ et $P(42<X<66)$. (6 points)
+2. Trouver la valeur dépassée par 5 % des cas. (4 points)
+3. $Y$ est exponentielle de paramètre $0{,}2$. Calculer $P(Y>5)$ et la médiane. (5 points)
+4. Calculer $P(Y>12\mid Y>7)$. (5 points)
+
+**Corrigé.** 1. $\Phi(1)\approx0{,}841$ ; $\Phi(2)-\Phi(-1)\approx0{,}818$. 2. $50+1{,}645\times8\approx63{,}2$. 3. $e^{-1}\approx0{,}368$ ; $5\ln2\approx3{,}47$. 4. $P(Y>5)\approx0{,}368$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** La durée de vie d'une batterie suit $\mathcal N(1\,200,100^2)$, en heures.
+
+1. Calculer la probabilité qu'elle dure moins de 1 000 heures. (2 points)
+2. Quelle durée garantir pour n'échanger que 1 % des batteries ? (2 points)
+3. Deux batteries indépendantes : probabilité que les deux dépassent 1 200 heures ? (2 points)
+4. Sachant qu'une batterie a duré 1 200 heures, calculer la probabilité qu'elle atteigne 1 300. Comparer à une loi exponentielle de même moyenne. (2 points)
+
+**Exercice 2 (6 points).**
+
+1. Démontrer qu'une loi exponentielle est sans mémoire. (2 points)
+2. Démontrer que le minimum de deux exponentielles indépendantes est exponentiel. (2 points)
+3. Deux serveurs ont des durées exponentielles de moyenne 5 ans. Calculer la probabilité qu'aucun ne tombe en panne en 5 ans. (2 points)
+
+**Exercice 3 (6 points).** Le facteur de croissance annuel $S$ d'un placement vérifie : $\ln S$ suit $\mathcal N(0{,}05\,;0{,}2^2)$.
+
+1. Calculer la médiane et la moyenne de $S$. (3 points)
+2. Calculer la probabilité de perdre de l'argent. (2 points)
+3. Un vendeur n'annonce que la moyenne. Que cache-t-il ? (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\Phi(-2)\approx0{,}023$. 2. $1\,200-232{,}6\approx967$ heures. 3. $\frac14$. 4. $\frac{1-\Phi(1)}{0{,}5}\approx0{,}32$, contre $e^{-100/1\,200}\approx0{,}92$ : la loi normale décrit une usure.
+
+*Exercice 2.* 1 et 2. Voir le [théorème @thm-memoire] et la [proposition @prp-minimum]. 3. Le minimum a pour moyenne $2{,}5$ ans : $e^{-2}\approx0{,}135$.
+
+*Exercice 3.* 1. $e^{0{,}05}\approx1{,}051$ ; $e^{0{,}07}\approx1{,}073$. 2. $\Phi(-0{,}25)\approx0{,}40$. 3. Que l'on perd de l'argent quatre fois sur dix, et que le résultat typique, la médiane, est plus bas que la moyenne.
+
+### Problème : pourquoi attend-on toujours trop longtemps ? {.unnumbered}
+
+Des bus passent à des intervalles $X_1,X_2,\dots$ indépendants, de même densité $f$, de moyenne $m$ et de variance $s^2$. On arrive à l'arrêt à un instant pris au hasard. On attend en moyenne plus de $\frac m2$. Pourquoi ?
+
+1. Sur un grand nombre $n$ d'intervalles, la durée totale est proche de $nm$. Quelle durée occupent, environ, les intervalles dont la longueur est entre $x$ et $x+dx$ ? En déduire que l'intervalle où l'on **tombe** a pour densité $g(x)=\frac{x\,f(x)}m$.
+2. Vérifier que $g$ est une densité, et montrer que la longueur moyenne de cet intervalle est $m+\frac{s^2}m$.
+3. On arrive à un instant uniforme dans cet intervalle. Montrer que l'attente moyenne est $\frac{E(X^2)}{2m}=\frac m2+\frac{s^2}{2m}$.
+4. Calculer cette attente pour des bus parfaitement réguliers, puis pour des intervalles exponentiels. Interpréter le second cas.
+5. Appliquer au geyser ($m=70{,}9$ et $s=13{,}6$ minutes) et aux catastrophes minières d'avant 1890 ($m=115{,}5$ et $s=122{,}5$ jours).
+6. Une université annonce des classes de 30 étudiants en moyenne. Un étudiant interrogé au hasard déclare en moyenne 55. Qui ment ?
+
+**Corrigé.**
+
+1. Il y a environ $n f(x)\,dx$ tels intervalles, qui occupent $x\,nf(x)\,dx$ sur un total $nm$. La part du temps est $\frac{xf(x)}m\,dx$.
+2. $\int\frac{xf(x)}m\,dx=1$. Moyenne : $\int\frac{x^2f(x)}m\,dx=\frac{m^2+s^2}m$.
+3. Sachant la longueur $x$, on attend $\frac x2$ en moyenne. On fait la moyenne sur $x$ avec $g$.
+4. Réguliers : $s=0$, donc $\frac m2$. Exponentiels : $s=m$, donc $m$, le **double**. C'est l'absence de mémoire : peu importe quand le dernier bus est passé.
+5. Geyser : $35{,}4+1{,}3\approx36{,}7$ minutes, presque la moitié de l'intervalle, car il est assez régulier. Mines : $57{,}8+65{,}0\approx122{,}7$ jours, plus que l'intervalle moyen.
+6. Personne. L'université fait la moyenne sur les **classes**, l'étudiant sur les **étudiants**, et les grandes classes contiennent plus d'étudiants. $30+\frac{s^2}{30}=55$ donne $s\approx27$ : les tailles sont très inégales. C'est la même formule. Un sondage auprès des usagers surestime toujours l'affluence.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+geyser <- read.csv("donnees/geyser.csv")$attente
+d <- read.csv("donnees/mines.csv")$date; mines <- diff(d[d < 1890]) * 365.25
+formule <- function(x) mean(x^2) / (2 * mean(x))
+simule <- function(x, n = 1e5) {              # arriver a un instant uniforme sur toute la periode
+  passages <- cumsum(x); t <- runif(n, 0, sum(x))
+  mean(passages[findInterval(t, passages) + 1] - t)
+}
+set.seed(1909)
+round(rbind(moitie = sapply(list(geyser, mines), function(x) mean(x) / 2),
+            formule = sapply(list(geyser, mines), formule), simule = sapply(list(geyser, mines), simule)), 1) -> r
+colnames(r) <- c("geyser_min", "mines_jours"); r
+#>         geyser_min mines_jours
+#> moitie        35.4        57.8
+#> formule       36.7       122.7
+#> simule        36.7       122.2
+```
+
+« J'attends toujours plus longtemps que prévu » n'est pas de la malchance : c'est une intégrale.
