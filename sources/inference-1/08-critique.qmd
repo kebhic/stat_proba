@@ -1,0 +1,825 @@
+# Lecture critique de la valeur p {#sec-critique}
+
+En 2015, 270 chercheurs publient un travail sans gloire. Ils n'ont rien découvert : ils ont **refait** cent études de psychologie déjà parues dans trois bonnes revues, avec plus de participants et, quand c'était possible, le matériel d'origine. Parmi les originaux, 97 % annonçaient un résultat significatif. Parmi les copies, 36 %. Et les effets retrouvés étaient deux fois plus petits [@osc2015].
+
+Chaque auteur avait pourtant fait son test au niveau 5 %. On s'attendait à 5 % d'erreurs, pas à deux tiers d'échecs.
+
+::: {#fig-refaire}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.72\linewidth,height=78mm,xmin=0,xmax=1,ymin=-.5,ymax=1,xtick={0,.2,.4,.6,.8,1},xticklabels={0,{0,2},{0,4},{0,6},{0,8},1},ytick={-.4,0,.4,.8},yticklabels={{$-$0,4},0,{0,4},{0,8}},xlabel={effet publié},ylabel={effet retrouvé},clip=false]
+\addplot[encre,dashed,line width=.6pt]coordinates{(0,0)(1,1)};\addplot[encre,line width=.5pt]coordinates{(0,0)(1,0)};
+\addplot[only marks,mark=*,mark size=1.8pt,bleu]coordinates{(0.595,0.148)(0.611,0.230)(0.425,-0.215)(0.229,-0.006)(0.461,0.135)(0.715,0.131)(0.561,-0.111)(0.560,0.402)(0.224,0.019)(0.161,0.144)(0.342,0.103)(0.551,0.350)(0.226,-0.052)(0.378,-0.030)(0.206,0.094)(0.377,0.077)(0.379,-0.042)(0.167,0.037)(0.220,-0.005)(0.274,0.074)(0.432,0.012)(0.186,0.003)(0.222,0.073)(0.208,0.044)(0.268,-0.102)(0.300,0.270)(0.396,0.013)(0.140,0.029)(0.318,-0.135)(0.378,-0.037)(0.382,-0.223)(0.222,0.105)(0.554,0.091)(0.502,-0.450)(0.214,-0.049)(0.380,0.250)(0.384,-0.034)(0.372,0.018)(0.498,0.102)(0.650,0.497)(0.189,-0.030)(0.189,0.018)(0.723,0.207)(0.400,0.003)(0.860,0.120)(0.430,0.110)(0.310,-0.034)(0.483,0.178)(0.595,0.254)};
+\addplot[only marks,mark=*,mark size=1.8pt,orange2]coordinates{(0.595,0.396)(0.699,0.781)(0.672,0.466)(0.195,0.247)(0.364,0.284)(0.378,0.380)(0.738,0.704)(0.623,0.481)(0.517,0.316)(0.714,0.682)(0.352,0.150)(0.344,0.290)(0.333,0.226)(0.701,0.750)(0.681,0.763)(0.571,0.653)(0.288,0.323)(0.722,0.923)(0.685,0.527)(0.446,0.423)(0.210,0.500)(0.005,0.106)(0.769,0.653)(0.375,0.411)};
+\node[font=\small,anchor=west]at(axis cs:.60,.98){même effet};
+\node[font=\small,orange2,anchor=west]at(axis cs:1.03,.35){effet retrouvé};\node[font=\small,bleu,anchor=west]at(axis cs:1.03,-.15){pas d'effet établi};
+\end{axis}
+\end{tikzpicture}
+```
+
+Soixante-treize études de psychologie, et leur copie. L'effet est mesuré par une corrélation. La plupart des points sont sous la diagonale.
+:::
+
+Y a-t-il eu fraude ? Dans l'ensemble, rien ne le montre. Les auteurs ont mal lu un nombre : la **valeur p**. Ce chapitre dit ce qu'elle mesure, ce qu'elle ne mesure pas, et comment s'en servir sans se tromper.
+
+::: {#fig-carte8}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Ce qu'elle dit}\\et ce qu'elle ne dit pas};
+\node[b](s) at (0,0){\textbf{La question inverse}\\combien de vrais ?};
+\node[b](r) at (5,0){\textbf{La taille}\\petit effet, petit $p$};
+\node[b](m) at (5,-2.2){\textbf{Beaucoup de tests}\\Bonferroni, Benjamini};
+\node[b](p) at (0,-2.2){\textbf{La sélection}\\le gagnant exagère};
+\node[b](t) at (-5,-2.2){\textbf{Refaire}\\et bien rapporter};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Quatre raisons de se méfier d'un petit $p$, et une méthode pour s'en servir.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.reperes titre="un nombre mal compris"}
+**1994.** Jacob Cohen, psychologue, résume quarante ans de critiques dans un article au titre moqueur : « La Terre est ronde ($p<0{,}05$) » [@cohen1994].
+
+**1995.** Yoav Benjamini et Yosef Hochberg proposent de contrôler la part de fausses découvertes, plutôt que la moindre erreur [@benjamini1995].
+
+**2005.** John Ioannidis explique par un calcul simple pourquoi beaucoup de résultats publiés doivent être faux [@ioannidis2005].
+
+**2010.** Un saumon **mort** passe dans un appareil d'imagerie du cerveau. Sans correction, on y trouve une activité « significative » [@bennett2010].
+
+**2016.** L'Association américaine de statistique publie six principes sur la valeur p [@wasserstein2016].
+:::
+
+```{=latex}
+\begin{portrait}{la Terre est ronde}{JC}{\textbf{Jacob Cohen}\\1923–1998\\[3pt]New York}\tcblower
+```
+
+Jacob Cohen grandit à New York dans une famille qui parle yiddish ; il apprend l'anglais à l'école, et la termine à quinze ans. La guerre l'envoie en Europe, dans le renseignement militaire. Docteur en psychologie en 1950, il travaille dans des hôpitaux, puis enseigne à l'université de New York de 1959 à 1993 [@shrout2001; @wiki_cohen]. Il y découvre un fait gênant. Avec deux groupes de 30 personnes, taille courante à l'époque, un effet moyen n'est détecté que $47$ fois sur $100$ : autant lancer une pièce [@cohen1990]. Il passe sa vie à répéter deux questions. **Quelle est la taille de l'effet ? Avait-on une chance de le voir ?**
+
+**Dans ce chapitre.** Ses deux questions, et ce qui arrive quand on les oublie.
+
+```{=latex}
+\end{portrait}
+```
+
+## Ce que dit la valeur p {#sec-dit}
+
+Rappelons la [définition @def-valeurp]. La valeur p est la probabilité, **si $H_0$ est vraie**, d'obtenir une statistique au moins aussi extrême que celle que l'on a observée.
+
+::: {#prp-uniforme8}
+## Loi de la valeur p
+
+Soit $T$ une statistique dont la loi sous $H_0$ est continue, et $p$ la valeur p du test qui rejette pour les grandes valeurs de $T$.
+
+1. Sous $H_0$, $p$ suit la loi uniforme sur $[0,1]$. En particulier, $P_{H_0}(p\le\alpha)=\alpha$.
+2. Si $T$ suit $\mathcal N(\delta,1)$, avec $\delta=0$ sous $H_0$, alors $P_\delta(p\le\alpha)=\Phi(\delta-z_\alpha)$, qui tend vers 1 quand $\delta\to\infty$.
+:::
+
+::: {.proof}
+1. Soit $F$ la fonction de répartition de $T$ sous $H_0$. On a $p=1-F(T)$, et $F(T)$ est uniforme ([exercice @exr-uniforme6]).
+
+2. $p\le\alpha$ équivaut à $T\ge z_\alpha$, où $z_\alpha$ est le quantile d'ordre $1-\alpha$. Et $P(T\ge z_\alpha)=P(T-\delta\ge z_\alpha-\delta)=\Phi(\delta-z_\alpha)$.
+:::
+
+Quand il n'y a rien à trouver, toutes les valeurs p sont **également probables**. Obtenir $0{,}03$ n'est pas plus rare que d'obtenir $0{,}53$ à un centième près. C'est quand il y a un effet que les petites valeurs deviennent plus fréquentes.
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+Voici ce que l'on entend souvent après « $p=0{,}03$ », et ce qu'il faut répondre.
+
+| On entend | On répond |
+|:-----------------------|:---------------------------------|
+| « $H_0$ a 3 % de chances d'être vraie » | Non. Le calcul **suppose** $H_0$ vraie |
+| « le résultat a 97 % de chances d'être vrai » | Non : même erreur |
+| « il y a 3 % de chances que ce soit dû au hasard » | Non : même erreur, mieux cachée |
+| « si l'on recommence, on réussira 97 fois sur 100 » | Non : plutôt une fois sur deux ([proposition @prp-replique]) |
+| « l'effet est important » | Rien ne le dit : $p$ dépend aussi de $n$ |
+| « $p=0{,}30$ : il n'y a pas d'effet » | Non : on n'a pas su conclure |
+
+Les trois premières erreurs n'en font qu'une. On confond $P(\text{données}\mid H_0)$ et $P(H_0\mid\text{données})$. Presque tous les mathématiciens sont des humains ; presque aucun humain n'est mathématicien. La formule de Bayes relie les deux.
+
+## La question inverse {#sec-inverse}
+
+### Combien de découvertes sont vraies ?
+
+::: {#def-vpp}
+## Valeur prédictive
+
+On teste un grand nombre d'hypothèses. Une **découverte** est un rejet de $H_0$. La **valeur prédictive** $V$ est la probabilité qu'une découverte soit vraie, c'est-à-dire que $H_1$ soit vraie sachant que l'on a rejeté $H_0$.
+:::
+
+::: {#prp-vpp}
+## Calcul de la valeur prédictive
+
+Soit $\pi$ la part des hypothèses testées pour lesquelles l'effet existe, $\alpha$ le niveau et $1-\beta$ la puissance. Alors
+$$V=\frac{(1-\beta)\,\pi}{(1-\beta)\,\pi+\alpha\,(1-\pi)}.$$
+Une découverte est plus probablement vraie que fausse si et seulement si $\dfrac{\pi}{1-\pi}>\dfrac\alpha{1-\beta}$.
+:::
+
+::: {.proof}
+C'est la formule de Bayes. On rejette avec probabilité $1-\beta$ si l'effet existe, ce qui arrive avec probabilité $\pi$, et avec probabilité $\alpha$ sinon. Enfin $V>\frac12$ signifie $(1-\beta)\pi>\alpha(1-\pi)$.
+:::
+
+::: {#fig-carres}
+```{=latex}
+\begin{tikzpicture}[x=88mm,y=52mm]
+\fill[orange!18](0,0)rectangle(.1,1);\fill[orange2](0,0)rectangle(.1,.8);
+\fill[bleu!10](.1,0)rectangle(1,1);\fill[bleu](.1,0)rectangle(1,.05);
+\draw[encre,line width=.7pt](0,0)rectangle(1,1);\draw[encre,line width=.7pt](.1,0)--(.1,1);
+\node[font=\small,anchor=east,align=right]at(-.02,.4){80 vraies\\découvertes};\node[font=\small,anchor=east,align=right]at(-.02,.9){20 effets\\manqués};
+\node[font=\small,anchor=west,align=left]at(1.02,.025){45 fausses\\découvertes};\node[font=\small,anchor=west,align=left]at(1.02,.55){855 rejets\\évités};
+\node[font=\small]at(.05,1.06){100 effets};\node[font=\small]at(.55,1.06){900 fausses pistes};
+\end{tikzpicture}
+```
+
+Mille hypothèses, dont cent vraies. Puissance 80 %, niveau 5 %. Les découvertes sont les zones foncées : 45 sur 125 sont fausses.
+:::
+
+::: {#exm-mille}
+## Mille idées
+
+Un laboratoire teste 1 000 idées, dont 100 sont bonnes. Le niveau est 5 %. Combien de découvertes seront fausses, avec une puissance de 80 % ? de 20 % ?
+:::
+
+*Solution.* Sur 100 bonnes idées, 80 sont trouvées. Sur 900 mauvaises, $900\times0{,}05=45$ passent le test. Il y a 125 découvertes, et $V=\frac{80}{125}=64$ % : plus d'une sur trois est fausse. Avec une puissance de 20 %, on trouve 20 bonnes idées et toujours 45 mauvaises : $V=\frac{20}{65}=31$ %. **La plupart des découvertes sont fausses**, alors que chacun a respecté la règle des 5 %.
+
+C'est l'argument de Ioannidis. Les 5 % sont une part des **mauvaises idées**, pas une part des découvertes.
+
+### Ce que vaut un $p$ donné
+
+On sait maintenant juger « $p<0{,}05$ ». Mais si l'on a obtenu exactement $p=0{,}05$ ? Il faut comparer deux densités : celle de $p$ quand l'effet existe, et celle de $p$ sous $H_0$, qui vaut 1.
+
+::: {#thm-calibre}
+## Calibration de Sellke, Bayarri et Berger
+
+On suppose que, sous $H_1$, la valeur p a pour densité $f_\xi(p)=\xi p^{\xi-1}$ sur $]0,1]$, avec $0<\xi\le1$. Alors, pour $p<\frac1e$,
+$$\frac{f_\xi(p)}{1}\le\frac1{-e\,p\ln p}\qquad\text{pour tout }\xi.$$
+Si les deux hypothèses sont au départ aussi probables l'une que l'autre, alors
+$$P(H_0\mid p)\ge\frac{B}{1+B},\qquad B=-e\,p\ln p.$$
+:::
+
+::: {.proof}
+À $p$ fixé, posons $g(\xi)=\ln f_\xi(p)=\ln\xi+(\xi-1)\ln p$. Sa dérivée $\frac1\xi+\ln p$ s'annule en $\xi^*=-\frac1{\ln p}$. Comme $p<\frac1e$, on a $0<\xi^*<1$ ; et $g$ est concave : c'est un maximum. Or $p^{\xi^*}=e^{\xi^*\ln p}=e^{-1}$. Donc
+$$f_{\xi^*}(p)=\frac{\xi^*p^{\xi^*}}p=\frac1{-\ln p}\times\frac1{e\,p}.$$
+
+D'après la formule de Bayes, avec des chances égales au départ, $P(H_0\mid p)=\frac1{1+f_\xi(p)}$. Cette quantité est minimale quand $f_\xi(p)$ est maximale, et vaut alors $\frac1{1+1/B}=\frac B{1+B}$.
+:::
+
+La famille $f_\xi$ est commode : elle contient la loi uniforme ($\xi=1$), et charge d'autant plus les petites valeurs que $\xi$ est petit. Les auteurs montrent que la borne reste valable, ou presque, pour bien d'autres modèles [@sellke2001] ; nous l'admettons.
+
+| valeur p | $0{,}05$ | $0{,}01$ | $0{,}005$ | $0{,}001$ |
+|:--------------------------------|:----:|:----:|:----:|:----:|
+| preuve contre $H_0$, au mieux ($\frac1B$ contre 1) | 2,5 | 8 | 14 | 53 |
+| $P(H_0)$ après le test, au moins | 29 % | 11 % | 7 % | 2 % |
+
+Partons à une chance sur deux. Après $p=0{,}05$, l'hypothèse nulle garde **au moins** 29 % de chances. On est loin de 5 %. Et si l'idée était au départ peu probable, c'est pire ([exercice @exr-calibre]).
+
+## La taille compte {#sec-taille8}
+
+::: {#prp-taille}
+## Deux ingrédients dans un seul nombre
+
+On compare deux groupes de $n$ observations, d'écart-type $\sigma$ connu. Soit $\hat d=\dfrac{\bar X-\bar Y}\sigma$ l'effet observé, en écarts-types. Alors
+$$Z=\hat d\,\sqrt{\frac n2}.$$
+
+1. Pour tout effet réel non nul, même minuscule, $p$ tend vers 0 en probabilité quand $n\to\infty$.
+2. À valeur p égale, l'effet observé est $k$ fois plus petit si l'échantillon est $k^2$ fois plus grand.
+:::
+
+::: {.proof}
+L'erreur-type de $\bar X-\bar Y$ est $\sigma\sqrt{\frac2n}$, d'où $Z$. Pour 1 : par la loi des grands nombres, $\hat d$ tend vers $d\ne0$, donc $|Z|\to\infty$ en probabilité, et $p=2\Phi(-|Z|)\to0$. Pour 2 : à $p$ fixé, $|Z|$ est fixé, donc $|\hat d|$ varie comme $\frac1{\sqrt n}$.
+:::
+
+$\hat d$ est le **$d$ de Cohen**. On retient de la proposition que la valeur p répond à une question étroite : « l'effet est-il **exactement** nul ? » Avec assez de données, la réponse est presque toujours non. Dans une base de dix millions de clients, tout est significatif. La bonne question devient : « combien ? »
+
+::: {#exm-magasin}
+## Significatif, et sans intérêt
+
+Une entreprise essaie un nouveau message sur 500 000 clients, et garde l'ancien pour 500 000 autres. La dépense moyenne passe de 2 000 à 2 010 dinars. L'écart-type est 2 000. Le résultat est-il significatif ? Est-il important ?
+:::
+
+*Solution.* $\hat d=\frac{10}{2\,000}=0{,}005$. $Z=0{,}005\times\sqrt{250\,000}=2{,}5$, donc $p=0{,}012$ : significatif. L'erreur-type vaut 4 dinars, et l'intervalle va de 2 à 18 dinars. Si le message coûte 20 dinars par client, il faut y **renoncer**. L'intervalle le dit ; la valeur p le cache.
+
+## Beaucoup de tests à la fois {#sec-multiple}
+
+L'appareil du saumon découpait l'image en 8 064 petits cubes, avec un test dans chacun, au niveau $0{,}001$. Si aucun n'est actif, on attend $8\,064\times0{,}001\approx8$ fausses alertes. On en a trouvé 16, dont plusieurs voisines [@bennett2010]. Le saumon n'y est pour rien.
+
+::: {#prp-famille}
+## Une seule fausse alerte, au moins
+
+On fait $m$ tests de niveau $\alpha$, dont toutes les hypothèses nulles sont vraies. Soit $F$ la probabilité d'au moins une fausse alerte.
+
+1. Si les tests sont indépendants, $F=1-(1-\alpha)^m$.
+2. Dans tous les cas, $F\le m\alpha$. Si l'on fait chaque test au niveau $\frac\alpha m$, alors $F\le\alpha$ : c'est la **correction de Bonferroni**.
+:::
+
+::: {.proof}
+1. $(1-\alpha)^m$ est la probabilité qu'aucun test ne se trompe.
+
+2. La probabilité d'une réunion est au plus la somme des probabilités.
+:::
+
+Avec $\alpha=5$ %, on a une chance sur quatre de se tromper en 5 tests (23 %), 40 % en dix, 64 % en vingt, et 99 % en cent.
+
+Bonferroni ne laisse presque rien passer. C'est aussi son défaut : pour 1 000 tests, chacun doit descendre sous $0{,}00005$, et l'on manque presque tout. Quand on explore, on peut accepter **quelques** erreurs, si elles restent une petite part de la liste.
+
+::: {#def-bh}
+## Taux de fausses découvertes, procédure de Benjamini et Hochberg
+
+Soit $R$ le nombre de découvertes et $F$ le nombre de fausses. Le **taux de fausses découvertes** est $E\big(F/\max(R,1)\big)$.
+
+La **procédure de Benjamini et Hochberg** au niveau $\alpha$ range les valeurs p : $p_{(1)}\le\dots\le p_{(m)}$. Soit $k$ le plus grand rang tel que
+$$p_{(k)}\le\frac km\,\alpha.$$
+On rejette les hypothèses des $k$ plus petites valeurs p. S'il n'existe pas de tel rang, on ne rejette rien.
+:::
+
+::: {#thm-bh}
+## Théorème de Benjamini et Hochberg
+
+Si les $m$ valeurs p sont indépendantes, et si les $m_0$ hypothèses nulles vraies ont des valeurs p uniformes, le taux de fausses découvertes de la procédure est exactement $\dfrac{m_0}m\,\alpha\le\alpha$.
+:::
+
+::: {.proof}
+Numérotons par $i$ les hypothèses nulles vraies. Quand $R=k$, l'hypothèse $i$ est rejetée si et seulement si $p_i\le\frac{k\alpha}m$. Donc
+$$E\left(\frac F{\max(R,1)}\right)=\sum_{i}\sum_{k=1}^m\frac1k\,P\left(p_i\le\frac{k\alpha}m,\;R=k\right).$$
+
+Voici l'astuce. Soit $R_i$ le nombre de rejets que l'on obtiendrait en remplaçant $p_i$ par 0. Si $p_i$ est déjà rejetée, la remplacer par 0 ne change pas le nombre de rejets. Donc, quand $p_i\le\frac{k\alpha}m$, on a $R=k$ si et seulement si $R_i=k$. Or $R_i$ ne dépend que des **autres** valeurs p : il est indépendant de $p_i$. Ainsi
+$$\frac1k\,P\left(p_i\le\frac{k\alpha}m\right)P(R_i=k)=\frac1k\cdot\frac{k\alpha}m\,P(R_i=k)=\frac\alpha m\,P(R_i=k).$$
+La somme sur $k$ donne $\frac\alpha m$, car $1\le R_i\le m$. La somme sur les $m_0$ hypothèses donne $\frac{m_0\alpha}m$.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-dix}
+## Dix coefficients
+
+Une régression donne dix valeurs p, rangées : $0{,}0004$ ; $0{,}003$ ; $0{,}008$ ; $0{,}012$ ; $0{,}021$ ; $0{,}034$ ; $0{,}048$ ; $0{,}21$ ; $0{,}47$ ; $0{,}83$. Que garde-t-on à 5 %, sans correction, avec Bonferroni, avec Benjamini et Hochberg ?
+:::
+
+*Solution.* **Sans correction :** 7. **Bonferroni :** seuil $\frac{0{,}05}{10}=0{,}005$ ; on en garde 2. **Benjamini et Hochberg :** les seuils sont $0{,}005\,k$.
+
+| rang $k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| $p_{(k)}$ | 0,0004 | 0,003 | 0,008 | 0,012 | 0,021 | 0,034 | 0,048 | 0,21 |
+| seuil | 0,005 | 0,010 | 0,015 | 0,020 | 0,025 | 0,030 | 0,035 | 0,040 |
+| passe ? | oui | oui | oui | oui | **oui** | non | non | non |
+
+Les rangs suivants échouent aussi. Le dernier « oui » est au rang 5 : on garde 5 coefficients.
+
+::: {#fig-bh}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=58mm,xmin=.5,xmax=8.6,ymin=0,ymax=.066,xtick={1,...,8},ytick={0,.02,.04,.06},yticklabels={0,{0,02},{0,04},{0,06}},scaled y ticks=false,xlabel={rang},ylabel={valeur p},clip=false]
+\addplot[encre,dashed,line width=.7pt]coordinates{(.5,.05)(8.6,.05)};\addplot[encre,dotted,line width=.9pt]coordinates{(.5,.005)(8.6,.005)};
+\addplot[orange2,line width=1.2pt]coordinates{(.5,.0025)(8.6,.043)};
+\addplot[only marks,mark=*,mark size=2.4pt,orange2]coordinates{(1,.0004)(2,.003)(3,.008)(4,.012)(5,.021)};
+\addplot[only marks,mark=*,mark size=2.4pt,bleu]coordinates{(6,.034)(7,.048)};
+\node[font=\small,anchor=south west]at(axis cs:.6,.0505){sans correction};\node[font=\small,anchor=south east]at(axis cs:8.6,.0055){Bonferroni};\node[font=\small,orange2,anchor=west]at(axis cs:7.0,.029){Benjamini et Hochberg};
+\end{axis}
+\end{tikzpicture}
+```
+
+Trois seuils pour les mêmes valeurs p. La droite orange monte avec le rang : plus on fait de découvertes, plus on peut se permettre une erreur.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+Vérifions sur mille tests, dont cent portent sur un effet réel de 3 erreurs-types.
+
+```python
+import numpy as np
+from math import erfc
+rng = np.random.default_rng(1995)
+m, vrais, B, alpha = 1000, 100, 2000, 0.05
+effet = np.where(np.arange(m) < vrais, 3.0, 0.0)
+valeur_p = np.vectorize(lambda z: erfc(z / 2**0.5))          # bilaterale, z >= 0
+
+def bh(p):                                                   # Benjamini et Hochberg
+    rang = np.sort(p)
+    sous = np.nonzero(rang <= alpha * np.arange(1, m + 1) / m)[0]
+    return p <= (rang[sous[-1]] if len(sous) else -1)
+
+regles = {"sans correction": lambda p: p <= alpha,
+          "Bonferroni": lambda p: p <= alpha / m,
+          "Benjamini-Hochberg": bh}
+bilan = {r: [] for r in regles}
+for _ in range(B):
+    p = valeur_p(np.abs(effet + rng.normal(size=m)))
+    for r, regle in regles.items():
+        d = regle(p)
+        bilan[r].append((d[:vrais].sum(), d[vrais:].sum(),
+                         d[vrais:].sum() / max(d.sum(), 1)))
+print("%-20s %8s %8s %18s" % ("", "vraies", "fausses", "part de fausses"))
+for r in regles:
+    v, f, part = np.mean(bilan[r], axis=0)
+    print("%-20s %8.1f %8.2f %16.1f %%" % (r, v, f, 100 * part))
+#>                        vraies  fausses    part de fausses
+#> sans correction          85.0    44.93             34.4 %
+#> Bonferroni               14.6     0.03              0.2 %
+#> Benjamini-Hochberg       49.6     2.41              4.5 %
+```
+
+Sans correction, on trouve 85 effets réels, mais aussi 45 faux : **une découverte sur trois** est fausse. Bonferroni ne se trompe presque jamais, et ne trouve que 15 effets sur 100. Benjamini et Hochberg en trouvent la moitié, avec $4{,}5$ % de fausses découvertes. C'est exactement ce que dit le théorème : $\frac{m_0}m\alpha=0{,}9\times0{,}05$.
+
+## Le gagnant exagère {#sec-selection}
+
+Les revues préfèrent les résultats significatifs. Les autres restent dans un tiroir. Le lecteur ne voit donc qu'un échantillon **choisi**. Le chapitre 6 a montré par simulation que cela gonfle les effets. Voici pourquoi.
+
+::: {#prp-gagnant}
+## Malédiction du vainqueur
+
+Soit $Z$ de loi $\mathcal N(\delta,1)$, avec $\delta>0$. On ne publie que si $Z>c$. Alors
+$$E(Z\mid Z>c)=\delta+\frac{\varphi(c-\delta)}{\Phi(\delta-c)}.$$
+L'effet publié est donc toujours trop grand en moyenne, et d'autant plus que la puissance $\Phi(\delta-c)$ est faible.
+:::
+
+::: {.proof}
+Posons $U=Z-\delta$, de loi $\mathcal N(0,1)$, et $a=c-\delta$. Comme $u\varphi(u)=-\varphi'(u)$,
+$$E(U\mid U>a)=\frac{\int_a^\infty u\varphi(u)\,du}{P(U>a)}=\frac{\varphi(a)}{1-\Phi(a)},$$
+et $1-\Phi(a)=\Phi(-a)$. Ce rapport $h(a)$ croît avec $a$ : sa dérivée est $h(a)\big(h(a)-a\big)$, positive car la moyenne de $U$ au-dessus de $a$ dépasse $a$. Donc plus $c-\delta$ est grand, c'est-à-dire moins le test est puissant, plus l'excès est grand.
+:::
+
+*À la main.* Si $\delta=1$ et $c=1{,}96$, l'excès est $\frac{\varphi(0{,}96)}{\Phi(-0{,}96)}=\frac{0{,}252}{0{,}169}=1{,}49$. L'effet publié vaut en moyenne $2{,}49$ : deux fois et demie la vérité. C'est ce que le chapitre 6 avait simulé.
+
+La sélection peut aussi venir du chercheur, sans malhonnêteté. Il essaie plusieurs variables, enlève un point gênant, ajoute dix personnes. Il s'arrête quand $p<0{,}05$. En économie, Abel Brodeur et ses collègues ont relevé 50 000 tests parus dans trois grandes revues. Il **manque** des valeurs p entre $0{,}10$ et $0{,}25$, et il y en a trop juste sous $0{,}05$ [@brodeur2016].
+
+## Refaire {#sec-refaire}
+
+::: {#prp-replique}
+## Réussir une deuxième fois
+
+Une première étude donne $z_1>0$. Supposons que le vrai effet soit **exactement** celui qu'elle a estimé. On la refait avec $k$ fois plus d'observations. La probabilité que la copie soit significative au seuil bilatéral de 5 %, dans le même sens, est
+$$\Phi\left(\sqrt k\,z_1-1{,}96\right).$$
+En particulier, si $z_1=1{,}96$ et $k=1$, elle vaut $\dfrac12$.
+:::
+
+::: {.proof}
+L'erreur-type de la copie est $\sqrt k$ fois plus petite. Sa statistique suit donc $\mathcal N(\sqrt k\,z_1,1)$, et elle dépasse $1{,}96$ avec la probabilité annoncée.
+:::
+
+Un résultat à $p=0{,}05$ se reproduit donc **une fois sur deux**, même si l'effet est réel et bien mesuré. À $p=0{,}005$ ($z_1=2{,}81$), on monte à 80 %. Et comme l'effet publié est exagéré, la vraie probabilité est plus basse.
+
+Appliquons cela aux 73 études de psychologie dont on peut calculer l'erreur-type, et à 21 études de sciences sociales parues dans *Nature* et *Science*, refaites en 2018 [@camerer2018; @pawel2020]. Chaque effet est une corrélation $r$. On utilise un fait admis, dû à Fisher : $\operatorname{artanh}(r)=\frac12\ln\frac{1+r}{1-r}$ suit à peu près une loi normale, d'écart-type connu ; le fichier le donne.
+
+```{=latex}
+\Needspace{31\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/repliques.csv")
+z1 <- atanh(d$r1) / d$e1                              # etude d'origine
+z2 <- atanh(d$r2) / d$e2                              # copie
+d$p1 <- 2 * pnorm(-abs(z1))
+d$reussie <- z2 > qnorm(0.975)                        # meme sens, et p < 0,05
+d$prevu <- pnorm(atanh(d$r1) / d$e2 - qnorm(0.975))   # si l'effet publie est le vrai
+s <- d[d$p1 < 0.05, ]
+bilan <- function(x) c(etudes = nrow(x), reussies = sum(x$reussie),
+                       prevues = round(sum(x$prevu), 1),
+                       r_origine = round(mean(x$r1), 2),
+                       r_copie = round(mean(x$r2), 2))
+t(sapply(split(s, s$projet), bilan))
+psy <- s[s$projet == "psychologie", ]
+classe <- cut(psy$p1, c(0, 0.001, 0.01, 0.05),
+              labels = c("p < 0.001", "0.001 a 0.01", "0.01 a 0.05"))
+t(sapply(split(psy, classe), bilan))
+#>                   etudes reussies prevues r_origine r_copie
+#> psychologie           65       21    56.2      0.45    0.20
+#> sciences_sociales     21       13    21.0      0.46    0.25
+#>              etudes reussies prevues r_origine r_copie
+#> p < 0.001        22       11    19.8      0.53    0.32
+#> 0.001 a 0.01     17        2    14.8      0.45    0.07
+#> 0.01 a 0.05      26        8    21.6      0.37    0.19
+```
+
+Si les effets publiés étaient les vrais, 56 copies de psychologie sur 65 auraient dû réussir. Il y en a eu **21**. En sciences sociales, les copies étaient très grandes : on en attendait 21 sur 21, et 13 ont réussi. Dans les deux cas, l'effet moyen a perdu à peu près la moitié de sa taille. Le hasard des copies n'explique pas de tels écarts. Il faut que beaucoup d'effets publiés aient été exagérés, ou absents.
+
+Les études dont la valeur p était sous $0{,}001$ réussissent une fois sur deux ; les autres, moins d'une fois sur quatre. Une petite valeur p n'est donc pas inutile : c'est un indice. Ce n'est pas une garantie. (Nos 73 études sont celles dont on connaît l'erreur-type. Sur les cent du projet, la part de copies réussies est voisine : 36 %. Les données, libres de droits, viennent du paquet R `ReplicationSuccess`.)
+
+::: {.attention titre="une copie ratée ne prouve pas une erreur"}
+Une copie peut échouer pour de bonnes raisons : un autre pays, une autre époque, une consigne mal traduite, ou simplement le hasard. Les auteurs du projet de 2015 l'ont écrit, et leur propre conclusion a été discutée [@gilbert2016]. L'économie expérimentale fait un peu mieux : 11 copies réussies sur 18 [@camerer2016]. Mais $\frac{11}{18}$ s'accompagne d'un intervalle de Wilson de 39 à 80 % : prudence, là aussi.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {.application titre="étoiles de régression, tableaux de scores"}
+**En économétrie.** Les étoiles d'un tableau ($*$, $**$, $***$) ne montrent que la valeur p. Il vaut mieux lire le coefficient, son unité et son intervalle. Quand l'auteur a essayé vingt spécifications, il doit **toutes** les montrer. De plus en plus de revues demandent d'annoncer le plan d'analyse avant de voir les données.
+
+**En intelligence artificielle.** On essaie cent réglages sur le même jeu de test, et l'on publie le meilleur score. C'est la malédiction du vainqueur : ce score est trop beau, même si tous les réglages se valent ([exercice @exr-meilleur]). D'où la règle : on choisit sur un jeu de **validation**, et l'on ne regarde le jeu de test qu'une fois.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes8}
+
+| Question | Outil | Calcul |
+|:------------------|:-------------------|:----------------------|
+| Les données contredisent-elles $H_0$ ? | valeur p | $P_{H_0}(T\ge t)$ |
+| Cette découverte est-elle vraie ? | valeur prédictive | $\frac{(1-\beta)\pi}{(1-\beta)\pi+\alpha(1-\pi)}$ |
+| Que vaut un $p$ donné ? | calibration | $B=-e\,p\ln p$ |
+| L'effet est-il important ? | intervalle, $d$ de Cohen | $\hat d=\frac{\bar x-\bar y}s$ |
+| $m$ tests, aucune erreur permise | Bonferroni, Holm | seuil $\frac\alpha m$ |
+| $m$ tests, quelques erreurs permises | Benjamini et Hochberg | seuil $\frac km\alpha$ au rang $k$ |
+| Le résultat sera-t-il retrouvé ? | puissance de la copie | $\Phi(\sqrt k\,z_1-1{,}96)$ |
+
+L'Association américaine de statistique dit la même chose en mots. En résumé : la valeur p mesure un **désaccord** entre les données et un modèle ; elle ne donne ni la probabilité d'une hypothèse, ni la taille d'un effet ; une décision ne doit pas dépendre d'un seuil seul ; et il faut dire tout ce que l'on a essayé [@wasserstein2016].
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.retenir titre="pour rapporter un résultat"}
+**1. L'effet**, avec son unité. **2. Son intervalle** de confiance. **3. La valeur p**, exacte : « $p=0{,}03$ », et non « $p<0{,}05$ ». **4. Le nombre** de tests que l'on a faits, y compris ceux qui n'ont rien donné. **5. Ce qui était prévu** d'avance, et ce que l'on a trouvé en route. **6. Les données et le programme**, pour que l'on puisse refaire.
+:::
+
+## Exercices corrigés {#sec-exercices8}
+
+### Calculer
+
+::: {#exr-bourse}
+## Cinq cents stratégies
+
+Un fonds teste 500 stratégies boursières sur des données passées. On suppose que 2 % d'entre elles sont vraiment bonnes. Le niveau est 5 %, la puissance 60 %.
+
+1. Combien de stratégies passent le test ? Quelle part est vraiment bonne ?
+2. On abaisse le niveau à $0{,}5$ %, et la puissance tombe à 30 %. Refaire le calcul.
+3. Que gagne-t-on ? Que perd-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 10 bonnes, dont 6 passent ; $490\times0{,}05=24{,}5$ mauvaises passent. $V=\frac6{30{,}5}=20$ %.
+2. $3$ bonnes et $490\times0{,}005=2{,}45$ mauvaises : $V=\frac3{5{,}45}=55$ %.
+3. On gagne en confiance : plus d'une sur deux est bonne, au lieu d'une sur cinq. On perd la moitié des bonnes stratégies.
+:::
+
+::: {#exr-cinq}
+## Cinq valeurs p
+
+On obtient $0{,}002$ ; $0{,}011$ ; $0{,}013$ ; $0{,}04$ ; $0{,}2$.
+
+1. Que garde-t-on à 5 % sans correction ? avec Bonferroni ? avec Benjamini et Hochberg ?
+2. La méthode de **Holm** compare $p_{(1)}$ à $\frac\alpha m$, puis $p_{(2)}$ à $\frac\alpha{m-1}$, et ainsi de suite ; elle s'arrête au premier échec. Que garde-t-elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Sans correction : 4. Bonferroni, seuil $0{,}01$ : 1. Benjamini et Hochberg, seuils $0{,}01$ ; $0{,}02$ ; $0{,}03$ ; $0{,}04$ ; $0{,}05$ : le dernier succès est au rang 4 ($0{,}04\le0{,}04$), on en garde 4.
+2. Seuils $0{,}01$ ; $0{,}0125$ ; $0{,}0167$ ; $0{,}025$. Les trois premiers passent, le quatrième échoue : on en garde 3. Holm fait toujours au moins aussi bien que Bonferroni, avec la même garantie ([exercice @exr-holm]).
+:::
+
+::: {#exr-calibre}
+## Une idée peu probable
+
+1. Calculer $B$ pour $p=0{,}01$ et $p=0{,}001$.
+2. Une idée a au départ une chance sur dix d'être vraie. Quelle est, au moins, la probabilité de $H_0$ après chacun de ces deux résultats ?
+3. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $B=e\times0{,}01\times4{,}605=0{,}125$ ; $B=e\times0{,}001\times6{,}908=0{,}0188$.
+2. La cote de $H_0$ est 9 contre 1 au départ. Elle devient au moins $9B$ : $1{,}13$, soit $\frac{1{,}13}{2{,}13}=53$ % ; puis $0{,}169$, soit 14 %.
+3. Avec $p=0{,}01$, résultat « très significatif », une idée surprenante reste plus probablement fausse que vraie. À affirmation étonnante, preuve plus forte.
+:::
+
+::: {#exr-tailles}
+## Le même effet, trois valeurs p
+
+1. Deux groupes diffèrent de $0{,}02$ écart-type. Calculer $Z$ et $p$ pour $n=1\,000$, $10\,000$ et $100\,000$ par groupe.
+2. Deux autres diffèrent de $0{,}5$ écart-type, avec $n=10$ par groupe. Calculer $Z$ et $p$.
+3. Quel effet est le plus important ? Lequel est le mieux établi ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $Z=0{,}02\sqrt{\frac n2}$ : $0{,}45$ ; $1{,}41$ ; $4{,}47$. D'où $p=0{,}65$ ; $0{,}16$ ; $0{,}000008$.
+2. $Z=0{,}5\sqrt5=1{,}12$ ; $p=0{,}26$.
+3. Le second effet est 25 fois plus grand, mais il n'est pas établi. Le premier, à 100 000, est sûr et minuscule. Classer ces résultats par leur valeur p mettrait le moins utile en tête.
+:::
+
+::: {#exr-refaire}
+## Refaire une étude
+
+Une étude donne $z_1=2{,}2$.
+
+1. On la refait à l'identique. Quelle est la probabilité de réussir, si l'effet estimé est le vrai ? Et avec deux fois plus de monde ?
+2. L'effet publié est en réalité $1{,}5$ fois trop grand. Reprendre les deux calculs.
+3. Combien de fois plus de monde faut-il alors pour avoir 80 % de chances de réussir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\Phi(2{,}2-1{,}96)=\Phi(0{,}24)=59$ %. Puis $\Phi(3{,}11-1{,}96)=\Phi(1{,}15)=87$ %.
+2. $\frac{2{,}2}{1{,}5}=1{,}467$. $\Phi(-0{,}49)=31$ % ; $\Phi(2{,}07-1{,}96)=\Phi(0{,}11)=55$ %.
+3. $1{,}467\sqrt k=1{,}96+0{,}84=2{,}8$, donc $k=3{,}6$ : presque quatre fois plus.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interpréter
+
+::: {#exr-phrases8}
+## Six phrases
+
+Une étude compare deux méthodes d'enseignement : 3 points d'écart sur 100, intervalle à 95 % de $0{,}3$ à $5{,}7$, $p=0{,}03$. Quelles phrases sont correctes ?
+
+1. La seconde méthode a 97 % de chances d'être meilleure.
+2. Si les méthodes se valaient, un écart d'au moins 3 points, dans un sens ou l'autre, arriverait 3 fois sur 100.
+3. L'écart est important.
+4. Les données sont compatibles avec un écart de 1 point comme avec un écart de 5.
+5. En refaisant l'étude à l'identique, on obtiendra $p<0{,}05$ dans 95 % des cas.
+6. L'effet existe, c'est prouvé.
+:::
+
+::: {.proof}
+**Corrigé.** Seules les phrases 2 et 4 sont correctes. 1 : probabilité inversée. 3 : c'est aux enseignants d'en juger, et l'écart peut être de $0{,}3$. 5 : $z_1=\frac3{1{,}38}=2{,}2$ ; c'est plutôt 59 %, au mieux. 6 : une étude donne un indice ; il en faut d'autres.
+:::
+
+::: {#exr-wilayas8}
+## Trois wilayas
+
+Un programme d'aide aux jeunes entreprises n'a pas d'effet établi dans l'ensemble du pays ($p=0{,}40$). Le rapport ajoute : « Il est cependant efficace dans trois wilayas ($p<0{,}05$). » On a testé les 48 wilayas, une par une.
+
+1. Combien de wilayas « significatives » attend-on si le programme n'a aucun effet ?
+2. La probabilité d'en trouver au moins trois est alors de 43 %. Commenter le rapport.
+3. Que faudrait-il faire avant d'étendre le programme dans ces trois wilayas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $48\times0{,}05=2{,}4$.
+2. Trouver trois wilayas est ce que l'on obtient sans aucun effet. Le rapport a cherché jusqu'à trouver. S'il ne dit pas qu'il a fait 48 tests, il trompe le lecteur, peut-être sans le vouloir.
+3. Corriger pour 48 tests. Et surtout, recommencer dans ces trois wilayas avec de **nouvelles** données : l'hypothèse est alors fixée d'avance, et il n'y a plus que trois tests.
+:::
+
+::: {#exr-deuxetudes}
+## Deux études, la même valeur p
+
+L'étude A porte sur 50 personnes ; l'étude B, sur 5 000. Toutes deux trouvent $p=0{,}04$.
+
+1. Comparer les effets estimés.
+2. Laquelle a le plus de chances d'exagérer ?
+3. Un collègue dit : « B est plus sûre, elle a plus de monde. » Un autre : « A est plus forte, elle a trouvé avec moins. » Que répondre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Même $Z$, et 100 fois plus de monde : l'effet estimé par B est **10 fois plus petit**.
+2. Tout dépend de la puissance. Si le vrai effet est modeste, A était peu puissante, et son estimation est très exagérée. B peut l'être aussi, mais son erreur, mesurée dans l'unité de l'effet, est dix fois plus petite.
+3. Les deux regardent $p$, qui est le même. Il faut regarder les intervalles. Celui de B est étroit, et proche de zéro : l'effet, s'il existe, est petit. Celui de A est large : il peut être grand ou presque nul. Ce sont deux réponses différentes, pas une forte et une faible.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires8}
+
+| Exercice | Méthode | Idée |
+|:--|:----------------|:----------------------------|
+| [-@exr-borne] | Rapport de vraisemblance | La plus forte preuve possible |
+| [-@exr-holm] | Méthode de Holm | Mieux que Bonferroni, sans risque de plus |
+| [-@exr-combiner8] | Méthode de Fisher | Réunir trois études hésitantes |
+| [-@exr-meilleur] | Maximum de $m$ essais | Le meilleur de vingt modèles égaux |
+| [-@exr-melange8] | Mélange | Combien étaient vraies ? |
+
+::: {#exr-borne}
+## La plus forte preuve possible
+
+$Z$ suit $\mathcal N(\delta,1)$. On teste $\delta=0$, et l'on observe $z$.
+
+1. Quelle valeur de $\delta$ rend les données les plus probables ? Que vaut alors le rapport des densités $\frac{\varphi(z-\delta)}{\varphi(z)}$ ?
+2. Calculer pour $z=1{,}96$. Que vaut au minimum $P(H_0\mid z)$, si l'on partait à une chance sur deux ?
+3. Comparer à la calibration du [théorème @thm-calibre].
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\delta=z$ ; le rapport vaut $e^{z^2/2}$.
+2. $e^{1{,}92}=6{,}8$. Donc $P(H_0\mid z)\ge\frac1{7{,}8}=13$ %. C'est le cas le plus favorable à $H_1$ : on a choisi l'effet **après** avoir vu les données.
+3. La calibration donne $2{,}5$ contre 1, et 29 %. Elle est plus sévère, car elle ne permet pas de choisir l'effet qui arrange. Les deux calculs disent la même chose : $p=0{,}05$ est un indice modeste.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-holm}
+## Pourquoi Holm fonctionne
+
+On applique la méthode de Holm ([exercice @exr-cinq]) à $m$ tests. $m_0$ hypothèses nulles sont vraies.
+
+1. Soit $q$ la plus petite valeur p parmi ces $m_0$. Montrer que $P\left(q\le\frac\alpha{m_0}\right)\le\alpha$.
+2. Supposons que la méthode rejette à tort. Considérer le **premier** rejet à tort, au rang $j$. Montrer que $j\le m-m_0+1$, et en déduire que $q\le\frac\alpha{m_0}$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Bonferroni, appliqué aux $m_0$ hypothèses vraies.
+2. Avant le rang $j$, on n'a rejeté que des hypothèses fausses ; il y en a $m-m_0$ au plus, donc $j-1\le m-m_0$. La valeur rejetée au rang $j$ est $q$, et elle est sous le seuil : $q\le\frac\alpha{m-j+1}\le\frac\alpha{m_0}$.
+3. Une erreur entraîne l'événement de la question 1. Sa probabilité est au plus $\alpha$, sans aucune hypothèse d'indépendance.
+:::
+
+::: {#exr-combiner8}
+## Trois études hésitantes
+
+Trois études indépendantes, qui testent la même hypothèse dans le même sens, donnent $p=0{,}10$ ; $0{,}08$ ; $0{,}12$.
+
+1. Montrer que, sous $H_0$, $-2\ln p$ suit la loi du khi-deux à 2 degrés de liberté.
+2. En déduire la loi de $S=-2\sum\ln p_i$ pour trois études.
+3. Conclure (quantile à 95 % de $\chi^2_6$ : $12{,}59$). Quelle précaution faut-il prendre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $P(-2\ln p>x)=P(p<e^{-x/2})=e^{-x/2}$ : loi exponentielle de paramètre $\frac12$, qui est $\chi^2_2$.
+2. Somme de trois $\chi^2_2$ indépendants : $\chi^2_6$.
+3. $S=2(2{,}303+2{,}526+2{,}120)=13{,}9>12{,}59$ : on rejette ($p=0{,}031$). Trois « échecs » forment ensemble un indice. Mais il faut avoir réuni **toutes** les études, y compris celles qui sont restées dans un tiroir.
+:::
+
+::: {#exr-meilleur}
+## Le meilleur de vingt
+
+Vingt modèles ont tous la même vraie précision : 70 %. On les évalue chacun sur 1 000 questions, et l'on publie le meilleur. On suppose les scores indépendants, et l'on donne : le maximum de 20 variables $\mathcal N(0,1)$ indépendantes vaut en moyenne $1{,}87$.
+
+1. Calculer l'erreur-type d'un score, puis le score moyen du meilleur.
+2. On le compare au modèle officiel, noté 70 % par ailleurs, avec un test au niveau 5 % qui ignore la sélection. Le seuil unilatéral est $1{,}645$. Quelle est la probabilité de déclarer à tort un progrès ?
+3. Que devient le score du meilleur sur 1 000 nouvelles questions ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{0{,}7\times0{,}3}{1\,000}}=1{,}45$ point. Le meilleur obtient en moyenne $70+1{,}87\times1{,}45=72{,}7$ %.
+2. $1-0{,}95^{20}=64$ %.
+3. Il revient à 70 % en moyenne. Près de trois points de « progrès » s'évanouissent. Dans la pratique, les scores sont mesurés sur les mêmes questions, donc liés : l'exagération est moindre, mais elle reste.
+:::
+
+::: {#exr-melange8}
+## Combien étaient vraies ?
+
+Parmi 65 études de psychologie significatives, 21 ont été retrouvées. Soit $V$ la part de vraies découvertes. Une copie réussit avec probabilité $\rho$ si l'effet existe, et $0{,}025$ sinon (par hasard, et dans le bon sens).
+
+1. Exprimer la part attendue de réussites, et en déduire une estimation de $V$.
+2. Calculer pour $\rho=0{,}9$, puis pour $\rho=0{,}5$.
+3. Pourquoi ne sait-on pas quelle valeur de $\rho$ choisir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $V\rho+0{,}025(1-V)=\frac{21}{65}=0{,}323$, d'où $\hat V=\frac{0{,}323-0{,}025}{\rho-0{,}025}$.
+2. $\hat V=34$ % ; $\hat V=63$ %.
+3. $\rho$ est la puissance des copies. On la calcule à partir des effets publiés, qui sont exagérés : elle est donc surestimée. Selon la correction, un tiers ou deux tiers des découvertes sont vraies. Les mêmes données permettent les deux lectures. « 36 % de réussites » ne veut pas dire « 64 % d'études fausses ».
+:::
+
+## Banque d'exercices et de sujets {#sec-banque8}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La valeur p est la probabilité que $H_0$ soit vraie.
+2. Sous $H_0$, une valeur p entre $0{,}90$ et $0{,}95$ est aussi probable qu'une valeur entre 0 et $0{,}05$.
+3. Un effet minuscule peut donner une valeur p minuscule.
+4. À puissance égale, moins les idées testées sont bonnes, plus il y a de fausses découvertes.
+5. La correction de Bonferroni exige que les tests soient indépendants.
+6. La procédure de Benjamini et Hochberg garantit qu'aucune découverte n'est fausse.
+7. Un résultat significatif obtenu avec une faible puissance est probablement exagéré.
+8. Si la copie d'une étude échoue, l'étude était fausse.
+
+**Corrigé.** 1. Faux : on suppose $H_0$ vraie pour la calculer. 2. Vrai : loi uniforme. 3. Vrai, si $n$ est grand. 4. Vrai : [proposition @prp-vpp]. 5. Faux : elle vaut dans tous les cas. 6. Faux : elle contrôle leur part moyenne. 7. Vrai : [proposition @prp-gagnant]. 8. Faux : hasard, ou conditions différentes.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Un site compare deux pages, avec 200 000 visiteurs chacune. Taux d'achat : $5{,}00$ % et $5{,}20$ %.
+
+1. Calculer l'erreur-type de l'écart, $Z$ et la valeur p. (6 points)
+2. Donner l'intervalle à 95 % de l'écart. (4 points)
+3. La nouvelle page n'est rentable que si elle gagne au moins $0{,}3$ point. Que conseiller ? (4 points)
+4. Calculer $B=-e\,p\ln p$ et la probabilité minimale de $H_0$, à chances égales au départ. (6 points)
+
+**Corrigé.** 1. $\sqrt{0{,}051\times0{,}949\times\frac2{200\,000}}=0{,}000696$ ; $Z=\frac{0{,}002}{0{,}000696}=2{,}87$ ; $p=0{,}004$. 2. $0{,}20\pm0{,}14$ point, de $0{,}06$ à $0{,}34$. 3. Le gain est établi, mais il est probablement sous le seuil de rentabilité : ne pas changer, ou poursuivre l'essai. 4. $B=2{,}718\times0{,}004\times5{,}52=0{,}060$ ; $\frac{0{,}060}{1{,}060}=5{,}7$ %.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Un laboratoire teste 400 molécules. On pense que 5 % sont actives. Niveau 5 %, puissance 80 %.
+
+1. Combien de molécules sont déclarées actives ? Quelle part l'est vraiment ? (3 points)
+2. On teste une seconde fois celles qui ont été retenues, avec de nouvelles données et le même test. Quelle part des molécules retenues deux fois est vraiment active ? (3 points)
+3. Combien de molécules actives a-t-on perdues au total ? (2 points)
+
+**Exercice 2 (6 points).** Cinq valeurs p : $0{,}001$ ; $0{,}009$ ; $0{,}016$ ; $0{,}035$ ; $0{,}30$.
+
+1. Appliquer Bonferroni, puis Benjamini et Hochberg, à 5 %. (4 points)
+2. Dans quel cas préférer chaque méthode ? (2 points)
+
+**Exercice 3 (6 points).** Un communiqué annonce : « Un complément alimentaire augmente la mémoire de 40 % ($p=0{,}049$). » L'étude porte sur 12 personnes. Douze mesures différentes ont été prises ; une seule est citée.
+
+1. Donner trois raisons de se méfier. (3 points)
+2. Si les douze mesures sont indépendantes et sans effet, quelle est la probabilité d'en trouver au moins une à 5 % ? (1 point)
+3. Que demander aux auteurs ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. 20 actives, dont 16 trouvées ; $380\times0{,}05=19$ fausses. 35 au total, dont 46 % de vraies. 2. $16\times0{,}8=12{,}8$ et $19\times0{,}05=0{,}95$ : $\frac{12{,}8}{13{,}75}=93$ %. Refaire vaut mieux que tout calcul. 3. $20-12{,}8=7{,}2$ : plus d'un tiers.
+
+*Exercice 2.* 1. Seuil $0{,}01$ : 2 rejets. Seuils $0{,}01$ ; $0{,}02$ ; $0{,}03$ ; $0{,}04$ ; $0{,}05$ : 4 rejets. 2. Bonferroni quand une seule erreur coûte cher, comme pour autoriser un médicament ; Benjamini et Hochberg pour dresser une liste de pistes à vérifier.
+
+*Exercice 3.* 1. Peu de monde, donc faible puissance et effet exagéré ; douze mesures, une seule citée ; $p$ au ras du seuil. 2. $1-0{,}95^{12}=46$ %. 3. Les douze résultats, avec leurs intervalles ; le plan prévu d'avance ; et une copie, avec beaucoup plus de monde.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : peut-on prévoir ce qui sera retrouvé ? {.unnumbered}
+
+Vingt et une expériences de sciences sociales, parues dans *Nature* et *Science* entre 2010 et 2015, ont été refaites avec beaucoup plus de participants. Treize ont été retrouvées [@camerer2018]. **Avant** les résultats, des chercheurs ont parié sur un petit marché : le prix d'une étude, entre 0 et 1, mesure la probabilité qu'ils accordent à sa réussite.
+
+| Études | nombre | prix moyen | écart-type des prix |
+|:--|:-:|:-:|:-:|
+| retrouvées | 13 | 0,767 | 0,131 |
+| non retrouvées | 8 | 0,416 | 0,112 |
+
+1. Donner un intervalle de Wilson à 95 % pour la probabilité de succès. Que penser de la phrase « 62 % des expériences de *Nature* et *Science* se reproduisent » ?
+2. Si les effets publiés étaient les vrais, on attendrait 21 réussites sur 21, ou presque, tant les copies sont grandes. Comment expliquer les huit échecs ? L'effet moyen passe de $0{,}46$ à $0{,}25$ ; en quoi est-ce attendu ?
+3. Comparer les prix des deux groupes par un test de Welch. La somme des 21 prix vaut $13{,}3$. Que peut-on dire du jugement des chercheurs ?
+4. Parmi les 11 études dont la valeur p d'origine est sous $0{,}005$, neuf ont été retrouvées ; parmi les 10 autres, quatre. Un journaliste écrit : « Il suffit d'abaisser le seuil à $0{,}005$. » Le test exact de Fisher donne $p=0{,}08$. Commenter la phrase, puis cette valeur p.
+5. Rédiger en trois phrases le compte rendu de la question 3, selon les règles du chapitre.
+
+**Corrigé.**
+
+1. $\hat p=0{,}62$ ; l'intervalle va de $0{,}41$ à $0{,}79$. Avec 21 études, « entre deux sur cinq et quatre sur cinq » est tout ce que l'on peut dire. De plus, ce sont des expériences d'un certain type, et non toutes celles de ces revues.
+2. Certains effets n'existent pas, ou bien ils sont bien plus petits qu'annoncé. La baisse est la malédiction du vainqueur : ces études ont été publiées **parce que** leur résultat était significatif.
+3. $\sqrt{\frac{0{,}131^2}{13}+\frac{0{,}112^2}8}=\sqrt{0{,}00132+0{,}00157}=0{,}0537$ ; $T=\frac{0{,}351}{0{,}0537}=6{,}5$ : on rejette nettement. Les chercheurs attendaient en tout $13{,}3$ réussites, et il y en a eu 13. Ils savaient donc, collectivement, lesquelles étaient fragiles.
+4. L'écart observé est grand, $82$ % contre $40$ %, et va dans le sens prévu par la théorie. Mais il porte sur 21 études. $p=0{,}08$ ne prouve ni que le seuil est utile, ni qu'il est inutile. Et deux études sous $0{,}005$ ont échoué. La phrase est trop simple : un seuil ne remplace pas une copie.
+5. Par exemple : « Le prix moyen des études retrouvées dépasse de $0{,}35$ celui des autres (intervalle à 95 % : $0{,}24$ à $0{,}46$ ; $p=5\times10^{-6}$, test de Welch). Ce test est l'un des deux que nous avons faits sur ces données. Les données et le programme sont joints au livre. »
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/repliques.csv")
+d <- d[d$projet == "sciences_sociales", ]
+d$p1 <- 2 * pnorm(-abs(atanh(d$r1) / d$e1))
+d$reussie <- atanh(d$r2) / d$e2 > qnorm(0.975)
+wilson <- prop.test(sum(d$reussie), nrow(d), correct = FALSE)$conf.int
+c(reussies = sum(d$reussie), bas = round(wilson[1], 2), haut = round(wilson[2], 2),
+  attendues = round(sum(d$marche), 1))
+w <- t.test(d$marche[d$reussie], d$marche[!d$reussie])
+c(ecart = -diff(w$estimate)[[1]], bas = w$conf.int[1], haut = w$conf.int[2],
+  t = w$statistic[[1]], p = w$p.value)
+tableau <- table(sous_0.005 = d$p1 < 0.005, reussie = d$reussie)
+tableau
+fisher.test(tableau)$p.value
+round(c(origine = mean(d$r1), copie = mean(d$r2),
+        copie_si_reussie = mean(d$r2[d$reussie]),
+        copie_si_echec = mean(d$r2[!d$reussie])), 2)
+#>  reussies       bas      haut attendues
+#>     13.00      0.41      0.79     13.30
+#>        ecart          bas         haut            t            p
+#> 3.511346e-01 2.377790e-01 4.644902e-01 6.539942e+00 5.275624e-06
+#>           reussie
+#> sous_0.005 FALSE TRUE
+#>      FALSE     6    4
+#>      TRUE      2    9
+#> [1] 0.08049536
+#>          origine            copie copie_si_reussie   copie_si_echec
+#>             0.46             0.25             0.41            -0.01
+```
+
+L'ordinateur confirme les calculs. La dernière ligne ajoute un détail frappant. Quand la copie échoue, l'effet moyen retrouvé est de $-0{,}01$ : il n'est pas plus faible, il est **nul**. Quand elle réussit, il vaut $0{,}41$, presque autant que l'original moyen. Il y avait donc bien deux sortes d'études, et les collègues avaient su, en bonne partie, les distinguer sans refaire l'expérience.
+
+Voilà le livre terminé. Il a commencé par quatre wilayas tirées au sort, et par une question : que sait-on du tout quand on a vu une partie ? Il finit par la même question, posée à la science elle-même. Un échantillon, un estimateur, un intervalle, un test : chacun dit quelque chose de juste, à condition de dire aussi **de combien** il peut se tromper, et **ce que l'on a fait** pour l'obtenir. Le reste est affaire d'honnêteté, et de copies.
