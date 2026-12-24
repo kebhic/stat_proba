@@ -1,0 +1,757 @@
+# Intervalles de confiance {#sec-intervalles}
+
+Entre le 5 juin et le 2 juillet 1879, un jeune officier américain, Albert Michelson, mesure cent fois la vitesse de la lumière dans l'air. Il trouve en moyenne $299\,852{,}4$ km/s, avec un écart-type de 79 km/s. L'erreur-type est donc de $7{,}9$ km/s, et l'intervalle à 95 % va de $299\,836{,}7$ à $299\,868{,}1$.
+
+La vraie valeur, dans l'air, est $299\,734{,}5$ [@stigler1977].
+
+::: {#fig-michelson}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.88\linewidth,height=62mm,xmin=720,xmax=975,ymin=.3,ymax=6.9,xtick={750,800,850,900,950},ytick={1,...,6},yticklabels={les cent mesures,expérience 5,expérience 4,expérience 3,expérience 2,expérience 1},xlabel={vitesse mesurée, moins 299 000 (km/s)},axis y line*=left,y axis line style={draw=none},tick style={draw=none},clip=false]
+\addplot[orange2,line width=2.4pt]coordinates{(836.7,1)(868.1,1)};\addplot[only marks,mark=*,mark size=2.6pt,orange2]coordinates{(852.4,1)};
+\addplot[bleu,line width=1.5pt]coordinates{(806.1,2)(856.9,2)};\addplot[bleu,line width=1.5pt]coordinates{(792.4,3)(848.6,3)};\addplot[bleu,line width=1.5pt]coordinates{(808,4)(882,4)};\addplot[bleu,line width=1.5pt]coordinates{(827.4,5)(884.6,5)};\addplot[bleu,line width=1.5pt]coordinates{(859.9,6)(958.1,6)};
+\addplot[only marks,mark=*,mark size=2pt,bleu]coordinates{(831.5,2)(820.5,3)(845,4)(856,5)(909,6)};
+\draw[encre,line width=1.1pt,densely dashed](axis cs:734.5,.3)--(axis cs:734.5,6.7)node[above,font=\small]{vraie valeur};
+\end{axis}
+\end{tikzpicture}
+```
+
+Cinq expériences de vingt mesures, et leur ensemble. Six intervalles à 95 % ; aucun ne contient la vérité.
+:::
+
+L'intervalle était bien calculé, et il se trompe de quinze erreurs-types. Quelque chose, dans l'appareil ou dans les corrections, décalait **toutes** les mesures dans le même sens. Refaire la mesure un million de fois aurait donné un intervalle minuscule, toujours au mauvais endroit.
+
+Un intervalle de confiance est l'un des outils les plus utiles de la statistique. Il faut savoir exactement ce qu'il promet, et ce qu'il ne promet pas.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La promesse}\\ce que veut dire 95 \%};
+\node[b](s) at (0,0){\textbf{Le pivot}\\une recette générale};
+\node[b](r) at (5,0){\textbf{Proportions}\\quand la recette échoue};
+\node[b](m) at (5,-2.2){\textbf{Comparer}\\deux moyennes};
+\node[b](p) at (0,-2.2){\textbf{Le bootstrap}\\sans aucune formule};
+\node[b](t) at (-5,-2.2){\textbf{Le chômage}\\enquêtes réelles};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une estimation sans son incertitude n'est qu'une moitié de réponse.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="dire de combien on se trompe"}
+**1908.** Student donne le seuil exact pour les petits échantillons normaux (chapitre 2).
+
+**1927.** L'Américain Edwin Wilson corrige l'intervalle d'une proportion. Les manuels garderont longtemps l'ancien [@wilson1927].
+
+**1934–1937.** Jerzy Neyman définit l'**intervalle de confiance** et en construit la théorie [@neyman1937; @mactutor_neyman].
+
+**1979.** Bradley Efron publie le bootstrap : l'ordinateur remplace la formule [@efron1979].
+
+**2001.** Trois statisticiens montrent que l'intervalle de proportion de tous les manuels est bien plus mauvais qu'on ne le croyait [@brown2001].
+:::
+
+```{=latex}
+\begin{portrait}{une promesse tenue à long terme}{JN}{\textbf{Jerzy Neyman}\\1894–1981\\[3pt]Kharkov, Varsovie, Londres, Berkeley}\tcblower
+```
+
+Né dans l'Empire russe, Neyman étudie à Kharkov, puis s'installe en Pologne. Il travaille pour un institut agricole, puis pour la météorologie. En 1925, une bourse l'envoie à Londres chez Karl Pearson ; il y rencontre son fils Egon. Ensemble, ils créent la théorie des tests. De 1934 à 1938, il met au point celle des intervalles de confiance. Ses rapports avec Fisher, d'abord excellents, deviennent détestables. En 1938, il part pour Berkeley et y bâtit l'un des plus grands départements de statistique du monde [@mactutor_neyman].
+
+**Dans ce chapitre.** Sa définition : la confiance ne porte pas sur un intervalle, mais sur la **méthode** qui le fabrique.
+
+```{=latex}
+\end{portrait}
+```
+
+## Ce que promet un intervalle {#sec-promesse}
+
+### Définition
+
+::: {#def-ic}
+## Intervalle de confiance
+
+Soit $A$ et $B$ deux statistiques, avec $A\le B$. L'intervalle $[A,B]$ est un **intervalle de confiance** de niveau $1-\alpha$ pour $\theta$ si
+$$P_\theta(A\le\theta\le B)\ge1-\alpha\quad\text{pour toute valeur de }\theta.$$
+La probabilité de gauche s'appelle la **couverture**. Si elle ne tend vers $1-\alpha$ que quand $n\to\infty$, l'intervalle est **asymptotique**.
+:::
+
+Dans cette formule, $\theta$ est fixe. Ce sont $A$ et $B$ qui sont aléatoires : ils changent d'un échantillon à l'autre. La couverture du livre le montre. On y a tiré soixante échantillons, donc soixante intervalles ; quatre manquent la vraie valeur.
+
+### Le lire correctement
+
+Une enquête a donné $[41\,;47]$ pour un taux, au niveau 95 %.
+
+- **On peut dire** : « la méthode employée donne un intervalle qui contient le vrai taux dans 95 % des enquêtes ».
+- **On ne peut pas dire** : « il y a 95 % de chances que le vrai taux soit entre 41 et 47 ». Le vrai taux est un nombre ; il y est, ou il n'y est pas.
+- **On ne peut pas dire** : « 95 % des personnes sont entre 41 et 47 ». L'intervalle parle du paramètre, pas des individus.
+- **On ne peut pas dire** : « 95 % des prochaines enquêtes trouveront un taux entre 41 et 47 ».
+
+La différence entre les deux premières phrases semble subtile. Elle ne l'est pas toujours : l'[exercice @exr-fausse] donne un cas où un intervalle de niveau 50 % contient le paramètre de façon **certaine**.
+
+::: {.attention titre="ce que l'intervalle ne compte pas"}
+Il ne mesure que l'erreur due au **hasard du tirage**. Il ignore le biais d'un instrument (Michelson), les non-réponses (chapitre 1), un modèle faux, une question mal posée. L'incertitude réelle est presque toujours plus grande que l'intervalle affiché.
+:::
+
+### Niveau, largeur, taille
+
+Pour une moyenne, la demi-largeur est $q\,\frac s{\sqrt n}$. Trois nombres la commandent.
+
+- Le **niveau** : passer de 95 à 99 % élargit d'un tiers ($2{,}58$ au lieu de $1{,}96$).
+- La **dispersion** $s$ : on ne la choisit pas, mais on peut la réduire en comparant des semblables.
+- La **taille** : pour diviser la largeur par 2, il faut **quatre** fois plus de données.
+
+Pour une proportion, $p(1-p)\le\frac14$ : une marge $e$ à 95 % demande au plus $n=\frac{1{,}96^2}{4e^2}\approx\frac1{e^2}$ réponses. Trois points : 1 067. Un point : 9 604.
+
+## La méthode du pivot {#sec-pivot}
+
+::: {#def-pivot}
+## Pivot
+
+Un **pivot** est une fonction $\Pi(X_1,\dots,X_n,\theta)$ des données **et** du paramètre, dont la loi ne dépend pas de $\theta$.
+:::
+
+::: {#prp-pivot}
+## La recette
+
+Soit $\Pi$ un pivot, et $a$, $b$ tels que $P(a\le\Pi\le b)=1-\alpha$. L'ensemble des $\theta$ tels que $a\le\Pi(x,\theta)\le b$ est un intervalle de confiance de niveau $1-\alpha$, dès que $\Pi$ est monotone en $\theta$.
+:::
+
+::: {.proof}
+$\theta$ est dans l'ensemble exactement quand $a\le\Pi(X,\theta)\le b$, ce qui a la probabilité $1-\alpha$, quel que soit $\theta$. La monotonie assure que l'ensemble est un intervalle.
+:::
+
+| Situation | Pivot | Loi |
+|:--|:-:|:-:|
+| moyenne normale, $\sigma$ connu | $\sqrt n\,(\bar X_n-m)/\sigma$ | $\mathcal N(0,1)$ |
+| moyenne normale, $\sigma$ inconnu | $\sqrt n\,(\bar X_n-m)/S_n$ | $t_{n-1}$ |
+| variance normale | $(n-1)S_n^2/\sigma^2$ | $\chi^2_{n-1}$ |
+| moyenne $\mu$ d'une loi exponentielle | $2n\bar X_n/\mu$ | $\chi^2_{2n}$ |
+| grand échantillon | $(\hat\theta-\theta)/\text{erreur-type}$ | à peu près $\mathcal N(0,1)$ |
+
+: {tbl-colwidths="[44,34,22]"}
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-pannes5}
+## Cinq pannes
+
+Une machine est tombée en panne après 10, 14, 22, 30 et 44 jours. On suppose les durées exponentielles, de moyenne $\mu$. Encadrer $\mu$ à 95 %.
+:::
+
+**Résolution.** $\sum x_i=120$ et $\bar x=24$. La variable $\frac{2X}\mu$ est exponentielle de moyenne 2 : c'est $\chi^2_2$. La somme de cinq suit $\chi^2_{10}$, de quantiles $3{,}25$ et $20{,}48$. On écrit $3{,}25\le\frac{240}\mu\le20{,}48$, d'où $11{,}7\le\mu\le73{,}9$. L'intervalle n'est **pas** centré sur 24 : il s'étire du côté des grandes valeurs. La formule approchée $24\pm1{,}96\,\frac{24}{\sqrt5}$ donnerait $[3\,;45]$, bien trop optimiste à droite.
+
+::: {#prp-transfo}
+## Changer d'échelle
+
+Si $[A,B]$ est un intervalle de confiance pour $\theta$ et $g$ une fonction croissante, $[g(A),g(B)]$ en est un, de même niveau, pour $g(\theta)$.
+:::
+
+::: {.proof}
+$A\le\theta\le B$ équivaut à $g(A)\le g(\theta)\le g(B)$.
+:::
+
+On s'en sert souvent : pour un rapport ou une cote, on calcule l'intervalle du **logarithme**, plus proche d'une loi normale, puis on revient par l'exponentielle.
+
+## Les proportions, un cas piégeux {#sec-proportions}
+
+### L'intervalle des manuels
+
+On observe $S$ succès sur $n$, et $\hat p=\frac Sn$. L'intervalle le plus connu, dit de **Wald**, est $\hat p\pm z\sqrt{\frac{\hat p(1-\hat p)}n}$, avec $z=1{,}96$. Il remplace $p$ par $\hat p$ dans l'erreur-type.
+
+Si $S=0$, l'intervalle est $[0\,;0]$ : on se dit **certain** que $p$ est nul après vingt essais sans succès. C'est absurde.
+
+### L'idée de Wilson
+
+Wilson ne remplace rien. Il garde tous les $p$ **compatibles** avec l'observation.
+
+::: {#thm-wilson}
+## Intervalle de Wilson
+
+L'ensemble des $p$ tels que $\dfrac{|\hat p-p|}{\sqrt{p(1-p)/n}}\le z$ est l'intervalle
+$$\frac{\hat p+\frac{z^2}{2n}\ \pm\ z\sqrt{\frac{\hat p(1-\hat p)}n+\frac{z^2}{4n^2}}}{1+\frac{z^2}n}.$$
+:::
+
+::: {.proof}
+On élève au carré : $n(\hat p-p)^2\le z^2p(1-p)$, soit $\left(1+\frac{z^2}n\right)p^2-\left(2\hat p+\frac{z^2}n\right)p+\hat p^2\le0$. Le trinôme est négatif entre ses racines. Le quart du discriminant est $\left(\hat p+\frac{z^2}{2n}\right)^2-\left(1+\frac{z^2}n\right)\hat p^2=\frac{z^2}n\hat p(1-\hat p)+\frac{z^4}{4n^2}$.
+:::
+
+Le centre est à peu près $\frac{S+2}{n+4}$ : l'estimateur « rétréci » vers $\frac12$, avec deux succès et deux échecs fictifs. Le chapitre 3 avait raison.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-wilson}
+## Sept incidents sur vingt-trois
+
+Comparer les deux intervalles pour les 23 vols de la navette, puis pour 0 succès sur 20.
+:::
+
+**Résolution.** *7 sur 23.* Wald : $0{,}304\pm0{,}188$, soit $[0{,}12\,;0{,}49]$. Wilson : $\frac{z^2}n=0{,}167$ ; centre $\frac{0{,}304+0{,}084}{1{,}167}=0{,}332$ ; demi-largeur $\frac{1{,}96}{1{,}167}\sqrt{0{,}00920+0{,}00182}=0{,}176$ ; soit $[0{,}16\,;0{,}51]$. *0 sur 20.* Wald : $[0\,;0]$. Wilson : $[0\,;0{,}16]$. Règle de trois (*Probabilités I*, chapitre 7) : après $n$ essais sans succès, $p$ est inférieur à $\frac3n=0{,}15$ environ.
+
+::: {#fig-couverture}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=66mm,xmin=0,xmax=1,ymin=70,ymax=101,xtick={0,.25,.5,.75,1},xticklabels={0,{0,25},{0,50},{0,75},1},ytick={70,80,90,95,100},xlabel={vraie proportion $p$},ylabel={couverture réelle (\%)},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(.5,.05)},anchor=south}]
+\addplot[encre,line width=.8pt,densely dashed,forget plot]coordinates{(0,95)(1,95)};
+\addplot[bleu,line width=1pt]coordinates{(0.025,71.7)(0.030,78.1)(0.035,83.0)(0.040,86.7)(0.045,89.8)(0.050,92.0)(0.055,93.5)(0.060,80.7)(0.065,84.0)(0.070,86.6)(0.075,89.4)(0.080,91.2)(0.085,92.5)(0.090,94.2)(0.095,85.9)(0.100,87.9)(0.105,89.4)(0.110,91.7)(0.115,92.8)(0.120,93.5)(0.125,95.1)(0.130,89.4)(0.135,90.6)(0.140,92.6)(0.145,93.4)(0.150,94.1)(0.155,94.5)(0.160,91.0)(0.165,91.9)(0.170,92.6)(0.175,94.3)(0.180,94.8)(0.185,90.5)(0.190,91.3)(0.195,93.2)(0.200,93.8)(0.205,94.1)(0.210,95.6)(0.215,92.1)(0.220,92.8)(0.225,93.2)(0.230,94.8)(0.235,95.1)(0.240,91.9)(0.245,92.3)(0.250,94.1)(0.255,94.4)(0.260,94.6)(0.265,92.9)(0.270,93.4)(0.275,93.8)(0.280,94.0)(0.285,95.5)(0.290,92.8)(0.295,93.2)(0.300,93.5)(0.305,95.1)(0.310,95.3)(0.315,92.7)(0.320,93.0)(0.325,94.7)(0.330,94.9)(0.335,92.2)(0.340,92.5)(0.345,94.3)(0.350,94.5)(0.355,94.6)(0.360,92.1)(0.365,93.9)(0.370,94.2)(0.375,94.3)(0.380,94.3)(0.385,93.7)(0.390,93.9)(0.395,94.1)(0.400,94.1)(0.405,93.4)(0.410,93.7)(0.415,93.8)(0.420,93.9)(0.425,95.5)(0.430,93.5)(0.435,93.7)(0.440,93.7)(0.445,95.4)(0.450,93.4)(0.455,93.6)(0.460,93.6)(0.465,95.3)(0.470,95.4)(0.475,93.5)(0.480,93.5)(0.485,93.5)(0.490,95.3)(0.495,93.4)(0.500,93.5)(0.505,93.4)(0.510,95.3)(0.515,93.5)(0.520,93.5)(0.525,93.5)(0.530,95.4)(0.535,95.3)(0.540,93.6)(0.545,93.6)(0.550,93.4)(0.555,95.4)(0.560,93.7)(0.565,93.7)(0.570,93.5)(0.575,95.5)(0.580,93.9)(0.585,93.8)(0.590,93.7)(0.595,93.4)(0.600,94.1)(0.605,94.1)(0.610,93.9)(0.615,93.7)(0.620,94.3)(0.625,94.3)(0.630,94.2)(0.635,93.9)(0.640,92.1)(0.645,94.6)(0.650,94.5)(0.655,94.3)(0.660,92.5)(0.665,92.2)(0.670,94.9)(0.675,94.7)(0.680,93.0)(0.685,92.7)(0.690,95.3)(0.695,95.1)(0.700,93.5)(0.705,93.2)(0.710,92.8)(0.715,95.5)(0.720,94.0)(0.725,93.8)(0.730,93.4)(0.735,92.9)(0.740,94.6)(0.745,94.4)(0.750,94.1)(0.755,92.3)(0.760,91.9)(0.765,95.1)(0.770,94.8)(0.775,93.2)(0.780,92.8)(0.785,92.1)(0.790,95.6)(0.795,94.1)(0.800,93.8)(0.805,93.2)(0.810,91.3)(0.815,90.5)(0.820,94.8)(0.825,94.3)(0.830,92.6)(0.835,91.9)(0.840,91.0)(0.845,94.5)(0.850,94.1)(0.855,93.4)(0.860,92.6)(0.865,90.6)(0.870,89.4)(0.875,95.1)(0.880,93.5)(0.885,92.8)(0.890,91.7)(0.895,89.4)(0.900,87.9)(0.905,85.9)(0.910,94.2)(0.915,92.5)(0.920,91.2)(0.925,89.4)(0.930,86.6)(0.935,84.0)(0.940,80.7)(0.945,93.5)(0.950,92.0)(0.955,89.8)(0.960,86.7)(0.965,83.0)(0.970,78.1)(0.975,71.7)};
+\addplot[orange2,line width=1.5pt]coordinates{(0.005,97.4)(0.010,91.1)(0.015,96.1)(0.020,92.2)(0.025,96.4)(0.030,93.7)(0.035,97.0)(0.040,95.1)(0.045,97.6)(0.050,96.2)(0.055,94.4)(0.060,97.1)(0.065,95.8)(0.070,97.8)(0.075,94.8)(0.080,94.1)(0.085,96.4)(0.090,95.8)(0.095,94.9)(0.100,97.0)(0.105,94.0)(0.110,93.5)(0.115,95.9)(0.120,95.4)(0.125,94.8)(0.130,96.8)(0.135,94.1)(0.140,93.8)(0.145,95.9)(0.150,95.6)(0.155,95.1)(0.160,96.9)(0.165,94.6)(0.170,94.3)(0.175,96.2)(0.180,96.0)(0.185,95.6)(0.190,93.2)(0.195,95.3)(0.200,95.1)(0.205,94.7)(0.210,96.5)(0.215,94.4)(0.220,94.2)(0.225,96.0)(0.230,95.8)(0.235,95.5)(0.240,93.4)(0.245,95.3)(0.250,95.2)(0.255,94.9)(0.260,96.6)(0.265,94.7)(0.270,94.6)(0.275,94.3)(0.280,96.1)(0.285,95.9)(0.290,94.0)(0.295,95.7)(0.300,95.7)(0.305,95.5)(0.310,93.5)(0.315,95.3)(0.320,95.3)(0.325,95.1)(0.330,96.6)(0.335,95.0)(0.340,94.9)(0.345,94.7)(0.350,96.3)(0.355,94.6)(0.360,94.6)(0.365,94.4)(0.370,96.1)(0.375,94.3)(0.380,94.3)(0.385,94.2)(0.390,95.9)(0.395,95.8)(0.400,94.1)(0.405,95.7)(0.410,95.7)(0.415,95.6)(0.420,93.9)(0.425,95.5)(0.430,95.6)(0.435,95.5)(0.440,93.7)(0.445,95.4)(0.450,95.5)(0.455,95.4)(0.460,93.6)(0.465,95.3)(0.470,95.4)(0.475,95.3)(0.480,93.5)(0.485,95.3)(0.490,95.3)(0.495,95.3)(0.500,93.5)(0.505,95.3)(0.510,95.3)(0.515,95.3)(0.520,93.5)(0.525,95.3)(0.530,95.4)(0.535,95.3)(0.540,93.6)(0.545,95.4)(0.550,95.5)(0.555,95.4)(0.560,93.7)(0.565,95.5)(0.570,95.6)(0.575,95.5)(0.580,93.9)(0.585,95.6)(0.590,95.7)(0.595,95.7)(0.600,94.1)(0.605,95.8)(0.610,95.9)(0.615,94.2)(0.620,94.3)(0.625,94.3)(0.630,96.1)(0.635,94.4)(0.640,94.6)(0.645,94.6)(0.650,96.3)(0.655,94.7)(0.660,94.9)(0.665,95.0)(0.670,96.6)(0.675,95.1)(0.680,95.3)(0.685,95.3)(0.690,93.5)(0.695,95.5)(0.700,95.7)(0.705,95.7)(0.710,94.0)(0.715,95.9)(0.720,96.1)(0.725,94.3)(0.730,94.6)(0.735,94.7)(0.740,96.6)(0.745,94.9)(0.750,95.2)(0.755,95.3)(0.760,93.4)(0.765,95.5)(0.770,95.8)(0.775,96.0)(0.780,94.2)(0.785,94.4)(0.790,96.5)(0.795,94.7)(0.800,95.1)(0.805,95.3)(0.810,93.2)(0.815,95.6)(0.820,96.0)(0.825,96.2)(0.830,94.3)(0.835,94.6)(0.840,96.9)(0.845,95.1)(0.850,95.6)(0.855,95.9)(0.860,93.8)(0.865,94.1)(0.870,96.8)(0.875,94.8)(0.880,95.4)(0.885,95.9)(0.890,93.5)(0.895,94.0)(0.900,97.0)(0.905,94.9)(0.910,95.8)(0.915,96.4)(0.920,94.1)(0.925,94.8)(0.930,97.8)(0.935,95.8)(0.940,97.1)(0.945,94.4)(0.950,96.2)(0.955,97.6)(0.960,95.1)(0.965,97.0)(0.970,93.7)(0.975,96.4)(0.980,92.2)(0.985,96.1)(0.990,91.1)(0.995,97.4)};
+\legend{Wald,Wilson}
+\end{axis}
+\end{tikzpicture}
+```
+
+Couverture exacte de deux intervalles « à 95 % », pour $n=50$. Wald tient rarement sa promesse, et s'effondre près de 0 et de 1.
+:::
+
+La courbe est en dents de scie parce que $S$ ne prend que des valeurs entières. Avec $n=50$, l'intervalle de Wald est au-dessous de 94 % pour deux valeurs de $p$ sur trois.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+z = stats.norm.ppf(0.975)
+
+def wald(k, n):
+    p = k / n; h = z * np.sqrt(p * (1 - p) / n)
+    return p - h, p + h
+def wilson(k, n):
+    p = k / n; d = 1 + z**2 / n
+    c = (p + z**2 / (2 * n)) / d
+    h = z / d * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2))
+    return c - h, c + h
+def clopper(k, n):                       # borne exacte, par les queues de la loi binomiale
+    bas = np.where(k == 0, 0, stats.beta.ppf(0.025, np.maximum(k, 1), n - k + 1))
+    haut = np.where(k == n, 1, stats.beta.ppf(0.975, k + 1, np.maximum(n - k, 1)))
+    return bas, haut
+def couverture(methode, n, p):           # calcul exact, sans simulation
+    k = np.arange(n + 1); a, b = methode(k, n)
+    return 100 * stats.binom.pmf(k, n, p)[(a <= p) & (p <= b)].sum()
+
+print("   n     p     Wald  Wilson  Clopper-Pearson")
+for n in (20, 50, 200, 1000):
+    for p in (0.02, 0.10, 0.50):
+        c = [couverture(methode, n, p) for methode in (wald, wilson, clopper)]
+        print("%4d  %.2f  %7.1f %7.1f %12.1f" % (n, p, *c))
+#>    n     p     Wald  Wilson  Clopper-Pearson
+#>   20  0.02     33.2    94.0         99.3
+#>   20  0.10     87.6    95.7         98.9
+#>   20  0.50     95.9    95.9         95.9
+#>   50  0.02     63.5    92.2         98.2
+#>   50  0.10     87.9    97.0         97.0
+#>   50  0.50     93.5    93.5         96.7
+#>  200  0.02     90.8    93.3         96.2
+#>  200  0.10     92.7    95.6         96.7
+#>  200  0.50     94.4    94.4         96.0
+#> 1000  0.02     95.0    94.7         95.9
+#> 1000  0.10     95.3    94.9         95.5
+#> 1000  0.50     94.6    94.6         95.4
+```
+
+L'intervalle de Clopper et Pearson est **garanti** : sa couverture est toujours d'au moins 95 %. Il le paie par une largeur plus grande. Wilson vise juste **en moyenne**. Wald n'est acceptable que pour de grands échantillons. Pour une proportion, on prendra Wilson par défaut, et Clopper-Pearson quand on doit une garantie.
+
+## Comparer {#sec-comparer}
+
+### Deux moyennes
+
+::: {#prp-welch}
+## Différence de deux moyennes
+
+Soit deux échantillons indépendants. L'erreur-type de $\bar X_1-\bar X_2$ est $\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}$, et
+$$(\bar X_1-\bar X_2)\ \pm\ 1{,}96\,\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}$$
+est un intervalle asymptotique à 95 % pour $m_1-m_2$.
+:::
+
+::: {.proof}
+Les variances de variables indépendantes s'ajoutent. On conclut par le théorème central limite et le lemme de Slutsky.
+:::
+
+Pour de petits échantillons, on remplace $1{,}96$ par un quantile de Student ; la méthode de Welch choisit le nombre de degrés de liberté. Si les données vont par **paires** (le même patient avant et après), on calcule les différences, puis un seul intervalle (chapitre 2, les dormeurs).
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-chevauche}
+## Deux intervalles qui se recouvrent
+
+Deux groupes de 50 élèves ont des moyennes de 72 et 67, avec des écarts-types de 10 et 12. Encadrer chaque moyenne, puis la différence.
+:::
+
+**Résolution.** $72\pm2{,}8$ et $67\pm3{,}3$ : $[69{,}2\,;74{,}8]$ et $[63{,}7\,;70{,}3]$. Ils se **recouvrent**. Différence : $5\pm1{,}96\sqrt{\frac{100}{50}+\frac{144}{50}}=5\pm4{,}3$, soit $[0{,}7\,;9{,}3]$. Elle ne contient pas 0. Regarder si deux intervalles se touchent est donc une **mauvaise** règle : les erreurs-types ne s'ajoutent pas, ce sont leurs carrés.
+
+## Le bootstrap {#sec-bootstrap5}
+
+Quelle est l'erreur-type d'une médiane, d'un rapport de médianes, d'un indice de Gini ? Il faudrait une formule pour chacun. Efron propose de s'en passer.
+
+L'idée tient en une phrase. On voudrait tirer beaucoup d'échantillons dans la population ; on ne le peut pas ; on les tire dans **l'échantillon**, qui lui ressemble.
+
+::: {#def-bootstrap}
+## Intervalle bootstrap des percentiles
+
+1. On tire $n$ observations **avec remise** parmi les $n$ observations, et l'on recalcule l'estimateur : $\hat\theta^*$.
+2. On recommence $B$ fois (au moins 2 000).
+3. L'intervalle à 95 % va du quantile $0{,}025$ au quantile $0{,}975$ des $B$ valeurs.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#prp-bootstrap}
+## Pourquoi cela marche
+
+Supposons qu'une fonction croissante $g$ rende la loi de $g(\hat\theta)-g(\theta)$ symétrique autour de 0 et indépendante de $\theta$, et que le bootstrap la reproduise. Alors l'intervalle des percentiles a la bonne couverture, **sans** que l'on ait à connaître $g$.
+:::
+
+::: {.proof}
+Dans l'échelle de $g$, notons $\pm c$ les quantiles à 95 % de l'écart. Les $g(\hat\theta^*)$ ont pour quantiles $g(\hat\theta)\pm c$. Or $|g(\hat\theta)-g(\theta)|\le c$ équivaut à $g(\hat\theta)-c\le g(\theta)\le g(\hat\theta)+c$. Et les quantiles suivent les transformations croissantes : on revient à $\theta$ sans jamais écrire $g$.
+:::
+
+### L'écart de salaire
+
+Une enquête américaine de 1985 donne le salaire horaire de 289 hommes et de 245 femmes [@berndt1991]. À la main d'abord. Les salaires sont très asymétriques ; on travaille sur leurs logarithmes. Moyennes $2{,}165$ et $1{,}934$, écarts-types $0{,}534$ et $0{,}492$.
+
+L'écart est $0{,}231$, d'erreur-type $\sqrt{\frac{0{,}534^2}{289}+\frac{0{,}492^2}{245}}\approx0{,}0444$. Intervalle : $0{,}231\pm0{,}087$, soit $[0{,}144\,;0{,}318]$. On revient par l'exponentielle : le salaire (géométrique) moyen des hommes est $1{,}26$ fois celui des femmes, entre $1{,}15$ et $1{,}37$. Pour le rapport des **médianes**, pas de formule simple : on tire.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv")
+h <- d$salaire[d$sexe == "homme"]; f <- d$salaire[d$sexe == "femme"]
+ecart <- mean(log(h)) - mean(log(f))
+e <- sqrt(var(log(h)) / length(h) + var(log(f)) / length(f))
+round(exp(c(rapport = ecart, bas = ecart - 1.96 * e, haut = ecart + 1.96 * e)), 3)
+gini <- function(x) {
+  x <- sort(x); n <- length(x)
+  sum((2 * (1:n) - n - 1) * x) / (n * sum(x))
+}
+set.seed(1979)
+tirages <- replicate(5000, {
+  hb <- sample(h, replace = TRUE); fb <- sample(f, replace = TRUE)
+  c(medianes = median(hb) / median(fb), gini = gini(c(hb, fb)))
+})
+observe <- c(median(h) / median(f), gini(d$salaire))
+round(cbind(estimation = observe, t(apply(tirages, 1, quantile, c(0.025, 0.975)))), 3)
+#> rapport     bas    haut
+#>   1.260   1.155   1.375
+#>          estimation  2.5% 97.5%
+#> medianes      1.313 1.147 1.500
+#> gini          0.295 0.277 0.312
+```
+
+La première ligne retrouve le calcul à la main. L'ordinateur donne ensuite le rapport des médianes : $1{,}31$, entre $1{,}15$ et $1{,}50$. L'intervalle est plus large et n'est pas symétrique. L'indice de Gini de tous les salaires est $0{,}295$, à $0{,}018$ près : aucune formule n'a été nécessaire.
+
+Ces intervalles mesurent un écart **brut**. Ils ne disent pas s'il vient du diplôme, du métier ou d'une discrimination. C'est le travail de la régression.
+
+::: {.attention titre="le bootstrap n'est pas magique"}
+Il ne crée aucune information : un échantillon biaisé reste biaisé. Il est peu fiable pour de **tout petits** échantillons. Il échoue pour un **maximum** ([exercice @exr-boot-max]) et pour des queues très épaisses. Et il suppose les observations indépendantes : pour une série temporelle ou une enquête par grappes, on doit rééchantillonner des **blocs** entiers.
+:::
+
+::: {.application titre="barres d'erreur, en économétrie et en intelligence artificielle"}
+**En économétrie.** Un tableau de régression donne chaque coefficient avec son erreur-type : « coefficient $\pm2$ erreurs-types » est un intervalle à 95 % environ. Il faut commenter l'intervalle, pas seulement dire s'il contient 0. Un effet compris entre $0{,}01$ et $0{,}02$ est bien établi et négligeable. Un effet compris entre $-1$ et $9$ n'est pas « nul » : il est mal connu.
+
+**En intelligence artificielle.** Un modèle répond juste à 920 questions sur 1 000. Son taux est de 92 %, à $1{,}7$ point près. Un concurrent à $91{,}2$ % n'est donc pas distinguable, si les questions sont différentes. Sur les **mêmes** questions, on compare par paires : seules comptent celles où les deux modèles se séparent. Et si 1 000 questions sont tirées de 50 textes, ce sont des grappes, et l'intervalle réel est plus large.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Pour encadrer... | on utilise... |
+|:--|:--|
+| une moyenne | $\bar x\pm q\,\frac s{\sqrt n}$, avec Student |
+| une variance normale | le pivot $\chi^2$, jamais sans normalité |
+| un paramètre quelconque | un pivot ([proposition @prp-pivot]) ou $\hat\theta\pm1{,}96$ erreurs-types |
+| une proportion | Wilson ([théorème @thm-wilson]) |
+| $p$ après 0 succès | la règle de trois : $p\le\frac3n$ |
+| un rapport, une cote | l'exponentielle de l'intervalle du logarithme |
+| une différence | $\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}$ ; des paires si possible |
+| une médiane, un Gini | le bootstrap ([définition @def-bootstrap]) |
+| plusieurs paramètres à la fois | un niveau plus élevé ([exercice @exr-bonferroni]) |
+
+: {tbl-colwidths="[36,64]"}
+
+::: {.retenir titre="trois questions avant de croire un intervalle"}
+**Quelle erreur** compte-t-il ? Seulement le hasard du tirage. **Quelle méthode** ? Wald, sur un petit $n$, ne tient pas parole. **Quel plan** ? Des grappes ou une série temporelle rendent l'intervalle usuel trop court.
+:::
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer
+
+::: {#exr-volume}
+## Seize bouteilles
+
+Seize bouteilles contiennent en moyenne 250 ml, avec $s=20$ ml. On suppose la loi normale. ($t_{15}$ : $2{,}13$ à 95 %, $2{,}95$ à 99 %.)
+
+1. Encadrer le volume moyen à 95 %, puis à 99 %.
+2. Combien de bouteilles faudrait-il pour une marge de 5 ml à 95 % ?
+:::
+
+**Solution.**
+
+1. L'erreur-type est 5 : $250\pm10{,}7$ et $250\pm14{,}7$.
+2. $\left(\frac{1{,}96\times20}5\right)^2\approx62$.
+
+::: {#exr-satisfaits}
+## Clients satisfaits
+
+120 clients sur 400 sont satisfaits.
+
+1. Calculer l'intervalle de Wald, puis celui de Wilson.
+2. Même question pour 2 clients sur 20.
+3. Commenter.
+:::
+
+**Solution.**
+
+1. $0{,}300\pm0{,}045$, soit $[0{,}255\,;0{,}345]$ ; Wilson : $[0{,}257\,;0{,}347]$.
+2. $0{,}10\pm0{,}13$, soit $[-0{,}03\,;0{,}23]$, avec une borne négative ; Wilson : $[0{,}03\,;0{,}30]$.
+3. Pour un grand échantillon, la méthode importe peu. Pour un petit, elle change tout.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-taille}
+## Combien de personnes ?
+
+1. L'écart-type d'une dépense est de 15 milliers de dinars. Combien de ménages pour une marge de 2 à 95 % ?
+2. Combien de personnes pour estimer une proportion à 4 points près, sans rien savoir de $p$ ? Et si l'on sait que $p$ est proche de $0{,}1$ ?
+3. Pour comparer deux régions avec une marge de 4 points sur la **différence** ?
+:::
+
+**Solution.**
+
+1. $\left(\frac{1{,}96\times15}2\right)^2=216{,}1$ : 217.
+2. $\frac{3{,}84\times0{,}25}{0{,}0016}\approx601$ ; avec $0{,}09$ au lieu de $0{,}25$ : 217.
+3. Les variances s'ajoutent : 1 201 **par région**, soit 2 402 en tout. Comparer coûte quatre fois plus cher que décrire.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-attentes5}
+## Le temps d'attente
+
+Dix clients ont attendu en moyenne 30 minutes. La durée est exponentielle, de moyenne $\mu$. (Quantiles de $\chi^2_{20}$ : $9{,}59$ et $34{,}17$.)
+
+1. Encadrer $\mu$ à 95 %.
+2. En déduire un intervalle pour la probabilité d'attendre plus de 50 minutes.
+3. Le modèle est-il vérifié par ces calculs ?
+:::
+
+**Solution.**
+
+1. $\frac{600}{34{,}17}\approx17{,}6$ et $\frac{600}{9{,}59}\approx62{,}6$.
+2. $e^{-50/\mu}$ croît avec $\mu$ : de $e^{-2{,}85}\approx0{,}06$ à $e^{-0{,}80}\approx0{,}45$.
+3. Non. L'intervalle **suppose** le modèle ; il ne le teste pas.
+
+::: {#exr-cote5}
+## Un rapport de cotes
+
+Dans le logit de la navette, $\hat b=-0{,}417$ par degré, avec une erreur-type de $0{,}194$.
+
+1. Encadrer $b$ à 95 %.
+2. En déduire un intervalle pour le facteur qui multiplie la cote quand la température **baisse** de 5 °C.
+3. Pourquoi cet intervalle est-il si large ?
+:::
+
+**Solution.**
+
+1. $-0{,}417\pm0{,}380$ : $[-0{,}797\,;-0{,}037]$.
+2. $e^{-5b}$ : estimation $e^{2{,}09}\approx8$ ; de $e^{0{,}19}\approx1{,}2$ à $e^{3{,}99}\approx54$.
+3. Vingt-trois vols et sept incidents : le **sens** de l'effet est acquis, pas sa taille.
+
+### Interpréter
+
+::: {#exr-phrases}
+## Quatre phrases
+
+Un sondage donne 52 % à une candidate, avec un intervalle à 95 % de $[49\,;55]$. Vrai ou faux ?
+
+1. « Elle a 95 % de chances d'obtenir entre 49 et 55 %. »
+2. « Le sondage prouve qu'elle est à égalité. »
+3. « Avec quatre fois plus de personnes, l'intervalle aurait été à peu près $\pm1{,}5$ point. »
+4. « Si 20 instituts font le même travail, l'un d'eux environ se trompera de plus que sa marge. »
+:::
+
+**Solution.**
+
+1. Faux : c'est une propriété de la méthode, et elle ne concerne que l'opinion au moment du sondage.
+2. Faux : 50 % est **possible**, comme 54 %.
+3. Vrai.
+4. Vrai, en moyenne, s'ils tirent vraiment au hasard.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-invisible}
+## « Aucun effet »
+
+Une étude sur 30 entreprises mesure l'effet d'une subvention sur l'emploi : $+4$ %, intervalle $[-3\,;+11]$. Le journal titre : « La subvention n'a aucun effet. » Une autre étude, sur 30 000 entreprises, trouve $+0{,}2$ %, intervalle $[0{,}1\,;0{,}3]$. Le journal titre : « Un effet prouvé ! »
+
+1. Corriger les deux titres.
+2. Laquelle des deux études laisse espérer un effet important ?
+3. Que devrait toujours donner un article ?
+:::
+
+**Solution.**
+
+1. « On ne sait pas encore » ; « un effet certain, et minuscule ».
+2. La première : elle n'exclut pas $+11$ %.
+3. L'estimation **et** l'intervalle, dans une unité que le lecteur comprend.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-vitesse}
+## Cinq expériences de Michelson
+
+Les moyennes des cinq expériences sont 909 ; 856 ; 845 ; $820{,}5$ et $831{,}5$. Les erreurs-types vont de 12 à 23.
+
+1. Comparer la première et la quatrième (erreurs-types 23 et 13). Que conclure ?
+2. L'erreur-type calculée sur les cent mesures suppose l'indépendance. Est-ce crédible ?
+3. Comment déceler une erreur systématique, si toutes les mesures la partagent ?
+:::
+
+**Solution.**
+
+1. $88{,}5\pm1{,}96\sqrt{23{,}5^2+13{,}4^2}\approx88{,}5\pm53$ : elles diffèrent. L'appareil n'était pas dans le même état.
+2. Non : les mesures d'un même jour se ressemblent. L'erreur-type de $7{,}9$ est trop belle.
+3. Avec les données seules, c'est impossible. Il faut une **autre** méthode, un autre instrument, un autre laboratoire.
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-mediane5] | Statistiques d'ordre | Encadrer une médiane sans aucune hypothèse |
+| [-@exr-fausse] | Couverture et probabilité | Pourquoi « 95 % de chances » est faux |
+| [-@exr-bonferroni] | Intervalles simultanés | Une garantie pour dix coefficients |
+| [-@exr-bayes5] | Intervalle de crédibilité | La phrase que l'on voudrait dire |
+| [-@exr-boot-max] | Échec du bootstrap | Reconnaître un cas interdit |
+
+: {tbl-colwidths="[14,32,54]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-mediane5}
+## Encadrer une médiane
+
+Soit $\mu$ la médiane d'une loi continue et $X_{(1)}<\dots<X_{(n)}$ l'échantillon rangé.
+
+1. Quelle est la loi du nombre d'observations inférieures à $\mu$ ?
+2. Pour $n=10$, montrer que $P\big(X_{(2)}<\mu<X_{(9)}\big)=1-2\times\frac{11}{1\,024}$.
+3. Pourquoi est-ce remarquable ?
+:::
+
+**Solution.**
+
+1. Binomiale $\left(n,\frac12\right)$.
+2. L'événement contraire : 0 ou 1 observation au-dessous, ou bien 0 ou 1 au-dessus. $\frac{1+10}{1\,024}$ de chaque côté. On obtient $97{,}9$ %.
+3. C'est exact, pour **toute** loi continue, sans formule d'erreur-type.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-fausse}
+## Un intervalle trop sûr de lui
+
+$X_1$ et $X_2$ sont indépendantes, uniformes sur $\left[\theta-\frac12,\theta+\frac12\right]$. On prend l'intervalle $\left[\min(X_1,X_2),\max(X_1,X_2)\right]$.
+
+1. Montrer que son niveau est de 50 %.
+2. On observe $3{,}1$ et $3{,}8$. Montrer que $\theta$ est **certainement** dans l'intervalle.
+3. On observe $3{,}10$ et $3{,}11$. Qu'en pense-t-on ? Conclure.
+:::
+
+**Solution.**
+
+1. $\theta$ est entre les deux si l'une est à gauche et l'autre à droite : probabilité $2\times\frac12\times\frac12=\frac12$.
+2. Si $\theta<3{,}1$, alors $3{,}8>\theta+0{,}7$ : impossible. De même à droite.
+3. Deux valeurs aussi proches disent peu de chose : $\theta$ peut être n'importe où entre $2{,}61$ et $3{,}60$, et presque sûrement **hors** de ce minuscule intervalle. Dans les deux cas, on annonce « 50 % ». Le niveau est une moyenne sur tous les échantillons possibles, pas une propriété de celui que l'on tient.
+
+::: {#exr-bonferroni}
+## Dix intervalles à la fois
+
+On calcule dix intervalles de niveau 95 %.
+
+1. Majorer la probabilité qu'au moins un se trompe. La calculer s'ils sont indépendants.
+2. Quel niveau donner à chacun pour que **tous** soient justes dans au moins 95 % des cas ? De combien les élargit-on ?
+3. Quand faut-il le faire ?
+:::
+
+**Solution.**
+
+1. Au plus $10\times0{,}05=0{,}5$ ; indépendants : $1-0{,}95^{10}\approx0{,}40$.
+2. $1-\frac{0{,}05}{10}=99{,}5$ % : $2{,}81$ erreurs-types au lieu de $1{,}96$, soit 43 % de plus. C'est la méthode de **Bonferroni**.
+3. Quand on va choisir, après coup, l'intervalle le plus spectaculaire.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-bayes5}
+## La phrase que l'on voudrait dire
+
+$\bar X_n$ suit $\mathcal N\left(m,\frac{\sigma^2}n\right)$, avec $\sigma$ connu. On donne à $m$ une loi a priori $\mathcal N(m_0,\tau^2)$.
+
+1. Donner la loi de $m$ sachant $\bar X_n=\bar x$ (*Probabilités II*, chapitre 5, ou le chapitre 3 de ce livre).
+2. En déduire un intervalle qui contient $m$ avec la **probabilité** $0{,}95$, sachant les données.
+3. Que devient-il quand $\tau\to\infty$ ?
+:::
+
+**Solution.**
+
+1. Normale, de moyenne $\bar x-(1-a)(\bar x-m_0)$ et de variance $a\,\frac{\sigma^2}n$, où $a=\frac{\tau^2}{\tau^2+\sigma^2/n}$.
+2. Cette moyenne, $\pm1{,}96\sqrt{a}\,\frac\sigma{\sqrt n}$ : c'est un intervalle de **crédibilité**. Il permet la phrase interdite, mais il dépend de la loi a priori.
+3. $\bar x\pm1{,}96\,\frac\sigma{\sqrt n}$ : l'intervalle de confiance. Dans les cas simples, les deux écoles calculent la même chose.
+
+::: {#exr-boot-max}
+## Quand le bootstrap échoue
+
+$X_1,\dots,X_n$ sont uniformes sur $[0,\theta]$, et l'on estime $\theta$ par $M_n=\max X_i$.
+
+1. Dans un tirage bootstrap, quelle est la probabilité que le maximum soit exactement $M_n$ ?
+2. L'intervalle des percentiles peut-il contenir $\theta$ ?
+3. Trouver un pivot, et un bon intervalle à 95 % de la forme $[M_n,cM_n]$.
+:::
+
+**Solution.**
+
+1. $1-\left(1-\frac1n\right)^n\approx1-e^{-1}\approx0{,}63$. Or $P(M_n=\theta)=0$ : le bootstrap ne ressemble pas à la réalité.
+2. Jamais : toutes les valeurs tirées sont inférieures ou égales à $M_n<\theta$. Couverture 0 %.
+3. $\frac{M_n}\theta$, de répartition $u^n$ sur $[0,1]$. $P(M_n\ge\theta u)=1-u^n=0{,}95$ : $c=0{,}05^{-1/n}$.
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Les bornes d'un intervalle de confiance sont des variables aléatoires.
+2. Un intervalle à 99 % est plus étroit qu'un intervalle à 95 %.
+3. Pour diviser la largeur par 3, il faut 9 fois plus de données.
+4. Un intervalle à 95 % contient 95 % des observations.
+5. Si deux intervalles à 95 % se recouvrent, les moyennes ne diffèrent pas.
+6. L'intervalle de Wald convient bien pour 1 succès sur 30.
+7. Un très grand échantillon rend négligeable une erreur systématique.
+8. On peut calculer un intervalle bootstrap pour une médiane.
+
+**Corrigé.** 1. Vrai. 2. Faux : plus large. 3. Vrai. 4. Faux : il concerne le paramètre. 5. Faux : [exemple @exm-chevauche]. 6. Faux : Wilson. 7. Faux : Michelson. 8. Vrai.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Cinq trajets, supposés de durée normale : 12, 15, 11, 14 et 13 minutes. ($t_4$ : $2{,}78$ à 95 %, $4{,}60$ à 99 %.)
+
+1. Encadrer la durée moyenne à 95 %, puis à 99 %. (8 points)
+2. Encadrer la durée d'un **prochain** trajet à 95 %. (4 points)
+3. En prenant $\sigma=1{,}6$, combien de trajets pour une marge de $0{,}5$ minute à 95 % ? (4 points)
+4. Sur 40 trajets, 3 ont été en retard. Donner un intervalle de Wilson à 95 % pour la proportion de retards. (4 points)
+
+**Corrigé.** 1. $\bar x=13$, $s^2=2{,}5$, erreur-type $0{,}71$ : $13\pm2{,}0$ et $13\pm3{,}3$. 2. $13\pm2{,}78\times1{,}58\sqrt{1{,}2}=13\pm4{,}8$. 3. $39{,}3$ : 40. 4. $\frac{z^2}n=0{,}096$ ; centre $\frac{0{,}075+0{,}048}{1{,}096}=0{,}112$ ; demi-largeur $\frac{1{,}96}{1{,}096}\sqrt{0{,}00173+0{,}00058}=0{,}086$ : $[0{,}026\,;0{,}199]$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $X_1,\dots,X_n$ sont uniformes sur $[0,\theta]$, et $M_n$ est leur maximum.
+
+1. Montrer que $\frac{M_n}\theta$ est un pivot et donner sa fonction de répartition. (2 points)
+2. En déduire un intervalle à 95 % de la forme $[M_n,cM_n]$. Le calculer pour $n=10$ et $M_n=9{,}2$ ($0{,}05^{-0{,}1}\approx1{,}349$). (3 points)
+3. Un autre intervalle utilise les quantiles $0{,}025$ et $0{,}975$ du pivot. Le calculer ($0{,}025^{0{,}1}\approx0{,}691$ ; $0{,}975^{0{,}1}\approx0{,}997$). Lequel est le plus court ? (3 points)
+
+**Exercice 2 (6 points).** Dans deux wilayas, on interroge 200 personnes ; 60 et 45 ont un compte bancaire en ligne.
+
+1. Encadrer la différence des proportions à 95 %. Conclure. (3 points)
+2. Combien de personnes par wilaya faudrait-il pour une marge de 5 points sur cette différence ? (3 points)
+
+**Exercice 3 (6 points).** Mille tirages bootstrap d'un indice de Gini donnent des valeurs dont les quantiles $0{,}025$, $0{,}5$ et $0{,}975$ sont $0{,}31$, $0{,}35$ et $0{,}41$.
+
+1. Décrire comment on a obtenu ces tirages. (2 points)
+2. Donner l'intervalle à 95 %. Pourquoi n'est-il pas symétrique ? (2 points)
+3. L'enquête n'a pas interrogé les plus riches. L'intervalle en tient-il compte ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $P(M_n\le u\theta)=u^n$. 2. $[9{,}2\,;12{,}4]$. 3. $\left[\frac{9{,}2}{0{,}997},\frac{9{,}2}{0{,}691}\right]=[9{,}2\,;13{,}3]$ : le premier est plus court.
+
+*Exercice 2.* 1. $0{,}075\pm1{,}96\sqrt{\frac{0{,}21}{200}+\frac{0{,}174}{200}}=0{,}075\pm0{,}086$ : $[-0{,}011\,;0{,}161]$. L'écart n'est pas établi, mais il peut être important. 2. $\frac{3{,}84\times0{,}384}{0{,}0025}\approx591$.
+
+*Exercice 3.* 1. Tirages avec remise dans l'échantillon, de même taille. 2. $[0{,}31\,;0{,}41]$ ; la loi de l'indice est asymétrique, à cause des hauts revenus. 3. Non : c'est un biais, que le bootstrap reproduit.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le chômage a-t-il augmenté ? {.unnumbered}
+
+Selon l'Office national des statistiques, le taux de chômage en Algérie est passé de $9{,}9$ % en avril à $10{,}5$ % en septembre 2016 [@algerieeco2016]. L'enquête de septembre tire des **districts**, puis 24 ménages dans chacun : 21 840 ménages en tout, soit $80\,660$ personnes de 15 ans et plus [@ons2016]. Admettons qu'environ 33 000 d'entre elles soient actives, et que l'enquête d'avril ait eu la même taille et soit indépendante.
+
+1. Combien de districts a-t-on tirés ? Combien d'actifs par district, en moyenne ?
+2. On fait comme si les 33 000 actifs avaient été tirés un par un. Encadrer le taux de septembre, puis la hausse. Conclure.
+3. Dans un même district, les gens se ressemblent. Soit $Y_{ij}$ (1 si la personne $j$ du district $i$ est au chômage, 0 sinon), avec une corrélation $\rho$ entre deux personnes du même district, $M$ districts et $k$ personnes par district. Montrer que
+$$V(\hat p)=\frac{p(1-p)}{Mk}\,\big(1+(k-1)\rho\big).$$
+4. Le facteur $D=1+(k-1)\rho$ s'appelle l'**effet de plan**. Le calculer pour $\rho=0{,}05$. Reprendre la question 2.
+5. À partir de quelle valeur de $\rho$ la hausse annoncée n'est-elle plus établie ?
+6. Chez les femmes, le taux est passé de $16{,}5$ à $20{,}0$ %. Admettons 6 600 actives dans l'échantillon, soit 7 par district. Conclure, avec $\rho=0{,}05$.
+7. Vérifier par simulation la formule de la question 3, et trouver un intervalle correct qui n'utilise pas $\rho$.
+
+**Corrigé.**
+
+1. $\frac{21\,840}{24}=910$ districts, et $\frac{33\,000}{910}\approx36$ actifs par district.
+2. Septembre : $\sqrt{\frac{0{,}105\times0{,}895}{33\,000}}\approx0{,}17$ point ; $10{,}5\pm0{,}33$. Hausse : $0{,}6\pm1{,}96\sqrt{0{,}169^2+0{,}164^2}=0{,}6\pm0{,}46$, soit $[0{,}14\,;1{,}06]$. La hausse semble établie.
+3. $V\left(\sum_jY_{ij}\right)=k\,p(1-p)+k(k-1)\rho\,p(1-p)$. Les districts sont indépendants : on multiplie par $M$ et l'on divise par $(Mk)^2$.
+4. $D=1+35\times0{,}05=2{,}75$. Les marges sont multipliées par $\sqrt{2{,}75}\approx1{,}66$ : hausse de $0{,}6\pm0{,}77$, soit $[-0{,}17\,;1{,}37]$. **On ne peut plus conclure.** Les 33 000 actifs ne valent que 12 000 personnes tirées une par une.
+5. Il faut $0{,}46\sqrt D>0{,}6$, soit $D>1{,}7$ et $\rho>0{,}02$. Une ressemblance très faible suffit.
+6. $D=1+6\times0{,}05=1{,}3$. Erreurs-types : $0{,}49$ et $0{,}46$ point, avant correction. Hausse : $3{,}5\pm1{,}96\times0{,}67\times\sqrt{1{,}3}=3{,}5\pm1{,}5$. Elle est établie. Le chiffre global était incertain ; il cachait une hausse nette chez les femmes, et une stabilité chez les hommes.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+M <- 910; k <- 36; p <- 0.105; rho <- 0.05
+a <- p * (1 - rho) / rho; b <- (1 - p) * (1 - rho) / rho  # taux d'un district : loi beta
+set.seed(2016)
+une_enquete <- function() {
+  taux <- rbinom(M, k, rbeta(M, a, b)) / k                # M districts
+  c(p = mean(taux), naif = sqrt(mean(taux) * (1 - mean(taux)) / (M * k)),
+    grappes = sd(taux) / sqrt(M))                         # M taux, traites comme M mesures
+}
+s <- t(replicate(10000, une_enquete()))
+couvre <- function(e) mean(abs(s[, "p"] - p) <= 1.96 * e)
+D <- 1 + (k - 1) * rho
+round(100 * c(vraie_erreur = sd(s[, "p"]), formule = sqrt(p * (1 - p) / (M * k) * D),
+              naif = mean(s[, "naif"]), grappes = mean(s[, "grappes"])), 3)
+round(100 * c(couverture_naif = couvre(s[, "naif"]),
+              couverture_grappes = couvre(s[, "grappes"])), 1)
+#> vraie_erreur      formule         naif      grappes
+#>        0.280        0.281        0.169        0.281
+#>    couverture_naif couverture_grappes
+#>               76.4               94.8
+```
+
+7. La vraie erreur-type est $0{,}28$ point, comme le dit la formule ; le calcul naïf annonce $0{,}17$. Son intervalle « à 95 % » n'est juste que dans **76 %** des enquêtes. Le remède est simple : on calcule le taux de chaque district, et l'on traite ces 910 taux comme 910 mesures indépendantes. La couverture redevient $94{,}8$ %, sans rien savoir de $\rho$. Les économètres appellent cela des erreurs-types **groupées** (*clustered*).
+
+Les hypothèses sur les effectifs actifs, sur $\rho$ et sur l'enquête d'avril sont les nôtres, non celles de l'Office. La leçon ne dépend pas d'elles : un taux publié sans sa marge ne permet pas de dire s'il a bougé.
