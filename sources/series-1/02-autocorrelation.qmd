@@ -1,0 +1,764 @@
+# Autocorrélation {#sec-autocorrelation}
+
+Peut-on prévoir la bourse avec son passé ? Prenons l'indice allemand DAX, de 1991 à 1998 : 1 860 séances. Le cours d'un jour et celui de la veille ont une corrélation de $0{,}9996$. Cela semble formidable.
+
+Calculons plutôt ce qui intéresse un épargnant : la **variation** d'un jour à l'autre, en pourcentage. Sa corrélation avec celle de la veille est de $0{,}000$. Le passé ne dit rien sur le sens du mouvement suivant.
+
+L'affaire semble close. Élevons pourtant ces variations au **carré** : on oublie leur sens, on ne garde que leur taille. La mémoire réapparaît, et elle dure des semaines.
+
+::: {#fig-dax}
+```{=latex}
+\begin{tikzpicture}
+\begin{scope}
+\begin{axis}[sobre,width=.51\linewidth,height=58mm,xmin=0,xmax=21,ymin=-.08,ymax=.2,xtick={5,10,15,20},ytick={0,.1,.2},y tick label style={/pgf/number format/fixed},xlabel={écart en séances},title={\small\textbf{Les variations}}]
+\fill[peche](axis cs:0,-.0455)rectangle(axis cs:21,.0455);\addplot[encre,line width=.4pt]coordinates{(0,0)(21,0)};
+\addplot[ycomb,bleu,line width=2.4pt]coordinates{(1,-0.000)(2,-0.027)(3,-0.010)(4,0.000)(5,-0.032)(6,0.002)(7,-0.030)(8,-0.009)(9,0.023)(10,0.009)(11,0.056)(12,0.022)(13,0.018)(14,0.012)(15,-0.026)(16,0.010)(17,-0.046)(18,-0.009)(19,0.008)(20,0.028)};\end{axis}
+\end{scope}
+\begin{scope}[xshift=.5\linewidth]
+\begin{axis}[sobre,width=.51\linewidth,height=58mm,xmin=0,xmax=21,ymin=-.08,ymax=.2,xtick={5,10,15,20},ytick={0,.1,.2},y tick label style={/pgf/number format/fixed},xlabel={écart en séances},title={\small\textbf{Leurs carrés}}]
+\fill[peche](axis cs:0,-.0455)rectangle(axis cs:21,.0455);\addplot[encre,line width=.4pt]coordinates{(0,0)(21,0)};
+\addplot[ycomb,orange2,line width=2.4pt]coordinates{(1,0.079)(2,0.168)(3,0.075)(4,0.076)(5,0.053)(6,0.047)(7,0.065)(8,0.036)(9,0.018)(10,0.042)(11,0.029)(12,0.022)(13,0.041)(14,0.059)(15,0.052)(16,0.027)(17,0.027)(18,0.015)(19,0.043)(20,0.031)};\end{axis}
+\end{scope}
+\end{tikzpicture}
+```
+
+Autocorrélations du DAX, jusqu'à 20 séances d'écart. Dans la bande claire, une valeur peut être due au hasard.
+:::
+
+Trois questions suivent. D'où vient cette bande, et que vaut-elle ? Que lit-on dans la **forme** de ces bâtons ? Et comment comparer deux séries sans se laisser tromper, comme par les $0{,}9996$ du début ?
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La bande}\\ce que fait le hasard};
+\node[b](s) at (0,0){\textbf{Tous ensemble}\\le test de Ljung et Box};
+\node[b](r) at (5,0){\textbf{Lien partiel}\\enlever les intermédiaires};
+\node[b](m) at (5,-2.2){\textbf{Signatures}\\reconnaître AR et MA};
+\node[b](p) at (0,-2.2){\textbf{Non corrélé}\\ne veut pas dire indépendant};
+\node[b](t) at (-5,-2.2){\textbf{Deux séries}\\avance, retard, illusion};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Lire la mémoire d'une série, sans inventer.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.reperes titre="mesurer la mémoire"}
+**1900.** Louis Bachelier décrit le cours de la rente comme une marche au hasard [@bachelier1900].
+
+**1926.** Udny Yule étudie les corrélations « absurdes » entre séries temporelles [@yule1926].
+
+**1946.** Maurice Bartlett calcule la précision d'une autocorrélation estimée [@bartlett1946].
+
+**1953.** Maurice Kendall cherche une régularité dans les prix, semaine après semaine. Il ne trouve presque rien [@kendall1953].
+
+**1974.** Clive Granger et Paul Newbold avertissent les économètres : deux marches aléatoires sans lien donnent des régressions superbes [@grangernewbold1974].
+
+**1978.** Greta Ljung et George Box proposent le test qui porte leur nom [@ljungbox1978].
+:::
+
+```{=latex}
+\begin{portrait}{le hasard à la Bourse}{LB}{\textbf{Louis Bachelier}\\1870–1946\\[3pt]Le Havre, Paris, Besançon}\tcblower
+```
+
+Louis Bachelier arrive à la Sorbonne à 22 ans. Le 29 mars 1900, il y soutient une thèse sur la spéculation, devant Henri Poincaré. Il y décrit les cours par ce que l'on appellera le mouvement brownien, cinq ans avant Einstein. Le sujet surprend les mathématiciens ; la mention n'est qu'« honorable ». Il attend longtemps un poste stable. En 1926, sa candidature à Dijon échoue, en partie à cause d'une lecture trop rapide de Paul Lévy, qui crut y voir une erreur. Il obtient enfin une chaire à Besançon, en 1927. Les économistes ne le découvrent que bien après sa mort [@courtault2000; @mactutor_bachelier].
+
+**Dans ce chapitre.** Son hypothèse : les variations passées n'annoncent pas les suivantes.
+
+```{=latex}
+\end{portrait}
+```
+
+## La bande du hasard {#sec-bande}
+
+On calcule $\hat\rho(h)$ comme au chapitre 1. Le dessin de $\hat\rho(1),\hat\rho(2),\dots$ s'appelle un **corrélogramme**. Même pour un bruit blanc, ces nombres ne sont jamais exactement nuls. De combien s'écartent-ils ?
+
+::: {#thm-bande}
+## Autocorrélations d'un bruit indépendant
+
+Si les $X_t$ sont indépendantes et de même loi, de variance finie non nulle, alors, pour tout $H$ fixé, quand $n\to\infty$,
+$$\sqrt n\,\big(\hat\rho(1),\dots,\hat\rho(H)\big)\longrightarrow\mathcal N(0,I_H).$$
+Pour $n$ grand, chaque $\hat\rho(h)$ est donc dans $\pm\dfrac{1{,}96}{\sqrt n}$ avec une probabilité voisine de 95 %, et les différents $\hat\rho(h)$ sont à peu près indépendants.
+:::
+
+::: {.proof}
+*(L'idée ; le passage à la loi normale est admis.)* Remplaçons $\bar X$ par $\mu$, ce qui ne change pas la limite, et posons $e_t=X_t-\mu$. Le numérateur de $\hat\rho(h)$ est $\frac1n\sum_te_te_{t+h}$. Chaque produit a pour moyenne 0 et pour variance $E(e_t^2)E(e_{t+h}^2)=\sigma^4$. Deux produits **différents** sont non corrélés, car l'un des facteurs apparaît seul, et sa moyenne est nulle. La variance du numérateur est donc $\frac{(n-h)\sigma^4}{n^2}\approx\frac{\sigma^4}n$. Le dénominateur tend vers $\sigma^2$. Pour deux écarts $h\ne h'$, les produits sont encore non corrélés.
+:::
+
+*Pour le DAX*, $n=1\,859$ : la bande est $\pm\frac{1{,}96}{\sqrt{1\,859}}=\pm0{,}045$.
+
+**Et si la série a de la mémoire ?** Bartlett donne la formule générale. Retenons un cas : si la vraie autocorrélation est nulle après l'écart $m$, alors, pour $h>m$,
+$$V\big(\hat\rho(h)\big)\approx\frac1n\Big(1+2\sum_{k=1}^m\rho(k)^2\Big)\qquad\text{(admis).}$$
+La bande s'élargit. Une grande autocorrélation en entraîne d'autres, par ricochet.
+
+**Un piège de comptage.** Sur 20 bâtons, on en attend **un** hors de la bande, même s'il n'y a rien. Pour le DAX, deux sortent de peu, aux écarts 11 et 17. Personne n'a d'explication pour 11 séances. C'est ce que fait le hasard quand on regarde vingt fois.
+
+### Tous les écarts à la fois {#sec-ljung}
+
+::: {#prp-ljung}
+## Test de Ljung et Box
+
+Sous l'hypothèse d'un bruit indépendant,
+$$Q=n(n+2)\sum_{h=1}^H\frac{\hat\rho(h)^2}{n-h}$$
+suit à peu près la loi $\chi^2_H$ quand $n$ est grand. On rejette si $Q$ est trop grand.
+:::
+
+::: {.proof}
+D'après le [théorème @thm-bande], $n\sum\hat\rho(h)^2$ est à peu près une somme de $H$ carrés de variables normales réduites indépendantes. Le facteur $\frac{n+2}{n-h}$, qui tend vers 1, corrige le fait que $V(\hat\rho(h))$ est plus proche de $\frac{n-h}{n(n+2)}$ que de $\frac1n$ : l'approximation est meilleure pour $n$ modéré.
+:::
+
+*Pour le DAX*, avec $H=10$ : $Q=6{,}4$ pour les variations. Le seuil de $\chi^2_{10}$ est $18{,}3$ : rien. Pour leurs carrés, $Q=109$ : aucun doute possible.
+
+## Le lien partiel {#sec-partielle}
+
+Dans une autorégression, $\rho(2)=\varphi^2$ n'est pas nul. Avant-hier est pourtant sans effet **direct** : tout passe par hier. Il faut un outil qui enlève les intermédiaires. C'est l'idée de Frisch, Waugh et Lovell (*Régression linéaire*, chapitre 3).
+
+::: {#def-partielle}
+## Autocorrélation partielle
+
+Soit $(X_t)$ stationnaire et centré. On prévoit $X_t$ au mieux par ses $h$ valeurs précédentes :
+$$\varphi_{h1}X_{t-1}+\varphi_{h2}X_{t-2}+\dots+\varphi_{hh}X_{t-h},$$
+en minimisant l'erreur quadratique moyenne. L'**autocorrélation partielle** à l'écart $h$ est le dernier coefficient : $\alpha(h)=\varphi_{hh}$.
+:::
+
+::: {#prp-yw}
+## Équations de Yule et Walker
+
+Les coefficients de la meilleure prévision vérifient, pour $k=1,\dots,h$,
+$$\rho(k)=\varphi_{h1}\,\rho(k-1)+\varphi_{h2}\,\rho(k-2)+\dots+\varphi_{hh}\,\rho(k-h).$$
+En particulier, $\alpha(1)=\rho(1)$ et $\alpha(2)=\dfrac{\rho(2)-\rho(1)^2}{1-\rho(1)^2}$.
+:::
+
+::: {.proof}
+Au minimum, l'erreur de prévision est non corrélée à chaque $X_{t-k}$, comme un résidu à ses variables. On écrit $\operatorname{Cov}\big(X_t-\sum_j\varphi_{hj}X_{t-j},\,X_{t-k}\big)=0$, et l'on divise par $\gamma(0)$. Pour $h=1$ : $\rho(1)=\varphi_{11}$. Pour $h=2$ :
+$$\begin{cases}\rho(1)=\varphi_{21}+\varphi_{22}\,\rho(1)\\\rho(2)=\varphi_{21}\,\rho(1)+\varphi_{22}\end{cases}$$
+On tire $\varphi_{21}=\rho(1)(1-\varphi_{22})$, que l'on reporte.
+:::
+
+$\alpha(h)$ est aussi la corrélation entre $X_t$ et $X_{t-h}$, une fois retiré de chacun ce que les valeurs **entre** les deux expliquent ([exercice @exr-partielle]). On n'a pas besoin de résoudre un système à chaque fois : la récurrence de Durbin passe de $h-1$ à $h$ [@durbin1960],
+$$\varphi_{hh}=\frac{\rho(h)-\sum_{j=1}^{h-1}\varphi_{h-1,j}\,\rho(h-j)}{1-\sum_{j=1}^{h-1}\varphi_{h-1,j}\,\rho(j)},\qquad\varphi_{hj}=\varphi_{h-1,j}-\varphi_{hh}\,\varphi_{h-1,h-j}.$$
+
+*À la main.* Soit $\rho(1)=0{,}6$, $\rho(2)=0{,}24$ et $\rho(3)=0$.
+
+- $\varphi_{11}=0{,}6$.
+- $\varphi_{22}=\frac{0{,}24-0{,}36}{1-0{,}36}=-0{,}19$, puis $\varphi_{21}=0{,}6+0{,}19\times0{,}6=0{,}71$.
+- $\varphi_{33}=\frac{0-0{,}71\times0{,}24+0{,}19\times0{,}6}{1-0{,}71\times0{,}6+0{,}19\times0{,}24}=\frac{-0{,}056}{0{,}62}=-0{,}09$.
+
+L'autocorrélation partielle tombe vite : après le premier écart, il reste peu de lien direct.
+
+## Les signatures {#sec-signatures}
+
+::: {#thm-signatures}
+## Deux coupures
+
+1. Si $X_t=\varepsilon_t+\theta_1\varepsilon_{t-1}+\dots+\theta_q\varepsilon_{t-q}$, où $(\varepsilon_t)$ est un bruit blanc, alors $\rho(h)=0$ pour tout $h>q$.
+2. Si $(X_t)$ est stationnaire et $X_t=\varphi_1X_{t-1}+\dots+\varphi_pX_{t-p}+\varepsilon_t$, où $\varepsilon_t$ est non corrélé aux $X$ passés, alors $\alpha(p)=\varphi_p$ et $\alpha(h)=0$ pour tout $h>p$.
+:::
+
+::: {.proof}
+1. $X_t$ et $X_{t+h}$ n'ont alors aucun choc en commun.
+2. Soit $h\ge p$. La prévision $\varphi_1X_{t-1}+\dots+\varphi_pX_{t-p}+0\,X_{t-p-1}+\dots+0\,X_{t-h}$ a pour erreur $\varepsilon_t$, non corrélée aux $h$ valeurs passées : c'est donc la meilleure. Son dernier coefficient est $\varphi_p$ si $h=p$, et 0 si $h>p$.
+:::
+
+::: {#fig-signatures}
+```{=latex}
+\begin{tikzpicture}
+\pgfplotsset{sig/.style={sobre,width=.35\linewidth,height=37mm,xmin=0,xmax=10.8,ymin=-1.05,ymax=1.05,xtick=\empty,ytick={-1,0,1}}}
+\begin{scope}\begin{axis}[sig,title={\small AR(1), $\varphi=0{,}8$},ylabel={$\rho(h)$}]\addplot[encre,line width=.3pt]coordinates{(0,0)(10.8,0)};\addplot[ycomb,bleu,line width=2.4pt]coordinates{(1,0.800)(2,0.640)(3,0.512)(4,0.410)(5,0.328)(6,0.262)(7,0.210)(8,0.168)(9,0.134)(10,0.107)};\end{axis}\end{scope}
+\begin{scope}[xshift=.33\linewidth]\begin{axis}[sig,title={\small MA(1), $\theta=0{,}8$}]\addplot[encre,line width=.3pt]coordinates{(0,0)(10.8,0)};\addplot[ycomb,bleu,line width=2.4pt]coordinates{(1,0.488)(2,0.000)(3,0.000)(4,0.000)(5,0.000)(6,0.000)(7,0.000)(8,0.000)(9,0.000)(10,0.000)};\end{axis}\end{scope}
+\begin{scope}[xshift=.66\linewidth]\begin{axis}[sig,title={\small AR(2), $1{,}3$ et $-0{,}7$}]\addplot[encre,line width=.3pt]coordinates{(0,0)(10.8,0)};\addplot[ycomb,bleu,line width=2.4pt]coordinates{(1,0.765)(2,0.294)(3,-0.153)(4,-0.405)(5,-0.419)(6,-0.261)(7,-0.047)(8,0.122)(9,0.192)(10,0.164)};\end{axis}\end{scope}
+\begin{scope}[yshift=-31mm]\begin{axis}[sig,ylabel={$\alpha(h)$}]\addplot[encre,line width=.3pt]coordinates{(0,0)(10.8,0)};\addplot[ycomb,orange2,line width=2.4pt]coordinates{(1,0.800)(2,-0.000)(3,0.000)(4,0.000)(5,0.000)(6,-0.000)(7,0.000)(8,-0.000)(9,0.000)(10,0.000)};\end{axis}\end{scope}
+\begin{scope}[xshift=.33\linewidth,yshift=-31mm]\begin{axis}[sig]\addplot[encre,line width=.3pt]coordinates{(0,0)(10.8,0)};\addplot[ycomb,orange2,line width=2.4pt]coordinates{(1,0.488)(2,-0.312)(3,0.221)(4,-0.165)(5,0.127)(6,-0.099)(7,0.078)(8,-0.062)(9,0.049)(10,-0.039)};\end{axis}\end{scope}
+\begin{scope}[xshift=.66\linewidth,yshift=-31mm]\begin{axis}[sig]\addplot[encre,line width=.3pt]coordinates{(0,0)(10.8,0)};\addplot[ycomb,orange2,line width=2.4pt]coordinates{(1,0.765)(2,-0.700)(3,-0.000)(4,-0.000)(5,-0.000)(6,0.000)(7,-0.000)(8,0.000)(9,0.000)(10,0.000)};\end{axis}\end{scope}
+\end{tikzpicture}
+```
+
+Valeurs théoriques, pour les écarts de 1 à 10. En bleu, l'autocorrélation ; en orange, l'autocorrélation partielle. Chaque modèle coupe net d'un côté, et s'efface doucement de l'autre.
+:::
+
+| | autocorrélation $\rho(h)$ | partielle $\alpha(h)$ |
+|:------------------------|:------------------------------|:------------------------------|
+| moyenne mobile, ordre $q$ | **coupe** après $q$ | s'efface peu à peu |
+| autorégression, ordre $p$ | s'efface peu à peu | **coupe** après $p$ |
+| série non stationnaire | descend très lentement | proche de 1 au premier écart |
+
+Sur de vraies données, les bâtons « nuls » sont seulement petits. Pour $\hat\alpha(h)$ après la coupure, la bande est encore $\pm\frac{1{,}96}{\sqrt n}$ (admis).
+
+## Non corrélé ne veut pas dire indépendant {#sec-independant}
+
+Le DAX l'a montré. Ses variations sont presque un bruit blanc. Mais leurs **carrés** sont corrélés : après une journée agitée, le lendemain l'est souvent aussi. Le sens est imprévisible ; l'**ampleur** ne l'est pas. C'est l'une des régularités les mieux établies de la finance [@cont2001].
+
+Ce fait abîme le [théorème @thm-bande], qui supposait l'indépendance. Pour un bruit blanc quelconque, la preuve donne encore
+$$V\big(\hat\rho(h)\big)\approx\frac1n\,\frac{E(e_t^2e_{t+h}^2)}{\sigma^4},$$
+si les produits $e_te_{t+h}$ restent non corrélés entre eux. Quand les agitations se suivent, le numérateur dépasse $\sigma^4$, et la bande **s'élargit**. On l'estime par
+$$\pm1{,}96\,\frac{\sqrt{\sum_te_t^2e_{t+h}^2}}{\sum_te_t^2}.$$
+C'est la même correction que les erreurs-types robustes de White.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/dax.csv")
+x <- 100 * diff(log(d$dax)); n <- length(x); e <- x - mean(x)
+autocor <- function(e, H)
+  sapply(1:H, function(h) sum(e[1:(n - h)] * e[(1 + h):n]) / sum(e^2))
+partielle <- function(r) {                              # recurrence de Durbin
+  f <- r[1]; a <- f
+  for (h in 2:length(r)) {
+    s <- (r[h] - sum(f * r[(h - 1):1])) / (1 - sum(f * r[1:(h - 1)]))
+    f <- c(f - s * rev(f), s); a <- c(a, s)
+  }
+  a
+}
+r <- autocor(e, 20)
+max(abs(partielle(r) - pacf(x, 20, plot = FALSE)$acf))  # la fonction de R
+bande <- 1.96 / sqrt(n)
+robuste <- 1.96 * sapply(1:20, function(h)
+  sqrt(sum(e[1:(n - h)]^2 * e[(1 + h):n]^2)) / sum(e^2))
+round(rbind(rho = r, robuste)[, c(1, 2, 5, 11, 17)], 3)
+c(bande = round(bande, 3), sortent = sum(abs(r) > bande),
+  sortent_robuste = sum(abs(r) > robuste))
+ljung <- function(r, H) {
+  Q <- n * (n + 2) * sum(r[1:H]^2 / (n - 1:H)); c(Q = Q, p = 1 - pchisq(Q, H))
+}
+carres <- e^2 - mean(e^2)
+round(rbind(variations = ljung(r, 10), carres = ljung(autocor(carres, 10), 10),
+            fonction_R = unlist(Box.test(x, 10, "Ljung")[c("statistic", "p.value")])), 4)
+#> [1] 1.457168e-16
+#>          [,1]   [,2]   [,3]  [,4]   [,5]
+#> rho     0.000 -0.027 -0.032 0.056 -0.046
+#> robuste 0.058  0.070  0.054 0.050  0.050
+#>           bande         sortent sortent_robuste
+#>           0.045           2.000           1.000
+#>                   Q      p
+#> variations   6.3656 0.7837
+#> carres     108.7109 0.0000
+#> fonction_R   6.3656 0.7837
+```
+
+La récurrence de Durbin, en quatre lignes, donne les mêmes nombres que la fonction de R. Avec la bande robuste, il ne reste **qu'un** bâton dehors sur vingt : exactement ce que l'on attend du hasard.
+
+Bachelier avait donc raison, à peu près, sur le sens des mouvements. Il ne faut pourtant pas conclure trop vite que « le marché est parfait ». L'absence de corrélation est ce qu'un marché efficace devrait produire ; elle ne prouve pas qu'il le soit. Et les carrés, avec $Q=109$, disent que le hasard de la bourse n'a pas toujours la même **force**.
+
+## Deux séries {#sec-croisee}
+
+::: {#def-croisee}
+## Corrélation croisée
+
+Deux processus $(X_t)$ et $(Y_t)$ sont **conjointement stationnaires** si chacun l'est, et si $\operatorname{Cov}(X_t,Y_{t+h})$ ne dépend que de $h$. On note
+$$\rho_{XY}(h)=\operatorname{Corr}(X_t,Y_{t+h}).$$
+:::
+
+Attention à l'ordre : ici, pour $h>0$, $X$ est **en avance** sur $Y$. Cette fonction n'est pas symétrique. Un sommet en $h=2$ suggère que $X$ annonce $Y$ deux périodes plus tôt.
+
+Mais comment juger ce sommet ? Avec la bande habituelle, on se trompe.
+
+::: {#prp-croisee}
+## Deux séries sans lien
+
+Soit $(X_t)$ et $(Y_t)$ deux processus stationnaires, centrés, indépendants l'un de l'autre, dont les autocorrélations ont des produits de somme absolument convergente. Alors
+$$V\Big(\frac1n\sum_{t=1}^n\frac{X_tY_t}{\sqrt{\gamma_X(0)\gamma_Y(0)}}\Big)\approx\frac1n\sum_{h=-\infty}^{\infty}\rho_X(h)\,\rho_Y(h).$$
+:::
+
+::: {.proof}
+$W_t=X_tY_t$ est stationnaire, centré, d'autocovariance $\gamma_X(h)\gamma_Y(h)$ : c'était l'exercice 3 de l'examen du chapitre 1. On applique le théorème sur la variance d'une moyenne ([théorème @thm-moyenne]).
+:::
+
+Si **une seule** des deux séries est un bruit blanc, la somme vaut 1 : la bande ordinaire est bonne. Si les deux ont de la mémoire, elle est trop étroite. Pour deux autorégressions de même $\varphi$, la somme vaut $\frac{1+\varphi^2}{1-\varphi^2}$ : $1{,}7$ pour $\varphi=0{,}5$, et $9{,}5$ pour $\varphi=0{,}9$. Pour deux marches aléatoires, elle n'existe plus.
+
+En 1926, Yule donne un exemple devenu célèbre : en Angleterre, la part des mariages à l'église et la mortalité baissent ensemble pendant des décennies, avec une corrélation de $0{,}95$ [@yule1926]. Personne ne croit que l'un cause l'autre. Mesurons l'illusion.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1926)
+n, B = 100, 5000
+
+def serie(phi):
+    """B series de n dates ; on jette les 200 premieres, sauf pour la marche."""
+    debut = 200 if phi < 1 else 0
+    eps = rng.normal(size=(B, n + debut))
+    x = np.zeros((B, n + debut))
+    x[:, 0] = eps[:, 0]
+    for t in range(1, n + debut):
+        x[:, t] = phi * x[:, t - 1] + eps[:, t]
+    return x[:, debut:]
+
+def corr(x, y):
+    a = x - x.mean(1, keepdims=True); b = y - y.mean(1, keepdims=True)
+    return (a * b).sum(1) / np.sqrt((a**2).sum(1) * (b**2).sum(1))
+
+print("deux series SANS lien, n = 100")
+print(" phi   'significatif' (%)   avec la bonne bande   sur les differences   |r| > 0.7")
+for phi in (0, 0.5, 0.9, 1):
+    x, y = serie(phi), serie(phi)
+    r = corr(x, y); d = corr(np.diff(x), np.diff(y))
+    large = np.sqrt((1 + phi**2) / (1 - phi**2)) if phi < 1 else np.nan
+    bonne = "%21s" % "-"
+    if phi < 1:
+        bonne = "%21.1f" % (100 * np.mean(np.abs(r) > 1.96 * large / 10))
+    print("%4.1f %14.1f %s %18.1f %16.1f" % (phi, 100 * np.mean(np.abs(r) > 0.196), bonne,
+          100 * np.mean(np.abs(d) > 1.96 / np.sqrt(99)), 100 * np.mean(np.abs(r) > 0.7)))
+#> deux series SANS lien, n = 100
+#>  phi   'significatif' (%)   avec la bonne bande   sur les differences   |r| > 0.7
+#>  0.0            5.1                   5.1               11.4              0.0
+#>  0.5           12.0                   4.3                7.3              0.0
+#>  0.9           49.6                   1.2                5.2              0.3
+#>  1.0           76.3                     -                5.2             16.9
+```
+
+La première colonne est l'illusion de Yule. Sans mémoire, on se trompe 5 fois sur 100. Avec $\varphi=0{,}9$, une fois sur **deux**. Pour deux marches aléatoires, trois fois sur quatre ; et une fois sur six, la corrélation dépasse même $0{,}7$.
+
+La bande corrigée répare le cas $\varphi=0{,}5$. Pour $\varphi=0{,}9$, elle est trop prudente : avec 100 dates, l'approximation est encore grossière. Travailler sur les **différences** ramène près de 5 % quand la mémoire est forte. Mais ce n'est pas un remède universel : si les séries étaient déjà des bruits blancs, on différencie une fois de trop, et l'on se trompe 11 fois sur 100.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.attention titre="ce qui monte ensemble"}
+Deux séries qui ont chacune une tendance sont **toujours** corrélées. La population de l'Algérie et le nombre de téléphones dans le monde le sont. Avant de comparer deux séries, on compare leurs **variations**, ou l'on prouve que l'écart entre elles est stationnaire : ce sera la cointégration, dans *Séries temporelles II*.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.application titre="indicateurs avancés, mémoire des réseaux"}
+**En économétrie.** Les **indicateurs avancés** se cherchent avec la corrélation croisée : permis de construire, commandes, enquêtes auprès des entreprises. On « blanchit » d'abord l'une des séries par une autorégression, puis on applique le même filtre à l'autre : la bande ordinaire redevient valable. Autre usage : les résidus d'un modèle doivent passer le test de Ljung et Box, sinon il reste quelque chose à expliquer.
+
+**En intelligence artificielle.** Un réseau récurrent ou un *transformer* reçoit une fenêtre du passé. Quelle longueur choisir ? Le corrélogramme donne un premier avis, gratuit. Et comme pour le DAX, l'absence de corrélation ne ferme pas la porte : un modèle non linéaire peut prévoir l'ampleur, là où un modèle linéaire du sens échoue.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Question | Outil | Repère |
+|:----------------------------------|:-----------------------------|:---------------------------|
+| lien à l'écart $h$ ? | $\hat\rho(h)$ | $\pm1{,}96/\sqrt n$, si indépendance |
+| dispersion variable ? | bande robuste | plus large |
+| une mémoire, à un écart quelconque ? | $Q$ de Ljung et Box | $\chi^2_H$ |
+| lien direct à l'écart $h$ ? | $\hat\alpha(h)$ | $\pm1{,}96/\sqrt n$ |
+| l'ampleur a-t-elle une mémoire ? | $\hat\rho(h)$ des carrés | $\pm1{,}96/\sqrt n$ |
+| une série annonce-t-elle l'autre ? | corrélation croisée | $\pm1{,}96\sqrt{\frac1n\sum\rho_X\rho_Y}$ |
+
+::: {.retenir titre="lire un corrélogramme"}
+**1.** Une descente très lente : la série n'est pas stationnaire, on la différencie. **2.** Une coupure dans $\hat\rho$ : moyenne mobile. Une coupure dans $\hat\alpha$ : autorégression. **3.** Sur vingt bâtons, un dehors est normal. **4.** Regarder aussi les carrés. **5.** Ne jamais corréler deux séries en niveau sans réfléchir.
+:::
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer
+
+::: {#exr-bande400}
+## Quatre bâtons
+
+Avec $n=400$, on trouve $\hat\rho(1)=0{,}12$ ; $\hat\rho(2)=-0{,}05$ ; $\hat\rho(3)=0{,}08$ ; $\hat\rho(4)=0{,}02$.
+
+1. Calculer la bande à 95 %. Qui en sort ?
+2. Calculer $Q$ de Ljung et Box ($\chi^2_4$ à 95 % : $9{,}49$).
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\pm0{,}098$ : seul $\hat\rho(1)$ sort. 2. $400\times402\times\big(\frac{0{,}0144}{399}+\frac{0{,}0025}{398}+\frac{0{,}0064}{397}+\frac{0{,}0004}{396}\big)=9{,}6$. 3. On rejette de peu : il y a une petite mémoire, surtout au premier écart.
+:::
+
+::: {#exr-pacf2}
+## Direct ou indirect ?
+
+1. $\rho(1)=0{,}7$ et $\rho(2)=0{,}49$. Calculer $\alpha(2)$. Quel modèle soupçonner ?
+2. $\rho(1)=0{,}4$ et $\rho(2)=0$. Même question.
+3. $\rho(1)=0{,}5$ et $\rho(2)=0{,}6$. Même question.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $0$ : tout passe par hier, AR(1). 2. $\frac{-0{,}16}{0{,}84}=-0{,}19$ : l'autocorrélation coupe, c'est un MA(1). 3. $\frac{0{,}6-0{,}25}{0{,}75}=0{,}47$ : avant-hier a un effet direct, AR(2) au moins.
+:::
+
+::: {#exr-ywar2}
+## Une autorégression d'ordre 2
+
+$X_t=0{,}5X_{t-1}+0{,}3X_{t-2}+\varepsilon_t$ est stationnaire.
+
+1. Écrire les équations de Yule et Walker, et calculer $\rho(1)$, $\rho(2)$, $\rho(3)$.
+2. Donner $\alpha(1)$, $\alpha(2)$ et $\alpha(3)$.
+3. Vérifier $\alpha(2)$ avec la formule.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\rho(1)=0{,}5+0{,}3\rho(1)$, donc $\rho(1)=0{,}714$ ; $\rho(2)=0{,}5\times0{,}714+0{,}3=0{,}657$ ; $\rho(3)=0{,}5\times0{,}657+0{,}3\times0{,}714=0{,}543$. 2. $0{,}714$ ; $0{,}3$ ; $0$. 3. $\frac{0{,}657-0{,}510}{1-0{,}510}=0{,}30$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bartlettma}
+## Une bande qui s'élargit
+
+Une moyenne mobile d'ordre 1 a $\rho(1)=0{,}5$. On a $n=100$.
+
+1. Calculer l'écart-type de $\hat\rho(h)$ pour $h\ge2$.
+2. On trouve $\hat\rho(2)=-0{,}22$. Est-ce surprenant ?
+3. Qu'aurait-on conclu avec la bande ordinaire ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\sqrt{\frac{1+2\times0{,}25}{100}}=0{,}122$. 2. Non : $\frac{0{,}22}{0{,}122}=1{,}8$. 3. $0{,}22>0{,}196$ : une fausse découverte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-croise1}
+## Glaces et noyades
+
+Deux séries mensuelles, $n=120$, ont une corrélation de $0{,}30$. Chacune a une autocorrélation voisine de $0{,}8^h$.
+
+1. Calculer le test ordinaire.
+2. Calculer $\frac{1+\varphi^2}{1-\varphi^2}$ et refaire le test.
+3. Le lien serait-il causal si le second test rejetait ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $0{,}30\sqrt{120}=3{,}3$ : « très significatif ». 2. $\frac{1{,}64}{0{,}36}=4{,}56$ ; $\frac{3{,}3}{\sqrt{4{,}56}}=1{,}5$ : rien d'établi. 3. Non : une cause commune, comme la chaleur de l'été, suffit.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interpréter
+
+::: {#exr-onze}
+## L'effet du onzième jour
+
+Un site financier écrit : « Notre étude de 20 écarts le prouve : une hausse du DAX est suivie d'une hausse onze séances plus tard ($\hat\rho=0{,}056$, seuil $0{,}045$). »
+
+1. Combien d'écarts dépasseraient le seuil par hasard ?
+2. Quel seuil faudrait-il, avec la correction de Bonferroni ? ($z=3{,}02$)
+3. Même réel, cet effet serait-il utile ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un sur vingt, en moyenne.
+2. $\frac{3{,}02}{\sqrt{1\,859}}=0{,}070$ : on en est loin. La bande robuste, plus large, donne à elle seule $0{,}050$.
+3. $0{,}056^2=0{,}003$ : il expliquerait 0,3 % de la variation. Les frais de transaction coûteraient sans doute davantage.
+:::
+
+::: {#exr-residus2}
+## Un modèle fini ?
+
+Un étudiant prévoit une inflation mensuelle. Les résidus ont $\hat\rho(1)=0{,}02$, $\hat\rho(2)=0{,}03$, $\hat\rho(12)=0{,}41$, avec $n=240$.
+
+1. Que manque-t-il au modèle ?
+2. Pourquoi regarder seulement les premiers écarts aurait-il trompé ?
+3. Quel $H$ conseiller pour Ljung et Box ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La saison : chaque mois ressemble au même mois de l'année précédente.
+2. La mémoire courte est bien traitée ; la mémoire annuelle est ailleurs.
+3. Au moins 24 pour des données mensuelles, afin de couvrir deux années.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-trafic}
+## L'application et les ventes
+
+Depuis trois ans, les ventes d'un magasin et le nombre d'utilisateurs de son application montent ensemble. La corrélation est de $0{,}93$. « L'application fait vendre. »
+
+1. Que dire de cette corrélation ?
+2. Que calculer à la place ?
+3. Quelle expérience trancherait ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Deux séries qui ont une tendance sont corrélées, même sans aucun lien.
+2. La corrélation des **variations** mensuelles, avec avance et retard, et une bande corrigée.
+3. Lancer l'application dans quelques villes tirées au sort, et comparer.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-partielle] | Projection | Pourquoi « partielle » |
+| [-@exr-carre] | Contre-exemple | Un bruit blanc prévisible |
+| [-@exr-pacfma] | Récurrence | La queue d'une moyenne mobile |
+| [-@exr-biais] | Somme nulle | Un corrélogramme penche vers le bas |
+| [-@exr-blanchir] | Filtre | Blanchir avant de comparer |
+
+::: {#exr-partielle}
+## Pourquoi « partielle »
+
+Soit $U=X_t-\rho(1)X_{t-1}$ et $V=X_{t-2}-\rho(1)X_{t-1}$, avec $\gamma(0)=1$.
+
+1. Montrer que $U$ et $V$ sont ce qui reste de $X_t$ et de $X_{t-2}$ quand on en retire l'effet linéaire de $X_{t-1}$.
+2. Calculer $\operatorname{Corr}(U,V)$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\operatorname{Cov}(U,X_{t-1})=\rho(1)-\rho(1)=0$ ; de même pour $V$, car la covariance est symétrique.
+2. $\operatorname{Cov}(U,V)=\operatorname{Cov}(U,X_{t-2})=\rho(2)-\rho(1)^2$, et $V(U)=V(V)=1-\rho(1)^2$.
+3. Le quotient est $\alpha(2)$. La preuve générale est celle du théorème de Frisch, Waugh et Lovell.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-carre}
+## Un bruit blanc prévisible
+
+Soit $(Z_t)$ des variables indépendantes de loi $\mathcal N(0,1)$, et $X_t=Z_tZ_{t-1}$.
+
+1. Montrer que $(X_t)$ est un bruit blanc.
+2. Calculer $\operatorname{Cov}(X_t^2,X_{t-1}^2)$. On rappelle que $E(Z^4)=3$.
+3. Que peut-on prévoir de $X_t$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $E(X_t)=0$, $V(X_t)=1$, $E(X_tX_{t-1})=E(Z_t)E(Z_{t-1}^2)E(Z_{t-2})=0$ ; au-delà, elles sont indépendantes.
+2. $E(Z_t^2Z_{t-1}^4Z_{t-2}^2)-1=3-1=2$. La variance de $X_t^2$ est $9-1=8$ : la corrélation est $\frac14$.
+3. Son ampleur, et non son signe. C'est, en petit, le comportement du DAX.
+:::
+
+::: {#exr-pacfma}
+## La queue d'une moyenne mobile
+
+Une moyenne mobile d'ordre 1 a $\rho(1)=r$ et $\rho(h)=0$ ensuite.
+
+1. Calculer $\alpha(2)$ et $\alpha(3)$ avec la récurrence de Durbin.
+2. Faire le calcul pour $r=0{,}4$.
+3. Pourquoi l'autocorrélation partielle ne s'annule-t-elle pas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\alpha(2)=\frac{-r^2}{1-r^2}$. Puis $\varphi_{21}=\frac r{1-r^2}$, et $\alpha(3)=\frac{-\varphi_{22}\,r}{1-\varphi_{21}\,r}=\frac{r^3}{1-2r^2}$.
+2. $0{,}4$ ; $-0{,}19$ ; $\frac{0{,}064}{0{,}68}=0{,}094$ : le signe alterne et la taille diminue.
+3. Le choc $\varepsilon_{t-1}$ n'est pas observé. On le reconstitue avec **tout** le passé, d'où des coefficients qui ne finissent jamais.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-biais}
+## Un corrélogramme penche vers le bas
+
+1. Rappeler pourquoi $\sum_{h=1}^{n-1}\hat\rho(h)=-\frac12$, pour toute série.
+2. En déduire que $\hat\rho$ ne peut pas ressembler à $0{,}95^h$ jusqu'au bout.
+3. Pour un bruit indépendant, $E(\hat\rho(h))\approx-\frac1n$. Est-ce cohérent ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\hat\gamma(0)+2\sum_{h\ge1}\hat\gamma(h)=0$ (chapitre 1) ; on divise par $\hat\gamma(0)$.
+2. La somme de $0{,}95^h$ vaut 19. Les valeurs estimées sont donc trop petites, et deviennent négatives : la mémoire est **sous-estimée** dans les courts échantillons.
+3. Oui : avec les poids exacts $\frac{n-h}{n(n-1)}$, la somme sur $h$ donne $-\frac12$.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-blanchir}
+## Blanchir
+
+$X_t=\varphi X_{t-1}+u_t$, où $(u_t)$ est un bruit blanc, et $Y_t=bX_{t-2}+v_t$, où $(v_t)$ est stationnaire et indépendant de $(X_t)$.
+
+1. Calculer $\operatorname{Cov}(X_t,Y_{t+h})$. À quels écarts est-elle non nulle ?
+2. On pose $\tilde Y_t=Y_t-\varphi Y_{t-1}$. Calculer $\operatorname{Cov}(u_t,\tilde Y_{t+h})$.
+3. Quel est l'intérêt ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $b\,\gamma_X(h-2)=b\,\gamma_X(0)\,\varphi^{|h-2|}$ : à **tous** les écarts, avec un sommet en 2.
+2. $\tilde Y_t=bu_{t-2}+v_t-\varphi v_{t-1}$ : la covariance vaut $b\sigma_u^2$ si $h=2$, et 0 sinon.
+3. Le vrai délai apparaît seul. Et puisque $(u_t)$ est un bruit blanc, la bande ordinaire est valable.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Pour un bruit indépendant, $\hat\rho(1)$ est exactement nul.
+2. Sur 40 bâtons, deux hors de la bande n'ont rien d'étonnant.
+3. L'autocorrélation d'un AR(1) coupe après l'écart 1.
+4. L'autocorrélation partielle d'un AR(2) est nulle à l'écart 3.
+5. Un bruit blanc est toujours imprévisible.
+6. Deux séries indépendantes ont une corrélation estimée proche de 0, quelles qu'elles soient.
+7. Un corrélogramme qui descend très lentement suggère de différencier.
+8. Si $X$ annonce $Y$, alors $X$ cause $Y$.
+
+**Corrigé.** 1. Faux : de l'ordre de $\frac1{\sqrt n}$. 2. Vrai. 3. Faux : c'est la partielle. 4. Vrai. 5. Faux : son ampleur peut se prévoir. 6. Faux : pas les marches aléatoires. 7. Vrai. 8. Faux : les ventes de parapluies annoncent l'orage.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Pour $n=225$, on trouve $\hat\rho(1)=0{,}50$ ; $\hat\rho(2)=0{,}40$ ; $\hat\rho(3)=0{,}30$.
+
+1. Calculer la bande ordinaire. (3 points)
+2. Calculer $\hat\alpha(2)$ et $\hat\alpha(3)$. (9 points)
+3. Quel modèle proposer ? (4 points)
+4. Écrire la meilleure prévision de $X_t$ avec ses deux valeurs précédentes, si la moyenne est 10. (4 points)
+
+**Corrigé.** 1. $\pm0{,}131$. 2. $\hat\alpha(2)=\frac{0{,}40-0{,}25}{0{,}75}=0{,}20$ ; $\varphi_{21}=0{,}5-0{,}2\times0{,}5=0{,}40$ ; $\hat\alpha(3)=\frac{0{,}30-0{,}40\times0{,}40-0{,}20\times0{,}50}{1-0{,}40\times0{,}50-0{,}20\times0{,}40}=\frac{0{,}04}{0{,}72}=0{,}06$. 3. AR(2) : les deux premières partielles sortent de la bande, pas la troisième. 4. $10+0{,}40\,(X_{t-1}-10)+0{,}20\,(X_{t-2}-10)$.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Voici les premiers bâtons de trois séries, avec $n=400$ (bande : $0{,}10$).
+
+| Série | $\hat\rho(1)$ | $\hat\rho(2)$ | $\hat\rho(3)$ | $\hat\rho(4)$ | $\hat\alpha(1)$ | $\hat\alpha(2)$ | $\hat\alpha(3)$ |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| A | 0,99 | 0,98 | 0,97 | 0,96 | 0,99 | −0,01 | 0,00 |
+| B | −0,45 | 0,03 | −0,02 | 0,04 | −0,45 | −0,22 | −0,12 |
+| C | 0,79 | 0,63 | 0,49 | 0,38 | 0,79 | 0,02 | −0,02 |
+
+1. Proposer un modèle pour chacune. (3 points)
+2. Que faire de A avant toute autre chose ? (1 point)
+3. Donner les coefficients de B et de C. Pour B, on choisira $|\theta|<1$. (4 points)
+
+**Exercice 2 (6 points).** 1. Montrer que $Q$ de Ljung et Box est plus grand que $n\sum\hat\rho(h)^2$. (2 points) 2. Un modèle autorégressif d'ordre $p$ a été ajusté. Pourquoi compare-t-on le $Q$ des résidus à $\chi^2_{H-p}$, et non à $\chi^2_H$ ? (2 points) 3. $n=100$, $H=10$, $p=2$, $Q=14$ ($\chi^2_8$ : $15{,}5$ ; $\chi^2_{10}$ : $18{,}3$). Conclure. (2 points)
+
+**Exercice 3 (6 points).** $(X_t)$ et $(Y_t)$ sont deux marches aléatoires indépendantes. 1. Montrer que $\nabla X_t$ et $\nabla Y_t$ sont deux bruits blancs indépendants. (2 points) 2. Quelle corrélation peut-on tester avec la bande ordinaire ? (2 points) 3. Un chercheur trouve $r=0{,}85$ entre deux prix, et $0{,}04$ entre leurs variations, avec $n=300$. Conclure. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. A : non stationnaire, sans doute une marche aléatoire. B : MA(1), car $\hat\rho$ coupe. C : AR(1), car $\hat\alpha$ coupe. 2. La différencier. 3. C : $\varphi\approx0{,}79$. B : $\frac\theta{1+\theta^2}=-0{,}45$, soit $0{,}45\theta^2+\theta+0{,}45=0$ ; $\theta=\frac{-1+\sqrt{0{,}19}}{0{,}90}=-0{,}63$.
+
+*Exercice 2.* 1. $\frac{n+2}{n-h}>1$. 2. Les $p$ coefficients ont été choisis pour rendre les résidus peu corrélés : on perd $p$ degrés de liberté. 3. $14<15{,}5$ : rien contre le modèle.
+
+*Exercice 3.* 1. Ce sont les chocs. 2. Celle des différences. 3. Rien ne lie leurs variations : la bande est $0{,}113$. La corrélation des niveaux est une illusion de tendance ; elle ne prouve rien.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la croissance annonce-t-elle le chômage ? {.unnumbered}
+
+On reprend les données américaines, de 1950 à 2000 [@aer]. $g_t$ est la croissance trimestrielle du PIB, en pourcentage ; $u_t$ est la **variation** du taux de chômage, en points. $n=203$.
+
+| $h$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:-------------------------------|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
+| $\hat\rho(h)$, croissance | 0,35 | 0,16 | 0,01 | −0,08 | −0,15 | −0,07 |
+| $\hat\alpha(h)$, croissance | 0,35 | 0,04 | −0,07 | −0,08 | −0,11 | 0,04 |
+| $\hat\rho(h)$, chômage | 0,60 | 0,24 | −0,01 | −0,18 | −0,16 | −0,08 |
+| $\hat\alpha(h)$, chômage | 0,60 | −0,19 | −0,10 | −0,14 | 0,08 | 0,01 |
+
+::: {#fig-okun}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=54mm,xmin=-6.8,xmax=6.8,ymin=-.85,ymax=.35,xtick={-6,-4,...,6},ytick={-.8,-.4,0},xlabel={écart $h$, en trimestres}]
+\fill[peche](axis cs:-6.8,-.176)rectangle(axis cs:6.8,.176);\addplot[encre,line width=.4pt]coordinates{(-6.8,0)(6.8,0)};
+\addplot[ycomb,bleu,line width=4pt]coordinates{(-6,0.090)(-5,0.147)(-4,0.214)(-3,0.086)(-2,-0.030)(-1,-0.357)(-0,-0.716)(1,-0.592)(2,-0.370)(3,-0.169)(4,0.058)(5,0.168)(6,0.045)};
+\node[font=\small,anchor=south]at(axis cs:3.6,.18){la croissance est en avance};
+\end{axis}
+\end{tikzpicture}
+```
+
+Corrélation entre $g_t$ et $u_{t+h}$. La bande tient compte de la mémoire des deux séries.
+:::
+
+1. Calculer la bande ordinaire. Proposer un modèle pour $g_t$.
+2. Retrouver $\hat\alpha(2)$ pour $u_t$ par la formule.
+3. L'autocorrélation de $u_t$ a une allure de vague : positive, puis négative. Que raconte-t-elle ?
+4. Sans lien entre les deux séries, $\sum\rho_g(h)\rho_u(h)$, sur tous les écarts positifs, négatifs et nul, vaut environ $1{,}63$. Calculer la bande de la figure.
+5. Lire la figure : $-0{,}72$ en $h=0$ ; $-0{,}59$ en $h=1$ ; $-0{,}37$ en $h=2$ ; $-0{,}36$ en $h=-1$ ; $-0{,}03$ en $h=-2$. Qui annonce qui ?
+6. Entre les **niveaux** du chômage et du logarithme du PIB, la corrélation est de $+0{,}32$. Un étudiant conclut : « plus un pays est riche, plus il a de chômeurs. » Répondre.
+
+**Corrigé.**
+
+1. $\pm\frac{1{,}96}{\sqrt{203}}=\pm0{,}138$. $\hat\alpha$ coupe après 1 : une autorégression d'ordre 1, avec $\varphi\approx0{,}35$.
+2. $\frac{0{,}24-0{,}36}{1-0{,}36}=-0{,}19$.
+3. Une hausse du chômage continue pendant un ou deux trimestres, puis se retourne au bout d'un an environ : c'est le rythme des récessions.
+4. $1{,}96\sqrt{\frac{1{,}63}{203}}=0{,}176$.
+5. La figure penche à droite : la corrélation reste forte pour $h=1$ et $h=2$. Un trimestre de forte croissance est suivi d'une baisse du chômage pendant deux trimestres. Dans l'autre sens, le lien disparaît vite, et $h=-1$ peut venir de la seule mémoire des séries. La croissance **annonce** le chômage : les entreprises attendent avant d'embaucher. C'est la relation d'Okun, avec un délai.
+6. Le PIB monte sans cesse, et le chômage a été plus haut dans les années 1970 et 1980 que dans les années 1950 : deux mouvements lents, sans lien direct. Avec la bande ordinaire, $0{,}32$ paraît très significatif ; c'est le piège de Yule. Les variations disent le contraire, avec $-0{,}72$.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/macro_usa.csv")
+g <- 100 * diff(log(d$pib)); u <- diff(d$chomage); n <- length(g)
+rho <- function(x, H) acf(x, H, plot = FALSE)$acf[-1]
+round(rbind(rho_g = rho(g, 6), alpha_g = pacf(g, 6, plot = FALSE)$acf[1:6],
+            rho_u = rho(u, 6), alpha_u = pacf(u, 6, plot = FALSE)$acf[1:6]), 2)
+somme <- 1 + 2 * sum(rho(g, 12) * rho(u, 12))
+round(c(ordinaire = 1.96 / sqrt(n), somme = somme, corrigee = 1.96 * sqrt(somme / n)), 3)
+croisee <- function(x, y, h) {                          # Corr(x_t, y_{t+h})
+  a <- x - mean(x); b <- y - mean(y); t <- max(1, 1 - h):min(n, n - h)
+  sum(a[t] * b[t + h]) / sqrt(sum(a^2) * sum(b^2))
+}
+round(setNames(sapply(-3:4, function(h) croisee(g, u, h)), paste0("h=", -3:4)), 2)
+# blanchir la croissance, puis appliquer le meme filtre au chomage
+phi <- rho(g, 1)
+gb <- g[-1] - phi * g[-n]; ub <- u[-1] - phi * u[-n]; n <- n - 1
+round(setNames(sapply(-3:4, function(h) croisee(gb, ub, h)), paste0("h=", -3:4)), 2)
+round(c(niveaux = cor(d$chomage, log(d$pib)),
+        Q_u = Box.test(u, 12, "Ljung")$statistic[[1]]), 2)
+#>         [,1]  [,2]  [,3]  [,4]  [,5]  [,6]
+#> rho_g   0.35  0.16  0.01 -0.08 -0.15 -0.07
+#> alpha_g 0.35  0.04 -0.07 -0.08 -0.11  0.04
+#> rho_u   0.60  0.24 -0.01 -0.18 -0.16 -0.08
+#> alpha_u 0.60 -0.19 -0.10 -0.14  0.08  0.01
+#> ordinaire     somme  corrigee
+#>     0.138     1.628     0.176
+#>  h=-3  h=-2  h=-1   h=0   h=1   h=2   h=3   h=4
+#>  0.09 -0.03 -0.36 -0.72 -0.59 -0.37 -0.17  0.06
+#>  h=-3  h=-2  h=-1   h=0   h=1   h=2   h=3   h=4
+#>  0.04  0.08 -0.15 -0.59 -0.35 -0.19 -0.09  0.09
+#> niveaux     Q_u
+#>    0.32  109.69
+```
+
+La dernière partie « blanchit » la croissance : on retire de $g_t$ sa propre mémoire, et l'on applique le même filtre au chômage. Le lien à $h=-1$ tombe de $-0{,}36$ à $-0{,}15$, à peine au-delà de la bande ordinaire de $0{,}138$. Les liens à $h=0$, $1$ et $2$ restent nets. La croissance est bien en avance.
+
+Nous savons lire une mémoire : deux signatures, celle des autorégressions et celle des moyennes mobiles. Le chapitre 3 étudie ces modèles pour eux-mêmes, et les mélange.
