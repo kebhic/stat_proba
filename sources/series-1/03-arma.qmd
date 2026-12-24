@@ -1,0 +1,754 @@
+# Modèles AR, MA et ARMA {#sec-arma}
+
+Le nombre de taches sur le Soleil monte et descend, à peu près tous les onze ans. Mais jamais tout à fait. Un cycle dure 9 ans, un autre 13 ; l'un culmine à 50 taches, l'autre à 190.
+
+::: {#fig-soleil}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.96\linewidth,height=58mm,xmin=1698,xmax=1991,ymin=0,ymax=200,xtick={1700,1750,...,1950},xticklabels={1700,1750,1800,1850,1900,1950},ytick={0,50,100,150},ylabel={taches}]
+\addplot[bleu,line width=.8pt]coordinates{(1700,5)(1701,11)(1702,16)(1703,23)(1704,36)(1705,58)(1706,29)(1707,20)(1708,10)(1709,8)(1710,3)(1711,0)(1712,0)(1713,2)(1714,11)(1715,27)(1716,47)(1717,63)(1718,60)(1719,39)(1720,28)(1721,26)(1722,22)(1723,11)(1724,21)(1725,40)(1726,78)(1727,122)(1728,103)(1729,73)(1730,47)(1731,35)(1732,11)(1733,5)(1734,16)(1735,34)(1736,70)(1737,81)(1738,111)(1739,101)(1740,73)(1741,40)(1742,20)(1743,16)(1744,5)(1745,11)(1746,22)(1747,40)(1748,60)(1749,80.9)(1750,83.4)(1751,47.7)(1752,47.8)(1753,30.7)(1754,12.2)(1755,9.6)(1756,10.2)(1757,32.4)(1758,47.6)(1759,54)(1760,62.9)(1761,85.9)(1762,61.2)(1763,45.1)(1764,36.4)(1765,20.9)(1766,11.4)(1767,37.8)(1768,69.8)(1769,106.1)(1770,100.8)(1771,81.6)(1772,66.5)(1773,34.8)(1774,30.6)(1775,7)(1776,19.8)(1777,92.5)(1778,154.4)(1779,125.9)(1780,84.8)(1781,68.1)(1782,38.5)(1783,22.8)(1784,10.2)(1785,24.1)(1786,82.9)(1787,132)(1788,130.9)(1789,118.1)(1790,89.9)(1791,66.6)(1792,60)(1793,46.9)(1794,41)(1795,21.3)(1796,16)(1797,6.4)(1798,4.1)(1799,6.8)(1800,14.5)(1801,34)(1802,45)(1803,43.1)(1804,47.5)(1805,42.2)(1806,28.1)(1807,10.1)(1808,8.1)(1809,2.5)(1810,0)(1811,1.4)(1812,5)(1813,12.2)(1814,13.9)(1815,35.4)(1816,45.8)(1817,41.1)(1818,30.1)(1819,23.9)(1820,15.6)(1821,6.6)(1822,4)(1823,1.8)(1824,8.5)(1825,16.6)(1826,36.3)(1827,49.6)(1828,64.2)(1829,67)(1830,70.9)(1831,47.8)(1832,27.5)(1833,8.5)(1834,13.2)(1835,56.9)(1836,121.5)(1837,138.3)(1838,103.2)(1839,85.7)(1840,64.6)(1841,36.7)(1842,24.2)(1843,10.7)(1844,15)(1845,40.1)(1846,61.5)(1847,98.5)(1848,124.7)(1849,96.3)(1850,66.6)(1851,64.5)(1852,54.1)(1853,39)(1854,20.6)(1855,6.7)(1856,4.3)(1857,22.7)(1858,54.8)(1859,93.8)(1860,95.8)(1861,77.2)(1862,59.1)(1863,44)(1864,47)(1865,30.5)(1866,16.3)(1867,7.3)(1868,37.6)(1869,74)(1870,139)(1871,111.2)(1872,101.6)(1873,66.2)(1874,44.7)(1875,17)(1876,11.3)(1877,12.4)(1878,3.4)(1879,6)(1880,32.3)(1881,54.3)(1882,59.7)(1883,63.7)(1884,63.5)(1885,52.2)(1886,25.4)(1887,13.1)(1888,6.8)(1889,6.3)(1890,7.1)(1891,35.6)(1892,73)(1893,85.1)(1894,78)(1895,64)(1896,41.8)(1897,26.2)(1898,26.7)(1899,12.1)(1900,9.5)(1901,2.7)(1902,5)(1903,24.4)(1904,42)(1905,63.5)(1906,53.8)(1907,62)(1908,48.5)(1909,43.9)(1910,18.6)(1911,5.7)(1912,3.6)(1913,1.4)(1914,9.6)(1915,47.4)(1916,57.1)(1917,103.9)(1918,80.6)(1919,63.6)(1920,37.6)(1921,26.1)(1922,14.2)(1923,5.8)(1924,16.7)(1925,44.3)(1926,63.9)(1927,69)(1928,77.8)(1929,64.9)(1930,35.7)(1931,21.2)(1932,11.1)(1933,5.7)(1934,8.7)(1935,36.1)(1936,79.7)(1937,114.4)(1938,109.6)(1939,88.8)(1940,67.8)(1941,47.5)(1942,30.6)(1943,16.3)(1944,9.6)(1945,33.2)(1946,92.6)(1947,151.6)(1948,136.3)(1949,134.7)(1950,83.9)(1951,69.4)(1952,31.5)(1953,13.9)(1954,4.4)(1955,38)(1956,141.7)(1957,190.2)(1958,184.8)(1959,159)(1960,112.3)(1961,53.9)(1962,37.5)(1963,27.9)(1964,10.2)(1965,15.1)(1966,47)(1967,93.8)(1968,105.9)(1969,105.5)(1970,104.5)(1971,66.6)(1972,68.9)(1973,38)(1974,34.5)(1975,15.5)(1976,12.6)(1977,27.5)(1978,92.5)(1979,155.4)(1980,154.7)(1981,140.5)(1982,115.9)(1983,66.6)(1984,45.9)(1985,17.9)(1986,13.4)(1987,29.2)(1988,100.2)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Nombre annuel de taches solaires, de 1700 à 1988 [@rcore].
+:::
+
+En 1927, tout le monde cherche dans cette courbe une **horloge cachée** : une ou plusieurs ondes régulières, plus des erreurs de mesure. Udny Yule propose une autre image. Prenons un pendule. Il se balance régulièrement. Des enfants entrent dans la pièce, et lui jettent des petits pois, tantôt d'un côté, tantôt de l'autre [@yule1927]. Le pendule continue d'osciller. Mais ses oscillations changent sans cesse de taille et de durée.
+
+Dans la première image, le hasard **brouille** ce que l'on voit. Dans la seconde, le hasard **pousse** la machine, et la machine s'en souvient. Yule écrit cette idée en une ligne :
+$$X_t=\varphi_1X_{t-1}+\varphi_2X_{t-2}+\varepsilon_t.$$
+
+C'est le premier modèle autorégressif. L'économie en est pleine, car elle ressemble au pendule : des chocs la frappent, et elle met du temps à s'en remettre. Ce chapitre étudie ces modèles. Quand sont-ils stationnaires ? Combien de temps un choc dure-t-il ? D'où viennent les cycles ? Et comment les estimer ?
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{L'opérateur retard}\\écrire court};
+\node[b](s) at (0,0){\textbf{Les racines}\\stable ou explosif ?};
+\node[b](r) at (5,0){\textbf{Les chocs}\\combien de temps ?};
+\node[b](m) at (5,-2.2){\textbf{Les cycles}\\sans horloge};
+\node[b](p) at (0,-2.2){\textbf{ARMA}\\mélanger, sans excès};
+\node[b](t) at (-5,-2.2){\textbf{Estimer}\\et se méfier};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une machine simple, poussée par le hasard.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.reperes titre="des machines poussées par le hasard"}
+**1927.** Udny Yule explique les taches solaires par une autorégression d'ordre 2 [@yule1927]. La même année, Slutsky étudie les moyennes mobiles du hasard [@slutsky1937].
+
+**1931.** Gilbert Walker étend les équations de Yule à un ordre quelconque [@walker1931].
+
+**1933.** Ragnar Frisch transporte l'idée en économie : des **impulsions** au hasard, et une **propagation** régulière [@frisch1933].
+
+**1938.** Herman Wold montre que toute série stationnaire, ou presque, est une moyenne mobile de chocs [@wold1938].
+
+**1943.** Henry Mann et Abraham Wald prouvent que les moindres carrés estiment bien ces modèles, si l'échantillon est grand [@mannwald1943].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme aux boomerangs}{GW}{\textbf{Gilbert Walker}\\1868–1958\\[3pt]Cambridge, Simla, Londres}\tcblower
+```
+
+Premier de sa promotion en mathématiques à Cambridge, en 1889, Gilbert Walker se passionne pour les boomerangs ; ses amis l'appellent *Boomerang Walker*. Il n'est pas météorologue. On lui confie pourtant la météorologie de l'Inde, quelques années après une terrible famine, avec une question : peut-on prévoir la mousson ? La théorie manque. Il calcule donc des milliers de corrélations entre des stations du monde entier. Il y découvre une grande balance de pressions entre l'océan Indien et le Pacifique, liée au phénomène que l'on nomme aujourd'hui El Niño. C'est en cherchant si cette balance a un rythme qu'il généralise les équations de Yule [@walker_dsb; @katz2002].
+
+**Dans ce chapitre.** Ses équations, et sa prudence : un rythme apparent peut naître du hasard.
+
+```{=latex}
+\end{portrait}
+```
+
+## Écrire court {#sec-retard}
+
+L'**opérateur retard** $B$ recule d'une date : $BX_t=X_{t-1}$, $B^2X_t=X_{t-2}$. On calcule avec $B$ comme avec un nombre. La différence s'écrit $\nabla=1-B$.
+
+Dans tout le chapitre, les processus sont centrés. Sinon, on remplace $X_t$ par $X_t-\mu$.
+
+::: {#def-arma}
+## AR, MA, ARMA
+
+Soit $(\varepsilon_t)$ un bruit blanc de variance $\sigma^2$. Le processus stationnaire $(X_t)$ est un **ARMA$(p,q)$** si
+$$\underbrace{(1-\varphi_1B-\dots-\varphi_pB^p)}_{\Phi(B)}\,X_t=\underbrace{(1+\theta_1B+\dots+\theta_qB^q)}_{\Theta(B)}\,\varepsilon_t.$$
+Si $q=0$, c'est une **autorégression**, AR$(p)$. Si $p=0$, une **moyenne mobile**, MA$(q)$.
+:::
+
+L'autorégression dit ce que devient le **passé de la série**. La moyenne mobile dit ce que deviennent les **chocs récents**.
+
+## Stable ou explosif ? {#sec-racines}
+
+Commençons par $X_t=\varphi X_{t-1}+\varepsilon_t$. On remplace $X_{t-1}$, puis $X_{t-2}$ :
+$$X_t=\varepsilon_t+\varphi\varepsilon_{t-1}+\varphi^2\varepsilon_{t-2}+\dots+\varphi^{k-1}\varepsilon_{t-k+1}+\varphi^kX_{t-k}.$$
+Si $|\varphi|<1$, le dernier terme s'efface. En langage d'opérateurs, $(1-\varphi B)^{-1}=1+\varphi B+\varphi^2B^2+\dots$ : c'est la série géométrique.
+
+::: {#thm-causal}
+## La règle des racines
+
+Si toutes les racines du polynôme $\Phi(z)=1-\varphi_1z-\dots-\varphi_pz^p$ sont **hors** du disque unité, c'est-à-dire de module strictement supérieur à 1, alors l'équation $\Phi(B)X_t=\Theta(B)\varepsilon_t$ a une solution stationnaire et une seule. Elle s'écrit
+$$X_t=\sum_{j=0}^\infty\psi_j\,\varepsilon_{t-j},\qquad\psi_0=1,\qquad\sum_j|\psi_j|<\infty.$$
+On dit que le processus est **causal** : il ne dépend que des chocs présents et passés.
+:::
+
+::: {.proof}
+On factorise : $\Phi(z)=\prod_i(1-\lambda_iz)$, où les $\lambda_i=\frac1{z_i}$ sont les inverses des racines, réels ou complexes, de module $|\lambda_i|<1$.
+
+*Un facteur.* Soit $(U_t)$ stationnaire. La série $V_t=\sum_{j\ge0}\lambda^jU_{t-j}$ converge en moyenne quadratique, car $\sum|\lambda|^j<\infty$. Elle est stationnaire, et vérifie $(1-\lambda B)V_t=U_t$. S'il y avait une autre solution stationnaire $V'_t$, leur différence vérifierait $D_t=\lambda D_{t-1}=\lambda^kD_{t-k}$, de variance $|\lambda|^{2k}V(D_{t-k})\to0$ : elle est nulle.
+
+*Tous les facteurs.* On part de $U_t=\Theta(B)\varepsilon_t$, et l'on inverse les facteurs l'un après l'autre. Une combinaison de suites absolument sommables le reste.
+:::
+
+*Exemple.* $X_t=0{,}3X_{t-1}+0{,}4X_{t-2}+\varepsilon_t$. Les racines de $1-0{,}3z-0{,}4z^2$ sont $1{,}25$ et $-2$ : il est stationnaire. Avec $0{,}5$ et $0{,}6$, on trouve $0{,}94$ : une racine est dans le disque, et la suite explose.
+
+Une racine **sur** le cercle est le cas de la marche aléatoire : $1-z$ s'annule en 1. Ce sera le chapitre 5.
+
+::: {#prp-inversible}
+## Le miroir : inversibilité
+
+Si toutes les racines de $\Theta$ sont hors du disque unité, on peut reconstituer le choc à partir du passé de la série :
+$$\varepsilon_t=X_t-\pi_1X_{t-1}-\pi_2X_{t-2}-\dots,\qquad\sum_j|\pi_j|<\infty.$$
+:::
+
+::: {.proof}
+C'est le théorème précédent, avec les rôles de $X$ et de $\varepsilon$ échangés.
+:::
+
+Une moyenne mobile inversible est donc une autorégression d'ordre infini. On choisit toujours cette version. Rappelons que $\theta$ et $\frac1\theta$ donnent la même autocorrélation (chapitre 1) : sans cette règle, le modèle ne serait pas unique.
+
+## Combien de temps dure un choc ? {#sec-chocs}
+
+::: {#def-reponse}
+## Réponse à une impulsion
+
+Le nombre $\psi_j$ est l'effet, $j$ périodes plus tard, d'un choc d'une unité. La suite $(\psi_j)$ est la **réponse impulsionnelle**. L'effet **cumulé** est $\sum_j\psi_j=\dfrac{\Theta(1)}{\Phi(1)}$.
+:::
+
+On la calcule de proche en proche. En identifiant les coefficients de $z^j$ dans $\Phi(z)\,\psi(z)=\Theta(z)$ :
+$$\psi_j=\theta_j+\varphi_1\psi_{j-1}+\varphi_2\psi_{j-2}+\dots+\varphi_p\psi_{j-p},$$
+avec $\theta_j=0$ si $j>q$, et $\psi_j=0$ si $j<0$. L'effet cumulé vient de $z=1$.
+
+Cette suite donne tout le reste.
+
+::: {#prp-gammapsi}
+## Variance et autocovariance
+
+$$\gamma(h)=\sigma^2\sum_{j=0}^\infty\psi_j\psi_{j+h},\qquad\omega^2=\sum_{h}\gamma(h)=\sigma^2\Big(\sum_j\psi_j\Big)^2.$$
+De plus, pour $h>q$, $\gamma(h)=\varphi_1\gamma(h-1)+\dots+\varphi_p\gamma(h-p)$.
+:::
+
+::: {.proof}
+La première formule est celle des filtres (chapitre 1), pour un filtre infini ; $\omega^2$ s'obtient en développant le carré. Pour la dernière, on multiplie l'équation du modèle par $X_{t-h}$ et l'on prend l'espérance : si $h>q$, les chocs $\varepsilon_t,\dots,\varepsilon_{t-q}$ sont postérieurs à $X_{t-h}$, donc non corrélés avec lui.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {.attention titre="le théorème de Wold"}
+Pourquoi se limiter à ces modèles ? Wold a montré que **tout** processus stationnaire est la somme d'une moyenne mobile infinie $\sum\psi_j\varepsilon_{t-j}$ et d'une partie parfaitement prévisible (admis). Un ARMA est une façon d'approcher cette suite infinie avec quelques nombres. Mais ces chocs sont seulement **non corrélés** : comme pour le DAX, un modèle linéaire peut laisser échapper autre chose.
+:::
+
+## Des cycles sans horloge {#sec-cycles}
+
+::: {#prp-cycle}
+## Autorégression d'ordre 2 et pseudo-cycle
+
+Soit $X_t=\varphi_1X_{t-1}+\varphi_2X_{t-2}+\varepsilon_t$, stationnaire. Si $\varphi_1^2+4\varphi_2<0$, les racines sont complexes, et l'autocorrélation est une onde amortie :
+$$\rho(h)=C\,r^h\cos(\omega h-\delta),\qquad r=\sqrt{-\varphi_2},\qquad\cos\omega=\frac{\varphi_1}{2\sqrt{-\varphi_2}}.$$
+La **période** du pseudo-cycle est $\dfrac{2\pi}\omega$.
+:::
+
+::: {.proof}
+Pour $h\ge1$, $\rho(h)=\varphi_1\rho(h-1)+\varphi_2\rho(h-2)$. On cherche les solutions de la forme $\lambda^h$ : $\lambda^2-\varphi_1\lambda-\varphi_2=0$. Le discriminant est négatif ; les deux solutions sont conjuguées, $\lambda=re^{\pm i\omega}$. Leur produit est $r^2=-\varphi_2$ et leur somme $2r\cos\omega=\varphi_1$. $\rho(h)$ est une combinaison réelle de $r^he^{i\omega h}$ et de $r^he^{-i\omega h}$.
+:::
+
+Le nombre $r$ dit combien de temps la machine garde le rythme. Si $r$ est proche de 1, les cycles sont presque réguliers. S'il est petit, le rythme se perd vite.
+
+*Pour le Soleil, à la main.* Sur les 289 années, $\hat\rho(1)=0{,}814$ et $\hat\rho(2)=0{,}447$. Les équations de Yule et Walker (chapitre 2) donnent
+$$\hat\varphi_2=\frac{0{,}447-0{,}663}{1-0{,}663}=-0{,}64,\qquad\hat\varphi_1=0{,}814\times(1+0{,}64)=1{,}34.$$
+$1{,}34^2-4\times0{,}64=-0{,}77<0$ : il y a un pseudo-cycle. $r=\sqrt{0{,}64}=0{,}80$, et $\cos\omega=\frac{1{,}34}{1{,}60}=0{,}834$, donc $\omega=0{,}58$ radian. La période est $\frac{2\pi}{0{,}58}=10{,}8$ **ans**.
+
+::: {#fig-pendule}
+```{=latex}
+\begin{tikzpicture}
+\begin{scope}
+\begin{axis}[sobre,width=.51\linewidth,height=46mm,xmin=0,xmax=111,ymin=-5.2,ymax=5.2,xtick=\empty,ytick={0},title={\small\textbf{Une horloge}}]
+\addplot[encre,line width=.3pt]coordinates{(0,0)(111,0)};\addplot[orange2,line width=.8pt]coordinates{(0,2)(1,1.68)(2,0.83)(3,-0.28)(4,-1.31)(5,-1.92)(6,-1.92)(7,-1.31)(8,-0.28)(9,0.83)(10,1.68)(11,2)(12,1.68)(13,0.83)(14,-0.28)(15,-1.31)(16,-1.92)(17,-1.92)(18,-1.31)(19,-0.28)(20,0.83)(21,1.68)(22,2)(23,1.68)(24,0.83)(25,-0.28)(26,-1.31)(27,-1.92)(28,-1.92)(29,-1.31)(30,-0.28)(31,0.83)(32,1.68)(33,2)(34,1.68)(35,0.83)(36,-0.28)(37,-1.31)(38,-1.92)(39,-1.92)(40,-1.31)(41,-0.28)(42,0.83)(43,1.68)(44,2)(45,1.68)(46,0.83)(47,-0.28)(48,-1.31)(49,-1.92)(50,-1.92)(51,-1.31)(52,-0.28)(53,0.83)(54,1.68)(55,2)(56,1.68)(57,0.83)(58,-0.28)(59,-1.31)(60,-1.92)(61,-1.92)(62,-1.31)(63,-0.28)(64,0.83)(65,1.68)(66,2)(67,1.68)(68,0.83)(69,-0.28)(70,-1.31)(71,-1.92)(72,-1.92)(73,-1.31)(74,-0.28)(75,0.83)(76,1.68)(77,2)(78,1.68)(79,0.83)(80,-0.28)(81,-1.31)(82,-1.92)(83,-1.92)(84,-1.31)(85,-0.28)(86,0.83)(87,1.68)(88,2)(89,1.68)(90,0.83)(91,-0.28)(92,-1.31)(93,-1.92)(94,-1.92)(95,-1.31)(96,-0.28)(97,0.83)(98,1.68)(99,2)(100,1.68)(101,0.83)(102,-0.28)(103,-1.31)(104,-1.92)(105,-1.92)(106,-1.31)(107,-0.28)(108,0.83)(109,1.68)(110,2)};\end{axis}
+\end{scope}
+\begin{scope}[xshift=.5\linewidth]
+\begin{axis}[sobre,width=.51\linewidth,height=46mm,xmin=0,xmax=111,ymin=-5.2,ymax=5.2,xtick=\empty,ytick={0},title={\small\textbf{Le même pendule, bombardé}}]
+\addplot[encre,line width=.3pt]coordinates{(0,0)(111,0)};\addplot[bleu,line width=.8pt]coordinates{(0,2)(1,1.68)(2,0.49)(3,-1.35)(4,-2.88)(5,-2.89)(6,-2.01)(7,-0.1)(8,2.53)(9,3.73)(10,2.67)(11,1.14)(12,0.68)(13,0.25)(14,-0.57)(15,-1.61)(16,-2.82)(17,-3.44)(18,-2.85)(19,-1.38)(20,-0.29)(21,-0.14)(22,0.06)(23,0.14)(24,-1.65)(25,-3.12)(26,-3.8)(27,-2.91)(28,-0.64)(29,1.33)(30,2.19)(31,1.56)(32,1.76)(33,0.42)(34,-0.87)(35,-0.92)(36,-0.28)(37,0.66)(38,1.01)(39,1.42)(40,0.06)(41,-1.06)(42,-0.66)(43,1.19)(44,1.22)(45,0.22)(46,-1.6)(47,-2.11)(48,-1.62)(49,-1.03)(50,-0.6)(51,-0.01)(52,0.87)(53,0.47)(54,1.06)(55,1.67)(56,1.78)(57,1.98)(58,1.77)(59,1.71)(60,0.46)(61,-0.27)(62,-0.85)(63,0.61)(64,1.01)(65,0.09)(66,-0.36)(67,-0.65)(68,-1.05)(69,-0.67)(70,-0.43)(71,0.31)(72,0.17)(73,0.5)(74,0.93)(75,0.8)(76,0.14)(77,-0.6)(78,-0.55)(79,0.78)(80,2.85)(81,3.8)(82,3.08)(83,1.89)(84,0.13)(85,-0.61)(86,-0.98)(87,-0.32)(88,-0.82)(89,-1.89)(90,-2.34)(91,-2.28)(92,-0.7)(93,0.6)(94,0.94)(95,1.23)(96,0.88)(97,1.11)(98,1.41)(99,0.89)(100,0.53)(101,1.1)(102,1.08)(103,0.84)(104,1.03)(105,0.92)(106,0.6)(107,0.36)(108,0.39)(109,0.12)(110,-0.19)};\end{axis}
+\end{scope}
+\end{tikzpicture}
+```
+
+À gauche, une onde de période 11. À droite, l'autorégression du Soleil, simulée : le rythme est là, mais il hésite.
+:::
+
+La différence est capitale pour la **prévision**. L'horloge se prévoit pour toujours. Le pendule bombardé ne se prévoit que quelques pas à l'avance : après un seul cycle, $r^{11}=0{,}80^{11}=0{,}09$, et presque tout est oublié.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/taches.csv")
+estimer <- function(x) {                                # moindres carres, ordre 2
+  n <- length(x); y <- x[3:n]; X <- cbind(1, x[2:(n - 1)], x[1:(n - 2)])
+  b <- solve(crossprod(X), crossprod(X, y))[, 1]; e <- y - X %*% b
+  s <- sqrt(sum(e^2) / (n - 5)); se <- s * sqrt(diag(solve(crossprod(X))))
+  list(phi = b[2:3], se = se[2:3], s = s, e = e[, 1])
+}
+cycle <- function(phi)
+  c(r = sqrt(-phi[2]), periode = 2 * pi / acos(phi[1] / 2 / sqrt(-phi[2])))
+yule <- estimer(d$taches[d$annee >= 1749 & d$annee <= 1924])    # les annees de Yule
+m <- estimer(d$taches)
+round(rbind(annees_de_Yule = c(phi = yule$phi, cycle(yule$phi)),
+            tout = c(m$phi, cycle(m$phi)), erreur_type = c(m$se, NA, NA)), 3)
+round(coef(arima(d$taches, c(2, 0, 0))), 3)             # vraisemblance, fonction de R
+psi <- numeric(12); psi[1] <- 1; psi[2] <- m$phi[1]
+for (j in 3:12) psi[j] <- m$phi[1] * psi[j - 1] + m$phi[2] * psi[j - 2]
+round(psi, 2)
+Mod(polyroot(c(1, -m$phi)))                             # hors du disque unite ?
+round(acf(m$e, 12, plot = FALSE)$acf[-1], 2)
+round(Box.test(m$e, 12, "Ljung", fitdf = 2)$p.value, 5)
+#>                 phi1   phi2     r periode
+#> annees_de_Yule 1.336 -0.650 0.806  10.575
+#> tout           1.390 -0.693 0.832  10.788
+#> erreur_type    0.044  0.044    NA      NA
+#>       ar1       ar2 intercept
+#>     1.389    -0.691    49.128
+#>  [1]  1.00  1.39  1.24  0.76  0.20 -0.25 -0.49 -0.50 -0.36 -0.15  0.04  0.16
+#> [1] 1.201629 1.201629
+#>  [1] -0.07  0.09 -0.05  0.12  0.02  0.04  0.02 -0.01  0.18  0.18  0.18  0.12
+#> [1] 1e-05
+```
+
+Sur les années dont Yule disposait, de 1749 à 1924, on trouve $1{,}34$ et $-0{,}65$, et une période de $10{,}6$ ans. Avec soixante ans de plus, et les débuts du XVIII^e^ siècle, on trouve $10{,}8$ ans. L'idée du pendule tient bon.
+
+La suite des $\psi_j$ montre un choc qui grandit d'abord ($1{,}39$ au bout d'un an), s'inverse après cinq ans, puis s'amortit : chaque nouvelle oscillation est bien plus petite.
+
+Mais les résidus ne sont **pas** un bruit blanc : $p=0{,}00001$. Il reste des bâtons de $0{,}18$ aux écarts 9, 10 et 11. Le vrai rythme du Soleil est plus régulier que celui du modèle. Le pendule de Yule explique l'essentiel ; il n'explique pas tout.
+
+## Mélanger, sans excès {#sec-melange}
+
+Pourquoi mélanger AR et MA ? Pour faire **court**. Une série économique est souvent une somme : une composante lente, et une erreur de mesure. Une autorégression d'ordre 1 plus un bruit blanc est exactement un ARMA$(1,1)$ ([exercice @exr-somme]). Avec une autorégression seule, il faudrait un ordre infini.
+
+::: {#prp-arma11}
+## ARMA(1,1)
+
+Soit $X_t=\varphi X_{t-1}+\varepsilon_t+\theta\varepsilon_{t-1}$, avec $|\varphi|<1$. Alors $\psi_j=(\varphi+\theta)\,\varphi^{j-1}$ pour $j\ge1$, et
+$$\gamma(0)=\sigma^2\Big(1+\frac{(\varphi+\theta)^2}{1-\varphi^2}\Big),\qquad\rho(1)=\frac{(\varphi+\theta)(1+\varphi\theta)}{1+2\varphi\theta+\theta^2},\qquad\rho(h)=\varphi^{h-1}\rho(1).$$
+:::
+
+::: {.proof}
+$\psi_1=\theta+\varphi$, puis $\psi_j=\varphi\psi_{j-1}$. La variance est $\sigma^2\sum\psi_j^2$. En multipliant l'équation par $X_{t-1}$ : $\gamma(1)=\varphi\gamma(0)+\theta\sigma^2$, car $E(\varepsilon_{t-1}X_{t-1})=\sigma^2$. On divise par $\gamma(0)=\sigma^2\frac{1+2\varphi\theta+\theta^2}{1-\varphi^2}$. Pour $h\ge2$, on applique la [proposition @prp-gammapsi].
+:::
+
+Le premier bâton est libre, puis la descente est géométrique. Ni $\rho$ ni $\alpha$ ne coupent.
+
+**Le facteur commun.** Regardons $\theta=-\varphi$. Tous les $\psi_j$ sont nuls : $X_t=\varepsilon_t$. L'équation $(1-0{,}5B)X_t=(1-0{,}5B)\varepsilon_t$ décrit, en deux paramètres, un simple bruit blanc. On peut remplacer $0{,}5$ par **n'importe quoi**. Un ARMA trop riche n'est pas seulement inutile : ses coefficients n'ont plus de sens.
+
+## Estimer {#sec-estimer3}
+
+**Une autorégression** est une régression de $X_t$ sur son passé. On utilise les moindres carrés, ou les équations de Yule et Walker ; pour $n$ grand, c'est pareil.
+
+::: {#thm-mannwald}
+## Mann et Wald, pour l'ordre 1
+
+Soit $X_t=\varphi X_{t-1}+\varepsilon_t$, avec $|\varphi|<1$ et des $\varepsilon_t$ indépendants, de même loi, de variance finie. Alors
+$$\sqrt n\,(\hat\varphi-\varphi)\longrightarrow\mathcal N(0,\,1-\varphi^2).$$
+:::
+
+::: {.proof}
+*(L'idée ; la convergence en loi est admise.)* $\hat\varphi-\varphi=\frac{\sum X_{t-1}\varepsilon_t}{\sum X_{t-1}^2}$. Les produits $X_{t-1}\varepsilon_t$ sont non corrélés entre eux, de variance $\gamma(0)\sigma^2$. Le dénominateur, divisé par $n$, tend vers $\gamma(0)=\frac{\sigma^2}{1-\varphi^2}$. La variance limite est donc $\frac{\gamma(0)\sigma^2}{\gamma(0)^2}=1-\varphi^2$.
+:::
+
+Les erreurs-types ordinaires de la régression sont donc valables, pour $n$ grand. Mais **pas** les théorèmes exacts de *Régression linéaire* : les variables explicatives sont ici le passé de $Y$, qui dépend des erreurs. $\hat\varphi$ est **biaisé** : pour l'ordre 1 avec une constante, le biais est voisin de $-\frac{1+3\varphi}n$ [@shamanstine1988].
+
+**Une moyenne mobile** est plus difficile, car on ne voit pas les chocs. On les reconstitue. Pour des $\varphi$, $\theta$ donnés, on pose $e_1=0$, puis
+$$e_t=x_t-\varphi x_{t-1}-\theta e_{t-1},$$
+et l'on cherche les valeurs qui rendent $\sum e_t^2$ minimale : ce sont les moindres carrés **conditionnels**. Si les chocs sont normaux, c'est presque le maximum de vraisemblance, que calcule `arima` dans R.
+
+*À la main.* Soit $x=(2\,;1\,;-1\,;0)$ et une moyenne mobile avec $\theta=0{,}5$. $e_1=2$ ; $e_2=1-1=0$ ; $e_3=-1-0=-1$ ; $e_4=0+0{,}5=0{,}5$. Somme des carrés : $5{,}25$. Avec $\theta=0$, on a $6$ : la moyenne mobile explique un peu mieux.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1943)
+
+def ar1(phi, n, B):
+    eps = rng.normal(size=(B, n + 100)); x = np.zeros((B, n + 100))
+    for t in range(1, n + 100):
+        x[:, t] = phi * x[:, t - 1] + eps[:, t]
+    return x[:, 100:]
+
+print("autoregression, phi = 0.9")
+print("    n   moyenne   biais theorique   intervalles rates (%)")
+for n in (30, 100, 400):
+    x = ar1(0.9, n, 5000)
+    a, b = x[:, :-1], x[:, 1:]
+    a = a - a.mean(1, keepdims=True); b = b - b.mean(1, keepdims=True)
+    f = (a * b).sum(1) / (a**2).sum(1)
+    s = np.sqrt(((b - f[:, None] * a)**2).sum(1) / (n - 3) / (a**2).sum(1))
+    print("%5d %8.3f %14.3f %19.1f" % (n, f.mean(), -(1 + 3 * 0.9) / n,
+                                       100 * np.mean(np.abs(f - 0.9) > 1.96 * s)))
+
+def arma11(x, pas=0.05):
+    """Moindres carres conditionnels, sur une grille de phi et theta."""
+    g = np.arange(-0.95, 0.951, pas)
+    F, T = np.meshgrid(g, g, indexing="ij")
+    e = np.zeros((len(x),) + F.shape); scr = np.zeros_like(e)
+    for t in range(1, x.shape[1]):
+        e = x[:, t, None, None] - F * x[:, t - 1, None, None] - T * e
+        scr += e**2
+    k = scr.reshape(len(x), -1).argmin(1)
+    return F.ravel()[k], T.ravel()[k]
+
+print("ARMA(1,1) ajuste, n = 200 : quantiles 10 %, 50 %, 90 %")
+for nom, phi, theta in (("vrai : 0.8 et 0.4", 0.8, 0.4), ("bruit blanc", 0, 0)):
+    eps = rng.normal(size=(200, 300)); x = np.zeros((200, 300))
+    for t in range(1, 300):
+        x[:, t] = phi * x[:, t - 1] + eps[:, t] + theta * eps[:, t - 1]
+    f, th = arma11(x[:, 100:])
+    q = lambda v: "%6.2f %6.2f %6.2f" % tuple(np.quantile(v, [0.1, 0.5, 0.9]) + 0.0)
+    print("%-18s phi %s   phi + theta %s" % (nom, q(f), q(f + th)))
+#> autoregression, phi = 0.9
+#>     n   moyenne   biais theorique   intervalles rates (%)
+#>    30    0.759         -0.123                13.9
+#>   100    0.860         -0.037                 8.6
+#>   400    0.891         -0.009                 6.3
+#> ARMA(1,1) ajuste, n = 200 : quantiles 10 %, 50 %, 90 %
+#> vrai : 0.8 et 0.4  phi   0.75   0.80   0.85   phi + theta   1.10   1.20   1.30
+#> bruit blanc        phi  -0.90  -0.10   0.85   phi + theta  -0.10   0.00   0.10
+```
+
+Le biais est bien là. Avec 30 dates, on trouve en moyenne $0{,}76$ au lieu de $0{,}90$, et l'intervalle à 95 % se trompe 14 fois sur 100. La formule approchée, $-\frac{1+3\varphi}n$, donne le bon ordre de grandeur. Tout s'arrange quand $n$ grandit.
+
+La seconde partie montre le facteur commun. Quand le vrai modèle est un ARMA(1,1), $\hat\varphi$ est précis : de $0{,}75$ à $0{,}85$. Quand la série est un simple bruit blanc, $\hat\varphi$ va de $-0{,}90$ à $0{,}85$ : il peut prendre **n'importe quelle** valeur. Seule la somme $\varphi+\theta$, qui est $\psi_1$, reste sagement près de 0. L'effet d'un choc est bien estimé ; les coefficients, non.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.attention titre="deux modèles, la même histoire"}
+Sur une courte série, un AR(2), un MA(3) et un ARMA(1,1) peuvent ajuster presque aussi bien. Ils ont des équations très différentes, et presque les mêmes $\psi_j$. On ne doit donc pas donner un sens économique à chaque coefficient. On compare les **réponses** et les **prévisions**.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.application titre="impulsions, mémoire des réseaux"}
+**En économétrie.** La macroéconomie parle la langue de Frisch : une impulsion (hausse du pétrole, décision d'une banque centrale) et une propagation. La réponse impulsionnelle en est le dessin. Avec plusieurs séries à la fois, on obtient les modèles VAR de *Séries temporelles II*.
+
+**En intelligence artificielle.** Un **réseau récurrent** calcule $h_t=f(wh_{t-1}+ux_t)$. Si $f$ est linéaire, c'est une autorégression pilotée par les entrées. L'effet d'une entrée ancienne est en $w^k$ : il s'évanouit si $|w|<1$, il explose si $|w|>1$. C'est le problème des gradients qui disparaissent, et la raison d'être des cellules LSTM. La règle des racines l'avait annoncé.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| | AR$(p)$ | MA$(q)$ | ARMA$(p,q)$ |
+|:------------------------|:----------------------|:----------------------|:----------------------|
+| stationnaire si | racines de $\Phi$ hors du disque | toujours | racines de $\Phi$ hors du disque |
+| inversible si | toujours | racines de $\Theta$ hors du disque | racines de $\Theta$ hors du disque |
+| $\rho(h)$ | s'efface | coupe après $q$ | s'efface après $q$ |
+| $\alpha(h)$ | coupe après $p$ | s'efface | s'efface |
+| un choc dure | toujours, de moins en moins | $q$ périodes | toujours, de moins en moins |
+| estimation | moindres carrés | on reconstitue les chocs | on reconstitue les chocs |
+
+::: {.retenir titre="avant d'écrire un modèle"}
+**1.** Vérifier les racines : hors du disque. **2.** Traduire en réponse à un choc : $\psi_j$. **3.** Racines complexes : un rythme, mais pas une horloge. **4.** Préférer le modèle le plus court ; se méfier d'un $\varphi$ voisin de $-\theta$. **5.** Regarder ce qui reste dans les résidus.
+:::
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer
+
+::: {#exr-racines}
+## Trois équations
+
+Dire si chaque modèle a une solution stationnaire causale.
+
+1. $X_t=0{,}5X_{t-1}+0{,}24X_{t-2}+\varepsilon_t$.
+2. $X_t=0{,}7X_{t-1}+0{,}3X_{t-2}+\varepsilon_t$.
+3. $X_t=X_{t-1}-0{,}5X_{t-2}+\varepsilon_t$.
+:::
+
+::: {.proof}
+**Corrigé.** On cherche $\lambda$, inverse des racines : $\lambda^2-\varphi_1\lambda-\varphi_2=0$. 1. $0{,}8$ et $-0{,}3$ : oui. 2. $1$ et $-0{,}3$ : non, racine unitaire. 3. $\frac{1\pm i}2$, de module $0{,}71$ : oui.
+:::
+
+::: {#exr-periode}
+## Un cycle de huit trimestres
+
+On reprend $X_t=X_{t-1}-0{,}5X_{t-2}+\varepsilon_t$.
+
+1. Calculer la période et l'amortissement $r$.
+2. Calculer $\psi_0,\dots,\psi_6$.
+3. Que reste-t-il de l'amplitude après un cycle complet ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $r=\sqrt{0{,}5}=0{,}707$ ; $\cos\omega=\frac1{2\times0{,}707}=0{,}707$, donc $\omega=\frac\pi4$ et la période est 8. 2. $1$ ; $1$ ; $0{,}5$ ; $0$ ; $-0{,}25$ ; $-0{,}25$ ; $-0{,}125$. 3. $0{,}5^4=6$ %.
+:::
+
+::: {#exr-arma11c}
+## Un ARMA(1,1)
+
+$X_t=0{,}6X_{t-1}+\varepsilon_t+0{,}4\varepsilon_{t-1}$, avec $\sigma^2=1$.
+
+1. Calculer $\psi_1$, $\psi_2$, $\psi_3$ et l'effet cumulé.
+2. Calculer $\gamma(0)$, $\rho(1)$ et $\rho(2)$.
+3. Calculer la variance de long terme.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $1$ ; $0{,}6$ ; $0{,}36$ ; cumul $\frac{1{,}4}{0{,}4}=3{,}5$. 2. $1+\frac1{0{,}64}=2{,}56$ ; $\rho(1)=\frac{1\times1{,}24}{1+0{,}48+0{,}16}=0{,}756$ ; $\rho(2)=0{,}454$. 3. $3{,}5^2=12{,}25$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-yw3}
+## Des bâtons au modèle
+
+On a $\hat\rho(1)=0{,}5$, $\hat\rho(2)=-0{,}1$, et une variance de 20.
+
+1. Estimer un AR(2).
+2. A-t-il un pseudo-cycle ? De quelle période ?
+3. Estimer la variance du choc, $\sigma^2=\gamma(0)\,\big(1-\varphi_1\rho(1)-\varphi_2\rho(2)\big)$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\hat\varphi_2=\frac{-0{,}1-0{,}25}{0{,}75}=-0{,}47$ ; $\hat\varphi_1=0{,}5\times1{,}47=0{,}73$. 2. $0{,}73^2-4\times0{,}47<0$ : oui. $r=0{,}683$ ; $\cos\omega=\frac{0{,}733}{1{,}366}=0{,}537$ ; $\omega=1{,}00$ ; période $6{,}3$. 3. $20\,(1-0{,}367-0{,}047)=11{,}7$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-css}
+## Reconstituer les chocs
+
+$x=(1\,;2\,;0\,;-1)$. On essaie une moyenne mobile $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$, avec $e_0=0$.
+
+1. Calculer les $e_t$ et leur somme des carrés pour $\theta=0{,}5$.
+2. Même calcul pour $\theta=0$ et $\theta=1$.
+3. Lequel préférer ? Que peut-on dire de cet échantillon ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $1$ ; $1{,}5$ ; $-0{,}75$ ; $-0{,}625$ ; somme $4{,}20$. 2. $\theta=0$ : $6$. $\theta=1$ : $1,1,-1,0$ ; somme $3$. 3. Le plus petit est pour $\theta=1$, la limite de l'inversibilité. Quatre valeurs ne permettent pas de conclure.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interpréter
+
+::: {#exr-prochain}
+## Le maximum de 2054
+
+Un article de 1990 affirme : « Le cycle solaire dure 10,8 ans. Le dernier maximum date de 1989. Les suivants auront donc lieu en 2000, 2011, 2021, 2032, 2043 et 2054. »
+
+1. Quelle image du Soleil l'auteur utilise-t-il ?
+2. Que vaut $0{,}8^{h}$ pour $h=11$, 22, 33 ? Interpréter.
+3. Que répondre à l'auteur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'horloge.
+2. $0{,}09$ ; $0{,}007$ ; $0{,}0006$ : dans le modèle de Yule, la position actuelle dans le cycle ne dit plus rien au bout de deux ou trois cycles.
+3. Le **rythme** moyen est bien connu, mais non la date des maximums lointains. Les écarts s'accumulent d'un cycle à l'autre. Les maximums ont en fait eu lieu vers 2000, 2014 et 2024 : l'erreur atteignait déjà trois ans au deuxième.
+:::
+
+::: {#exr-annule}
+## Un modèle qui s'annule
+
+Un logiciel ajuste $X_t=0{,}71X_{t-1}+\varepsilon_t-0{,}68\varepsilon_{t-1}$, avec des erreurs-types de $0{,}35$ et $0{,}36$, sur 150 observations. L'étudiant écrit : « forte persistance, $\varphi=0{,}71$ ».
+
+1. Calculer $\psi_1$, $\psi_2$ et $\rho(1)$.
+2. Que conclure ?
+3. Quel modèle essayer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\psi_1=0{,}03$ ; $\psi_2=0{,}02$ ; $\rho(1)=\frac{0{,}03\times0{,}517}{1-0{,}966+0{,}462}=0{,}03$.
+2. Il n'y a presque aucune mémoire : les deux facteurs se compensent. Les erreurs-types énormes le disaient aussi.
+3. Le bruit blanc.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-rnn}
+## Un réseau oublieux
+
+Un réseau récurrent linéaire a $w=0{,}9$. Il doit se souvenir du premier mot d'une phrase de 50 mots.
+
+1. Quel est le poids de ce premier mot à la fin ?
+2. Même question avec $w=1{,}1$. Que se passe-t-il ?
+3. Quelle valeur de $w$ garderait le mot sans exploser ? Quel est l'inconvénient ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}9^{49}=0{,}006$ : oublié.
+2. $1{,}1^{49}=107$ : il écrase tout le reste, et l'apprentissage devient instable.
+3. $w=1$ : c'est la marche aléatoire. Tout est gardé, y compris le bruit. Les cellules LSTM apprennent **quand** garder et quand oublier.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-triangle] | Racines | Le triangle de la stabilité |
+| [-@exr-somme] | Coupure de $\rho$ | Un signal, plus une erreur de mesure |
+| [-@exr-observer] | Itération | Observer moins souvent |
+| [-@exr-explosif] | Vers le futur | Une solution qui voit l'avenir |
+| [-@exr-demi] | Logarithme | La demi-vie d'un choc |
+
+::: {#exr-triangle}
+## Le triangle de la stabilité
+
+Soit $P(\lambda)=\lambda^2-\varphi_1\lambda-\varphi_2$. L'AR(2) est causal si les deux solutions de $P(\lambda)=0$ ont un module inférieur à 1.
+
+1. On suppose les solutions réelles. Montrer que la condition entraîne $P(1)>0$, $P(-1)>0$ et $|\varphi_2|<1$.
+2. On les suppose complexes. Quelle est la condition ?
+3. En déduire que la zone de stabilité est un triangle, et donner ses sommets.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $P(\lambda)=(\lambda-\lambda_1)(\lambda-\lambda_2)$ est positif en $1$ et en $-1$ si les racines sont strictement entre les deux ; et $|\varphi_2|=|\lambda_1\lambda_2|<1$. La réciproque se vérifie de même.
+2. $|\lambda|^2=-\varphi_2<1$. $P$ n'a pas de racine réelle, donc $P(\pm1)>0$ automatiquement.
+3. $\varphi_1+\varphi_2<1$, $\varphi_2-\varphi_1<1$, $\varphi_2>-1$ : sommets $(-2,-1)$, $(2,-1)$ et $(0,1)$.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-somme}
+## Un signal, plus une erreur de mesure
+
+$S_t=\varphi S_{t-1}+u_t$, avec $0<|\varphi|<1$. On observe $X_t=S_t+w_t$, où $(u_t)$ et $(w_t)$ sont deux bruits blancs non corrélés entre eux.
+
+1. Calculer $W_t=X_t-\varphi X_{t-1}$, et son autocovariance.
+2. En déduire que $(X_t)$ est un ARMA(1,1).
+3. On ajuste par erreur un AR(1) à $X_t$. Que trouve-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $W_t=u_t+w_t-\varphi w_{t-1}$ ; $\gamma_W(0)=\sigma_u^2+(1+\varphi^2)\sigma_w^2$, $\gamma_W(1)=-\varphi\sigma_w^2$, puis 0.
+2. Une autocovariance qui coupe après 1 est celle d'une moyenne mobile d'ordre 1 (réciproque admise). Donc $(1-\varphi B)X_t=\eta_t+\theta\eta_{t-1}$.
+3. $\rho(1)=\varphi\frac{\gamma_S(0)}{\gamma_S(0)+\sigma_w^2}$, plus petit que $\varphi$ : l'erreur de mesure fait croire à une mémoire plus courte.
+:::
+
+::: {#exr-observer}
+## Observer moins souvent
+
+$X_t=\varphi X_{t-1}+\varepsilon_t$ est mensuel. On ne garde qu'un mois sur trois : $Y_s=X_{3s}$.
+
+1. Montrer que $Y_s=\varphi^3Y_{s-1}+\eta_s$, où $(\eta_s)$ est un bruit blanc.
+2. Avec $\varphi=0{,}9$, quel est le coefficient trimestriel ? annuel ?
+3. Pourquoi faut-il toujours dire la fréquence des données ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On remplace deux fois : $\eta_s=\varepsilon_{3s}+\varphi\varepsilon_{3s-1}+\varphi^2\varepsilon_{3s-2}$ ; deux $\eta$ différents n'ont aucun choc commun.
+2. $0{,}73$ ; $0{,}28$.
+3. La même série paraît très persistante au mois, et presque sans mémoire à l'année.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-explosif}
+## Une solution qui voit l'avenir
+
+Soit $X_t=2X_{t-1}+\varepsilon_t$.
+
+1. Montrer que $X_t=-\sum_{j\ge1}2^{-j}\varepsilon_{t+j}$ est une solution stationnaire.
+2. Pourquoi la rejette-t-on ?
+3. Calculer sa variance et $\rho(1)$. Quel processus causal a la même autocorrélation ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2X_{t-1}=-\sum_{j\ge1}2^{1-j}\varepsilon_{t-1+j}=-\varepsilon_t-\sum_{j\ge1}2^{-j}\varepsilon_{t+j}$, donc $2X_{t-1}+\varepsilon_t=X_t$.
+2. Elle dépend des chocs **futurs**. Si l'on part d'une valeur passée quelconque, la suite explose.
+3. $\sigma^2\sum4^{-j}=\frac{\sigma^2}3$. $\gamma(1)=\frac{\gamma(0)}2$, donc $\rho(1)=\frac12$ : l'AR(1) avec $\varphi=\frac12$. Les données ne distinguent pas les deux ; on garde le causal.
+:::
+
+::: {#exr-demi}
+## La demi-vie d'un choc
+
+1. Pour un AR(1), au bout de combien de temps l'effet d'un choc est-il divisé par 2 ?
+2. Calculer pour $\varphi=0{,}5$ ; $0{,}9$ ; $0{,}98$.
+3. $\hat\varphi=0{,}95\pm0{,}04$. Encadrer la demi-vie. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\varphi^h=\frac12$, soit $h=\frac{\ln2}{-\ln\varphi}$.
+2. $1$ ; $6{,}6$ ; $34$.
+3. De $\varphi=0{,}91$ à $0{,}99$ : entre 7 et 69 périodes. Près de 1, une petite erreur sur $\varphi$ en fait une énorme sur la durée.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une moyenne mobile finie est toujours stationnaire.
+2. $X_t=1{,}2X_{t-1}-0{,}3X_{t-2}+\varepsilon_t$ est causal.
+3. Un AR(1) peut avoir un pseudo-cycle de 10 ans.
+4. Dans un MA(2), un choc n'a plus d'effet après deux périodes.
+5. Un ARMA(1,1) avec $\theta=-\varphi$ est un bruit blanc.
+6. $\hat\varphi$ est sans biais, puisque c'est un estimateur des moindres carrés.
+7. Un pseudo-cycle permet de prévoir très loin.
+8. Un modèle de plus d'un paramètre décrit toujours mieux l'avenir.
+
+**Corrigé.** 1. Vrai. 2. Vrai : $\lambda=0{,}85$ et $0{,}35$. 3. Faux : sa racine est réelle. 4. Vrai. 5. Vrai. 6. Faux : les variables dépendent des erreurs passées. 7. Faux : l'onde est amortie. 8. Faux : il décrit mieux le passé.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Soit $X_t=0{,}8X_{t-1}+\varepsilon_t-0{,}3\varepsilon_{t-1}$, avec $\sigma^2=1$.
+
+1. Vérifier qu'il est causal et inversible. (3 points)
+2. Calculer $\psi_1$ à $\psi_3$, et l'effet cumulé. (6 points)
+3. Calculer $\gamma(0)$, $\rho(1)$ et $\rho(2)$. (7 points)
+4. En lisant seulement $\rho(1)$, un collègue écrit un AR(1). Quelle valeur de $\rho(3)$ prévoit-il ? Quelle est la vraie ? (4 points)
+
+**Corrigé.** 1. Racines $1{,}25$ et $3{,}33$. 2. $0{,}5$ ; $0{,}4$ ; $0{,}32$ ; $\frac{0{,}7}{0{,}2}=3{,}5$. 3. $1+\frac{0{,}25}{0{,}36}=1{,}69$ ; $\rho(1)=\frac{0{,}5\times0{,}76}{1-0{,}48+0{,}09}=0{,}62$ ; $\rho(2)=0{,}50$. 4. $0{,}62^3=0{,}24$, au lieu de $0{,}64\times0{,}62=0{,}40$ : il sous-estime la mémoire.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Un AR(2) a $\varphi_1=1{,}2$ et $\varphi_2=-0{,}72$ sur des données trimestrielles.
+
+1. Est-il causal ? (2 points)
+2. Calculer $r$ et la période. (3 points)
+3. Calculer $\rho(1)$ et $\rho(2)$. (3 points)
+
+**Exercice 2 (6 points).** On estime un AR(1) avec constante : $n=60$, $\hat\varphi=0{,}80$. 1. Calculer l'erreur-type approchée, et l'intervalle à 95 %. (2 points) 2. Estimer le biais, et corriger $\hat\varphi$. (2 points) 3. Comparer les demi-vies avant et après correction. (2 points)
+
+**Exercice 3 (6 points).** Soit $X_t=\varepsilon_t+\varepsilon_{t-1}$. 1. Ce modèle est-il inversible ? (1 point) 2. Montrer que $\alpha(h)=\frac{(-1)^{h+1}}{h+1}$ pour $h=1$ et $h=2$. (3 points) 3. On admet la formule pour tout $h$. Comparer la vitesse à laquelle $\alpha(h)$ s'efface à celle d'un MA(1) inversible. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $1{,}44-2{,}88<0$ : racines complexes, $-\varphi_2=0{,}72<1$ : oui. 2. $r=0{,}849$ ; $\cos\omega=\frac{1{,}2}{1{,}697}=0{,}707$ ; période 8 trimestres, soit deux ans. 3. $\rho(1)=\frac{1{,}2}{1{,}72}=0{,}70$ ; $\rho(2)=1{,}2\times0{,}698-0{,}72=0{,}12$.
+
+*Exercice 2.* 1. $\sqrt{\frac{0{,}36}{60}}=0{,}077$ ; $[0{,}65\,;0{,}95]$. 2. $-\frac{3{,}4}{60}=-0{,}057$ ; $\approx0{,}86$. 3. $3{,}1$ et $4{,}6$ périodes : la mémoire était sous-estimée d'un tiers.
+
+*Exercice 3.* 1. Non : la racine est $-1$, sur le cercle. 2. $\rho(1)=\frac12$ ; $\alpha(1)=\frac12$ ; $\alpha(2)=\frac{-1/4}{3/4}=-\frac13$. 3. Comme $\frac1h$, très lentement, au lieu d'une vitesse géométrique.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : un choc sur le chômage {.unnumbered}
+
+On reprend la variation trimestrielle $u_t$ du taux de chômage américain, en points, de 1950 à 2000 ($n=203$). Trois modèles, estimés par la vraisemblance :
+
+| Modèle | Coefficients (erreurs-types) | écart-type du choc | AIC |
+|:-----------|:------------------------------------------|:------:|:------:|
+| AR(1) | $\varphi=0{,}61\;(0{,}06)$ | 0,312 | 109,7 |
+| AR(2) | $\varphi_1=0{,}73\;(0{,}07)$, $\varphi_2=-0{,}19\;(0{,}07)$ | 0,306 | 104,4 |
+| ARMA(1,1) | $\varphi=0{,}47\;(0{,}10)$, $\theta=0{,}24\;(0{,}10)$ | 0,308 | 106,2 |
+
+1. L'AR(2) est-il causal ? A-t-il un pseudo-cycle ? De quelle période, et avec quel amortissement ?
+2. Calculer $\psi_1$ à $\psi_4$ pour l'AR(2) et pour l'ARMA(1,1). Comparer.
+3. Un choc augmente le chômage d'un point ce trimestre. De combien le **niveau** du chômage aura-t-il augmenté, au bout du compte, selon chaque modèle ?
+4. L'AR(1) donne $\frac1{1-0{,}61}=2{,}6$. Pourquoi est-ce plus ?
+5. Que suppose-t-on en travaillant sur les **variations** ? Est-ce raisonnable pour un taux de chômage ?
+6. Le test de Ljung et Box sur les résidus de l'AR(2) donne $p=0{,}016$ avec 12 écarts. Conclure.
+
+**Corrigé.**
+
+1. $-\varphi_2=0{,}19<1$ et $0{,}73^2-0{,}76=-0{,}23<0$ : racines complexes. $r=0{,}44$ ; $\cos\omega=\frac{0{,}73}{0{,}872}=0{,}84$ ; $\omega=0{,}58$ ; période $10{,}8$ trimestres. Mais $r^{10{,}8}\approx10^{-4}$ : le rythme meurt avant le premier tour. Ce « cycle » n'est pas visible.
+2. AR(2) : $0{,}73$ ; $0{,}34$ ; $0{,}11$ ; $0{,}02$. ARMA : $0{,}71$ ; $0{,}33$ ; $0{,}16$ ; $0{,}07$. Presque la même réponse, avec deux équations sans ressemblance.
+3. Le niveau est la somme des variations. AR(2) : $\frac1{1-0{,}73+0{,}19}=2{,}2$ points. ARMA : $\frac{1{,}24}{0{,}53}=2{,}3$ points. Le choc de départ est plus que doublé.
+4. Il étire la descente : $0{,}61$, $0{,}37$, $0{,}23$, $0{,}14$… Il ne voit pas que l'effet s'arrête au bout d'un an environ.
+5. Que l'effet d'un choc sur le niveau est **permanent**. Or un taux de chômage reste entre 0 et 100, et semble revenir vers un niveau moyen. Sur cinquante ans, il vaudrait mieux un modèle du niveau. C'est la question du chapitre 5.
+6. Il reste une petite mémoire. Le modèle est utile, sans être complet. Avant d'en écrire un autre, il faut une méthode : ce sera le chapitre 4.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/macro_usa.csv")
+u <- diff(d$chomage); n <- length(u)
+modeles <- list("AR(1)" = c(1, 0, 0), "AR(2)" = c(2, 0, 0), "ARMA(1,1)" = c(1, 0, 1))
+reponse <- function(phi, theta, H) {                    # la recurrence du cours
+  phi <- c(phi, rep(0, H)); theta <- c(theta, rep(0, H)); psi <- 1
+  for (j in 1:H) psi[j + 1] <- theta[j] + sum(phi[1:j] * rev(psi[1:j]))
+  psi[-1]
+}
+res <- t(sapply(modeles, function(o) {
+  m <- arima(u, o); b <- coef(m); phi <- b[grep("ar", names(b))]
+  theta <- b[grep("ma", names(b))]
+  c(psi = round(reponse(phi, theta, 5), 2),
+    cumul = round((1 + sum(theta)) / (1 - sum(phi)), 2), AIC = round(m$aic, 1),
+    Ljung_p = round(Box.test(resid(m), 12, "Ljung", sum(o))$p.value, 3))
+}))
+res
+b <- coef(arima(u, c(2, 0, 0)))[1:2]
+round(c(r = sqrt(-b[[2]]), periode = 2 * pi / acos(b[[1]] / 2 / sqrt(-b[[2]]))), 2)
+round(acf(resid(arima(u, c(2, 0, 0))), 12, plot = FALSE)$acf[-1], 2)
+#>           psi1 psi2 psi3 psi4  psi5 cumul   AIC Ljung_p
+#> AR(1)     0.61 0.38 0.23 0.14  0.09  2.59 109.7   0.002
+#> AR(2)     0.73 0.34 0.11 0.01 -0.01  2.16 104.4   0.016
+#> ARMA(1,1) 0.71 0.33 0.16 0.07  0.03  2.33 106.2   0.012
+#>       r periode
+#>    0.44   10.78
+#>  [1] -0.03  0.03  0.03 -0.18 -0.06  0.00  0.09 -0.21  0.02  0.03  0.02 -0.10
+```
+
+Les trois modèles racontent presque la même histoire au bout de deux trimestres. Ils se séparent ensuite, et l'effet cumulé va de $2{,}2$ à $2{,}6$ points.
+
+Les résidus de l'AR(2) gardent deux bâtons, aux écarts 4 et 8 : $-0{,}18$ et $-0{,}21$. Quatre trimestres font un an. Est-ce une trace de la correction des variations saisonnières, ou le retour du chômage vers son niveau ? Le modèle ne le dit pas.
+
+Nous savons décrire ces machines, et les estimer. Reste à choisir la bonne, devant une série que l'on ne connaît pas. C'est la méthode de Box et Jenkins.
