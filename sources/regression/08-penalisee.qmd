@@ -1,0 +1,777 @@
+# Régression pénalisée : premier contact {#sec-penalisee}
+
+Le chapitre 7 s'est terminé sur un échec. Avec 41 variables pour 72 pays, la régression complète affiche $R^2=0{,}96$, et ne prévoit que **20 %** de la croissance d'un pays laissé de côté. La recherche pas à pas, jugée honnêtement, fait pire : **1 %**.
+
+Essayons autre chose. On garde les 41 variables, toutes. On change **un seul nombre** dans le calcul : on ajoute $0{,}01$ à chaque terme de la diagonale de la matrice des corrélations, qui valait 1. La part prévue passe de 20 % à **71 %**.
+
+::: {#fig-ridge}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=70mm,xmode=log,xmin=.0008,xmax=6,ymin=0,ymax=1.02,ytick={0,.2,.4,.6,.8,1},xtick={.001,.01,.1,1},xticklabels={{0,001},{0,01},{0,1},1},xlabel={nombre ajouté à la diagonale},ylabel={part de variance},clip=false]
+\addplot[bleu,line width=1.2pt,mark=*,mark size=1.5pt]coordinates{(.001,.960)(.003,.959)(.01,.956)(.03,.944)(.05,.934)(.1,.914)(.2,.889)(.3,.871)(.5,.841)(1,.781)(2,.688)(5,.520)};
+\addplot[orange2,line width=1.2pt,mark=*,mark size=1.5pt]coordinates{(.001,.647)(.003,.694)(.01,.715)(.03,.712)(.05,.704)(.1,.692)(.2,.682)(.3,.675)(.5,.659)(1,.618)(2,.545)(5,.410)};
+\addplot[encre,dashed,line width=.7pt]coordinates{(.0008,.204)(6,.204)};
+\node[font=\small,anchor=south west]at(axis cs:.0009,.205){sans rien ajouter};
+\node[font=\small,bleu,anchor=north east]at(axis cs:.05,.92){pays connus};\node[font=\small,orange2,anchor=north east]at(axis cs:.05,.69){pays laissés de côté};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les 41 variables de la croissance, avec une pénalité. Un nombre minuscule suffit à réparer l'essentiel.
+:::
+
+Pourquoi un calcul volontairement **faux** prévoit-il mieux que le calcul exact ? Et comment choisir ce nombre sans tricher ?
+
+::: {#fig-carte8}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Ridge}\\retenir tous les coefficients};
+\node[b](s) at (0,0){\textbf{Pourquoi}\\un peu de biais, moins de bruit};
+\node[b](r) at (5,0){\textbf{Choisir la pénalité}\\un point de moins};
+\node[b](m) at (5,-2.2){\textbf{Lasso}\\retenir et choisir};
+\node[b](p) at (0,-2.2){\textbf{Calculer}\\une variable à la fois};
+\node[b](t) at (-5,-2.2){\textbf{Les limites}\\ce que la pénalité invente};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Deux façons de retenir les coefficients, et leur prix.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.reperes titre="se tromper un peu, exprès"}
+**1956.** Charles Stein montre qu'à partir de trois moyennes, l'estimateur naturel peut être battu par un estimateur qui rétrécit [@stein1956].
+
+**1963.** Andreï Tikhonov stabilise par une pénalité les problèmes dont la solution change trop vite avec les données [@tikhonov1963].
+
+**1970.** Arthur Hoerl et Robert Kennard, de la société chimique DuPont, font de même pour la régression : c'est la méthode *ridge* [@hoerlkennard1970].
+
+**1996.** Robert Tibshirani change la forme de la pénalité. Le *lasso* rétrécit les coefficients, et en annule certains [@tibshirani1996].
+
+**2010.** Une méthode de calcul très simple, variable par variable, rend ces outils rapides même avec des milliers de variables [@friedman2010].
+:::
+
+```{=latex}
+\begin{portrait}{retrouver la cause à partir de l'effet}{AT}{\textbf{Andreï Tikhonov}\\1906–1993\\[3pt]Moscou}\tcblower
+```
+
+Andreï Tikhonov entre à l'université de Moscou à quinze ans. Avant même d'être diplômé, il démontre un grand théorème de topologie. Puis la géophysique l'attire : que peut-on savoir de l'intérieur de la Terre, en mesurant seulement à la surface ? C'est un problème **mal posé** : deux sous-sols très différents donnent presque les mêmes mesures, et la moindre erreur change tout. Dans les années 1960, il propose de chercher, parmi les solutions possibles, une solution **raisonnable**. Il reçoit pour cela le prix Lénine en 1966 [@mactutor_tikhonov].
+
+**Dans ce chapitre.** Son idée, appliquée à des variables trop semblables.
+
+```{=latex}
+\end{portrait}
+```
+
+## Ridge {#sec-ridge}
+
+### Préparer les colonnes
+
+Une pénalité compare les coefficients entre eux. Ils doivent donc être dans la **même unité**. Dans tout le chapitre, chaque variable est centrée, puis divisée par la racine de la somme de ses carrés. On appelle $Z$ la matrice obtenue, sans colonne de 1, avec $q$ colonnes. $Z^\top Z$ est alors la **matrice des corrélations**, avec des 1 sur la diagonale. $Y$ est centrée. La constante n'est jamais pénalisée : c'est $\bar Y$.
+
+::: {#def-ridge}
+## Régression *ridge*
+
+Pour $\lambda\ge0$, on minimise
+$$\|Y-Zb\|^2+\lambda\|b\|^2=\sum_{i=1}^n(Y_i-z_i^\top b)^2+\lambda\sum_{j=1}^qb_j^2.$$
+:::
+
+Le premier terme veut bien ajuster. Le second veut des coefficients petits. $\lambda$ règle le compromis.
+
+::: {#thm-ridge}
+## La solution
+
+Pour $\lambda>0$, le minimum est unique, même si $Z$ a plus de colonnes que de lignes :
+$$\hat\beta_\lambda=(Z^\top Z+\lambda I_q)^{-1}Z^\top Y.$$
+:::
+
+::: {.proof}
+On ajoute $q$ **observations imaginaires** aux données : pour chaque variable $j$, une ligne qui vaut $\sqrt\lambda$ dans la colonne $j$ et 0 ailleurs, avec une réponse nulle. La somme des carrés ordinaire de ce tableau agrandi est exactement $\|Y-Zb\|^2+\lambda\|b\|^2$. Ses colonnes sont toujours indépendantes, à cause des $q$ lignes ajoutées. Les équations normales (chapitre 2) donnent la formule.
+:::
+
+Cette preuve dit ce que fait la méthode. On fait comme si l'on avait observé, pour chaque variable, un petit fait de plus : « son effet est nul ». Une variable bien connue par les données n'en tient pas compte. Une variable mal connue le croit.
+
+### Deux jumelles, à la main
+
+Deux variables se ressemblent beaucoup : leur corrélation est $0{,}98$. On a $Z^\top Z=\begin{pmatrix}1&0{,}98\\0{,}98&1\end{pmatrix}$ et $Z^\top Y=\begin{pmatrix}1\\0{,}9\end{pmatrix}$. Prises seules, elles ont donc des effets voisins, $1$ et $0{,}9$.
+
+| $\lambda$ | déterminant | $\hat\beta_1$ | $\hat\beta_2$ |
+|:--:|:------------------------:|:--------------------------:|:-------------------------:|
+| 0 | $1-0{,}9604=0{,}0396$ | $\frac{1-0{,}882}{0{,}0396}=2{,}98$ | $\frac{0{,}9-0{,}98}{0{,}0396}=-2{,}02$ |
+| 0,1 | $1{,}21-0{,}9604=0{,}2496$ | $\frac{1{,}1-0{,}882}{0{,}2496}=0{,}87$ | $\frac{0{,}99-0{,}98}{0{,}2496}=0{,}04$ |
+| 0,5 | $2{,}25-0{,}9604=1{,}2896$ | $\frac{1{,}5-0{,}882}{1{,}2896}=0{,}48$ | $\frac{1{,}35-0{,}98}{1{,}2896}=0{,}29$ |
+
+Sans pénalité, les jumelles reçoivent deux effets énormes et opposés, parce que l'on divise par un nombre presque nul. Avec $\lambda=0{,}5$, elles se partagent l'effet. Leur **somme** change peu : $0{,}96$, $0{,}91$, $0{,}77$. C'est leur **différence**, que les données ne connaissent pas, qui s'est effondrée.
+
+## Pourquoi cela marche {#sec-pourquoi}
+
+$Z^\top Z$ est symétrique. Elle a une base orthonormée de vecteurs propres $v_1,\dots,v_q$, de valeurs propres $d_1^2,\dots,d_q^2$. La valeur $d_k^2$ mesure ce que les données savent dans la direction $v_k$ : grande si les individus y sont dispersés, petite s'ils s'y ressemblent tous.
+
+::: {#prp-directions}
+## Direction par direction
+
+On suppose $Z$ de rang $q$. Dans la direction $v_k$, *ridge* multiplie l'estimation des moindres carrés par $\dfrac{d_k^2}{d_k^2+\lambda}$.
+:::
+
+::: {.proof}
+$v_k$ est vecteur propre de $(Z^\top Z+\lambda I)^{-1}$ pour $\frac1{d_k^2+\lambda}$. Et $Z^\top Y=Z^\top Z\hat\beta$. Donc $v_k^\top\hat\beta_\lambda=\frac{v_k^\top Z^\top Z\hat\beta}{d_k^2+\lambda}=\frac{d_k^2}{d_k^2+\lambda}\,v_k^\top\hat\beta$.
+:::
+
+Là où l'information est grande, on ne touche à rien. Là où elle est minuscule, on freine. *Pour les jumelles*, $d^2=1{,}98$ pour la somme et $0{,}02$ pour la différence. Avec $\lambda=0{,}1$, la somme est multipliée par $0{,}95$, et la différence par $0{,}17$.
+
+::: {#thm-hk}
+## Hoerl et Kennard
+
+Sous (H1) et (H2), avec $Z$ de rang $q$, il existe toujours un $\lambda>0$ pour lequel $E\|\hat\beta_\lambda-\beta\|^2<E\|\hat\beta-\beta\|^2$.
+:::
+
+::: {.proof}
+Soit $\alpha_k=v_k^\top\beta$. L'estimation des moindres carrés dans la direction $v_k$ a pour moyenne $\alpha_k$ et pour variance $\frac{\sigma^2}{d_k^2}$. On la multiplie par $\frac{d_k^2}{d_k^2+\lambda}$ : la variance devient $\frac{\sigma^2d_k^2}{(d_k^2+\lambda)^2}$, et le biais $-\frac{\lambda\alpha_k}{d_k^2+\lambda}$. L'erreur totale est
+$$R(\lambda)=\sum_{k=1}^q\frac{\sigma^2d_k^2+\lambda^2\alpha_k^2}{(d_k^2+\lambda)^2}.$$
+Sa dérivée en 0 est $-2\sigma^2\sum_k\frac1{d_k^4}<0$ : $R$ commence par **descendre**.
+:::
+
+Près de zéro, le biais au carré est de l'ordre de $\lambda^2$ : presque rien. La baisse de variance est de l'ordre de $\lambda$ : on gagne d'abord, et l'on perd ensuite. Le théorème de Gauss-Markov n'est pas contredit, car $\hat\beta_\lambda$ est biaisé.
+
+Dans une direction, le meilleur choix est $\lambda=\frac{\sigma^2}{\alpha_k^2}$ ([exercice @exr-meilleur]) : le bruit divisé par le signal. Mais on ne connaît ni l'un ni l'autre.
+
+## Choisir la pénalité {#sec-lambda}
+
+On juge chaque $\lambda$ sur des données neuves. Et, comme au chapitre 6, une seule régression suffit pour toutes les épreuves « un point de moins ».
+
+::: {#prp-looridge}
+## Le raccourci tient encore
+
+Soit $H_\lambda=\frac1n\mathbf 1\mathbf 1^\top+Z(Z^\top Z+\lambda I)^{-1}Z^\top$, de diagonale $h_i(\lambda)$. L'écart entre $Y_i$ et la prévision faite sans l'observation $i$, avec la même échelle des variables, est $\dfrac{e_i}{1-h_i(\lambda)}$.
+:::
+
+::: {.proof}
+*Ridge* est une régression ordinaire sur le tableau agrandi, avec une constante qui vaut 1 pour les vraies lignes et 0 pour les lignes imaginaires. On lui applique le [théorème @thm-retirer], en retirant une vraie ligne.
+:::
+
+La trace de $H_\lambda$, sans la constante, est le **nombre effectif de variables** :
+$$\text{ddl}(\lambda)=\sum_{k=1}^q\frac{d_k^2}{d_k^2+\lambda}.$$
+Il descend sans saut de $q$ vers 0. *Pour la croissance*, $\lambda=0{,}01$ laisse 38 variables effectives sur 41, et $\lambda=1$ en laisse 14.
+
+Un mot d'honnêteté. Le $\lambda$ qui gagne l'épreuve a été choisi **avec** les 72 pays. Sa note est donc un peu flatteuse. Pour bien faire, on choisit $\lambda$ sans le pays à prévoir, et l'on recommence pour chaque pays : c'est la validation **imbriquée**.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/croissance.csv", row.names = 1)
+y <- d$croissance; X <- as.matrix(d[, -1]); n <- nrow(X); SCT <- sum((y - mean(y))^2)
+norme <- function(A) sqrt(colSums(sweep(A, 2, colMeans(A))^2))
+prepare <- function(A, ref) {
+  s <- norme(ref); s[s == 0] <- Inf                     # colonne constante : ignoree
+  sweep(sweep(A, 2, colMeans(ref)), 2, s, "/")
+}
+press <- function(l, X, y) {                            # le raccourci
+  Z <- prepare(X, X)
+  H <- Z %*% solve(crossprod(Z) + l * diag(ncol(Z)), t(Z)) + 1 / nrow(Z)
+  e <- y - H %*% y
+  c(ddl = sum(diag(H)) - 1, connus = 1 - sum(e^2) / SCT,
+    neufs = 1 - sum((e / (1 - diag(H)))^2) / SCT)
+}
+grille <- c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3)
+round(cbind(lambda = grille, t(sapply(grille, function(l) press(l, X, y)))), 3)
+imbrique <- sapply(1:n, function(i) {                   # lambda choisi sans le pays i
+  A <- X[-i, ]; b <- y[-i]
+  l <- grille[which.max(sapply(grille[-1], function(l) press(l, A, b)["neufs"])) + 1]
+  Z <- prepare(A, A)
+  coefs <- solve(crossprod(Z) + l * diag(41), crossprod(Z, b - mean(b)))
+  mean(b) + prepare(X[i, , drop = FALSE], A) %*% coefs
+})
+round(1 - sum((y - imbrique)^2) / SCT, 2)
+#>       lambda    ddl connus neufs
+#>  [1,]  0.000 41.000  0.960 0.204
+#>  [2,]  0.001 40.646  0.960 0.647
+#>  [3,]  0.003 40.005  0.959 0.694
+#>  [4,]  0.010 38.231  0.956 0.715
+#>  [5,]  0.030 34.957  0.944 0.712
+#>  [6,]  0.100 29.114  0.914 0.692
+#>  [7,]  0.300 21.978  0.871 0.675
+#>  [8,]  1.000 13.596  0.781 0.618
+#>  [9,]  3.000  7.294  0.618 0.489
+#> [1] 0.6
+```
+
+La meilleure pénalité, $0{,}01$, donne 71 %. La validation imbriquée, plus honnête, donne **60 %** : c'est ce que l'on peut espérer pour un pays vraiment nouveau. Il faut comparer ce chiffre aux 20 % des moindres carrés et au 1 % de la recherche pas à pas.
+
+D'où vient le gain ? En grande partie d'un ou deux pays, comme on l'a vu au chapitre 7 : une variable n'y est grande que chez eux, et son coefficient, appris sur presque rien, produisait une prévision folle. *Ridge* freine justement ces coefficients-là. Sans le pire des pays, les moindres carrés montaient déjà à 68 %. La pénalité ne découvre donc rien de neuf : elle évite les catastrophes.
+
+## Le lasso {#sec-lasso}
+
+*Ridge* garde tout : aucun coefficient ne devient exactement nul. Pour un modèle que l'on veut **lire**, c'est gênant. Tibshirani remplace les carrés par des valeurs absolues.
+
+::: {#def-lasso}
+## Lasso
+
+Pour $\lambda\ge0$, on minimise $\dfrac12\|Y-Zb\|^2+\lambda\displaystyle\sum_{j=1}^q|b_j|$.
+:::
+
+Le $\frac12$ simplifie les formules. Les $\lambda$ des deux méthodes ne se comparent donc pas.
+
+::: {#fig-geometrie}
+```{=latex}
+\begin{tikzpicture}
+\begin{scope}
+\begin{axis}[width=.52\linewidth,height=.52\linewidth,axis lines=middle,axis line style={encre},xmin=-1.5,xmax=2.6,ymin=-1.3,ymax=4,xtick=\empty,ytick=\empty,xlabel={$b_1$},ylabel={$b_2$},axis equal image,title={\small\textbf{Ridge}}]
+\addplot[draw=bleu,fill=bleu!15,line width=1pt,domain=0:360,samples=80]({cos(x)},{sin(x)});
+\addplot[orange2,line width=1pt]coordinates{(2.079,1.519)(2.071,1.665)(2.050,1.816)(2.014,1.970)(1.964,2.125)(1.901,2.280)(1.825,2.433)(1.737,2.583)(1.639,2.727)(1.531,2.864)(1.414,2.993)(1.290,3.112)(1.161,3.221)(1.026,3.316)(0.889,3.399)(0.750,3.467)(0.611,3.520)(0.474,3.558)(0.339,3.580)(0.210,3.585)(0.086,3.575)(-0.031,3.548)(-0.139,3.505)(-0.237,3.447)(-0.325,3.374)(-0.401,3.287)(-0.464,3.187)(-0.514,3.075)(-0.550,2.953)(-0.571,2.821)(-0.579,2.681)(-0.571,2.535)(-0.550,2.384)(-0.514,2.230)(-0.464,2.075)(-0.401,1.920)(-0.325,1.767)(-0.237,1.617)(-0.139,1.473)(-0.031,1.336)(0.086,1.207)(0.210,1.088)(0.339,0.979)(0.474,0.884)(0.611,0.801)(0.750,0.733)(0.889,0.680)(1.026,0.642)(1.161,0.620)(1.290,0.615)(1.414,0.625)(1.531,0.652)(1.639,0.695)(1.737,0.753)(1.825,0.826)(1.901,0.913)(1.964,1.013)(2.014,1.125)(2.050,1.247)(2.071,1.379)(2.079,1.519)};\addplot[orange2,line width=.6pt]coordinates{(1.641,1.710)(1.636,1.808)(1.622,1.909)(1.598,2.013)(1.564,2.117)(1.522,2.221)(1.471,2.324)(1.412,2.424)(1.346,2.521)(1.274,2.613)(1.196,2.699)(1.113,2.779)(1.025,2.852)(0.935,2.916)(0.843,2.971)(0.750,3.017)(0.657,3.053)(0.565,3.078)(0.475,3.093)(0.387,3.096)(0.304,3.089)(0.226,3.071)(0.154,3.042)(0.088,3.003)(0.029,2.955)(-0.022,2.896)(-0.064,2.829)(-0.098,2.754)(-0.122,2.672)(-0.136,2.584)(-0.141,2.490)(-0.136,2.392)(-0.122,2.291)(-0.098,2.187)(-0.064,2.083)(-0.022,1.979)(0.029,1.876)(0.088,1.776)(0.154,1.679)(0.226,1.587)(0.304,1.501)(0.387,1.421)(0.475,1.348)(0.565,1.284)(0.657,1.229)(0.750,1.183)(0.843,1.147)(0.935,1.122)(1.025,1.107)(1.113,1.104)(1.196,1.111)(1.274,1.129)(1.346,1.158)(1.412,1.197)(1.471,1.245)(1.522,1.304)(1.564,1.371)(1.598,1.446)(1.622,1.528)(1.636,1.616)(1.641,1.710)};
+\addplot[only marks,mark=*,orange2,mark size=2pt]coordinates{(.75,2.1)};\addplot[only marks,mark=*,encre,mark size=2.6pt]coordinates{(.524,.852)};
+\end{axis}
+\end{scope}
+\begin{scope}[xshift=.5\linewidth]
+\begin{axis}[width=.52\linewidth,height=.52\linewidth,axis lines=middle,axis line style={encre},xmin=-1.5,xmax=2.6,ymin=-1.3,ymax=4,xtick=\empty,ytick=\empty,xlabel={$b_1$},ylabel={$b_2$},axis equal image,title={\small\textbf{Lasso}}]
+\addplot[draw=bleu,fill=bleu!15,line width=1pt]coordinates{(1,0)(0,1)(-1,0)(0,-1)(1,0)};
+\addplot[orange2,line width=1pt]coordinates{(2.328,1.410)(2.319,1.583)(2.293,1.762)(2.250,1.945)(2.191,2.130)(2.116,2.314)(2.026,2.496)(1.922,2.673)(1.806,2.844)(1.677,3.008)(1.539,3.161)(1.392,3.302)(1.238,3.431)(1.078,3.544)(0.915,3.642)(0.750,3.723)(0.585,3.787)(0.422,3.831)(0.262,3.857)(0.108,3.864)(-0.039,3.851)(-0.177,3.819)(-0.306,3.768)(-0.422,3.699)(-0.526,3.613)(-0.616,3.509)(-0.691,3.391)(-0.750,3.258)(-0.793,3.113)(-0.819,2.956)(-0.828,2.790)(-0.819,2.617)(-0.793,2.438)(-0.750,2.255)(-0.691,2.070)(-0.616,1.886)(-0.526,1.704)(-0.422,1.527)(-0.306,1.356)(-0.177,1.192)(-0.039,1.039)(0.108,0.898)(0.262,0.769)(0.422,0.656)(0.585,0.558)(0.750,0.477)(0.915,0.413)(1.078,0.369)(1.238,0.343)(1.392,0.336)(1.539,0.349)(1.677,0.381)(1.806,0.432)(1.922,0.501)(2.026,0.587)(2.116,0.691)(2.191,0.809)(2.250,0.942)(2.293,1.087)(2.319,1.244)(2.328,1.410)};\addplot[orange2,line width=.6pt]coordinates{(1.808,1.637)(1.803,1.753)(1.785,1.873)(1.757,1.996)(1.717,2.120)(1.667,2.243)(1.606,2.365)(1.537,2.485)(1.458,2.599)(1.372,2.709)(1.279,2.812)(1.180,2.906)(1.077,2.993)(0.970,3.069)(0.861,3.135)(0.750,3.189)(0.639,3.231)(0.530,3.261)(0.423,3.279)(0.320,3.283)(0.221,3.275)(0.128,3.253)(0.042,3.219)(-0.037,3.173)(-0.106,3.115)(-0.167,3.045)(-0.217,2.966)(-0.257,2.877)(-0.285,2.779)(-0.303,2.674)(-0.308,2.563)(-0.303,2.447)(-0.285,2.327)(-0.257,2.204)(-0.217,2.080)(-0.167,1.957)(-0.106,1.835)(-0.037,1.715)(0.042,1.601)(0.128,1.491)(0.221,1.388)(0.320,1.294)(0.423,1.207)(0.530,1.131)(0.639,1.065)(0.750,1.011)(0.861,0.969)(0.970,0.939)(1.077,0.921)(1.180,0.917)(1.279,0.925)(1.372,0.947)(1.458,0.981)(1.537,1.027)(1.606,1.085)(1.667,1.155)(1.717,1.234)(1.757,1.323)(1.785,1.421)(1.803,1.526)(1.808,1.637)};
+\addplot[only marks,mark=*,orange2,mark size=2pt]coordinates{(.75,2.1)};\addplot[only marks,mark=*,encre,mark size=2.6pt]coordinates{(0,1)};
+\end{axis}
+\end{scope}
+\end{tikzpicture}
+```
+
+Le point orange est la solution des moindres carrés. Autour, les courbes de même erreur. En bleu, les coefficients permis par un budget donné. Le disque est touché n'importe où ; le losange est souvent touché sur un **coin**, où un coefficient est nul.
+:::
+
+::: {#prp-seuillage}
+## Le seuillage doux
+
+Avec une seule variable de norme 1, ou des colonnes perpendiculaires, et $c_j=z_j^\top Y$ :
+$$\hat b_j=S_\lambda(c_j)=\operatorname{signe}(c_j)\,\max(|c_j|-\lambda,\,0).$$
+:::
+
+::: {.proof}
+Les colonnes étant perpendiculaires, le critère se sépare en morceaux $\frac12b^2-cb+\lambda|b|$, à une constante près. Supposons $c\ge0$ ; alors $b\ge0$ est préférable. Pour $b>0$, la dérivée est $b-c+\lambda$ : le minimum est $c-\lambda$ si $c>\lambda$. Sinon, la fonction croît dès 0, et le minimum est 0. Le cas $c<0$ est symétrique.
+:::
+
+*À la main.* On reprend l'expérience à trois facteurs du chapitre 7. Avec des colonnes de norme 1, $c=(\sqrt{72},\sqrt8,\sqrt2)=(8{,}49\,;2{,}83\,;1{,}41)$.
+
+| Méthode | $x_1$ | $x_2$ | $x_3$ | ce qu'elle fait |
+|:-------------------------------|:----:|:----:|:----:|:--------------------------|
+| moindres carrés | 8,49 | 2,83 | 1,41 | rien |
+| choix de variables, $\lvert c\rvert>2$ | 8,49 | 2,83 | 0 | garder ou jeter |
+| *ridge*, $\lambda=1$ | 4,24 | 1,41 | 0,71 | tout diviser par $1+\lambda$ |
+| lasso, $\lambda=2$ | 6,49 | 0,83 | 0 | tout rapprocher de 0, puis couper |
+
+### Une variable à la fois {#sec-coordonnee}
+
+En général, il n'y a pas de formule. Mais si l'on fixe tous les coefficients sauf $b_j$, on revient au cas précédent, avec $Y$ remplacé par ce que les autres n'expliquent pas :
+$$b_j\leftarrow S_\lambda\Big(z_j^\top\big(Y-\textstyle\sum_{k\ne j}z_kb_k\big)\Big).$$
+On fait le tour des variables, et l'on recommence jusqu'à ce que rien ne bouge. C'est la **descente par coordonnées**. Le critère est convexe, et l'on arrive bien au minimum (admis).
+
+::: {#prp-kkt}
+## Reconnaître la solution
+
+Soit $e=Y-Z\hat b$. $\hat b$ est solution du lasso si et seulement si, pour chaque $j$ :
+
+- $z_j^\top e=\lambda\operatorname{signe}(\hat b_j)$ si $\hat b_j\ne0$ ;
+- $|z_j^\top e|\le\lambda$ si $\hat b_j=0$.
+:::
+
+::: {.proof}
+Si $\hat b$ est solution, aucun changement d'un seul coefficient ne l'améliore. On a donc $\hat b_j=S_\lambda(z_j^\top e+\hat b_j)$, ce qui donne les deux cas. Réciproquement, posons $f(b)=\frac12\|Y-Zb\|^2+\lambda\sum|b_j|$. Alors
+$$f(b)-f(\hat b)=\tfrac12\|Z(b-\hat b)\|^2+\sum_j\big[\lambda|b_j|-\lambda|\hat b_j|-z_j^\top e\,(b_j-\hat b_j)\big].$$
+Les conditions donnent $z_j^\top e\,\hat b_j=\lambda|\hat b_j|$ et $z_j^\top e\,b_j\le\lambda|b_j|$ : chaque crochet est positif.
+:::
+
+Les moindres carrés veulent une corrélation nulle entre les résidus et chaque variable. Le lasso accepte de **laisser** un peu de lien, jusqu'à $\lambda$. Une variable n'entre que si elle a mieux à offrir.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1996)
+
+def seuil(a, l):
+    """Le seuillage doux : on rapproche de zero, et l'on coupe."""
+    return np.sign(a) * max(abs(a) - l, 0)
+
+def lasso(Z, y, l, b):
+    """Une coordonnee apres l'autre ; colonnes de Z centrees, de norme 1."""
+    G, c = Z.T @ Z, Z.T @ y
+    for _ in range(5000):
+        avant = b.copy()
+        for j in range(len(b)):
+            b[j] = seuil(c[j] - G[j] @ b + b[j], l)
+        if np.max(np.abs(b - avant)) < 1e-6:
+            break
+    return b
+
+def chemin(X, y, nouveau, grille):
+    """Coefficients pour chaque penalite, et previsions pour des lignes nouvelles."""
+    m = X.mean(0); s = np.sqrt(((X - m)**2).sum(0)); s[s == 0] = np.inf
+    b, B = np.zeros(X.shape[1]), []
+    for l in grille:
+        b = lasso((X - m) / s, y - y.mean(), l, b); B.append(b.copy())
+    B = np.array(B)
+    return B, y.mean() + (nouveau - m) / s @ B.T
+
+f = open("donnees/croissance.csv").read().split()
+noms = np.array(f[0].split(",")[2:])
+d = np.array([[float(v) for v in l.split(",")[1:]] for l in f[1:]])
+y, X = d[:, 0], d[:, 1:]; n = len(y)
+grille = np.array([8, 6, 4, 3, 2, 1.5, 1, 0.5, 0.2, 0.1])
+B, connus = chemin(X, y, X, grille)
+bloc = rng.permutation(n) % 10
+neufs = np.zeros((n, len(grille)))
+for k in range(10):
+    neufs[bloc == k] = chemin(X[bloc != k], y[bloc != k], X[bloc == k], grille)[1]
+part = lambda P: 1 - ((y[:, None] - P)**2).sum(0) / ((y - y.mean())**2).sum()
+print("penalite   variables   connus    neufs")
+for l, b, r, q in zip(grille, B, part(connus), part(neufs)):
+    print("%7.1f %9d %10.2f %8.2f" % (l, np.sum(b != 0), r, q))
+for i in (2, 3):
+    print("penalite", grille[i], ":", ", ".join(noms[B[i] != 0]))
+#> penalite   variables   connus    neufs
+#>     8.0         2       0.14     0.06
+#>     6.0         3       0.34     0.20
+#>     4.0         4       0.52     0.38
+#>     3.0         6       0.59     0.47
+#>     2.0        10       0.68     0.55
+#>     1.5        13       0.73     0.58
+#>     1.0        18       0.79     0.57
+#>     0.5        26       0.88     0.52
+#>     0.2        30       0.93     0.45
+#>     0.1        34       0.95     0.47
+#> penalite 4.0 : annees_ouvert, bouddhistes, confuceens, inv_machines
+#> penalite 3.0 : afr_subsah, annees_ouvert, bouddhistes, confuceens, inv_machines, inv_autres
+```
+
+Les variables entrent une à une quand la pénalité baisse. Sur les pays connus, l'ajustement s'améliore toujours. Sur les pays neufs, le mieux est atteint avec 13 variables et 58 %, puis l'erreur remonte.
+
+Rappelons un chiffre. Les dix variables du problème du chapitre 7, retenues pour des raisons économiques, donnaient **64 %** « un point de moins », avec de simples moindres carrés. Jugée honnêtement, aucune méthode automatique ne fait mieux ici. La comparaison n'est pas parfaite : la théorie de la croissance s'est elle-même construite en regardant ces pays. Mais la leçon demeure : avec 72 observations, **réfléchir** reste une excellente pénalité.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {.attention titre="ce que la pénalité invente"}
+Un coefficient pénalisé est **biaisé** vers zéro : il ne faut pas le lire comme un effet. Son erreur-type ordinaire n'a pas de sens, et le lasso ne donne pas de valeur p. Entre deux jumelles, il en garde une, un peu au hasard. Quand les données ne savent pas, la réponse vient de la **pénalité**. Le problème final en donne un exemple.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.application titre="contrôles nombreux, réseaux de neurones"}
+**En économétrie.** On veut l'effet d'une mesure $x$ sur $Y$, avec des dizaines de contrôles possibles. La **double sélection** du chapitre 7 utilise deux lassos : l'un prévoit $Y$, l'autre prévoit $x$. On garde les contrôles choisis par l'un **ou** par l'autre, puis on fait une régression ordinaire, avec ses erreurs-types. Sous certaines conditions, les tests sur $x$ redeviennent valables [@belloni2014].
+
+**En intelligence artificielle.** La pénalité *ridge* s'appelle ici *weight decay* : à chaque étape, on réduit un peu tous les poids [@kroghhertz1991]. C'est un réglage courant des grands réseaux. **Arrêter tôt** l'apprentissage a presque le même effet ([exercice @exr-arret]) : les directions que les données connaissent mal n'ont pas le temps d'être apprises.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes8}
+
+| Méthode | Pénalité | Effet | Quand l'utiliser |
+|:---------------------|:------------------|:--------------------------|:--------------------------|
+| moindres carrés | aucune | sans biais | peu de variables, un effet à mesurer |
+| choix de variables | nombre de coefficients | garde ou jette | une liste courte, pensée d'avance |
+| *ridge* | $\lambda\sum b_j^2$ | rétrécit, ne supprime pas | prévoir, variables qui se ressemblent |
+| lasso | $\lambda\sum\lvert b_j\rvert$ | rétrécit et supprime | beaucoup de variables, peu d'utiles |
+| *elastic net* | les deux | garde les jumelles ensemble | des groupes de variables semblables |
+
+::: {.retenir titre="pénaliser sans se tromper"}
+**1.** Mettre les variables à la même échelle, et ne pas pénaliser la constante. **2.** Un peu de biais peut enlever beaucoup de bruit. **3.** Choisir $\lambda$ par validation croisée, et juger l'ensemble sur d'autres données. **4.** Un coefficient pénalisé sert à prévoir, et non à mesurer un effet. **5.** La pénalité ne remplace pas une information absente.
+:::
+
+## Exercices corrigés {#sec-exercices8}
+
+### Calculer
+
+::: {#exr-trois8}
+## Trois façons de retenir
+
+Les colonnes sont perpendiculaires et de norme 1. $Z^\top Y=(5\,;-2\,;0{,}8)$.
+
+1. Calculer la solution *ridge* pour $\lambda=1$.
+2. Calculer la solution du lasso pour $\lambda=1$.
+3. Quelle variable perd le plus, en valeur ? en proportion ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $(2{,}5\,;-1\,;0{,}4)$. 2. $(4\,;-1\,;0)$. 3. *Ridge* enlève la moitié à tout le monde : la grande perd le plus en valeur. Le lasso enlève 1 à tout le monde : la petite perd tout.
+:::
+
+::: {#exr-jumelles}
+## Deux variables semblables
+
+$Z^\top Z=\begin{pmatrix}1&0{,}9\\0{,}9&1\end{pmatrix}$ et $Z^\top Y=\begin{pmatrix}1\\0{,}8\end{pmatrix}$.
+
+1. Calculer les moindres carrés.
+2. Calculer *ridge* pour $\lambda=0{,}2$.
+3. Comparer les sommes et les différences des deux coefficients.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Déterminant $0{,}19$ ; $\hat\beta=\big(\frac{1-0{,}72}{0{,}19}\,;\frac{0{,}8-0{,}9}{0{,}19}\big)=(1{,}47\,;-0{,}53)$. 2. Déterminant $1{,}44-0{,}81=0{,}63$ ; $\big(\frac{1{,}2-0{,}72}{0{,}63}\,;\frac{0{,}96-0{,}9}{0{,}63}\big)=(0{,}76\,;0{,}10)$. 3. Somme : $0{,}95$ puis $0{,}86$, soit $\frac{1{,}9}{2{,}1}$ de la première. Différence : $2$ puis $0{,}67$, soit $\frac{0{,}1}{0{,}3}$.
+:::
+
+::: {#exr-ddl8}
+## Combien de variables, vraiment ?
+
+Les valeurs propres de $Z^\top Z$ sont $2{,}5$ ; $0{,}4$ ; $0{,}1$.
+
+1. Vérifier que leur somme est le nombre de variables. Pourquoi ?
+2. Calculer le nombre effectif pour $\lambda=0{,}1$ et $\lambda=1$.
+3. Quelle direction disparaît la première ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $3$ : c'est la trace de la matrice des corrélations, dont la diagonale vaut 1. 2. $0{,}96+0{,}80+0{,}50=2{,}26$ ; puis $0{,}71+0{,}29+0{,}09=1{,}09$. 3. Celle de valeur propre $0{,}1$, où les variables se répètent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-meilleur}
+## Le meilleur $\lambda$
+
+Dans une direction, $d^2=1$, $\sigma^2=1$ et le vrai coefficient est $\alpha=2$. L'erreur est $R(\lambda)=\frac{\sigma^2d^2+\lambda^2\alpha^2}{(d^2+\lambda)^2}$.
+
+1. Calculer $R(0)$, $R(0{,}25)$ et $R(3)$.
+2. Montrer que le minimum est en $\lambda=\frac{\sigma^2}{\alpha^2}$, quel que soit $d$.
+3. Que fait la méthode si $\alpha=0$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $1$ ; $\frac{1{,}25}{1{,}5625}=0{,}8$ ; $\frac{37}{16}=2{,}3$. 2. $R'(\lambda)=\frac{2d^2(\lambda\alpha^2-\sigma^2)}{(d^2+\lambda)^3}$, négatif avant $\frac{\sigma^2}{\alpha^2}$ et positif après. 3. Le meilleur $\lambda$ est infini : on annule tout, avec raison.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tour}
+## Deux tours de lasso
+
+$Z^\top Z=\begin{pmatrix}1&0{,}5\\0{,}5&1\end{pmatrix}$, $Z^\top Y=\begin{pmatrix}3\\2{,}2\end{pmatrix}$ et $\lambda=1$. On part de $(0\,;0)$.
+
+1. Faire deux tours de descente par coordonnées.
+2. En supposant les deux coefficients positifs, trouver la solution exacte avec la [proposition @prp-kkt].
+3. Pour quel $\lambda$ minimal les deux coefficients sont-ils nuls ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $b_1=S_1(3)=2$ ; $b_2=S_1(2{,}2-1)=0{,}2$ ; $b_1=S_1(3-0{,}1)=1{,}9$ ; $b_2=S_1(2{,}2-0{,}95)=0{,}25$. 2. $b_1+0{,}5b_2=2$ et $0{,}5b_1+b_2=1{,}2$ : $(1{,}87\,;0{,}27)$. Deux tours suffisaient presque. 3. $\lambda=3$, la plus grande valeur de $|z_j^\top Y|$.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interpréter
+
+::: {#exr-unites8}
+## Dinars ou millions ?
+
+Un étudiant prévoit la consommation avec le revenu, en dinars, et l'âge. Il applique *ridge* **sans** mettre à l'échelle. Son ami fait de même avec le revenu en millions de dinars. Ils obtiennent des prévisions différentes.
+
+1. Est-ce possible avec les moindres carrés ?
+2. Expliquer. Chez qui le revenu est-il le plus pénalisé ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : le coefficient change d'unité, et la prévision reste la même.
+2. En dinars, le coefficient du revenu est minuscule, et sa pénalité presque nulle. En millions, il est un million de fois plus grand : c'est lui qui paie. L'ami le pénalise le plus.
+3. Mettre chaque variable à la même échelle avant de pénaliser.
+:::
+
+::: {#exr-preuve}
+## « Le lasso a prouvé »
+
+Un mémoire conclut : « Sur 41 variables, le lasso en a gardé 10. L'école primaire n'en fait pas partie. Le lasso a donc prouvé que l'école ne compte pas. »
+
+1. Pourquoi une variable utile peut-elle être absente ?
+2. Quelle vérification simple montrerait la fragilité de la liste ?
+3. Réécrire la phrase.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle ressemble à d'autres variables gardées, comme l'espérance de vie ou l'investissement, qui parlent à sa place. Ou son effet est trop petit pour 72 pays.
+2. Refaire le calcul sans quelques pays, ou sur des moitiés tirées au hasard, et compter combien de fois chaque variable revient.
+3. « Pour prévoir la croissance de ces pays, une fois les dix variables connues, l'école primaire n'ajoute pas assez pour être retenue à ce niveau de pénalité. »
+:::
+
+::: {#exr-reseau}
+## Un réseau trop confiant
+
+Un réseau a une erreur de 1 % sur les images d'apprentissage et de 12 % sur des images nouvelles. Avec un *weight decay* plus fort, on trouve 4 % et 8 %.
+
+1. Pourquoi l'erreur d'apprentissage a-t-elle augmenté ?
+2. Quel réglage choisir ?
+3. On essaie 50 réglages, et l'on annonce la meilleure erreur sur les images nouvelles. Critiquer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La pénalité empêche d'apprendre par cœur : c'est son but.
+2. Le second : seule compte l'erreur sur des images nouvelles.
+3. Ces images ont servi à **choisir**. Il faut un troisième paquet, jamais consulté, pour annoncer un résultat.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires8}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-bayes] | Formule de Bayes | La pénalité est une opinion |
+| [-@exr-dual] | Calcul matriciel | Mille variables, vingt observations |
+| [-@exr-arret] | Suite géométrique | S'arrêter tôt, c'est pénaliser |
+| [-@exr-lmax] | Conditions du lasso | Quand tout est nul |
+| [-@exr-elastic] | Une dimension | Les deux pénalités ensemble |
+
+::: {#exr-bayes}
+## La pénalité est une opinion
+
+On suppose $Y=Z\beta+\varepsilon$ avec $\varepsilon$ de loi $\mathcal N(0,\sigma^2I)$, et, avant de voir les données, $\beta$ de loi $\mathcal N(0,\tau^2I)$.
+
+1. Écrire le logarithme de la densité de $\beta$ sachant $Y$, à une constante près.
+2. Montrer que son maximum est la solution *ridge*, avec $\lambda=\frac{\sigma^2}{\tau^2}$.
+3. Quelle opinion correspond à $\lambda=0$ ? à $\lambda$ très grand ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-\frac1{2\sigma^2}\|Y-Z\beta\|^2-\frac1{2\tau^2}\|\beta\|^2$.
+2. On multiplie par $-2\sigma^2$ : c'est le critère *ridge*.
+3. $\tau$ infini : aucune opinion, tout est possible. $\tau$ presque nul : la certitude que les effets sont petits. Pour le lasso, l'opinion a une densité en $e^{-|\beta|/\tau}$, pointue en zéro.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-dual}
+## Mille variables, vingt observations
+
+1. Vérifier que $(Z^\top Z+\lambda I_q)Z^\top=Z^\top(ZZ^\top+\lambda I_n)$.
+2. En déduire $\hat\beta_\lambda=Z^\top(ZZ^\top+\lambda I_n)^{-1}Y$.
+3. Avec $q=1\,000$ et $n=20$, quelles sont les tailles des matrices à inverser ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les deux membres valent $Z^\top ZZ^\top+\lambda Z^\top$.
+2. On multiplie à gauche par $(Z^\top Z+\lambda I_q)^{-1}$ et à droite par $(ZZ^\top+\lambda I_n)^{-1}$.
+3. $1\,000\times1\,000$ contre $20\times20$. De plus, $ZZ^\top$ ne contient que des **ressemblances entre individus** : c'est le point de départ des méthodes à noyau.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-arret}
+## S'arrêter tôt
+
+On minimise $\frac12\|Y-Zb\|^2$ par descente de gradient, en partant de $b=0$, avec un pas $\eta$ : $b\leftarrow b+\eta Z^\top(Y-Zb)$.
+
+1. Montrer que dans la direction $v_k$, après $t$ étapes, on a appris la fraction $1-(1-\eta d_k^2)^t$ de l'estimation des moindres carrés.
+2. Quelles directions sont apprises les premières ?
+3. Comparer à *ridge* pour $d_k^2$ petit, et relier $t$ à $\lambda$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Soit $u_t$ l'écart à $\hat\beta$ dans cette direction. Comme $Z^\top Y=Z^\top Z\hat\beta$, $u_{t+1}=(1-\eta d_k^2)u_t$ ; on part de $u_0=-v_k^\top\hat\beta$.
+2. Celles où $d_k^2$ est grand : ce que les données montrent le mieux.
+3. $1-(1-\eta d_k^2)^t\approx\eta td_k^2$, et $\frac{d_k^2}{d_k^2+\lambda}\approx\frac{d_k^2}\lambda$ : c'est la même chose avec $\lambda=\frac1{\eta t}$. Apprendre longtemps, c'est pénaliser peu.
+:::
+
+::: {#exr-lmax}
+## Quand tout est nul
+
+1. Montrer que la solution du lasso est nulle si et seulement si $\lambda\ge\max_j|z_j^\top Y|$.
+2. Quelle variable entre la première quand $\lambda$ descend ?
+3. *Ridge* donne-t-il un jour $\hat\beta_\lambda=0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Si $\hat b=0$, alors $e=Y$, et la [proposition @prp-kkt] demande $|z_j^\top Y|\le\lambda$ pour tout $j$.
+2. La plus corrélée à $Y$, puisque les colonnes ont toutes la norme 1.
+3. Jamais, sauf si $Z^\top Y=0$ : les coefficients tendent vers 0 sans l'atteindre.
+:::
+
+::: {#exr-elastic}
+## Les deux ensemble
+
+L'*elastic net* minimise $\frac12\|Y-Zb\|^2+\lambda_1\sum|b_j|+\frac{\lambda_2}2\sum b_j^2$ [@zouhastie2005].
+
+1. Pour une seule variable de norme 1, montrer que $\hat b=\frac{S_{\lambda_1}(c)}{1+\lambda_2}$.
+2. Deux colonnes sont **identiques**. Montrer que le lasso a une infinité de solutions, et l'*elastic net* une seule.
+3. Quel est l'intérêt ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pour $b>0$, la dérivée est $(1+\lambda_2)b-c+\lambda_1$ ; on conclut comme pour le lasso.
+2. Seule compte $s=b_1+b_2$ pour l'ajustement. Le lasso accepte tout partage de $s$ en deux nombres de même signe. La somme $b_1^2+b_2^2$ est la plus petite quand $b_1=b_2=\frac s2$ : ce partage est unique.
+3. Les variables semblables entrent ensemble, au lieu d'être tirées au sort.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+## Banque d'exercices et de sujets {#sec-banque8}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. *Ridge* est sans biais.
+2. *Ridge* a une solution unique même avec plus de variables que d'observations.
+3. Quand $\lambda$ augmente, la somme des carrés des résidus diminue.
+4. *Ridge* annule les coefficients inutiles.
+5. Une petite pénalité bien choisie améliore l'erreur totale sur $\beta$.
+6. On peut choisir $\lambda$ en minimisant l'erreur sur les données d'apprentissage.
+7. Le lasso garde toujours les variables qui sont des causes.
+8. Il faut mettre les variables à la même échelle avant de pénaliser.
+
+**Corrigé.** 1. Faux. 2. Vrai. 3. Faux : elle augmente. 4. Faux : il les rapproche de zéro. 5. Vrai : Hoerl et Kennard. 6. Faux : on trouverait toujours $\lambda=0$. 7. Faux : il garde ce qui aide à prévoir. 8. Vrai.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$Z^\top Z=\begin{pmatrix}1&0{,}8\\0{,}8&1\end{pmatrix}$ et $Z^\top Y=\begin{pmatrix}4\\3\end{pmatrix}$.
+
+1. Calculer les moindres carrés. (4 points)
+2. Calculer *ridge* pour $\lambda=0{,}2$. (5 points)
+3. Les valeurs propres sont $1{,}8$ et $0{,}2$. Calculer le nombre effectif de variables. (4 points)
+4. Pour le lasso avec $\lambda=1$, montrer que $(3\,;0)$ est la solution. (4 points)
+5. Comparer les trois réponses. (3 points)
+
+**Corrigé.** 1. Déterminant $0{,}36$ ; $\big(\frac{4-2{,}4}{0{,}36}\,;\frac{3-3{,}2}{0{,}36}\big)=(4{,}44\,;-0{,}56)$. 2. Déterminant $1{,}44-0{,}64=0{,}80$ ; $\big(\frac{4{,}8-2{,}4}{0{,}8}\,;\frac{3{,}6-3{,}2}{0{,}8}\big)=(3\,;0{,}5)$. 3. $\frac{1{,}8}{2}+\frac{0{,}2}{0{,}4}=1{,}4$. 4. $z_1^\top e=4-3=1=\lambda$, et $z_2^\top e=3-2{,}4=0{,}6\le1$. 5. Le signe négatif de la deuxième variable, douteux, disparaît : *ridge* le corrige, le lasso retire la variable.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Les colonnes de $Z$ sont perpendiculaires, de norme 1. $\sigma^2=1$, et les vrais coefficients sont $\beta=(3\,;0\,;0\,;0)$.
+
+1. Quelle est l'erreur totale $E\|\hat\beta-\beta\|^2$ des moindres carrés ? (1 point)
+2. Écrire celle de *ridge*, et trouver le meilleur $\lambda$. (3 points)
+3. Calculer l'erreur pour ce $\lambda$. (1 point)
+4. On connaît d'avance les trois variables inutiles et on les retire. Quelle est l'erreur ? Que nous apprend la comparaison ? (3 points)
+
+**Exercice 2 (6 points).** Une validation croisée à 10 blocs donne, pour le lasso :
+
+| $\lambda$ | 4 | 2 | 1 | 0,5 | 0,1 |
+|:--|:--:|:--:|:--:|:--:|:--:|
+| variables | 2 | 5 | 9 | 16 | 30 |
+| erreur | 5,2 | 3,9 | 3,6 | 3,7 | 4,8 |
+
+L'erreur-type de chaque moyenne est $0{,}4$. 1. Quel $\lambda$ a la plus petite erreur ? (1 point) 2. Appliquer la règle d'une erreur-type. (2 points) 3. Peut-on annoncer $3{,}6$ comme erreur future ? Que faire ? (3 points)
+
+**Exercice 3 (6 points).** 1. Montrer que $\|\hat\beta_\lambda\|\le\|\hat\beta\|$. (3 points) 2. Montrer que la somme des carrés des résidus de *ridge* est au moins celle des moindres carrés. (1 point) 3. Pourquoi est-ce néanmoins un progrès ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $4$. 2. $\frac{4+9\lambda^2}{(1+\lambda)^2}$, minimal en $\lambda=\frac49$. 3. $\frac{4+16/9}{(13/9)^2}=\frac{36}{13}=2{,}8$. 4. $1$. *Ridge* fait mieux que les moindres carrés sans rien savoir. Mais une vraie connaissance du sujet vaut mieux que toute pénalité.
+
+*Exercice 2.* 1. $\lambda=1$. 2. Le seuil est $4{,}0$ : on prend $\lambda=2$, avec 5 variables. 3. Non : c'est le minimum de cinq essais. Il faut une validation imbriquée, ou des données mises de côté.
+
+*Exercice 3.* 1. Dans chaque direction $v_k$, le coefficient est multiplié par un nombre entre 0 et 1. 2. $\hat\beta$ minimise cette somme. 3. On juge un modèle sur des données neuves, et non sur celles qui l'ont formé.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : ce que la pénalité invente {.unnumbered}
+
+Au chapitre 2, nous avons ajouté l'année au modèle de Cobb et Douglas. Le capital recevait un coefficient absurde, $-0{,}53$, parce que sa corrélation avec l'année est $0{,}997$. Essayons *ridge*. Les coefficients sont remis dans leurs unités d'origine.
+
+| $\lambda$ | travail | capital | année | ddl | SCR | PRESS |
+|:-----|:----:|:-----:|:-----:|:----:|:-----:|:-----:|
+| 0 | 0,91 | −0,53 | 0,047 | 3,00 | 0,057 | 0,100 |
+| 0,001 | 0,87 | −0,35 | 0,036 | 2,72 | 0,057 | 0,100 |
+| 0,01 | 0,79 | −0,01 | 0,016 | 2,14 | 0,063 | 0,105 |
+| 0,05 | 0,70 | 0,11 | 0,011 | 1,75 | 0,068 | 0,104 |
+| 0,1 | 0,63 | 0,14 | 0,010 | 1,55 | 0,073 | 0,104 |
+| 0,5 | 0,44 | 0,15 | 0,010 | 1,06 | 0,117 | 0,146 |
+
+Les valeurs propres de la matrice des corrélations sont $2{,}869$ ; $0{,}128$ ; $0{,}0027$. La troisième direction est à peu près « l'année moins le capital ».
+
+1. Vérifier le nombre effectif de variables pour $\lambda=0{,}01$.
+2. Par quel nombre $\lambda=0{,}01$ multiplie-t-il l'estimation dans la troisième direction ? Et dans la première ?
+3. Quel $\lambda$ le PRESS préfère-t-il ? De combien, en pourcentage, $\lambda=0{,}1$ est-il moins bon ?
+4. Un collègue écrit : « Avec *ridge*, le capital retrouve un effet positif de $0{,}14$. L'énigme est résolue. » Qu'en pensez-vous ?
+5. Que faudrait-il pour connaître vraiment l'effet du capital ?
+6. Conclure en quatre phrases sur l'usage de *ridge*.
+
+**Corrigé.**
+
+1. $\frac{2{,}869}{2{,}879}+\frac{0{,}128}{0{,}138}+\frac{0{,}0027}{0{,}0127}=0{,}997+0{,}928+0{,}213=2{,}14$.
+2. Par $0{,}21$ : on n'en garde qu'un cinquième. Dans la première, par $0{,}997$ : rien n'a changé.
+3. Il préfère presque aucune pénalité ; $\lambda=0{,}1$ est moins bon de 4 %. Entre $0$ et $0{,}1$, la courbe est plate : le PRESS ne sait pas trancher.
+4. Tous ces modèles prévoient presque aussi bien, et le capital y va de $-0{,}53$ à $0{,}14$. Les données **ne disent rien** sur ce point. Le signe positif vient de la pénalité, qui n'aime pas les grands coefficients opposés. C'est une hypothèse de plus, et non un résultat.
+5. Des données où le capital et le temps bougent séparément : plusieurs pays, plusieurs entreprises, ou une période où l'investissement s'arrête.
+6. « *Ridge* est utile pour **prévoir** quand les variables se ressemblent. Il stabilise les coefficients en ajoutant une opinion : les effets sont petits. Là où les données parlent, cette opinion compte peu ; là où elles se taisent, elle décide seule. On ne doit donc pas lire un coefficient pénalisé comme la mesure d'un effet. »
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cobb_douglas.csv")
+y <- log(d$production)
+X <- cbind(travail = log(d$travail), capital = log(d$capital), annee = d$annee)
+Z <- scale(X) / sqrt(nrow(X) - 1); s <- apply(X, 2, sd) * sqrt(nrow(X) - 1)
+round(eigen(crossprod(Z))$values, 4)
+bilan <- function(l) {
+  A <- solve(crossprod(Z) + l * diag(3), t(Z))
+  H <- Z %*% A + 1 / nrow(Z); e <- y - H %*% y
+  c(lambda = l, round((A %*% y)[, 1] / s, 3), ddl = round(sum(diag(H)) - 1, 2),
+    SCR = round(sum(e^2), 3), PRESS = round(sum((e / (1 - diag(H)))^2), 3))
+}
+t(sapply(c(0, 0.001, 0.01, 0.05, 0.1, 0.5), bilan))
+# deux mondes imaginaires, ou l'on connait la verite : p = bk * capital + ba * annee
+set.seed(1928)
+positif <- function(bk, ba, rho, l) mean(replicate(2000, {
+  a <- rnorm(24); k <- rho * a + sqrt(1 - rho^2) * rnorm(24)
+  z <- scale(cbind(k, a)) / sqrt(23); p <- bk * k + ba * a + rnorm(24, sd = 0.3)
+  solve(crossprod(z) + l * diag(2), crossprod(z, p - mean(p)))[1] > 0
+}))
+mondes <- rbind(vrai_plus = c(0.25, 0.15), vrai_moins = c(-0.10, 0.50))
+t(apply(mondes, 1, function(b) c(
+  carres = positif(b[1], b[2], 0.997, 0), ridge = positif(b[1], b[2], 0.997, 0.1),
+  carres_corr_0.5 = positif(b[1], b[2], 0.5, 0))))
+#> [1] 2.8692 0.1281 0.0027
+#>      lambda travail capital annee  ddl   SCR PRESS
+#> [1,]  0.000   0.906  -0.526 0.047 3.00 0.057 0.100
+#> [2,]  0.001   0.874  -0.348 0.036 2.72 0.057 0.100
+#> [3,]  0.010   0.794  -0.006 0.016 2.14 0.063 0.105
+#> [4,]  0.050   0.695   0.111 0.011 1.75 0.068 0.104
+#> [5,]  0.100   0.627   0.135 0.010 1.55 0.073 0.104
+#> [6,]  0.500   0.444   0.150 0.010 1.06 0.117 0.146
+#>            carres  ridge carres_corr_0.5
+#> vrai_plus  0.6175 0.9995          0.9985
+#> vrai_moins 0.4640 0.9995          0.1000
+```
+
+La dernière sortie construit deux mondes où l'on connaît la vérité. Dans le premier, le capital a un effet positif ; dans le second, un effet **négatif**. Quand la corrélation est de $0{,}997$, les moindres carrés hésitent : ils trouvent un signe positif 62 fois sur 100, puis 46 fois sur 100. *Ridge*, lui, répond « positif » presque toujours, **dans les deux mondes**. Il est sûr de lui, et il a tort une fois sur deux. Avec une corrélation de $0{,}5$, les moindres carrés suffisent : les données savent répondre.
+
+Ce volume s'achève ici. Il a commencé avec une casserole d'eau bouillante et une droite. Il a appris à ajouter des variables, à les voir comme une ombre, à mesurer l'incertitude, à écouter les résidus, à choisir, puis à se retenir. Une idée revient à chaque chapitre : un bon ajustement ne prouve rien. Il faut demander d'où viennent les données, ce qu'elles ne disent pas, et ce que le modèle prévoit de neuf.
