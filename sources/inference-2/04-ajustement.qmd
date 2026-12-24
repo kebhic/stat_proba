@@ -1,0 +1,690 @@
+# Tests d’ajustement et de normalité {#sec-ajustement}
+
+Août 2007. En quelques jours, les fonds vedettes de la banque Goldman Sachs perdent une fortune. Le directeur financier explique au *Financial Times* ce qui s'est passé : ils ont vu des mouvements de **25 écarts-types**, plusieurs jours de suite [@dowd2008].
+
+Vingt-cinq écarts-types. Si les rendements suivaient une loi normale, la probabilité d'une telle chute serait de l'ordre de $10^{-138}$ par jour. L'univers n'a que $5\times10^{12}$ jours. Voir cela une fois est impossible. Le voir plusieurs jours de suite n'a pas de sens.
+
+Il y a donc deux explications. Ou bien Goldman Sachs est l'entreprise la plus malchanceuse de l'histoire du cosmos. Ou bien **la loi n'était pas normale**.
+
+::: {#fig-dow}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.74\linewidth,height=68mm,xmin=-3.9,xmax=3.9,ymin=-7.8,ymax=9.4,xtick={-3,-2,-1,0,1,2,3},ytick={-6,-3,0,3,6,9},xlabel={ce que prévoit la loi normale (en écarts-types)},ylabel={ce que l'on a vu}]
+\addplot[bleu,line width=1.2pt,domain=-3.8:3.8,samples=2]{x};
+\addplot[only marks,mark=*,mark size=1.3pt,orange2]coordinates{(-3.54,-6.79)(-3.24,-6.64)(-3.09,-6.31)(-2.99,-5.99)(-2.91,-4.86)(-2.85,-4.75)(-2.80,-4.73)(-2.75,-4.35)(-2.71,-4.32)(-2.67,-4.30)(-2.64,-4.13)(-2.61,-4.02)(-2.58,-3.93)(-2.44,-3.44)(-2.34,-3.04)(-2.25,-2.78)(-2.18,-2.66)(-2.12,-2.47)(-2.07,-2.27)(-2.02,-2.20)(-1.98,-2.11)(-1.63,-1.57)(-1.41,-1.24)(-1.24,-0.98)(-1.10,-0.83)(-0.98,-0.70)(-0.88,-0.59)(-0.78,-0.48)(-0.69,-0.39)(-0.60,-0.33)(-0.52,-0.26)(-0.44,-0.21)(-0.37,-0.16)(-0.29,-0.12)(-0.22,-0.08)(-0.15,-0.04)(-0.08,-0.01)(-0.01,0.02)(0.06,0.06)(0.13,0.10)(0.20,0.13)(0.27,0.18)(0.35,0.24)(0.42,0.29)(0.50,0.33)(0.58,0.38)(0.66,0.44)(0.75,0.50)(0.85,0.57)(0.95,0.65)(1.07,0.76)(1.20,0.91)(1.36,1.05)(1.57,1.28)(1.87,1.76)(1.98,1.97)(2.02,2.02)(2.07,2.09)(2.12,2.24)(2.18,2.32)(2.25,2.41)(2.34,2.68)(2.44,2.84)(2.58,3.21)(2.61,3.38)(2.64,3.42)(2.67,3.75)(2.71,3.76)(2.75,3.77)(2.80,3.96)(2.85,4.64)(2.91,5.22)(2.99,5.32)(3.09,5.45)(3.24,8.52)(3.54,8.67)};
+\node[font=\sffamily\footnotesize,text=orange2,anchor=west]at(axis cs:-2.7,-6.3){automne 2008};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=west]at(axis cs:1.0,-.6){loi normale};
+\end{axis}
+\end{tikzpicture}
+```
+
+Rendements quotidiens de l'indice Dow Jones, d'avril 2006 à avril 2016 (2 517 jours), rangés du plus petit au plus grand. Si la loi était normale, les points suivraient la droite.
+:::
+
+Le graphique le montre pour l'ensemble de la Bourse de New York. Au centre, la loi normale est presque correcte. Aux bords, elle est absurde. Une chute de plus de 5 écarts-types devrait arriver une fois tous les 14 000 ans. En deux mois, à l'automne 2008, il y en eut **quatre**.
+
+Presque tous les outils de ce livre supposent quelque part une loi. Comment vérifier une loi ? Que prouve un test qui ne rejette pas ? Et surtout : quand est-ce **important** ?
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Compter}\\le khi-deux, encore};
+\node[b](s) at (0,0){\textbf{Comparer}\\deux répartitions};
+\node[b](r) at (5,0){\textbf{Estimer d'abord}\\le piège};
+\node[b](m) at (5,-2.2){\textbf{La loi normale}\\ses tests spéciaux};
+\node[b](p) at (0,-2.2){\textbf{La puissance}\\qui voit quoi ?};
+\node[b](t) at (-5,-2.2){\textbf{Est-ce grave ?}\\le centre et les bords};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. La dernière case est la plus importante.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="soixante ans pour tester une courbe"}
+**1933.** Andreï Kolmogorov compare toute la courbe de répartition, sans découper en classes. Nikolaï Smirnov prolonge ses résultats, et en publie la table en 1948 [@smirnov1948].
+
+**1952.** Theodore Anderson et Donald Darling donnent plus de poids aux **bords** de la distribution [@andersondarling1952].
+
+**1965.** Samuel Shapiro et Martin Wilk mesurent si le graphique des quantiles est bien droit [@shapirowilk1965].
+
+**1967.** Hubert Lilliefors corrige une faute courante : la table de Kolmogorov est fausse quand on estime la moyenne et la variance [@lilliefors1967].
+
+**1987.** Carlos Jarque et Anil Bera donnent aux économètres le test qu'affichent encore leurs logiciels [@jarque1987].
+:::
+
+```{=latex}
+\begin{portrait}{celui qui a sauvé un recensement}{MW}{\textbf{Martin Wilk}\\1922–2013\\[3pt]Montréal, Bell Labs, Ottawa}\tcblower
+```
+
+Il manque d'être renvoyé de l'école d'ingénieurs de McGill. Il devient chimiste, puis statisticien presque par hasard. Aux Bell Labs, il travaille avec Ram Gnanadesikan sur les graphiques de quantiles, et avec Samuel Shapiro sur un nombre qui les résume. Leur test est aujourd'hui l'un des plus utilisés au monde ; lui n'y voyait pas une grande réussite. Un test, disait-il en substance, occupe les mains pendant que l'on cherche une idée. En 1980, il devient statisticien en chef du Canada. Le gouvernement annule le recensement de 1986 pour faire des économies, sans le consulter. Il mobilise ceux qui s'en servent, trouve l'argent ailleurs, et le recensement a lieu [@wilk2010].
+
+**Dans ce chapitre.** Le test de Shapiro et Wilk, et le bon usage d'un graphique.
+
+```{=latex}
+\end{portrait}
+```
+
+## Revoir le khi-deux {#sec-revoir}
+
+Le chapitre 3 suffit pour une loi **discrète**. On compte, on compare, et l'on retire un degré par paramètre estimé.
+
+*À la main.* Une usine note le nombre de pannes par jour, pendant 100 jours (données construites). Suit-il une loi de Poisson ?
+
+| Pannes | 0 | 1 | 2 | 3 et plus |
+|:--|:-:|:-:|:-:|:-:|
+| jours observés | 48 | 24 | 14 | 14 (8 à 3, 6 à 4) |
+| jours attendus | 36,8 | 36,8 | 18,4 | 8,0 |
+
+: {tbl-colwidths="[24,17,17,17,25]"}
+
+La moyenne est $\frac{24+28+24+24}{100}=1$ ; on prend $\lambda=1$, et l'attendu est $100\,e^{-1}\frac1{k!}$. Puis
+$$D^2=\frac{11{,}2^2}{36{,}8}+\frac{12{,}8^2}{36{,}8}+\frac{4{,}4^2}{18{,}4}+\frac{6{,}0^2}{8{,}0}=13{,}4.$$
+Il y a $4-1-1=2$ degrés ; le seuil est $5{,}99$. On rejette. Trop de jours sans panne, trop de jours avec beaucoup : les pannes arrivent **en grappes**. L'une en provoque une autre.
+
+Pour une loi **continue**, il faudrait découper en classes. Combien ? Où ? Le résultat dépend de ce choix. Il vaut mieux ne pas découper.
+
+## Comparer deux répartitions {#sec-ks}
+
+La fonction de répartition empirique $F_n(x)$ est la proportion d'observations inférieures ou égales à $x$. La théorie donne $F_0$. On mesure le plus grand écart vertical entre les deux courbes.
+
+::: {#def-ks}
+## Distance de Kolmogorov et Smirnov
+
+$$D_n=\sup_x|F_n(x)-F_0(x)|.$$
+En rangeant les données, $x_{(1)}\le\dots\le x_{(n)}$, et en posant $u_i=F_0(x_{(i)})$,
+$$D_n=\max_i\ \max\left(\frac in-u_i,\ u_i-\frac{i-1}n\right).$$
+:::
+
+La seconde formule vient de ce que $F_n$ est un escalier : le plus grand écart se trouve au bord d'une marche, juste avant ou juste après.
+
+::: {#thm-ks}
+## Une seule table pour toutes les lois
+
+Si les données suivent la loi continue $F_0$, la loi de $D_n$ ne dépend pas de $F_0$. De plus, pour $n$ grand,
+$$\mathbb P\left(\sqrt n\,D_n>x\right)\longrightarrow2\sum_{k\ge1}(-1)^{k-1}e^{-2k^2x^2},$$
+ce qui donne au niveau 5 % le seuil $\dfrac{1{,}36}{\sqrt n}$. *(La limite, due à Kolmogorov, est admise.)*
+:::
+
+::: {.proof}
+Supposons $F_0$ strictement croissante. Posons $U_i=F_0(X_i)$. Alors $\mathbb P(U_i\le u)=\mathbb P(X_i\le F_0^{-1}(u))=u$ : les $U_i$ suivent la loi uniforme sur $[0,1]$. Et $X_i\le x$ équivaut à $U_i\le F_0(x)$. En posant $u=F_0(x)$,
+$$D_n=\sup_{0\le u\le1}\left|\text{proportion des }U_i\le u\ -\ u\right|.$$
+$F_0$ a disparu.
+:::
+
+*À la main.* Un bus est censé arriver à un moment uniforme entre 0 et 10 minutes. Cinq attentes : $1$ ; $2{,}2$ ; $5$ ; $5{,}8$ ; $9$.
+
+| $i$ | 1 | 2 | 3 | 4 | 5 |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $u_i$ | 0,10 | 0,22 | 0,50 | 0,58 | 0,90 |
+| $\frac i5-u_i$ | 0,10 | 0,18 | 0,10 | **0,22** | 0,10 |
+| $u_i-\frac{i-1}5$ | 0,10 | 0,02 | 0,10 | −0,02 | 0,10 |
+
+: {tbl-colwidths="[25,15,15,15,15,15]"}
+
+$D_5=0{,}22$. Pour cinq observations, le seuil est $0{,}56$. On ne rejette pas. Mais regardez ce seuil : il faudrait un écart **énorme**. Avec cinq données, on ne peut presque rien réfuter.
+
+## Le piège des paramètres estimés {#sec-lilliefors}
+
+On ne demande presque jamais « est-ce la loi $\mathcal N(0,1)$ ? ». On demande « est-ce **une** loi normale ? », et l'on prend $\bar x$ et $s$ dans les données. La courbe théorique est alors **attirée** vers les données. L'écart est plus petit que prévu, et la table de Kolmogorov ne convient plus. C'est la faute de Pearson, avec un autre costume.
+
+::: {#prp-lilliefors}
+## Lilliefors
+
+Si $F_0$ est la loi normale de moyenne $\bar X$ et d'écart-type $S$, la loi de $D_n$ ne dépend ni de $\mu$ ni de $\sigma$. On peut donc la calculer une fois pour toutes, par simulation.
+:::
+
+::: {.proof}
+$u_i=\Phi\left(\frac{X_{(i)}-\bar X}S\right)$. Si $X_i=\mu+\sigma Z_i$, alors $\frac{X_{(i)}-\bar X}S=\frac{Z_{(i)}-\bar Z}{S_Z}$ : $\mu$ et $\sigma$ ont disparu.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+distance <- function(x, m = mean(x), s = sd(x)) {
+  n <- length(x); u <- pnorm(sort(x), m, s)
+  max(seq_len(n) / n - u, u - (seq_len(n) - 1) / n) }
+set.seed(1967)
+r <- t(sapply(c(5, 20, 100, 500), function(n) {
+  connus  <- replicate(10000, distance(rnorm(n), 0, 1))
+  estimes <- replicate(10000, distance(rnorm(n)))
+  seuil <- quantile(connus, 0.95)
+  c(n = n, seuil_connus = seuil, seuil_estimes = quantile(estimes, 0.95),
+    faux_rejets_pct = 100 * mean(estimes > seuil)) }))
+colnames(r) <- c("n", "seuil_connus", "seuil_estimes", "faux_rejets_pct"); round(r, 3)
+#>        n seuil_connus seuil_estimes faux_rejets_pct
+#> [1,]   5        0.563         0.347            0.00
+#> [2,]  20        0.296         0.192            0.00
+#> [3,] 100        0.134         0.089            0.00
+#> [4,] 500        0.060         0.040            0.05
+```
+
+La colonne `seuil_connus` retrouve la table de Kolmogorov. Avec des paramètres estimés, les seuils baissent d'un bon tiers : environ $\frac{0{,}89}{\sqrt n}$ pour $n$ grand. Celui qui garde l'ancienne table croit faire un test à 5 %. En réalité, il ne rejette presque **jamais** une loi normale, mais il laisse aussi passer beaucoup de lois qui ne le sont pas. L'erreur est encore fréquente dans les mémoires : la commande `ks.test(x, "pnorm", mean(x), sd(x))` donne ce faux résultat sans protester.
+
+## Les tests spéciaux de la loi normale {#sec-normaux}
+
+### Shapiro et Wilk : la droite est-elle droite ?
+
+Dans un graphique des quantiles, on place les données rangées $x_{(i)}$ face aux positions $m_i$ que prévoit la loi normale. Si la loi est normale, les points sont presque alignés. L'idée la plus simple est de mesurer cet alignement par le **carré de la corrélation** :
+$$W'=\frac{\left(\sum_im_i\,x_{(i)}\right)^2}{\sum_im_i^2\ \sum_i(x_i-\bar x)^2}.$$
+$W'$ vaut 1 si l'alignement est parfait. On rejette quand il est trop **petit**. Le test de Shapiro et Wilk, $W$, suit la même idée, avec des poids un peu meilleurs, qui tiennent compte des corrélations entre valeurs rangées.
+
+*À la main.* Données : 1, 2, 3, 4, 10. Pour $n=5$, $m=(-1{,}16;\,-0{,}50;\,0;\,0{,}50;\,1{,}16)$.
+
+- $\sum m_ix_{(i)}=1{,}16\times(10-1)+0{,}50\times(4-2)=11{,}44$ ;
+- $\sum m_i^2=2\,(1{,}35+0{,}25)=3{,}19$ ;
+- $\sum(x_i-\bar x)^2=9+4+1+0+36=50$ ;
+- $W'=\frac{11{,}44^2}{3{,}19\times50}=0{,}82$.
+
+Le logiciel donne $W=0{,}836$ et $p=0{,}15$. La valeur 10 saute aux yeux, et le test ne rejette pas : avec cinq données, il ne peut pas.
+
+### Jarque et Bera : la forme en deux nombres
+
+*Statistique descriptive I* a défini l'asymétrie $\gamma_1$ et l'aplatissement $\beta_2$. Pour une loi normale, $\gamma_1=0$ et $\beta_2=3$.
+
+::: {#thm-jb}
+## Jarque et Bera
+
+Si les données sont normales et $n$ grand, $\hat\gamma_1$ et $\hat\beta_2-3$ sont à peu près indépendants, normaux, centrés, de variances $\frac6n$ et $\frac{24}n$. *(Admis.)* Donc
+$$JB=n\left(\frac{\hat\gamma_1^2}6+\frac{(\hat\beta_2-3)^2}{24}\right)\quad\text{suit approximativement}\quad\chi^2_2.$$
+:::
+
+::: {.proof}
+C'est la somme des carrés de deux variables $\mathcal N(0,1)$ indépendantes : $\left(\frac{\hat\gamma_1}{\sqrt{6/n}}\right)^2+\left(\frac{\hat\beta_2-3}{\sqrt{24/n}}\right)^2$.
+:::
+
+Voilà d'où vient le seuil $5{,}99$ des cours d'économétrie.
+
+::: {.attention titre="une approximation paresseuse"}
+La loi limite s'installe très lentement. Pour 20 ou 50 données, le vrai niveau de $JB$ est plus proche de 2 ou 4 % que de 5 %. On le calcule mieux par simulation, comme Lilliefors.
+:::
+
+### Qui voit quoi ?
+
+Quatre tests, trois lois anormales. Les seuils sont tous calculés par simulation, pour que la comparaison soit honnête. $A^2$ est la statistique d'Anderson et Darling : un écart moyen entre les deux répartitions, divisé par $F_0(1-F_0)$, donc attentif aux bords.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1965)
+
+def mesures(x):
+    """Une ligne par echantillon : W (oppose), Lilliefors, Anderson-Darling, Jarque-Bera."""
+    x = np.sort(x, axis=1); n = x.shape[1]; i = np.arange(1, n + 1)
+    c = x - x.mean(1, keepdims=True); s = x.std(1, ddof=1, keepdims=True)
+    u = np.clip(stats.norm.cdf(c / s), 1e-12, 1 - 1e-12)
+    ks = np.maximum(i / n - u, u - (i - 1) / n).max(1)
+    ad = -n - ((2 * i - 1) * (np.log(u) + np.log(1 - u[:, ::-1]))).mean(1)
+    m2 = (c**2).mean(1); g = (c**3).mean(1) / m2**1.5; k = (c**4).mean(1) / m2**2 - 3
+    w = np.array([-stats.shapiro(l).statistic for l in x])
+    return np.array([w, ks, ad, n * (g**2 / 6 + k**2 / 24)])
+
+lois = {"Student, 5 ddl ": lambda t: rng.standard_t(5, t),
+        "exponentielle  ": lambda t: rng.exponential(size=t),
+        "uniforme       ": lambda t: rng.uniform(size=t)}
+print("puissance en %         Shapiro  Lilliefors  Anderson  Jarque-Bera")
+for n in (20, 50, 200):
+    seuils = np.quantile(mesures(rng.normal(size=(5000, n))), 0.95, axis=1)
+    for nom, tirage in lois.items():
+        r = 100 * (mesures(tirage((2000, n))) > seuils[:, None]).mean(1)
+        print("n = %3d %s %7.0f %11.0f %9.0f %12.0f" % (n, nom, *r))
+#> puissance en %         Shapiro  Lilliefors  Anderson  Jarque-Bera
+#> n =  20 Student, 5 ddl       21          15        19           24
+#> n =  20 exponentielle        86          60        80           62
+#> n =  20 uniforme             23          11        20            1
+#> n =  50 Student, 5 ddl       36          23        32           44
+#> n =  50 exponentielle       100          96       100           98
+#> n =  50 uniforme             75          25        58            1
+#> n = 200 Student, 5 ddl       80          54        72           86
+#> n = 200 exponentielle       100         100       100          100
+#> n = 200 uniforme            100          95       100          100
+```
+
+Trois leçons. **Un**, aucun test ne gagne partout. Shapiro et Wilk sont bons dans tous les cas ; c'est pourquoi on les conseille souvent. **Deux**, Jarque et Bera voient très bien les queues épaisses, et sont aveugles à la loi uniforme : elle est symétrique et ses queues sont trop **courtes**. **Trois**, avec 20 données, une loi de Student à 5 degrés, aux queues vraiment dangereuses, passe quatre fois sur cinq.
+
+## Est-ce grave ? {#sec-grave}
+
+Un test de normalité répond à une question que personne ne pose. Aucune donnée réelle n'est exactement normale. Avec assez d'observations, **tout** test finit par rejeter. Avec trop peu, il ne rejette jamais.
+
+- **Petit échantillon** : c'est là que la normalité compte le plus, et le test ne voit rien.
+- **Grand échantillon** : il rejette pour des détails, et la normalité compte souvent moins, grâce au théorème central limite.
+
+La bonne question est : *que veut-on faire de cette loi ?*
+
+| On veut… | La normalité compte-t-elle ? |
+|:--|:--|
+| comparer des moyennes, une régression | peu, si $n$ est grand et sans valeur extrême |
+| comparer des **variances** | beaucoup, même si $n$ est grand |
+| un intervalle de **prévision** | beaucoup |
+| un risque **rare** | énormément |
+
+: {tbl-colwidths="[50,50]"}
+
+### Le Dow Jones, au centre et au bord
+
+Une banque veut savoir quelle perte elle dépassera un jour sur 20, sur 100, sur 1 000. C'est la **valeur à risque**. Avec la loi normale, on prend $\bar x+z_\alpha s$. Combien de jours ont **vraiment** dépassé ces limites ?
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+r <- read.csv("donnees/dow.csv")$rendement; n <- length(r); z <- (r - mean(r)) / sd(r)
+m <- function(k) mean((r - mean(r))^k) / mean((r - mean(r))^2)^(k / 2)
+round(c(n = n, moyenne = mean(r), ecart_type = sd(r), asymetrie = m(3),
+        aplatissement = m(4)), 2)
+u <- sort(pnorm(z))
+D <- max(seq_len(n) / n - u, u - (seq_len(n) - 1) / n)
+round(c(JB = n * (m(3)^2 / 6 + (m(4) - 3)^2 / 24), W = unname(shapiro.test(r)$statistic),
+        D = D, seuil_Lilliefors = 0.89 / sqrt(n)), 3)
+a <- c(0.05, 0.01, 0.001); limite <- mean(r) + qnorm(a) * sd(r)
+data.frame(risque_voulu_pct = 100 * a, limite_normale = round(limite, 2),
+           vraie_limite = round(quantile(r, a, names = FALSE), 2),
+           risque_reel_pct = round(100 * colMeans(outer(r, limite, "<")), 1))
+#>             n       moyenne    ecart_type     asymetrie aplatissement
+#>       2517.00          0.02          1.21         -0.09         12.87
+#>               JB                W                D seuil_Lilliefors
+#>        10214.565            0.893            0.105            0.018
+#>   risque_voulu_pct limite_normale vraie_limite risque_reel_pct
+#> 1              5.0          -1.97        -1.89             4.6
+#> 2              1.0          -2.80        -3.65             1.8
+#> 3              0.1          -3.72        -7.42             0.9
+```
+
+Tous les tests rejettent, avec des valeurs astronomiques. Mais le tableau est plus instructif qu'eux. Pour le risque à 5 %, la loi normale est **bonne** : 4,6 % en réalité. Pour 1 %, elle se trompe presque du simple au double. Pour 1 sur 1 000, elle se trompe de **neuf fois**.
+
+La même loi est donc acceptable ou catastrophique, selon ce que l'on en fait. Aucun test ne peut le dire à notre place.
+
+::: {.application titre="prévisions, modèles qui dérivent, wilayas"}
+**En économétrie.** Une banque centrale publie une prévision **avec sa loi**. Est-elle honnête ? On calcule $u_t=F_t(x_t)$, la place de la réalité dans la loi annoncée. Si les prévisions sont justes, les $u_t$ sont uniformes [@diebold1998]. S'ils s'entassent près de 0 et de 1, l'incertitude annoncée était trop petite.
+
+**En intelligence artificielle.** On compare les données reçues ce mois-ci à celles de l'apprentissage, avec la distance de Kolmogorov et Smirnov entre **deux** échantillons : $\sup|F_n-G_m|$. Avec des millions de lignes, tout est « significatif » : on fixe un seuil sur la distance, pas sur $p$.
+
+**En Algérie.** Le taux d'urbanisation des 48 wilayas passe le test de Shapiro et Wilk ($p=0{,}21$). Il ne peut pourtant pas être normal : il est borné par 100. Le logarithme de la population échoue ($p=0{,}0003$), surtout à cause de deux wilayas du Sud, Tindouf et Illizi.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Question | Outil | À savoir |
+|:--|:--|:--|
+| loi discrète | khi-deux, $k-1-r$ degrés | attendus assez grands |
+| loi continue, connue d'avance | $D_n$, seuil $\frac{1{,}36}{\sqrt n}$ | rare en pratique |
+| loi normale, paramètres estimés | Lilliefors, seuil $\frac{0{,}89}{\sqrt n}$ | jamais la table de Kolmogorov |
+| loi normale, en général | Shapiro et Wilk | souvent le plus puissant |
+| queues épaisses, résidus | Jarque et Bera, $\chi^2_2$ | approximation lente |
+| bords de la distribution | Anderson et Darling | sensible aux extrêmes |
+| deux échantillons | $\sup\lvert F_n-G_m\rvert$ | toute différence de forme |
+| tout le reste | le graphique des quantiles | d'abord ! |
+
+: {tbl-colwidths="[36,36,28]"}
+
+::: {.retenir titre="avant de tester la normalité"}
+**1.** Tracer les quantiles. **2.** Se demander à quoi servira la loi. **3.** Ne pas rejeter n'est pas prouver. **4.** Rejeter n'est pas une catastrophe. **5.** Paramètres estimés : seuils spéciaux. **6.** Pour un risque rare, ne jamais faire confiance à la loi normale.
+:::
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+::: {#exr-ks4}
+## Quatre notes
+
+Un professeur affirme que ses notes sont uniformes entre 0 et 20. Quatre notes au hasard : 11, 13, 14, 18.
+
+1. Calculer les $u_i$, puis $D_4$.
+2. Conclure (seuil $0{,}62$).
+:::
+
+::: {.proof}
+**Corrigé.** 1. $0{,}55$ ; $0{,}65$ ; $0{,}70$ ; $0{,}90$. Avant la première note, l'écart est $0{,}55-0=0{,}55$ ; ailleurs, il est plus petit. $D_4=0{,}55$. 2. On ne rejette pas. Pourtant, aucune note n'est sous 11. C'est un soupçon, pas une preuve.
+:::
+
+::: {#exr-jb4}
+## Les résidus d'une régression
+
+Pour $n=100$ résidus, $\hat\gamma_1=0{,}4$ et $\hat\beta_2=4$.
+
+1. Calculer $JB$. Conclure (seuil $5{,}99$).
+2. Refaire avec $n=50$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $100\left(\frac{0{,}16}6+\frac1{24}\right)=2{,}7+4{,}2=6{,}8$ : on rejette. 2. $3{,}4$ : on ne rejette pas. La forme est la même ; seule la preuve a changé.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-poisson4}
+## Buts et matchs
+
+Sur 200 matchs, on compte les buts d'une équipe : 0 but 75 fois, 1 but 70 fois, 2 buts 40 fois, 3 buts 15 fois. (Aucun match à 4 buts ou plus.)
+
+1. Estimer $\lambda$. Avec $e^{-0{,}975}=0{,}377$, calculer les effectifs attendus.
+2. Calculer $D^2$ et conclure (seuil $5{,}99$).
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{70+80+45}{200}=0{,}975$. Attendus : $75{,}4$ ; $73{,}6$ ; $35{,}9$ ; et $15{,}1$ pour 3 et plus. 2. $D^2=0{,}00+0{,}17+0{,}48+0{,}00=0{,}65$, à 2 degrés : la loi de Poisson convient bien.
+:::
+
+::: {#exr-sigma}
+## Compter les années
+
+On a $\mathbb P(Z<-4)=3{,}2\times10^{-5}$ et $\mathbb P(Z<-5)=2{,}9\times10^{-7}$. Une année compte 252 jours de Bourse.
+
+1. Tous les combien d'années attend-on chaque chute ?
+2. Le Dow Jones en a connu 4 au-delà de 5 écarts-types en dix ans. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac1{252\times3{,}2\times10^{-5}}=124$ ans ; environ $13\,700$ ans. 2. Ce n'est pas de la malchance. Le modèle est faux.
+:::
+
+::: {#exr-seuils4}
+## Deux seuils
+
+1. Donner les seuils de Kolmogorov et de Lilliefors pour $n=100$, puis $n=2\,500$.
+2. On trouve $D_{100}=0{,}10$ avec une moyenne et un écart-type estimés. Conclure avec chaque seuil. Lequel est le bon ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $0{,}136$ et $0{,}089$ ; $0{,}027$ et $0{,}018$. 2. Kolmogorov : on ne rejette pas. Lilliefors : on rejette. Le second est le bon, car les paramètres sont estimés.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-petitn}
+## « Nos données sont normales »
+
+Un mémoire porte sur 12 entreprises. On y lit : « le test de Shapiro et Wilk donne $p=0{,}40$ ; les données sont donc normales ».
+
+1. Corriger la phrase.
+2. Que valait ce test, avec 12 données ?
+3. Que fallait-il montrer au lecteur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. « Le test ne détecte pas d'écart à la loi normale. »
+2. Presque rien. Avec 20 données, il laisse déjà passer 4 lois de Student sur 5.
+3. Le graphique des quantiles, et les 12 valeurs. Puis un test qui ne suppose pas la normalité (chapitre 5).
+:::
+
+::: {#exr-grandn}
+## Cinquante mille salaires
+
+On étudie le logarithme de 50 000 salaires. Tous les tests rejettent la normalité, $p<0{,}0001$. Le graphique des quantiles est presque droit. Un étudiant renonce à comparer les moyennes.
+
+1. Pourquoi les tests rejettent-ils ?
+2. A-t-il raison de renoncer ?
+3. Pour quel usage le rejet serait-il sérieux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Avec 50 000 données, le moindre détail se voit : salaires arrondis, salaire minimum.
+2. Non. Avec un tel $n$, la moyenne est presque normale, quelle que soit la loi des salaires.
+3. Pour estimer les très hauts salaires, au bord de la distribution.
+:::
+
+::: {#exr-derive}
+## Quarante alertes
+
+Un modèle de crédit utilise 40 variables. Chaque nuit, un programme compare leur loi à celle de l'an dernier, au niveau 5 %. Il envoie en moyenne deux alertes par nuit.
+
+1. Est-ce inquiétant ?
+2. Une nuit, il en envoie 15. Et cette fois ?
+3. Il y a un million de clients par nuit. Que changer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : $40\times0{,}05=2$. C'est le bruit normal du test (chapitre 7).
+2. Oui. Quelque chose a changé : un fichier, une devise, une clientèle.
+3. Avec un million de lignes, $p$ est toujours minuscule. On alerte si la distance dépasse, par exemple, $0{,}05$.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-croissante] | Invariance | Changer d'échelle ne change pas $D_n$ |
+| [-@exr-melange] | Moments | Calme et tempête font des queues épaisses |
+| [-@exr-somme4] | Moments d'une somme | La normalité revient avec le temps |
+| [-@exr-deuxech] | Dénombrement | Deux échantillons de quatre |
+| [-@exr-unevaleur] | Limite | Une seule valeur suffit |
+
+: {tbl-colwidths="[14,28,58]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-croissante}
+## Changer d'échelle ne change pas $D_n$
+
+Soit $g$ une fonction continue strictement croissante. On teste si $X$ suit $F_0$, puis si $Y=g(X)$ suit la loi correspondante.
+
+1. Quelle est la répartition théorique de $Y$ ?
+2. Montrer que $D_n$ est le même.
+3. Tester « $X$ est log-normale » revient à tester quoi ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $G_0(y)=F_0(g^{-1}(y))$.
+2. $G_0(Y_i)=F_0(X_i)$ : les $u_i$ sont les mêmes, et leur ordre aussi.
+3. « $\ln X$ est normale ». C'est vrai aussi avec les seuils de Lilliefors, si l'on estime les paramètres sur $\ln X$.
+:::
+
+::: {#exr-melange}
+## Calme et tempête
+
+Un jour sur deux, le marché est calme : $X\sim\mathcal N(0,1)$. L'autre jour, il est agité : $X\sim\mathcal N(0,9)$. On rappelle que $\mathbb E(Z^4)=3$.
+
+1. Calculer $\mathbb E(X^2)$ et $\mathbb E(X^4)$.
+2. En déduire l'aplatissement. Commenter.
+3. Que faire pour retrouver une loi normale ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{1+9}2=5$ ; $\frac{3+3\times81}2=123$.
+2. $\frac{123}{25}=4{,}92>3$. Chaque jour est normal, et l'ensemble ne l'est pas : le mélange fabrique des queues épaisses.
+3. Diviser chaque rendement par la volatilité **de son jour**. C'est l'idée des modèles ARCH, et du problème de ce chapitre.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-somme4}
+## La normalité revient avec le temps
+
+$X_1,\dots,X_n$ sont indépendantes, de même loi centrée, de variance $\sigma^2$ et d'aplatissement $\beta$. On note $S$ leur somme.
+
+1. Montrer que $\mathbb E(S^4)=n\,\beta\sigma^4+3n(n-1)\,\sigma^4$.
+2. En déduire que l'excès d'aplatissement de $S$ est $\frac{\beta-3}n$.
+3. Pour le Dow Jones, l'excès est $9{,}9$ par jour, et $1{,}5$ par mois de 21 jours. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. En développant, seuls restent les $n$ termes $X_i^4$ et les $3n(n-1)$ termes $X_i^2X_j^2$, $i\ne j$.
+2. On divise par $(n\sigma^2)^2$ : $\frac\beta n+3-\frac3n$.
+3. On attendait $\frac{9{,}9}{21}=0{,}5$. La loi se rapproche de la loi normale, mais trois fois moins vite.
+
+Les jours ne sont pas indépendants : les tempêtes durent.
+:::
+
+::: {#exr-deuxech}
+## Deux échantillons de quatre
+
+A : 1, 3, 4, 7. B : 2, 8, 9, 10.
+
+1. Calculer $D=\sup|F_A-F_B|$.
+2. Si les deux lois sont égales, les $\binom84=70$ partages des huit rangs sont équiprobables ; 16 d'entre eux donnent $D\ge0{,}75$. En déduire $p$.
+3. Quelle est la plus petite valeur $p$ possible, avec deux fois quatre données ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. En $x=7$ : $1-\frac14=0{,}75$.
+2. $\frac{16}{70}=0{,}23$ : on ne rejette pas.
+3. $D=1$ arrive dans 2 cas : $\frac2{70}=0{,}029$. Il faut que les deux groupes soient **entièrement** séparés.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-unevaleur}
+## Une seule valeur suffit
+
+On a $n$ valeurs parfaitement normales, et une seule valeur $M$ qui devient immense.
+
+1. Montrer que $\hat\beta_2$ tend vers environ $n$ quand $M\to\infty$.
+2. Que devient $JB$ ? Et la distance $D_n$ de Kolmogorov, à paramètres connus ?
+3. Lequel est « le meilleur » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une valeur $M$ parmi $n$ : la moyenne est $\frac Mn$, $\sum(x-\bar x)^2\approx M^2$, $\sum(x-\bar x)^4\approx M^4$. Donc $\hat\beta_2\approx\frac{M^4/n}{(M^2/n)^2}=n$.
+2. $JB$ explose, comme $\frac{n^3}{24}$ et plus. $D_n$ ne bouge que d'environ $\frac1n$ : il ne la voit pas.
+3. Cela dépend. Pour chercher une erreur de saisie, $JB$. Pour juger l'ensemble de la courbe sans se laisser impressionner, $D_n$.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Si le test ne rejette pas, les données sont normales.
+2. Avec un très grand échantillon, on rejette presque toujours la normalité.
+3. La loi de $D_n$ dépend de la loi que l'on teste.
+4. On peut utiliser la table de Kolmogorov avec $\bar x$ et $s$ estimés.
+5. Shapiro et Wilk rejettent quand $W$ est trop grand.
+6. $JB$ suit à peu près une loi du khi-deux à 2 degrés.
+7. Pour comparer deux moyennes avec $n=10\,000$, il faut des données normales.
+8. Un mélange de deux lois normales centrées est une loi normale.
+
+**Corrigé.** 1. Faux. 2. Vrai : aucune donnée réelle n'est exactement normale. 3. Faux, si la loi est continue et connue. 4. Faux : il faut Lilliefors. 5. Faux : trop petit. 6. Vrai, pour $n$ grand. 7. Faux, si la variance existe. 8. Faux : ses queues sont plus épaisses, si les variances diffèrent.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On attend des durées de loi exponentielle de moyenne 10 minutes : $F_0(x)=1-e^{-x/10}$. Quatre durées : 2, 5, 12, 30. On donne $F_0=0{,}18$ ; $0{,}39$ ; $0{,}70$ ; $0{,}95$.
+
+1. Calculer $D_4$ et conclure (seuil $0{,}62$). (8 points)
+2. Pourquoi ce seuil est-il si grand ? Que vaudrait-il pour 400 durées ? (6 points)
+3. On remplace 10 par la moyenne observée. Que faut-il changer au test ? (6 points)
+
+**Corrigé.** 1. $\frac i4-u_i$ : $0{,}07$ ; $0{,}11$ ; $0{,}05$ ; $0{,}05$. $u_i-\frac{i-1}4$ : $0{,}18$ ; $0{,}14$ ; $0{,}20$ ; $0{,}20$. $D_4=0{,}20$ : on ne rejette pas. 2. Avec 4 données, le hasard crée de grands écarts. $\frac{1{,}36}{20}=0{,}068$. 3. Le seuil doit baisser : la courbe s'est rapprochée des données. On le calcule en simulant des échantillons exponentiels, et en estimant la moyenne à chaque fois.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Une régression sur 60 trimestres donne des résidus avec $\hat\gamma_1=-0{,}9$ et $\hat\beta_2=5{,}2$.
+
+1. Calculer $JB$ et conclure. (3 points)
+2. On découvre que le trimestre du confinement de 2020 explique presque tout. Que faire ? (3 points)
+3. Les coefficients estimés sont-ils à jeter ? (2 points)
+
+**Exercice 2 (6 points).** Soit $X$ de répartition $F$ continue et strictement croissante.
+
+1. Montrer que $F(X)$ suit la loi uniforme sur $[0,1]$. (3 points)
+2. Un institut publie chaque mois une prévision avec sa loi $F_t$. Sur 100 mois, $F_t(x_t)$ tombe 30 fois sous $0{,}05$ ou au-dessus de $0{,}95$. Interpréter. (3 points)
+
+**Exercice 3 (6 points).** Une banque calcule sa perte « une fois sur mille » avec une loi normale. Elle observe 9 dépassements en 1 000 jours.
+
+1. Avec la loi de Poisson de moyenne 1, $\mathbb P(N\ge9)\approx10^{-6}$. Conclure. (3 points)
+2. Son directeur répond : « au niveau 5 %, notre modèle est très bon ». Est-ce contradictoire ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $60\left(\frac{0{,}81}6+\frac{4{,}84}{24}\right)=8{,}1+12{,}1=20{,}2>5{,}99$ : on rejette. 2. Vérifier la donnée, puis estimer avec et sans ce trimestre, ou avec une indicatrice, et montrer les deux. 3. Non. Ils restent sans biais si le modèle est juste. Mais une seule observation peut les tirer : c'est cela qu'il faut contrôler, plus que la normalité.
+
+*Exercice 2.* 1. $\mathbb P(F(X)\le u)=\mathbb P(X\le F^{-1}(u))=u$. 2. On attendait 10 fois. L'institut est trop sûr de lui : ses intervalles sont trop étroits.
+
+*Exercice 3.* 1. Le modèle est faux au bord. 2. Non. Une loi normale peut convenir au centre et échouer aux extrêmes ; c'est le cas du Dow Jones. Mais une banque fait faillite au bord, pas au centre.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : les tempêtes durent {.unnumbered}
+
+On reprend les 2 517 rendements du Dow Jones. L'excès d'aplatissement vaut $9{,}9$. D'où vient-il ?
+
+1. Écart-type par année : $0{,}6$ en 2006, $2{,}4$ en 2008, $0{,}6$ en 2013. Que montre-t-il ?
+2. L'excès d'aplatissement, année par année, ne dépasse jamais 4. Pourquoi est-il de $9{,}9$ sur l'ensemble ? Utiliser l'[exercice @exr-melange].
+3. On divise chaque rendement par l'écart-type des 20 jours **précédents**. Pourquoi « précédents » ?
+4. L'excès tombe à $2{,}9$. Que reste-t-il à expliquer ?
+5. Le 15 octobre 2008, l'indice perd $8{,}2\ \%$ : $12{,}8$ écarts-types de la période calme (2006 et début 2007), mais seulement $2$ de ses propres 20 jours. Que penser des « 25 écarts-types » ?
+6. Quelle règle donner à un gestionnaire de risques ?
+
+**Corrigé.**
+
+1. La volatilité change énormément : quatre fois plus forte en 2008.
+2. C'est un mélange. En réunissant des années calmes et des années agitées, on fabrique des queues épaisses.
+3. Pour ne pas tricher : le matin, on ne connaît que le passé.
+4. Des chocs soudains, que rien n'annonçait la veille. Même à volatilité connue, la loi normale ne suffit pas.
+5. Ce n'est pas le marché qui était impossible, c'est la règle qui datait du beau temps. « 25 écarts-types » veut dire : *notre écart-type était faux*.
+6. Mesurer la volatilité récente ; utiliser une loi à queues épaisses ; et se souvenir que les mauvais jours arrivent ensemble.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/dow.csv"); r <- d$rendement; n <- length(r)
+exces <- function(x) mean((x - mean(x))^4) / mean((x - mean(x))^2)^2 - 3
+annees <- split(r, substr(d$date, 1, 4))
+round(sapply(annees, function(x) c(ecart_type = sd(x), exces = exces(x))), 1)
+h <- 20; j <- (h + 1):n
+v <- sapply(j, function(t) sd(r[(t - h):(t - 1)]))     # volatilite des 20 jours precedents
+y <- r[j] / v
+round(c(exces_brut = exces(r), exces_corrige = exces(y), plus_grande_chute = min(y)), 1)
+calme <- sd(r[d$date < "2007-07-01"])
+k <- which(d$date == "2008-10-15")
+round(c(en_sigmas_calmes = r[k] / calme, en_sigmas_recents = r[k] / v[k - h]), 1)
+#>            2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016
+#> ecart_type  0.6  0.9  2.4  1.5  1.0  1.3  0.7  0.6  0.7  1.0  1.0
+#> exces       1.2  1.6  3.7  2.1  2.1  2.5  0.9  1.3  1.1  1.4 -0.1
+#>        exces_brut     exces_corrige plus_grande_chute
+#>               9.9               2.9              -8.8
+#>  en_sigmas_calmes en_sigmas_recents
+#>             -12.8              -1.9
+```
