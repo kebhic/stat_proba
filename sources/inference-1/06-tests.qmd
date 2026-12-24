@@ -1,0 +1,753 @@
+# Principe d'un test, erreurs et puissance {#sec-tests}
+
+En 1710, John Arbuthnot, médecin de la reine d'Angleterre, ouvre les registres de baptême de Londres. Pendant 82 ans, de 1629 à 1710, on a compté chaque année les garçons et les filles. Et chaque année, sans une exception, il y a eu **plus de garçons**.
+
+Est-ce un hasard ? Arbuthnot raisonne ainsi. Supposons que garçons et filles aient la même chance. Chaque année serait alors un lancer de pile ou face. Obtenir 82 fois le même côté a pour probabilité
+$$\left(\frac12\right)^{82}\approx2\times10^{-25}.$$
+C'est trop peu pour y croire. Il **rejette** le hasard [@arbuthnot1710].
+
+::: {#fig-baptemes}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=62mm,xmin=1627,xmax=1712,ymin=49.3,ymax=54,xtick={1630,1650,1670,1690,1710},x tick label style={/pgf/number format/1000 sep={}},ytick={50,51,52,53,54},xlabel={année},ylabel={garçons (\%)},clip=false]
+\draw[encre,line width=1pt,densely dashed](axis cs:1627,50)--(axis cs:1712,50)node[pos=.12,below,font=\small]{égalité};
+\addplot[orange2,line width=1.1pt,mark=*,mark size=1.3pt]coordinates{(1629,52.70)(1630,52.15)(1631,51.88)(1632,52.11)(1633,51.60)(1634,51.09)(1635,50.89)(1636,51.64)(1637,51.34)(1638,51.97)(1639,52.87)(1640,50.86)(1641,51.27)(1642,52.65)(1643,50.94)(1644,50.68)(1645,50.80)(1646,52.60)(1647,51.77)(1648,51.39)(1649,52.86)(1650,51.50)(1651,53.22)(1652,52.55)(1653,51.93)(1654,51.98)(1655,52.18)(1656,52.03)(1657,50.80)(1658,51.17)(1659,53.57)(1660,53.42)(1661,53.62)(1662,52.06)(1663,52.57)(1664,51.54)(1665,51.28)(1666,52.00)(1667,51.34)(1668,52.20)(1669,52.74)(1670,52.33)(1671,51.55)(1672,51.29)(1673,51.06)(1674,51.58)(1675,51.45)(1676,52.84)(1677,50.87)(1678,52.12)(1679,50.84)(1680,50.97)(1681,51.08)(1682,50.60)(1683,51.42)(1684,51.52)(1685,50.81)(1686,51.55)(1687,51.75)(1688,51.32)(1689,51.48)(1690,52.00)(1691,50.90)(1692,50.96)(1693,50.64)(1694,51.24)(1695,51.97)(1696,51.36)(1697,50.93)(1698,52.49)(1699,51.49)(1700,51.77)(1701,51.88)(1702,51.20)(1703,50.27)(1704,51.58)(1705,51.82)(1706,51.74)(1707,52.15)(1708,51.94)(1709,51.51)(1710,51.18)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Part des garçons parmi les baptêmes de Londres, de 1629 à 1710.
+:::
+
+Ce raisonnement est le premier **test statistique** publié. On suppose vraie une hypothèse. On calcule si les données sont vraisemblables sous cette hypothèse. Si elles ne le sont pas, on l'abandonne.
+
+Arbuthnot ajoutait une seconde conclusion : puisque ce n'est pas le hasard, c'est la Providence, qui compense la mortalité plus forte des hommes. Cette étape-là ne vient pas du calcul. Un test peut écarter une explication ; il n'en **prouve** pas une autre.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le raisonnement}\\supposer, puis douter};
+\node[b](s) at (0,0){\textbf{Deux erreurs}\\fausse alerte, oubli};
+\node[b](r) at (5,0){\textbf{La puissance}\\assez de données ?};
+\node[b](m) at (5,-2.2){\textbf{Le meilleur test}\\Neyman et Pearson};
+\node[b](p) at (0,-2.2){\textbf{Une recette}\\rapport de vraisemblance};
+\node[b](t) at (-5,-2.2){\textbf{Manquer de force}\\effets exagérés};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un test est une décision, et une décision peut être fausse de deux façons.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="deux écoles pour un même calcul"}
+**1710.** John Arbuthnot teste l'égalité des naissances.
+
+**1925–1935.** Ronald Fisher donne des tables, des règles et des exemples. Pour lui, un petit $P$ est un **indice** contre une hypothèse.
+
+**1933.** Jerzy Neyman et Egon Pearson posent le problème autrement : un test est une **règle de décision**, avec deux sortes d'erreurs. Ils trouvent la meilleure [@neymanpearson1933].
+
+**1938.** Samuel Wilks donne la loi du rapport de vraisemblance : une seule méthode pour presque tous les modèles [@wilks1938].
+
+**2013.** Katherine Button et ses collègues estiment la puissance médiane des études de neurosciences : entre 8 et 31 % [@button2013].
+:::
+
+```{=latex}
+\begin{portrait}{le fils discret}{ESP}{\textbf{Egon S. Pearson}\\1895–1980\\[3pt]Londres}\tcblower
+```
+
+Egon grandit dans l'ombre de son père, Karl. Il travaille dans son laboratoire, mais n'a longtemps pas le droit d'y enseigner. Timide et tenace, il se pose une question que les autres évitent : pourquoi ce test, et pas un autre ? En 1926, il s'associe à Jerzy Neyman. Leur correspondance, entre Londres, Varsovie et Paris, donne la théorie des tests. Neyman dira que c'est Egon qui avait ouvert la route. Il introduit aussi la statistique dans le contrôle de la qualité industrielle, et dirige *Biometrika* de 1936 à 1966 [@mactutor_egon].
+
+**Dans ce chapitre.** Le lemme qui porte son nom, et, au problème final, le contrôle d'une livraison.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le raisonnement {#sec-raisonnement}
+
+### Le vocabulaire
+
+::: {#def-test}
+## Test
+
+On oppose deux hypothèses sur le paramètre : l'**hypothèse nulle** $H_0$, que l'on conserve faute de preuve, et l'**hypothèse alternative** $H_1$. Un **test** est une règle qui dit, pour chaque échantillon possible, si l'on **rejette** $H_0$. Il s'appuie en général sur une **statistique de test** $T$, et rejette quand $T$ tombe dans une **région de rejet**.
+:::
+
+Les deux hypothèses ne jouent pas le même rôle. $H_0$ est comme l'accusé : présumé innocent. Ne pas la rejeter ne prouve pas qu'elle est vraie ; cela veut dire que les preuves manquent.
+
+Pour une même $H_0$, l'alternative peut être **bilatérale** ($m\ne m_0$) ou **unilatérale** ($m>m_0$). On la choisit **avant** de voir les données.
+
+::: {#def-valeurp}
+## Valeur p
+
+La **valeur p** est la probabilité, calculée sous $H_0$, d'obtenir une statistique au moins aussi défavorable à $H_0$ que celle que l'on a observée.
+:::
+
+Rejeter $H_0$ quand la valeur p est au plus $\alpha$ revient à rejeter quand $T$ dépasse son seuil de niveau $\alpha$. La valeur p n'est **pas** la probabilité que $H_0$ soit vraie. Le chapitre 8 lui est consacré tout entier.
+
+### Cinq étapes
+
+1. Choisir $H_0$, $H_1$ et le niveau $\alpha$.
+2. Choisir la statistique $T$ et trouver sa loi **sous $H_0$**.
+3. En déduire la région de rejet.
+4. Calculer $T$ sur les données.
+5. Conclure par une phrase sur le problème, avec une estimation et un intervalle.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-remplissage}
+## Une machine déréglée ?
+
+Une machine doit verser 100 ml en moyenne ; $\sigma=8$ ml. Sur 16 flacons, $\bar x=103{,}5$. On craint qu'elle ne verse trop. Tester au niveau 5 %.
+:::
+
+**Résolution.** $H_0$ : $m=100$ ; $H_1$ : $m>100$. Sous $H_0$, $Z=\frac{\bar X-100}{8/\sqrt{16}}$ suit $\mathcal N(0,1)$. On rejette si $Z>1{,}645$, c'est-à-dire si $\bar x>103{,}29$. Ici $Z=1{,}75$ : on rejette. Valeur p : $1-\Phi(1{,}75)\approx0{,}040$. Conclusion : la machine verse sans doute trop, d'environ $3{,}5\pm3{,}9$ ml (à 95 %). Avec une alternative bilatérale, la valeur p serait $0{,}080$, et l'on ne rejetterait pas. D'où l'importance de choisir **avant**.
+
+## Deux erreurs {#sec-erreurs}
+
+::: {#def-erreurs}
+## Les deux erreurs, le niveau, la puissance
+
+L'**erreur de première espèce** est de rejeter $H_0$ alors qu'elle est vraie. Sa probabilité maximale est le **niveau** $\alpha$ du test.
+
+L'**erreur de seconde espèce** est de ne pas rejeter $H_0$ alors que $H_1$ est vraie. On note $\beta$ sa probabilité. La **puissance** est $1-\beta$ : la probabilité de détecter un effet qui existe.
+:::
+
+| | $H_0$ est vraie | $H_1$ est vraie |
+|:--|:--|:--|
+| **on ne rejette pas** | bonne décision | erreur de seconde espèce ($\beta$) : on **manque** un effet |
+| **on rejette** | erreur de première espèce ($\alpha$) : **fausse alerte** | bonne décision (puissance) |
+
+: {tbl-colwidths="[22,36,42]"}
+
+Une alarme trop sensible sonne pour un toast ; une alarme trop sourde laisse brûler la maison. À taille d'échantillon fixée, on ne peut pas réduire les deux erreurs à la fois.
+
+::: {#fig-deuxlois}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=64mm,xmin=-3.5,xmax=6.2,ymin=0,ymax=.47,xtick={0,1.645,2.5},xticklabels={$0$,{},$\delta$},ytick=\empty,xlabel={statistique $Z$},samples=120,clip=false]
+\addplot[draw=none,fill=orange2,domain=1.645:4.5]{exp(-x*x/2)/sqrt(2*pi)}\closedcycle;
+\addplot[draw=none,fill=bleuclair,domain=-1.5:1.645]{exp(-(x-2.5)^2/2)/sqrt(2*pi)}\closedcycle;
+\addplot[encre,line width=1.4pt,domain=-3.5:4.5]{exp(-x*x/2)/sqrt(2*pi)};
+\addplot[bleu,line width=1.4pt,domain=-1.5:6.2]{exp(-(x-2.5)^2/2)/sqrt(2*pi)};
+\draw[encre,line width=1pt,densely dashed](axis cs:1.645,0)--(axis cs:1.645,.44)node[above,font=\small]{seuil};
+\node[font=\small,anchor=east]at(axis cs:-.85,.33){sous $H_0$};\node[font=\small,bleu,anchor=west]at(axis cs:3.35,.33){sous $H_1$};
+\node[font=\small]at(axis cs:1.0,.052){$\beta$};\draw[encre,line width=.5pt](axis cs:1.95,.03)--(axis cs:3.0,-.0)node[below,font=\small,yshift=-1pt]{};\node[font=\small]at(axis cs:5.3,.10){$\alpha$ : zone orange};
+\end{axis}
+\end{tikzpicture}
+```
+
+Déplacer le seuil vers la droite diminue la fausse alerte $\alpha$ et augmente l'oubli $\beta$. Seul un écart $\delta$ plus grand, donc plus de données, réduit les deux.
+:::
+
+Le seuil de 5 % n'a rien de sacré. C'est une habitude. On doit le choisir selon le **coût** des erreurs : très bas avant de condamner quelqu'un, plus haut pour un premier dépistage.
+
+## La puissance {#sec-puissance}
+
+### Calcul
+
+::: {#thm-puissance}
+## Puissance et taille d'échantillon
+
+On teste $m=m_0$ contre $m>m_0$, avec $\sigma$ connu, au niveau $\alpha$. Soit $z_\alpha$ le nombre tel que $P(Z>z_\alpha)=\alpha$. Si la vraie moyenne est $m_0+d$ :
+
+1. la puissance est $1-\Phi\left(z_\alpha-\dfrac{d\sqrt n}\sigma\right)$ ;
+2. pour atteindre la puissance $1-\beta$, il faut $n=\left(\dfrac{(z_\alpha+z_\beta)\,\sigma}d\right)^2$.
+:::
+
+::: {.proof}
+La statistique $Z=\frac{\sqrt n(\bar X-m_0)}\sigma$ suit alors $\mathcal N\left(\frac{d\sqrt n}\sigma,1\right)$. Elle dépasse $z_\alpha$ avec la probabilité $1-\Phi\left(z_\alpha-\frac{d\sqrt n}\sigma\right)$. On veut $1-\beta=\Phi(z_\beta)$ : $\frac{d\sqrt n}\sigma-z_\alpha=z_\beta$.
+:::
+
+Pour un test bilatéral, on remplace $z_\alpha$ par $z_{\alpha/2}$, à une quantité négligeable près. Avec 5 % et 80 %, $z_{0{,}025}+z_{0{,}20}=1{,}96+0{,}84=2{,}8$. Règle à retenir : pour avoir 80 % de chances de voir un effet, il doit valoir **2,8 erreurs-types**.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-taille6}
+## Combien de flacons ?
+
+Pour la machine de l'[exemple @exm-remplissage], quelle est la puissance si elle verse en réalité 104 ml ? Combien de flacons pour une puissance de 80 % ?
+:::
+
+**Résolution.** $\frac{d\sqrt n}\sigma=\frac{4\times4}8=2$. Puissance : $1-\Phi(1{,}645-2)=\Phi(0{,}355)\approx0{,}64$. Une fois sur trois, on ne verrait rien. Pour 80 % : $n=\left(\frac{(1{,}645+0{,}842)\times8}4\right)^2=24{,}7$, soit 25 flacons.
+
+::: {#fig-puissance}
+```{=latex}
+\begin{tikzpicture}[declare function={P(\x)=1/(1+exp(-0.07056*(\x)^3-1.5976*(\x)));}]
+\begin{axis}[sobre,width=.86\linewidth,height=62mm,xmin=0,xmax=8,ymin=0,ymax=1.04,xtick={0,2,4,6,8},ytick={0,.05,.5,.8,1},yticklabels={0,{0,05},{0,50},{0,80},1},xlabel={vrai excès $d$ (ml)},ylabel={puissance},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(.98,.08)},anchor=south east},samples=100,domain=0:8]
+\addplot[gris,line width=.7pt,densely dashed,forget plot]{.8};
+\addplot[bleu,line width=1.3pt]{P(x*2/8-1.645)};\addplot[encre,line width=1.3pt]{P(x*4/8-1.645)};\addplot[orange2,line width=1.7pt]{P(x*8/8-1.645)};
+\legend{4 flacons,16 flacons,64 flacons}
+\end{axis}
+\end{tikzpicture}
+```
+
+La puissance dépend du vrai effet et de $n$. À gauche, pour $d=0$, toutes les courbes partent de $\alpha=0{,}05$.
+:::
+
+### Retour aux naissances
+
+Arbuthnot avait en moyenne 11 000 baptêmes par an. Aurait-il vu quelque chose avec 1 000 naissances ? La proportion de garçons est $0{,}516$. L'écart avec $\frac12$ est $0{,}0163$, et l'erreur-type $\frac1{2\sqrt n}$. Avec $n=1\,000$, l'effet vaut $\frac{0{,}0163}{0{,}0158}\approx1{,}03$ erreur-type : la puissance n'est que de 18 %. Il faut environ 10 000 naissances pour 90 %.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/arbuthnot.csv")
+n <- d$garcons + d$filles; N <- sum(n); p <- sum(d$garcons) / N
+z <- (d$garcons - n / 2) / (sqrt(n) / 2)                   # un test par annee
+c(annees = nrow(d), plus_de_garcons = sum(z > 0), annees_rejetees = sum(abs(z) > 1.96))
+c(proba_82_sur_82 = 0.5^82, proportion = p, z_total = (p - 0.5) * 2 * sqrt(N))
+puissance <- function(n) {
+  delta <- (p - 0.5) * 2 * sqrt(n)
+  pnorm(delta - 1.96) + pnorm(-delta - 1.96)
+}
+tailles <- c(100, 1000, 5000, 10000, 20000)
+setNames(round(puissance(tailles), 2), paste("n =", tailles))
+ceiling(((qnorm(0.975) + qnorm(0.9)) / (2 * (p - 0.5)))^2) # pour 90 %
+c(khi2 = sum((d$garcons - n * p)^2 / (n * p * (1 - p))), seuil = qchisq(0.95, 81))
+#>          annees plus_de_garcons annees_rejetees
+#>              82              82              70
+#> proba_82_sur_82      proportion         z_total
+#>    2.067952e-25    5.162760e-01    3.153045e+01
+#>   n = 100  n = 1000  n = 5000 n = 10000 n = 20000
+#>      0.06      0.18      0.63      0.90      1.00
+#> [1] 9917
+#>     khi2    seuil
+#> 169.6902 103.0095
+```
+
+En réunissant les 82 ans, l'écart vaut 31 erreurs-types : le doute n'est plus permis. Prises **une par une**, 70 années sur 82 rejettent l'égalité, soit 85 % ; c'est l'ordre de grandeur de la puissance pour une année ordinaire. Avec 100 naissances, on n'aurait à peu près aucune chance de voir quoi que ce soit : 6 %, contre 5 % pour une fausse alerte.
+
+La dernière ligne teste une autre idée d'Arbuthnot, la « régularité constante » de la proportion. Si elle était la même chaque année, la somme des carrés des écarts réduits suivrait à peu près $\chi^2_{81}$ (une contrainte est perdue en estimant $p$). On trouve 170, bien au-delà du seuil de 103. La proportion a donc **varié** d'une année à l'autre, ou bien les registres n'étaient pas tenus de la même façon. Le même jeu de données confirme une idée et en contredit une autre.
+
+## Le meilleur test {#sec-np}
+
+Pour un niveau donné, il existe mille régions de rejet. Laquelle a la plus grande puissance ? Neyman et Pearson ont une réponse d'une simplicité étonnante. On rejette les échantillons qui sont **beaucoup plus probables** sous $H_1$ que sous $H_0$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#thm-np}
+## Lemme de Neyman et Pearson
+
+On teste $H_0:\theta=\theta_0$ contre $H_1:\theta=\theta_1$. Soit $L_0$ et $L_1$ les vraisemblances. Le test qui rejette quand $\dfrac{L_1(x)}{L_0(x)}>c$, de niveau $\alpha$, est **le plus puissant** de tous les tests de niveau au plus $\alpha$.
+:::
+
+::: {.proof}
+Soit $R$ sa région de rejet, et $R'$ celle d'un autre test, de niveau au plus $\alpha$. On note $\mathbf 1_R$ et $\mathbf 1_{R'}$ leurs indicatrices. Pour tout $x$,
+$$\big(\mathbf 1_R(x)-\mathbf 1_{R'}(x)\big)\big(L_1(x)-cL_0(x)\big)\ge0.$$
+En effet, si $x\in R$, les deux facteurs sont positifs ou nuls ; sinon, ils sont négatifs ou nuls. On intègre : $\big(P_1(R)-P_1(R')\big)-c\big(P_0(R)-P_0(R')\big)\ge0$. Or $P_0(R)=\alpha\ge P_0(R')$ et $c\ge0$. Donc $P_1(R)\ge P_1(R')$.
+:::
+
+C'est le raisonnement d'un acheteur avec un budget $\alpha$ : il prend d'abord les articles au meilleur rapport entre le gain ($L_1$) et le prix ($L_0$).
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-np}
+## La moyenne d'une loi normale
+
+Trouver le test le plus puissant de $m=m_0$ contre $m=m_1$, avec $m_1>m_0$ et $\sigma$ connu.
+:::
+
+**Résolution.**
+$$\ln\frac{L_1}{L_0}=\frac1{2\sigma^2}\sum\big((x_i-m_0)^2-(x_i-m_1)^2\big)=\frac{n(m_1-m_0)}{\sigma^2}\left(\bar x-\frac{m_0+m_1}2\right).$$
+C'est une fonction croissante de $\bar x$ : on rejette quand $\bar x$ est grand. Le seuil se règle avec $\alpha$ seul. Il ne dépend **pas** de $m_1$ : le même test est donc le meilleur contre **toutes** les alternatives $m>m_0$. On dit qu'il est uniformément le plus puissant. Le test de l'[exemple @exm-remplissage] ne pouvait pas être amélioré.
+
+Contre une alternative bilatérale, aucun test n'est le meilleur partout : celui qui regarde à droite gagne à droite, et perd à gauche.
+
+## Une recette générale {#sec-rv}
+
+### Tests et intervalles
+
+::: {#prp-dualite}
+## Dualité
+
+Soit $C(X)$ un intervalle de confiance de niveau $1-\alpha$ pour $\theta$. Rejeter $H_0:\theta=\theta_0$ quand $\theta_0\notin C(X)$ est un test de niveau $\alpha$. Inversement, l'ensemble des $\theta_0$ que l'on ne rejette pas est une région de confiance de niveau $1-\alpha$.
+:::
+
+::: {.proof}
+Sous $H_0$, $P(\theta_0\notin C(X))\le\alpha$ par définition de la couverture. La réciproque se lit dans l'autre sens.
+:::
+
+Un intervalle contient donc **tous** les tests à la fois. Il dit aussi la taille de l'effet, ce qu'un test seul ne dit pas.
+
+### Le rapport de vraisemblance
+
+Que faire quand il y a plusieurs paramètres ? On compare la meilleure explication **sans** contrainte à la meilleure explication **sous** $H_0$.
+
+::: {#thm-wilks}
+## Théorème de Wilks
+
+Soit $\ell(\hat\theta)$ le maximum de la log-vraisemblance, et $\ell(\hat\theta_0)$ son maximum sous $H_0$, qui impose $r$ contraintes. Si le modèle est régulier et si $H_0$ est vraie, alors, quand $n\to\infty$,
+$$\Lambda=2\big(\ell(\hat\theta)-\ell(\hat\theta_0)\big)\ \text{ converge en loi vers }\ \chi^2_r.$$
+:::
+
+::: {.proof}
+*Pour un seul paramètre et $H_0:\theta=\theta_0$.* On développe $\ell$ autour de son sommet, où $\ell'(\hat\theta)=0$ : $\ell(\theta_0)\approx\ell(\hat\theta)+\frac12\ell''(\hat\theta)(\theta_0-\hat\theta)^2$. Donc $\Lambda\approx-\ell''(\hat\theta)\,(\hat\theta-\theta_0)^2\approx nI(\theta_0)(\hat\theta-\theta_0)^2$. D'après le chapitre 4, $\sqrt{nI(\theta_0)}\,(\hat\theta-\theta_0)$ tend vers $\mathcal N(0,1)$ ; son carré, vers $\chi^2_1$. (Le cas général se démontre de même, avec des projections ; on l'admet.)
+:::
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-navette6}
+## La température comptait-elle ?
+
+Pour les 23 vols du chapitre 4, le logit avec la température atteint $\ell=-10{,}17$. Sans elle, on estime une seule probabilité, $\frac7{23}$. Tester l'effet de la température.
+:::
+
+**Résolution.** $H_0:b=0$, une contrainte. Sans température, $\ell_0=7\ln\frac7{23}+16\ln\frac{16}{23}\approx-14{,}13$. Donc $\Lambda=2(14{,}13-10{,}17)=7{,}9$, à comparer à $3{,}84$. On rejette ; la valeur p est $0{,}005$. Les données dont on disposait la veille du lancement suffisaient à mettre en cause le froid.
+
+## Quand la puissance manque {#sec-exageration}
+
+Un test peu puissant manque la plupart des effets. On croit que c'est son seul défaut. Il en a un second, plus sournois. Quand il **détecte** un effet, il l'**exagère**.
+
+Prenons un effet qui vaut réellement 1 erreur-type. Pour être déclaré significatif, il doit être observé à près de 2 erreurs-types ou plus. Tous les résultats publiés seront donc au moins **deux fois** trop grands.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1933)
+B = 400_000
+print("vrai effet  puissance  exageration  mauvais signe")
+for d in (0.5, 1, 2, 2.8, 4):                        # effet vrai, en erreurs-types
+    z = d + rng.normal(size=B)
+    s = np.abs(z) > 1.96
+    print("%8.1f %10.0f %% %10.1f x %12.1f %%" % (d, 100 * s.mean(),
+          np.abs(z[s]).mean() / d, 100 * (z[s] < 0).mean()))
+
+print("\nRegarder ses donnees en cours de route (aucun effet reel)")
+x = rng.normal(size=(40_000, 20, 50)).sum(axis=2).cumsum(axis=1)     # 20 paquets de 50
+z = np.abs(x / np.sqrt(50 * np.arange(1, 21)))
+for k in (1, 2, 5, 10, 20):
+    alerte = (z[:, :k] > 1.96).any(axis=1).mean()
+    print("%2d regard(s) : fausse alerte dans %4.1f %% des cas" % (k, 100 * alerte))
+#> vrai effet  puissance  exageration  mauvais signe
+#>      0.5          8 %        4.8 x          8.9 %
+#>      1.0         17 %        2.5 x          0.9 %
+#>      2.0         52 %        1.4 x          0.0 %
+#>      2.8         80 %        1.1 x          0.0 %
+#>      4.0         98 %        1.0 x          0.0 %
+#>
+#> Regarder ses donnees en cours de route (aucun effet reel)
+#>  1 regard(s) : fausse alerte dans  5.1 % des cas
+#>  2 regard(s) : fausse alerte dans  8.4 % des cas
+#>  5 regard(s) : fausse alerte dans 14.2 % des cas
+#> 10 regard(s) : fausse alerte dans 19.4 % des cas
+#> 20 regard(s) : fausse alerte dans 24.8 % des cas
+```
+
+Avec un effet réel d'une erreur-type, la puissance est de 17 %, et les effets détectés sont exagérés **deux fois et demie** en moyenne. Pour un effet encore plus petit, ils ont même le mauvais **signe** près d'une fois sur dix. À 2,8 erreurs-types, tout rentre dans l'ordre. C'est ainsi que des études honnêtes, mais trop petites, remplissent les revues d'effets énormes que personne ne retrouve.
+
+La seconde partie n'a aucun effet à trouver. Un seul test se trompe dans 5 % des cas. Mais si l'on regarde après chaque paquet de données, en s'arrêtant dès que $|z|>1{,}96$, la fausse alerte monte à 14 % en cinq regards, et à 25 % en vingt.
+
+::: {.attention titre="ne pas rejeter n'est pas accepter"}
+« L'effet n'est pas significatif » ne veut pas dire « il n'y a pas d'effet ». Avec une puissance de 17 %, on obtient ce résultat cinq fois sur six alors que l'effet **existe**. Avant de conclure à l'absence, il faut regarder l'intervalle de confiance : exclut-il les effets importants ?
+:::
+
+::: {.application titre="évaluer une politique, comparer deux pages web"}
+**En économétrie.** La colonne « $t$ » d'une régression teste $H_0:\beta_j=0$. Le test $F$ teste plusieurs coefficients à la fois ; c'est, avec des erreurs normales, un rapport de vraisemblance. Avant une expérience sur le terrain, on calcule l'**effet minimal détectable**, $2{,}8$ erreurs-types. S'il est plus grand que tout effet raisonnable, mieux vaut renoncer : l'argent serait perdu.
+
+**En intelligence artificielle.** Les grands sites testent en permanence deux versions d'une page. Un tableau de bord affiche la valeur p en temps réel, et l'on est tenté d'arrêter dès qu'elle passe sous 5 %. Le programme ci-dessus montre le danger. Il faut fixer $n$ d'avance, ou utiliser un test **séquentiel**, conçu pour être regardé. Quant au lemme de Neyman et Pearson, il gouverne tout **détecteur** : filtre de courrier indésirable, fraude, diagnostic. Le meilleur score est le rapport de vraisemblance ([exercice @exr-roc]).
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Pour... | on... |
+|:--|:--|
+| construire un test | cherche une statistique dont on connaît la loi **sous $H_0$** |
+| fixer le seuil | choisit $\alpha$ selon le coût d'une fausse alerte |
+| choisir la taille | calcule $n=\left(\frac{(z_\alpha+z_\beta)\sigma}d\right)^2$ ([théorème @thm-puissance]) |
+| savoir vite si $n$ suffit | vérifie que l'effet vaut $2{,}8$ erreurs-types |
+| trouver le meilleur test | rejette quand $L_1/L_0$ est grand ([théorème @thm-np]) |
+| tester des contraintes | compare $2(\ell_1-\ell_0)$ à $\chi^2_r$ ([théorème @thm-wilks]) |
+| faire tous les tests à la fois | donne un intervalle ([proposition @prp-dualite]) |
+| réunir plusieurs études | additionne les $-2\ln p$ ([exercice @exr-combine]) |
+
+: {tbl-colwidths="[34,66]"}
+
+::: {.retenir titre="avant, pendant, après"}
+**Avant** : écrire $H_0$, $H_1$, $\alpha$, et calculer la puissance. **Pendant** : ne pas regarder. **Après** : donner l'effet, son intervalle, puis la valeur p. Un test non significatif est une réponse ; « il n'y a rien » n'en est pas une.
+:::
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer
+
+::: {#exr-piece6}
+## Une pièce truquée ?
+
+On lance une pièce 20 fois et l'on rejette $p=\frac12$ si l'on obtient au moins 15 piles. On donne $P(S\ge15)=0{,}021$ et $P(S\ge14)=0{,}058$ pour $p=\frac12$ ; $P(S\ge15)=0{,}416$ pour $p=0{,}7$.
+
+1. Quel est le niveau du test ? Pourquoi pas exactement 5 % ?
+2. Quelle est sa puissance si $p=0{,}7$ ?
+3. On obtient 13 piles. Conclure prudemment.
+:::
+
+**Solution.**
+
+1. $2{,}1$ %. $S$ est entier : le seuil 14 donnerait $5{,}8$ %, déjà trop.
+2. $41{,}6$ % : plus d'une pièce truquée sur deux passerait inaperçue.
+3. On ne rejette pas. Mais on n'a pas montré que la pièce est équilibrée.
+
+::: {#exr-attente6}
+## Le délai promis
+
+Un transporteur promet 50 heures en moyenne ; $\sigma=10$. On contrôle 25 livraisons, contre $H_1:m>50$, au niveau 5 %.
+
+1. Au-delà de quelle moyenne rejette-t-on ?
+2. Quelle est la puissance si la vraie moyenne est 54 ?
+3. Combien de livraisons pour une puissance de 90 % ($z=1{,}28$) ?
+:::
+
+**Solution.**
+
+1. $50+1{,}645\times2=53{,}3$ heures.
+2. $\Phi(2-1{,}645)\approx0{,}64$.
+3. $\left(\frac{(1{,}645+1{,}282)\times10}4\right)^2=53{,}5$ : 54.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-ampoule6}
+## Une seule ampoule
+
+La durée d'une ampoule est exponentielle, de moyenne $\mu$. On teste $\mu=1$ contre $\mu=2$ (en milliers d'heures) avec **une** ampoule.
+
+1. Écrire $\frac{L_1}{L_0}$ et trouver la forme du meilleur test.
+2. Donner le seuil de niveau 5 %.
+3. Calculer la puissance. Commenter.
+:::
+
+**Solution.**
+
+1. $\frac{\frac12e^{-x/2}}{e^{-x}}=\frac12e^{x/2}$, croissant : on rejette quand $x$ est grand.
+2. $e^{-c}=0{,}05$ : $c=3{,}0$.
+3. $e^{-1{,}5}\approx0{,}22$. Le **meilleur** test possible reste mauvais : une observation ne suffit pas.
+
+::: {#exr-poisson6}
+## Des accidents en hausse ?
+
+Le nombre d'accidents par mois suivait la loi de Poisson de moyenne 1. Cette année, on en compte 10 en cinq mois.
+
+1. Calculer $\Lambda=2\big(\ell(\hat\lambda)-\ell(1)\big)$.
+2. Comparer à $\chi^2_1$, au niveau 5 %.
+3. La probabilité exacte qu'une loi de Poisson de moyenne 5 atteigne 10 ou plus est $0{,}032$. Discuter.
+:::
+
+**Solution.**
+
+1. $\hat\lambda=2$ ; $\ell(\lambda)=-5\lambda+10\ln\lambda$ : $\Lambda=2(10\ln2-5)\approx3{,}86$.
+2. $3{,}86>3{,}84$ : on rejette, de justesse.
+3. La question était unilatérale (une hausse) : $0{,}032<0{,}05$, même conclusion. Avec cinq mois, l'approximation du khi-deux est grossière ; on préfère le calcul exact.
+
+::: {#exr-dualite}
+## Un intervalle pour tous les tests
+
+Un effet est estimé à 52, avec un intervalle à 95 % de $[49\,;55]$, par une méthode normale.
+
+1. Rejette-t-on $m=50$ ? $m=48$ ? Au niveau 5 %, bilatéral.
+2. Retrouver l'erreur-type et la valeur p du test de $m=50$.
+3. Quel effet minimal cette étude pouvait-elle détecter avec 80 % de chances ?
+:::
+
+**Solution.**
+
+1. Non ; oui.
+2. $\frac3{1{,}96}\approx1{,}53$ ; $z=\frac2{1{,}53}=1{,}31$ ; valeur p $2\times0{,}095=0{,}19$.
+3. $2{,}8\times1{,}53\approx4{,}3$.
+
+### Interpréter
+
+::: {#exr-proces}
+## Le tribunal
+
+On compare un procès pénal à un test, avec $H_0$ : « l'accusé est innocent ».
+
+1. Traduire les deux erreurs. Laquelle la justice veut-elle rendre la plus rare ?
+2. Que signifie un acquittement ?
+3. Comment réduire les **deux** erreurs ?
+:::
+
+**Solution.**
+
+1. Condamner un innocent ; relâcher un coupable. La première.
+2. Que les preuves ne suffisent pas ; pas que l'innocence est démontrée.
+3. Avec de meilleures preuves : c'est le rôle de la taille d'échantillon.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-dixmillions}
+## Dix millions de visiteurs
+
+Un site teste une nouvelle couleur de bouton sur deux groupes de 5 millions de personnes. Le taux de clic passe de $2{,}00$ à $2{,}02$ %.
+
+1. Calculer l'erreur-type de la différence, puis $z$.
+2. L'effet est-il établi ? Est-il important ?
+3. À quelle question le test ne répond-il pas ?
+:::
+
+**Solution.**
+
+1. $\sqrt{\frac{2\times0{,}02\times0{,}98}{5\times10^6}}\approx0{,}0089$ point ; $z\approx2{,}3$.
+2. Établi au niveau 5 %. Il vaut 1 % du taux : peut-être utile pour un géant, négligeable pour les autres.
+3. « Est-ce que cela vaut la peine ? » Avec assez de données, **tout** écart devient significatif.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-explication}
+## Le hasard écarté, et alors ?
+
+Dans une région, les entreprises aidées par l'État embauchent plus que les autres. Un test rejette nettement l'égalité (valeur p : $0{,}001$). Le ministère conclut : « L'aide crée des emplois. »
+
+1. Qu'a-t-on vraiment rejeté ?
+2. Donner une autre explication.
+3. Quel est le lien avec Arbuthnot ?
+:::
+
+**Solution.**
+
+1. L'idée que les deux groupes ont la même embauche moyenne, et que l'écart est dû au tirage.
+2. L'aide est peut-être allée aux entreprises qui se portaient déjà bien.
+3. C'est la même faute : passer de « ce n'est pas le hasard » à « c'est **mon** explication ».
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-uniforme6] | Loi de la valeur p | Sous $H_0$, elle est uniforme |
+| [-@exr-combine] | Méthode de Fisher | Réunir plusieurs études faibles |
+| [-@exr-cout] | Décision | Choisir $\alpha$ par le calcul des coûts |
+| [-@exr-roc] | Courbe ROC | L'aire sous la courbe, et ce qu'elle mesure |
+| [-@exr-permutation] | Test de permutation | Un test exact sans aucune loi |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-uniforme6}
+## Une loi très simple
+
+Sous $H_0$, la statistique $T$ a une fonction de répartition $F$ continue et strictement croissante. On rejette pour les grandes valeurs.
+
+1. Exprimer la valeur p en fonction de $T$, et montrer qu'elle suit la loi uniforme sur $[0,1]$.
+2. Sur 100 tests où $H_0$ est vraie, combien donnent une valeur p inférieure à $0{,}05$, en moyenne ? Quelle est la probabilité qu'il y en ait au moins une ?
+3. Que devient cette loi sous $H_1$ ?
+:::
+
+**Solution.**
+
+1. $p=1-F(T)$. $P(p\le u)=P\big(T\ge F^{-1}(1-u)\big)=u$.
+2. Cinq ; $1-0{,}95^{100}\approx0{,}994$.
+3. Elle se concentre près de 0, d'autant plus que la puissance est grande.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-combine}
+## Trois études faibles
+
+Trois études indépendantes de la même question donnent des valeurs p de $0{,}08$ ; $0{,}10$ et $0{,}06$. Aucune n'est « significative ».
+
+1. Sous $H_0$, montrer que $-2\ln p$ suit $\chi^2_2$.
+2. En déduire la loi de $\Lambda=-2\sum\ln p_j$ pour $k$ études.
+3. Conclure (quantile $0{,}95$ de $\chi^2_6$ : $12{,}59$).
+:::
+
+**Solution.**
+
+1. $P(-2\ln p>x)=P\big(p<e^{-x/2}\big)=e^{-x/2}$ : exponentielle de moyenne 2.
+2. $\chi^2_{2k}$.
+3. $-2\,(\ln0{,}08+\ln0{,}10+\ln0{,}06)\approx15{,}3>12{,}59$ : ensemble, on rejette. (Si les trois effets vont dans le même sens, et si aucune étude n'a été cachée.)
+
+::: {#exr-cout}
+## Le bon seuil
+
+Une fausse alerte coûte $a$ ; un oubli coûte $b$. $H_1$ est vraie avec la probabilité $\pi$.
+
+1. Écrire le coût moyen d'un test de région de rejet $R$.
+2. Montrer qu'il est minimal quand on rejette si $\frac{L_1}{L_0}>\frac{(1-\pi)\,a}{\pi\,b}$.
+3. Une fraude concerne 1 paiement sur 1 000. Un contrôle inutile coûte 1, une fraude manquée 200. Quel rapport de vraisemblance faut-il exiger ?
+:::
+
+**Solution.**
+
+1. $(1-\pi)\,a\,P_0(R)+\pi\,b\,\big(1-P_1(R)\big)$.
+2. C'est $\pi b+\int_R\big((1-\pi)aL_0-\pi bL_1\big)dx$ : on met dans $R$ les points où la parenthèse est négative.
+3. $\frac{0{,}999\times1}{0{,}001\times200}\approx5$. Le seuil vient des coûts et de la fréquence, pas d'une habitude.
+
+::: {#exr-roc}
+## La courbe d'un détecteur
+
+Un score vaut $Z\sim\mathcal N(0,1)$ pour un message normal et $\mathcal N(\delta,1)$ pour un message indésirable. On rejette si le score dépasse $c$. La **courbe ROC** porte la puissance en fonction de $\alpha$, quand $c$ varie.
+
+1. Écrire l'équation de la courbe.
+2. Pourquoi aucun détecteur fondé sur le même score ne peut-il passer au-dessus ?
+3. Montrer que l'aire sous la courbe est la probabilité qu'un message indésirable ait un score plus élevé qu'un message normal. La calculer pour $\delta=2$.
+:::
+
+**Solution.**
+
+1. $1-\beta=\Phi(\delta-z_\alpha)$.
+2. Le rapport $\frac{L_1}{L_0}=e^{\delta z-\delta^2/2}$ croît avec $z$ : c'est le test de Neyman et Pearson.
+3. $\int(1-\beta)\,d\alpha=\int P_1(Z>c)f_0(c)\,dc=P(Z_1>Z_0)$. $Z_1-Z_0$ suit $\mathcal N(\delta,2)$ : $\Phi\left(\frac2{\sqrt2}\right)\approx0{,}92$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-permutation}
+## Huit parcelles
+
+On tire au sort 4 parcelles sur 8 pour recevoir un engrais. Rendements avec engrais : 29, 31, 34, 36 ; sans : 24, 26, 28, 30.
+
+1. Si l'engrais n'a aucun effet, que peut-on dire des $\binom84=70$ façons de choisir les quatre parcelles ?
+2. Combien donnent une somme au moins égale à 130, celle que l'on a observée ?
+3. En déduire la valeur p unilatérale. Quelle hypothèse a-t-on faite sur la loi des rendements ?
+:::
+
+**Solution.**
+
+1. Elles étaient également probables, et auraient donné les mêmes huit rendements.
+2. La plus grande somme est $36+34+31+30=131$ ; puis $36+34+31+29=130$. Ensuite 129, avec 28 au lieu de 29. Donc **deux**.
+3. $\frac2{70}\approx0{,}029$. Aucune : c'est le **tirage au sort** qui fournit la loi. Fisher en faisait le fondement de toute expérience.
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Le niveau $\alpha$ est la probabilité que $H_0$ soit vraie.
+2. Si l'on ne rejette pas $H_0$, elle est démontrée.
+3. La puissance augmente avec la taille de l'échantillon.
+4. Baisser $\alpha$ de 5 à 1 %, à $n$ fixé, diminue la puissance.
+5. Pour voir un effet deux fois plus petit, il faut deux fois plus de données.
+6. Le lemme de Neyman et Pearson compare deux vraisemblances.
+7. On peut choisir une alternative unilatérale après avoir vu le signe de l'effet.
+8. Un résultat significatif d'une étude peu puissante surestime en général l'effet.
+
+**Corrigé.** 1. Faux : celle de rejeter $H_0$ si elle est vraie. 2. Faux. 3. Vrai. 4. Vrai. 5. Faux : quatre fois plus. 6. Vrai. 7. Faux : cela double le vrai niveau. 8. Vrai.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Le rendement moyen d'un placement est de 4 %, avec $\sigma=6$. Un gérant affirme faire mieux. On observe 36 années-fonds, de moyenne $5{,}8$ %, supposées indépendantes et normales.
+
+1. Écrire les hypothèses et calculer $z$. Conclure au niveau 5 %. (6 points)
+2. Donner la valeur p et un intervalle à 95 % pour sa moyenne. (5 points)
+3. Quelle était la puissance du test pour un vrai rendement de 6 % ? (5 points)
+4. Ce gérant est le meilleur de 50. Que vaut encore la conclusion ? (4 points)
+
+**Corrigé.** 1. $m=4$ contre $m>4$ ; $z=\frac{1{,}8}{1}=1{,}8>1{,}645$ : on rejette. 2. $0{,}036$ ; $5{,}8\pm2{,}0$. 3. $\Phi(2-1{,}645)\approx0{,}64$. 4. Presque rien : parmi 50 gérants sans talent, le meilleur dépasse $1{,}645$ avec la probabilité $1-0{,}95^{50}\approx0{,}92$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** On observe $S$ succès sur 10 essais. On teste $p=0{,}2$ contre $p=0{,}5$.
+
+1. Montrer que $\frac{L_1}{L_0}=\left(\frac58\right)^{10}4^{\,S}$ et en déduire la forme du meilleur test. (3 points)
+2. On donne, pour $p=0{,}2$ : $P(S\ge4)=0{,}121$, $P(S\ge5)=0{,}033$, $P(S\ge6)=0{,}006$. Quel seuil choisir au niveau 5 % ? (2 points)
+3. Pour $p=0{,}5$, $P(S\ge5)=0{,}623$. Donner la puissance, et la probabilité d'erreur de seconde espèce. (1 point)
+4. On observe $S=4$. Quelle est la valeur p ? Conclure. (2 points)
+
+**Exercice 2 (6 points).** Un programme de formation doit augmenter une note de 3 points ; $\sigma=12$ dans les deux groupes.
+
+1. Montrer qu'il faut $n=2\left(\frac{(z_{\alpha/2}+z_\beta)\sigma}d\right)^2$ personnes **par groupe**. Calculer $n$ pour 5 % et 80 %. (3 points)
+2. On n'a que 60 personnes par groupe. Quelle est la puissance ? (2 points)
+3. Le résultat est significatif. Que penser de l'effet estimé ? (1 point)
+
+**Exercice 3 (6 points).** Pour 566 grèves (chapitre 4), la log-vraisemblance vaut $-2\,702{,}99$ avec la loi exponentielle et $-2\,702{,}57$ avec la loi de Weibull, qui a un paramètre de plus.
+
+1. Écrire $H_0$ et le nombre de contraintes. (2 points)
+2. Calculer $\Lambda$ et conclure au niveau 5 %. (2 points)
+3. Peut-on dire que la loi exponentielle est **vraie** ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\frac{0{,}5^S0{,}5^{10-S}}{0{,}2^S0{,}8^{10-S}}=\left(\frac{0{,}5}{0{,}8}\right)^{10}\left(\frac{0{,}8}{0{,}2}\right)^S$, croissant en $S$ : on rejette quand $S$ est grand. 2. $S\ge5$, de niveau $3{,}3$ %. 3. $0{,}623$ et $0{,}377$. 4. $0{,}121$ : on ne rejette pas.
+
+*Exercice 2.* 1. La variance de la différence est $\frac{2\sigma^2}n$ ; $n=2\left(\frac{2{,}8\times12}3\right)^2\approx251$. 2. Erreur-type $12\sqrt{\frac2{60}}=2{,}19$ ; $\Phi\left(\frac3{2{,}19}-1{,}96\right)=\Phi(-0{,}59)\approx0{,}28$. 3. Il est sans doute très exagéré.
+
+*Exercice 3.* 1. $k=1$ : une contrainte. 2. $0{,}84<3{,}84$ : on ne rejette pas. 3. Non : elle est **compatible** avec les données ; d'autres lois le sont aussi.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : accepter ou refuser une livraison {.unnumbered}
+
+Un hôpital reçoit de grands lots de seringues. Le contrat tolère 2 % de défauts ; un lot à 8 % est inacceptable. On contrôle $n$ seringues, tirées au hasard ; on refuse le lot si l'on trouve plus de $c$ défauts. Soit $S$ le nombre de défauts trouvés et $p$ la proportion de défauts du lot.
+
+1. Écrire les hypothèses. Traduire les deux erreurs pour le **fournisseur** et pour l'**hôpital**.
+2. Montrer que le meilleur test de $p=0{,}02$ contre $p=0{,}08$ rejette quand $S$ est grand.
+3. On contrôle 50 seringues et l'on accepte jusqu'à 2 défauts. Calculer les deux risques avec l'approximation de Poisson.
+4. Avec l'approximation normale, montrer qu'il faut environ
+$$n=\left(\frac{z_\alpha\sqrt{p_0(1-p_0)}+z_\beta\sqrt{p_1(1-p_1)}}{p_1-p_0}\right)^2.$$
+Calculer $n$ pour $\alpha=5$ % et $\beta=10$ %.
+5. Chercher par ordinateur le plus petit plan $(n,c)$ exact.
+6. Un ingénieur propose un plan **double** : contrôler 59 seringues ; accepter s'il y a 0 ou 1 défaut ; refuser s'il y en a 4 ou plus ; sinon, en contrôler 59 autres et accepter si le total ne dépasse pas 5. Comparer.
+
+**Corrigé.**
+
+1. $H_0:p=0{,}02$ contre $H_1:p=0{,}08$. Première espèce : refuser un bon lot, c'est le risque du **fournisseur**. Seconde espèce : accepter un mauvais lot, c'est celui de l'**hôpital**.
+2. $\frac{L_1}{L_0}=\left(\frac{0{,}92}{0{,}98}\right)^n\left(\frac{0{,}08\times0{,}98}{0{,}02\times0{,}92}\right)^S$, croissant en $S$.
+3. $p=0{,}02$ : loi de Poisson de moyenne 1, $P(S>2)=1-e^{-1}\left(1+1+\frac12\right)\approx0{,}080$. $p=0{,}08$ : moyenne 4, $P(S\le2)=e^{-4}(1+4+8)\approx0{,}238$. L'hôpital accepterait un mauvais lot sur quatre.
+4. Le seuil $s$ vérifie $s=np_0+z_\alpha\sqrt{np_0(1-p_0)}$ et $s=np_1-z_\beta\sqrt{np_1(1-p_1)}$. On égale et l'on divise par $\sqrt n$. $n=\left(\frac{1{,}645\times0{,}14+1{,}282\times0{,}271}{0{,}06}\right)^2\approx93$.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+p0 <- 0.02; p1 <- 0.08
+trouve <- NULL
+for (n in 10:200) for (c in 0:15)
+  if (is.null(trouve) && 1 - pbinom(c, n, p0) <= 0.05 && pbinom(c, n, p1) <= 0.10)
+    trouve <- c(n = n, c = c)
+trouve
+simple <- function(p) pbinom(trouve["c"], trouve["n"], p)   # probabilite d'accepter
+double <- function(p) {
+  k <- 2:3                                                 # cas douteux
+  pbinom(1, 59, p) + sum(dbinom(k, 59, p) * pbinom(5 - k, 59, p))
+}
+taille <- function(p) 59 * (1 + sum(dbinom(2:3, 59, p)))   # nombre moyen de controles
+t(sapply(c(0.01, 0.02, 0.05, 0.08, 0.12), function(p)
+  round(c(defauts = p, simple = unname(simple(p)), double = double(p),
+          controles = taille(p)), 3)))
+#>  n  c
+#> 98  4
+#>      defauts simple double controles
+#> [1,]    0.01  0.997  0.996    65.785
+#> [2,]    0.02  0.953  0.953    76.716
+#> [3,]    0.05  0.454  0.449    86.122
+#> [4,]    0.08  0.099  0.094    73.784
+#> [5,]    0.12  0.006  0.007    62.574
+```
+
+5. Le plus petit plan est $n=98$, $c=4$. Il accepte un lot à 2 % de défauts dans 95,3 % des cas, et un lot à 8 % dans 9,9 %.
+6. Le plan double a presque exactement les mêmes risques, pour toutes les valeurs de $p$. Mais il ne demande en moyenne que 77 contrôles pour un lot à 2 %, et 74 pour un lot à 8 %, au lieu de 98. Les cas clairs se règlent vite ; on ne dépense plus que pour les cas douteux. En allant au bout de l'idée, on décide après **chaque** pièce : c'est le test séquentiel d'Abraham Wald.
+
+Accepter, refuser, ou demander plus de preuves : cette troisième réponse, que le test ordinaire oublie, est souvent la meilleure.
