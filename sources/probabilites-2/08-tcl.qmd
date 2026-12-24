@@ -1,0 +1,762 @@
+# Théorème central limite {#sec-tcl}
+
+« 52 % des électeurs approuvent la réforme. Sondage réalisé auprès de 1 000 personnes, marge d'erreur : 3 points. »
+
+D'où vient ce chiffre de 3 ? Pourquoi est-il le même en Algérie et en Chine, avec trente fois plus d'habitants ? Et que vaut-il quand on ne compte plus des opinions, mais des revenus, des durées ou des incendies ?
+
+La loi des grands nombres dit que la moyenne observée s'approche de la vraie. Elle ne dit pas **à quelle distance** elle se trouve. Regardons la moyenne de $n$ observations, pour trois lois qui n'ont rien en commun.
+
+::: {#fig-tcl}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=61mm,height=66mm,xmin=-3.2,xmax=3.2,ymin=0,ymax=.62,xtick={-2,0,2},ytick=\empty,title={\sffamily\small\bfseries Uniforme},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(1.02,1.02)}}]
+\addplot[gris,line width=.9pt]coordinates{(-3.2,0)(-1.732,0)(-1.732,0.289)(1.732,0.289)(1.732,0)(3.2,0)};\addplot[bleu,line width=1pt]coordinates{(-3.20,0.000)(-3.12,0.000)(-3.04,0.000)(-2.96,0.000)(-2.88,0.000)(-2.80,0.000)(-2.72,0.000)(-2.64,0.000)(-2.56,0.000)(-2.48,0.000)(-2.40,0.008)(-2.32,0.022)(-2.24,0.035)(-2.16,0.048)(-2.08,0.062)(-2.00,0.075)(-1.92,0.088)(-1.84,0.102)(-1.76,0.115)(-1.68,0.128)(-1.60,0.142)(-1.52,0.155)(-1.44,0.168)(-1.36,0.182)(-1.28,0.195)(-1.20,0.208)(-1.12,0.222)(-1.04,0.235)(-0.96,0.248)(-0.88,0.262)(-0.80,0.275)(-0.72,0.288)(-0.64,0.302)(-0.56,0.315)(-0.48,0.328)(-0.40,0.342)(-0.32,0.355)(-0.24,0.368)(-0.16,0.382)(-0.08,0.395)(0.00,0.408)(0.08,0.395)(0.16,0.382)(0.24,0.368)(0.32,0.355)(0.40,0.342)(0.48,0.328)(0.56,0.315)(0.64,0.302)(0.72,0.288)(0.80,0.275)(0.88,0.262)(0.96,0.248)(1.04,0.235)(1.12,0.222)(1.20,0.208)(1.28,0.195)(1.36,0.182)(1.44,0.168)(1.52,0.155)(1.60,0.142)(1.68,0.128)(1.76,0.115)(1.84,0.102)(1.92,0.088)(2.00,0.075)(2.08,0.062)(2.16,0.048)(2.24,0.035)(2.32,0.022)(2.40,0.008)(2.48,0.000)(2.56,0.000)(2.64,0.000)(2.72,0.000)(2.80,0.000)(2.88,0.000)(2.96,0.000)(3.04,0.000)(3.12,0.000)(3.20,0.000)};\addplot[orange2,line width=1.4pt]coordinates{(-3.20,0.000)(-3.12,0.001)(-3.04,0.001)(-2.96,0.002)(-2.88,0.004)(-2.80,0.005)(-2.72,0.008)(-2.64,0.010)(-2.56,0.014)(-2.48,0.018)(-2.40,0.022)(-2.32,0.028)(-2.24,0.034)(-2.16,0.041)(-2.08,0.049)(-2.00,0.058)(-1.92,0.068)(-1.84,0.079)(-1.76,0.092)(-1.68,0.105)(-1.60,0.120)(-1.52,0.135)(-1.44,0.152)(-1.36,0.169)(-1.28,0.186)(-1.20,0.204)(-1.12,0.222)(-1.04,0.239)(-0.96,0.257)(-0.88,0.274)(-0.80,0.290)(-0.72,0.306)(-0.64,0.321)(-0.56,0.334)(-0.48,0.347)(-0.40,0.358)(-0.32,0.367)(-0.24,0.375)(-0.16,0.380)(-0.08,0.384)(0.00,0.385)(0.08,0.384)(0.16,0.380)(0.24,0.375)(0.32,0.367)(0.40,0.358)(0.48,0.347)(0.56,0.334)(0.64,0.321)(0.72,0.306)(0.80,0.290)(0.88,0.274)(0.96,0.257)(1.04,0.239)(1.12,0.222)(1.20,0.204)(1.28,0.186)(1.36,0.169)(1.44,0.152)(1.52,0.135)(1.60,0.120)(1.68,0.105)(1.76,0.092)(1.84,0.079)(1.92,0.068)(2.00,0.058)(2.08,0.049)(2.16,0.041)(2.24,0.034)(2.32,0.028)(2.40,0.022)(2.48,0.018)(2.56,0.014)(2.64,0.010)(2.72,0.008)(2.80,0.005)(2.88,0.004)(2.96,0.002)(3.04,0.001)(3.12,0.001)(3.20,0.000)};\addplot[encre,line width=.7pt,densely dashed,domain=-3.2:3.2,samples=60]{exp(-x^2/2)/sqrt(2*pi)};
+\legend{1,2,4}
+\end{axis}
+\begin{axis}[sobre,name=b,at={($(a.south east)+(2mm,0)$)},width=61mm,height=66mm,xmin=-3.2,xmax=3.2,ymin=0,ymax=1.05,xtick={-2,0,2},ytick=\empty,title={\sffamily\small\bfseries Exponentielle},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(1.02,1.02)}}]
+\addplot[gris,line width=.9pt]coordinates{(-3.2,0)(-1,0)(-1.00,1.000)(-0.90,0.905)(-0.80,0.819)(-0.70,0.741)(-0.60,0.670)(-0.50,0.607)(-0.40,0.549)(-0.30,0.497)(-0.20,0.449)(-0.10,0.407)(0.00,0.368)(0.10,0.333)(0.20,0.301)(0.30,0.273)(0.40,0.247)(0.50,0.223)(0.60,0.202)(0.70,0.183)(0.80,0.165)(0.90,0.150)(1.00,0.135)(1.10,0.122)(1.20,0.111)(1.30,0.100)(1.40,0.091)(1.50,0.082)(1.60,0.074)(1.70,0.067)(1.80,0.061)(1.90,0.055)(2.00,0.050)(2.10,0.045)(2.20,0.041)(2.30,0.037)(2.40,0.033)(2.50,0.030)(2.60,0.027)(2.70,0.025)(2.80,0.022)(2.90,0.020)(3.00,0.018)(3.10,0.017)(3.20,0.015)};\addplot[bleu,line width=1pt]coordinates{(-3.20,0.000)(-3.12,0.000)(-3.04,0.000)(-2.96,0.000)(-2.88,0.000)(-2.80,0.000)(-2.72,0.000)(-2.64,0.000)(-2.56,0.000)(-2.48,0.000)(-2.40,0.000)(-2.32,0.000)(-2.24,0.000)(-2.16,0.000)(-2.08,0.000)(-2.00,0.000)(-1.92,0.001)(-1.84,0.008)(-1.76,0.023)(-1.68,0.046)(-1.60,0.077)(-1.52,0.113)(-1.44,0.153)(-1.36,0.194)(-1.28,0.236)(-1.20,0.276)(-1.12,0.313)(-1.04,0.346)(-0.96,0.375)(-0.88,0.399)(-0.80,0.418)(-0.72,0.432)(-0.64,0.442)(-0.56,0.447)(-0.48,0.448)(-0.40,0.445)(-0.32,0.439)(-0.24,0.430)(-0.16,0.419)(-0.08,0.406)(0.00,0.391)(0.08,0.375)(0.16,0.357)(0.24,0.340)(0.32,0.322)(0.40,0.303)(0.48,0.285)(0.56,0.267)(0.64,0.250)(0.72,0.233)(0.80,0.216)(0.88,0.201)(0.96,0.186)(1.04,0.171)(1.12,0.158)(1.20,0.145)(1.28,0.133)(1.36,0.122)(1.44,0.112)(1.52,0.102)(1.60,0.093)(1.68,0.085)(1.76,0.077)(1.84,0.070)(1.92,0.063)(2.00,0.057)(2.08,0.052)(2.16,0.047)(2.24,0.042)(2.32,0.038)(2.40,0.034)(2.48,0.031)(2.56,0.028)(2.64,0.025)(2.72,0.022)(2.80,0.020)(2.88,0.018)(2.96,0.016)(3.04,0.014)(3.12,0.013)(3.20,0.011)};\addplot[orange2,line width=1.4pt]coordinates{(-3.20,0.000)(-3.12,0.000)(-3.04,0.000)(-2.96,0.001)(-2.88,0.001)(-2.80,0.002)(-2.72,0.003)(-2.64,0.004)(-2.56,0.006)(-2.48,0.008)(-2.40,0.011)(-2.32,0.015)(-2.24,0.020)(-2.16,0.026)(-2.08,0.034)(-2.00,0.043)(-1.92,0.054)(-1.84,0.066)(-1.76,0.080)(-1.68,0.096)(-1.60,0.113)(-1.52,0.132)(-1.44,0.152)(-1.36,0.174)(-1.28,0.196)(-1.20,0.219)(-1.12,0.241)(-1.04,0.264)(-0.96,0.286)(-0.88,0.307)(-0.80,0.327)(-0.72,0.345)(-0.64,0.361)(-0.56,0.374)(-0.48,0.386)(-0.40,0.395)(-0.32,0.401)(-0.24,0.404)(-0.16,0.404)(-0.08,0.402)(0.00,0.398)(0.08,0.391)(0.16,0.382)(0.24,0.371)(0.32,0.358)(0.40,0.344)(0.48,0.328)(0.56,0.312)(0.64,0.295)(0.72,0.277)(0.80,0.259)(0.88,0.242)(0.96,0.224)(1.04,0.207)(1.12,0.190)(1.20,0.174)(1.28,0.158)(1.36,0.144)(1.44,0.130)(1.52,0.117)(1.60,0.105)(1.68,0.094)(1.76,0.084)(1.84,0.074)(1.92,0.066)(2.00,0.058)(2.08,0.051)(2.16,0.045)(2.24,0.039)(2.32,0.034)(2.40,0.029)(2.48,0.025)(2.56,0.022)(2.64,0.019)(2.72,0.016)(2.80,0.014)(2.88,0.012)(2.96,0.010)(3.04,0.008)(3.12,0.007)(3.20,0.006)};\addplot[encre,line width=.7pt,densely dashed,domain=-3.2:3.2,samples=60]{exp(-x^2/2)/sqrt(2*pi)};
+\legend{1,4,30}
+\end{axis}
+\begin{axis}[sobre,at={($(b.south east)+(2mm,0)$)},width=61mm,height=66mm,xmin=-3.2,xmax=3.2,ymin=0,ymax=.72,xtick={-2,0,2},ytick=\empty,title={\sffamily\small\bfseries Attentes du geyser},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(1.02,1.02)}}]
+\addplot[gris,line width=.9pt]coordinates{(-3.20,0.000)(-3.12,0.000)(-3.04,0.000)(-2.96,0.000)(-2.88,0.000)(-2.80,0.000)(-2.72,0.000)(-2.64,0.000)(-2.56,0.000)(-2.48,0.000)(-2.40,0.001)(-2.32,0.004)(-2.24,0.010)(-2.16,0.021)(-2.08,0.041)(-2.00,0.069)(-1.92,0.104)(-1.84,0.141)(-1.76,0.175)(-1.68,0.205)(-1.60,0.231)(-1.52,0.256)(-1.44,0.279)(-1.36,0.295)(-1.28,0.301)(-1.20,0.295)(-1.12,0.278)(-1.04,0.258)(-0.96,0.240)(-0.88,0.225)(-0.80,0.208)(-0.72,0.191)(-0.64,0.174)(-0.56,0.158)(-0.48,0.144)(-0.40,0.130)(-0.32,0.121)(-0.24,0.121)(-0.16,0.135)(-0.08,0.160)(0.00,0.196)(0.08,0.242)(0.16,0.298)(0.24,0.361)(0.32,0.426)(0.40,0.485)(0.48,0.528)(0.56,0.553)(0.64,0.564)(0.72,0.561)(0.80,0.543)(0.88,0.505)(0.96,0.446)(1.04,0.378)(1.12,0.312)(1.20,0.257)(1.28,0.213)(1.36,0.177)(1.44,0.142)(1.52,0.109)(1.60,0.081)(1.68,0.057)(1.76,0.039)(1.84,0.025)(1.92,0.015)(2.00,0.008)(2.08,0.004)(2.16,0.002)(2.24,0.001)(2.32,0.000)(2.40,0.000)(2.48,0.000)(2.56,0.000)(2.64,0.000)(2.72,0.000)(2.80,0.000)(2.88,0.000)(2.96,0.000)(3.04,0.000)(3.12,0.000)(3.20,0.000)};\addplot[bleu,line width=1pt]coordinates{(-3.20,0.001)(-3.12,0.002)(-3.04,0.004)(-2.96,0.006)(-2.88,0.008)(-2.80,0.011)(-2.72,0.015)(-2.64,0.019)(-2.56,0.024)(-2.48,0.028)(-2.40,0.033)(-2.32,0.037)(-2.24,0.041)(-2.16,0.046)(-2.08,0.051)(-2.00,0.057)(-1.92,0.064)(-1.84,0.073)(-1.76,0.085)(-1.68,0.099)(-1.60,0.116)(-1.52,0.135)(-1.44,0.155)(-1.36,0.175)(-1.28,0.193)(-1.20,0.210)(-1.12,0.224)(-1.04,0.235)(-0.96,0.243)(-0.88,0.249)(-0.80,0.255)(-0.72,0.262)(-0.64,0.272)(-0.56,0.285)(-0.48,0.302)(-0.40,0.322)(-0.32,0.344)(-0.24,0.366)(-0.16,0.386)(-0.08,0.401)(0.00,0.410)(0.08,0.412)(0.16,0.407)(0.24,0.396)(0.32,0.379)(0.40,0.360)(0.48,0.341)(0.56,0.322)(0.64,0.307)(0.72,0.294)(0.80,0.286)(0.88,0.279)(0.96,0.274)(1.04,0.267)(1.12,0.259)(1.20,0.248)(1.28,0.232)(1.36,0.213)(1.44,0.191)(1.52,0.167)(1.60,0.143)(1.68,0.118)(1.76,0.095)(1.84,0.075)(1.92,0.057)(2.00,0.042)(2.08,0.031)(2.16,0.021)(2.24,0.014)(2.32,0.010)(2.40,0.006)(2.48,0.004)(2.56,0.002)(2.64,0.001)(2.72,0.001)(2.80,0.000)(2.88,0.000)(2.96,0.000)(3.04,0.000)(3.12,0.000)(3.20,0.000)};\addplot[orange2,line width=1.4pt]coordinates{(-3.20,0.003)(-3.12,0.004)(-3.04,0.005)(-2.96,0.006)(-2.88,0.008)(-2.80,0.009)(-2.72,0.011)(-2.64,0.014)(-2.56,0.017)(-2.48,0.021)(-2.40,0.025)(-2.32,0.030)(-2.24,0.035)(-2.16,0.041)(-2.08,0.049)(-2.00,0.057)(-1.92,0.066)(-1.84,0.076)(-1.76,0.087)(-1.68,0.099)(-1.60,0.112)(-1.52,0.126)(-1.44,0.141)(-1.36,0.157)(-1.28,0.173)(-1.20,0.190)(-1.12,0.208)(-1.04,0.226)(-0.96,0.245)(-0.88,0.263)(-0.80,0.281)(-0.72,0.298)(-0.64,0.315)(-0.56,0.331)(-0.48,0.345)(-0.40,0.358)(-0.32,0.370)(-0.24,0.379)(-0.16,0.387)(-0.08,0.392)(0.00,0.394)(0.08,0.395)(0.16,0.393)(0.24,0.388)(0.32,0.382)(0.40,0.373)(0.48,0.361)(0.56,0.348)(0.64,0.334)(0.72,0.317)(0.80,0.300)(0.88,0.281)(0.96,0.262)(1.04,0.243)(1.12,0.223)(1.20,0.203)(1.28,0.184)(1.36,0.166)(1.44,0.148)(1.52,0.131)(1.60,0.115)(1.68,0.100)(1.76,0.086)(1.84,0.074)(1.92,0.063)(2.00,0.053)(2.08,0.044)(2.16,0.036)(2.24,0.030)(2.32,0.024)(2.40,0.019)(2.48,0.015)(2.56,0.012)(2.64,0.009)(2.72,0.007)(2.80,0.005)(2.88,0.004)(2.96,0.003)(3.04,0.002)(3.12,0.002)(3.20,0.001)};\addplot[encre,line width=.7pt,densely dashed,domain=-3.2:3.2,samples=60]{exp(-x^2/2)/sqrt(2*pi)};
+\legend{1,3,15}
+\end{axis}
+\end{tikzpicture}
+```
+
+La loi de la moyenne de $n$ observations, centrée et réduite ; $n$ est dans la légende. En pointillés, la courbe de Gauss. Plate, penchée ou à deux bosses, chaque loi oublie sa forme.
+:::
+
+C'est l'un des faits les plus remarquables des mathématiques. Quelle que soit la loi de départ, pourvu que sa variance soit finie, la moyenne suit à peu près une loi normale. On n'a plus besoin de connaître la loi pour mesurer son erreur : **la moyenne et l'écart-type suffisent**.
+
+Ce chapitre démontre ce théorème et montre ce qu'on en fait. Puis il montre, sur de vraies données, comment il peut tromper.
+
+::: {#fig-carte8}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le théorème}\\toutes les sommes};
+\node[b](s) at (0,0){\textbf{Estimer}\\un intervalle};
+\node[b](r) at (5,0){\textbf{Transformer}\\la méthode delta};
+\node[b](m) at (5,-2.2){\textbf{La vitesse}\\combien de données ?};
+\node[b](p) at (0,-2.2){\textbf{Les échecs}\\queues, dépendance};
+\node[b](t) at (-5,-2.2){\textbf{L'essai en ligne}\\décider sans tricher};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule idée, son usage, et ses limites.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="deux siècles pour un théorème"}
+**1733.** De Moivre le découvre pour le jeu de pile ou face [@deming1933].
+
+**1810.** Laplace l'étend à des sommes quelconques, sans dire précisément quand il est vrai [@shafer2026].
+
+**1901.** Alexandre Liapounov en donne une démonstration rigoureuse, avec les fonctions caractéristiques. **1922.** Le Finlandais Jarl Lindeberg trouve une condition presque minimale, par une autre voie [@leobacher2019].
+
+**1920.** George Pólya lui donne son nom : le théorème est « central » par son importance [@shafer2026].
+
+**1934.** Un étudiant de Cambridge le redémontre, sans savoir que Lindeberg l'a précédé. Il s'appelle Alan Turing [@aldrich2009].
+:::
+
+```{=latex}
+\begin{portrait}{l'infiniment petit au gouvernement}{PSL}{\textbf{P.-S. de Laplace}\\1749–1827\\[3pt]Normandie, Paris}\tcblower
+```
+
+Fils d'un marchand de cidre, Laplace monte à Paris, où d'Alembert lui trouve un poste. Il étudie la stabilité du système solaire dans une *Mécanique céleste* en cinq volumes, et rassemble toutes les probabilités de son temps dans sa *Théorie analytique* de 1812. Bonaparte le nomme ministre de l'Intérieur, puis le renvoie au bout de six semaines : il aurait porté « l'esprit des infiniment petits » dans le gouvernement. Il servit chaque régime tour à tour, et fut fait comte par l'Empire, marquis par la Restauration [@mactutor_laplace].
+
+**Dans ce chapitre.** Son théorème, et la démonstration par les fonctions caractéristiques, dont il avait eu l'idée.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le théorème {#sec-letheoreme}
+
+### Énoncé et démonstration
+
+Soit $X_1,X_2,\dots$ des variables indépendantes, de même loi, d'espérance $m$ et d'écart-type $\sigma$ fini et non nul. On note $S_n$ leur somme et $\bar X_n=\frac{S_n}n$ leur moyenne. On sait que $E(\bar X_n)=m$ et que l'écart-type de $\bar X_n$ est $\frac\sigma{\sqrt n}$. On centre et l'on réduit.
+
+::: {#thm-tcl}
+## Théorème central limite
+
+Pour tout réel $x$, quand $n\to\infty$,
+$$P\left(\frac{\bar X_n-m}{\sigma/\sqrt n}\le x\right)\longrightarrow\Phi(x).$$
+Autrement dit, $T_n=\dfrac{\sqrt n\,(\bar X_n-m)}\sigma=\dfrac{S_n-nm}{\sigma\sqrt n}$ converge en loi vers $\mathcal N(0,1)$.
+:::
+
+::: {.proof}
+Soit $Y_k=\frac{X_k-m}\sigma$, d'espérance 0 et de variance 1, et $\varphi$ sa fonction caractéristique. Alors $T_n=\frac{Y_1+\dots+Y_n}{\sqrt n}$ a pour fonction caractéristique $\varphi\left(\frac t{\sqrt n}\right)^n$. D'après le [théorème @thm-moments7], pour $t$ fixé,
+$$\varphi\left(\frac t{\sqrt n}\right)=1-\frac{t^2}{2n}+o\left(\frac1n\right)=1+\frac{z_n}n,\qquad\text{avec }z_n\to-\frac{t^2}2.$$
+Or $\left(1+\frac{z_n}n\right)^n\to e^{-t^2/2}$ : c'est la fonction caractéristique de $\mathcal N(0,1)$. Le [théorème @thm-levy] conclut.
+:::
+
+Toute la preuve tient dans un développement limité. Du départ, il ne reste que deux nombres : l'espérance et la variance. L'asymétrie, les bosses, tout le reste est caché dans le $o\left(\frac1n\right)$, et disparaît.
+
+::: {.attention titre="ce que le théorème ne dit pas"}
+Il ne dit pas que les **données** deviennent normales : si l'on interroge un million de ménages, l'histogramme des revenus reste aussi penché. C'est leur **moyenne** qui suit une loi normale. Il ne dit pas non plus à partir de quel $n$ : nous y viendrons.
+:::
+
+### Calculer une probabilité
+
+En pratique : $S_n$ suit à peu près $\mathcal N(nm,n\sigma^2)$, et $\bar X_n$ à peu près $\mathcal N\left(m,\frac{\sigma^2}n\right)$.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-centdes}
+## Cent dés
+
+On lance 100 dés. Quelle est la probabilité que leur somme atteigne au moins 370 ?
+:::
+
+**Résolution.** Un dé a pour espérance $3{,}5$ et pour variance $\frac{35}{12}$. La somme a pour espérance 350 et pour écart-type $\sqrt{100\times\frac{35}{12}}\approx17{,}1$. Comme elle est entière, « au moins 370 » signifie « plus de $369{,}5$ » : c'est la **correction de continuité**. On trouve $1-\Phi\left(\frac{19{,}5}{17{,}1}\right)\approx1-\Phi(1{,}14)\approx0{,}127$. La valeur exacte, calculée plus loin par convolution, est $0{,}1269$ : l'approximation est excellente. Compter les $6^{100}$ résultats possibles aurait été plus long.
+
+## Estimer avec une marge d'erreur {#sec-estimer}
+
+### L'intervalle de confiance
+
+On observe $\bar X_n$ ; on cherche $m$. Le théorème dit que $\bar X_n$ est à moins de $1{,}96\frac\sigma{\sqrt n}$ de $m$ dans 95 % des cas. Alors $m$ est à moins de $1{,}96\frac\sigma{\sqrt n}$ de $\bar X_n$. Mais $\sigma$ est inconnu. A-t-on le droit de le remplacer par son estimation ?
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#prp-slutsky}
+## Remplacer une constante par son estimation (Slutsky)
+
+Si $T_n$ converge en loi vers $T$, et si $U_n$ converge en probabilité vers une constante $u$, alors $T_n+U_n$ converge en loi vers $T+u$, et $T_nU_n$ vers $uT$. (On suppose la répartition de $T$ continue.)
+:::
+
+::: {.proof}
+*Somme*, avec $u=0$. Pour $\varepsilon>0$, $P(T_n+U_n\le x)\le P(T_n\le x+\varepsilon)+P(|U_n|>\varepsilon)$, dont la limite est $P(T\le x+\varepsilon)$. De même, elle est au moins $P(T\le x-\varepsilon)$ à la limite. On fait tendre $\varepsilon$ vers 0. *Produit.* $T_nU_n=uT_n+T_n(U_n-u)$, et le dernier terme tend vers 0 en probabilité : $|T_n|$ dépasse rarement une grande constante $M$, et $|U_n-u|$ devient plus petit que $\frac\varepsilon M$. On applique la somme.
+:::
+
+La variance observée $s_n^2$ converge vers $\sigma^2$, par la loi des grands nombres. Donc $\frac{\sqrt n(\bar X_n-m)}{s_n}$ converge encore vers $\mathcal N(0,1)$.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#thm-ic}
+## Intervalle de confiance asymptotique
+
+Quand $n\to\infty$,
+$$P\left(\bar X_n-1{,}96\frac{s_n}{\sqrt n}\le m\le\bar X_n+1{,}96\frac{s_n}{\sqrt n}\right)\longrightarrow0{,}95.$$
+Pour une proportion $p$, estimée par la fréquence $f_n$, on prend $s_n=\sqrt{f_n(1-f_n)}$.
+:::
+
+**Le sondage, enfin.** Avec $f=0{,}52$ et $n=1\,000$, la marge est $1{,}96\sqrt{\frac{0{,}52\times0{,}48}{1\,000}}\approx0{,}031$ : 3 points. L'intervalle, de 49 à 55 %, contient 50 % : le titre du journal est trop sûr de lui. Et la **taille du pays** n'apparaît nulle part. Une cuillère suffit pour goûter une soupe, que la marmite soit petite ou grande, pourvu qu'elle soit bien mélangée.
+
+La marge diminue comme $\frac1{\sqrt n}$ : pour la diviser par 2, il faut **quatre** fois plus de personnes.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {.attention titre="95 % de quoi ?"}
+Dans l'énoncé, c'est l'**intervalle** qui est aléatoire, pas $m$. La phrase juste est : « la méthode donne un intervalle qui contient $m$ dans 95 % des enquêtes ». Une fois l'intervalle calculé, il contient $m$ ou non. Pour parler de la probabilité que $m$ soit entre 49 et 55 %, il faut un a priori, comme au chapitre 5. Et la marge ne mesure que le **hasard du tirage** : elle ignore ceux qui refusent de répondre, et ceux qui mentent.
+:::
+
+### Plusieurs moyennes à la fois
+
+::: {#thm-tclmulti}
+## Version vectorielle
+
+Soit $X_1,X_2,\dots$ des vecteurs indépendants, de même loi, d'espérance $m$ et de matrice de covariance $\Sigma$. Alors $\sqrt n(\bar X_n-m)$ converge en loi vers $\mathcal N(0,\Sigma)$.
+:::
+
+::: {.proof}
+Pour tout vecteur $t$, les variables $t^\top(X_k-m)$ ont pour variance $t^\top\Sigma t$. Le [théorème @thm-tcl] donne la limite $e^{-t^\top\Sigma t/2}$ de la fonction caractéristique, qui est celle de $\mathcal N(0,\Sigma)$ ([exercice @exr-vecteur7]). Le théorème de Lévy reste vrai en plusieurs dimensions (admis).
+:::
+
+### L'économètre au travail
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#prp-mco}
+## Loi de la pente des moindres carrés
+
+On observe des couples indépendants $(X_k,Y_k)$, de même loi, avec $Y_k=\beta X_k+\varepsilon_k$ et $E(X\varepsilon)=0$. On suppose $E(X^2)>0$ et $E(X^2\varepsilon^2)$ finies. La pente estimée $\hat\beta_n=\frac{\sum X_kY_k}{\sum X_k^2}$ vérifie
+$$\sqrt n\,(\hat\beta_n-\beta)\ \text{ converge en loi vers }\ \mathcal N\left(0,\ \frac{E(X^2\varepsilon^2)}{E(X^2)^2}\right).$$
+:::
+
+::: {.proof}
+$\sqrt n(\hat\beta_n-\beta)=\dfrac{\frac1{\sqrt n}\sum X_k\varepsilon_k}{\frac1n\sum X_k^2}$. Le numérateur suit le théorème central limite, avec la variance $E(X^2\varepsilon^2)$ ; le dénominateur converge vers $E(X^2)$. On applique la [proposition @prp-slutsky].
+:::
+
+On n'a supposé **ni** des erreurs normales, **ni** une variance constante. C'est pourquoi l'économétrie moderne peut se passer du modèle gaussien du chapitre 6, dès que l'échantillon est grand. Cette variance est celle des écarts-types « robustes » de White.
+
+## Transformer : la méthode delta {#sec-delta}
+
+On connaît la loi de $\bar X_n$. Quelle est celle de $\ln\bar X_n$, ou de $\frac1{\bar X_n}$ ?
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#thm-delta}
+## Méthode delta
+
+Si $\sqrt n(T_n-\theta)$ converge en loi vers $\mathcal N(0,\sigma^2)$, et si $g$ est dérivable en $\theta$, avec $g'(\theta)\ne0$, alors
+$$\sqrt n\,\big(g(T_n)-g(\theta)\big)\ \text{ converge en loi vers }\ \mathcal N\big(0,\,g'(\theta)^2\sigma^2\big).$$
+:::
+
+::: {.proof}
+On écrit $g(T_n)-g(\theta)=\big(g'(\theta)+r(T_n)\big)(T_n-\theta)$, où $r(t)\to0$ quand $t\to\theta$. Or $T_n$ converge vers $\theta$ en probabilité, donc $r(T_n)$ vers 0. On multiplie par $\sqrt n$ et l'on applique la [proposition @prp-slutsky].
+:::
+
+Près de $\theta$, une fonction lisse est une droite, et une droite conserve la loi normale. L'écart-type est multiplié par $|g'(\theta)|$.
+
+::: {#exm-cote}
+## Une cote
+
+Sur 400 clients, 80 ont acheté : $f=0{,}2$. Estimer la **cote** $\frac p{1-p}$ et son écart-type.
+:::
+
+**Résolution.** L'écart-type de $f$ est $\sqrt{\frac{0{,}2\times0{,}8}{400}}=0{,}02$. Avec $g(p)=\frac p{1-p}$, $g'(p)=\frac1{(1-p)^2}=1{,}5625$. La cote est $0{,}25$, d'écart-type $0{,}031$. Le modèle logit travaille avec le logarithme de cette cote.
+
+## Combien de données ? {#sec-vitesse}
+
+### L'erreur du théorème
+
+::: {#thm-berry}
+## Berry et Esseen
+
+Si $E(|X|^3)$ est finie, alors, pour tout $n$ et tout $x$,
+$$\left|P(T_n\le x)-\Phi(x)\right|\le\frac C{\sqrt n}\cdot\frac{E(|X-m|^3)}{\sigma^3},\qquad\text{avec }C\le0{,}48.$$
+:::
+
+On admet ce résultat, démontré vers 1941 ; la constante a été améliorée jusqu'à nos jours [@shevtsova2011]. L'erreur diminue lentement, comme $\frac1{\sqrt n}$, et dépend de la **forme** de la loi. Quand la loi est asymétrique, on sait même dans quel sens on se trompe : avec $\gamma$ l'asymétrie de $X$, et pour une loi à densité,
+$$P(T_n\le x)\approx\Phi(x)-\frac{\gamma\,(x^2-1)}{6\sqrt n}\,\varphi(x),$$ {#eq-edgeworth}
+où $\varphi$ est ici la densité normale. Le premier terme oublié du développement réapparaît ([exercice @exr-edgeworth]).
+
+### La règle de 30, mise à l'épreuve
+
+On lit souvent : « à partir de $n=30$, on peut appliquer le théorème ». Vérifions sur les incendies du chapitre 7. On prend les 2 167 sinistres pour population ; on en tire $n$ au hasard ; on calcule l'intervalle à 95 % ; on regarde s'il contient la vraie moyenne. Et l'on recommence.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+feu <- read.csv("donnees/incendies.csv")$montant; attente <- read.csv("donnees/geyser.csv")$attente
+juste <- function(pop, n, B = 4000) {
+  x <- matrix(sample(pop, n * B, replace = TRUE), B)
+  moy <- rowMeans(x); s <- sqrt((rowMeans(x^2) - moy^2) * n / (n - 1))
+  mean(abs(moy - mean(pop)) <= 1.96 * s / sqrt(n))
+}
+asymetrie <- function(x) mean((x - mean(x))^3) / mean((x - mean(x))^2)^1.5
+round(c(geyser = asymetrie(attente), incendies = asymetrie(feu)), 1)
+set.seed(1810); n <- c(10, 30, 100, 300, 1000, 3000)
+round(rbind(n = n, geyser = sapply(n, juste, pop = attente), incendies = sapply(n, juste, pop = feu)), 2)
+#>    geyser incendies
+#>      -0.4      18.7
+#>            [,1]  [,2]   [,3]   [,4]    [,5]    [,6]
+#> n         10.00 30.00 100.00 300.00 1000.00 3000.00
+#> geyser     0.91  0.93   0.94   0.95    0.95    0.95
+#> incendies  0.61  0.73   0.80   0.84    0.88    0.92
+```
+
+::: {#fig-couverture}
+```{=latex}
+\begin{tikzpicture}
+\begin{semilogxaxis}[sobre,width=.82\linewidth,height=60mm,xmin=8,xmax=4000,ymin=.55,ymax=1,xtick={10,30,100,300,1000,3000},xticklabels={10,30,100,300,{1 000},{3 000}},minor tick style={draw=none},ytick={.6,.7,.8,.9,.95},yticklabels={60 \%,70 \%,80 \%,90 \%,95 \%},xlabel={taille de l'échantillon},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(.98,.42)}}]
+\addplot[gris,line width=.9pt,densely dashed,forget plot]coordinates{(8,.95)(4000,.95)};
+\addplot[bleu,line width=1.4pt,mark=*,mark size=2pt]coordinates{(10,.91)(30,.93)(100,.94)(300,.95)(1000,.95)(3000,.95)};
+\addplot[orange2,line width=1.4pt,mark=*,mark size=2pt]coordinates{(10,.61)(30,.73)(100,.80)(300,.84)(1000,.88)(3000,.92)};
+\legend{attentes du geyser,incendies danois}
+\end{semilogxaxis}
+\end{tikzpicture}
+```
+
+La part des intervalles « à 95 % » qui contiennent vraiment la moyenne.
+:::
+
+Pour le geyser, malgré ses deux bosses, 30 observations suffisent presque. Pour les incendies, l'intervalle « à 95 % » n'est juste que **73 fois sur 100** avec $n=30$, et 88 fois sur 100 avec $n=1\,000$. La raison est simple : la plupart des échantillons ne contiennent **aucun** sinistre géant. Leur moyenne est trop petite, et leur écart-type aussi : ils se trompent, et se croient précis.
+
+::: {.retenir titre="une meilleure règle que 30"}
+La règle de Cochran [@cochran1977] : il faut environ $n\ge25\,\gamma^2$, où $\gamma$ est l'asymétrie. Pour une loi symétrique, quelques dizaines suffisent. Pour l'exponentielle ($\gamma=2$), une centaine. Pour les incendies ($\gamma\approx18{,}7$), près de **neuf mille**. On **dessine** donc les données avant de calculer un intervalle.
+:::
+
+## Quand le théorème échoue {#sec-echecs}
+
+### Une variance infinie
+
+Si $E(X^2)$ est infinie, la conclusion tombe. Pour la loi de Cauchy, la moyenne ne se concentre même pas (chapitre 7). Pour une loi de Pareto d'exposant $\alpha$ entre 1 et 2, la moyenne converge, mais bien plus lentement que $\frac1{\sqrt n}$, et vers une loi **stable**, pas normale. Le plus grand terme pèse alors autant que tous les autres réunis.
+
+### Des termes très inégaux
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#thm-lindeberg}
+## Lindeberg
+
+Soit $X_1,X_2,\dots$ indépendantes, d'espérances nulles et de variances $\sigma_k^2$, et $v_n=\sigma_1^2+\dots+\sigma_n^2$. Si, pour tout $\varepsilon>0$,
+$$\frac1{v_n}\sum_{k=1}^nE\left(X_k^2\,\mathbf 1_{|X_k|>\varepsilon\sqrt{v_n}}\right)\longrightarrow0,$$
+alors $\dfrac{X_1+\dots+X_n}{\sqrt{v_n}}$ converge en loi vers $\mathcal N(0,1)$.
+:::
+
+On admet ce théorème (*Probabilités III*). Sa condition dit une chose simple : **aucun terme ne domine** la somme. C'est la vraie raison de la fréquence des lois normales : beaucoup de petits effets indépendants, dont aucun n'est décisif. C'est aussi une mise en garde : quand un effet décide de tout, il n'y a pas de cloche.
+
+### Des observations liées
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#prp-longterme}
+## La variance de long terme
+
+Soit $X_1,X_2,\dots$ des variables de même espérance $m$ et de même variance $\sigma^2$, telles que la corrélation de $X_k$ et $X_{k+h}$ soit $\rho^h$, avec $|\rho|<1$. Alors
+$$n\,V(\bar X_n)\longrightarrow\sigma^2\,\frac{1+\rho}{1-\rho}.$$
+:::
+
+::: {.proof}
+$n\,V(\bar X_n)=\sigma^2\left(1+2\sum_{h=1}^{n-1}\left(1-\frac hn\right)\rho^h\right)$, en comptant les couples à distance $h$. La limite de la somme est $\sum_{h\ge1}\rho^h=\frac\rho{1-\rho}$, et $1+\frac{2\rho}{1-\rho}=\frac{1+\rho}{1-\rho}$.
+:::
+
+Pour beaucoup de séries, le théorème reste vrai, à condition d'utiliser **cette** variance. Avec $\rho=0{,}6$, le facteur est 4 : cent observations liées n'en valent que vingt-cinq indépendantes, et la marge d'erreur habituelle est **deux fois** trop petite.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```python
+import numpy as np
+from math import erf, sqrt
+Phi = lambda x: (1 + erf(x / sqrt(2))) / 2
+loi = np.array([1.0])                                    # loi exacte de la somme de 100 des
+for _ in range(100): loi = np.convolve(loi, np.ones(6) / 6)
+print("P(somme >= 370) : exacte %.4f, normale %.4f" % (loi[370 - 100:].sum(), 1 - Phi(19.5 / sqrt(3500 / 12))))
+rng = np.random.default_rng(1922); n, B = 200, 10_000
+for rho in (0, 0.3, 0.6, 0.9):                            # intervalles a 95 % sur des series liees
+    x = np.empty((n, B)); x[0] = rng.normal(size=B)
+    for t in range(1, n): x[t] = rho * x[t - 1] + sqrt(1 - rho**2) * rng.normal(size=B)
+    z = np.abs(x.mean(axis=0)) * sqrt(n)
+    s = x.std(axis=0, ddof=1); corrige = s * sqrt((1 + rho) / (1 - rho))
+    print("rho = %.1f   intervalle habituel juste : %.2f   corrige : %.2f" % (rho, (z <= 1.96 * s).mean(), (z <= 1.96 * corrige).mean()))
+#> P(somme >= 370) : exacte 0.1269, normale 0.1268
+#> rho = 0.0   intervalle habituel juste : 0.95   corrige : 0.95
+#> rho = 0.3   intervalle habituel juste : 0.85   corrige : 0.95
+#> rho = 0.6   intervalle habituel juste : 0.67   corrige : 0.95
+#> rho = 0.9   intervalle habituel juste : 0.34   corrige : 0.93
+```
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.application titre="du gradient bruité aux réseaux infinis"}
+**L'entraînement.** À chaque pas, un réseau estime son gradient sur un petit lot de $b$ exemples : c'est une moyenne. Son erreur est à peu près normale, d'écart-type proportionnel à $\frac1{\sqrt b}$. Quadrupler le lot ne divise le bruit que par deux : c'est pourquoi des lots géants sont souvent un mauvais calcul.
+
+**Les réseaux très larges.** La sortie d'un neurone est une somme pondérée de nombreux signaux. Avec des poids tirés au hasard, le théorème central limite dit qu'elle est presque gaussienne. Un réseau infiniment large devient un **processus gaussien** [@neal1996] : c'est l'une des rares portes d'entrée théoriques dans l'apprentissage profond.
+
+**L'évaluation.** Un modèle qui réussit 87 questions sur 100 et un autre 85 ne sont pas départagés : la marge d'erreur est de 7 points.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes8}
+
+| Pour... | on... |
+|:--|:--|
+| approcher la loi d'une somme | utilise $\mathcal N(nm,n\sigma^2)$ ([théorème @thm-tcl]) |
+| approcher une loi à valeurs entières | corrige d'un demi |
+| encadrer une moyenne | calcule $\bar x\pm1{,}96\frac s{\sqrt n}$ ([théorème @thm-ic]) |
+| encadrer une proportion | prend $s=\sqrt{f(1-f)}$ |
+| choisir la taille d'une enquête | résout $1{,}96\frac\sigma{\sqrt n}\le$ marge |
+| transformer une estimation | multiplie l'écart-type par $\lvert g'(\theta)\rvert$ ([théorème @thm-delta]) |
+| savoir si $n$ est assez grand | compare $n$ à $25\gamma^2$ |
+| traiter des observations liées | utilise la variance de long terme ([proposition @prp-longterme]) |
+
+: {tbl-colwidths="[38,62]"}
+
+::: {.retenir titre="quatre questions avant d'écrire « ± »"}
+Les observations sont-elles **indépendantes** ? La variance est-elle **finie** ? L'**asymétrie** est-elle modérée pour ce $n$ ? L'échantillon est-il tiré **au hasard** ?
+:::
+
+## Exercices corrigés {#sec-exercices8}
+
+### Calculer
+
+::: {#exr-ascenseur}
+## L'ascenseur
+
+Un ascenseur supporte 800 kg. Les usagers pèsent en moyenne 70 kg, avec un écart-type de 15 kg.
+
+1. Quelle est la probabilité de surcharge avec 10 personnes ?
+2. Et avec 11 ?
+3. Quelle hypothèse est douteuse si une équipe de rugby entre ?
+:::
+
+**Solution.**
+
+1. $\mathcal N(700,\,10\times225)$, d'écart-type $47{,}4$ : $1-\Phi(2{,}11)\approx0{,}017$.
+2. Espérance 770, écart-type $49{,}7$ : $1-\Phi(0{,}60)\approx0{,}27$. Une seule personne de plus change tout.
+3. L'indépendance, et la loi commune : les poids sont tous grands à la fois.
+
+::: {#exr-surreservation}
+## Vendre trop de billets
+
+Un avion a 150 places. Chaque passager se présente avec la probabilité $0{,}9$, indépendamment. On vend 160 billets.
+
+1. Donner l'espérance et l'écart-type du nombre de passagers présents.
+2. Calculer la probabilité de refuser quelqu'un, avec la correction de continuité.
+:::
+
+**Solution.**
+
+1. 144 et $\sqrt{160\times0{,}09}\approx3{,}79$.
+2. $P(X\ge151)\approx1-\Phi\left(\frac{150{,}5-144}{3{,}79}\right)=1-\Phi(1{,}71)\approx0{,}043$. (La valeur exacte est $0{,}036$.)
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-sondage8}
+## Préparer une enquête
+
+1. Combien de personnes interroger pour connaître une proportion à 1 point près, avec une confiance de 95 % ?
+2. Un premier sondage suggère $p\approx0{,}1$. Recalculer.
+3. On veut comparer deux régions avec la même précision pour chacune. Que faire ?
+:::
+
+**Solution.**
+
+1. Le pire cas est $p=\frac12$ : $n=\left(\frac{1{,}96\times0{,}5}{0{,}01}\right)^2=9\,604$.
+2. $1{,}96^2\times\frac{0{,}09}{0{,}0001}\approx3\,457$.
+3. Interroger ce nombre dans **chaque** région : ce n'est pas la population qui compte, mais l'échantillon.
+
+::: {#exr-guichet8}
+## Cinquante clients
+
+Le temps de service d'un client est exponentiel, de moyenne 4 minutes. Il y a 50 clients, indépendants.
+
+1. Quelle est la probabilité que le service total dépasse 4 heures ?
+2. Quelle durée prévoir pour finir avec une probabilité de 95 % ?
+3. Dans quel sens l'approximation se trompe-t-elle ?
+:::
+
+**Solution.**
+
+1. Espérance 200, écart-type $4\sqrt{50}\approx28{,}3$ : $1-\Phi(1{,}41)\approx0{,}079$.
+2. $200+1{,}645\times28{,}3\approx247$ minutes.
+3. L'asymétrie est positive : la queue de droite est plus lourde que celle de la loi normale. La formule [-@eq-edgeworth] ajoute $\frac{2\times(1{,}41^2-1)}{6\sqrt{50}}\times0{,}147\approx0{,}007$ à la probabilité, soit $0{,}086$. (La valeur exacte est $0{,}084$.)
+
+::: {#exr-delta8}
+## Un prix en logarithme
+
+Sur 100 ventes, le prix moyen est 200, avec un écart-type de 40.
+
+1. Donner un intervalle à 95 % pour le prix moyen $m$.
+2. Donner l'écart-type de $\ln\bar X$, puis un intervalle pour $\ln m$.
+3. En revenant à $m$, comparer les deux intervalles.
+:::
+
+**Solution.**
+
+1. $200\pm7{,}84$ : de $192{,}2$ à $207{,}8$.
+2. $\frac1m\cdot\frac\sigma{\sqrt n}=\frac4{200}=0{,}02$ : $5{,}298\pm0{,}039$.
+3. $[200e^{-0{,}0392};200e^{0{,}0392}]\approx[192{,}3\,;208{,}0]$. Ils sont presque égaux ; le second ne donne jamais de prix négatif.
+
+### Interpréter
+
+::: {#exr-pays}
+## Mille personnes, un milliard d'habitants
+
+Un lecteur écrit : « Interroger 1 000 personnes dans un pays d'un milliard d'habitants est ridicule : c'est une sur un million ! »
+
+1. Lui répondre avec une formule.
+2. Dans quel cas a-t-il raison de se méfier ?
+3. Une enquête en ligne a réuni 2 millions de réponses volontaires. Est-elle meilleure ?
+:::
+
+**Solution.**
+
+1. La marge est $\frac{1{,}96\,\sigma}{\sqrt n}$ : la taille de la population n'y figure pas.
+2. Si les 1 000 personnes ne sont pas tirées au hasard, ou si beaucoup refusent de répondre.
+3. Non. Sa marge d'erreur calculée est minuscule, mais elle mesure la mauvaise population : ceux qui avaient envie de répondre. Un grand échantillon biaisé donne une réponse fausse avec beaucoup d'assurance.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-trente}
+## Trente contrats
+
+Un auditeur contrôle 30 contrats sur 5 000 et trouve une erreur moyenne de 200 dinars, avec un écart-type de 150. Il annonce : « Avec 95 % de confiance, l'erreur moyenne est entre 146 et 254 dinars. »
+
+1. Vérifier son calcul.
+2. Quelques contrats, rares, contiennent des erreurs de plusieurs millions. Son intervalle est-il fiable ?
+3. Que lui conseiller ?
+:::
+
+**Solution.**
+
+1. $1{,}96\times\frac{150}{\sqrt{30}}\approx54$ : le calcul est juste.
+2. Non. Il n'a probablement tiré aucun de ces contrats : sa moyenne et son écart-type sont trop petits. C'est exactement le cas des incendies.
+3. Contrôler **tous** les gros contrats, et tirer un échantillon parmi les autres. C'est la **stratification**.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-classes}
+## Mille élèves, quarante classes
+
+On teste une méthode sur 1 000 élèves : 40 classes de 25. Deux élèves d'une même classe ont des résultats corrélés à $0{,}2$ ; ceux de classes différentes sont indépendants.
+
+1. Calculer la variance de la moyenne générale, en fonction de la variance $\sigma^2$ d'un élève.
+2. À combien d'élèves indépendants équivaut cette enquête ?
+3. Un logiciel ignore les classes. De combien sous-estime-t-il la marge d'erreur ?
+:::
+
+**Solution.**
+
+1. Dans une classe, la moyenne a pour variance $\sigma^2\left(0{,}2+\frac{0{,}8}{25}\right)=0{,}232\,\sigma^2$. On divise par 40 : $0{,}0058\,\sigma^2$.
+2. $\frac1{0{,}0058}\approx172$ élèves.
+3. D'un facteur $\sqrt{5{,}8}\approx2{,}4$. En économétrie, on calcule alors des écarts-types **groupés** (*clustered*).
+
+## Exercices complémentaires {#sec-complementaires8}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-arcsinus] | Méthode delta | Une marge qui ne dépend plus de $p$ |
+| [-@exr-edgeworth] | Développement | Corriger l'erreur du théorème |
+| [-@exr-dominant] | Lindeberg | Un terme qui écrase les autres |
+| [-@exr-stirling] | Loi de Poisson | La formule de Stirling |
+| [-@exr-bootstrap] | Rééchantillonnage | Une marge d'erreur sans formule |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-arcsinus}
+## Stabiliser une variance
+
+Soit $f_n$ la fréquence d'un événement de probabilité $p$, en $n$ essais.
+
+1. Trouver une fonction $g$ telle que la variance limite de $\sqrt n\,\big(g(f_n)-g(p)\big)$ ne dépende pas de $p$.
+2. En déduire un intervalle pour $p$ quand on observe $f_n=0{,}04$ avec $n=100$. Le comparer à l'intervalle usuel.
+:::
+
+**Solution.**
+
+1. Il faut $g'(p)^2\,p(1-p)$ constant. Avec $g(p)=\arcsin\sqrt p$, $g'(p)=\frac1{2\sqrt{p(1-p)}}$ : la variance limite est $\frac14$.
+2. $\arcsin(0{,}2)\approx0{,}2014$, et la marge est $\frac{1{,}96}{2\sqrt{100}}=0{,}098$. L'angle est donc entre $0{,}1034$ et $0{,}2994$. On prend le carré du sinus : $p$ est entre $0{,}011$ et $0{,}087$. L'intervalle usuel, $0{,}04\pm0{,}038$, frôle 0 et suppose une symétrie qui n'existe pas.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-edgeworth}
+## Le terme suivant
+
+$X$ a une asymétrie $\gamma$, et un moment d'ordre 3 fini. On reprend la démonstration du théorème.
+
+1. Montrer que la fonction caractéristique de $T_n$ vaut $e^{-t^2/2}\left(1+\frac{\gamma(it)^3}{6\sqrt n}+o\left(\frac1{\sqrt n}\right)\right)$, pour $t$ fixé.
+2. Vérifier que $\int e^{itx}\varphi'''(x)\,dx=-(it)^3e^{-t^2/2}$, où $\varphi$ est la densité normale.
+3. En déduire, sans justifier l'inversion, la formule [-@eq-edgeworth].
+4. Pour quelles valeurs de $x$ la correction est-elle nulle ?
+:::
+
+**Solution.**
+
+1. $\ln$ de la fonction caractéristique : $n\left(-\frac{t^2}{2n}+\frac{\gamma(it)^3}{6n^{3/2}}+o\left(n^{-3/2}\right)\right)$. On prend l'exponentielle.
+2. Trois intégrations par parties, chacune apportant un facteur $-it$.
+3. La densité de $T_n$ est à peu près $\varphi-\frac\gamma{6\sqrt n}\varphi'''$. On intègre : $\Phi-\frac\gamma{6\sqrt n}\varphi''$, et $\varphi''(x)=(x^2-1)\varphi(x)$.
+4. $x=\pm1$. Au-delà, l'erreur a le signe de l'asymétrie : la queue du côté étiré est sous-estimée.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-dominant}
+## Un terme qui écrase les autres
+
+Les $\varepsilon_k$ sont indépendantes et valent $\pm1$ à pile ou face. On pose $X_k=2^k\varepsilon_k$ et $S_n=X_1+\dots+X_n$.
+
+1. Calculer $v_n=V(S_n)$.
+2. Montrer que $\frac{S_n}{2^n}$ prend ses valeurs entre $-2$ et 2, et que $|S_n|\ge2$ pour tout $n$.
+3. Pourquoi $\frac{S_n}{\sqrt{v_n}}$ ne converge-t-elle pas vers une loi normale ? Quelle condition est violée ?
+4. En fait, vers quelle loi $\frac{S_n}{2^n}$ converge-t-elle ? (Penser au développement en base 2.)
+:::
+
+**Solution.**
+
+1. $\sum_{k=1}^n4^k=\frac{4(4^n-1)}3$.
+2. $|S_n|\le2+4+\dots+2^n<2^{n+1}$. Le dernier terme dépasse la somme des précédents : $2^n-(2^n-2)=2$.
+3. La loi limite est **bornée** ; une loi normale ne l'est pas. Le dernier terme porte à lui seul les trois quarts de la variance : la condition de Lindeberg est violée.
+4. $\frac{S_n}{2^n}=\sum_{j=0}^{n-1}\frac{\varepsilon_{n-j}}{2^j}$ : des chiffres binaires au hasard. La limite est la loi **uniforme** sur $[-2,2]$.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-stirling}
+## La formule de Stirling
+
+$S_n$ suit la loi de Poisson de moyenne $n$ : c'est la somme de $n$ variables de Poisson de moyenne 1.
+
+1. Montrer que $E\big(\max(n-S_n,0)\big)=e^{-n}\,\frac{n^{n+1}}{n!}$. (Indication : $(n-k)\frac{n^k}{k!}=n\left(\frac{n^k}{k!}-\frac{n^{k-1}}{(k-1)!}\right)$.)
+2. Le théorème central limite suggère que $E\left(\max\left(\frac{n-S_n}{\sqrt n},0\right)\right)\to E\big(\max(Z,0)\big)$, ce que l'on admet. Calculer cette limite.
+3. En déduire un équivalent de $n!$.
+:::
+
+**Solution.**
+
+1. La somme pour $k=0,\dots,n$ est télescopique : il reste $n\cdot\frac{n^n}{n!}e^{-n}$.
+2. $\int_0^\infty z\,\frac{e^{-z^2/2}}{\sqrt{2\pi}}dz=\frac1{\sqrt{2\pi}}$.
+3. $e^{-n}\frac{n^{n+1/2}}{n!}\to\frac1{\sqrt{2\pi}}$ : $n!\sim\sqrt{2\pi n}\left(\frac ne\right)^n$. Un résultat d'analyse, démontré par le hasard.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-bootstrap}
+## Rééchantillonner
+
+On dispose de $x_1,\dots,x_n$. On tire $n$ valeurs **avec remise** parmi elles, et l'on calcule leur moyenne $\bar x^*$. On recommence de nombreuses fois.
+
+1. Les données étant fixées, calculer l'espérance et la variance de $\bar x^*$.
+2. Pourquoi la dispersion des $\bar x^*$ renseigne-t-elle sur l'erreur de $\bar x$ ?
+3. Quel est l'avantage de cette méthode pour une médiane, ou pour un rapport ?
+4. Résout-elle le problème des incendies ?
+:::
+
+**Solution.**
+
+1. $\bar x$ et $\frac{\hat\sigma^2}n$, où $\hat\sigma^2$ est la variance des données (divisée par $n$).
+2. C'est la variance estimée de $\bar X_n$. On remplace la population par l'échantillon, qui lui ressemble : c'est le **bootstrap** de Bradley Efron.
+3. On n'a besoin d'aucune formule : l'ordinateur recommence le calcul.
+4. Non. Si l'échantillon ne contient aucun sinistre géant, le rééchantillonnage n'en inventera pas.
+
+## Banque d'exercices et de sujets {#sec-banque8}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Si $n$ est grand, les observations suivent une loi normale.
+2. Pour diviser la marge d'erreur par 3, il faut 9 fois plus d'observations.
+3. La marge d'erreur d'un sondage dépend surtout de la taille du pays.
+4. Le théorème central limite s'applique à la loi de Cauchy.
+5. Si $\sqrt n(T_n-\theta)\to\mathcal N(0,1)$ en loi, alors $\sqrt n(3T_n-3\theta)\to\mathcal N(0,9)$.
+6. Avec $n=30$, l'intervalle usuel est toujours fiable.
+7. Des observations corrélées positivement donnent une moyenne moins précise.
+8. La pente des moindres carrés n'est asymptotiquement normale que si les erreurs sont normales.
+
+**Corrigé.** 1. Faux : la moyenne, pas les observations. 2. Vrai : $\sqrt9$. 3. Faux : elle n'y figure pas. 4. Faux : pas de variance. 5. Vrai. 6. Faux : @fig-couverture. 7. Vrai : [proposition @prp-longterme]. 8. Faux : [proposition @prp-mco].
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une grandeur a pour espérance $m$ et pour écart-type 20. On en fait 100 mesures indépendantes.
+
+1. Si $m=50$, calculer $P(\bar X>53)$. (4 points)
+2. On observe $\bar x=47$. Donner un intervalle à 95 % pour $m$. (4 points)
+3. Combien de mesures faut-il pour une marge de 1 ? (5 points)
+4. Donner l'écart-type de $\bar X^2$ pour $m=50$, par la méthode delta. (4 points)
+5. Les mesures sont en réalité corrélées, avec $\rho=0{,}6$ d'une mesure à la suivante. Corriger la marge. (3 points)
+
+**Corrigé.** 1. $1-\Phi(1{,}5)\approx0{,}067$. 2. $47\pm3{,}92$. 3. $(1{,}96\times20)^2\approx1\,537$. 4. $2m\times2=200$. 5. Elle double : $7{,}84$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Le matin, Amine attend son bus un temps uniforme sur $[0,12]$ minutes. Les attentes sont indépendantes. Il le prend 48 fois.
+
+1. Calculer l'espérance et l'écart-type de l'attente totale. (2 points)
+2. Quelle est la probabilité que ce total dépasse 312 minutes ? (2 points)
+3. Quelle durée totale n'est dépassée qu'avec une probabilité de 5 % ? (2 points)
+4. Les jours de pluie, tous les bus sont en retard plusieurs jours de suite. Que devient le résultat de la question 2 ? (2 points)
+
+**Exercice 2 (6 points).** Sur 400 personnes tirées au sort, 240 possèdent un compte bancaire.
+
+1. Donner un intervalle à 95 % pour la proportion $p$. (3 points)
+2. Estimer la cote $\frac p{1-p}$ et son écart-type. (3 points)
+
+**Exercice 3 (6 points).** Soit $X_1,X_2,\dots$ indépendantes, de même loi, d'espérance 0 et de variance 1.
+
+1. Écrire la fonction caractéristique de $T_n=\frac{X_1+\dots+X_n}{\sqrt n}$ en fonction de celle de $X_1$. (1 point)
+2. Démontrer que $T_n$ converge en loi vers $\mathcal N(0,1)$. (3 points)
+3. Où la démonstration échoue-t-elle pour la loi de Cauchy ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $48\times6=288$ ; $\sqrt{48\times12}=24$. 2. $1-\Phi(1)\approx0{,}159$. 3. $288+1{,}645\times24\approx327{,}5$ minutes. 4. Les attentes sont liées positivement : la variance est plus grande, et la probabilité aussi.
+
+*Exercice 2.* 1. $0{,}6\pm1{,}96\times0{,}0245$ : de $0{,}552$ à $0{,}648$. 2. $1{,}5$ ; $\frac1{0{,}4^2}\times0{,}0245\approx0{,}153$.
+
+*Exercice 3.* 1. $\varphi\left(\frac t{\sqrt n}\right)^n$. 2. Voir le [théorème @thm-tcl]. 3. $e^{-|t|}$ n'a pas de développement à l'ordre 2 en 0 : elle n'y est même pas dérivable.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : l'essai en ligne {.unnumbered}
+
+Un site marchand hésite entre deux pages, A et B. Chaque visiteur en voit une, tirée au sort. On compte les achats. Des entreprises mènent chaque année des milliers d'essais de ce genre, et les médecins font de même pour comparer deux traitements.
+
+On note $p_A$ et $p_B$ les vrais taux d'achat, et $f_A,f_B$ les fréquences observées sur $n$ visiteurs chacune.
+
+1. Donner la loi approchée de $f_B-f_A$.
+2. On décide que les pages diffèrent si $|Z|>1{,}96$, avec $Z=\dfrac{f_B-f_A}{\sqrt{\frac{f_A(1-f_A)+f_B(1-f_B)}n}}$. Si $p_A=p_B$, quelle est la probabilité de se tromper ?
+3. On a $p_A=0{,}10$, et l'on veut détecter un passage à $p_B=0{,}12$ avec une probabilité de 80 %. Montrer qu'il faut environ
+$$n=\frac{(1{,}96+0{,}84)^2\big(p_A(1-p_A)+p_B(1-p_B)\big)}{(p_B-p_A)^2},$$
+et calculer ce nombre.
+4. Un responsable pressé regarde le résultat tous les 200 visiteurs, et arrête l'essai **dès que** $|Z|>1{,}96$. Que devient la probabilité de se tromper quand les deux pages sont identiques ? Deviner, puis lire la simulation.
+5. Comment arrêter un essai plus tôt sans tricher ?
+6. On teste à la fois 20 couleurs de bouton, toutes sans effet. Combien de « découvertes » attend-on ?
+
+**Corrigé.**
+
+1. Les deux fréquences sont indépendantes et presque normales : $\mathcal N\left(p_B-p_A,\frac{p_A(1-p_A)+p_B(1-p_B)}n\right)$.
+2. D'après le théorème central limite et la [proposition @prp-slutsky], $Z$ suit à peu près $\mathcal N(0,1)$ : 5 %.
+3. Soit $s$ l'écart-type de $f_B-f_A$. $Z$ est centré sur $\frac{0{,}02}s$, et dépasse $1{,}96$ avec une probabilité de $0{,}80$ si $\frac{0{,}02}s-1{,}96=0{,}84$, le quantile normal d'ordre $0{,}80$. On remplace $s$. $n=\frac{7{,}84\times(0{,}09+0{,}1056)}{0{,}0004}\approx3\,834$ visiteurs **par page**.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+set.seed(1934); B <- 4000; regards <- 20; pas <- 200                 # 20 regards, jusqu'a 4 000 visiteurs
+essai <- function(pA, pB) {
+  a <- apply(matrix(rbinom(B * regards, pas, pA), regards), 2, cumsum)
+  b <- apply(matrix(rbinom(B * regards, pas, pB), regards), 2, cumsum)
+  n <- pas * (1:regards); fa <- a / n; fb <- b / n
+  abs((fb - fa) / sqrt((fa * (1 - fa) + fb * (1 - fb)) / n))
+}
+nul <- essai(0.10, 0.10); vrai <- essai(0.10, 0.12)
+round(c(erreur_a_la_fin = mean(nul[regards, ] > 1.96), detection = mean(vrai[regards, ] > 1.96)), 3)
+round(sapply(c(1, 2, 5, 10, 20), function(k) mean(apply(nul[1:k, , drop = FALSE], 2, max) > 1.96)), 3)
+seuil <- quantile(apply(nul, 2, max), 0.95)                          # le seuil honnete pour 20 regards
+round(c(seuil = unname(seuil), detection = mean(apply(vrai, 2, max) > seuil)), 2)
+#> erreur_a_la_fin       detection
+#>           0.050           0.811
+#> [1] 0.046 0.082 0.144 0.196 0.251
+#>     seuil detection
+#>      2.67      0.67
+```
+
+4. À la fin, sans regarder avant, on se trompe bien 5 fois sur 100, et l'on détecte le vrai progrès 81 fois sur 100, comme prévu. Mais avec 20 regards, on se trompe **une fois sur quatre** ($0{,}25$). Chaque regard est une nouvelle occasion de dépasser le seuil par hasard ; et l'on s'arrête justement ce jour-là. Pour rester à 5 % avec 20 regards, il faut un seuil de $2{,}67$, et la détection tombe à 67 % : la curiosité a un prix.
+5. Fixer $n$ à l'avance, ou relever le seuil pour tenir compte du nombre de regards, comme à la dernière ligne. Les essais cliniques utilisent de telles règles d'arrêt, décidées **avant** l'expérience.
+6. Une en moyenne, et la probabilité d'en avoir au moins une est $1-0{,}95^{20}\approx0{,}64$. Regarder souvent, ou tester beaucoup, c'est toujours donner au hasard plusieurs chances de nous tromper.
+
+### Pour finir ce volume {.unnumbered}
+
+On était parti d'une corde tirée au hasard dans un cercle, et d'une question mal posée. On arrive à une réponse qui ne dépend presque plus de la question : pour une moyenne, le hasard a toujours la même forme.
+
+Le chemin est maintenant ouvert dans deux directions. La **statistique inférentielle** part de ce chapitre : estimer, tester, décider. *Probabilités III* reviendra sur ce que l'on a admis en route, avec la théorie de la mesure : la convergence dominée, l'espérance conditionnelle en général, le théorème de Lindeberg.
