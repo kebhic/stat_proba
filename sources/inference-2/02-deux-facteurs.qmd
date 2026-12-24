@@ -1,0 +1,739 @@
+# Plans à deux facteurs et interaction {#sec-deux-facteurs}
+
+À Boston et à Chicago, deux économistes envoient 4 870 CV fictifs. Le nom est tiré au sort : il évoque un candidat blanc, ou un candidat noir. *Statistique inférentielle I* a raconté la suite : à CV égal, les noms « blancs » sont rappelés une fois et demie plus souvent [@bertrand2004].
+
+Mais l'expérience contenait un **second** tirage au sort. La moitié des CV étaient de meilleure qualité : plus d'expérience, moins de trous, un certificat de plus. D'où une question nouvelle. Un bon CV protège-t-il de la discrimination ?
+
+::: {#fig-cv}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.74\linewidth,height=62mm,xmin=.6,xmax=2.75,ymin=4,ymax=13.2,xtick={1,2},xticklabels={CV ordinaire,bon CV},ytick={4,6,8,10,12},ylabel={taux de rappel, en \%}]
+\addplot[bleu,line width=1.6pt,mark=*,mark size=2pt,error bars/.cd,y dir=both,y explicit,error bar style={line width=.8pt}]coordinates{(.985,8.50)+-(0,1.57)(1.985,10.79)+-(0,1.74)};
+\addplot[orange2,line width=1.6pt,mark=*,mark size=2pt,error bars/.cd,y dir=both,y explicit,error bar style={line width=.8pt}]coordinates{(1.015,6.19)+-(0,1.36)(2.015,6.70)+-(0,1.40)};
+\node[anchor=west,font=\sffamily\footnotesize,text=bleu]at(axis cs:2.08,10.79){noms « blancs »};
+\node[anchor=west,font=\sffamily\footnotesize,text=orange2]at(axis cs:2.08,6.70){noms « noirs »};
+\end{axis}
+\end{tikzpicture}
+```
+
+Taux de rappel selon le nom et la qualité du CV, avec des intervalles à 95 %.
+:::
+
+Pour les noms « blancs », un bon CV ajoute $2{,}3$ points ($p=0{,}055$). Pour les noms « noirs », seulement $0{,}5$ point ($p=0{,}60$). Le résumé de l'article en tire une conclusion forte : la qualité du CV profite aux uns, et bien moins aux autres. L'effort ne paierait pas pour tout le monde.
+
+L'idée est grave, et peut-être vraie. Mais regardez bien le raisonnement. On a fait **deux** tests, un par groupe. L'un est presque significatif, l'autre non. A-t-on montré que les deux effets **diffèrent** ? Non. Personne n'a encore testé cela. Ce chapitre explique comment le faire, et le prix à payer.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Croiser}\\deux questions à la fois};
+\node[b](s) at (0,0){\textbf{L'interaction}\\des effets qui dépendent};
+\node[b](r) at (5,0){\textbf{Tester}\\trois rapports $F$};
+\node[b](m) at (5,-2.2){\textbf{Le prix}\\quatre fois plus de données};
+\node[b](p) at (0,-2.2){\textbf{Les blocs}\\enlever ce qui gêne};
+\node[b](t) at (-5,-2.2){\textbf{Le déséquilibre}\\quand l'ordre compte};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Deux facteurs ne font pas deux fois un facteur.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="croiser au lieu de séparer"}
+**1926.** Ronald Fisher défend une idée qui choque : faire varier **plusieurs** choses à la fois. La nature, dit-il en substance, répond mieux à un questionnaire bien construit qu'à une question isolée [@fisher1926].
+
+**1934.** Frank Yates montre comment calculer quand les cases du tableau ont des effectifs inégaux [@yates1934].
+
+**1937.** Il publie la première grande étude des plans **factoriels** [@mactutor_yates].
+
+**2006.** Andrew Gelman et Hal Stern donnent un nom à une erreur très courante : la différence entre « significatif » et « non significatif » n'est pas elle-même significative [@gelmanstern2006].
+
+**2025.** Karthik Muralidharan et ses collègues relisent les expériences factorielles en économie. Beaucoup ignorent l'interaction, et concluent donc trop vite [@muralidharan2025].
+:::
+
+```{=latex}
+\begin{portrait}{l'ami des machines à calculer}{FY}{\textbf{Frank Yates}\\1902–1994\\[3pt]Côte-de-l'Or, Rothamsted}\tcblower
+```
+
+Un oncle offre au petit Frank Yates une table de logarithmes ; il en fait sa vie. Il enseigne, s'ennuie, et part en Afrique mesurer la Côte-de-l'Or, l'actuel Ghana. Il y apprend les moindres carrés, et y prend le goût des instruments de calcul. Par hasard, il rencontre Fisher, lui demande un poste, et entre en 1931 à la station agricole de Rothamsted. Deux ans plus tard, Fisher s'en va ; Yates prend sa place, et la garde jusqu'en 1968. Il dirige presque sans règlement, mais aucun article ne sort sans qu'il l'ait relu. En 1954, il fait acheter un ordinateur pour ses calculs de champs, l'un des premiers utilisés en statistique [@mactutor_yates].
+
+**Dans ce chapitre.** Ses plans croisés, et sa formule pour les tableaux déséquilibrés.
+
+```{=latex}
+\end{portrait}
+```
+
+## Une chose à la fois ? {#sec-croiser}
+
+L'école nous a appris à changer **une** chose à la fois. Prenons un agriculteur qui hésite sur l'irrigation et sur la semence. Il a huit parcelles.
+
+*Méthode prudente.* Quelques parcelles témoins, quelques-unes irriguées, quelques-unes avec la nouvelle semence. Chaque comparaison n'utilise qu'une partie des parcelles.
+
+*Méthode factorielle.* Il croise les deux : quatre combinaisons, deux parcelles chacune. Pour juger l'eau, il compare 4 parcelles à 4. Pour juger la semence, il compare **les mêmes** 8 parcelles, partagées autrement : encore 4 contre 4. Chaque parcelle travaille **deux fois**. Et il apprend une chose que la première méthode ne montre jamais : si la semence rend mieux **quand** on irrigue.
+
+::: {#def-croise}
+## Plan croisé, interaction
+
+Un plan **croisé** (ou factoriel) observe toutes les combinaisons de deux facteurs, A à $a$ niveaux et B à $b$ niveaux. On note $\mu_{ij}$ la moyenne de la case $(i,j)$.
+
+Il n'y a **pas d'interaction** si l'effet de A est le même à tous les niveaux de B : $\mu_{ij}-\mu_{i'j}$ ne dépend pas de $j$. De façon équivalente, $\mu_{ij}=\mu+\alpha_i+\beta_j$.
+:::
+
+Sur un graphique, l'absence d'interaction donne des lignes **parallèles**.
+
+## Tester {#sec-tester2}
+
+Supposons d'abord que chaque case a le même effectif $n$. Le plan est **équilibré**, et $N=abn$. On note $\bar X_{ij}$ la moyenne d'une case, $\bar X_{i\cdot}$ et $\bar X_{\cdot j}$ celles d'une ligne et d'une colonne, $\bar X$ la moyenne générale.
+
+::: {#thm-deux}
+## Analyse de la variance à deux facteurs
+
+Si $X_{ij\ell}=\mu_{ij}+\varepsilon_{ij\ell}$, avec des erreurs indépendantes de loi $\mathcal N(0,\sigma^2)$, alors, dans un plan équilibré,
+$$\mathrm{SCT}=\mathrm{SC}_A+\mathrm{SC}_B+\mathrm{SC}_{AB}+\mathrm{SCR},$$
+$$\mathrm{SC}_A=bn\sum_i(\bar X_{i\cdot}-\bar X)^2,\quad\mathrm{SC}_B=an\sum_j(\bar X_{\cdot j}-\bar X)^2,\quad\mathrm{SC}_{AB}=n\sum_{i,j}(\bar X_{ij}-\bar X_{i\cdot}-\bar X_{\cdot j}+\bar X)^2,$$
+avec $a-1$, $b-1$, $(a-1)(b-1)$ et $ab(n-1)$ degrés de liberté. Les quatre sommes sont **indépendantes**. S'il n'y a pas d'interaction, $\frac{\mathrm{CM}_{AB}}{\mathrm{CMR}}$ suit la loi de Fisher correspondante ; de même pour A et pour B, sous leurs hypothèses nulles.
+:::
+
+::: {.proof}
+On écrit
+$$X_{ij\ell}-\bar X=(\bar X_{i\cdot}-\bar X)+(\bar X_{\cdot j}-\bar X)+(\bar X_{ij}-\bar X_{i\cdot}-\bar X_{\cdot j}+\bar X)+(X_{ij\ell}-\bar X_{ij}).$$
+Vus comme des vecteurs de $\mathbb R^N$, les quatre termes sont orthogonaux deux à deux. Par exemple, le produit des deux premiers est $n\sum_i(\bar X_{i\cdot}-\bar X)\sum_j(\bar X_{\cdot j}-\bar X)=0$, car chaque somme est nulle. C'est ici que l'**équilibre** sert : le même $n$ se met en facteur. Les autres produits s'annulent de la même façon, en sommant d'abord sur $\ell$, sur $i$ ou sur $j$. Ces vecteurs vivent dans des sous-espaces de dimensions $a-1$, $b-1$, $(a-1)(b-1)$ et $ab(n-1)$. Le théorème de Cochran conclut, comme au chapitre 1.
+:::
+
+*À la main.* Le rendement des huit parcelles.
+
+| | Semence ancienne | Semence nouvelle | Moyenne |
+|:--|:-:|:-:|:-:|
+| sans eau | 8, 10 (moyenne 9) | 9, 11 (moyenne 10) | 9,5 |
+| avec eau | 12, 14 (moyenne 13) | 19, 21 (moyenne 20) | 16,5 |
+| moyenne | 11 | 15 | **13** |
+
+: {tbl-colwidths="[22,30,30,18]"}
+
+- Eau : $\mathrm{SC}=4\,(3{,}5^2+3{,}5^2)=98$.
+- Semence : $\mathrm{SC}=4\,(2^2+2^2)=32$.
+- Interaction : pour la première case, $9-9{,}5-11+13=1{,}5$ ; les trois autres valent $\pm1{,}5$ aussi. $\mathrm{SC}=2\times4\times1{,}5^2=18$.
+- Résidus : chaque case a $(-1)^2+1^2=2$, soit $\mathrm{SCR}=8$, à 4 degrés, et $\mathrm{CMR}=2$.
+
+Le total est $98+32+18+8=156$, comme le calcul direct. Les rapports $F$ valent $49$, $16$ et $9$. Le seuil est $F_{0{,}95}(1,4)=7{,}71$ : tout est significatif, l'interaction de justesse ($p=0{,}04$).
+
+**Que dire à l'agriculteur ?** Pas « la nouvelle semence rapporte 4 ». C'est une moyenne qui n'existe dans aucun champ. Il faut dire : elle rapporte 1 sans eau, et 7 avec.
+
+::: {.attention titre="d'abord l'interaction"}
+On lit le tableau **de bas en haut**. Si l'interaction est forte, les effets « moyens » de A et de B peuvent être trompeurs. Un médicament qui guérit les jeunes et nuit aux vieux peut avoir un effet moyen nul. On décrit alors l'effet de A à **chaque** niveau de B.
+:::
+
+### L'échelle compte
+
+::: {#prp-echelle}
+## Une interaction peut n'être qu'une question d'unité
+
+Si $\mu_{ij}=m\,u_i\,v_j$, avec des nombres positifs, alors il y a en général une interaction sur $\mu$, mais il n'y en a **aucune** sur $\ln\mu$.
+:::
+
+::: {.proof}
+$\ln\mu_{ij}=\ln m+\ln u_i+\ln v_j$ est additif. Sur l'échelle de départ, $\mu_{1j}-\mu_{2j}=m(u_1-u_2)v_j$ dépend de $j$, dès que $u_1\ne u_2$ et que les $v_j$ diffèrent.
+:::
+
+Un diplôme augmente le salaire de 10 % partout : c'est 3 000 dinars pour l'un, 10 000 pour l'autre. Interaction en dinars, aucune en pourcentage. Seules les interactions où les lignes se **croisent** résistent à tout changement d'échelle croissant.
+
+## Le prix d'une interaction {#sec-prix}
+
+Revenons aux CV. Avec deux facteurs à deux niveaux, l'interaction est une **différence de différences** :
+$$\psi=(\mu_{11}-\mu_{12})-(\mu_{21}-\mu_{22}).$$
+
+::: {#prp-prix}
+## Quatre fois plus cher, ou seize
+
+Dans un plan $2\times2$ équilibré, à $N$ observations en tout, l'erreur-type est de $\frac{2\sigma}{\sqrt N}$ pour l'effet moyen d'un facteur, et de $\frac{4\sigma}{\sqrt N}$ pour $\psi$. À puissance égale, détecter une interaction **aussi grande** que l'effet moyen demande donc **4 fois** plus d'observations. Si elle est **deux fois plus petite**, il en faut **16 fois** plus.
+:::
+
+::: {.proof}
+L'effet moyen compare deux moyennes de $\frac N2$ observations : variance $\frac{2\sigma^2}{N/2}=\frac{4\sigma^2}N$. L'interaction combine, avec des signes $\pm1$, quatre moyennes de $\frac N4$ observations : variance $\frac{4\sigma^2}{N/4}=\frac{16\sigma^2}N$. La puissance dépend du rapport entre l'effet et l'erreur-type : si celle-ci double, $N$ doit être multiplié par 4 ; si de plus l'effet est divisé par 2, encore par 4.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cv.csv")
+taux <- tapply(d$rappel, list(d$nom, d$qualite), mean); n <- table(d$nom, d$qualite)
+v <- taux * (1 - taux) / n                               # variance de chaque taux
+gain <- taux[, "haute"] - taux[, "basse"]; es <- sqrt(rowSums(v))
+psi <- gain["blanc"] - gain["noir"]; es_psi <- sqrt(sum(v))
+r <- rbind(blanc = c(gain["blanc"], es["blanc"]), noir = c(gain["noir"], es["noir"]),
+           interaction = c(psi, es_psi))
+r <- cbind(100 * r, z = r[, 1] / r[, 2], p = 2 * pnorm(-abs(r[, 1] / r[, 2])))
+colnames(r)[1:2] <- c("points", "erreur_type"); round(r, 3)
+z <- unname(psi / es_psi)                # et si l'ecart observe etait le vrai ?
+round(pnorm(z - 1.96) + pnorm(-z - 1.96), 2)       # puissance de l'etude
+round((2.8 / z)^2 * nrow(d), -2)                   # CV necessaires pour 80 %
+#>             points erreur_type     z     p
+#> blanc        2.295       1.195 1.920 0.055
+#> noir         0.517       0.995 0.519 0.604
+#> interaction  1.778       1.555 1.143 0.253
+#> [1] 0.21
+#> [1] 29200
+```
+
+La différence entre les deux gains est de $1{,}8$ point, avec une erreur-type de $1{,}6$ : $p=0{,}25$. L'expérience ne permet **pas** de dire que la qualité profite moins aux noms « noirs ». Elle ne permet pas non plus de dire le contraire. Même si l'écart observé était exactement le vrai, une étude de cette taille ne le verrait qu'une fois sur cinq. Il faudrait près de 30 000 CV. Et ce calcul est encore optimiste : les auteurs envoyaient en général quatre CV par annonce, et les réponses d'un même employeur se ressemblent.
+
+Le résultat principal, lui, tient toujours : la discrimination selon le nom est nettement établie ($p<0{,}0001$).
+
+### Une erreur très répandue
+
+« Significatif chez les uns, pas chez les autres, donc l'effet diffère. » Combien de fois ce raisonnement se trompe-t-il ? Simulons deux groupes où l'effet est **exactement le même**.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1937); B = 20000
+
+def experience(n, effet, interaction):
+    """Plan 2 x 2, n par case, sigma = 1 ; p du groupe 1, du groupe 2, de l'interaction."""
+    x = rng.normal(size=(B, 2, 2, n))
+    x[:, 0, 1] += effet; x[:, 1, 1] += effet - interaction
+    m = x.mean(-1); s2 = x.var(-1, ddof=1).mean((1, 2)); ddl = 4 * (n - 1)
+    g = m[:, :, 1] - m[:, :, 0]
+    p = lambda t: 2 * stats.t.sf(abs(t), ddl)
+    e = np.sqrt(2 * s2 / n)
+    return p(g[:, 0] / e), p(g[:, 1] / e), p((g[:, 0] - g[:, 1]) / (e * np.sqrt(2)))
+
+print("meme effet (0.4) dans les deux groupes")
+print("    n   puissance   un seul des deux < 5 %   interaction < 5 %")
+for n in (25, 50, 100, 200):
+    a, b, c = experience(n, 0.4, 0)
+    print("%5d %10.0f %% %20.0f %% %18.1f %%"
+          % (n, 100 * np.mean(a < .05), 100 * np.mean((a < .05) != (b < .05)),
+             100 * np.mean(c < .05)))
+print("\ninteraction reelle : effet 0.4 contre 0.2 ; puissance pour la voir")
+for n in (50, 200, 800):
+    print("%5d par case : %3.0f %%" % (n, 100 * np.mean(experience(n, 0.4, 0.2)[2] < .05)))
+#> meme effet (0.4) dans les deux groupes
+#>     n   puissance   un seul des deux < 5 %   interaction < 5 %
+#>    25         29 %                   41 %                4.9 %
+#>    50         51 %                   50 %                5.1 %
+#>   100         81 %                   31 %                5.2 %
+#>   200         98 %                    4 %                5.0 %
+#>
+#> interaction reelle : effet 0.4 contre 0.2 ; puissance pour la voir
+#>    50 par case :  11 %
+#>   200 par case :  29 %
+#>   800 par case :  81 %
+```
+
+Avec 50 personnes par case, l'effet est **identique** dans les deux groupes. Pourtant, une fois sur deux, on le trouve significatif chez l'un et pas chez l'autre. Le mauvais raisonnement « découvre » donc une différence imaginaire une fois sur deux. Le test de l'interaction, lui, se trompe 5 fois sur 100, comme prévu.
+
+Il a un défaut : il est lent à convaincre. Quand l'effet est vraiment deux fois plus petit dans un groupe, il faut des centaines de personnes par case pour s'en apercevoir.
+
+## Les blocs {#sec-blocs}
+
+Le second facteur n'est pas toujours intéressant. Parfois, il est **gênant**. Dans l'expérience STAR du chapitre 1, les écoles diffèrent énormément. On ne s'y intéresse pas. On veut seulement s'en débarrasser.
+
+::: {#def-blocs}
+## Blocs complets tirés au sort
+
+On forme des **blocs** d'unités semblables : même école, même champ, même jour. Dans chaque bloc, on tire au sort le traitement de chaque unité. On analyse ensuite avec deux facteurs, traitement et bloc.
+:::
+
+::: {#prp-blocs}
+## Ce que gagnent les blocs
+
+Soit $X_{ij}=\mu+\alpha_i+B_j+\varepsilon_{ij}$, avec $b$ blocs, un effet de bloc de variance $\tau^2$ et une erreur de variance $\sigma^2$, indépendants. La différence entre deux traitements a pour variance
+
+- $\dfrac{2\sigma^2}b$ si chaque traitement est présent dans chaque bloc ;
+- $\dfrac{2(\sigma^2+\tau^2)}b$ si les traitements sont donnés à des blocs différents.
+:::
+
+::: {.proof}
+Dans le premier cas, $\bar X_{1\cdot}-\bar X_{2\cdot}=\alpha_1-\alpha_2+\frac1b\sum_j(\varepsilon_{1j}-\varepsilon_{2j})$ : les $B_j$ se simplifient. Dans le second, ils ne se simplifient plus, et s'ajoutent à l'erreur.
+:::
+
+C'est l'appariement de *Statistique inférentielle I*, étendu à plus de deux traitements. La règle tient en une ligne : mettre en bloc ce que l'on peut, tirer au sort le reste.
+
+*À la main.* Trois rations, quatre fermes (les blocs).
+
+| | Ferme 1 | Ferme 2 | Ferme 3 | Ferme 4 | Moyenne |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| ration A | 10 | 13 | 8 | 17 | 12 |
+| ration B | 12 | 16 | 9 | 19 | 14 |
+| ration C | 14 | 16 | 13 | 21 | 16 |
+| moyenne | 12 | 15 | 10 | 19 | **14** |
+
+: {tbl-colwidths="[20,16,16,16,16,16]"}
+
+$\mathrm{SC}_{\text{rations}}=4\,(4+0+4)=32$ ; $\mathrm{SC}_{\text{fermes}}=3\,(4+1+16+25)=138$ ; $\mathrm{SCT}=174$ ; il reste $\mathrm{SCR}=4$, à $2\times3=6$ degrés. $F=\frac{16}{0{,}67}=24$ : très net (seuil $5{,}14$). Sans les fermes, on aurait $\mathrm{SCR}=142$ à 9 degrés, et $F=1{,}0$ : rien ! Les mêmes nombres, et deux conclusions opposées. L'effet des rations était **caché** derrière celui des fermes.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+### STAR, enfin
+
+On refait l'analyse du chapitre 1, classe par classe, sans puis avec les écoles.
+
+```r
+d <- read.csv("donnees/star.csv")
+cl <- aggregate(score ~ classe + type + ecole, d, mean)      # une ligne par classe
+cl$ecole <- factor(cl$ecole)
+cl$type <- factor(cl$type, levels = c("ordinaire", "aide", "petite"))
+sans <- lm(score ~ type, cl); avec <- lm(score ~ ecole + type, cl)
+signif(as.matrix(anova(avec)), 3)
+round(rbind(sans = summary(sans)$coef["typepetite", 1:3],
+            avec = summary(avec)$coef["typepetite", 1:3]), 2)
+round(100 * confint(avec)["typepetite", ] / sd(d$score))    # en % d'ecart-type
+#>            Df Sum Sq Mean Sq F value   Pr(>F)
+#> ecole      78 403000    5160    5.16 1.23e-23
+#> type        2  12800    6410    6.41 1.93e-03
+#> Residuals 256 256000    1000      NA       NA
+#>      Estimate Std. Error t value
+#> sans    10.53       5.86     1.8
+#> avec    13.16       4.24     3.1
+#>  2.5 % 97.5 %
+#>      7     29
+```
+
+Voici la réponse définitive à la question du chapitre 1. En comparant les classes **d'une même école**, une petite classe gagne 13 points, avec une erreur-type de $4{,}2$ au lieu de $5{,}9$ : $t=3{,}1$, et le test $F$ donne $p=0{,}002$. Les blocs valent ici autant que si l'on avait presque **doublé** le nombre de classes, et ils n'ont rien coûté. En proportion de la dispersion entre élèves, l'effet est compris entre 7 % et 29 % d'un écart-type. On est sûr qu'il existe ; sa taille reste floue.
+
+::: {.attention titre="sans répétition, pas d'interaction visible"}
+S'il n'y a qu'**une** observation par case, comme chez les fermes, on ne peut pas séparer l'interaction du bruit : les deux sont mélangés dans SCR. On **suppose** alors que l'effet du traitement est à peu près le même dans tous les blocs. Il faut le dire.
+:::
+
+## Quand les cases sont inégales {#sec-desequilibre}
+
+Tout ce qui précède suppose un plan équilibré. Hors d'un laboratoire, c'est rare. Alors les facteurs se **mélangent**.
+
+*Un exemple.* Deux méthodes, deux écoles. Notes moyennes, et nombre d'élèves entre parenthèses.
+
+| | École aisée | École pauvre | Ensemble |
+|:--|:-:|:-:|:-:|
+| méthode X | 15 (80) | 9 (20) | **13,8** |
+| méthode Y | 16 (20) | 10 (80) | **11,2** |
+
+: {tbl-colwidths="[25,25,25,25]"}
+
+Y est meilleure d'un point dans **chaque** école, et moins bonne de $2{,}6$ points dans l'ensemble. C'est le paradoxe de Simpson. X a simplement reçu les élèves aisés.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#prp-ordre}
+## L'ordre compte
+
+Dans un plan déséquilibré, les sous-espaces de A et de B ne sont plus orthogonaux. La somme de A calculée **seule**, $\mathrm{SC}(A)$, diffère de celle calculée **après** B, notée $\mathrm{SC}(A\mid B)$. On a toujours
+$$\mathrm{SC}(A)+\mathrm{SC}(B\mid A)=\mathrm{SC}(B)+\mathrm{SC}(A\mid B).$$
+:::
+
+::: {.proof}
+Les deux membres mesurent la même chose : ce qu'explique le modèle additif complet, A et B ensemble. On y arrive par deux chemins.
+:::
+
+Dans l'exemple, $\mathrm{SC}(\text{méthode})$ mesure l'écart de $2{,}6$ points, et $\mathrm{SC}(\text{méthode}\mid\text{école})$ l'écart d'**un** point, à école égale. La seconde répond à la question. En R, `anova` ajoute les facteurs **dans l'ordre où on les écrit** : on met donc en dernier celui que l'on veut juger. C'est ce que nous avons fait pour STAR, en écrivant `ecole + type`.
+
+C'est exactement une régression avec une variable de contrôle. Et cela ne corrige que ce que l'on a **mesuré**.
+
+::: {.application titre="différences de différences et tests croisés"}
+**En économétrie.** La méthode des **doubles différences** est une interaction. Une wilaya reçoit un programme en 2020, une autre non. On compare avant et après, ici et là-bas : $\psi$ est l'effet cherché, si les deux wilayas auraient évolué parallèlement sans le programme. Dans un modèle logit, attention : le coefficient du produit n'est **pas** l'interaction sur les probabilités [@ainorton2003].
+
+**En intelligence artificielle.** Une « étude d'ablation » retire un composant à la fois. Elle rate les interactions : deux astuces inutiles séparément peuvent être utiles ensemble, et inversement. Et pour comparer des modèles sur les mêmes questions, chaque question est un **bloc**.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Question | Outil | Piège |
+|:--|:--|:--|
+| deux facteurs, cases égales | trois tests $F$ | lire l'interaction d'abord |
+| l'effet diffère-t-il entre deux groupes ? | tester $\psi$ | comparer deux valeurs p |
+| combien d'observations pour $\psi$ ? | 4 fois, ou 16 fois plus | études trop petites |
+| les lignes ne sont pas parallèles | essayer le logarithme | interaction d'échelle |
+| une source gênante de dispersion | blocs | oublier le bloc dans l'analyse |
+| une observation par case | modèle additif | interaction invisible |
+| cases inégales | $\mathrm{SC}(A\mid B)$, régression | ordre des facteurs |
+
+: {tbl-colwidths="[37,31,32]"}
+
+::: {.retenir titre="avant de croiser"}
+**1.** Dessiner les moyennes des cases, avec leurs marges. **2.** Tester la **différence** des effets, pas chaque effet séparément. **3.** Prévoir quatre fois plus de données. **4.** Mettre en bloc ce qui gêne. **5.** Avec des cases inégales, juger à autre facteur égal. **6.** Compter les sous-groupes.
+:::
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+::: {#exr-trous2}
+## Un tableau à compléter
+
+Plan équilibré : A à 3 niveaux, B à 2 niveaux, 4 observations par case. $\mathrm{SC}_A=36$, $\mathrm{SC}_B=24$, $\mathrm{SC}_{AB}=12$, $\mathrm{SCT}=126$.
+
+1. Donner SCR et tous les degrés de liberté.
+2. Calculer les trois rapports $F$.
+3. Conclure. On donne $F_{0{,}95}(2,18)=3{,}55$ et $F_{0{,}95}(1,18)=4{,}41$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\mathrm{SCR}=54$ ; degrés 2, 1, 2 et 18. 2. $\mathrm{CMR}=3$ ; $F_A=6$, $F_B=8$, $F_{AB}=2$. 3. A et B ont un effet ; l'interaction n'est pas établie. On peut résumer par les effets moyens.
+:::
+
+::: {#exr-psi}
+## Calculer une interaction
+
+Quatre cases de 25 personnes, écart-type commun 10. Moyennes : groupe 1, témoin 50, traité 54 ; groupe 2, témoin 52, traité 64.
+
+1. Calculer l'effet moyen du traitement et son erreur-type.
+2. Calculer l'interaction et son erreur-type.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{4+12}2=8$ ; $\frac{2\times10}{\sqrt{100}}=2$ ; $t=4$. 2. $12-4=8$ ; $\frac{4\times10}{\sqrt{100}}=4$ ; $t=2$. 3. L'effet moyen est très net. L'interaction, aussi grande que lui, est à la limite : son erreur-type est double.
+:::
+
+::: {#exr-champs}
+## Trois variétés, trois champs
+
+| | Champ 1 | Champ 2 | Champ 3 |
+|:--|:-:|:-:|:-:|
+| variété A | 5 | 9 | 4 |
+| variété B | 8 | 11 | 8 |
+| variété C | 8 | 13 | 6 |
+
+: {tbl-colwidths="[34,22,22,22]"}
+
+1. Calculer les sommes des variétés, des champs, et des résidus.
+2. Tester l'effet de la variété. On donne $F_{0{,}95}(2,4)=6{,}94$.
+3. Que trouve-t-on sans les champs ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. Moyennes 6, 9, 9 ; 7, 11, 6 ; générale 8. $3\,(4+1+1)=18$ ; $3\,(1+9+4)=42$ ; $\mathrm{SCT}=64$ ; $\mathrm{SCR}=4$. 2. $F=\frac91=9>6{,}94$ : on rejette. 3. $\mathrm{SCR}=46$ à 6 degrés, $F=1{,}2$ : rien.
+:::
+
+::: {#exr-echelle2}
+## En dinars ou en pourcentage
+
+Salaires moyens (milliers de dinars) : sans diplôme, 40 en début de carrière et 60 après dix ans ; avec diplôme, 60 et 90.
+
+1. Calculer l'interaction en dinars.
+2. La calculer sur les logarithmes.
+3. Laquelle rapporter ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $(90-60)-(60-40)=10$ milliers. 2. $\ln\frac{90}{60}-\ln\frac{60}{40}=0$. 3. Les deux sont vraies. Si l'on parle de politique salariale en pourcentage, il n'y a pas d'interaction ; si l'on parle de pouvoir d'achat, l'écart se creuse. Il faut nommer l'échelle.
+:::
+
+::: {#exr-taille2}
+## Prévoir l'étude
+
+Une étude $2\times2$ de 200 personnes a 80 % de chances de détecter l'effet moyen d'une formation.
+
+1. Combien de personnes pour détecter, avec la même puissance, une interaction de même taille ?
+2. Et une interaction deux fois plus petite ?
+3. Que penser d'une analyse de cinq sous-groupes dans l'étude de départ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. 800. 2. $3\,200$. 3. Elle ne peut rien prouver sur les différences entre sous-groupes ; et parmi cinq, l'un paraîtra « spécial » par hasard.
+:::
+
+### Interpréter {.unnumbered}
+
+::: {#exr-hommesfemmes}
+## « Efficace chez les femmes seulement »
+
+Un programme de formation augmente le revenu de 5 points chez les femmes (erreur-type $2{,}3$ ; $p=0{,}03$) et de 3 points chez les hommes (erreur-type $2{,}3$ ; $p=0{,}19$). Le ministère décide de le réserver aux femmes.
+
+1. Tester la différence entre les deux effets.
+2. Quelle est l'erreur du ministère ?
+3. Quelle est la meilleure estimation de l'effet chez les hommes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{5-3}{\sqrt{2{,}3^2+2{,}3^2}}=\frac2{3{,}25}=0{,}6$ : aucune preuve de différence.
+2. Il compare deux valeurs p, au lieu de comparer deux effets.
+3. Sans preuve de différence, l'effet commun, environ 4 points (erreur-type $1{,}6$, $p=0{,}01$), est plus précis que 3 seul. Il parle en faveur du programme pour **tous**.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-bouton}
+## Le bouton et la couleur
+
+Un site teste un nouveau texte, puis, la semaine suivante, une nouvelle couleur. Chaque test seul est négatif. L'équipe abandonne les deux.
+
+1. Quelle question n'a jamais été posée ?
+2. Proposer un meilleur plan, avec le même nombre de visiteurs.
+3. Que gagne-t-on, même s'il n'y a pas d'interaction ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'effet des deux ensemble.
+2. Un plan $2\times2$, pendant les mêmes jours, avec tirage au sort des quatre versions.
+3. Chaque visiteur sert aux deux comparaisons. Et l'on ne confond plus la couleur avec la semaine.
+:::
+
+::: {#exr-hopitaux}
+## Deux hôpitaux
+
+L'hôpital A a une mortalité de 3 %, l'hôpital B de 2 %. Chez les patients graves : A 4 %, B 6 %. Chez les autres : A 0,8 %, B 1 %.
+
+1. Comment est-ce possible ?
+2. Quel hôpital choisir, si l'on est gravement malade ? Si l'on ne l'est pas ?
+3. Quelle somme des carrés correspond au bon calcul ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. A reçoit surtout des cas graves. C'est le paradoxe de Simpson.
+2. A dans les deux cas, d'après ces chiffres ; s'il n'y a pas d'autre différence cachée entre les patients.
+3. Celle de l'hôpital **après** la gravité, $\mathrm{SC}(\text{hôpital}\mid\text{gravité})$.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-paires2] | Algèbre | Deux traitements en blocs |
+| [-@exr-deuxp] | Produit | L'erreur du « significatif chez l'un » |
+| [-@exr-factoriel] | Variances | Pourquoi croiser $k$ facteurs |
+| [-@exr-croisement] | Contre-exemple | Quand l'échelle n'y peut rien |
+| [-@exr-doublediff] | Interaction | Avant, après, ici, là-bas |
+
+: {tbl-colwidths="[14,26,60]"}
+
+::: {#exr-paires2}
+## Deux traitements en blocs
+
+Deux traitements, $b$ blocs, une observation par case.
+
+1. Montrer que $F$ pour le traitement est le carré du $t$ de Student **apparié**.
+2. Combien de degrés de liberté dans chaque cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Soit $D_j=X_{1j}-X_{2j}$. $\mathrm{SC}_A=b\left(\frac{\bar D^2}4+\frac{\bar D^2}4\right)=\frac{b\bar D^2}2$. Les résidus valent $\pm\frac{D_j-\bar D}2$, donc $\mathrm{SCR}=\frac12\sum(D_j-\bar D)^2=\frac{(b-1)S_D^2}2$. Le rapport est $\frac{b\bar D^2}{S_D^2}=t^2$.
+2. $1$ et $b-1$ pour $F$ ; $b-1$ pour $t$.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-deuxp}
+## L'erreur du « significatif chez l'un »
+
+L'effet est le même dans deux groupes indépendants, et chaque test a la puissance $\pi$.
+
+1. Quelle est la probabilité qu'un seul des deux soit significatif ?
+2. Pour quelle puissance est-elle la plus grande ?
+3. La comparer aux résultats de la simulation du cours, pour $n=50$ et $n=200$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2\pi(1-\pi)$.
+2. $\pi=\frac12$ : une fois sur deux.
+3. Pour $n=50$, $\pi\approx0{,}5$ : 50 %. Pour $n=200$, $\pi\approx0{,}98$ : environ 4 %. L'erreur est la plus fréquente dans les études de puissance moyenne.
+:::
+
+::: {#exr-factoriel}
+## Pourquoi croiser $k$ facteurs
+
+On étudie $k$ facteurs à deux niveaux avec $N$ observations. *Plan F* : toutes les combinaisons, à parts égales. *Plan S* : un groupe témoin et un groupe par facteur, soit $k+1$ groupes de même taille.
+
+1. Donner la variance de l'effet d'un facteur dans chaque plan.
+2. En déduire le rapport. Application : $k=3$ et $k=5$.
+3. Quelle hypothèse faut-il pour comparer honnêtement les deux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. F : $\frac{4\sigma^2}N$ pour chaque facteur. S : $\frac{2\sigma^2}{N/(k+1)}=\frac{2(k+1)\sigma^2}N$.
+2. $\frac{k+1}2$ : 2 pour trois facteurs, 3 pour cinq. Le plan séparé demande 2 ou 3 fois plus d'observations.
+3. Que les interactions soient faibles : F mesure un effet **moyen**, S un effet en présence du témoin.
+:::
+
+::: {#exr-croisement}
+## Quand l'échelle n'y peut rien
+
+Moyennes : $\mu_{11}=10$, $\mu_{12}=20$, $\mu_{21}=18$, $\mu_{22}=12$. Soit $g$ une fonction strictement croissante.
+
+1. Montrer que les effets du second facteur ont des signes opposés, quel que soit $g$.
+2. En déduire qu'aucune échelle croissante ne supprime cette interaction.
+3. Donner un exemple concret.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $g(20)-g(10)>0$ et $g(12)-g(18)<0$.
+2. Leur différence n'est jamais nulle.
+3. Une langue d'enseignement qui aide les enfants de la ville et gêne ceux du village.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-doublediff}
+## Avant, après, ici, là-bas
+
+Taux de scolarisation : wilaya A (avec programme) 70 % puis 80 % ; wilaya B (sans) 75 % puis 81 %.
+
+1. Calculer la double différence.
+2. Que donneraient « après, A contre B » et « A, avant contre après » ?
+3. Quelle hypothèse permet d'y voir l'effet du programme ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(80-70)-(81-75)=4$ points.
+2. $-1$ point ; $+10$ points. La première oublie que A partait de plus bas, la seconde que tout le monde progressait.
+3. Sans programme, A aurait progressé de 6 points, comme B. Deux dates ne suffisent pas à le vérifier.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Il faut toujours faire varier un seul facteur à la fois.
+2. Des lignes parallèles signifient que l'autre facteur n'a pas d'effet.
+3. Si l'effet est significatif chez les jeunes et pas chez les vieux, il diffère entre les deux.
+4. À taille égale, une interaction est plus difficile à détecter qu'un effet moyen.
+5. Mettre en blocs change l'effet du traitement.
+6. Avec une seule observation par case, on peut tester l'interaction.
+7. Dans un plan déséquilibré, l'ordre des facteurs peut changer les résultats.
+8. Le logarithme peut supprimer une interaction.
+
+**Corrigé.** 1. Faux : croiser est plus efficace, et montre les interactions. 2. Faux : il n'y a pas d'interaction, mais chaque facteur peut agir. 3. Faux : il faut tester la différence. 4. Vrai : erreur-type double. 5. Faux : il change la **précision**. 6. Faux. 7. Vrai. 8. Vrai, si les effets sont multiplicatifs.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Plan $2\times2$, 3 observations par case. Moyennes des cases : $\bar X_{11}=10$, $\bar X_{12}=14$, $\bar X_{21}=16$, $\bar X_{22}=12$. $\mathrm{SCR}=32$.
+
+1. Calculer les moyennes des lignes et des colonnes, puis les trois sommes des carrés. (8 points)
+2. Tester les trois effets. On donne $F_{0{,}95}(1,8)=5{,}32$. (6 points)
+3. Le second facteur est-il « sans effet » ? Dessiner et commenter. (6 points)
+
+**Corrigé.** 1. Lignes 12 et 14 ; colonnes 13 et 13 ; générale 13. $\mathrm{SC}_A=12$ ; $\mathrm{SC}_B=0$ ; $\mathrm{SC}_{AB}=3\times4\times2^2=48$. 2. $\mathrm{CMR}=4$ : $F=3$ ; $0$ ; $12$. Seule l'interaction est établie. 3. Non : il ajoute 4 au premier niveau de A, et retire 4 au second. Les lignes se croisent, et l'effet moyen nul cache deux effets opposés.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Quatre machines, trois opérateurs, une mesure par case. $\mathrm{SCT}=200$, $\mathrm{SC}_{\text{machines}}=60$, $\mathrm{SC}_{\text{opérateurs}}=104$.
+
+1. Dresser le tableau. Tester l'effet des machines, avec $F_{0{,}95}(3,6)=4{,}76$. (3 points)
+2. Refaire le test en ignorant les opérateurs, avec $F_{0{,}95}(3,8)=4{,}07$. (2 points)
+3. Expliquer la différence. Quelle hypothèse a-t-on faite sur l'interaction ? (3 points)
+
+**Exercice 2 (6 points).** Plan $2\times2$ équilibré, $N$ observations, variance $\sigma^2$.
+
+1. Établir les erreurs-types de l'effet moyen et de l'interaction. (4 points)
+2. Une étude a exactement la taille qu'il faut pour l'effet moyen. Quelle taille pour une interaction trois fois plus petite ? (2 points)
+
+**Exercice 3 (6 points).** Une aide est testée en ville et à la campagne. Ville : $+6$ (erreur-type 3). Campagne : $+1$ (erreur-type 3).
+
+1. Calculer les deux valeurs de $t$, puis tester l'interaction. (3 points)
+2. Rédiger une conclusion honnête de trois phrases. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\mathrm{SCR}=36$ à 6 degrés ; $\mathrm{CMR}=6$ ; $F=\frac{20}6=3{,}33<4{,}76$ : on ne rejette pas. 2. $\mathrm{SCR}=140$ à 8 degrés ; $F=\frac{20}{17{,}5}=1{,}14$ : encore moins. 3. Les blocs réduisent l'erreur de $17{,}5$ à 6, sans suffire ici : il faudrait plus d'opérateurs. On a supposé que l'écart entre machines est le même pour tous les opérateurs.
+
+*Exercice 2.* 1. [Proposition @prp-prix]. 2. $4\times9=36$ fois plus.
+
+*Exercice 3.* 1. $2$ et $0{,}33$ ; $\frac5{\sqrt{18}}=1{,}18$. 2. L'aide semble avoir un effet positif en ville. À la campagne, les données sont compatibles avec un effet nul comme avec un effet semblable. On n'a pas établi que les deux effets diffèrent.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la prime au mariage {.unnumbered}
+
+En 1985, une enquête américaine donne le salaire horaire de 534 personnes [@aer]. On croise le sexe et la situation de famille. Salaire **typique** (exponentielle de la moyenne des logarithmes), en dollars, et effectifs :
+
+| | Non mariés | Mariés | Écart |
+|:--|:-:|:-:|:-:|
+| hommes | 7,22 (101) | 9,65 (188) | +34 % |
+| femmes | 6,96 (83) | 6,89 (162) | −1 % |
+
+: {tbl-colwidths="[25,25,25,25]"}
+
+1. Décrire ce tableau en deux phrases. Dessiner les lignes.
+2. L'interaction, sur les logarithmes, vaut $0{,}30$ avec une erreur-type de $0{,}093$. Conclure. Que veut dire $0{,}30$ ?
+3. Un journal titre : « le mariage enrichit les hommes ». Donner deux autres explications.
+4. Les hommes mariés ont 20 ans d'expérience en moyenne, les célibataires 11. Chez les femmes : 20 et 16. Pourquoi est-ce important ?
+5. À études et expérience égales, l'interaction devient $0{,}19$ ($p=0{,}018$). Commenter.
+6. Les effectifs sont inégaux. Quel ordre faut-il choisir dans `anova` pour juger l'interaction ?
+
+**Corrigé.**
+
+1. Chez les célibataires, hommes et femmes gagnent presque autant. Chez les mariés, les hommes gagnent 40 % de plus. Les lignes s'écartent fortement.
+2. $t=3{,}2$, $p=0{,}001$ : l'interaction est établie. $e^{0{,}30}=1{,}35$ : le rapport de salaire entre mariés et célibataires est 1,35 fois plus grand chez les hommes.
+3. Les hommes mieux payés se marient peut-être davantage. Les mariés sont plus âgés. Et la répartition des tâches à la maison peut freiner la carrière des femmes mariées.
+4. Une partie de la « prime » est une prime à l'âge. L'écart d'expérience est plus grand chez les hommes : il fabrique de l'interaction.
+5. Elle diminue d'un tiers, et reste établie, mais moins fermement. D'autres différences non mesurées pourraient la réduire encore.
+6. Elle vient **après** les deux effets principaux ; R le fait toujours. Pour juger le sexe ou le mariage seuls, l'ordre compterait. Et rien ici n'a été tiré au sort : on décrit, on ne prouve pas une cause.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/salaires_1985.csv")
+round(exp(tapply(log(w$salaire), list(w$sexe, w$marie), mean)), 2)
+round(tapply(w$experience, list(w$sexe, w$marie), mean), 1)
+m1 <- lm(log(salaire) ~ sexe * marie, w)
+m2 <- lm(log(salaire) ~ sexe * marie + etudes + experience + I(experience^2), w)
+i <- "sexehomme:marieoui"
+round(rbind(simple = summary(m1)$coef[i, ], a_age_egal = summary(m2)$coef[i, ]), 4)
+# l'ordre des facteurs change leurs sommes, pas celle de l'interaction
+round(cbind(sexe_puis_marie = anova(m1)[1:3, 2],
+            marie_puis_sexe = anova(lm(log(salaire) ~ marie * sexe, w))[c(2, 1, 3), 2]), 3)
+#>        non  oui
+#> femme 6.96 6.89
+#> homme 7.22 9.65
+#>        non  oui
+#> femme 16.2 20.2
+#> homme 10.8 20.3
+#>            Estimate Std. Error t value Pr(>|t|)
+#> simple       0.2993     0.0926  3.2334   0.0013
+#> a_age_egal   0.1946     0.0817  2.3819   0.0176
+#>      sexe_puis_marie marie_puis_sexe
+#> [1,]           7.091           7.191
+#> [2,]           2.837           2.737
+#> [3,]           2.680           2.680
+```
+
+Les lignes du dernier tableau sont, dans l'ordre, le sexe, le mariage et l'interaction. Les deux premières dépendent de l'ordre, un peu ; la troisième, non.
