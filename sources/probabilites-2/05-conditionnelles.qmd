@@ -1,0 +1,804 @@
+# Lois conditionnelles {#sec-conditionnelles}
+
+Au parc de Yellowstone, une éruption du geyser *Old Faithful* vient de finir. Elle a duré 2 minutes. Les visiteurs demandent au garde : « Et la prochaine ? »
+
+S'il ne regarde que l'histogramme des attentes, le garde répond : « Dans 71 minutes, à 14 minutes près. » S'il tient compte de la durée, il répond : « Dans 54 minutes, à 5 minutes près. » Après une éruption de 4 minutes et demie, il dirait : « Dans 80 minutes environ, à 5 minutes près. »
+
+::: {#fig-regression5}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=74mm,xmin=1.4,xmax=5.3,ymin=40,ymax=99,xtick={2,3,4,5},ytick={40,60,80},xlabel={durée de l'éruption $x$ (minutes)},ylabel={attente suivante (minutes)},legend style={draw=none,fill=none,font=\sffamily\footnotesize,at={(.02,.98)},anchor=north west,cells={anchor=west}}]
+\addplot[only marks,mark=*,mark size=1.1pt,bleu,opacity=.4]coordinates{(3.6,79)(1.8,54)(3.333,74)(2.283,62)(4.533,85)(2.883,55)(4.7,88)(3.6,85)(1.95,51)(4.35,85)(1.833,54)(3.917,84)(4.2,78)(1.75,47)(4.7,83)(2.167,52)(1.75,62)(4.8,84)(1.6,52)(4.25,79)(1.8,51)(1.75,47)(3.45,78)(3.067,69)(4.533,74)(3.6,83)(1.967,55)(4.083,76)(3.85,78)(4.433,79)(4.3,73)(4.467,77)(3.367,66)(4.033,80)(3.833,74)(2.017,52)(1.867,48)(4.833,80)(1.833,59)(4.783,90)(4.35,80)(1.883,58)(4.567,84)(1.75,58)(4.533,73)(3.317,83)(3.833,64)(2.1,53)(4.633,82)(2,59)(4.8,75)(4.716,90)(1.833,54)(4.833,80)(1.733,54)(4.883,83)(3.717,71)(1.667,64)(4.567,77)(4.317,81)(2.233,59)(4.5,84)(1.75,48)(4.8,82)(1.817,60)(4.4,92)(4.167,78)(4.7,78)(2.067,65)(4.7,73)(4.033,82)(1.967,56)(4.5,79)(4,71)(1.983,62)(5.067,76)(2.017,60)(4.567,78)(3.883,76)(3.6,83)(4.133,75)(4.333,82)(4.1,70)(2.633,65)(4.067,73)(4.933,88)(3.95,76)(4.517,80)(2.167,48)(4,86)(2.2,60)(4.333,90)(1.867,50)(4.817,78)(1.833,63)(4.3,72)(4.667,84)(3.75,75)(1.867,51)(4.9,82)(2.483,62)(4.367,88)(2.1,49)(4.5,83)(4.05,81)(1.867,47)(4.7,84)(1.783,52)(4.85,86)(3.683,81)(4.733,75)(2.3,59)(4.9,89)(4.417,79)(1.7,59)(4.633,81)(2.317,50)(4.6,85)(1.817,59)(4.417,87)(2.617,53)(4.067,69)(4.25,77)(1.967,56)(4.6,88)(3.767,81)(1.917,45)(4.5,82)(2.267,55)(4.65,90)(1.867,45)(4.167,83)(2.8,56)(4.333,89)(1.833,46)(4.383,82)(1.883,51)(4.933,86)(2.033,53)(3.733,79)(4.233,81)(2.233,60)(4.533,82)(4.817,77)(4.333,76)(1.983,59)(4.633,80)(2.017,49)(5.1,96)(1.8,53)(5.033,77)(4,77)(2.4,65)(4.6,81)(3.567,71)(4,70)(4.5,81)(4.083,93)(1.8,53)(3.967,89)(2.2,45)(4.15,86)(2,58)(3.833,78)(3.5,66)(4.583,76)(2.367,63)(5,88)(1.933,52)(4.617,93)(1.917,49)(2.083,57)(4.583,77)(3.333,68)(4.167,81)(4.333,81)(4.5,73)(2.417,50)(4,85)(4.167,74)(1.883,55)(4.583,77)(4.25,83)(3.767,83)(2.033,51)(4.433,78)(4.083,84)(1.833,46)(4.417,83)(2.183,55)(4.8,81)(1.833,57)(4.8,76)(4.1,84)(3.966,77)(4.233,81)(3.5,87)(4.366,77)(2.25,51)(4.667,78)(2.1,60)(4.35,82)(4.133,91)(1.867,53)(4.6,78)(1.783,46)(4.367,77)(3.85,84)(1.933,49)(4.5,83)(2.383,71)(4.7,80)(1.867,49)(3.833,75)(3.417,64)(4.233,76)(2.4,53)(4.8,94)(2,55)(4.15,76)(1.867,50)(4.267,82)(1.75,54)(4.483,75)(4,78)(4.117,79)(4.083,78)(4.267,78)(3.917,70)(4.55,79)(4.083,70)(2.417,54)(4.183,86)(2.217,50)(4.45,90)(1.883,54)(1.85,54)(4.283,77)(3.95,79)(2.333,64)(4.15,75)(2.35,47)(4.933,86)(2.9,63)(4.583,85)(3.833,82)(2.083,57)(4.367,82)(2.133,67)(4.35,74)(2.2,54)(4.45,83)(3.567,73)(4.5,73)(4.15,88)(3.817,80)(3.917,71)(4.45,83)(2,56)(4.283,79)(4.767,78)(4.533,84)(1.85,58)(4.25,83)(1.983,43)(2.25,60)(4.75,75)(4.117,81)(2.15,46)(4.417,90)(1.817,46)(4.467,74)};
+\addplot[gris,line width=1.1pt,densely dashed,domain=1.5:5.2]{33.474+10.73*x};
+\addplot[orange2,line width=1.5pt,mark=*,mark size=1.8pt]coordinates{(1.731,53.58)(1.876,52.69)(2.162,55.89)(2.638,58.64)(3.558,76.50)(3.963,77.81)(4.250,80.27)(4.530,81.28)(4.831,82.44)};
+\legend{272 éruptions,meilleure droite,moyenne par tranche}
+\end{axis}
+\end{tikzpicture}
+```
+
+Chaque point orange est la moyenne des attentes d'une tranche de durées. Ces moyennes ne suivent pas une droite : elles forment deux paliers.
+:::
+
+Le garde a remplacé **une** loi par une loi **pour chaque** durée. C'est une loi conditionnelle. La courbe orange estime sa moyenne : c'est la **fonction de régression**, l'objet central de l'économétrie et de l'apprentissage supervisé.
+
+Le volume I a défini ces notions pour des variables qui prennent quelques valeurs. Avec une densité, un obstacle apparaît : $P(X=x)=0$. Comment raisonner « sachant $X=x$ » quand cet événement est impossible, ou presque ?
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Couper}\\une tranche de la surface};
+\node[b](s) at (0,0){\textbf{Prévoir}\\la moyenne de la tranche};
+\node[b](r) at (5,0){\textbf{Décomposer}\\expliqué, inexpliqué};
+\node[b](m) at (5,-2.2){\textbf{Renverser}\\Bayes avec des densités};
+\node[b](p) at (0,-2.2){\textbf{Mélanger}\\des lois};
+\node[b](t) at (-5,-2.2){\textbf{Démêler}\\l'algorithme EM};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Couper une surface, puis en recoller les tranches.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="conditionner, renverser, démêler"}
+**1889.** Dans son traité, Joseph Bertrand choisit deux points au hasard sur une sphère, et trouve deux réponses différentes selon la façon de compter [@shafervovk2018].
+
+**1894.** Karl Pearson étudie 1 000 crabes de Naples, mesurés par Weldon. L'histogramme est dissymétrique ; il y ajuste un **mélange** de deux lois normales, et croit voir deux espèces [@mcmaster_crabes].
+
+**1909.** Émile Borel montre où Bertrand s'est trompé : « au hasard sur un grand cercle » n'a pas de sens sans dire comment on y arrive [@shafervovk2018].
+
+**1933.** Andreï Kolmogorov donne la réponse générale : on ne conditionne pas par un événement impossible isolé, mais par une **variable** [@gyenis_borel2017].
+
+**1977.** Arthur Dempster, Nan Laird et Donald Rubin publient l'algorithme **EM**, qui estime un modèle dont une partie des données est cachée [@dempster1977].
+:::
+
+```{=latex}
+\begin{portrait}{mathématicien, ministre et résistant}{EB}{\textbf{Émile Borel}\\1871–1956\\[3pt]Saint-Affrique, Paris}\tcblower
+```
+
+Fils d'un pasteur de l'Aveyron, Borel fonde la théorie de la mesure des ensembles, sur laquelle repose toute la probabilité moderne. Il publie plus de cinquante articles de probabilités, et insiste sur leurs applications. Entre 1921 et 1927, il définit les jeux de stratégie. Il est aussi député, ministre de la Marine en 1925, et fondateur de l'Institut Henri-Poincaré. En 1941, il est emprisonné un mois à Fresnes ; libéré, il aide la Résistance [@mactutor_borel].
+
+**Dans ce chapitre.** Le paradoxe qu'il a mis au clair : l'[exercice @exr-paradoxe] en donne une version dans un carré.
+
+```{=latex}
+\end{portrait}
+```
+
+## Couper une surface {#sec-tranche}
+
+### La densité conditionnelle
+
+On coupe la surface $f(x,y)$ le long d'un $x$ fixé. On obtient une courbe en $y$. Son aire n'est pas 1, mais $f_X(x)$. On divise.
+
+::: {#def-condensite}
+## Densité conditionnelle
+
+Soit $(X,Y)$ de densité $f$, et $x$ tel que $f_X(x)>0$. La **densité conditionnelle** de $Y$ sachant $X=x$ est
+$$f_{Y\mid X}(y\mid x)=\frac{f(x,y)}{f_X(x)}.$$
+On note $P(Y\in B\mid X=x)=\int_Bf_{Y\mid X}(y\mid x)\,dy$.
+:::
+
+C'est bien une densité : positive, d'intégrale $\frac{f_X(x)}{f_X(x)}=1$. Est-ce la bonne définition ? Oui, au sens suivant.
+
+::: {#prp-limite5}
+## Une petite bande autour de $x$
+
+Si $f$ est continue et bornée, si $f(x',y)\le g(y)$ pour $x'$ proche de $x$, avec $g$ d'intégrale finie, et si $f_X(x)>0$, alors
+$$P\big(Y\in B\mid x\le X\le x+h\big)\xrightarrow[h\to0]{}\int_Bf_{Y\mid X}(y\mid x)\,dy.$$
+:::
+
+::: {.proof}
+La probabilité est le quotient de $\int_x^{x+h}\left(\int_Bf(t,y)\,dy\right)dt$ par $\int_x^{x+h}f_X(t)\,dt$. L'hypothèse rend continues en $x$ les deux fonctions intégrées. On divise le haut et le bas par $h$ : ils tendent vers $\int_Bf(x,y)\,dy$ et $f_X(x)$.
+:::
+
+C'est exactement ce que fait le garde : il prend les éruptions d'**environ** 2 minutes.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#prp-chaine}
+## Construire et recoller
+
+1. (Produit) $f(x,y)=f_X(x)\,f_{Y\mid X}(y\mid x)$.
+2. (Probabilités totales) $f_Y(y)=\int f_X(x)\,f_{Y\mid X}(y\mid x)\,dx$.
+3. $X$ et $Y$ sont indépendantes si et seulement si $f_{Y\mid X}(y\mid x)$ ne dépend pas de $x$.
+:::
+
+::: {.proof}
+*Points 1 et 2.* La définition, puis le calcul d'une loi marginale. *Point 3.* Si $f_{Y\mid X}(y\mid x)=h(y)$, alors $f=f_Xh$ : un produit ([théorème @thm-factorisation]). La réciproque est immédiate.
+:::
+
+Le point 1 se lit dans l'autre sens : on peut **fabriquer** une loi jointe en deux étapes. On tire $X$, puis $Y$ selon une loi qui dépend de $X$. La plupart des modèles s'écrivent ainsi.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-tranche}
+## Deux coupes à la main
+
+Reprenons $f(x,y)=x+y$ sur $[0,1]^2$, avec $f_X(x)=x+\frac12$. Donner la densité de $Y$ sachant $X=x$, puis $P\left(Y>\frac12\mid X=0\right)$ et $P\left(Y>\frac12\mid X=1\right)$.
+:::
+
+**Résolution.** $f_{Y\mid X}(y\mid x)=\dfrac{x+y}{x+\frac12}$ sur $[0,1]$. Pour $x=0$ : $2y$, et la probabilité est $1-\frac14=0{,}75$. Pour $x=1$ : $\frac23(1+y)$, et $\frac23\left(\frac12+\frac38\right)=\frac7{12}\approx0{,}58$. Quand $X$ est petit, $Y$ a tendance à être grand : c'est la corrélation négative trouvée au chapitre 4.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {.attention titre="« sachant » demande une direction"}
+Soit $X$ et $Y$ indépendantes et uniformes sur $[0,1]$. Quelle est la loi de $X$ « sachant que $X=Y$ » ? Si l'on comprend $Y-X=0$, on prend une bande de largeur constante autour de la diagonale, et $X$ est uniforme. Si l'on comprend $\frac YX=1$, on prend un petit angle, plus large loin de l'origine, et $X$ a pour densité $2x$. Le même événement, deux réponses ([exercice @exr-paradoxe]).
+
+L'événement $X=Y$ a une probabilité nulle : il ne suffit pas. Il faut dire **quelle variable** on a observée.
+:::
+
+## Prévoir {#sec-prevoir5}
+
+### L'espérance conditionnelle
+
+::: {#def-espcond5}
+## Fonction de régression
+
+Si $E(|Y|)$ est finie, on pose $h(x)=E(Y\mid X=x)=\int y\,f_{Y\mid X}(y\mid x)\,dy$. La variable aléatoire $h(X)$ est l'**espérance conditionnelle** $E(Y\mid X)$. De même, $V(Y\mid X=x)$ est la variance de la loi conditionnelle.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#thm-regression}
+## La meilleure prévision
+
+1. $E\big(E(Y\mid X)\big)=E(Y)$ et $E\big(g(X)Y\big)=E\big(g(X)E(Y\mid X)\big)$.
+2. Si $E(Y^2)$ est finie, $E(Y\mid X)$ est, parmi **toutes** les fonctions de $X$, celle qui minimise $E\big[(Y-g(X))^2\big]$.
+3. $V(Y)=\underbrace{V\big(E(Y\mid X)\big)}_{\text{expliquée}}+\underbrace{E\big(V(Y\mid X)\big)}_{\text{inexpliquée}}$.
+:::
+
+::: {.proof}
+*Point 1.* $E\big(g(X)Y\big)=\iint g(x)\,y\,f_X(x)f_{Y\mid X}(y\mid x)\,dy\,dx=\int g(x)h(x)f_X(x)\,dx$. *Points 2 et 3.* La démonstration du volume I n'utilisait que le point 1 : elle s'applique mot pour mot.
+:::
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-regression5}
+## Une courbe, pas une droite
+
+Pour $f(x,y)=x+y$ sur $[0,1]^2$, calculer $E(Y\mid X=x)$. La comparer à la meilleure droite, de pente $-\frac1{11}$.
+:::
+
+**Résolution.** On a $\int_0^1y(x+y)\,dy=\frac x2+\frac13$. On divise par $x+\frac12$, puis on multiplie en haut et en bas par 6 : $h(x)=\frac{3x+2}{6x+3}$. Ainsi, $h(0)=\frac23$ et $h(1)=\frac59$ : la courbe descend de $0{,}11$. La droite descend de $0{,}09$ : elle résume une hyperbole très plate. Ici, la différence compte peu. Pour le geyser, elle compte.
+
+### Le geyser : trois façons de prévoir
+
+Comparons trois prévisions de l'attente : la moyenne générale ; la meilleure droite ; et la moyenne des éruptions voisines, qui estime $h$ sans supposer sa forme. Pour être honnête, on apprend sur une moitié des données et l'on juge sur l'autre.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+g <- read.csv("donnees/geyser.csv")
+voisins <- function(x0, d, k = 25) mean(d$attente[order(abs(d$duree - x0))[1:k]])
+epreuve <- function() {
+  i <- sample(nrow(g), nrow(g) / 2); a <- g[i, ]; b <- g[-i, ]     # apprendre, juger
+  droite <- predict(lm(attente ~ duree, a), b)
+  proches <- sapply(b$duree, voisins, d = a)
+  ecart <- function(p) sqrt(mean((b$attente - p)^2))
+  c(moyenne = ecart(mean(a$attente)), droite = ecart(droite), voisins = ecart(proches))
+}
+set.seed(1909)
+round(rowMeans(replicate(400, epreuve())), 2)                      # erreur, minutes
+round(sapply(c(2, 3, 4.5), voisins, d = g), 1)                     # trois durees
+round(1 - 5.89^2 / 13.57^2, 2)                                     # R2 de la droite
+#> moyenne  droite voisins
+#>   13.65    5.94    5.76
+#> [1] 54.0 68.2 79.8
+#> [1] 0.81
+```
+
+Connaître la durée divise l'erreur par plus de deux. Les voisins font un peu mieux que la droite ($5{,}76$ contre $5{,}94$ minutes) : ils ont vu les deux paliers. Le gain est modeste, car la droite passe tout près des deux nuages. Elle se trompe surtout entre les deux, vers 3 minutes, où il y a peu d'éruptions.
+
+::: {.application titre="ce qu'apprend un réseau de neurones"}
+Entraîner un modèle à minimiser l'erreur quadratique, c'est approcher la fonction $h(x)=E(Y\mid X=x)$. Une droite, un arbre, la moyenne des voisins, un réseau profond : seule change la famille de fonctions où l'on cherche. Aucun ne peut descendre sous $E\big(V(Y\mid X)\big)$, l'erreur **irréductible**.
+
+Un modèle de langue, lui, apprend une **loi** conditionnelle entière : celle du mot suivant, sachant les mots précédents. La formule de la chaîne $f(x_1,\dots,x_n)=f(x_1)f(x_2\mid x_1)\cdots f(x_n\mid x_1,\dots,x_{n-1})$ fait le reste.
+:::
+
+## Renverser : Bayes avec des densités {#sec-bayes5}
+
+### La formule
+
+On connaît la loi des données **sachant** un paramètre. On veut la loi du paramètre **sachant** les données.
+
+::: {#thm-bayes5}
+## Formule de Bayes continue
+
+Soit $\Theta$ un paramètre inconnu, de densité $\pi$ (la loi **a priori**), et $D$ des données, de densité ou de probabilité $f(d\mid\theta)$ sachant $\Theta=\theta$. La loi de $\Theta$ sachant $D=d$ (la loi **a posteriori**) a pour densité
+$$\pi(\theta\mid d)=\frac{\pi(\theta)\,f(d\mid\theta)}{\int\pi(t)\,f(d\mid t)\,dt}.$$
+:::
+
+::: {.proof}
+Le numérateur est la densité jointe de $(\Theta,D)$, d'après la [proposition @prp-chaine]. Le dénominateur est la loi marginale de $D$ en $d$, supposée non nulle. Quand $D$ est discrète, les sommes remplacent les intégrales en $d$.
+:::
+
+Le dénominateur ne dépend pas de $\theta$. On écrit donc : **a posteriori $\propto$ a priori $\times$ vraisemblance**, où $\propto$ signifie « proportionnel à ». Il reste à reconnaître la loi.
+
+### Deux couples qui vont bien ensemble
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#prp-conjuguees}
+## Bêta et binomiale, gamma et Poisson
+
+1. Si $\Theta$ suit la loi bêta de paramètres $a,b$, et si, sachant $\Theta=p$, on observe $k$ succès en $n$ essais indépendants de probabilité $p$, alors $\Theta$ suit a posteriori la loi bêta de paramètres $a+k$ et $b+n-k$.
+2. Si $\Lambda$ suit la loi gamma de forme $a$ et de taux $b$, et si, sachant $\Lambda=\lambda$, on compte $k$ événements pendant une durée $t$ (loi de Poisson de moyenne $\lambda t$), alors $\Lambda$ suit a posteriori la loi gamma de forme $a+k$ et de taux $b+t$.
+:::
+
+::: {.proof}
+*Point 1.* $p^{a-1}(1-p)^{b-1}\times p^k(1-p)^{n-k}=p^{a+k-1}(1-p)^{b+n-k-1}$. *Point 2.* $\lambda^{a-1}e^{-b\lambda}\times(\lambda t)^ke^{-\lambda t}$ est proportionnel à $\lambda^{a+k-1}e^{-(b+t)\lambda}$.
+:::
+
+Les paramètres se lisent comme des **observations imaginaires** : une loi bêta de paramètres $a$ et $b$ vaut $a$ succès et $b$ échecs déjà vus. Les données s'y ajoutent. L'espérance a posteriori est une moyenne pondérée entre l'a priori et la fréquence observée :
+$$\frac{a+k}{a+b+n}=\frac{a+b}{a+b+n}\cdot\frac a{a+b}+\frac n{a+b+n}\cdot\frac kn.$$
+
+::: {#exm-defauts}
+## Deux pièces défectueuses
+
+Un nouveau fournisseur livre 20 pièces ; 2 sont défectueuses. On ne savait rien de lui : a priori uniforme sur $[0,1]$. Donner la loi a posteriori de la part $\Theta$ de pièces défectueuses, son espérance, et la probabilité que la pièce suivante soit défectueuse.
+:::
+
+**Résolution.** L'a priori uniforme est la loi bêta de paramètres 1 et 1. A posteriori : bêta de paramètres 3 et 19, d'espérance $\frac3{22}\approx0{,}136$. La probabilité que la pièce suivante soit défectueuse est $E(\Theta\mid D)$, par la formule des probabilités totales : $0{,}136$ aussi. C'est un peu plus que la fréquence $0{,}10$, car l'a priori comptait une pièce de chaque sorte.
+
+::: {#fig-bayes5}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=62mm,xmin=0,xmax=.5,ymin=0,ymax=20,xtick={0,.1,...,.5},xticklabels={0,{0,1},{0,2},{0,3},{0,4},{0,5}},ytick=\empty,xlabel={part $p$ de pièces défectueuses},ylabel={densité},samples=160,legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}}]
+\addplot[gris,line width=1.1pt,densely dashed,domain=0:.5]{1};
+\addplot[bleu,line width=1.4pt,domain=0:.5]{3990*x^2*(1-x)^18};
+\addplot[orange2,line width=1.4pt,domain=.001:.4]{exp(67.9516+20*ln(x)+180*ln(1-x))};
+\legend{avant les données,2 sur 20,20 sur 200}
+\end{axis}
+\end{tikzpicture}
+```
+
+Ce que l'on sait du fournisseur. Avec la même fréquence de 10 %, dix fois plus de pièces donnent une réponse environ trois fois plus précise.
+:::
+
+### Les mines avant et après 1890
+
+Au chapitre 2, on a coupé les catastrophes minières en deux périodes. De 1852 à 1889, on en compte 119 en 38 ans ; de 1890 à 1961, 67 en 72 ans. On prend un a priori vague, gamma de forme 1 et de taux 1 : une catastrophe imaginaire en un an.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+```r
+date <- read.csv("donnees/mines.csv")$date
+compte <- function(debut, fin) sum(date >= debut & date < fin)
+k <- c(avant = compte(1852, 1890), apres = compte(1890, 1962)); t <- c(38, 72)
+forme <- 1 + k; taux <- 1 + t
+round(cbind(k, t, moyenne = forme / taux, bas = qgamma(0.025, forme, taux), haut = qgamma(0.975, forme, taux)), 2)
+set.seed(1890)
+avant <- rgamma(1e5, forme[1], taux[1]); apres <- rgamma(1e5, forme[2], taux[2])
+rapport <- apres / avant
+round(c(rapport_moyen = mean(rapport), P_moitie = mean(rapport < 1/2), P_tiers = mean(rapport < 1/3)), 3)
+#>         k  t moyenne  bas haut
+#> avant 119 38    3.08 2.55 3.65
+#> apres  67 72    0.93 0.72 1.17
+#> rapport_moyen      P_moitie       P_tiers
+#>         0.305         1.000         0.742
+```
+
+Les deux intervalles sont loin l'un de l'autre. Le rythme a été divisé par trois environ. Il a au moins baissé de moitié, presque à coup sûr ; divisé par trois ou plus, avec une probabilité de $0{,}74$. (La date de 1890 a été choisie en regardant les données : la vraie certitude est un peu moindre.)
+
+C'est la force de cette méthode : elle répond directement à la question posée, « le risque a-t-il été divisé par deux ? », par une probabilité. Son prix est l'a priori, qu'il faut choisir et **avouer**.
+
+## Mélanger {#sec-melange}
+
+### Une variable cachée
+
+::: {#def-melange}
+## Mélange de lois
+
+On tire d'abord une variable cachée $Z$, qui vaut $j$ avec la probabilité $p_j$ ; puis $X$ selon une densité $f_j$. La loi de $X$ est un **mélange**, de densité
+$$f(x)=p_1f_1(x)+\dots+p_Jf_J(x).$$
+:::
+
+::: {#prp-melange}
+## Moyenne, variance, et retour à la source
+
+Soit $m_j$ et $\sigma_j^2$ l'espérance et la variance de $f_j$.
+
+1. $E(X)=\sum_jp_jm_j=m$ et $V(X)=\sum_jp_j\sigma_j^2+\sum_jp_j(m_j-m)^2$.
+2. $P(Z=j\mid X=x)=\dfrac{p_jf_j(x)}{f(x)}$.
+:::
+
+::: {.proof}
+*Point 1.* Espérance totale et décomposition de la variance, avec $E(X\mid Z=j)=m_j$ et $V(X\mid Z=j)=\sigma_j^2$. *Point 2.* Formule de Bayes.
+:::
+
+Attention à ne pas confondre : un **mélange** choisit une loi ; une **somme** additionne des variables. Le mélange de deux lois normales n'est pas normal ; il peut avoir deux bosses.
+
+::: {#fig-melange5}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.52\linewidth,height=62mm,xmin=38,xmax=102,ymin=0,ymax=.05,xtick={40,60,80,100},ytick={0,.02,.04},yticklabels={0,{0,02},{0,04}},scaled y ticks=false,title={\sffamily\small\bfseries Deux lois normales},xlabel={attente (minutes)},samples=140,domain=38:102]
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:40,0)rectangle(axis cs:45,0.0007);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:45,0)rectangle(axis cs:50,0.0147);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:50,0)rectangle(axis cs:55,0.0235);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:55,0)rectangle(axis cs:60,0.0176);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:60,0)rectangle(axis cs:65,0.0125);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:65,0)rectangle(axis cs:70,0.0066);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:70,0)rectangle(axis cs:75,0.0169);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:75,0)rectangle(axis cs:80,0.0397);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:80,0)rectangle(axis cs:85,0.0419);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:85,0)rectangle(axis cs:90,0.0169);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:90,0)rectangle(axis cs:95,0.0081);
+\draw[fill=bleuclair,draw=gris,line width=.3pt](axis cs:95,0)rectangle(axis cs:100,0.0007);
+\addplot[bleu,line width=1.2pt]{.3609*exp(-((x-54.61)^2)/(2*5.871^2))/(5.871*sqrt(2*pi))};
+\addplot[orange2,line width=1.2pt]{.6391*exp(-((x-80.09)^2)/(2*5.868^2))/(5.868*sqrt(2*pi))};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(15mm,0)$)},width=.46\linewidth,height=62mm,xmin=38,xmax=102,ymin=0,ymax=1.06,xtick={40,60,80,100},ytick={0,.5,1},yticklabels={0,{0,5},1},title={\sffamily\small\bfseries Probabilité du groupe long},xlabel={attente (minutes)},samples=140,domain=38:102]
+\addplot[encre,line width=1.4pt]{1/(1+(.3609/5.871*exp(-((x-54.61)^2)/(2*5.871^2)))/(.6391/5.868*exp(-((x-80.09)^2)/(2*5.868^2))))};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les attentes du geyser, vues comme un mélange de 36 % d'attentes courtes et de 64 % de longues. À droite, la formule de Bayes classe chaque attente ; le doute ne porte que sur quelques valeurs, autour de 66 minutes.
+:::
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-melange5}
+## Le geyser en cinq nombres
+
+Le mélange de la @fig-melange5 a pour paramètres $p=0{,}361$, $m_1=54{,}6$, $m_2=80{,}1$ et $\sigma_1=\sigma_2=5{,}87$. Retrouver la moyenne et l'écart-type de l'attente. Quelle part de la variance vient de l'écart entre les deux groupes ?
+:::
+
+**Résolution.** $m=0{,}361\times54{,}6+0{,}639\times80{,}1\approx70{,}9$. La variance dans les groupes est $5{,}87^2\approx34{,}5$ ; entre les groupes, $0{,}361\times0{,}639\times25{,}5^2\approx150$. Total : $184{,}5$, donc un écart-type de $13{,}6$ : les valeurs observées. Les groupes expliquent $\frac{150}{184{,}5}\approx81$ % de la variance. Cinq nombres trouvés **sans regarder les durées** racontent la même histoire qu'elles.
+
+### Mélanger une infinité de lois
+
+La variable cachée peut être continue. Le mélange s'écrit alors $f(x)=\int f(x\mid\theta)\pi(\theta)\,d\theta$. C'est le cas dès que les individus **diffèrent** : chaque assuré a son propre risque d'accident, chaque chômeur ses propres chances.
+
+::: {#prp-surdispersion}
+## La surdispersion
+
+Si, sachant $\Lambda=\lambda$, $N$ suit la loi de Poisson de moyenne $\lambda$, alors $E(N)=E(\Lambda)$ et $V(N)=E(\Lambda)+V(\Lambda)$.
+:::
+
+::: {.proof}
+$E(N\mid\Lambda)=V(N\mid\Lambda)=\Lambda$. On applique la décomposition de la variance.
+:::
+
+Pour une loi de Poisson, la variance égale la moyenne. Si elle la dépasse, c'est le signe que le risque **varie**. Les mines le montrent : sur 110 années entières, la moyenne est de $1{,}69$ catastrophe par an et la variance de $2{,}67$. En séparant avant et après 1890, l'excès disparaît presque : moyennes $3{,}13$ et $0{,}93$, variances $2{,}59$ et $1{,}04$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {.attention titre="l'illusion du vieillissement"}
+On suit des chômeurs. Au début, 20 % trouvent un emploi chaque mois ; après un an, 5 % seulement. On conclut que le chômage **use** les gens. Peut-être. Mais il suffit que les chômeurs soient différents dès le départ : ceux qui ont de bonnes chances partent les premiers, et il ne reste que les autres. Aucun individu n'a changé ; c'est le **groupe** qui a changé. L'[exercice @exr-chomage] fait le calcul. Démêler ces deux explications est l'un des problèmes les plus difficiles de l'économie du travail.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1977)
+n = 1_000_000
+taux = rng.gamma(2, 1 / 10, n)                     # un taux constant par personne
+duree = rng.exponential(1 / taux)                  # duree de chomage, en mois
+for mois in (0, 6, 12, 24):
+    reste = duree > mois
+    sortie = (duree[reste] <= mois + 1).mean()
+    print("%2d mois : restent %5.1f %%  sortent %4.1f %%  taux moyen %.3f"
+          % (mois, 100 * reste.mean(), 100 * sortie, taux[reste].mean()))
+#>  0 mois : restent 100.0 %  sortent 17.3 %  taux moyen 0.200
+#>  6 mois : restent  39.1 %  sortent 11.4 %  taux moyen 0.125
+#> 12 mois : restent  20.6 %  sortent  8.4 %  taux moyen 0.091
+#> 24 mois : restent   8.7 %  sortent  5.8 %  taux moyen 0.059
+```
+
+Dans cette simulation, **personne** ne change : chacun garde le même taux de sortie du début à la fin. Pourtant, le taux de sortie du groupe est divisé par trois en deux ans.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Pour... | on... |
+|:--|:--|
+| trouver la loi de $Y$ sachant $X=x$ | divise $f(x,y)$ par $f_X(x)$ ([définition @def-condensite]) |
+| fabriquer un couple | tire $X$, puis $Y$ sachant $X$ ([proposition @prp-chaine]) |
+| prévoir au mieux $Y$ avec $X$ | calcule $E(Y\mid X=x)$ ([théorème @thm-regression]) |
+| calculer une espérance en deux étapes | moyenne les espérances conditionnelles |
+| calculer une variance en deux étapes | ajoute l'expliquée et l'inexpliquée ([théorème @thm-regression]) |
+| apprendre un paramètre | multiplie l'a priori par la vraisemblance ([théorème @thm-bayes5]) |
+| mettre à jour une proportion, un rythme | ajoute les données aux paramètres ([proposition @prp-conjuguees]) |
+| décrire une population en groupes | écrit un mélange ([définition @def-melange]) |
+| deviner le groupe d'un individu | applique Bayes ([proposition @prp-melange]) |
+
+: {tbl-colwidths="[40,60]"}
+
+::: {.retenir titre="devant un « sachant que »"}
+**Qui est fixé**, qui est encore au hasard ? **Comment** l'information a-t-elle été obtenue ? Y a-t-il une variable **cachée** qui trie les individus ?
+:::
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer
+
+::: {#exr-tranche5}
+## Couper un triangle
+
+Soit $f(x,y)=8xy$ si $0<y<x<1$, et 0 ailleurs. On rappelle que $f_X(x)=4x^3$.
+
+1. Donner la densité de $Y$ sachant $X=x$.
+2. Calculer $E(Y\mid X=x)$, puis retrouver $E(Y)$.
+3. Calculer $P\left(Y>\frac14\mid X=\frac12\right)$.
+:::
+
+**Solution.**
+
+1. $\frac{8xy}{4x^3}=\frac{2y}{x^2}$ sur $]0,x[$.
+2. $\int_0^x\frac{2y^2}{x^2}dy=\frac{2x}3$. $E(Y)=\frac23E(X)=\frac23\times\frac45=\frac8{15}$.
+3. $1-\frac{(1/4)^2}{(1/2)^2}=\frac34$.
+
+::: {#exr-baton}
+## Casser deux fois un bâton
+
+On casse un bâton de longueur 1 en un point uniforme, et l'on garde le morceau de gauche, de longueur $X$. On le casse de même ; il reste $Y$.
+
+1. Écrire la loi de $Y$ sachant $X=x$. En déduire $E(Y)$ et $V(Y)$ **sans** calculer la loi de $Y$.
+2. Trouver la densité de $Y$.
+:::
+
+**Solution.**
+
+1. Uniforme sur $[0,x]$. $E(Y)=E\left(\frac X2\right)=\frac14$. $V(Y)=E\left(\frac{X^2}{12}\right)+V\left(\frac X2\right)=\frac1{36}+\frac1{48}=\frac7{144}$.
+2. $f(x,y)=\frac1x$ pour $0<y<x<1$ : $f_Y(y)=\int_y^1\frac{dx}x=-\ln y$ sur $]0,1[$.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-machines5}
+## Deux sortes de composants
+
+60 % des composants viennent de l'usine A, et leur durée de vie est exponentielle de moyenne 5 ans. Les autres viennent de B, avec une moyenne de 2 ans.
+
+1. Calculer la probabilité qu'un composant dure plus de 5 ans.
+2. Un composant a duré plus de 5 ans. Quelle est la probabilité qu'il vienne de A ?
+3. Un composant est tombé en panne **exactement** à 5 ans. Même question.
+:::
+
+**Solution.**
+
+1. $0{,}6e^{-1}+0{,}4e^{-2{,}5}\approx0{,}221+0{,}033=0{,}254$.
+2. $\frac{0{,}221}{0{,}254}\approx0{,}87$.
+3. On utilise les densités : $\frac{0{,}6\times0{,}2\,e^{-1}}{0{,}6\times0{,}2\,e^{-1}+0{,}4\times0{,}5\,e^{-2{,}5}}\approx0{,}73$. Une panne à 5 ans est moins favorable à A que d'avoir survécu.
+
+::: {#exr-satisfaits}
+## Apprendre une proportion
+
+Sur 25 clients interrogés, 18 sont satisfaits.
+
+1. Avec un a priori uniforme, donner la loi a posteriori de la part de satisfaits et son espérance.
+2. Quelle est la probabilité que les deux clients suivants soient **tous deux** satisfaits ?
+3. Reprendre la question 1 avec un a priori bêta de paramètres 10 et 10. Qu'exprime-t-il ?
+:::
+
+**Solution.**
+
+1. Bêta de paramètres 19 et 8 ; $\frac{19}{27}\approx0{,}70$.
+2. $E(\Theta^2)=\frac{19\times20}{27\times28}\approx0{,}503$. C'est plus que $0{,}70^2\approx0{,}495$ : le premier client satisfait renforce la confiance pour le second.
+3. Bêta de paramètres 28 et 17, d'espérance $0{,}62$. On était assez convaincu, avant l'enquête, que la part était voisine d'un demi : cela vaut 20 clients imaginaires.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-pannes5}
+## Un serveur qui tombe
+
+Le nombre de pannes d'un serveur suit un modèle de Poisson de rythme $\Lambda$ par mois, d'a priori gamma de forme 4 et de taux 2.
+
+1. Quel rythme attend-on a priori ?
+2. On observe 9 pannes en 3 mois. Donner la loi a posteriori, son espérance et son écart-type.
+3. Quelle est la probabilité de n'avoir aucune panne le mois prochain ?
+:::
+
+**Solution.**
+
+1. 2 pannes par mois.
+2. Gamma de forme 13 et de taux 5 : $2{,}6$ et $\frac{\sqrt{13}}5\approx0{,}72$.
+3. $E(e^{-\Lambda})=\left(\frac5{5+1}\right)^{13}\approx0{,}093$. Avec le seul rythme moyen, on aurait dit $e^{-2{,}6}\approx0{,}074$ : oublier l'incertitude sur $\Lambda$ rend trop sûr de soi.
+
+### Interpréter
+
+::: {#exr-depense}
+## Un nuage en éventail
+
+On suppose que la dépense annuelle de loisirs $Y$ d'un ménage de revenu $x$ a pour moyenne $0{,}08x$ et pour écart-type $0{,}03x$ (exemple construit).
+
+1. Dessiner l'allure du nuage. Quelle hypothèse courante est fausse ?
+2. Pour qui la prévision est-elle la plus précise en dinars ? En proportion ?
+3. Que donnerait le passage aux logarithmes ?
+:::
+
+**Solution.**
+
+1. Un éventail qui s'ouvre. La variance conditionnelle n'est pas constante : c'est l'**hétéroscédasticité**.
+2. En dinars, pour les ménages modestes. En proportion, elle est la même pour tous.
+3. Un nuage d'épaisseur à peu près constante, car l'écart est proportionnel au niveau.
+
+::: {#exr-bonus}
+## Le bon conducteur
+
+Un assureur suppose que le nombre annuel d'accidents d'un conducteur suit une loi de Poisson, de rythme $\Lambda$ propre à chacun, et que $\Lambda$ suit dans la population une loi gamma de forme 1 et de taux 10.
+
+1. Quel est le nombre moyen d'accidents par an ?
+2. Un conducteur a eu 1 accident en 3 ans, un autre aucun. Quel nombre attend-on pour chacun l'année suivante ?
+3. Le premier proteste : « Un accident, c'est la malchance ! » A-t-il raison ?
+:::
+
+**Solution.**
+
+1. $0{,}1$.
+2. A posteriori, gamma de formes 2 et 1 et de taux 13 : $\frac2{13}\approx0{,}154$ et $\frac1{13}\approx0{,}077$. L'un paiera le double de l'autre.
+3. En partie. L'accident lui-même est un hasard ; mais il **renseigne** un peu sur le rythme, car les conducteurs risqués en ont plus souvent. La formule de Bayes dose exactement la part de l'information et celle de la malchance.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-hopital}
+## Le meilleur petit hôpital
+
+Un classement compare la part d'opérations réussies. En tête : un petit hôpital, avec 8 réussites sur 8. En queue : un autre petit hôpital, avec 5 sur 8. Les grands sont au milieu, vers 88 %.
+
+1. Pourquoi les petits occupent-ils les deux extrémités ?
+2. On prend pour a priori la loi bêta de paramètres 44 et 6. Corriger les deux petits, et un grand qui a réussi 890 opérations sur 1 000.
+3. Quel est le nouveau premier ?
+:::
+
+**Solution.**
+
+1. Une fréquence calculée sur 8 cas varie beaucoup : le hasard suffit à la pousser en haut ou en bas.
+2. $\frac{52}{58}\approx0{,}897$ ; $\frac{49}{58}\approx0{,}845$ ; $\frac{934}{1\,050}\approx0{,}890$.
+3. Le petit hôpital reste premier, mais de très peu : on ne peut plus rien conclure. On dit que les estimations sont **rétrécies** vers la moyenne, d'autant plus que l'on a peu de données. C'est l'idée des modèles à effets aléatoires.
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-paradoxe] | Jacobien | Le paradoxe de Borel et Kolmogorov |
+| [-@exr-chomage] | Mélange continu | Une usure qui n'existe pas |
+| [-@exr-negbin] | Gamma et Poisson | La loi binomiale négative |
+| [-@exr-mediane5] | Perte absolue | La régression médiane et quantile |
+| [-@exr-regle] | Bayes uniforme | Tous les scores également probables |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-paradoxe}
+## Un événement, deux lois
+
+$X$ et $Y$ sont indépendantes et uniformes sur $[0,1]$.
+
+1. On pose $D=Y-X$. Trouver la densité de $(X,D)$, puis la loi de $X$ sachant $D=0$.
+2. On pose $Q=\frac YX$. Trouver la densité de $(X,Q)$, puis la loi de $X$ sachant $Q=1$.
+3. Les événements $\{D=0\}$ et $\{Q=1\}$ sont les mêmes. Expliquer.
+:::
+
+**Solution.**
+
+1. $y=x+d$, de jacobien 1 : densité 1 pour $0\le x\le1$ et $0\le x+d\le1$. Pour $d=0$ : uniforme sur $[0,1]$.
+2. $y=qx$, de jacobien $x$ : densité $x$ pour $0\le x\le1$ et $0\le qx\le1$. Pour $q=1$ : la densité est proportionnelle à $x$, donc $2x$.
+3. La loi conditionnelle est une limite de bandes. $|Y-X|<h$ est une bande de largeur constante ; $\left|\frac YX-1\right|<h$ est un coin, de largeur proportionnelle à $x$. Un événement de probabilité nulle ne dit pas par où l'on y arrive.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-chomage}
+## L'usure qui n'existe pas
+
+Chaque chômeur a un taux de sortie $\Lambda$ constant dans le temps ; sachant $\Lambda=\lambda$, sa durée de chômage $T$ est exponentielle de paramètre $\lambda$. Dans la population, $\Lambda$ suit la loi gamma de forme $a$ et de taux $b$.
+
+1. Montrer que $P(T>t)=\left(\dfrac b{b+t}\right)^a$. Reconnaître le type de queue.
+2. Calculer le taux de sortie du **groupe**, $h(t)=\dfrac{f_T(t)}{P(T>t)}$. Comment varie-t-il ?
+3. Trouver la loi de $\Lambda$ sachant $T>t$, et retrouver $h(t)$.
+4. Que faudrait-il observer pour distinguer cette explication d'une véritable usure ?
+:::
+
+**Solution.**
+
+1. $E\left(e^{-\Lambda t}\right)=\left(\frac b{b+t}\right)^a$. C'est une queue de type Pareto : elle décroît comme $t^{-a}$. Mélanger des lois à queue fine peut donner une queue épaisse.
+2. $h(t)=\frac a{b+t}$ : il **diminue**, alors qu'il est constant pour chaque personne.
+3. $\pi(\lambda\mid T>t)\propto\lambda^{a-1}e^{-b\lambda}e^{-\lambda t}$ : gamma de forme $a$ et de taux $b+t$, d'espérance $\frac a{b+t}=h(t)$. Le groupe s'appauvrit en personnes à fort taux.
+4. Plusieurs épisodes de chômage pour une **même** personne : si elle sort toujours vite, ou toujours lentement, c'est une différence entre personnes.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-negbin}
+## La loi binomiale négative
+
+Sachant $\Lambda=\lambda$, $N$ suit la loi de Poisson de moyenne $\lambda$ ; $\Lambda$ suit la loi gamma de forme $a$ et de taux $b$.
+
+1. Montrer que $P(N=k)=\dfrac{\Gamma(a+k)}{\Gamma(a)\,k!}\left(\dfrac b{b+1}\right)^a\left(\dfrac1{b+1}\right)^k$.
+2. Reconnaître la loi pour $a=1$.
+3. Sur les mines, la moyenne annuelle est $1{,}69$ et la variance $2{,}67$. Estimer $a$ et $b$.
+:::
+
+**Solution.**
+
+1. $\int_0^\infty\frac{\lambda^ke^{-\lambda}}{k!}\cdot\frac{b^a\lambda^{a-1}e^{-b\lambda}}{\Gamma(a)}d\lambda=\frac{b^a}{k!\,\Gamma(a)}\cdot\frac{\Gamma(a+k)}{(b+1)^{a+k}}$.
+2. Une loi géométrique, comptée à partir de 0.
+3. $\frac ab=1{,}69$ et $\frac ab+\frac a{b^2}=2{,}67$ : $\frac{1{,}69}b=0{,}98$, donc $b\approx1{,}72$ et $a\approx2{,}9$.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mediane5}
+## Changer de perte, changer de réponse
+
+Soit $Y$ de densité $f$ et d'espérance finie, et $0<\tau<1$. On perd $\tau\,(y-c)$ si $y>c$, et $(1-\tau)(c-y)$ si $y\le c$.
+
+1. Écrire la perte moyenne $L(c)$ et montrer que $L'(c)=F(c)-\tau$.
+2. En déduire que la meilleure prévision est le quantile d'ordre $\tau$. Que trouve-t-on pour $\tau=\frac12$ ?
+3. Un vendeur perd 3 dinars par article manquant et 1 dinar par article invendu. Combien doit-il commander ?
+4. Comment prévoir le quantile de $Y$ **sachant** $X$ ?
+:::
+
+**Solution.**
+
+1. $L(c)=\tau\int_c^\infty(y-c)f(y)\,dy+(1-\tau)\int_{-\infty}^c(c-y)f(y)\,dy$, donc $L'(c)=-\tau(1-F(c))+(1-\tau)F(c)=F(c)-\tau$.
+2. $L$ décroît tant que $F(c)<\tau$, puis croît. Pour $\tau=\frac12$ : la médiane.
+3. Avec $\tau=\frac3{3+1}$ : le quantile d'ordre $0{,}75$ de la demande.
+4. En minimisant cette perte sur des fonctions de $X$ : c'est la **régression quantile**. Elle décrit toute la loi conditionnelle, pas seulement sa moyenne.
+
+::: {#exr-regle}
+## Tous les scores également probables
+
+$\Theta$ est uniforme sur $[0,1]$. Sachant $\Theta=p$, on fait $n$ essais indépendants de probabilité $p$, et $N$ est le nombre de succès.
+
+1. Montrer que $P(N=k)=\frac1{n+1}$ pour $k=0,\dots,n$.
+2. Sachant que les $n$ essais ont réussi, quelle est la probabilité que le suivant réussisse ?
+3. Un pont a tenu 1 000 jours. Peut-on dire qu'il tiendra demain avec la probabilité $\frac{1\,001}{1\,002}$ ?
+:::
+
+**Solution.**
+
+1. $\binom nk\int_0^1p^k(1-p)^{n-k}dp=\binom nk\frac{k!\,(n-k)!}{(n+1)!}=\frac1{n+1}$.
+2. A posteriori, bêta de paramètres $n+1$ et 1, d'espérance $\frac{n+1}{n+2}$ : la **règle de succession** de Laplace.
+3. Le calcul est juste, le modèle est mauvais : les jours ne sont pas des essais identiques, un pont vieillit, et l'on sait beaucoup de choses sur les ponts avant de regarder celui-ci.
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. $f_{Y\mid X}(y\mid x)$, comme fonction de $x$, a pour intégrale 1.
+2. $E(Y\mid X)$ est une variable aléatoire.
+3. La meilleure prévision de $Y$ par $X$ est toujours une droite.
+4. $V(Y)\ge V\big(E(Y\mid X)\big)$.
+5. Avec un a priori uniforme et 3 succès en 3 essais, l'espérance a posteriori est 1.
+6. Le mélange de deux lois normales est une loi normale.
+7. Si les individus d'un groupe ont des risques différents, la variance d'un comptage dépasse sa moyenne (modèle de Poisson).
+8. Si le taux de sortie d'un groupe diminue avec le temps, chaque individu change avec le temps.
+
+**Corrigé.** 1. Faux : comme fonction de $y$. 2. Vrai : une fonction de $X$. 3. Faux : @fig-regression5. 4. Vrai : l'inexpliquée est positive. 5. Faux : $\frac45$. 6. Faux : il peut avoir deux bosses. 7. Vrai : [proposition @prp-surdispersion]. 8. Faux : [exercice @exr-chomage].
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$(X,Y)$ est uniforme sur le triangle $0<y<x<1$, de densité 2.
+
+1. Trouver la loi de $X$, puis celle de $Y$ sachant $X=x$. (6 points)
+2. Calculer $E(Y\mid X)$ et $V(Y\mid X)$. (5 points)
+3. En déduire $E(Y)$ et $V(Y)$. Quelle part de la variance $X$ explique-t-elle ? (6 points)
+4. Quelle est la loi de $X$ sachant $Y=y$ ? (3 points)
+
+**Corrigé.** 1. $f_X(x)=2x$ ; uniforme sur $[0,x]$. 2. $\frac X2$ et $\frac{X^2}{12}$. 3. $E(Y)=\frac13$ ; $V(Y)=\frac14\cdot\frac1{18}+\frac1{12}\cdot\frac12=\frac1{72}+\frac1{24}=\frac1{18}$ ; un quart. 4. Uniforme sur $[y,1]$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $(X,Y)$ a pour densité $f(x,y)=e^{-y}$ si $0<x<y$, et 0 ailleurs.
+
+1. Trouver les lois de $X$ et de $Y$. (2 points)
+2. Trouver la loi de $Y$ sachant $X=x$, et celle de $X$ sachant $Y=y$. (3 points)
+3. Calculer $E(Y\mid X)$ et retrouver $V(Y)$ par la décomposition de la variance. (3 points)
+
+**Exercice 2 (6 points).** La part $\Theta$ d'électeurs favorables à un projet a pour a priori la loi bêta de paramètres 2 et 2. Sur 10 personnes interrogées, 7 sont favorables.
+
+1. Donner la loi a posteriori et son espérance. (3 points)
+2. La comparer à la fréquence observée ; expliquer le sens de l'écart. (2 points)
+3. Quelle est la probabilité que la onzième personne soit favorable ? (1 point)
+
+**Exercice 3 (6 points).** 70 % des clients dépensent selon la loi $\mathcal N(10,1)$, 30 % selon la loi $\mathcal N(16,4)$ (en milliers de dinars).
+
+1. Calculer l'espérance et la variance de la dépense d'un client au hasard. (3 points)
+2. Un client a dépensé 13. Quelle est la probabilité qu'il soit du second groupe ? On donne $\varphi(3)\approx0{,}0044$ et $\varphi(1{,}5)\approx0{,}1295$. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $X$ : $e^{-x}$ ; $Y$ : $ye^{-y}$ (gamma de forme 2). 2. $e^{-(y-x)}$ pour $y>x$ : $x$ plus une exponentielle de paramètre 1 ; uniforme sur $[0,y]$. 3. $X+1$ ; $V(Y)=V(X+1)+E(1)=2$.
+
+*Exercice 2.* 1. Bêta de paramètres 9 et 5 ; $\frac9{14}\approx0{,}64$. 2. Moins que $0{,}70$ : l'a priori tire vers $\frac12$. 3. $\frac9{14}$.
+
+*Exercice 3.* 1. $11{,}8$ ; $0{,}7\times1+0{,}3\times4+0{,}7\times0{,}3\times6^2=9{,}46$. 2. $\frac{0{,}3\times0{,}1295/2}{0{,}7\times0{,}0044+0{,}3\times0{,}1295/2}\approx0{,}86$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : démêler les deux geysers {.unnumbered}
+
+Oublions la durée des éruptions. On ne garde que les 272 attentes $x_1,\dots,x_n$. On suppose un mélange : avec la probabilité $p$, l'attente suit $\mathcal N(m_1,\sigma_1^2)$ ; sinon, $\mathcal N(m_2,\sigma_2^2)$. On veut les cinq paramètres. C'est le problème de Pearson avec ses crabes ; il l'avait résolu à la main, au prix de calculs énormes.
+
+1. On note $Z_i=1$ si l'attente $i$ vient du premier groupe, et 0 sinon. Si les $Z_i$ étaient connus, comment estimerait-on $p$, $m_1$ et $\sigma_1^2$ ?
+2. Si les cinq paramètres étaient connus, exprimer $r_i=P(Z_i=1\mid X_i=x_i)$.
+3. On ne connaît ni les uns ni les autres. L'algorithme EM tourne en rond, utilement : à partir de paramètres quelconques, il calcule les $r_i$ ; puis il remplace $Z_i$ par $r_i$ dans les formules de la question 1 ; et il recommence. Écrire les formules de mise à jour.
+4. Montrer que la nouvelle valeur de $m_1$ minimise $\sum_ir_i(x_i-m)^2$.
+5. Que devient l'algorithme si l'on arrondit chaque $r_i$ à 0 ou 1 ?
+6. Commenter les résultats. Le mélange prouve-t-il qu'il existe deux types d'éruptions ?
+7. Que se passe-t-il si $m_1=x_1$ et si $\sigma_1$ tend vers 0 ?
+
+**Corrigé.**
+
+1. $p$ : la proportion $\frac1n\sum Z_i$ ; $m_1=\frac{\sum Z_ix_i}{\sum Z_i}$ ; $\sigma_1^2=\frac{\sum Z_i(x_i-m_1)^2}{\sum Z_i}$.
+2. Bayes : $r_i=\dfrac{p\,f_1(x_i)}{p\,f_1(x_i)+(1-p)\,f_2(x_i)}$.
+3. $p=\frac1n\sum r_i$ ; $m_1=\frac{\sum r_ix_i}{\sum r_i}$ ; $\sigma_1^2=\frac{\sum r_i(x_i-m_1)^2}{\sum r_i}$ ; et de même pour le second groupe avec $1-r_i$. On admet que chaque tour augmente la vraisemblance, ou la laisse égale [@dempster1977].
+4. La dérivée, $-2\sum r_i(x_i-m)$, s'annule pour la moyenne pondérée ; la fonction est un trinôme convexe.
+5. Avec des écarts-types égaux et $p=\frac12$, chaque point rejoint le centre le plus proche, et l'on recalcule les centres : c'est la méthode des **$k$-moyennes**.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+g <- read.csv("donnees/geyser.csv"); x <- g$attente
+p <- 0.5; m <- c(60, 70); s <- c(10, 10)                       # un depart volontairement mauvais
+for (tour in 0:60) {
+  if (tour %in% c(0, 5, 10, 20, 60))
+    cat(sprintf("tour %2d : p %.3f  m1 %.2f  m2 %.2f  s1 %.2f  s2 %.2f\n", tour, p, m[1], m[2], s[1], s[2]))
+  f1 <- p * dnorm(x, m[1], s[1]); f2 <- (1 - p) * dnorm(x, m[2], s[2])
+  r <- f1 / (f1 + f2)                                          # etape E : Bayes
+  p <- mean(r); m <- c(weighted.mean(x, r), weighted.mean(x, 1 - r))     # etape M : moyennes ponderees
+  s <- sqrt(c(weighted.mean((x - m[1])^2, r), weighted.mean((x - m[2])^2, 1 - r)))
+}
+table(groupe_trouve = ifelse(r > 0.5, "court", "long"), eruption = ifelse(g$duree < 3, "courte", "longue"))
+#> tour  0 : p 0.500  m1 60.00  m2 70.00  s1 10.00  s2 10.00
+#> tour  5 : p 0.405  m1 56.80  m2 80.49  s1 8.47  s2 5.79
+#> tour 10 : p 0.369  m1 54.89  m2 80.25  s1 6.12  s2 5.72
+#> tour 20 : p 0.361  m1 54.62  m2 80.09  s1 5.87  s2 5.87
+#> tour 60 : p 0.361  m1 54.61  m2 80.09  s1 5.87  s2 5.87
+#>              eruption
+#> groupe_trouve courte longue
+#>         court     95      4
+#>         long       2    171
+```
+
+6. Parti de très loin, l'algorithme se stabilise en une vingtaine de tours. Il retrouve deux groupes, de moyennes $54{,}6$ et $80{,}1$, et classe 266 éruptions sur 272 comme le ferait leur durée. Mais un mélange qui s'ajuste bien ne **prouve** rien à lui seul : Pearson avait cru voir deux espèces de crabes, sans autre preuve biologique [@mcmaster_crabes]. Ici, la durée des éruptions, que l'algorithme n'a jamais vue, confirme les deux groupes. C'est elle, la preuve.
+7. $f_1(x_1)=\frac1{\sigma_1\sqrt{2\pi}}$ tend vers l'infini : la vraisemblance n'est pas bornée. Un groupe réduit à **un seul point** semble parfait. Il faut donc surveiller les petits écarts-types, et essayer plusieurs départs : l'algorithme trouve un maximum local, pas toujours le bon.
