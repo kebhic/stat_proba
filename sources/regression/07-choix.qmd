@@ -1,0 +1,776 @@
+# Choix de variables {#sec-choix}
+
+Pourquoi certains pays s'enrichissent-ils plus vite que d'autres ? Trois économistes rassemblent 72 pays, dont l'Algérie, et **41 variables** proposées par des dizaines d'articles : l'école, l'investissement, l'ouverture, les mines, la géographie, les institutions [@fls2001]. On explique la croissance annuelle moyenne de 1960 à 1992 par les 41 variables à la fois.
+
+Le résultat semble magnifique : $R^2=0{,}96$. Quinze variables sont significatives.
+
+Faisons maintenant l'épreuve du chapitre 6 : prévoir chaque pays avec les 71 autres. La part expliquée tombe de 96 % à **20 %**.
+
+::: {#fig-croissance}
+```{=latex}
+\begin{tikzpicture}
+\begin{scope}
+\begin{axis}[sobre,width=.49\linewidth,height=66mm,xmin=-8,xmax=9,ymin=-3,ymax=7.5,xtick={-6,-3,0,3,6,9},ytick={0,3,6},xlabel={croissance ajustée (\%)},ylabel={croissance observée (\%)},title={\small avec tous les pays}]
+\addplot[encre,line width=.5pt]coordinates{(-3,-3)(7.5,7.5)};\addplot[only marks,mark=*,mark size=1.5pt,bleu]coordinates{(1.99,1.37)(1.05,0.64)(2.31,1.89)(2.96,2.92)(2.96,2.86)(1.18,1.27)(5.40,5.62)(1.99,2.40)(1.22,1.22)(2.64,2.59)(1.23,1.39)(1.54,2.12)(1.50,2.23)(2.60,1.96)(4.67,4.53)(1.84,2.30)(1.89,1.88)(2.64,2.20)(0.67,0.85)(0.23,-0.06)(3.02,2.64)(3.20,2.67)(2.60,2.57)(-0.55,-0.16)(3.57,3.71)(-0.04,0.82)(-0.97,-0.87)(0.71,0.87)(5.91,6.07)(1.52,1.53)(3.02,3.50)(3.10,3.11)(2.96,3.16)(1.57,1.06)(5.91,5.18)(2.25,1.99)(1.07,0.96)(6.86,6.62)(-1.17,-2.08)(0.60,0.68)(4.43,4.31)(1.83,2.11)(2.66,2.85)(1.89,2.39)(-0.28,-0.77)(1.35,1.12)(3.24,3.12)(2.82,2.66)(2.42,2.60)(2.01,1.91)(0.86,0.04)(1.66,1.25)(3.96,4.02)(-0.04,0.14)(5.88,6.16)(3.60,3.57)(2.17,2.12)(1.69,1.92)(2.12,1.68)(5.90,6.09)(1.36,1.51)(4.03,4.57)(2.95,3.28)(2.15,2.71)(-0.63,-0.94)(1.85,2.07)(1.63,1.96)(0.57,0.59)(-0.21,0.17)(-1.26,-1.44)(-1.16,-1.21)(0.14,0.46)};\end{axis}
+\end{scope}
+\begin{scope}[xshift=.5\linewidth]
+\begin{axis}[sobre,width=.49\linewidth,height=66mm,xmin=-8,xmax=9,ymin=-3,ymax=7.5,xtick={-6,-3,0,3,6,9},ytick={0,3,6},xlabel={croissance prévue par les autres (\%)},title={\small sans le pays à prévoir}]
+\addplot[encre,line width=.5pt]coordinates{(-3,-3)(7.5,7.5)};\addplot[only marks,mark=*,mark size=1.5pt,orange2]coordinates{(3.18,1.37)(1.97,0.64)(2.94,1.89)(2.99,2.92)(3.03,2.86)(1.05,1.27)(3.44,5.62)(0.77,2.40)(1.22,1.22)(2.72,2.59)(0.83,1.39)(0.89,2.12)(0.44,2.23)(3.14,1.96)(4.97,4.53)(1.62,2.30)(1.89,1.88)(3.08,2.20)(0.58,0.85)(0.88,-0.06)(3.22,2.64)(3.46,2.67)(2.62,2.57)(-1.54,-0.16)(3.40,3.71)(-0.58,0.82)(-1.23,-0.87)(0.55,0.87)(5.69,6.07)(0.86,1.53)(2.32,3.50)(-7.50,3.11)(2.78,3.16)(2.83,1.06)(7.86,5.18)(2.81,1.99)(1.20,0.96)(8.80,6.62)(0.20,-2.08)(0.46,0.68)(4.56,4.31)(1.68,2.11)(2.51,2.85)(1.50,2.39)(-0.03,-0.77)(2.12,1.12)(3.30,3.12)(3.12,2.66)(2.24,2.60)(2.25,1.91)(1.29,0.04)(2.62,1.25)(3.91,4.02)(-0.53,0.14)(5.11,6.16)(3.62,3.57)(2.29,2.12)(1.55,1.92)(2.51,1.68)(5.72,6.09)(1.08,1.51)(2.48,4.57)(2.69,3.28)(1.10,2.71)(-0.35,-0.94)(1.50,2.07)(-0.27,1.96)(0.53,0.59)(-0.66,0.17)(-0.18,-1.44)(-1.05,-1.21)(-0.20,0.46)};\end{axis}
+\end{scope}
+\end{tikzpicture}
+```
+
+Le même modèle, à 41 variables, jugé deux fois. À gauche, sur les pays qui ont servi à l'ajuster. À droite, sur des pays qu'il n'a pas vus.
+:::
+
+Un seul pays, tout à gauche, fait beaucoup de dégâts : l'une des variables n'est grande que chez lui, et son levier dépasse $0{,}999$. Sans lui, on remonte à 68 %. C'est encore loin de 96 %.
+
+Il y a donc trop de variables. Lesquelles garder ? Avec 41 variables, il y a $2^{41}$ modèles, soit **2 199 milliards**. Le chapitre donne des règles pour choisir. Il montre surtout ce que le choix fait aux tests que l'on calcule **après**.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Expliquer, prévoir}\\deux métiers};
+\node[b](s) at (0,0){\textbf{Le prix}\\d'une variable};
+\node[b](r) at (5,0){\textbf{Les critères}\\$C_p$, AIC, BIC};
+\node[b](m) at (5,-2.2){\textbf{Des données neuves}\\la validation croisée};
+\node[b](p) at (0,-2.2){\textbf{Chercher}\\pas à pas};
+\node[b](t) at (-5,-2.2){\textbf{Après le choix}\\des tests trompeurs};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Choisir est facile ; savoir ce que vaut le choix l'est moins.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.reperes titre="choisir un modèle"}
+**1973.** Colin Mallows estime l'erreur de prévision d'un modèle sans données nouvelles [@mallows1973].
+
+**1974.** Hirotugu Akaike relie vraisemblance et information [@akaike1974]. Mervyn Stone fait de la validation croisée une méthode générale [@stone1974].
+
+**1978.** Gideon Schwarz propose un critère plus sévère, tiré du calcul bayésien [@schwarz1978].
+
+**1983.** David Freedman montre que l'on fabrique de bons modèles avec du bruit [@freedman1983].
+
+**1997.** Xavier Sala-i-Martin teste la solidité des variables de croissance en estimant deux millions de régressions [@sala1997].
+:::
+
+```{=latex}
+\begin{portrait}{juger un modèle par ce qu'il prévoit}{HA}{\textbf{Hirotugu Akaike}\\1927–2009\\[3pt]Tokyo}\tcblower
+```
+
+Hirotugu Akaike entre en 1952 à l'Institut de statistique mathématique de Tokyo ; il y fera toute sa carrière, et le dirigera de 1986 à 1994. Il étudie les séries temporelles et des problèmes d'ingénieurs, comme la conduite d'un four à ciment. Il lui faut choisir combien de valeurs passées mettre dans ses modèles. Les tests le font hésiter ; il cherche une autre règle, fondée sur la **prévision**. Ce sera l'AIC, au début des années 1970. Il reçoit le prix de Kyoto en 2006 [@ism_akaike; @ism_kitagawa].
+
+**Dans ce chapitre.** Son critère, et l'idée qu'un modèle n'est pas vrai ou faux, mais plus ou moins utile.
+
+```{=latex}
+\end{portrait}
+```
+
+## Expliquer ou prévoir ? {#sec-metiers}
+
+Avant de choisir, il faut savoir pour quoi faire.
+
+**Prévoir.** On veut $Y$, et peu importe pourquoi. Une variable est bonne si elle réduit l'erreur sur des données nouvelles. Les critères de ce chapitre sont faits pour cela.
+
+**Expliquer.** On veut l'effet **d'une** variable $x$, à autres choses égales. Les autres variables sont des contrôles. Le bon modèle n'est pas celui qui a le meilleur $R^2$. Tout dépend de la place de chaque contrôle.
+
+| La variable $z$ est… | Exemple, si $x$ est la formation et $Y$ le salaire | Que faire ? |
+|:-------------------------|:------------------------------------|:------------------------|
+| une **cause commune** de $x$ et de $Y$ | le niveau scolaire de départ | la garder, même si elle n'est pas significative |
+| un **chemin** de $x$ vers $Y$ | le poste obtenu grâce à la formation | ne pas la mettre : elle cache l'effet |
+| une **conséquence** de $x$ et de $Y$ | être cité dans le journal de l'entreprise | ne jamais la mettre : elle crée un faux lien |
+| une cause de $Y$ seulement | la région, si elle ne joue pas sur $x$ | utile : elle réduit le bruit |
+
+Aucun calcul sur les données ne dit dans quelle ligne se trouve $z$. C'est la connaissance du sujet qui répond. La troisième ligne surprend : l'[exercice @exr-collision] la démontre.
+
+La suite du chapitre s'occupe de **prévision**. La dernière section revient à l'explication.
+
+## Le prix d'une variable {#sec-prix}
+
+Ajouter une variable, même inutile, fait toujours monter $R^2$. De combien ?
+
+::: {#prp-bruit}
+## $R^2$ d'un pur hasard
+
+Si aucune des $p-1$ variables n'a d'effet, sous (H0) à (H3) et avec une constante, alors
+$$E(R^2)=\frac{p-1}{n-1}.$$
+:::
+
+::: {.proof}
+$\frac{R^2}{p-1}$ et $\frac{1-R^2}{n-p}$ sont, à un même facteur près, deux khi-deux indépendants divisés par leurs degrés de liberté (chapitre 5). $R^2$ s'écrit donc $\frac A{A+B}$, avec $A$ de loi $\chi^2_{p-1}$ et $B$ de loi $\chi^2_{n-p}$, indépendants. Un khi-deux à $n-1$ degrés est une somme de $n-1$ carrés de même loi ; chacun représente, par symétrie, une part moyenne $\frac1{n-1}$ du total. $A$ en réunit $p-1$.
+:::
+
+*Pour la croissance*, 41 variables tirées au hasard donneraient en moyenne $R^2=\frac{41}{71}=0{,}58$.
+
+### Trop simple ou trop compliqué
+
+On écrit $Y=\mu+\varepsilon$, où $\mu$ est la vraie moyenne, **quelle qu'elle soit**. Un modèle $m$ projette $Y$ sur un espace de dimension $p_m$, avec la matrice $H_m$. Il n'est pas supposé juste.
+
+::: {#thm-risque}
+## Le prix de l'optimisme
+
+Sous (H2), avec $\sigma^2$ la variance des erreurs et $\hat Y_m=H_mY$ :
+
+1. l'erreur sur la moyenne est $E\|\hat Y_m-\mu\|^2=\underbrace{\|(I-H_m)\mu\|^2}_{\text{ce que le modèle ignore}}+\underbrace{p_m\,\sigma^2}_{\text{ce qu'il apprend mal}}$ ;
+2. la somme des carrés des résidus est $E(\mathrm{SCR}_m)=\|(I-H_m)\mu\|^2+(n-p_m)\,\sigma^2$ ;
+3. sur des observations **nouvelles** $Y^*$, aux mêmes $x$, $E\|Y^*-\hat Y_m\|^2=E(\mathrm{SCR}_m)+2p_m\,\sigma^2$.
+:::
+
+::: {.proof}
+1. $\hat Y_m-\mu=-(I-H_m)\mu+H_m\varepsilon$. Les deux vecteurs sont perpendiculaires, et $E\|H_m\varepsilon\|^2=\sigma^2\operatorname{tr}(H_m)$.
+2. $Y-\hat Y_m=(I-H_m)\mu+(I-H_m)\varepsilon$. Le terme croisé est d'espérance nulle, et $\operatorname{tr}(I-H_m)=n-p_m$.
+3. $Y^*-\hat Y_m=\varepsilon^*-(\hat Y_m-\mu)$, et $\varepsilon^*$ ne dépend pas de $\hat Y_m$ : on ajoute $n\sigma^2$ au point 1. La différence avec le point 2 est $n\sigma^2+p_m\sigma^2-(n-p_m)\sigma^2=2p_m\sigma^2$.
+:::
+
+Le point 1 dit le dilemme. Un petit modèle ignore des choses ; un grand modèle en apprend mal beaucoup. Chaque coefficient coûte $\sigma^2$, qu'il soit utile ou non.
+
+Le point 3 dit pourquoi l'on se trompe soi-même. L'erreur mesurée sur ses propres données est **trop belle**, de $2p_m\sigma^2$. Il suffit de l'ajouter pour corriger.
+
+**Une conséquence choquante.** Une variable qui a un vrai effet peut être bonne à **retirer**. Si elle est perpendiculaire aux autres, avec un coefficient $\beta$ et une somme des carrés $S_{xx}$, la garder rapporte $\beta^2S_{xx}$ et coûte $\sigma^2$. Elle ne vaut la peine que si $\beta^2S_{xx}>\sigma^2$. Le modèle qui prévoit le mieux n'est pas toujours le vrai.
+
+## Les critères {#sec-criteres}
+
+On note $S^2$ l'estimation de $\sigma^2$ dans le plus grand modèle, et $p$ le nombre de coefficients du modèle jugé.
+
+::: {#def-criteres}
+## Quatre notes pour un modèle
+
+$$\begin{aligned}\bar R^2&=1-\frac{\mathrm{SCR}/(n-p)}{\mathrm{SCT}/(n-1)}&C_p&=\frac{\mathrm{SCR}}{S^2}+2p-n\\[4pt]\mathrm{AIC}&=n\ln\frac{\mathrm{SCR}}n+2p&\mathrm{BIC}&=n\ln\frac{\mathrm{SCR}}n+p\ln n\end{aligned}$$
+
+On choisit le plus grand $\bar R^2$, ou le plus petit des trois autres.
+:::
+
+**$C_p$ de Mallows.** C'est le point 3 du théorème, divisé par $\sigma^2$, à une constante près. Un modèle qui n'ignore rien a $C_p$ voisin de $p$.
+
+**AIC d'Akaike.** Sous (H3), $n\ln\frac{\mathrm{SCR}}n$ est, à une constante près, $-2$ fois le logarithme de la vraisemblance maximale ([exercice @exr-vraisemblance]). Akaike montre qu'il faut le corriger de $2p$ pour estimer la distance au vrai mécanisme (admis). La règle vaut pour tout modèle à vraisemblance, et non pour la seule régression.
+
+**BIC de Schwarz.** Il approche la probabilité que le modèle soit le bon, parmi ceux que l'on compare (admis). Sa pénalité $\ln n$ dépasse 2 dès que $n\ge8$.
+
+### Tous disent la même chose, avec un seuil différent
+
+::: {#prp-seuils}
+## Une variable de plus
+
+On compare un modèle à $p$ coefficients au même modèle sans une variable, dont la statistique de Student est $T$. Le critère préfère **garder** la variable quand
+
+- $\bar R^2$ : $\;T^2>1$ ;
+- AIC : $\;T^2>(n-p)\,(e^{2/n}-1)\approx2$ ;
+- BIC : $\;T^2>(n-p)\,(n^{1/n}-1)\approx\ln n$.
+:::
+
+::: {.proof}
+Sans la variable, $\mathrm{SCR}_0=\mathrm{SCR}\,\big(1+\frac{T^2}{n-p}\big)$ (chapitre 5, avec $q=1$).
+
+Pour $\bar R^2$, on garde si $\frac{\mathrm{SCR}}{n-p}<\frac{\mathrm{SCR}_0}{n-p+1}$, c'est-à-dire $n-p+1<n-p+T^2$.
+
+Pour un critère de pénalité $c$ par coefficient, on garde si $n\ln\frac{\mathrm{SCR}_0}{\mathrm{SCR}}>c$, c'est-à-dire $1+\frac{T^2}{n-p}>e^{c/n}$. On prend $c=2$, puis $c=\ln n$. Pour $n$ grand devant $p$, $(n-p)(e^{c/n}-1)\approx c$.
+:::
+
+Les critères sont donc des tests de Student déguisés, avec des seuils que personne n'avait annoncés.
+
+| Critère | on garde si | une variable **inutile** est gardée |
+|:---------------------|:-----------------|:-----------------:|
+| $\bar R^2$ | $|T|>1$ | 32 fois sur 100 |
+| $C_p$, AIC | $|T|>1{,}41$ | 16 fois sur 100 |
+| test à 5 % | $|T|>1{,}96$ | 5 fois sur 100 |
+| BIC, $n=100$ | $|T|>2{,}15$ | 3 fois sur 100 |
+| BIC, $n=10\,000$ | $|T|>3{,}03$ | 2 fois sur 1 000 |
+
+AIC accepte des variables inutiles, même quand $n$ est immense : son but est de bien prévoir. BIC finit par trouver le bon modèle, **s'il est dans la liste** ([exercice @exr-coherence]).
+
+### À la main
+
+Une expérience construite pour l'exemple croise trois facteurs, chacun à deux niveaux, $-1$ et $1$. Il y a $n=8$ mesures, $\mathrm{SCT}=90$, et les colonnes sont perpendiculaires : chaque variable enlève toujours la même somme, **72**, **8** et **2**. Avec les trois, $\mathrm{SCR}=8$ et $S^2=\frac84=2$.
+
+| Modèle | $p$ | SCR | $\bar R^2$ | $C_p$ | AIC | BIC |
+|:---------------|:--:|:--:|:----:|:--:|:----:|:----:|
+| constante | 1 | 90 | 0 | 39 | 21,4 | 21,4 |
+| $x_1$ | 2 | 18 | 0,77 | 5 | 10,5 | 10,6 |
+| $x_1,x_3$ | 3 | 16 | 0,75 | 6 | 11,5 | 11,8 |
+| $x_1,x_2$ | 3 | 10 | **0,84** | **3** | **7,8** | **8,0** |
+| $x_1,x_2,x_3$ | 4 | 8 | **0,84** | 4 | 8,0 | 8,3 |
+
+Le modèle $x_1,x_2$ gagne partout. Pour $x_3$, $T^2=\frac22=1$ : $\bar R^2$ hésite exactement, comme le dit la proposition.
+
+## Des données neuves {#sec-cv}
+
+Le jugement le plus sûr vient de données que le modèle n'a **pas vues**. On coupe les données en $K$ blocs, souvent 5 ou 10. On ajuste sur tous les blocs sauf un, on prévoit ce bloc, et l'on recommence avec chacun. C'est la **validation croisée**. Avec $K=n$, c'est le « un point de moins » du chapitre 6, dont la somme des carrés s'appelle PRESS.
+
+::: {#fig-taille}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=70mm,xmin=.5,xmax=11.6,ymin=.6,ymax=2.2,xtick={1,...,11},ytick={.8,1.2,1.6,2},xlabel={nombre de coefficients $p$},ylabel={erreur moyenne au carré},clip=false]
+\addplot[bleu,line width=1.2pt,mark=*,mark size=1.7pt]coordinates{(2,1.956)(3,1.697)(4,1.338)(5,1.052)(6,.976)(7,.918)(8,.879)(9,.853)(10,.842)(11,.835)};
+\addplot[orange2,line width=1.2pt,mark=*,mark size=1.7pt]coordinates{(2,2.053)(3,1.846)(4,1.474)(5,1.195)(6,1.151)(7,1.119)(8,1.087)(9,1.068)(10,1.101)(11,1.171)};
+\node[font=\small,bleu,anchor=north]at(axis cs:9.6,.81){sur les pays connus};\node[font=\small,orange2,anchor=south west]at(axis cs:7.3,1.2){sur des pays nouveaux};
+\end{axis}
+\end{tikzpicture}
+```
+
+La croissance, avec dix variables candidates : le meilleur modèle de chaque taille. L'erreur sur les données connues baisse toujours. L'erreur sur un pays laissé de côté baisse, puis remonte.
+:::
+
+L'écart entre les deux courbes est l'optimisme du [théorème @thm-risque]. Il grandit avec $p$.
+
+**La règle d'or.** Tout ce qui regarde $Y$ doit être refait **dans** chaque bloc, y compris le choix des variables. Sinon, le bloc que l'on croit neuf a déjà servi. La section suivante montre ce que coûte cet oubli.
+
+## Chercher {#sec-chercher}
+
+Avec 10 variables, on essaie les 1 024 modèles. Avec 41, c'est trop. On avance pas à pas.
+
+- **En montant** : on part de la constante, et l'on ajoute chaque fois la variable qui améliore le plus le critère.
+- **En descendant** : on part du modèle complet, et l'on retire chaque fois la moins utile.
+
+C'est rapide, mais rien ne garantit de trouver le meilleur modèle, ni que les deux chemins arrivent au même endroit.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/croissance.csv", row.names = 1)
+n <- nrow(d); y <- d$croissance
+part <- function(prevu) 1 - sum((y - prevu)^2) / sum((y - mean(y))^2)
+un_de_moins <- function(m) part(y - resid(m) / (1 - hatvalues(m)))
+complet <- lm(croissance ~ ., d); vide <- lm(croissance ~ 1, d)
+montee <- function(donnees) {
+  v <- lm(croissance ~ 1, donnees)
+  step(v, scope = formula(complet), direction = "forward", k = log(nrow(donnees)),
+       trace = 0)
+}
+haut <- montee(d)                                       # BIC, en montant
+bas <- step(complet, direction = "backward", k = log(n), trace = 0)
+bilan <- function(m) c(variables = length(coef(m)) - 1, R2 = summary(m)$r.squared,
+                       un_de_moins = un_de_moins(m))
+round(rbind(complet = bilan(complet), montee = bilan(haut), descente = bilan(bas)), 2)
+length(intersect(names(coef(haut)), names(coef(bas)))) - 1    # variables communes
+# honnete : on refait TOUT le choix sans le pays a prevoir
+honnete <- sapply(1:n, function(i) predict(montee(d[-i, ]), d[i, ]))
+pire <- which.max(abs(y - honnete))
+c(honnete = round(part(honnete), 2), pire = rownames(d)[pire],
+  prevu = round(honnete[[pire]], 1), observe = y[pire])
+y2 <- y[-pire]; round(1 - sum((y2 - honnete[-pire])^2) / sum((y2 - mean(y2))^2), 2)
+#>          variables   R2 un_de_moins
+#> complet         41 0.96        0.20
+#> montee          15 0.90        0.81
+#> descente        22 0.95        0.85
+#> [1] 10
+#>  honnete     pire    prevu  observe
+#>   "0.01"     "IN"  "-10.7" "1.5311"
+#> [1] 0.64
+```
+
+Les deux chemins ne se rejoignent pas : 15 variables en montant, 22 en descendant, dont 10 communes. Et pourtant, chacun affiche plus de 80 % de variance prévue « un point de moins ». Le problème du début semble réglé.
+
+Il ne l'est pas. Ces 81 % sont calculés avec des variables **choisies en regardant tous les pays**. Si l'on refait tout le choix sans le pays à prévoir, il reste **1 %**. Un seul pays, l'Inde, fait l'essentiel de cette chute : le modèle lui prévoit une croissance de $-10{,}7$ %. L'une des variables choisies n'a de valeur élevée que pour lui ; privé de ce pays, le modèle ne peut pas apprendre son effet. Sans l'Inde, on obtient 64 %, et non 81 %.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.attention titre="« la procédure a choisi »"}
+Une sélection automatique ne sait pas ce qu'est un effet. Entre deux variables qui se ressemblent, elle garde celle qui a eu un peu plus de chance dans cet échantillon. La variable retirée n'est pas « sans effet », et la variable gardée n'est pas « la cause ».
+:::
+
+## Après le choix {#sec-apres}
+
+On a choisi les variables parce que leur $T$ était grand. Que vaut ensuite leur $T$ ?
+
+::: {#prp-chasse}
+## La chasse aux étoiles
+
+On teste $k$ variables inutiles, à 5 %, avec des statistiques indépendantes. La probabilité d'en trouver au moins une significative est $1-0{,}95^k$.
+:::
+
+Pour $k=10$, 40 %. Pour $k=20$, 64 %. Pour $k=41$, **88 %**. La preuve tient en une ligne : aucune n'est significative avec probabilité $0{,}95^k$.
+
+En 1983, David Freedman pousse l'idée au bout. Il crée 50 variables de **pur bruit**, et une réponse de pur bruit, avec 100 observations. Il garde les variables dont la valeur p est sous 25 %, puis refait la régression avec elles seules, comme si de rien n'était. Refaisons son expérience 2 000 fois.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1983)
+
+def tests(X, y):
+    """Valeurs p de Student de chaque variable, et valeur p du test global."""
+    n, k = X.shape
+    Z = np.column_stack([np.ones(n), X])
+    V = np.linalg.inv(Z.T @ Z)
+    b = V @ Z.T @ y
+    scr = np.sum((y - Z @ b)**2)
+    ddl = n - k - 1
+    t = b / np.sqrt(scr / ddl * np.diag(V))
+    F = (np.sum((y - y.mean())**2) - scr) / k / (scr / ddl)
+    return 2 * stats.t.sf(np.abs(t[1:]), ddl), stats.f.sf(F, k, ddl)
+
+n, k, B = 100, 50, 2000
+naif, honnete, gardees, fauxsig = 0, 0, 0, 0
+for _ in range(B):
+    X = rng.normal(size=(2 * n, k)); y = rng.normal(size=2 * n)   # aucun lien
+    A, C = slice(0, n), slice(n, 2 * n)
+    garde = tests(X[A], y[A])[0] < 0.25                           # premier tri
+    gardees += garde.sum() / B
+    p, global_ = tests(X[A][:, garde], y[A])                      # memes donnees
+    naif += (global_ < 0.05) / B; fauxsig += (p < 0.05).sum() / B
+    honnete += (tests(X[C][:, garde], y[C])[1] < 0.05) / B        # donnees neuves
+print("variables gardees : %.1f   'significatives' ensuite : %.1f" % (gardees, fauxsig))
+print("test global rejete : memes donnees %.0f %%, donnees neuves %.0f %%"
+      % (100 * naif, 100 * honnete))
+#> variables gardees : 12.4   'significatives' ensuite : 5.5
+#> test global rejete : memes donnees 94 %, donnees neuves 5 %
+```
+
+Sur 50 variables de bruit, le premier tri en garde 12. Parmi elles, 5 ou 6 portent ensuite une étoile, et le test global rejette l'hypothèse « il n'y a rien » dans **94 %** des cas. Il n'y a pourtant rien. Sur des données neuves, le même modèle est rejeté dans 5 % des cas : le test est redevenu honnête.
+
+Les tests du chapitre 5 supposent que le modèle a été écrit **avant** de voir les données. Quand on choisit d'abord, puis que l'on teste sur les mêmes données, leurs valeurs p ne veulent plus rien dire.
+
+**Que faire ?** Trois remèdes, du plus simple au plus savant.
+
+1. **Couper en deux.** On choisit sur une moitié, on teste sur l'autre. Les tests redeviennent justes. Le prix est la moitié des données.
+2. **Décider avant.** Écrire le modèle, et les hypothèses, avant de voir les données.
+3. **La double sélection.** Pour l'effet d'une seule variable $x$, on garde les contrôles qui prévoient $Y$, **et** ceux qui prévoient $x$. On évite ainsi d'oublier une cause commune [@belloni2014]. Le chapitre 8 en donne l'outil.
+
+```{=latex}
+\Needspace{19\baselineskip}
+```
+
+::: {.application titre="retards, architectures, fuites"}
+**En économétrie.** Combien de mois passés mettre dans une prévision d'inflation ? C'est la question d'Akaike, et AIC ou BIC y répondent. Pour des données dans le temps, on ne mélange pas les blocs : on prévoit toujours l'**après** avec l'**avant**.
+
+**En intelligence artificielle.** Choisir le nombre de couches ou la vitesse d'apprentissage est un choix de modèle. On sépare trois paquets : apprendre, choisir, puis juger **une seule fois**. Un paquet de test consulté cent fois est devenu un paquet d'apprentissage. Quand des questions d'examen se trouvent déjà dans les textes lus par un modèle de langue, sa note ne mesure plus rien : c'est le même oubli de la règle d'or.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Méthode | Idée | Quand l'utiliser |
+|:-------------------------|:---------------------------------|:------------------------------|
+| $\bar R^2$ | corriger $S^2$ | décrire ; trop indulgent pour choisir |
+| test de Fisher | deux modèles emboîtés, fixés d'avance | une question précise |
+| $C_p$, AIC | l'optimisme vaut $2p$ | prévoir |
+| BIC | pénalité $\ln n$ | un modèle court, $n$ grand |
+| validation croisée | des données neuves | prévoir, avec toute méthode |
+| tous les modèles | exact | jusqu'à une trentaine de variables |
+| pas à pas | rapide, approché | explorer, sans tester ensuite |
+| couper en deux | choisir ici, tester là | tester après avoir choisi |
+
+::: {.retenir titre="choisir honnêtement"}
+**1.** Dire d'abord si l'on veut expliquer ou prévoir. **2.** Pour expliquer, le sujet décide des contrôles, et non les étoiles. **3.** Pour prévoir, juger sur des données neuves, choix compris. **4.** Ne pas croire les valeurs p calculées après une sélection. **5.** Dire combien de modèles on a essayés.
+:::
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer
+
+::: {#exr-troismod}
+## Trois modèles, trois notes
+
+Avec $n=50$, on compare trois modèles emboîtés : A ($p=3$, $\mathrm{SCR}=100$), B ($p=5$, $\mathrm{SCR}=90$) et C ($p=9$, $\mathrm{SCR}=84$).
+
+1. Calculer $S^2$ dans le plus grand modèle, puis les trois $C_p$.
+2. Calculer AIC et BIC ($\ln2=0{,}693$ ; $\ln1{,}8=0{,}588$ ; $\ln1{,}68=0{,}519$ ; $\ln50=3{,}912$).
+3. Quel modèle chaque critère choisit-il ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $S^2=\frac{84}{41}=2{,}05$ ; $C_p=4{,}8$ ; $3{,}9$ ; $9{,}0$. 2. AIC : $40{,}7$ ; $39{,}4$ ; $43{,}9$. BIC : $46{,}4$ ; $49{,}0$ ; $61{,}2$. 3. $C_p$ et AIC choisissent B ; BIC choisit A. Personne ne veut de C.
+:::
+
+::: {#exr-r2bruit}
+## Un beau $R^2$
+
+Une régression a $n=30$ observations, 10 variables et $R^2=0{,}40$.
+
+1. Quel $R^2$ moyen donneraient 10 variables sans aucun effet ?
+2. Calculer $\bar R^2$ et le $F$ global ($f_{10,19}=2{,}38$).
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{10}{29}=0{,}34$. 2. $\bar R^2=1-0{,}60\times\frac{29}{19}=0{,}08$ ; $F=\frac{0{,}40/10}{0{,}60/19}=1{,}27$. 3. Rien ne distingue ce modèle d'un tirage au hasard.
+:::
+
+::: {#exr-garder}
+## Garder ou retirer ?
+
+Avec $n=200$, une variable a $T=1{,}6$.
+
+1. Que décident $\bar R^2$, AIC, BIC ($\ln200=5{,}3$) et le test à 5 % ?
+2. Même question avec $T=2{,}1$.
+3. Que faire si cette variable est une cause commune de $x$ et de $Y$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $T^2=2{,}56$ : les deux premiers la gardent, les deux autres la retirent. 2. $T^2=4{,}41$ : seul BIC la retire. 3. La garder dans tous les cas, si l'on veut l'effet de $x$ : la retirer créerait un biais que son $T$ ne montre pas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vraimais}
+## Vraie, mais à retirer
+
+Une variable perpendiculaire aux autres a $S_{xx}=20$. Les erreurs ont $\sigma=1$.
+
+1. Son vrai coefficient est $0{,}2$. Vaut-il mieux la garder pour prévoir ?
+2. Même question avec $0{,}5$.
+3. On multiplie par 10 le nombre d'observations, et donc $S_{xx}$. Que devient la réponse 1 ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\beta^2S_{xx}=0{,}8<1$ : non. 2. $5>1$ : oui. 3. $8>1$ : oui. Avec plus de données, on peut se permettre un modèle plus riche.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-blocs}
+## Cinq blocs
+
+La validation croisée donne ces erreurs, bloc par bloc.
+
+| $p$ | bloc 1 | bloc 2 | bloc 3 | bloc 4 | bloc 5 |
+|:--:|:--:|:--:|:--:|:--:|:--:|
+| 2 | 4,0 | 4,4 | 3,9 | 4,6 | 4,1 |
+| 4 | 3,0 | 3,9 | 2,8 | 3,8 | 3,0 |
+| 8 | 2,9 | 3,9 | 2,7 | 3,8 | 2,9 |
+
+1. Calculer les trois moyennes.
+2. Pour $p=8$, l'écart-type des cinq blocs est $0{,}56$. En déduire l'erreur-type de la moyenne.
+3. Une règle courante prend le modèle le plus simple qui reste à moins d'une erreur-type du meilleur. Lequel ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $4{,}20$ ; $3{,}30$ ; $3{,}24$. 2. $\frac{0{,}56}{\sqrt5}=0{,}25$. 3. Le seuil est $3{,}49$ : on prend $p=4$. Le gain de $0{,}06$ avec quatre coefficients de plus n'est pas crédible.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interpréter
+
+::: {#exr-vingt}
+## Vingt variables, une étoile
+
+Un mémoire étudie les ventes de 80 magasins. « J'ai essayé vingt variables. Seule la couleur de la façade est significative ($p=0{,}03$). La couleur influence donc les ventes. »
+
+1. Quelle est la probabilité de trouver au moins une étoile s'il n'y a rien ?
+2. Quelle valeur p faudrait-il, avec la correction de Bonferroni ?
+3. Que conseiller ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-0{,}95^{20}=64$ %, si les tests sont indépendants.
+2. $\frac{0{,}05}{20}=0{,}0025$ : on en est loin.
+3. Écrire que vingt variables ont été essayées ; traiter la couleur comme une **idée** à tester sur d'autres magasins.
+:::
+
+::: {#exr-formation}
+## Une formation efficace ?
+
+Une entreprise évalue une formation. Sans contrôle, les salariés formés gagnent 9 % de plus. Avec le niveau scolaire, 6 %. Avec le niveau scolaire et le poste actuel, 1 %. Le critère AIC préfère le troisième modèle.
+
+1. Quel modèle mesure l'effet de la formation ? À quelle condition ?
+2. Pourquoi le troisième donne-t-il presque zéro ?
+3. AIC a-t-il tort ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le deuxième, si le niveau scolaire est la seule cause commune. La motivation peut en être une autre.
+2. La formation permet peut-être d'obtenir un meilleur poste. À poste égal, on efface ce chemin.
+3. Non : pour **prévoir** un salaire, connaître le poste aide beaucoup. AIC répond bien à une question que l'on ne posait pas.
+:::
+
+::: {#exr-fuite}
+## 95 % de réussite
+
+Une équipe a 60 entreprises, dont 30 en faillite, et 2 000 indicateurs. Elle garde les 10 indicateurs les plus liés à la faillite, puis fait une validation croisée du modèle à 10 variables : 95 % de réussite. Sur 40 entreprises nouvelles, 55 %.
+
+1. Où est la faute ?
+2. Pourquoi est-elle si grave ici ?
+3. Comment fallait-il faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les 10 indicateurs ont été choisis avec **toutes** les entreprises, y compris celles que l'on prétend prévoir ensuite.
+2. Parmi 2 000 indicateurs, beaucoup séparent les 60 entreprises par hasard. Ils les séparent aussi dans chaque bloc.
+3. Refaire le tri des 2 000 indicateurs à l'intérieur de chaque étape, sans le bloc laissé de côté.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-vraisemblance] | Vraisemblance | D'où vient $n\ln\mathrm{SCR}$ |
+| [-@exr-coherence] | Passage à la limite | BIC trouve, AIC hésite |
+| [-@exr-gagnant] | Espérance d'un maximum | Le gagnant est surestimé |
+| [-@exr-collision] | Projection | Un faux lien créé par un contrôle |
+| [-@exr-attendu] | Espérance | Pourquoi $C_p$ est voisin de $p$ |
+
+::: {#exr-vraisemblance}
+## D'où vient l'AIC
+
+Sous (H3), on compte les $p$ coefficients et la variance comme paramètres.
+
+1. Rappeler la vraisemblance maximale (chapitre 5), et montrer que $-2\ln L=n\ln\frac{\mathrm{SCR}}n+\text{constante}$.
+2. Pourquoi peut-on oublier la constante, et compter $p$ au lieu de $p+1$ ?
+3. Peut-on comparer par AIC un modèle de $Y$ et un modèle de $\ln Y$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $L=(2\pi e\,\mathrm{SCR}/n)^{-n/2}$, donc $-2\ln L=n\ln\frac{\mathrm{SCR}}n+n\ln(2\pi e)$.
+2. Ces termes sont les mêmes pour tous les modèles de $Y$ : ils ne changent pas le classement.
+3. Pas directement : les deux SCR ne sont pas dans la même unité. Il faut ajouter $2\sum\ln Y_i$ à l'AIC du modèle en logarithmes, qui vient du changement de variable dans la densité.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-coherence}
+## Quand $n$ devient immense
+
+On ajoute une variable. Son $T$ suit à peu près $\mathcal N(\theta\sqrt n,1)$, où $\theta=0$ si elle est inutile.
+
+1. Si $\theta=0$, vers quoi tend la probabilité de la garder, avec AIC ? avec BIC ?
+2. Si $\theta\ne0$, même question.
+3. Résumer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. AIC : $P(|Z|>\sqrt2)=0{,}16$, qui ne diminue jamais. BIC : $P(|Z|>\sqrt{\ln n})\to0$.
+2. $|T|$ grandit comme $\sqrt n$, bien plus vite que $\sqrt{\ln n}$ : les deux probabilités tendent vers 1.
+3. BIC finit par donner la bonne réponse dans les deux cas. AIC garde toujours un risque de variable en trop, le prix d'une meilleure protection contre l'oubli.
+:::
+
+::: {#exr-gagnant}
+## Le gagnant est surestimé
+
+Deux variables ont exactement le même effet $\beta$. Leurs estimateurs $\hat\beta_1$ et $\hat\beta_2$ sont indépendants, de loi $\mathcal N(\beta,\sigma^2)$. On publie le plus grand.
+
+1. Montrer que $\max(a,b)=\frac{a+b+|a-b|}2$.
+2. Calculer l'espérance du nombre publié. On rappelle que $E|Z|=\sqrt{2/\pi}$ si $Z$ suit $\mathcal N(0,1)$.
+3. Que se passe-t-il quand d'autres refont l'étude ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Si $a\ge b$, on trouve $a$ ; sinon, $b$.
+2. $\hat\beta_1-\hat\beta_2$ a pour écart-type $\sigma\sqrt2$, donc $E|\hat\beta_1-\hat\beta_2|=\frac{2\sigma}{\sqrt\pi}$ et l'espérance est $\beta+\frac\sigma{\sqrt\pi}=\beta+0{,}56\,\sigma$.
+3. Ils trouvent en moyenne $\beta$ : l'effet « diminue ». Il n'a pas diminué ; il avait été choisi parce qu'il était grand.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-collision}
+## Un lien fabriqué
+
+$X$ et $Y$ sont indépendantes, centrées, de variance 1. Le talent et la chance, par exemple. On forme $W=X+Y$, le succès.
+
+1. Que vaut la pente de $Y$ sur $X$ ?
+2. On ajoute $W$ au modèle. Trouver les coefficients de $Y$ sur $X$ et $W$.
+3. Traduire : parmi les gens qui ont le même succès…
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Zéro.
+2. $Y=W-X$ exactement : coefficients $-1$ pour $X$ et $1$ pour $W$, avec $R^2=1$.
+3. …les plus talentueux ont eu moins de chance. Le lien est vrai dans ce groupe, et n'existe pas dans la population. Aucun critère ne protège : ici, tous préfèrent le modèle avec $W$.
+:::
+
+::: {#exr-attendu}
+## $C_p$ et $p$
+
+1. À l'aide du [théorème @thm-risque], calculer l'espérance de $\frac{\mathrm{SCR}_m}{\sigma^2}+2p-n$.
+2. Que vaut-elle si le modèle n'ignore rien ?
+3. Que vaut $C_p$, exactement, pour le plus grand modèle ? Que ne peut-il donc pas dire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\|(I-H_m)\mu\|^2}{\sigma^2}+p$ : l'erreur sur la moyenne, divisée par $\sigma^2$.
+2. $p$.
+3. $\frac{\mathrm{SCR}}{S^2}=n-p$, donc $C_p=p$, toujours. Il ne peut pas dire si le plus grand modèle est lui-même mauvais : tout repose sur son $S^2$.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. $R^2$ peut baisser quand on ajoute une variable.
+2. $\bar R^2$ peut baisser quand on ajoute une variable.
+3. BIC choisit un modèle au plus aussi grand que celui d'AIC, si $n\ge8$.
+4. Le vrai modèle est toujours celui qui prévoit le mieux.
+5. On doit retirer un contrôle non significatif.
+6. Après une sélection pas à pas, les valeurs p sont trop petites.
+7. La validation croisée est honnête même si les variables ont été choisies avant, sur toutes les données.
+8. La montée et la descente donnent le même modèle.
+
+**Corrigé.** 1. Faux. 2. Vrai : si $T^2<1$. 3. Vrai : sa pénalité est plus forte. 4. Faux : un petit effet peut coûter plus qu'il ne rapporte. 5. Faux, s'il est une cause commune. 6. Vrai. 7. Faux : les blocs ont déjà servi. 8. Faux : la croissance.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Avec $n=100$, un modèle à $p=6$ coefficients a $\mathrm{SCR}=188$. Sans deux de ses variables, $\mathrm{SCR}=198$. On donne $f_{2,94}=3{,}09$, $\ln1{,}98=0{,}683$, $\ln1{,}88=0{,}631$ et $\ln100=4{,}605$.
+
+1. Tester les deux variables par le test de Fisher. (5 points)
+2. Calculer $C_p$, AIC et BIC des deux modèles. (9 points)
+3. Les réponses se contredisent-elles ? Que choisir pour prévoir ? pour un modèle court ? (6 points)
+
+**Corrigé.** 1. $S^2=2$ ; $F=\frac{10/2}2=2{,}5<3{,}09$ : on ne rejette pas. 2. Petit modèle : $C_p=99+8-100=7$ ; AIC $=68{,}3+8=76{,}3$ ; BIC $=68{,}3+18{,}4=86{,}7$. Grand : $C_p=6$ ; AIC $=63{,}1+12=75{,}1$ ; BIC $=63{,}1+27{,}6=90{,}7$. 3. Non : ils ont des seuils différents. Pour prévoir, le grand, de peu ; pour un modèle court, le petit. L'écart est faible, et l'honnêteté est de le dire.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Une expérience a $n=16$ mesures et quatre variables perpendiculaires. $\mathrm{SCT}=140$. Les variables enlèvent $64$, $25$, $6$ et $1$. On donne $t_{11}=2{,}20$ et $\ln16=2{,}77$.
+
+1. Calculer $\mathrm{SCR}$, $S^2$ et $R^2$ du modèle complet. (2 points)
+2. Calculer les quatre $T^2$ dans le modèle complet. (2 points)
+3. Quelles variables sont significatives à 5 % ? Quel modèle $C_p$ choisit-il ? (2 points)
+4. On retire la quatrième variable. Recalculer $S^2$ et le $T^2$ de la troisième. Que décide $\bar R^2$ ? (2 points)
+
+**Exercice 2 (6 points).** On compare « une constante » et « une droite ». $\sigma=2$ et $S_{xx}=4n$. La vraie pente est $0{,}15$. 1. Écrire l'erreur sur la moyenne de chaque modèle. (2 points) 2. Lequel prévoit le mieux si $n=25$ ? (2 points) 3. À partir de quel $n$ la droite devient-elle meilleure ? (2 points)
+
+**Exercice 3 (6 points).** On teste 30 variables inutiles, avec des statistiques indépendantes. 1. Quelle est la probabilité d'au moins un résultat significatif à 5 % ? (2 points) 2. Quel seuil Bonferroni propose-t-il ? (1 point) 3. On choisit la meilleure variable sur la moitié des données, et on la teste sur l'autre. Quelle est la probabilité de se tromper ? Quel est l'inconvénient ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\mathrm{SCR}=44$ ; $S^2=\frac{44}{11}=4$ ; $R^2=\frac{96}{140}=0{,}69$. 2. $16$ ; $6{,}25$ ; $1{,}5$ ; $0{,}25$. 3. Seuil $2{,}20^2=4{,}84$ : les deux premières. $C_p$ garde celles dont $T^2>2$ : les mêmes. 4. $S^2=\frac{45}{12}=3{,}75$ ; $T^2=\frac6{3{,}75}=1{,}6>1$ : $\bar R^2$ garde la troisième.
+
+*Exercice 2.* 1. Constante : $\beta^2S_{xx}+\sigma^2=0{,}09n+4$. Droite : $2\sigma^2=8$. 2. $6{,}25<8$ : la constante, bien que la pente ne soit pas nulle. 3. $0{,}09n>4$, soit $n\ge45$.
+
+*Exercice 3.* 1. $1-0{,}95^{30}=79$ %. 2. $\frac{0{,}05}{30}=0{,}0017$. 3. $5$ % : la seconde moitié ne sait rien du choix. Mais le test est moins puissant, et une vraie variable peut être manquée deux fois.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : mille vingt-quatre explications de la croissance {.unnumbered}
+
+On reprend les 72 pays, avec dix variables retenues pour des raisons économiques : le produit par habitant en 1960 (en logarithme), l'espérance de vie, l'école primaire, l'investissement en machines, l'autre investissement, les années d'ouverture, l'état de droit, les mines, la croissance de la population et la part des exportations primaires. On ajuste **tous** les modèles. Voici le meilleur de chaque taille.
+
+| $p$ | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|:------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| SCR | 75,74 | 70,28 | 66,08 | 63,31 | 61,43 | 60,62 | 60,12 |
+| PRESS | 86,1 | 82,9 | 80,6 | 78,3 | 76,9 | 79,3 | 84,3 |
+
+On donne $\mathrm{SCT}=236{,}6$, $S^2=0{,}986$ et $\ln72=4{,}277$.
+
+1. Combien y a-t-il de modèles ? À un million de modèles par seconde, combien de temps faudrait-il pour les $2^{41}$ modèles du début ?
+2. Calculer $C_p$ et BIC pour $p=6,7,8$ et 9. Que choisit chaque critère ? et PRESS ?
+3. Huit modèles sont à moins de 2 points du meilleur BIC. Que faut-il en penser ?
+4. Pour chaque variable, on regarde les 512 modèles qui la contiennent.
+
+| Variable | plus petit et plus grand coefficient | $|T|>2$ |
+|:---------------------------|:------------------------:|:-------:|
+| investissement en machines | 12,8 à 41,9 | 100 % |
+| années d'ouverture | 1,5 à 4,1 | 100 % |
+| produit en 1960 | −2,1 à 0,5 | 96 % |
+| exportations primaires | −3,8 à −0,6 | 73 % |
+| espérance de vie | −0,06 à 0,22 | 54 % |
+| mines | −3,9 à 6,0 | 9 % |
+
+   Quelles variables sont solides ? Pourquoi le produit de 1960 change-t-il parfois de signe ?
+
+5. Le modèle choisi par BIC, estimé **sans** l'Algérie, prévoit pour elle $-0{,}4$ % par an, avec un intervalle à 95 % de $-2{,}5$ à $1{,}7$. Elle a connu $1{,}37$ %. Commenter.
+6. Rédiger un avis en quatre phrases.
+
+**Corrigé.**
+
+1. $2^{10}=1\,024$. $\frac{2{,}2\times10^{12}}{10^6}=2{,}2\times10^6$ secondes, soit 25 jours.
+2. $C_p$ : $\frac{70{,}28}{0{,}986}+12-72=11{,}3$ ; puis $9{,}0$ ; $8{,}2$ ; $8{,}3$. BIC : $72\ln\frac{70{,}28}{72}+6\times4{,}277=23{,}9$ ; puis $23{,}8$ ; $25{,}0$ ; $27{,}1$. BIC choisit $p=7$, $C_p$ choisit $p=8$, PRESS choisit $p=9$.
+3. Que les données ne les départagent pas. Annoncer « le » modèle serait cacher cette hésitation. On peut présenter ce que les huit ont en commun : quatre variables y figurent presque toujours.
+4. Les machines et l'ouverture, sans hésitation : même signe et significatives partout. Le produit de 1960 l'est presque. Son signe change quand on oublie à la fois l'école, la santé, les machines et l'ouverture. Les pays riches en 1960 en avaient plus : on mesure alors la richesse **et** ce qui va avec elle. C'est le biais de variable oubliée, et une raison de ne pas confondre « fragile » et « faux ».
+5. La valeur est dans l'intervalle, vers le haut : l'Algérie a fait un peu mieux que des pays semblables sur ces six variables. L'intervalle a 4 points de large, plus que la différence entre un pays qui stagne et un pays qui double en 25 ans. Ces modèles décrivent des **moyennes** ; ils prévoient mal un pays.
+6. « Parmi dix explications économiques, l'investissement en machines et l'ouverture sont liés à la croissance dans les 512 modèles qui les contiennent, avec le même signe. Les mines, l'état de droit et la croissance de la population ne le sont pas de façon stable. Ce sont des liens, sur 72 pays et une période : la croissance peut aussi attirer l'investissement. Nous avons essayé 1 024 modèles, et les valeurs p de celui que nous présentons sont donc trop flatteuses. »
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/croissance.csv", row.names = 1)
+v <- c("pib_1960", "esp_vie", "primaire", "inv_machines", "inv_autres",
+       "annees_ouvert", "etat_droit", "mines", "pop_croiss", "exp_primaires")
+y <- d$croissance; Z <- as.matrix(d[, v]); n <- 72
+S2 <- summary(lm(y ~ Z))$sigma^2
+G <- as.matrix(expand.grid(rep(list(c(FALSE, TRUE)), 10)))    # les 1024 modeles
+colnames(G) <- v
+note <- t(apply(G, 1, function(g) {
+  q <- qr(cbind(1, Z[, g, drop = FALSE])); e <- qr.resid(q, y); p <- q$rank
+  h <- rowSums(qr.Q(q)^2); scr <- sum(e^2)
+  c(p = p, SCR = scr, Cp = scr / S2 + 2 * p - n, AIC = n * log(scr / n) + 2 * p,
+    BIC = n * log(scr / n) + p * log(n), PRESS = sum((e / (1 - h))^2))
+}))
+for (k in c("Cp", "AIC", "BIC", "PRESS")) {
+  g <- G[which.min(note[, k]), ]
+  cat(sprintf("%-6s", k), ifelse(g, "x", "."), " p =", sum(g) + 1, "\n")
+}
+proches <- note[, "BIC"] < min(note[, "BIC"]) + 2
+rbind(presence = colSums(G[proches, ]))
+bon <- croissance ~ pib_1960 + esp_vie + primaire + inv_machines +
+  annees_ouvert + exp_primaires
+sans <- lm(bon, d[rownames(d) != "DZ", ])
+round(predict(sans, d["DZ", ], interval = "prediction"), 1)
+#> Cp     x x x x . x . . x x  p = 8
+#> AIC    x x x x . x . x x x  p = 9
+#> BIC    x x x x . x . . . x  p = 7
+#> PRESS  x x x x . x . x x x  p = 9
+#>          pib_1960 esp_vie primaire inv_machines inv_autres annees_ouvert
+#> presence        8       7        5            8          0             8
+#>          etat_droit mines pop_croiss exp_primaires
+#> presence          0     1          2             6
+#>     fit  lwr upr
+#> DZ -0.4 -2.5 1.7
+```
+
+Le programme confirme les choix. L'autre investissement et l'état de droit n'entrent dans aucun des huit modèles proches du meilleur.
+
+Tout ce chapitre raisonne par oui ou par non : une variable est dedans, ou dehors. C'est brutal, et instable : un pays de plus peut tout changer. Il existe une voie plus douce : garder toutes les variables, mais **retenir** leurs coefficients. C'est le chapitre 8.
