@@ -1,0 +1,772 @@
+# Théorème de Gauss-Markov {#sec-gauss}
+
+La Terre est-elle une boule parfaite ? Newton la dit aplatie aux pôles. Si c'est vrai, un degré de latitude est plus **long** près du pôle qu'à l'équateur. Au XVIII^e^ siècle, on envoie des expéditions mesurer. Vers 1757, le jésuite Roger Boscovich retient cinq mesures [@pulskamp2010].
+
+| Lieu | Quito | Le Cap | Rome | Paris | Laponie |
+|:-----------------------------|:-----:|:-----:|:-----:|:-----:|:-----:|
+| $x=\sin^2(\text{latitude})$ | 0 | 0,2987 | 0,4648 | 0,5762 | 0,8386 |
+| longueur d'un degré (toises) | 56 751 | 57 037 | 56 979 | 57 074 | 57 422 |
+
+La théorie dit que la longueur est à peu près $a+b\,x$, et que l'aplatissement vaut $\frac b{3a}$ (admis). Deux mesures suffisent donc pour trouver $b$. Avec cinq mesures, il y a dix paires, donc **dix réponses**.
+
+::: {#fig-paires}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=68mm,xmin=-.03,xmax=.98,ymin=56600,ymax=57560,xtick={0,.2,.4,.6,.8},xticklabels={0,{0,2},{0,4},{0,6},{0,8}},ytick={56600,56800,57000,57200,57400},yticklabels={56\,600,56\,800,57\,000,57\,200,57\,400},scaled y ticks=false,xlabel={$\sin^2$ de la latitude},ylabel={toises},clip=true]
+\addplot[encre!38,line width=.6pt]coordinates{(0,56751.0)(.9,57612.7)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,56751.0)(.9,57192.5)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,56751.0)(.9,57255.5)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,56751.0)(.9,57471.1)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,57141.3)(.9,56827.0)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,56997.2)(.9,57117.2)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,56824.0)(.9,57465.8)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,56582.6)(.9,57350.1)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,56428.2)(.9,57494.8)};
+\addplot[encre!38,line width=.6pt]coordinates{(0,56309.8)(.9,57503.4)};
+\addplot[orange2,line width=1.6pt,domain=0:.88,samples=2]{56737.4+723.44*x};
+\addplot[only marks,mark=*,mark size=2.4pt,bleu]coordinates{(0,56751)(.2987,57037)(.4648,56979)(.5762,57074)(.8386,57422)};
+\node[font=\small,anchor=north west]at(axis cs:.01,56740){Quito};\node[font=\small,anchor=south east]at(axis cs:.29,57045){Le Cap};\node[font=\small,anchor=north west]at(axis cs:.47,56970){Rome};\node[font=\small,anchor=north west]at(axis cs:.585,57068){Paris};\node[font=\small,anchor=west]at(axis cs:.85,57415){Laponie};
+\end{axis}
+\end{tikzpicture}
+```
+
+Cinq mesures, dix droites. La pente va de $-349$ à $1\,326$ toises. En orange, les moindres carrés, que Boscovich ne connaissait pas.
+:::
+
+Que faire de dix réponses ? Boscovich en prend d'abord la **moyenne** [@eom_boscovich] : $667$. On pourrait aussi ne garder que Quito et la Laponie, les plus éloignés : $800$. Les moindres carrés, inventés un demi-siècle plus tard, donnent $723$. Trois méthodes raisonnables, trois résultats. Laquelle choisir, et **pourquoi** ?
+
+En 1821, Gauss donne une réponse définitive, à condition de bien poser la question.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Les candidats}\\linéaires, sans biais};
+\node[b](s) at (0,0){\textbf{Le gagnant}\\Gauss et Markov};
+\node[b](r) at (5,0){\textbf{Les limites}\\ce qu'il ne dit pas};
+\node[b](m) at (5,-2.2){\textbf{Des erreurs inégales}\\peser les données};
+\node[b](p) at (0,-2.2){\textbf{Aitken}\\la règle générale};
+\node[b](t) at (-5,-2.2){\textbf{White}\\ne plus se tromper de marge};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Les moindres carrés gagnent un concours ; il faut en connaître le règlement.
+:::
+
+```{=latex}
+\Needspace{19\baselineskip}
+```
+
+::: {.reperes titre="à qui est ce théorème ?"}
+**1757.** Boscovich propose de rendre minimale la somme des écarts **absolus** [@pulskamp2010].
+
+**1821–1823.** Gauss montre que les moindres carrés ont la plus petite variance, sans supposer les erreurs normales [@plackett1949].
+
+**1934.** Jerzy Neyman attribue le résultat à Andreï Markov, qui l'avait exposé clairement dans son cours. L'erreur est restée dans le nom [@neyman1934; @plackett1949].
+
+**1936.** Alexander Aitken étend le théorème aux erreurs inégales et liées [@aitken1936].
+
+**1980.** Halbert White montre comment calculer une marge juste **sans** connaître la forme des variances [@white1980].
+:::
+
+```{=latex}
+\begin{portrait}{Andreï le Furieux}{AAM}{\textbf{Andreï A. Markov}\\1856–1922\\[3pt]Saint-Pétersbourg}\tcblower
+```
+
+Mauvais élève partout, sauf en mathématiques, Andreï Markov devient le disciple de Tchebychev et enseigne après lui les probabilités à Saint-Pétersbourg. Il aime la querelle. En 1902, le tsar annule l'élection de l'écrivain Gorki à l'Académie ; Markov proteste, et refuse les distinctions de l'Académie. Il écrit tant de lettres aux journaux que la presse l'appelle « Andreï le Furieux ». En 1913, il compte les voyelles et les consonnes d'un roman de Pouchkine, et fonde ainsi l'étude des **chaînes** qui portent son nom [@eom_markov]. Le théorème qui porte aussi son nom n'est pas de lui.
+
+**Dans ce chapitre.** Le théorème de Gauss, que Markov a su expliquer.
+
+```{=latex}
+\end{portrait}
+```
+
+## Les candidats {#sec-candidats}
+
+::: {#def-lineaire}
+## Estimateur linéaire sans biais
+
+Un estimateur de $\beta$ est **linéaire** s'il s'écrit $\tilde\beta=CY$, où $C$ est une matrice $p\times n$ qui ne dépend que de $X$. Il est **sans biais** si $E(\tilde\beta)=\beta$ pour toute valeur de $\beta$.
+:::
+
+::: {#prp-candidats}
+## La condition
+
+Sous (H1), $CY$ est sans biais si et seulement si $CX=I_p$. Sous (H2), sa matrice de covariance est alors $\sigma^2CC^\top$.
+:::
+
+::: {.proof}
+$E(CY)=CX\beta$. On veut $CX\beta=\beta$ pour tout $\beta$, donc $CX=I_p$. Et $\operatorname{Cov}(CY)=C(\sigma^2I_n)C^\top$.
+:::
+
+Les moindres carrés correspondent à $C=(X^\top X)^{-1}X^\top$. Mais il y a une infinité d'autres candidats. Les trois méthodes pour la Terre en sont : chacune est une moyenne pondérée des $Y_i$.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-terre}
+## Trois estimateurs pour la Terre
+
+Écrire les trois pentes sous la forme $\sum w_iY_i$, et comparer leurs variances.
+:::
+
+*Solution.* Pour une pente, la condition $CX=I$ s'écrit $\sum w_i=0$ et $\sum w_ix_i=1$, et la variance est $\sigma^2\sum w_i^2$. On a $\bar x=0{,}4357$ et $S_{xx}=0{,}3915$.
+
+| Poids | Quito | Le Cap | Rome | Paris | Laponie | $\sum w_i^2$ |
+|:-------------------------|:----:|:----:|:----:|:----:|:----:|:----:|
+| extrêmes | −1,19 | 0 | 0 | 0 | 1,19 | 2,84 |
+| moyenne des dix pentes | −0,84 | −0,81 | −0,35 | 1,05 | 0,95 | 3,50 |
+| moindres carrés | −1,11 | −0,35 | 0,07 | 0,36 | 1,03 | **2,55** |
+
+La méthode de Boscovich est la plus mauvaise des trois, alors qu'elle utilise toutes les données. Elle donne autant d'importance à la paire Rome–Paris, très proches l'une de l'autre, qu'à la paire Quito–Laponie. Diviser par un petit écart fait exploser l'erreur.
+
+## Le théorème {#sec-theoreme}
+
+Pour comparer deux matrices de covariance, on dit que $A$ est **supérieure ou égale** à $B$, et l'on note $A\succeq B$, si $u^\top(A-B)u\ge0$ pour tout vecteur $u$. Cela veut dire : pour **toute** combinaison $u^\top\beta$ des coefficients, la variance donnée par $A$ est au moins celle donnée par $B$.
+
+::: {#thm-gauss}
+## Gauss et Markov
+
+On suppose (H0), (H1) et (H2). Soit $\tilde\beta=CY$ un estimateur linéaire sans biais. Alors
+$$\operatorname{Cov}(\tilde\beta)\succeq\operatorname{Cov}(\hat\beta)=\sigma^2(X^\top X)^{-1},$$
+avec égalité seulement si $\tilde\beta=\hat\beta$. En particulier, $V(\tilde\beta_j)\ge V(\hat\beta_j)$ pour chaque coefficient.
+:::
+
+::: {.proof}
+Posons $A=(X^\top X)^{-1}X^\top$ et $D=C-A$. Comme $CX=AX=I_p$, on a $DX=0$. Donc $DA^\top=DX(X^\top X)^{-1}=0$, et $AD^\top=0$. Alors
+$$CC^\top=(A+D)(A+D)^\top=AA^\top+DD^\top=(X^\top X)^{-1}+DD^\top.$$
+Or $u^\top DD^\top u=\|D^\top u\|^2\ge0$. Il y a égalité pour tout $u$ seulement si $D=0$.
+:::
+
+La preuve est encore une histoire de Pythagore. Tout concurrent s'écrit
+$$\tilde\beta=\hat\beta+D\varepsilon,\qquad\text{et}\quad\operatorname{Cov}(\hat\beta,D\varepsilon)=0.$$
+Un concurrent, c'est $\hat\beta$ **plus un bruit inutile**, non corrélé avec lui. On dit que $\hat\beta$ est **BLUE** (*best linear unbiased estimator*) : le meilleur des estimateurs linéaires sans biais.
+
+*Pour la Terre*, le bruit inutile coûte $\frac{2{,}84}{2{,}55}=1{,}11$, soit 11 % de variance en trop pour la méthode des extrêmes, et 37 % pour celle de Boscovich. Pour rattraper 37 %, il faudrait financer deux expéditions de plus.
+
+Le théorème vaut aussi pour les **prévisions** : $x_0^\top\hat\beta$ est la meilleure prévision linéaire sans biais de $x_0^\top\beta$. Il suffit de prendre $u=x_0$.
+
+## Ce que le théorème ne dit pas {#sec-limites}
+
+Il faut lire le règlement du concours.
+
+**« Linéaire ».** Un estimateur non linéaire en $Y$ peut faire mieux. La **médiane** des dix pentes en est un. Si les erreurs sont parfois énormes, elle résiste, et la moyenne non.
+
+**« Sans biais ».** Un estimateur légèrement biaisé peut avoir une erreur totale plus petite. C'est le paradoxe de Stein (*Statistique inférentielle I*), et ce sera le chapitre 8.
+
+**« (H1) ».** Si une variable est oubliée, tous les candidats sont biaisés ensemble.
+
+**« (H2) ».** Si les erreurs n'ont pas la même variance, le gagnant change. C'est la suite du chapitre.
+
+**« Meilleur » ne veut pas dire « bon ».** Le meilleur de cinq mesures reste imprécis. Et il n'est meilleur qu'**en moyenne**. L'aplatissement moderne est $\frac1{298}$, soit une pente de $571$ toises. Boscovich, avec $667$, est tombé plus près que les moindres carrés, avec $723$. Il a eu de la chance ; on ne choisit pas une méthode sur un seul tirage.
+
+### Quand les erreurs sont normales
+
+Avec (H3), la première restriction disparaît.
+
+::: {#thm-normal4}
+## Le meilleur de tous les estimateurs sans biais
+
+Sous (H0), (H1), (H2) et (H3), tout estimateur sans biais $T(Y)$ de $\beta$, linéaire ou non, vérifie $\operatorname{Cov}(T)\succeq\sigma^2(X^\top X)^{-1}$.
+:::
+
+::: {.proof}
+C'est l'inégalité de Cramér et Rao. La log-vraisemblance est $-\frac1{2\sigma^2}\|Y-X\beta\|^2$ plus une constante ; son gradient est le **score** $s=\frac1{\sigma^2}X^\top\varepsilon$, d'espérance nulle et de covariance $J=\frac1{\sigma^2}X^\top X$. On dérive par rapport à $\beta$ l'égalité $E_\beta(T)=\beta$ (on admet que l'on peut dériver sous l'intégrale) : il vient $E(Ts^\top)=I_p$, soit $\operatorname{Cov}(T,s)=I_p$. Alors
+$$0\preceq\operatorname{Cov}(T-J^{-1}s)=\operatorname{Cov}(T)-J^{-1}-J^{-1}+J^{-1}=\operatorname{Cov}(T)-J^{-1}.$$
+:::
+
+La loi normale est donc le monde où les moindres carrés sont imbattables. Ailleurs, ils peuvent être battus. Vérifions sur 40 points régulièrement espacés, avec trois lois d'erreurs de même variance.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1821)
+n, B = 40, 6000
+x = np.arange(n) / (n - 1.0)
+i, j = np.triu_indices(n, 1)                             # les 780 paires de points
+
+def moindres_carres(Y):
+    return Y @ (x - x.mean()) / ((x - x.mean())**2).sum()
+def deux_moities(Y):                                     # droite moins gauche
+    d, g = slice(n // 2, n), slice(0, n // 2)
+    return (Y[:, d].mean(1) - Y[:, g].mean(1)) / (x[d].mean() - x[g].mean())
+def extremes(Y):
+    return (Y[:, -1] - Y[:, 0]) / (x[-1] - x[0])
+def pentes(Y):
+    return (Y[:, j] - Y[:, i]) / (x[j] - x[i])
+
+lois = {"normale": lambda t: rng.normal(size=t),
+        "Laplace": lambda t: rng.laplace(size=t) / 2**0.5,
+        "5 % d'aberrants": lambda t: rng.normal(size=t)
+                           * np.where(rng.random(t) < 0.05, 10, 1) / 5.95**0.5}
+methodes = {"moindres carres": moindres_carres, "deux moities": deux_moities,
+            "extremes": extremes, "moyenne des pentes": lambda Y: pentes(Y).mean(1),
+            "mediane des pentes": lambda Y: np.median(pentes(Y), axis=1)}
+print("variance, moindres carres = 1 %s" % "".join("%17s" % l for l in lois))
+echantillons = {l: tirer((B, n)) for l, tirer in lois.items()}
+for nom, f in methodes.items():
+    r = [f(Y).var() / moindres_carres(Y).var() for Y in echantillons.values()]
+    print("%-29s %s" % (nom, "".join("%17.2f" % v for v in r)))
+#> variance, moindres carres = 1           normale          Laplace  5 % d'aberrants
+#> moindres carres                            1.00             1.00             1.00
+#> deux moities                               1.33             1.35             1.34
+#> extremes                                   6.90             7.09             7.31
+#> moyenne des pentes                         1.05             1.05             1.07
+#> mediane des pentes                         1.08             0.74             0.21
+```
+
+Avec la loi normale, personne ne bat les moindres carrés. Les quatre premières lignes sont linéaires : leurs rapports ne dépendent presque pas de la loi, comme le veut le théorème. La dernière méthode n'est **pas** linéaire. Elle perd 8 % avec la loi normale, mais gagne 26 % avec celle de Laplace. Avec 5 % d'erreurs aberrantes, sa variance est **cinq fois** plus petite. Le règlement du concours l'avait exclue.
+
+## Quand les erreurs sont inégales {#sec-inegales}
+
+(H2) dit deux choses : même variance, pas de corrélation. La première est souvent fausse. Un ménage pauvre dépense presque tout ce qu'il peut en nourriture ; un ménage riche a le choix. Les dépenses des riches sont donc plus **dispersées**. On parle d'**hétéroscédasticité**.
+
+::: {#prp-sandwich}
+## Ce qui reste vrai, ce qui devient faux
+
+On suppose (H0) et (H1), et $\operatorname{Cov}(\varepsilon)=\sigma^2\Sigma$, où $\Sigma$ est symétrique et vérifie $u^\top\Sigma u>0$ pour $u\neq0$.
+
+1. $\hat\beta$ est encore sans biais.
+2. Sa covariance n'est plus $\sigma^2(X^\top X)^{-1}$, mais
+$$\operatorname{Cov}(\hat\beta)=\sigma^2(X^\top X)^{-1}\,X^\top\Sigma X\,(X^\top X)^{-1}.$$
+:::
+
+::: {.proof}
+$\hat\beta=\beta+A\varepsilon$, avec $A=(X^\top X)^{-1}X^\top$. L'espérance ne dépend pas de $\Sigma$, et $\operatorname{Cov}(A\varepsilon)=\sigma^2A\Sigma A^\top$.
+:::
+
+Le centre est bon ; la **marge** est fausse. Le logiciel, lui, imprime toujours $S^2(X^\top X)^{-1}$. Il y a deux remèdes : changer d'estimateur, ou corriger la marge.
+
+### Premier remède : peser les données
+
+::: {#thm-aitken}
+## Aitken
+
+Sous les hypothèses de la [proposition @prp-sandwich], le meilleur estimateur linéaire sans biais est celui des **moindres carrés généralisés**
+$$\hat\beta_G=(X^\top\Sigma^{-1}X)^{-1}X^\top\Sigma^{-1}Y,\qquad\operatorname{Cov}(\hat\beta_G)=\sigma^2(X^\top\Sigma^{-1}X)^{-1}.$$
+:::
+
+::: {.proof}
+$\Sigma$ se diagonalise en $\Sigma=U\Lambda U^\top$, avec des valeurs propres positives. Posons $P=\Lambda^{-1/2}U^\top$ : alors $P\Sigma P^\top=I_n$ et $P^\top P=\Sigma^{-1}$. On multiplie le modèle par $P$ :
+$$PY=PX\beta+P\varepsilon,\qquad\operatorname{Cov}(P\varepsilon)=\sigma^2P\Sigma P^\top=\sigma^2I_n.$$
+Le nouveau modèle vérifie (H2). Comme $P$ est inversible, les estimateurs linéaires en $PY$ sont les estimateurs linéaires en $Y$. Le théorème de Gauss et Markov donne le meilleur : $(X^\top P^\top PX)^{-1}X^\top P^\top PY$.
+:::
+
+Quand $\Sigma$ est diagonale, avec $V(\varepsilon_i)=\frac{\sigma^2}{\omega_i}$, ce sont les **moindres carrés pondérés** : on minimise $\sum\omega_i(Y_i-x_i^\top b)^2$. Le poids d'une observation est l'inverse de sa variance. Une mesure deux fois moins précise, en écart-type, compte **quatre** fois moins.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-poids}
+## Trois hypothèses, trois pentes
+
+Une droite passe par l'origine : $Y_i=\beta x_i+\varepsilon_i$. On a mesuré $y=2,3,7$ en $x=1,2,3$. Estimer $\beta$ si la variance des erreurs est constante, si elle est proportionnelle à $x$, si elle est proportionnelle à $x^2$.
+:::
+
+*Solution.* L'estimateur pondéré est $\frac{\sum\omega_ix_iy_i}{\sum\omega_ix_i^2}$.
+
+| variance | poids $\omega_i$ | formule | valeur |
+|:--------------------|:-----:|:----------------------------|:----:|
+| constante | 1 | $\frac{\sum x_iy_i}{\sum x_i^2}=\frac{29}{14}$ | 2,07 |
+| proportionnelle à $x$ | $\frac1{x_i}$ | $\frac{\sum y_i}{\sum x_i}=\frac{12}6$ | 2,00 |
+| proportionnelle à $x^2$ | $\frac1{x_i^2}$ | $\frac1n\sum\frac{y_i}{x_i}=\frac{5{,}83}3$ | 1,94 |
+
+Rapport des moyennes, moyenne des rapports, moindres carrés : trois formules bien connues, et trois hypothèses sur le bruit. Choisir une formule, c'est choisir une hypothèse, même sans le savoir.
+
+### Second remède : corriger la marge
+
+En pratique, on ignore $\Sigma$. White garde $\hat\beta$, et corrige seulement son erreur-type.
+
+::: {#def-white}
+## Covariance robuste
+
+On suppose les erreurs non corrélées, de variances quelconques $\sigma_i^2$. L'estimateur de White de $\operatorname{Cov}(\hat\beta)$ est
+$$\hat V_W=(X^\top X)^{-1}\left(\sum_ie_i^2\,x_ix_i^\top\right)(X^\top X)^{-1},$$
+où $x_i^\top$ est la ligne $i$ de $X$. Ses erreurs-types sont dites **robustes**.
+:::
+
+On a remplacé chaque variance inconnue $\sigma_i^2$ par le carré d'**un seul** résidu. Chacun est une très mauvaise estimation. Mais on n'en utilise que la moyenne pondérée, qui, elle, est bonne quand $n$ est grand : c'est la loi des grands nombres. (On admet la convergence. Pour $n$ petit, on multiplie par $\frac n{n-p}$.)
+
+### La nourriture des ménages belges
+
+Reprenons les 235 ménages d'Engel : la dépense de nourriture selon le revenu, en francs. Les résidus s'écartent de plus en plus quand le revenu augmente.
+
+::: {#fig-engel}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=66mm,xmin=300,xmax=3000,ymin=150,ymax=1900,xtick={500,1000,...,3000},ytick={500,1000,1500},xlabel={revenu (francs)},ylabel={nourriture (francs)},clip=true]
+\addplot[only marks,mark=*,mark size=1.3pt,bleu]coordinates{(377,277)(387,242)(387,242)(408,285)(411,266)(415,305)(420,335)(420,256)(424,320)(434,338)(441,307)(447,264)(454,386)(461,249)(464,354)(472,372)(473,301)(485,297)(488,334)(494,327)(497,298)(500,408)(502,355)(503,338)(507,318)(508,361)(512,419)(524,401)(531,391)(535,393)(540,442)(541,299)(541,311)(544,375)(545,361)(556,452)(559,378)(559,348)(562,473)(563,468)(570,353)(571,400)(576,396)(581,468)(585,423)(587,406)(588,420)(591,362)(596,444)(598,444)(601,378)(608,445)(615,385)(617,412)(626,445)(627,483)(634,428)(636,331)(639,431)(639,403)(643,460)(651,404)(654,424)(671,436)(672,503)(672,561)(679,497)(688,383)(690,581)(690,509)(690,358)(693,467)(697,442)(697,484)(699,483)(713,513)(714,497)(714,397)(715,448)(718,437)(725,384)(726,539)(726,433)(730,523)(737,527)(743,523)(749,429)(751,496)(759,416)(777,486)(788,401)(791,520)(797,551)(800,578)(801,503)(801,572)(806,463)(816,392)(821,591)(829,589)(829,631)(830,628)(830,757)(832,621)(833,615)(836,576)(839,659)(839,589)(852,588)(855,528)(861,430)(868,679)(873,625)(874,632)(875,638)(880,633)(881,655)(884,501)(884,553)(887,516)(890,694)(890,600)(892,694)(894,583)(896,476)(901,486)(906,589)(920,593)(922,591)(923,728)(925,640)(927,544)(934,519)(939,549)(941,518)(943,615)(946,634)(950,671)(951,609)(953,621)(953,621)(953,621)(956,650)(959,680)(959,697)(960,682)(970,523)(975,822)(976,571)(976,631)(977,528)(979,700)(988,620)(989,680)(998,543)(1006,734)(1014,709)(1018,646)(1020,775)(1025,708)(1031,628)(1045,511)(1056,743)(1058,750)(1079,597)(1088,709)(1095,813)(1116,588)(1121,664)(1125,811)(1129,811)(1139,820)(1142,613)(1149,861)(1149,580)(1162,696)(1166,535)(1167,640)(1178,831)(1179,769)(1197,775)(1201,812)(1209,738)(1213,807)(1221,761)(1223,926)(1226,801)(1231,773)(1246,907)(1256,777)(1258,811)(1264,712)(1264,935)(1283,745)(1310,831)(1338,1022)(1343,795)(1348,662)(1363,960)(1390,701)(1392,675)(1399,930)(1415,890)(1463,771)(1466,1050)(1492,815)(1512,838)(1520,1162)(1525,977)(1532,883)(1536,1071)(1541,692)(1585,879)(1587,726)(1595,1138)(1614,865)(1769,1143)(1795,831)(1808,994)(1827,983)(1862,913)(1898,1034)(1938,968)(1943,1306)(1999,1251)(2009,1510)(2051,1068)(2209,1319)(2293,1570)(2341,1504)(2432,1425)(2498,1301)(2552,864)(2823,2033)};
+\addplot[orange2,line width=1.4pt,domain=300:3000,samples=2]{66.18+.5740*x};\addplot[encre,dashed,line width=1pt,domain=300:3000,samples=2]{147.48+.4852*x};
+\node[font=\small,orange2,anchor=south east,rotate=0]at(axis cs:2580,1590){pondérés};\node[font=\small,anchor=north west]at(axis cs:2300,1200){ordinaires};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le nuage s'ouvre en éventail. (Le ménage le plus riche, à 4 958 francs, est hors du cadre.) Les moindres carrés ordinaires se laissent tirer par les riches ; les pondérés écoutent davantage les pauvres, plus réguliers.
+:::
+
+Le logarithme du carré des résidus, régressé sur le logarithme du revenu, a pour pente $1{,}9$ : la **variance** croît à peu près comme le carré du revenu, donc l'écart-type comme le revenu. On prend $\omega_i=\frac1{x_i^2}$.
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/engel.csv")
+r <- d$revenu; a <- d$alimentation; n <- length(r)
+m <- lm(a ~ r)
+X <- cbind(1, r); e <- resid(m)
+c(pente_log_variance = coef(lm(log(e^2) ~ log(r)))[[2]])
+iX <- solve(t(X) %*% X)
+white <- iX %*% t(X * e) %*% (X * e) %*% iX * n / (n - 2)
+pond <- lm(a ~ r, weights = 1 / r^2)
+tableau <- rbind(
+  ordinaires_logiciel = coef(summary(m))[2, 1:2],
+  ordinaires_robustes = c(coef(m)[[2]], sqrt(white[2, 2])),
+  ponderes = coef(summary(pond))[2, 1:2])
+colnames(tableau) <- c("pente", "erreur_type")
+round(cbind(tableau, bas = tableau[, 1] - 1.97 * tableau[, 2],
+            haut = tableau[, 1] + 1.97 * tableau[, 2]), 3)
+quart <- cut(rank(r), 4, labels = paste("quart", 1:4))
+round(rbind(ordinaires = tapply(e, quart, sd),
+            ponderes = 100 * tapply(resid(pond) / r, quart, sd)), 1)
+#> pente_log_variance
+#>           1.896781
+#>                     pente erreur_type   bas  haut
+#> ordinaires_logiciel 0.485       0.014 0.457 0.513
+#> ordinaires_robustes 0.485       0.052 0.383 0.588
+#> ponderes            0.574       0.015 0.544 0.604
+#>            quart 1 quart 2 quart 3 quart 4
+#> ordinaires    44.2    71.8    81.2   191.3
+#> ponderes       8.2     9.0     8.0     9.5
+```
+
+Le logiciel annonçait une erreur-type de $0{,}014$. La bonne est $0{,}052$ : presque **quatre fois** plus grande. L'intervalle publié, de $0{,}46$ à $0{,}51$, était une illusion.
+
+En pesant les données, on retrouve une petite erreur-type, $0{,}015$, mais cette fois avec une raison : les résidus, divisés par le revenu, ont à peu près la même dispersion dans les quatre quarts (de 8 à 9,5 %). La pente change aussi : $0{,}57$ au lieu de $0{,}49$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {.attention titre="peser suppose que la droite est juste"}
+Si la vraie relation est légèrement courbe, les moindres carrés ordinaires et pondérés ne cherchent pas la même droite : l'une ajuste mieux les riches, l'autre les pauvres. Un grand écart entre les deux est un **signal** sur (H1), pas seulement sur (H2). C'est le cas ici : si l'on ajoute le carré du revenu à la régression pondérée, son coefficient vaut $-3{,}5$ fois son erreur-type. Avec des logarithmes, l'éventail se referme presque, et la courbure s'atténue sans disparaître.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.application titre="erreurs robustes, apprentissage pondéré"}
+**En économétrie.** L'usage est aujourd'hui de publier des erreurs-types robustes par défaut. On les étend aux données **groupées** : les élèves d'une même classe, les habitants d'une même wilaya se ressemblent, et leurs erreurs sont liées. Quand on dispose seulement de moyennes par groupe, le poids naturel est la taille du groupe (problème final).
+
+**En intelligence artificielle.** Réunir les prévisions de plusieurs modèles, c'est chercher la meilleure moyenne pondérée sans biais : Gauss et Markov donnent les poids. Et quand on entraîne sur des données de qualité inégale, on pèse chaque exemple dans la fonction de perte. Mais la prévision n'exige pas l'absence de biais : les meilleurs modèles sont presque toujours **biaisés**, volontairement.
+:::
+
+```{=latex}
+\Needspace{25\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Ce que l'on suppose sur les erreurs | Estimateur à utiliser | Garantie |
+|:-----------------------------|:----------------------|:-------------------------|
+| (H1) seulement | moindres carrés | sans biais |
+| (H1), (H2) | moindres carrés | le meilleur des linéaires sans biais |
+| (H1), (H2), (H3) | moindres carrés | le meilleur de tous les sans biais |
+| variances $\frac{\sigma^2}{\omega_i}$ connues | pondérés, poids $\omega_i$ | le meilleur des linéaires sans biais |
+| covariance $\sigma^2\Sigma$ connue | généralisés | idem |
+| variances inégales, inconnues | moindres carrés et White | marge juste si $n$ est grand |
+| grandes erreurs isolées | médiane, écarts absolus | résiste (chapitre 6) |
+
+::: {.retenir titre="le règlement du concours"}
+**1.** Sans biais et (H2) : les moindres carrés gagnent, sans supposer la loi normale. **2.** Tout concurrent linéaire est $\hat\beta$ plus un bruit inutile. **3.** Si (H2) est fausse, $\hat\beta$ reste juste en moyenne, mais la marge imprimée est fausse. **4.** Le poids d'une donnée est l'inverse de sa variance. **5.** « Le meilleur » n'a de sens qu'avec la liste des concurrents.
+:::
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer
+
+::: {#exr-balances}
+## Trois balances
+
+Trois balances pèsent le même objet : 10, 12 et 20 grammes. Leurs erreurs sont indépendantes, sans biais, de variances 1, 1 et 4.
+
+1. Calculer la moyenne simple et sa variance.
+2. Calculer la meilleure moyenne pondérée et sa variance.
+3. Que gagne-t-on à garder la mauvaise balance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $14$ ; $\frac{1+1+4}9=0{,}67$.
+2. Poids $1$, $1$ et $0{,}25$ : $\frac{10+12+5}{2{,}25}=12$ ; variance $\frac1{2{,}25}=0{,}44$.
+3. Sans elle, la variance est $0{,}50$. Même une mauvaise mesure apporte quelque chose, si on la pèse correctement. La moyenne simple, elle, faisait **pire** que de la jeter.
+:::
+
+::: {#exr-moities}
+## Couper en deux
+
+Quatre points : $x=0,1,2,3$. On estime la pente par $\tilde b=\frac{(Y_3+Y_4)-(Y_1+Y_2)}4$.
+
+1. Montrer que $\tilde b$ est sans biais.
+2. Calculer sa variance, et celle de $\hat b$.
+3. Écrire $\tilde b=\hat b+\sum d_iY_i$ et vérifier que $\sum d_i=\sum d_ix_i=0$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Poids $w=\left(-\frac14,-\frac14,\frac14,\frac14\right)$ : $\sum w_i=0$ et $\sum w_ix_i=\frac{5-1}4=1$.
+2. $\frac4{16}\sigma^2=0{,}25\,\sigma^2$ contre $\frac{\sigma^2}5=0{,}20\,\sigma^2$.
+3. Poids de $\hat b$ : $(-0{,}3\,;-0{,}1\,;0{,}1\,;0{,}3)$. $d=(0{,}05\,;-0{,}15\,;0{,}15\,;-0{,}05)$ ; $\sum d_i=0$ ; $\sum d_ix_i=-0{,}15+0{,}30-0{,}15=0$. Et $\sum d_i^2=0{,}05$ : c'est bien la variance en trop.
+:::
+
+::: {#exr-previsiongm}
+## La meilleure prévision
+
+Dans une régression simple, $(X^\top X)^{-1}=\begin{pmatrix}0{,}6&-0{,}2\\-0{,}2&0{,}1\end{pmatrix}$ et $\sigma^2=4$.
+
+1. Calculer la variance de la prévision de la moyenne en $x_0=4$.
+2. En quel $x_0$ cette variance est-elle la plus petite ? Que valent $\bar x$ et $n$ ?
+3. Un collègue propose une autre prévision, linéaire et sans biais en $x_0=4$, de variance $2{,}1$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4\,(0{,}6-2\times0{,}2\times4+0{,}1\times16)=4\times0{,}6=2{,}4$.
+2. $0{,}6-0{,}4x_0+0{,}1x_0^2$ est minimal en $x_0=2=\bar x$ ; il vaut alors $0{,}2=\frac1n$, donc $n=5$.
+3. C'est impossible d'après le théorème : il s'est trompé, ou sa prévision est biaisée, ou elle n'est pas linéaire.
+:::
+
+::: {#exr-origine4}
+## Consommation de carburant
+
+Une voiture parcourt $x=100$, $200$ et $400$ km, et consomme $y=7$, $13$ et $30$ litres. On suppose $Y_i=\beta x_i+\varepsilon_i$, avec $V(\varepsilon_i)$ proportionnelle à $x_i$.
+
+1. Pourquoi cette hypothèse est-elle naturelle ?
+2. Estimer $\beta$ et le comparer à la moyenne des trois consommations aux 100 km.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un trajet de 400 km est la somme de quatre trajets de 100 km : si leurs erreurs sont indépendantes, les variances s'ajoutent.
+2. $\hat\beta=\frac{\sum y_i}{\sum x_i}=\frac{50}{700}=7{,}14$ litres aux 100 km. La moyenne des rapports $(7\,;6{,}5\,;7{,}5)$ donne $7{,}0$ : elle accorde autant d'importance au petit trajet qu'au grand.
+:::
+
+::: {#exr-deuxvariances}
+## Deux groupes, deux variances
+
+Dans un groupe témoin, $n_0=40$ et la somme des carrés des résidus est 40. Dans un groupe traité, $n_1=10$ et elle vaut 90. On régresse $Y$ sur une indicatrice.
+
+1. Calculer l'erreur-type usuelle de l'écart.
+2. Calculer la variance robuste de White, sans correction : montrer qu'elle vaut $\frac{\sum_0e_i^2}{n_0^2}+\frac{\sum_1e_i^2}{n_1^2}$.
+3. Laquelle croire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $S^2=\frac{130}{48}=2{,}71$ ; $\sqrt{2{,}71\left(\frac1{40}+\frac1{10}\right)}=0{,}58$.
+2. $\hat b=\bar Y_1-\bar Y_0$ : le poids de chaque observation est $\pm\frac1{n_g}$, et $\hat V_W=\sum w_i^2e_i^2$. Numériquement : $\frac{40}{1\,600}+\frac{90}{100}=0{,}925$ ; erreur-type $0{,}96$.
+3. La seconde. Le petit groupe est neuf fois plus variable ; la formule usuelle mélange les deux variances. C'est le test de **Welch**, retrouvé par un autre chemin.
+:::
+
+### Interpréter
+
+::: {#exr-chance}
+## Plus près de la vérité
+
+Un étudiant écrit : « La pente moderne est 571. Boscovich trouvait 667, les moindres carrés 723. La méthode de Boscovich est donc meilleure, et le théorème est faux. »
+
+1. Que dit exactement le théorème ?
+2. Combien vaut l'erreur-type de la pente des moindres carrés ($s=97{,}7$ toises) ? Les deux résultats sont-ils compatibles avec 571 ?
+3. Comment comparer honnêtement deux méthodes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il compare des **variances**, c'est-à-dire des résultats sur une infinité de répétitions, pas sur une seule.
+2. $97{,}7\sqrt{2{,}55}=156$. Oui : $723-571=152$, une erreur-type ; $667-571=96$, moins encore.
+3. En répétant : par la théorie, comme ici, ou par simulation. Une seule partie ne dit pas qui joue le mieux.
+:::
+
+::: {#exr-moyenneswilayas}
+## Des moyennes par wilaya
+
+On veut relier le revenu au niveau d'études. On n'a que des moyennes par wilaya, calculées sur 5 000 personnes à Alger et 80 à Tindouf. Un étudiant fait une régression ordinaire sur 48 points.
+
+1. Quelle hypothèse est violée ?
+2. Quels poids proposer ?
+3. La pente obtenue vaut-elle pour les **personnes** ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. (H2) : la variance d'une moyenne est $\frac{\sigma^2}{n_g}$, soixante fois plus grande à Tindouf qu'à Alger.
+2. Les effectifs $n_g$. Si s'ajoutent des différences propres à chaque wilaya, la variance est $\tau^2+\frac{\sigma^2}{n_g}$, et les poids sont plus égaux.
+3. Pas forcément. La relation entre wilayas mélange l'effet des études et tout ce qui distingue les wilayas. Confondre les deux s'appelle l'**erreur écologique**.
+:::
+
+::: {#exr-robuste4}
+## « J'ai mis des erreurs robustes »
+
+Un mémoire annonce : « Les erreurs-types sont robustes. Les résultats sont donc fiables. »
+
+1. Contre quel problème les erreurs de White protègent-elles ?
+2. Citer trois problèmes contre lesquels elles ne protègent pas.
+3. Dans quel cas sont-elles moins bonnes que les erreurs ordinaires ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Des variances inégales, de forme inconnue.
+2. Une variable oubliée ; une relation courbe prise pour une droite ; des erreurs liées entre elles, dans le temps ou dans un groupe. On peut ajouter un point aberrant, qui déplace $\hat\beta$ lui-même.
+3. Avec peu de données : elles reposent sur des carrés de résidus isolés, et sont instables, surtout en présence d'un fort levier.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-efficacite] | Efficacité | Couper en deux ne perd qu'un quart |
+| [-@exr-retrecir] | Accepter un biais | Battre le gagnant |
+| [-@exr-autocorr] | Erreurs liées dans le temps | Les différences |
+| [-@exr-egaux] | Quand peser ne change rien | Une condition géométrique |
+| [-@exr-s2] | La variance aussi | Estimer $\sigma^2$ avec des poids |
+
+::: {#exr-efficacite}
+## Couper en deux, en grand
+
+On observe $x_i=i$ pour $i=1,\dots,n$, avec $n$ pair et grand. On estime la pente par l'écart entre la moyenne de la moitié droite et celle de la moitié gauche, divisé par l'écart entre les moyennes des $x$.
+
+1. Montrer que cet écart des $x$ est $\frac n2$, et que la variance de l'estimateur est $\frac{16\sigma^2}{n^3}$.
+2. La comparer à celle de $\hat b$, à peu près $\frac{12\sigma^2}{n^3}$.
+3. On ne garde que le premier et le dernier **tiers** des points. Refaire le calcul.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les moyennes sont distantes de $\frac n2$. La variance de la différence de deux moyennes de $\frac n2$ termes est $\frac{4\sigma^2}n$ ; on divise par $\frac{n^2}4$.
+2. $\frac{12}{16}=75$ % d'efficacité. C'est remarquable, pour un calcul que l'on fait de tête.
+3. Distance $\frac{2n}3$ ; variance de la différence $\frac{6\sigma^2}n$ ; total $\frac{6\times9}{4}\frac{\sigma^2}{n^3}=\frac{13{,}5\,\sigma^2}{n^3}$ : 89 %. **Jeter** le tiers du milieu améliore le résultat, parce que ces points n'apportaient que du bruit à cette méthode.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-retrecir}
+## Battre le gagnant
+
+Soit $\hat b$ l'estimateur des moindres carrés d'une pente $b\ne0$, de variance $v$. On propose $c\,\hat b$, avec $0<c<1$.
+
+1. Calculer son biais et son erreur quadratique moyenne $E\big((c\hat b-b)^2\big)$.
+2. Quelle valeur de $c$ la rend minimale ? Que gagne-t-on ?
+3. Pourquoi cela ne contredit-il pas le théorème ? Pourquoi ne peut-on pas l'appliquer directement ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Biais $(c-1)b$ ; erreur $c^2v+(1-c)^2b^2$.
+2. $c^*=\frac{b^2}{b^2+v}$ ; l'erreur devient $v\,c^*$, strictement plus petite que $v$.
+3. $c\hat b$ est biaisé : il n'est pas dans le concours. Et $c^*$ dépend de $b$, que l'on cherche. Le chapitre 8 montrera comment choisir $c$ avec les données.
+:::
+
+::: {#exr-autocorr}
+## Des erreurs qui s'accumulent
+
+Dans une série de prix, l'erreur du jour est celle de la veille plus une nouvelle : $\varepsilon_t=\varepsilon_{t-1}+u_t$, avec $\varepsilon_0=0$ et des $u_t$ indépendants, de variance $\sigma^2$. Le modèle est $Y_t=\beta x_t+\varepsilon_t$, avec $x_0=0$ et $Y_0=0$.
+
+1. Calculer $V(\varepsilon_t)$ et $\operatorname{Cov}(\varepsilon_s,\varepsilon_t)$.
+2. Quelle transformation simple ramène à (H2) ?
+3. Écrire $\hat\beta_G$ quand $x_t=t$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\varepsilon_t=u_1+\dots+u_t$ : $V=t\sigma^2$ et $\operatorname{Cov}=\min(s,t)\,\sigma^2$.
+2. Les **différences** : $Y_t-Y_{t-1}=\beta(x_t-x_{t-1})+u_t$.
+3. $x_t-x_{t-1}=1$ : $\hat\beta_G=\frac1n\sum(Y_t-Y_{t-1})=\frac{Y_n}n$. Seule la dernière valeur compte ! Tous les points du chemin, que l'on croyait informatifs, n'apportent rien de plus.
+:::
+
+::: {#exr-egaux}
+## Quand peser ne change rien
+
+1. Montrer que si $\Sigma X=XB$ pour une matrice $B$ inversible, alors $\hat\beta_G=\hat\beta$.
+2. Application : le modèle n'a qu'une constante, et les erreurs ont toutes la même variance 1 et la même corrélation $\rho$ deux à deux. Montrer que la moyenne simple est la meilleure.
+3. Calculer sa variance. Que devient-elle quand $n\to\infty$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\Sigma^{-1}X=XB^{-1}$. Donc $X^\top\Sigma^{-1}=(B^{-1})^\top X^\top$, et $\hat\beta_G=\big((B^{-1})^\top X^\top X\big)^{-1}(B^{-1})^\top X^\top Y=(X^\top X)^{-1}X^\top Y$.
+2. $\Sigma\mathbf 1=(1+(n-1)\rho)\mathbf 1$ : la condition est vérifiée.
+3. $\frac{\mathbf 1^\top\Sigma\mathbf 1}{n^2}=\frac{1+(n-1)\rho}n\to\rho$. Elle ne tend **pas** vers 0 : interroger mille personnes qui s'influencent ne vaut pas mille avis.
+:::
+
+::: {#exr-s2}
+## Estimer $\sigma^2$ avec des poids
+
+On suppose $V(\varepsilon_i)=\frac{\sigma^2}{\omega_i}$, et l'on note $e_i$ les résidus de la régression pondérée.
+
+1. Montrer que $S_\omega^2=\frac1{n-p}\sum\omega_ie_i^2$ est sans biais.
+2. Des moyennes de groupes, d'effectifs $n_g$, sont pondérées par $n_g$. Que représente alors $\sigma^2$ ?
+3. On trouve $S_\omega=0{,}58$ avec 17 groupes, alors que l'écart-type des individus autour de la droite est $0{,}49$. Que peut-on soupçonner ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est le $S^2$ du modèle transformé, dont les résidus sont $\sqrt{\omega_i}\,e_i$.
+2. La variance d'un **individu** autour de la droite : $V(\bar Y_g)=\frac{\sigma^2}{n_g}$.
+3. Les moyennes s'écartent un peu plus de la droite que ne le veut le hasard des individus : la relation n'est peut-être pas exactement une droite. Le rapport $\left(\frac{0{,}58}{0{,}49}\right)^2=1{,}4$ se teste, avec une loi de Fisher : c'est le chapitre 5.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le théorème de Gauss et Markov suppose les erreurs normales.
+2. Il existe des estimateurs sans biais autres que les moindres carrés.
+3. Aucun estimateur n'a une erreur quadratique plus petite que $\hat\beta$.
+4. Si les variances sont inégales, $\hat\beta$ est biaisé.
+5. Dans les moindres carrés pondérés, une observation très variable reçoit un petit poids.
+6. Les erreurs robustes de White changent la valeur de $\hat\beta$.
+7. La moyenne des pentes de toutes les paires de points est sans biais.
+8. Sur un échantillon donné, le meilleur estimateur est toujours le plus près de la vérité.
+
+**Corrigé.** 1. Faux : (H1) et (H2) suffisent. 2. Vrai : une infinité. 3. Faux : un estimateur biaisé peut faire mieux. 4. Faux : seule sa marge change. 5. Vrai. 6. Faux : seulement l'erreur-type. 7. Vrai. 8. Faux : en moyenne seulement.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Trois points : $x=0,1,5$. On suppose (H1) et (H2).
+
+1. Donner les poids $w_i$ de la pente des moindres carrés, et sa variance. (6 points)
+2. On propose $\tilde b=\frac{Y_3-Y_1}5$. Est-elle sans biais ? Quelle est sa variance ? (5 points)
+3. On propose la moyenne des trois pentes de paires. Calculer ses poids et sa variance. (6 points)
+4. Classer les trois, et commenter. (3 points)
+
+**Corrigé.** 1. $\bar x=2$ ; $S_{xx}=14$ ; $w=\left(-\frac17,-\frac1{14},\frac3{14}\right)$ ; $\frac{\sigma^2}{14}=0{,}0714\,\sigma^2$. 2. Oui ; $\frac2{25}=0{,}08\,\sigma^2$. 3. Pentes $Y_2-Y_1$, $\frac{Y_3-Y_1}5$, $\frac{Y_3-Y_2}4$ ; poids $(-0{,}4\,;0{,}25\,;0{,}15)$ ; $0{,}245\,\sigma^2$. 4. Moindres carrés, extrêmes, moyenne des pentes : celle-ci est trois fois plus mauvaise, à cause de la paire $(0,1)$, trop serrée.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Un prix est relevé dans quatre marchés, sur des nombres différents de ventes.
+
+| Marché | A | B | C | D |
+|:--|:-:|:-:|:-:|:-:|
+| distance à la ville $x$ (en dizaines de km) | 0 | 1 | 2 | 3 |
+| prix moyen $y$ | 50 | 46 | 47 | 40 |
+| nombre de ventes $n_g$ | 40 | 40 | 10 | 10 |
+
+1. Quels poids utiliser, et pourquoi ? (2 points)
+2. Calculer les moyennes pondérées de $x$ et de $y$. (2 points)
+3. Calculer la pente pondérée, puis la pente ordinaire. (3 points)
+4. Les deux pentes diffèrent-elles ? Les poids étaient-ils inutiles ? (1 point)
+
+**Exercice 2 (6 points).** Soit $\tilde\beta=CY$ un estimateur linéaire sans biais, sous (H1) et (H2).
+
+1. Montrer que $\operatorname{Cov}(\hat\beta,\tilde\beta-\hat\beta)=0$. (3 points)
+2. En déduire $V(\tilde\beta_j-\hat\beta_j)=V(\tilde\beta_j)-V(\hat\beta_j)$. (2 points)
+3. À quoi cette formule peut-elle servir ? (1 point)
+
+**Exercice 3 (6 points).** Une régression sur 2 000 ménages donne une pente de $0{,}30$. Erreur-type ordinaire : $0{,}05$ ; robuste : $0{,}12$.
+
+1. Que révèle cet écart ? (2 points)
+2. Donner les deux intervalles à 95 %. Lequel publier ? (2 points)
+3. Proposer deux façons d'obtenir une estimation plus précise avec les mêmes données. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $n_g$ : la variance d'une moyenne est $\frac{\sigma^2}{n_g}$. 2. $\bar x_\omega=\frac{0+40+20+30}{100}=0{,}9$ ; $\bar y_\omega=\frac{2\,000+1\,840+470+400}{100}=47{,}1$. 3. $\sum n_g(x-\bar x_\omega)^2=32{,}4+0{,}4+12{,}1+44{,}1=89$ ; $\sum n_g(x-\bar x_\omega)(y-\bar y_\omega)=-104{,}4-4{,}4-1{,}1-149{,}1=-259$ ; pente $-2{,}91$. Ordinaire : $\frac{-1{,}5\times50-0{,}5\times46+0{,}5\times47+1{,}5\times40}5=\frac{-14{,}5}5=-2{,}90$. 4. Presque pas, sur ces données. Mais on ne pouvait pas le savoir d'avance, et la **précision** n'est pas la même.
+
+*Exercice 2.* 1. $\tilde\beta-\hat\beta=D\varepsilon$ avec $DX=0$ ; $\operatorname{Cov}(A\varepsilon,D\varepsilon)=\sigma^2AD^\top=0$. 2. $V(\tilde\beta_j)=V(\hat\beta_j)+V(\tilde\beta_j-\hat\beta_j)$. 3. À tester le modèle : si les deux estimateurs diffèrent trop, une hypothèse est fausse. C'est l'idée du **test de Hausman**.
+
+*Exercice 3.* 1. Des variances très inégales, liées à $x$ : les ménages extrêmes sont les plus dispersés. 2. $0{,}30\pm0{,}10$ et $0{,}30\pm0{,}24$ : le second. 3. Modéliser la variance et pondérer ; passer aux logarithmes si l'éventail vient de l'échelle.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : que perd-on à ne garder que des moyennes ? {.unnumbered}
+
+On reprend les 534 salariés de 1985. Un institut ne veut pas livrer les données individuelles. Il ne donne, pour chacune des 17 durées d'études (de 2 à 18 ans), que l'**effectif** $n_g$ et la **moyenne** $\bar y_g$ du logarithme du salaire. Certains groupes sont minuscules : une seule personne a 2 ans d'études ; 219 en ont 12.
+
+1. On note $y_{gi}$ l'individu $i$ du groupe $g$. Montrer que
+$$\sum_{g,i}(y_{gi}-a-bx_g)^2=\sum_{g,i}(y_{gi}-\bar y_g)^2+\sum_gn_g(\bar y_g-a-bx_g)^2.$$
+2. En déduire que la régression **pondérée** sur les 17 moyennes donne exactement les mêmes coefficients que la régression sur les 534 individus.
+3. Régression sur les individus : $\bar x=13{,}02$ ; $\bar y=2{,}059$ ; $S_{xx}=3\,646$ ; $S_{xy}=279{,}8$. Calculer la droite.
+4. Régression **non pondérée** sur les moyennes : $\bar x=10$ ; $\bar y=1{,}987$ ; $S_{xx}=408$ ; $S_{xy}=18{,}31$. Calculer la pente. Expliquer la différence.
+5. L'écart-type des erreurs individuelles est $0{,}489$. Calculer les variances des deux pentes précédentes, sachant que pour la pente non pondérée elle vaut $\sigma^2\sum_g\frac{(x_g-\bar x)^2}{n_gS_{xx}^2}=\sigma^2\times0{,}00113$. Comparer.
+6. Qu'a-t-on perdu en ne gardant que les moyennes ?
+
+**Corrigé.**
+
+1. $y_{gi}-a-bx_g=(y_{gi}-\bar y_g)+(\bar y_g-a-bx_g)$. Le double produit est nul, car $\sum_i(y_{gi}-\bar y_g)=0$ dans chaque groupe : c'est Pythagore.
+2. La première somme ne dépend pas de $(a,b)$. Minimiser le total revient à minimiser la seconde.
+3. $\hat b=0{,}0768$ ; $\hat a=2{,}059-0{,}0768\times13{,}02=1{,}060$.
+4. $\frac{18{,}31}{408}=0{,}0449$. Sans poids, la personne seule qui a 5 ans d'études compte autant que les 219 qui en ont 12. Les petits groupes, pleins de hasard, sont aussi aux extrémités, donc à fort levier.
+5. Pondérée : $\frac{0{,}489^2}{3\,646}=0{,}0000656$, soit une erreur-type de $0{,}0081$. Non pondérée : $0{,}239\times0{,}00113=0{,}00027$, soit $0{,}0164$. La variance est **quatre fois** plus grande : c'est comme si l'on avait jeté les trois quarts de l'enquête. C'est Gauss et Markov en action : les deux méthodes sont sans biais, une seule est bonne.
+6. Rien sur les coefficients. Mais on ne voit plus la dispersion **dans** les groupes. On peut encore estimer $\sigma^2$ par les écarts des moyennes à la droite, avec 15 degrés de liberté au lieu de 532. Et l'on ne pourra plus ajouter une variable individuelle, comme le sexe.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv")
+d$y <- log(d$salaire)
+x <- sort(unique(d$etudes))
+n <- as.vector(table(d$etudes))
+moyenne <- as.vector(tapply(d$y, d$etudes, mean))
+individus <- lm(y ~ etudes, d)
+ponderee <- lm(moyenne ~ x, weights = n)
+sans_poids <- lm(moyenne ~ x)
+ligne <- function(m) c(coef(m), erreur_type = coef(summary(m))[2, 2],
+                       s = summary(m)$sigma, ddl = m$df.residual)
+tableau <- rbind(individus = ligne(individus), ponderee = ligne(ponderee),
+                 sans_poids = ligne(sans_poids))
+colnames(tableau)[1:2] <- c("constante", "pente")
+round(tableau, 4)
+s <- summary(individus)$sigma
+w <- (x - mean(x)) / sum((x - mean(x))^2)        # poids de la troisieme pente
+c(vraie_erreur_sans_poids = s * sqrt(sum(w^2 / n)),
+  rapport_variances = sum(w^2 / n) * sum(n * (x - weighted.mean(x, n))^2))
+#>            constante  pente erreur_type      s ddl
+#> individus     1.0599 0.0768      0.0081 0.4885 532
+#> ponderee      1.0599 0.0768      0.0096 0.5824  15
+#> sans_poids    1.5384 0.0449      0.0146 0.2955  15
+#> vraie_erreur_sans_poids       rapport_variances
+#>              0.01644384              4.13070983
+```
+
+L'ordinateur confirme les calculs. Les deux premières lignes ont les mêmes coefficients, à tous les chiffres. La régression pondérée annonce une erreur-type un peu plus grande ($0{,}0096$ au lieu de $0{,}0081$), parce qu'elle estime $\sigma$ avec 15 degrés de liberté, et que les moyennes s'écartent un peu plus de la droite que prévu ([exercice @exr-s2]).
+
+Regardons la troisième ligne : le logiciel y annonce $0{,}0146$. La vraie valeur est $0{,}0164$. Non seulement la méthode sans poids est mauvaise, mais elle ne le sait pas.
+
+On connaît maintenant le bon estimateur, et sa précision. Il est temps de prendre des décisions : ce coefficient est-il nul ? Ces trois variables servent-elles à quelque chose, ensemble ? C'est l'inférence, au chapitre 5.
