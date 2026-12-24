@@ -1,0 +1,756 @@
+# Inférence dans le modèle gaussien {#sec-inference}
+
+En 1993, combien gagne un joueur de baseball américain ? Sur 353 joueurs, on explique le logarithme du salaire par l'ancienneté, le nombre de matchs par an, et trois mesures de ce que le joueur fait de sa batte : sa moyenne de frappe, ses circuits par an (les coups les plus spectaculaires) et ses points produits par an [@wooldridge_mlb].
+
+| Variable | coefficient | erreur-type | $T$ | valeur p |
+|:-------------------|:--------:|:--------:|:----:|:-----:|
+| années | 0,0689 | 0,0121 | 5,68 | 0,0000 |
+| matchs par an | 0,0126 | 0,0026 | 4,74 | 0,0000 |
+| moyenne de frappe | 0,0010 | 0,0011 | 0,89 | 0,38 |
+| circuits par an | 0,0144 | 0,0161 | 0,90 | 0,37 |
+| points par an | 0,0108 | 0,0072 | 1,50 | 0,13 |
+
+Aucune des trois mesures de performance n'est significative. Faut-il conclure que les clubs paient l'ancienneté, et se moquent du talent ?
+
+On retire donc les trois variables. La somme des carrés des résidus passe de $183{,}2$ à $198{,}3$. Est-ce beaucoup ? Si les trois ne servaient à rien, un tel saut n'arriverait que **quatre fois sur un million**.
+
+Les deux réponses se contredisent en apparence. **Une par une**, on ne peut rien dire d'aucune. **Ensemble**, elles comptent sans aucun doute. Ce chapitre explique ce paradoxe, et donne l'outil pour poser la bonne question.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Les lois}\\une ombre, un reste};
+\node[b](s) at (0,0){\textbf{Student}\\une question à la fois};
+\node[b](r) at (5,0){\textbf{Fisher}\\plusieurs questions ensemble};
+\node[b](m) at (5,-2.2){\textbf{L'ellipse}\\pourquoi ils diffèrent};
+\node[b](p) at (0,-2.2){\textbf{Chow}\\une droite, ou deux ?};
+\node[b](t) at (-5,-2.2){\textbf{Sans loi normale}\\ce qui résiste};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Deux tests, et le dessin qui les relie.
+:::
+
+```{=latex}
+\Needspace{19\baselineskip}
+```
+
+::: {.reperes titre="tester une régression"}
+**1922.** Ronald Fisher montre que les coefficients d'une régression suivent la loi de Student, avec le bon nombre de degrés de liberté [@fisher1922b].
+
+**1934.** William Cochran donne le théorème général sur les sommes de carrés [@cochran1934].
+
+**1943.** Abraham Wald propose de tester plusieurs paramètres à la fois, sans loi normale, quand l'échantillon est grand [@wald1943].
+
+**1953.** Henry Scheffé encadre toutes les combinaisons d'un coup [@scheffe1953].
+
+**1960.** Gregory Chow teste si deux groupes, ou deux époques, suivent la même équation [@chow1960].
+:::
+
+```{=latex}
+\begin{portrait}{les avions qui ne reviennent pas}{AW}{\textbf{Abraham Wald}\\1902–1950\\[3pt]Cluj, Vienne, New York}\tcblower
+```
+
+Abraham Wald étudie d'abord à la maison, puis à Vienne, où aucun poste ne lui est ouvert parce qu'il est juif. Il vit de leçons, fait de la géométrie, puis de l'économétrie. En 1938, une invitation américaine le sauve ; presque toute sa famille restée en Europe meurt à Auschwitz. À New York, pendant la guerre, on lui montre les impacts de balles sur les avions **revenus** : où faut-il renforcer ? Il calcule la vulnérabilité de chaque partie en tenant compte de ceux que l'on ne voit pas : les avions **perdus**. Il fonde l'analyse séquentielle, puis la théorie de la décision. Il meurt à 48 ans avec sa femme dans un accident d'avion, en Inde, où il donnait des conférences [@mactutor_wald; @mangel1984].
+
+**Dans ce chapitre.** Son test, qui mesure la distance entre une estimation et une hypothèse.
+
+```{=latex}
+\end{portrait}
+```
+
+## Les lois {#sec-lois5}
+
+Dans tout le chapitre, on suppose (H0), (H1), (H2) et (H3) : $Y=X\beta+\varepsilon$, avec $\varepsilon$ de loi $\mathcal N(0,\sigma^2I_n)$.
+
+::: {#prp-projgauss}
+## Projeter un bruit gaussien
+
+Soit $\varepsilon$ de loi $\mathcal N(0,\sigma^2I_n)$, et $P$, $P'$ deux projections orthogonales telles que $PP'=0$. Alors $P\varepsilon$ et $P'\varepsilon$ sont **indépendants**, et $\dfrac{\|P\varepsilon\|^2}{\sigma^2}$ suit $\chi^2_k$, où $k=\operatorname{tr}(P)$.
+:::
+
+::: {.proof}
+$P\varepsilon$ et $P'\varepsilon$ forment ensemble un vecteur gaussien, et $\operatorname{Cov}(P\varepsilon,P'\varepsilon)=\sigma^2PP'^\top=\sigma^2PP'=0$ : non corrélés, donc indépendants. Soit $u_1,\dots,u_k$ une base orthonormée de l'image de $P$. Alors $\|P\varepsilon\|^2=\sum_j(u_j^\top\varepsilon)^2$, et les $u_j^\top\varepsilon$ sont indépendants, de loi $\mathcal N(0,\sigma^2)$.
+:::
+
+Un bruit gaussien n'a pas de direction préférée. Son ombre sur un espace de dimension $k$ est un bruit gaussien à $k$ dimensions. Ses ombres sur deux espaces perpendiculaires ne se connaissent pas.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#thm-lois5}
+## Lois de l'estimateur et de la variance
+
+1. $\hat\beta$ suit $\mathcal N\big(\beta,\sigma^2(X^\top X)^{-1}\big)$.
+2. $\dfrac{(n-p)S^2}{\sigma^2}$ suit $\chi^2_{n-p}$.
+3. $\hat\beta$ et $S^2$ sont indépendants.
+:::
+
+::: {.proof}
+1. $\hat\beta=\beta+A\varepsilon$, avec $A=(X^\top X)^{-1}X^\top$ : c'est une transformation linéaire d'un vecteur gaussien.
+2. $\|e\|^2=\|M\varepsilon\|^2$, et $\operatorname{tr}(M)=n-p$.
+3. $\hat\beta-\beta=(X^\top X)^{-1}X^\top(H\varepsilon)$ ne dépend que de $H\varepsilon$, et $S^2$ que de $M\varepsilon$. Or $HM=0$.
+:::
+
+## Une question à la fois : Student {#sec-student5}
+
+::: {#thm-student5}
+## Test et intervalle pour une combinaison
+
+Soit $u$ un vecteur non nul de $\mathbb R^p$, et $\hat\sigma_u=S\sqrt{u^\top(X^\top X)^{-1}u}$ l'erreur-type de $u^\top\hat\beta$. Alors
+$$\frac{u^\top\hat\beta-u^\top\beta}{\hat\sigma_u}\quad\text{suit la loi de Student à } n-p \text{ degrés de liberté.}$$
+:::
+
+::: {.proof}
+$u^\top\hat\beta$ suit $\mathcal N\big(u^\top\beta,\sigma^2u^\top(X^\top X)^{-1}u\big)$, et il est indépendant de $S^2$. On divise, comme au chapitre 1.
+:::
+
+Avec $u=(0,\dots,1,\dots,0)$, on teste un coefficient. Avec $u=(0,1,1)$, une somme. Avec $u=x_0$, on encadre une moyenne prévue ; pour une **nouvelle observation**, on remplace $\hat\sigma_u$ par $\sqrt{S^2+\hat\sigma_u^2}$.
+
+*Pour les cinq logements.* $S^2=2$, et le déterminant vaut 36. L'erreur-type de chaque pente est $\sqrt{2\times\frac{10}{36}}=0{,}745$. Pour la surface, $T=\frac2{0{,}745}=2{,}68$ ; pour l'âge, $T=\frac{-1}{0{,}745}=-1{,}34$. Avec deux degrés de liberté, il faudrait dépasser $4{,}30$. **Rien** n'est établi. Le changement de signe du chapitre 2 illustrait une idée ; cinq logements ne prouvent rien.
+
+*Pour Cobb et Douglas.* Les rendements sont-ils constants, c'est-à-dire a-t-on $\beta_2+\beta_3=1$ ? On a trouvé $T=\frac{0{,}040}{0{,}091}=0{,}44$ : cette hypothèse n'est pas contredite.
+
+## Plusieurs questions ensemble : Fisher {#sec-fisher5}
+
+### Comparer deux modèles
+
+On a un grand modèle, d'espace $\mathcal E$ de dimension $p$. L'hypothèse $H_0$ dit que $X\beta$ se trouve en fait dans un sous-espace $\mathcal E_0$, de dimension $p-q$ : elle impose $q$ **contraintes**. Retirer trois variables, c'est imposer trois contraintes : $\beta_3=\beta_4=\beta_5=0$.
+
+On ajuste les deux modèles, et l'on compare les sommes des carrés des résidus, $\mathrm{SCR}_0$ et $\mathrm{SCR}$. On sait que $\mathrm{SCR}_0\ge\mathrm{SCR}$. Toute la question est : **de combien ?**
+
+::: {#thm-fisher5}
+## Test de Fisher
+
+Sous $H_0$,
+$$F=\frac{(\mathrm{SCR}_0-\mathrm{SCR})/q}{\mathrm{SCR}/(n-p)}\quad\text{suit la loi de Fisher à } (q,\,n-p)\text{ degrés de liberté.}$$
+On rejette $H_0$ au niveau 5 % si $F$ dépasse le quantile d'ordre $0{,}95$ de cette loi.
+:::
+
+::: {.proof}
+Soit $H_{\mathcal E}$ et $H_{\mathcal E_0}$ les projections. D'après le théorème des modèles emboîtés ([théorème @thm-emboite]), $\mathrm{SCR}_0-\mathrm{SCR}=\|(H_{\mathcal E}-H_{\mathcal E_0})Y\|^2$, et $H_{\mathcal E}-H_{\mathcal E_0}$ est une projection, de trace $q$.
+
+Sous $H_0$, $X\beta\in\mathcal E_0$, donc $(H_{\mathcal E}-H_{\mathcal E_0})Y=(H_{\mathcal E}-H_{\mathcal E_0})\varepsilon$. De même $\mathrm{SCR}=\|M\varepsilon\|^2$. Et $(H_{\mathcal E}-H_{\mathcal E_0})M=0$. La [proposition @prp-projgauss] donne deux khi-deux indépendants, à $q$ et $n-p$ degrés de liberté. $F$ est le rapport de ces khi-deux, chacun divisé par ses degrés de liberté : c'est la définition de la loi de Fisher.
+:::
+
+**Lire $F$.** Le dénominateur est $S^2$, le bruit par direction. Le numérateur est ce que les $q$ directions ajoutées expliquent, par direction. Si elles n'apportent que du bruit, $F$ est proche de 1.
+
+*Pour les joueurs.* $\mathrm{SCR}_0=198{,}31$ ; $\mathrm{SCR}=183{,}19$ ; $q=3$ ; $n-p=353-6=347$.
+$$F=\frac{15{,}12/3}{183{,}19/347}=\frac{5{,}04}{0{,}528}=9{,}55.$$
+Le quantile est $2{,}63$ : on rejette sans hésiter. La performance compte.
+
+::: {#prp-r2f}
+## Le test global
+
+Pour tester que **toutes** les pentes sont nulles, dans un modèle avec constante, $q=p-1$ et
+$$F=\frac{R^2/(p-1)}{(1-R^2)/(n-p)}.$$
+:::
+
+::: {.proof}
+Le petit modèle n'a que la constante : $\mathrm{SCR}_0$ est la somme totale $\mathrm{SCT}$. On remplace $\mathrm{SCR}$ par $(1-R^2)\,\mathrm{SCT}$.
+:::
+
+*Pour les logements*, $\mathrm{SCT}=22$ et $\mathrm{SCR}=4$ : $R^2=0{,}82$, et $F=\frac{18/2}{4/2}=4{,}5$. Le quantile de $F_{2,2}$ est 19. Un $R^2$ de 82 % peut donc ne rien valoir.
+
+### La forme de Wald
+
+On peut aussi partir du grand modèle seul, et demander : **à quelle distance** l'estimation se trouve-t-elle de l'hypothèse ?
+
+::: {#prp-wald}
+## Deux écritures du même test
+
+On écrit les $q$ contraintes $R\beta=r$, où $R$ est une matrice $q\times p$ de rang $q$. Alors
+$$F=\frac1q\,(R\hat\beta-r)^\top\big[S^2\,R(X^\top X)^{-1}R^\top\big]^{-1}(R\hat\beta-r).$$
+Si $q=1$, $F=T^2$.
+:::
+
+::: {.proof}
+$Q(b)=\mathrm{SCR}+(b-\hat\beta)^\top X^\top X(b-\hat\beta)$ (chapitre 2). $\mathrm{SCR}_0$ est le minimum de $Q$ sous la contrainte $Rb=r$. Posons $V=(X^\top X)^{-1}$, $d=r-R\hat\beta$ et $h=b-\hat\beta$ : il faut minimiser $h^\top V^{-1}h$ sous $Rh=d$. Le vecteur $h^*=VR^\top(RVR^\top)^{-1}d$ vérifie la contrainte. Tout autre candidat s'écrit $h^*+k$, avec $Rk=0$, et $h^{*\top}V^{-1}k=d^\top(RVR^\top)^{-1}Rk=0$ : Pythagore encore. Le minimum est donc
+$$\mathrm{SCR}_0-\mathrm{SCR}=h^{*\top}V^{-1}h^*=d^\top(RVR^\top)^{-1}d.$$
+On divise par $q\,S^2$. Si $q=1$, c'est le carré de la statistique de Student.
+:::
+
+Le crochet est la covariance estimée de $R\hat\beta$. La distance n'est donc pas mesurée en mètres, mais en **erreurs-types**, et dans toutes les directions à la fois.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-paradoxe}
+## Le paradoxe, sur deux nombres
+
+Deux coefficients sont estimés à $\hat\theta=(1\,;1)$. Chacun a une erreur-type de 1. Calculer $F$ pour $H_0:\theta=(0,0)$ si leurs estimations ont une corrélation de $-0{,}9$, puis de $+0{,}9$.
+:::
+
+*Solution.* Pour chacun, $T=1$ : rien de significatif. Avec $V=\begin{pmatrix}1&\rho\\\rho&1\end{pmatrix}$, on a $\hat\theta^\top V^{-1}\hat\theta=\frac2{1+\rho}$, donc $F=\frac1{1+\rho}$.
+
+- $\rho=-0{,}9$ : $F=10$. On rejette nettement.
+- $\rho=+0{,}9$ : $F=0{,}53$. Rien.
+
+Une corrélation **négative** entre estimateurs veut dire : si l'un est trop grand, l'autre est trop petit. Leur **somme** est alors très bien connue. On ne sait pas lequel des deux compte ; on sait que l'un des deux compte. C'est ce qui arrive quand deux variables se ressemblent.
+
+Pour les joueurs, circuits et points produits ont une corrélation de $0{,}89$ : un circuit produit au moins un point. Les deux coefficients sont estimés avec une corrélation de $-0{,}89$.
+
+## L'ellipse et le rectangle {#sec-ellipse}
+
+::: {#thm-region}
+## Région de confiance
+
+Soit $\theta=R\beta$ un vecteur de $q$ combinaisons, $\hat\theta=R\hat\beta$, et $\hat V=S^2R(X^\top X)^{-1}R^\top$. L'ensemble
+$$\mathcal C=\big\{\theta\;:\;(\hat\theta-\theta)^\top\hat V^{-1}(\hat\theta-\theta)\le q\,f\big\},$$
+où $f$ est le quantile d'ordre $0{,}95$ de $F_{q,n-p}$, contient le vrai $\theta$ avec probabilité 95 %. C'est l'ensemble des valeurs que le test de Fisher **ne rejette pas**.
+:::
+
+::: {.proof}
+On applique la [proposition @prp-wald] avec $r=\theta$, la vraie valeur : l'hypothèse est vraie, et $F$ suit $F_{q,n-p}$.
+:::
+
+Pour $q=2$, c'est une **ellipse**. Sa forme dit tout.
+
+::: {#fig-ellipse}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=78mm,xmin=-3.2,xmax=6.2,ymin=-1.3,ymax=3.4,xtick={-2,0,2,4,6},ytick={-1,0,1,2,3},xlabel={coefficient des circuits (\%)},ylabel={coefficient des points (\%)},clip=false]
+\addplot[draw=none,fill=bleu!14]coordinates{(-1.715,-.335)(4.601,-.335)(4.601,2.488)(-1.715,2.488)}\closedcycle;
+\addplot[bleu,line width=.9pt]coordinates{(-1.715,-.335)(4.601,-.335)(4.601,2.488)(-1.715,2.488)(-1.715,-.335)};
+\addplot[orange2,line width=1.6pt,fill=orange,fill opacity=.25]coordinates{(5.39,-0.498)(5.369,-0.407)(5.304,-0.299)(5.197,-0.176)(5.049,-0.039)(4.861,0.11)(4.636,0.269)(4.376,0.437)(4.084,0.613)(3.763,0.793)(3.417,0.977)(3.048,1.161)(2.663,1.345)(2.264,1.526)(1.855,1.702)(1.443,1.871)(1.03,2.031)(0.622,2.181)(0.223,2.318)(-0.163,2.443)(-0.531,2.552)(-0.877,2.645)(-1.198,2.721)(-1.491,2.778)(-1.751,2.818)(-1.976,2.838)(-2.163,2.838)(-2.311,2.82)(-2.418,2.782)(-2.483,2.726)(-2.505,2.652)(-2.483,2.56)(-2.418,2.452)(-2.311,2.329)(-2.163,2.193)(-1.976,2.044)(-1.751,1.884)(-1.491,1.716)(-1.198,1.54)(-0.877,1.36)(-0.531,1.177)(-0.163,0.992)(0.223,0.808)(0.622,0.627)(1.03,0.452)(1.443,0.283)(1.855,0.122)(2.264,-0.028)(2.663,-0.165)(3.048,-0.289)(3.417,-0.399)(3.763,-0.492)(4.084,-0.567)(4.376,-0.625)(4.636,-0.664)(4.861,-0.684)(5.049,-0.685)(5.197,-0.667)(5.304,-0.629)(5.369,-0.573)(5.39,-0.498)};
+\addplot[encre,line width=.4pt]coordinates{(-3.2,0)(6.2,0)};\addplot[encre,line width=.4pt]coordinates{(0,-1.3)(0,3.4)};
+\addplot[only marks,mark=*,mark size=2.6pt,orange2]coordinates{(1.443,1.077)};
+\addplot[only marks,mark=*,mark size=2.8pt,encre]coordinates{(0,0)};\node[font=\small,anchor=north east]at(axis cs:-.05,-.03){(0, 0)};
+\node[font=\small,bleu,anchor=south west]at(axis cs:2.6,2.5){deux intervalles};\node[font=\small,orange2,anchor=west]at(axis cs:1.2,-.85){région commune};
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux coefficients, vus ensemble. L'origine est dans le rectangle bleu : aucun des deux tests de Student ne rejette. Elle est hors de l'ellipse : le test de Fisher rejette.
+:::
+
+Le rectangle croise les deux intervalles, en les traitant comme s'ils s'ignoraient. L'ellipse sait qu'ils sont liés. Elle est longue et fine : on connaît mal chaque coefficient, mais on sait qu'ils ne sont pas **tous deux** nuls. Le contraire arrive aussi : un point hors du rectangle, mais dans l'ellipse ([exercice @exr-contraire]).
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/joueurs.csv")
+grand <- lm(log(salaire) ~ annees + matchs + moyenne + circuits + points, d)
+petit <- lm(log(salaire) ~ annees + matchs, d)
+scr <- sum(resid(grand)^2); scr0 <- sum(resid(petit)^2)
+q <- 3; ddl <- df.residual(grand)
+F1 <- ((scr0 - scr) / q) / (scr / ddl)
+c(SCR0 = scr0, SCR = scr, F = F1, seuil = qf(0.95, q, ddl), p = 1 - pf(F1, q, ddl))
+R <- cbind(matrix(0, 3, 3), diag(3))                    # la forme de Wald
+ecart <- R %*% coef(grand)
+c(F_wald = t(ecart) %*% solve(R %*% vcov(grand) %*% t(R)) %*% ecart / q)
+V <- vcov(grand)[c("circuits", "points"), c("circuits", "points")]
+th <- coef(grand)[c("circuits", "points")]
+c(correlation = cov2cor(V)[1, 2], F_deux = t(th) %*% solve(V) %*% th / 2,
+  seuil = qf(0.95, 2, ddl))
+u <- c(10, 30)                          # 10 circuits et 30 points de plus par an
+c(effet = sum(u * th), erreur_type = sqrt(t(u) %*% V %*% u))
+anova(petit, grand)$F[2]                                # la fonction de R
+#>         SCR0          SCR            F        seuil            p
+#> 1.983117e+02 1.831868e+02 9.550097e+00 2.630641e+00 4.474648e-06
+#>   F_wald
+#> 9.550097
+#> correlation      F_deux       seuil
+#>  -0.8929621  13.4904002   3.0217446
+#>       effet erreur_type
+#>   0.4672653   0.1019268
+#> [1] 9.550097
+```
+
+Les trois façons de calculer $F$ donnent $9{,}55$. Avec les deux seuls coefficients de la figure, $F=13{,}5$ : l'origine est très loin de l'ellipse.
+
+La quatrième sortie est la plus parlante. Un joueur qui fait 10 circuits et 30 points de plus par an, c'est-à-dire un vrai frappeur, a un logarithme du salaire plus élevé de $0{,}47$, avec une erreur-type de $0{,}10$. Soit environ 60 % de plus, sans aucun doute sur le signe. On ne connaît pas la part des circuits et celle des points ; on connaît très bien leur effet **commun**, dans la direction où les joueurs varient vraiment.
+
+### Encadrer toutes les combinaisons
+
+::: {#prp-scheffe}
+## Scheffé
+
+Avec les notations du [théorème @thm-region], avec probabilité 95 %, on a **à la fois pour tous** les vecteurs $u$ de $\mathbb R^q$ :
+$$|u^\top\hat\theta-u^\top\theta|\le\sqrt{q\,f}\;\sqrt{u^\top\hat Vu}.$$
+:::
+
+::: {.proof}
+L'inégalité de Cauchy et Schwarz donne $\big(u^\top(\hat\theta-\theta)\big)^2\le(u^\top\hat Vu)\times(\hat\theta-\theta)^\top\hat V^{-1}(\hat\theta-\theta)$, avec égalité pour un $u$ bien choisi. Le second facteur est au plus $qf$ avec probabilité 95 %.
+:::
+
+On a le droit de chercher la combinaison la plus frappante **après** avoir vu les données. Le prix est un coefficient plus grand : pour $q=3$, $\sqrt{3\times2{,}63}=2{,}81$ au lieu de $1{,}97$. La bande de Working et Hotelling (chapitre 1) en est un cas particulier.
+
+## Une équation, ou deux ? {#sec-chow}
+
+Deux groupes, ou deux époques, obéissent-ils à la **même** équation ? Le modèle à une seule équation est un cas particulier du modèle à deux équations. C'est donc un test de Fisher.
+
+::: {#prp-chow}
+## Test de Chow
+
+On observe deux groupes, de tailles $n_1$ et $n_2$, avec les mêmes $p$ variables, chacun de plus de $p$ individus. On suppose la même variance $\sigma^2$. Soit $\mathrm{SCR}_1$ et $\mathrm{SCR}_2$ les sommes obtenues par deux régressions séparées, et $\mathrm{SCR}_0$ celle de la régression commune. Si les deux groupes ont les mêmes coefficients,
+$$F=\frac{(\mathrm{SCR}_0-\mathrm{SCR}_1-\mathrm{SCR}_2)/p}{(\mathrm{SCR}_1+\mathrm{SCR}_2)/(n_1+n_2-2p)}\quad\text{suit } F_{p,\,n_1+n_2-2p}.$$
+:::
+
+::: {.proof}
+Le grand modèle a $2p$ colonnes : les $p$ variables, et leurs produits par l'indicatrice du second groupe. Sa somme des carrés est $\mathrm{SCR}_1+\mathrm{SCR}_2$ ([exercice @exr-interaction]). L'hypothèse annule les $p$ coefficients des produits.
+:::
+
+On peut aussi laisser les constantes différer, et ne tester que les pentes : $q=p-1$, et $\mathrm{SCR}_0$ vient d'un modèle avec l'indicatrice seule.
+
+## Et sans loi normale ? {#sec-sansnormale}
+
+(H3) est commode, et rarement vraie. Trois remarques.
+
+**Les coefficients sont des moyennes.** $\hat\beta=\beta+(X^\top X)^{-1}X^\top\varepsilon$ : par le théorème central limite, il est presque normal si $n$ est grand et si aucun levier ne domine. Les tests de Student et de Fisher restent alors à peu près justes.
+
+**La variance inégale est plus grave.** Elle fausse $S^2(X^\top X)^{-1}$, et agrandir $n$ n'y change rien. On garde la forme de Wald, et l'on y met la covariance **robuste** de White :
+$$W=(R\hat\beta-r)^\top\big[R\,\hat V_W\,R^\top\big]^{-1}(R\hat\beta-r),$$
+qui suit à peu près $\chi^2_q$ quand $n$ est grand (admis). C'est l'idée de Wald en 1943.
+
+**La dépendance est la plus grave de toutes.** Rien de ce qui précède n'y résiste.
+
+```{=latex}
+\Needspace{33\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1943)
+B = 10000
+
+def fausses_alertes(n, tirer):
+    """Trois pentes toutes nulles : frequence des rejets a 5 %, Fisher puis Wald robuste."""
+    X = np.column_stack([np.ones(n), rng.normal(size=(n, 3))])
+    iXX = np.linalg.inv(X.T @ X)
+    eps = tirer(X, (B, n))
+    b = eps @ X @ iXX
+    e = eps - b @ X.T
+    s2 = (e**2).sum(1) / (n - 4)
+    F = np.einsum("bi,ij,bj->b", b[:, 1:], np.linalg.inv(iXX[1:, 1:]), b[:, 1:]) / 3 / s2
+    P = X @ iXX[:, 1:]
+    V = np.einsum("bk,ki,kj->bij", e**2, P, P) * n / (n - 4)
+    W = np.einsum("bi,bi->b", b[:, 1:], np.linalg.solve(V, b[:, 1:, None])[:, :, 0])
+    return (100 * (F > stats.f.ppf(0.95, 3, n - 4)).mean(),
+            100 * (W > stats.chi2.ppf(0.95, 3)).mean())
+
+erreurs = {"normales": lambda X, t: rng.normal(size=t),
+           "exponentielles": lambda X, t: rng.exponential(size=t) - 1,
+           "variance inegale": lambda X, t: rng.normal(size=t) * (0.3 + np.abs(X[:, 1])),
+           }
+print("rejets a tort (%)      n = 30             n = 300")
+print("                    Fisher  robuste    Fisher  robuste")
+for nom, tirer in erreurs.items():
+    a, b = fausses_alertes(30, tirer), fausses_alertes(300, tirer)
+    print("%-18s %7.1f %8.1f %9.1f %8.1f" % (nom, *a, *b))
+#> rejets a tort (%)      n = 30             n = 300
+#>                     Fisher  robuste    Fisher  robuste
+#> normales               5.0     16.5       5.1      5.9
+#> exponentielles         4.9     11.6       4.9      5.7
+#> variance inegale      10.7     12.0      16.7      6.1
+```
+
+Avec des erreurs normales, le test de Fisher se trompe dans 5 % des cas, comme promis. Avec des erreurs exponentielles, très dissymétriques, il tient bon, même à $n=30$. Avec des variances inégales, il se trompe deux fois trop souvent, puis **trois** fois trop quand $n$ grandit : plus de données n'arrangent rien.
+
+La version robuste corrige cela à $n=300$ (6 %). Mais à $n=30$, elle est mauvaise partout, même quand tout est normal. Elle a besoin de beaucoup de données : ce n'est pas une assurance gratuite.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {.attention titre="non significatif, un par un"}
+« Aucune variable n'est significative, je les retire toutes » est une erreur classique. Il faut d'abord le test **commun**. Et l'inverse existe : si l'on ajoute vingt variables inutiles, l'une d'elles sera sans doute significative. On teste les groupes de variables que l'on a choisis **d'avance**, pour une raison.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.application titre="restrictions, ablations"}
+**En économétrie.** La théorie parle souvent par contraintes : rendements constants ($\beta_2+\beta_3=1$), absence d'illusion monétaire (la somme des élasticités est nulle), stabilité d'une relation avant et après une réforme. Chacune est un $R\beta=r$. Tester l'égalité des constantes de toutes les entreprises, c'est demander s'il faut des **effets fixes** ([exercice @exr-effets]).
+
+**En intelligence artificielle.** Une étude d'**ablation** retire un composant d'un modèle et regarde si l'erreur augmente. C'est le test de Fisher sans la loi de Fisher. Le paradoxe des joueurs y est fréquent : retirer l'un ou l'autre de deux composants ne change rien, retirer les deux est une catastrophe. Il faut tester aussi les **groupes**.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Question | Statistique | Loi sous $H_0$ |
+|:-------------------------------|:------------------------------|:---------------|
+| $\beta_j=b_0$ ? | $\frac{\hat\beta_j-b_0}{\hat\sigma_j}$ | Student, $n-p$ |
+| une combinaison $u^\top\beta=c$ ? | $\frac{u^\top\hat\beta-c}{\hat\sigma_u}$ | Student, $n-p$ |
+| $q$ variables inutiles ? | $\frac{(\mathrm{SCR}_0-\mathrm{SCR})/q}{\mathrm{SCR}/(n-p)}$ | Fisher, $(q,n-p)$ |
+| tout le modèle ? | $\frac{R^2/(p-1)}{(1-R^2)/(n-p)}$ | Fisher, $(p-1,n-p)$ |
+| $q$ contraintes $R\beta=r$ ? | forme de Wald | Fisher, $(q,n-p)$ |
+| deux groupes, une équation ? | Chow | Fisher, $(p,n-2p)$ |
+| variances inégales, $n$ grand ? | Wald, covariance de White | $\chi^2_q$ |
+
+::: {.retenir titre="avant de retirer des variables"}
+**1.** Écrire $H_0$ avec des mots, puis compter les contraintes : c'est $q$. **2.** Une contrainte : Student. Plusieurs : Fisher. **3.** Des variables qui se ressemblent se testent **ensemble**. **4.** Donner l'effet et son intervalle, pas seulement $F$. **5.** Si l'éventail s'ouvre, utiliser la version robuste.
+:::
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer
+
+::: {#exr-lecture5}
+## Un coefficient
+
+Avec $n=30$ et $p=4$, un coefficient est estimé à $2{,}4$, avec une erreur-type de $0{,}8$ ($t_{26}=2{,}06$).
+
+1. Tester $\beta_j=0$ et donner l'intervalle à 95 %.
+2. Tester $\beta_j=1$.
+3. Quelles valeurs de $b_0$ ne seraient pas rejetées ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $T=3$ : on rejette. $2{,}4\pm1{,}65$, soit de $0{,}75$ à $4{,}05$. 2. $T=\frac{1{,}4}{0{,}8}=1{,}75$ : on ne rejette pas. 3. Exactement celles de l'intervalle : test et intervalle disent la même chose.
+:::
+
+::: {#exr-scr}
+## Deux variables de trop ?
+
+Un modèle à $p=4$ coefficients, ajusté sur 54 observations, laisse $\mathrm{SCR}=100$. Sans deux de ses variables, on trouve 120.
+
+1. Calculer $F$, et conclure ($f_{2,50}=3{,}18$).
+2. Calculer le $R^2$ partiel des deux variables, et vérifier que $F=\frac{R^2_{\text{part}}/q}{(1-R^2_{\text{part}})/(n-p)}$.
+3. À partir de quelle valeur de $\mathrm{SCR}_0$ rejette-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $F=\frac{20/2}{100/50}=5$ : on rejette. 2. $\frac{20}{120}=0{,}167$ ; $\frac{0{,}0833}{0{,}8333/50}=5$. 3. $100+2\times2\times3{,}18=112{,}7$.
+:::
+
+::: {#exr-globalr2}
+## Deux $R^2$
+
+1. $R^2=0{,}30$, avec 66 observations et 5 variables explicatives. Le modèle apporte-t-il quelque chose ($f_{5,60}=2{,}37$) ?
+2. $R^2=0{,}50$, avec 66 observations et 30 variables ($f_{30,35}=1{,}79$) ?
+3. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{0{,}30/5}{0{,}70/60}=5{,}1$ : oui. 2. $\frac{0{,}50/30}{0{,}50/35}=1{,}17$ : rien ne l'établit. 3. Avec 30 variables de pur hasard, on attend déjà $R^2=\frac{30}{65}=0{,}46$. Le second modèle, plus beau en apparence, n'a rien trouvé.
+:::
+
+::: {#exr-effets}
+## Faut-il des effets fixes ?
+
+Dans le problème de Grunfeld (chapitre 3), la somme des carrés des résidus est $175{,}6$ avec une seule constante, et $52{,}35$ avec une constante par entreprise (dizaines de milliers). Il y a 10 entreprises, 200 observations et 2 variables.
+
+1. Écrire $H_0$, et compter les contraintes.
+2. Calculer $F$, et conclure ($f_{9,188}=1{,}93$).
+3. Un étudiant préfère le modèle simple « parce qu'il est plus simple ». Que risque-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. Les dix constantes sont égales : 9 contraintes. 2. $F=\frac{(175{,}6-52{,}35)/9}{52{,}35/188}=\frac{13{,}69}{0{,}2785}=49$ : on rejette massivement. 3. Un biais de variable oubliée : tout ce qui distingue durablement les entreprises, si c'est lié à leur taille, passe dans les deux coefficients.
+:::
+
+::: {#exr-contraire}
+## Le cas contraire
+
+Deux coefficients sont estimés à $\hat\theta=(2{,}1\,;0)$, avec des erreurs-types égales à 1 et des estimations non corrélées. $n$ est très grand ($f_{2,\infty}=3{,}00$).
+
+1. Faire les deux tests de Student, puis le test de Fisher de $\theta=(0,0)$.
+2. Placer l'origine par rapport au rectangle et à l'ellipse.
+3. Lequel croire ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $T_1=2{,}1>1{,}96$ : significatif. $F=\frac{2{,}1^2}2=2{,}2<3$ : non. 2. Hors du rectangle, dans l'ellipse (un cercle). 3. Cela dépend de la question. Si l'on s'intéressait d'avance au premier coefficient, Student. Si l'on a regardé les deux et retenu le plus grand, Fisher, qui tient compte de cette recherche.
+:::
+
+### Interpréter
+
+::: {#exr-retirer}
+## Le mémoire
+
+Un étudiant explique la consommation des ménages par le revenu, le revenu de l'année précédente et le patrimoine. Aucun des trois n'est significatif, mais $R^2=0{,}96$. Il écrit : « Les variables ne sont pas significatives ; mon modèle est à rejeter. »
+
+1. Quel test a-t-il oublié ?
+2. Expliquer ce qui se passe, avec le dessin de l'ellipse.
+3. Que peut-il écrire ? Que peut-il faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le test global. Avec $R^2=0{,}96$, $F$ est énorme.
+2. Le revenu, le revenu passé et le patrimoine montent ensemble. L'ellipse (en trois dimensions, un cigare) est très allongée, et elle évite l'origine.
+3. « Ces trois variables expliquent ensemble la consommation ; les données ne permettent pas de répartir l'effet entre elles. » Il peut chercher des données plus variées, ou, si la théorie le permet, réunir deux variables en une.
+:::
+
+::: {#exr-millions}
+## Cent mille contrats
+
+Une compagnie d'assurance ajoute au modèle de ses sinistres douze indicatrices de mois. $n=100\,000$ ; $\mathrm{SCR}_0=250\,000$ ; $\mathrm{SCR}=249\,900$. Elle trouve $p=0{,}00004$ et conclut que le mois est « un facteur majeur ».
+
+1. Vérifier l'ordre de grandeur de $F$ ($q=11$).
+2. Calculer le $R^2$ partiel.
+3. Reformuler la conclusion.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $F=\frac{100/11}{2{,}5}=3{,}6$ ; avec 11 contraintes, c'est très significatif.
+2. $\frac{100}{250\,000}=0{,}0004$ : quatre centièmes de pour cent.
+3. « L'effet du mois existe, et il est très faible. » Avec cent mille contrats, on détecte presque tout. La taille se lit dans les coefficients.
+:::
+
+::: {#exr-apres}
+## La combinaison trouvée après coup
+
+Sur quatre régions, une étude compare toutes les paires, et publie la plus frappante : « Est contre Ouest, $T=2{,}4$, $p=0{,}017$. » Le test global des trois indicatrices donne $F=2{,}1$ ($p=0{,}10$).
+
+1. Combien de paires a-t-on regardées ?
+2. Quel seuil faudrait-il avec la méthode de Scheffé ($n$ grand, $f_{3,\infty}=2{,}60$) ?
+3. Dans quel cas pourrait-on garder le seuil de $1{,}96$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Six.
+2. $\sqrt{3\times2{,}60}=2{,}79$ : $2{,}4$ ne suffit pas. (La méthode de Bonferroni, avec six paires, demande $2{,}64$ : elle ne suffit pas non plus.)
+3. Si la comparaison Est–Ouest était l'objet de l'étude, écrit **avant** de voir les données.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-rv] | Rapport de vraisemblance | Trois tests pour un seul |
+| [-@exr-dilution] | Puissance | Les variables inutiles diluent |
+| [-@exr-chowcourt] | Chow, période courte | Trop peu de données après la crise |
+| [-@exr-ratio] | Un rapport de coefficients | Encadrer un quotient |
+| [-@exr-permutation5] | Permutation | Un test sans loi |
+
+::: {#exr-rv}
+## Trois tests pour un seul
+
+1. Sous (H3), montrer que le maximum de la vraisemblance vaut $(2\pi e\,\mathrm{SCR}/n)^{-n/2}$.
+2. En déduire que la statistique du rapport de vraisemblance est $\Lambda=n\ln\frac{\mathrm{SCR}_0}{\mathrm{SCR}}$, et l'exprimer avec $F$.
+3. Montrer que $\Lambda\approx q\,F$ quand $n$ est grand. Relier au théorème de Wilks.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. À $\beta$ fixé à $\hat\beta$, le maximum en $\sigma^2$ est atteint en $\frac{\mathrm{SCR}}n$, et l'exposant vaut alors $-\frac n2$.
+2. $\Lambda=2(\ell-\ell_0)=n\ln\frac{\mathrm{SCR}_0}{\mathrm{SCR}}=n\ln\left(1+\frac{q\,F}{n-p}\right)$ : fonction croissante de $F$. Les deux tests rejettent les mêmes échantillons.
+3. $\ln(1+u)\approx u$. $qF$ tend vers une loi $\chi^2_q$ : c'est ce que dit Wilks. Student, Fisher, Wald et le rapport de vraisemblance ne font ici qu'un.
+:::
+
+::: {#exr-dilution}
+## Les variables inutiles diluent
+
+Une variable utile fait baisser la somme des carrés de 9 en moyenne, avec $\sigma^2=1$ connu. Chaque variable inutile ajoutée la fait baisser de 1 en moyenne.
+
+1. Avec la variable utile seule, le seuil à 5 % de $\chi^2_1$ est $3{,}84$. Rejette-t-on, si la baisse vaut 9 ?
+2. On la teste avec 9 variables inutiles : la baisse attendue est 18, et le seuil de $\chi^2_{10}$ est $18{,}3$. Que devient le test ?
+3. Quelle leçon pour le choix des groupes à tester ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui, largement.
+2. La baisse attendue est au ras du seuil : on rejette un peu moins d'une fois sur deux.
+3. Un test commun est puissant si toutes les variables du groupe ont une bonne raison d'y être. Un groupe fourre-tout cache le signal dans le bruit.
+:::
+
+::: {#exr-chowcourt}
+## Trop peu de données
+
+On a 40 observations avant une crise, et seulement 2 après. Le modèle a $p=4$ coefficients : impossible d'ajuster la seconde période.
+
+1. Proposer un test à l'aide de deux indicatrices, une par observation d'après la crise.
+2. Montrer que $\mathrm{SCR}$ est alors celle de la **première période seule**.
+3. Écrire $F$ et ses degrés de liberté. Que teste-t-on exactement ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On ajoute les deux indicatrices au modèle commun ; $H_0$ : leurs coefficients sont nuls.
+2. Chaque indicatrice annule le résidu de son observation ([exercice @exr-pire]) : les coefficients sont ceux des 40 autres.
+3. $F=\frac{(\mathrm{SCR}_0-\mathrm{SCR}_1)/2}{\mathrm{SCR}_1/36}$, à $(2,36)$ degrés de liberté. On teste si les deux nouvelles observations sont compatibles avec les **prévisions** tirées des 40 premières.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-ratio}
+## Le sommet d'une parabole
+
+Dans $\ln w=\beta_0+\beta_1x+\beta_2x^2$, le salaire est maximal en $x^*=-\frac{\beta_1}{2\beta_2}$.
+
+1. Montrer que $x^*=c$ équivaut à une contrainte **linéaire** sur $\beta$.
+2. En déduire un moyen d'obtenir un intervalle à 95 % exact pour $x^*$.
+3. Que se passe-t-il si $\beta_2$ n'est pas significatif ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\beta_1+2c\,\beta_2=0$ (si $\beta_2\ne0$).
+2. On garde toutes les valeurs $c$ pour lesquelles le test de Student de cette contrainte ne rejette pas : $\frac{(\hat\beta_1+2c\hat\beta_2)^2}{\hat v_{11}+4c\hat v_{12}+4c^2\hat v_{22}}\le t^2$. C'est une inégalité du second degré en $c$ : la méthode de **Fieller**.
+3. L'ensemble devient illimité : si la courbure n'est pas établie, le sommet peut être n'importe où. Une formule approchée donnerait un intervalle borné, et trompeur.
+:::
+
+::: {#exr-permutation5}
+## Un test sans loi
+
+On veut tester que la variable $x_2$ est inutile, en gardant $x_1$ dans le modèle, sans supposer (H3).
+
+1. Pourquoi ne peut-on pas simplement mélanger $Y$ ?
+2. Freedman et Lane proposent de mélanger les **résidus** du modèle sans $x_2$, et de les ajouter à ses valeurs ajustées. Expliquer.
+3. Que suppose-t-on encore ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On détruirait aussi le lien entre $Y$ et $x_1$, que l'hypothèse nulle n'exclut pas.
+2. Sous $H_0$, $Y=X_1\beta_1+\varepsilon$ : les résidus de ce modèle ressemblent aux erreurs, et l'on peut les échanger. On recalcule $F$ pour chaque mélange, et l'on compare. Le test est approché, car les résidus ne sont pas exactement les erreurs.
+3. Que les erreurs sont échangeables : même loi, pas de dépendance. La variance inégale reste un problème.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. $\hat\beta$ et $S^2$ sont indépendants quand les erreurs sont normales.
+2. Si aucun des deux coefficients n'est significatif, le test commun ne l'est pas non plus.
+3. Pour une seule contrainte, le test de Fisher et le test de Student bilatéral sont équivalents.
+4. $\mathrm{SCR}_0$ peut être plus petite que $\mathrm{SCR}$.
+5. Un $R^2$ élevé implique un $F$ significatif.
+6. La région de confiance de deux coefficients est un rectangle.
+7. Le test de Chow suppose la même variance dans les deux groupes.
+8. Avec des erreurs non normales, le test de Fisher est inutilisable.
+
+**Corrigé.** 1. Vrai. 2. Faux : les joueurs. 3. Vrai : $F=T^2$. 4. Faux. 5. Faux : les cinq logements. 6. Faux : une ellipse. 7. Vrai. 8. Faux : il reste à peu près juste si $n$ est grand et la variance constante.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On a $n=43$, $p=3$, $\hat\beta=(5\,;2\,;-1)$, $S^2=4$ et $(X^\top X)^{-1}=\begin{pmatrix}0{,}05&0&0\\0&0{,}10&0{,}06\\0&0{,}06&0{,}10\end{pmatrix}$. On donne $t_{40}=2{,}02$ et $f_{2,40}=3{,}23$.
+
+1. Tester chacune des deux pentes. (5 points)
+2. Tester $\beta_1+\beta_2=0$. (5 points)
+3. Tester $\beta_1=\beta_2=0$ avec la forme de Wald. (7 points)
+4. Commenter l'ensemble. (3 points)
+
+**Corrigé.** 1. Erreurs-types $\sqrt{0{,}4}=0{,}632$ ; $T_1=3{,}16$ : on rejette ; $T_2=-1{,}58$ : non. 2. $V=4(0{,}10+0{,}10+0{,}12)=1{,}28$ ; $T=\frac1{1{,}13}=0{,}88$ : non. 3. Le bloc est $4\begin{pmatrix}0{,}10&0{,}06\\0{,}06&0{,}10\end{pmatrix}$, d'inverse $\frac1{4\times0{,}0064}\begin{pmatrix}0{,}10&-0{,}06\\-0{,}06&0{,}10\end{pmatrix}$ ; la forme vaut $\frac{0{,}4+0{,}1+0{,}24}{0{,}0256}=28{,}9$ ; $F=14{,}5$ : on rejette. 4. Les estimations sont corrélées positivement et de signes opposés : l'origine est loin de l'ellipse, bien plus que ne le disait $T_1$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Le prix de 120 logements est expliqué par la surface, l'âge, l'étage et la distance au centre, avec une constante. $\mathrm{SCT}=1\,000$ ; $\mathrm{SCR}=400$.
+
+1. Calculer $R^2$, $S^2$ et le $F$ global ($f_{4,115}=2{,}45$). (3 points)
+2. Sans l'âge ni l'étage, $\mathrm{SCR}_0=424$. Tester ($f_{2,115}=3{,}08$). (3 points)
+3. L'âge seul a $T=-2{,}4$ et l'étage $T=0{,}9$. Est-ce cohérent ? Que faire ? (2 points)
+
+**Exercice 2 (6 points).** Une relation est estimée sur 60 trimestres. Avant 2020 (40 trimestres) : $\mathrm{SCR}_1=30$. Après (20 trimestres) : $\mathrm{SCR}_2=26$. Ensemble : $\mathrm{SCR}_0=77$. Le modèle a 3 coefficients.
+
+1. Tester la stabilité ($f_{3,54}=2{,}78$). (3 points)
+2. Estimer la variance de chaque période. Que penser de l'hypothèse du test ? (2 points)
+3. Proposer une solution. (1 point)
+
+**Exercice 3 (6 points).** 1. Montrer que $\hat Y$ et $e$ sont indépendants sous (H3). (2 points) 2. En déduire que $\hat\beta$ et $S^2$ le sont. (2 points) 3. Sans (H3), restent-ils non corrélés ? Indépendants ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $R^2=0{,}60$ ; $S^2=\frac{400}{115}=3{,}48$ ; $F=\frac{150}{3{,}48}=43$ : on rejette. 2. $F=\frac{12}{3{,}48}=3{,}45>3{,}08$ : on rejette. 3. Oui. L'âge apporte presque tout ; l'étage peut être retiré, seul, si aucune raison ne le demande.
+
+*Exercice 2.* 1. $F=\frac{(77-56)/3}{56/54}=\frac7{1{,}04}=6{,}75$ : la relation a changé. 2. $\frac{30}{37}=0{,}81$ et $\frac{26}{17}=1{,}53$ : presque le double ; l'hypothèse est douteuse. 3. La forme de Wald, avec une covariance robuste, dans un modèle à termes croisés.
+
+*Exercice 3.* 1. $\hat Y=X\beta+H\varepsilon$ et $e=M\varepsilon$, gaussiens, et $HM=0$. 2. $\hat\beta=(X^\top X)^{-1}X^\top\hat Y$ et $S^2=\frac{\|e\|^2}{n-p}$. 3. $\hat Y$ et $e$ restent non corrélés sous (H2), mais pas indépendants en général.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : hommes et femmes, une ou deux équations ? {.unnumbered}
+
+On reprend les 534 salariés de 1985 : 289 hommes et 245 femmes. Le modèle est
+$$\ln(\text{salaire})=\beta_0+\beta_1\,\text{études}+\beta_2\,\text{expérience}+\beta_3\,\text{expérience}^2+\varepsilon.$$
+
+| Régression | études | expérience | expérience² | SCR |
+|:-------------------------------|:-----:|:-----:|:-------:|:-----:|
+| hommes (289) | 0,0794 | 0,0449 | −0,00067 | 59,71 |
+| femmes (245) | 0,1092 | 0,0260 | −0,00039 | 42,37 |
+| ensemble | | | | 113,09 |
+| ensemble, avec une indicatrice de sexe | | | | 104,39 |
+
+1. Tester l'égalité **complète** des deux équations ($f_{4,526}=2{,}39$).
+2. Tester l'égalité des **pentes**, en laissant les constantes différer ($f_{3,526}=2{,}62$).
+3. Dans le modèle à termes croisés, les trois différences de pente ont pour $T$ : $-1{,}83$ (études), $1{,}73$ (expérience) et $-1{,}17$ (carré). Aucune n'est significative à 5 %. Est-ce compatible avec la question 2 ?
+4. Le test suppose la même variance. La vérifier.
+5. Comparer les salaires prévus d'un homme et d'une femme de 12 ans d'études, à 0, 10 et 30 ans d'expérience. Les constantes sont $0{,}662$ et $0{,}223$.
+6. Rédiger la conclusion en trois phrases.
+
+**Corrigé.**
+
+1. $F=\frac{(113{,}09-102{,}07)/4}{102{,}07/526}=\frac{2{,}755}{0{,}1941}=14{,}2$ : on rejette nettement.
+2. $F=\frac{(104{,}39-102{,}07)/3}{0{,}1941}=\frac{0{,}773}{0{,}1941}=3{,}98$ : on rejette ($p=0{,}008$).
+3. Oui : c'est le paradoxe du début. L'expérience et son carré se ressemblent, et les études leur sont liées. On ne sait pas dire laquelle des pentes diffère ; on sait qu'elles ne sont pas toutes égales.
+4. $\frac{59{,}71}{285}=0{,}2095$ et $\frac{42{,}37}{241}=0{,}1758$. Rapport : $1{,}19$, sous le seuil du test de Fisher des variances (1,28 pour un test bilatéral). L'hypothèse est acceptable.
+5. Hommes : $0{,}662+0{,}953=1{,}615$ ; puis $+0{,}449-0{,}067=1{,}997$ ; puis $+1{,}347-0{,}603=2{,}359$. Femmes : $0{,}223+1{,}310=1{,}533$ ; $1{,}754$ ; $1{,}962$. Écarts : $-0{,}08$, $-0{,}24$, $-0{,}40$, soit $-8$ %, $-22$ % et $-33$ %.
+6. « Dans cette enquête, les salaires des hommes et des femmes ne suivent pas la même équation ($F=14{,}2$). L'écart est faible à l'embauche, et atteint un tiers après trente ans d'expérience, à études égales. L'expérience est mesurée par l'âge, et les interruptions de carrière ne sont pas connues : l'enquête mesure l'écart, elle n'en sépare pas les causes. »
+
+```{=latex}
+\Needspace{31\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv")
+f <- log(salaire) ~ etudes + experience + I(experience^2)
+h <- lm(f, d, subset = sexe == "homme"); w <- lm(f, d, subset = sexe == "femme")
+commun <- lm(f, d); constantes <- update(commun, . ~ . + sexe)
+deux <- lm(log(salaire) ~ sexe * (etudes + experience + I(experience^2)), d)
+scr <- function(m) sum(resid(m)^2)
+c(separees = scr(h) + scr(w), termes_croises = scr(deux))
+test <- function(petit, q) {
+  F1 <- ((scr(petit) - scr(deux)) / q) / (scr(deux) / 526)
+  c(F = F1, p = 1 - pf(F1, q, 526))
+}
+round(rbind(equations = test(commun, 4), pentes = test(constantes, 3)), 5)
+X <- model.matrix(deux); e <- resid(deux)               # version robuste
+iX <- solve(t(X) %*% X)
+VW <- iX %*% crossprod(X * e) %*% iX * 534 / 526
+k <- 6:8; b <- coef(deux)[k]
+W <- t(b) %*% solve(VW[k, k]) %*% b
+c(W = W, p_robuste = 1 - pchisq(W, 3))
+prevu <- data.frame(etudes = 12, experience = c(0, 10, 30))
+round(100 * (exp(predict(w, prevu) - predict(h, prevu)) - 1), 1)
+#>       separees termes_croises
+#>       102.0724       102.0724
+#>                  F       p
+#> equations 14.19698 0.00000
+#> pentes     3.98155 0.00802
+#>           W   p_robuste
+#> 10.97119903  0.01188264
+#>     1     2     3
+#>  -7.9 -21.6 -32.7
+```
+
+L'ordinateur confirme les calculs. La somme des deux régressions séparées est bien celle du modèle à termes croisés. La version robuste du second test donne $p=0{,}012$ au lieu de $0{,}008$ : la conclusion ne dépend pas de l'égalité des variances.
+
+Tout ce chapitre suppose que le modèle est juste, ou presque. Comment le savoir ? Il faut regarder ce qu'il n'explique **pas** : les résidus. C'est le chapitre 6.
