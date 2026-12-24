@@ -1,0 +1,827 @@
+# Processus stationnaires {#sec-stationnaires}
+
+Combien d'eau passe chaque année dans le Nil, à Assouan ? Au début du XX^e^ siècle, la réponse vaut un barrage, des récoltes, et la vie de millions de gens. On a mesuré le débit pendant cent ans, de 1871 à 1970 [@cobb1978].
+
+*Statistique inférentielle I* donne une réponse immédiate. La moyenne est de $919$ (en centaines de millions de m³), l'écart-type de $169$. L'erreur-type est $\frac{169}{\sqrt{100}}=17$, et l'intervalle à 95 % va de **886 à 953**.
+
+::: {#fig-nil}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=70mm,xmin=1869,xmax=1972,ymin=400,ymax=1450,xtick={1880,1900,...,1960},xticklabels={1880,1900,1920,1940,1960},ytick={400,600,...,1400},ylabel={débit (100 millions de m³)},clip=false]
+\fill[peche](axis cs:1870,886)rectangle(axis cs:1971,953);
+\addplot[bleu,line width=.9pt]coordinates{(1871,1120)(1872,1160)(1873,963)(1874,1210)(1875,1160)(1876,1160)(1877,813)(1878,1230)(1879,1370)(1880,1140)(1881,995)(1882,935)(1883,1110)(1884,994)(1885,1020)(1886,960)(1887,1180)(1888,799)(1889,958)(1890,1140)(1891,1100)(1892,1210)(1893,1150)(1894,1250)(1895,1260)(1896,1220)(1897,1030)(1898,1100)(1899,774)(1900,840)(1901,874)(1902,694)(1903,940)(1904,833)(1905,701)(1906,916)(1907,692)(1908,1020)(1909,1050)(1910,969)(1911,831)(1912,726)(1913,456)(1914,824)(1915,702)(1916,1120)(1917,1100)(1918,832)(1919,764)(1920,821)(1921,768)(1922,845)(1923,864)(1924,862)(1925,698)(1926,845)(1927,744)(1928,796)(1929,1040)(1930,759)(1931,781)(1932,865)(1933,845)(1934,944)(1935,984)(1936,897)(1937,822)(1938,1010)(1939,771)(1940,676)(1941,649)(1942,846)(1943,812)(1944,742)(1945,801)(1946,1040)(1947,860)(1948,874)(1949,848)(1950,890)(1951,744)(1952,749)(1953,838)(1954,1050)(1955,918)(1956,986)(1957,797)(1958,923)(1959,975)(1960,815)(1961,1020)(1962,906)(1963,901)(1964,1170)(1965,912)(1966,746)(1967,919)(1968,718)(1969,714)(1970,740)};
+\addplot[orange2,line width=1.5pt]coordinates{(1871,1097.75)(1898,1097.75)};\addplot[orange2,line width=1.5pt]coordinates{(1899,849.97)(1970,849.97)};
+\node[font=\small,orange2,anchor=south]at(axis cs:1886,1385){moyenne 1098};\node[font=\small,orange2,anchor=south]at(axis cs:1943,1185){moyenne 850};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le débit annuel du Nil à Assouan. La bande claire est l'intervalle calculé comme si les cent années étaient cent tirages indépendants.
+:::
+
+Cet intervalle est absurde. Les 28 premières années ont une moyenne de $1\,098$, les 72 suivantes une moyenne de $850$. **Aucune** des deux époques n'est dedans. Deux choses ont mal tourné.
+
+D'abord, les années **se suivent**. Une année d'abondance est souvent suivie d'une autre. Cent années qui se ressemblent n'apportent pas autant que cent tirages indépendants.
+
+Ensuite, y a-t-il **une** moyenne du Nil ? Si le fleuve a changé en 1898, la question elle-même n'a pas de sens.
+
+Une série temporelle n'est qu'une seule histoire. Pour en tirer une loi, il faut supposer que quelque chose **ne change pas**. Ce chapitre dit quoi, et ce que l'on y gagne.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Processus}\\toutes les histoires possibles};
+\node[b](s) at (0,0){\textbf{Stationnarité}\\ce qui ne change pas};
+\node[b](r) at (5,0){\textbf{Exemples}\\bruit, mémoire, marche};
+\node[b](m) at (5,-2.2){\textbf{Filtrer}\\sommes et différences};
+\node[b](p) at (0,-2.2){\textbf{La moyenne}\\que vaut une année ?};
+\node[b](t) at (-5,-2.2){\textbf{Se ramener}\\à une série stable};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule histoire suffit, si ses règles ne changent pas.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.reperes titre="le hasard dans le temps"}
+**1926.** Udny Yule montre que deux séries sans aucun lien peuvent être très corrélées, si chacune erre dans le temps [@yule1926].
+
+**1927.** Eugen Slutsky fabrique des « cycles économiques » en additionnant des nombres au hasard. La version anglaise paraît dix ans plus tard [@slutsky1937].
+
+**1934.** Alexandre Khintchine définit les processus stationnaires et étudie leurs covariances [@khinchin1934].
+
+**1938.** Herman Wold en fait la base de l'analyse des séries temporelles [@wold1938].
+
+**1951.** Harold Hurst découvre, sur le Nil, une mémoire bien plus longue que prévu [@hurst1951].
+:::
+
+```{=latex}
+\begin{portrait}{le Père du Nil}{HEH}{\textbf{Harold E. Hurst}\\1880–1978\\[3pt]Leicester, Oxford, Le Caire}\tcblower
+```
+
+Fils d'un petit constructeur de village, Harold Hurst quitte l'école à quinze ans pour devenir instituteur. Une bourse le mène à Oxford, où il étudie la physique. En 1906, il part pour l'Égypte ; il y travaillera soixante-deux ans [@sutcliffe1979; @eom_hurst; @graves2017]. Sa question : quelle taille donner à un réservoir pour qu'il ne soit jamais vide, même après une longue suite d'années sèches ? Si les années étaient indépendantes, le calcul serait facile. Il compare avec les mesures, et trouve qu'il faut **plus grand**. Le Nil a de la mémoire : les bonnes années vont ensemble, les mauvaises aussi. On le surnomme *Abou Nil*, le Père du Nil.
+
+**Dans ce chapitre.** Son fleuve, et sa question : que vaut une moyenne quand les années se ressemblent ?
+
+```{=latex}
+\end{portrait}
+```
+
+## Une histoire parmi d'autres {#sec-processus}
+
+::: {#def-processus}
+## Processus et trajectoire
+
+Un **processus** à temps discret est une suite $(X_t)$ de variables aléatoires, définies sur le même univers, où $t$ est un entier. Une **trajectoire** est une réalisation de toute la suite.
+:::
+
+Le débit de 1871 est un nombre. Mais il aurait pu être un autre nombre, avec d'autres pluies. $X_{1871}$ est l'ensemble de ces possibles. On n'en voit qu'un.
+
+En statistique ordinaire, on interroge $n$ personnes : $n$ réalisations d'**une** variable. Ici, on a **une** réalisation de $n$ variables. En général, on ne peut rien apprendre ainsi. Il faut que ces $n$ variables se ressemblent.
+
+::: {#def-moments}
+## Moyenne et autocovariance
+
+Si les $X_t$ ont une variance finie, on note $\mu_t=E(X_t)$ et
+$$\gamma(s,t)=\operatorname{Cov}(X_s,X_t).$$
+:::
+
+## La stationnarité {#sec-stat}
+
+::: {#def-stationnaire}
+## Processus stationnaire
+
+Le processus $(X_t)$, de variances finies, est **stationnaire** si
+
+1. sa moyenne ne dépend pas du temps : $E(X_t)=\mu$ ;
+2. la covariance ne dépend que de l'**écart** entre les dates : $\operatorname{Cov}(X_t,X_{t+h})=\gamma(h)$ pour tous $t$ et $h$.
+
+La fonction $\gamma$ est l'**autocovariance**. L'**autocorrélation** est $\rho(h)=\frac{\gamma(h)}{\gamma(0)}$, si $\gamma(0)>0$.
+:::
+
+Avec $h=0$, la variance $\gamma(0)$ est la même à toutes les dates.
+
+**Ce que cela ne dit pas.** Une série stationnaire n'est pas constante, et n'est pas calme. Elle peut monter pendant dix ans. Ce qui est stable, ce sont ses **règles** : le climat, et non le temps qu'il fait.
+
+::: {.attention titre="deux stationnarités"}
+On dit aussi « stationnaire au second ordre », ou « au sens faible ». La stationnarité **stricte** demande plus : que la loi du bloc $(X_{t_1},\dots,X_{t_k})$ ne change pas quand on décale toutes les dates. Elle entraîne la première si la variance est finie. L'inverse est faux, sauf pour les processus **gaussiens**, dont la loi est fixée par les moyennes et les covariances ([exercice @exr-stricte]).
+:::
+
+::: {#prp-gamma}
+## Trois propriétés de $\gamma$
+
+1. $\gamma(-h)=\gamma(h)$ ;
+2. $|\gamma(h)|\le\gamma(0)$ ;
+3. pour tous nombres $a_1,\dots,a_n$, $\displaystyle\sum_{i=1}^n\sum_{j=1}^na_ia_j\,\gamma(i-j)\ge0$.
+:::
+
+::: {.proof}
+1. $\operatorname{Cov}(X_t,X_{t-h})=\operatorname{Cov}(X_{t-h},X_t)$, d'écart $h$.
+2. C'est l'inégalité de Cauchy et Schwarz : $|\operatorname{Cov}(X_t,X_{t+h})|\le\sqrt{\gamma(0)}\sqrt{\gamma(0)}$.
+3. Cette somme est la variance de $a_1X_1+\dots+a_nX_n$.
+:::
+
+Le point 3 interdit certaines suites. On ne peut pas avoir $\rho(1)=0{,}8$ et $\rho(2)=0$ ([exercice @exr-impossible]) : si aujourd'hui ressemble beaucoup à hier, et hier à avant-hier, aujourd'hui doit ressembler un peu à avant-hier.
+
+## Quatre processus à connaître {#sec-exemples}
+
+::: {#def-bruit}
+## Bruit blanc
+
+Un **bruit blanc** $(\varepsilon_t)$ est une suite de variables centrées, de même variance $\sigma^2>0$ et non corrélées entre elles.
+:::
+
+Il est stationnaire, avec $\gamma(h)=0$ dès que $h\ne0$. C'est la matière première : tous les modèles du livre se construisent avec lui.
+
+::: {#prp-ma}
+## Moyenne mobile d'ordre 1
+
+Soit $X_t=\mu+\varepsilon_t+\theta\varepsilon_{t-1}$. Ce processus est stationnaire, et
+$$\gamma(0)=(1+\theta^2)\sigma^2,\qquad\gamma(1)=\theta\sigma^2,\qquad\gamma(h)=0\text{ si }h\ge2.$$
+:::
+
+::: {.proof}
+$\operatorname{Cov}(\varepsilon_t+\theta\varepsilon_{t-1},\,\varepsilon_{t+h}+\theta\varepsilon_{t+h-1})$ : on garde les termes de même date. Pour $h=0$, ce sont $\varepsilon_t$ et $\varepsilon_{t-1}$. Pour $h=1$, seul $\varepsilon_t$ est commun. Au-delà, il n'y a rien de commun.
+:::
+
+La mémoire dure **un** pas : le choc d'hier se sent encore aujourd'hui, et disparaît demain.
+
+::: {#prp-ar}
+## Autorégression d'ordre 1
+
+Soit $|\varphi|<1$, et $X_t=\varphi X_{t-1}+\varepsilon_t$ pour $t\ge1$, avec $X_0$ centrée, de variance $\frac{\sigma^2}{1-\varphi^2}$ et non corrélée aux $\varepsilon_t$. Ce processus est stationnaire, et
+$$\gamma(h)=\frac{\sigma^2}{1-\varphi^2}\,\varphi^{|h|},\qquad\rho(h)=\varphi^{|h|}.$$
+:::
+
+::: {.proof}
+$X_{t-1}$ ne dépend que de $X_0$ et des chocs passés ; il est donc non corrélé à $\varepsilon_t$. La moyenne reste nulle. La variance vérifie $V(X_t)=\varphi^2V(X_{t-1})+\sigma^2$. Si $V(X_{t-1})=\frac{\sigma^2}{1-\varphi^2}$, alors $V(X_t)=\frac{\varphi^2\sigma^2+(1-\varphi^2)\sigma^2}{1-\varphi^2}$ : la même. Enfin, pour $h\ge1$, $\operatorname{Cov}(X_t,X_{t+h})=\varphi\operatorname{Cov}(X_t,X_{t+h-1})$, car $\varepsilon_{t+h}$ est non corrélé à $X_t$. On recommence $h$ fois.
+:::
+
+Ici, le choc d'hier ne disparaît jamais tout à fait. Il s'efface, d'une fraction constante à chaque pas.
+
+::: {#prp-marche}
+## La marche aléatoire
+
+Soit $X_0=0$ et $X_t=X_{t-1}+\varepsilon_t$. Alors $E(X_t)=0$ et $\gamma(s,t)=\min(s,t)\,\sigma^2$. Elle n'est **pas** stationnaire.
+:::
+
+::: {.proof}
+$X_t=\varepsilon_1+\dots+\varepsilon_t$. $X_s$ et $X_t$ ont en commun $\min(s,t)$ chocs. La variance $t\sigma^2$ grandit avec $t$.
+:::
+
+C'est le cas $\varphi=1$. Rien ne s'efface : chaque choc est gardé **pour toujours**.
+
+::: {#fig-quatre}
+```{=latex}
+\begin{tikzpicture}
+\begin{scope}
+\begin{axis}[sobre,width=.51\linewidth,height=43mm,xmin=0,xmax=121,ymin=-9,ymax=6.5,xtick=\empty,ytick={0},title={\small\textbf{Bruit blanc}}]
+\addplot[encre,line width=.3pt]coordinates{(0,0)(121,0)};\addplot[bleu,line width=.7pt]coordinates{(1,-1.48)(2,1.58)(3,-0.96)(4,-0.92)(5,-2)(6,-0.27)(7,-0.32)(8,-0.63)(9,-0.11)(10,0.43)(11,-0.78)(12,-1.29)(13,-0.78)(14,0.01)(15,-0.15)(16,-0.7)(17,1.19)(18,0.34)(19,0.51)(20,-0.29)(21,0.22)(22,2.01)(23,1.01)(24,-0.3)(25,-1.03)(26,-0.27)(27,-0.2)(28,0.13)(29,0.15)(30,0.36)(31,0.67)(32,2.07)(33,-0.54)(34,-1.07)(35,-0.37)(36,-0.49)(37,0.27)(38,-0.48)(39,0.8)(40,-1)(41,0.1)(42,-1.16)(43,0.58)(44,-1.6)(45,-0.31)(46,0.45)(47,-0.98)(48,0.19)(49,0.73)(50,-0.49)(51,-0.04)(52,-0.11)(53,0.46)(54,2.02)(55,-1.05)(56,0.73)(57,0.54)(58,-1.31)(59,-0.25)(60,0.31)(61,0.41)(62,0.99)(63,0.86)(64,0.2)(65,0.83)(66,0.85)(67,1.95)(68,-2.15)(69,0.97)(70,1.15)(71,-0.53)(72,0.25)(73,-0.43)(74,-0.18)(75,-0.1)(76,-0.63)(77,-1.27)(78,-0.38)(79,0.52)(80,-0.18)(81,0)(82,-1.27)(83,-0.2)(84,1.16)(85,-0.02)(86,0.9)(87,-0.18)(88,1.11)(89,-0.54)(90,-0.96)(91,0.38)(92,-0.98)(93,0.9)(94,0.13)(95,1.03)(96,-0.34)(97,0.45)(98,-0.69)(99,-0.24)(100,-1.01)(101,1.93)(102,0.05)(103,1.8)(104,-0.55)(105,0.11)(106,0.79)(107,-0.24)(108,0.38)(109,-1.17)(110,1.52)(111,0.07)(112,-0.53)(113,-0.52)(114,0.75)(115,-1.18)(116,-1.35)(117,-0.21)(118,-0.09)(119,0.26)(120,1.2)};\end{axis}
+\end{scope}
+\begin{scope}[xshift=.5\linewidth]
+\begin{axis}[sobre,width=.51\linewidth,height=43mm,xmin=0,xmax=121,ymin=-9,ymax=6.5,xtick=\empty,ytick={0},title={\small\textbf{Autorégression}, $\varphi=0{,}9$}]
+\addplot[encre,line width=.3pt]coordinates{(0,0)(121,0)};\addplot[bleu,line width=.7pt]coordinates{(1,0.24)(2,-0.74)(3,-1.58)(4,-3.42)(5,-3.35)(6,-3.33)(7,-3.63)(8,-3.37)(9,-2.61)(10,-3.12)(11,-4.1)(12,-4.47)(13,-4.01)(14,-3.77)(15,-4.09)(16,-2.49)(17,-1.9)(18,-1.21)(19,-1.38)(20,-1.02)(21,1.09)(22,1.99)(23,1.49)(24,0.32)(25,0.02)(26,-0.18)(27,-0.03)(28,0.12)(29,0.47)(30,1.09)(31,3.06)(32,2.21)(33,0.92)(34,0.45)(35,-0.08)(36,0.21)(37,-0.29)(38,0.53)(39,-0.52)(40,-0.37)(41,-1.49)(42,-0.76)(43,-2.28)(44,-2.36)(45,-1.67)(46,-2.48)(47,-2.05)(48,-1.11)(49,-1.49)(50,-1.38)(51,-1.36)(52,-0.77)(53,1.33)(54,0.15)(55,0.87)(56,1.32)(57,-0.13)(58,-0.36)(59,-0.01)(60,0.39)(61,1.35)(62,2.07)(63,2.06)(64,2.69)(65,3.27)(66,4.89)(67,2.26)(68,3)(69,3.85)(70,2.94)(71,2.89)(72,2.17)(73,1.77)(74,1.49)(75,0.71)(76,-0.63)(77,-0.95)(78,-0.34)(79,-0.48)(80,-0.43)(81,-1.66)(82,-1.7)(83,-0.36)(84,-0.35)(85,0.58)(86,0.35)(87,1.43)(88,0.74)(89,-0.3)(90,0.11)(91,-0.89)(92,0.1)(93,0.22)(94,1.23)(95,0.77)(96,1.14)(97,0.33)(98,0.06)(99,-0.95)(100,1.07)(101,1.01)(102,2.71)(103,1.89)(104,1.81)(105,2.42)(106,1.93)(107,2.12)(108,0.74)(109,2.18)(110,2.04)(111,1.31)(112,0.65)(113,1.33)(114,0.02)(115,-1.34)(116,-1.42)(117,-1.36)(118,-0.97)(119,0.33)(120,0.12)};\end{axis}
+\end{scope}
+\begin{scope}[yshift=-41mm]
+\begin{axis}[sobre,width=.51\linewidth,height=43mm,xmin=0,xmax=121,ymin=-9,ymax=6.5,xtick=\empty,ytick={0},title={\small\textbf{Marche aléatoire}}]
+\addplot[encre,line width=.3pt]coordinates{(0,0)(121,0)};\addplot[orange2,line width=.7pt]coordinates{(1,-1.48)(2,0.1)(3,-0.86)(4,-1.78)(5,-3.78)(6,-4.05)(7,-4.37)(8,-4.99)(9,-5.1)(10,-4.67)(11,-5.45)(12,-6.74)(13,-7.52)(14,-7.51)(15,-7.66)(16,-8.37)(17,-7.18)(18,-6.84)(19,-6.33)(20,-6.62)(21,-6.4)(22,-4.39)(23,-3.38)(24,-3.68)(25,-4.71)(26,-4.98)(27,-5.18)(28,-5.04)(29,-4.9)(30,-4.54)(31,-3.86)(32,-1.79)(33,-2.33)(34,-3.4)(35,-3.77)(36,-4.26)(37,-3.98)(38,-4.46)(39,-3.67)(40,-4.67)(41,-4.57)(42,-5.72)(43,-5.14)(44,-6.74)(45,-7.05)(46,-6.6)(47,-7.58)(48,-7.39)(49,-6.65)(50,-7.15)(51,-7.19)(52,-7.3)(53,-6.85)(54,-4.82)(55,-5.88)(56,-5.14)(57,-4.6)(58,-5.92)(59,-6.17)(60,-5.85)(61,-5.45)(62,-4.45)(63,-3.6)(64,-3.4)(65,-2.56)(66,-1.72)(67,0.24)(68,-1.91)(69,-0.94)(70,0.2)(71,-0.32)(72,-0.07)(73,-0.5)(74,-0.68)(75,-0.79)(76,-1.42)(77,-2.69)(78,-3.07)(79,-2.56)(80,-2.74)(81,-2.73)(82,-4.01)(83,-4.21)(84,-3.04)(85,-3.07)(86,-2.17)(87,-2.35)(88,-1.23)(89,-1.77)(90,-2.74)(91,-2.36)(92,-3.35)(93,-2.45)(94,-2.32)(95,-1.29)(96,-1.63)(97,-1.18)(98,-1.87)(99,-2.11)(100,-3.12)(101,-1.19)(102,-1.14)(103,0.66)(104,0.11)(105,0.22)(106,1.01)(107,0.76)(108,1.15)(109,-0.02)(110,1.5)(111,1.57)(112,1.04)(113,0.52)(114,1.26)(115,0.08)(116,-1.27)(117,-1.49)(118,-1.58)(119,-1.32)(120,-0.11)};\end{axis}
+\end{scope}
+\begin{scope}[xshift=.5\linewidth,yshift=-41mm]
+\begin{axis}[sobre,width=.51\linewidth,height=43mm,xmin=0,xmax=121,ymin=-9,ymax=6.5,xtick=\empty,ytick={0},title={\small\textbf{Tendance et bruit}}]
+\addplot[encre,line width=.3pt]coordinates{(0,0)(121,0)};\addplot[orange2,line width=.7pt]coordinates{(1,-3.24)(2,-3.45)(3,-5.22)(4,-5.02)(5,-2.25)(6,-3.8)(7,-1.38)(8,-5.27)(9,-3.48)(10,-2.53)(11,-2.91)(12,-3.9)(13,-1.94)(14,-3.3)(15,-1.89)(16,-2.51)(17,-1.96)(18,-4)(19,-2.14)(20,-1.51)(21,-3.23)(22,-1.04)(23,-0.95)(24,-3.62)(25,-3.15)(26,-4.06)(27,-2.08)(28,-2.95)(29,-3.62)(30,-1.65)(31,-1.19)(32,-2.11)(33,-2.21)(34,-1.22)(35,-0.6)(36,-1.22)(37,-3.46)(38,-1.05)(39,-0.91)(40,-2.89)(41,0.12)(42,-2.83)(43,-0.77)(44,-1.48)(45,-1.36)(46,-1.72)(47,0.93)(48,-1.29)(49,0.27)(50,-1.11)(51,-0.8)(52,-0.88)(53,-0.63)(54,0.46)(55,0.65)(56,-0.88)(57,0.22)(58,1.75)(59,-0.64)(60,-1.34)(61,-1.05)(62,-0.34)(63,0.04)(64,-0.03)(65,-0.41)(66,0.5)(67,1.36)(68,2)(69,2.01)(70,2.4)(71,0.68)(72,2.96)(73,1.63)(74,1.66)(75,1.55)(76,2.14)(77,1.78)(78,0.02)(79,0.66)(80,-1.39)(81,1.62)(82,3.04)(83,0.46)(84,0.93)(85,3.64)(86,2.26)(87,0.7)(88,3.05)(89,2.26)(90,2.58)(91,2.29)(92,2.56)(93,1.48)(94,2.67)(95,3.97)(96,2.41)(97,4.27)(98,2.39)(99,2.06)(100,4)(101,1.98)(102,3.99)(103,2.58)(104,3.7)(105,2.95)(106,3.03)(107,3.87)(108,5.22)(109,2.5)(110,3.57)(111,3.35)(112,4.49)(113,2.26)(114,3.3)(115,2.74)(116,3.71)(117,5.55)(118,3.6)(119,3.42)(120,4.53)};\end{axis}
+\end{scope}
+\end{tikzpicture}
+```
+
+En bleu, deux processus stationnaires ; en orange, deux qui ne le sont pas. Les trois premiers utilisent **exactement les mêmes** 120 nombres au hasard.
+:::
+
+Regardez l'autorégression et la marche aléatoire. À l'œil, sur une courte période, on les distingue mal. Le chapitre 5 leur est consacré.
+
+## Filtrer {#sec-filtrer}
+
+On transforme sans cesse les séries : moyennes sur douze mois, différences, taux de croissance.
+
+::: {#prp-filtre}
+## Un filtre garde la stationnarité
+
+Si $(X_t)$ est stationnaire, alors $Y_t=a_0X_t+a_1X_{t-1}+\dots+a_mX_{t-m}$ l'est aussi, avec
+$$E(Y_t)=\mu\sum_ja_j,\qquad\gamma_Y(h)=\sum_{j=0}^m\sum_{k=0}^ma_ja_k\,\gamma_X(h+j-k).$$
+:::
+
+::: {.proof}
+$\operatorname{Cov}(Y_t,Y_{t+h})=\sum_j\sum_ka_ja_k\operatorname{Cov}(X_{t-j},X_{t+h-k})$, et l'écart entre ces dates est $h+j-k$. Rien ne dépend de $t$.
+:::
+
+**La différence** $\nabla X_t=X_t-X_{t-1}$ est un filtre très utile. Elle rend stationnaires des séries qui ne l'étaient pas :
+
+- une marche aléatoire : $\nabla X_t=\varepsilon_t$ ;
+- une tendance et un bruit, $X_t=a+bt+\varepsilon_t$ : $\nabla X_t=b+\varepsilon_t-\varepsilon_{t-1}$.
+
+**Le piège de Slutsky.** Un filtre peut aussi **créer** un mouvement. On prend la moyenne de $m$ termes d'un bruit blanc. Deux moyennes décalées de $h$ ont $m-h$ termes en commun, donc $\rho(h)=1-\frac hm$ pour $h\le m$. Avec $m=10$, deux valeurs voisines ont une corrélation de $0{,}9$ : la courbe ondule doucement, comme un cycle économique. Il n'y a pourtant que du hasard.
+
+## Que vaut une moyenne ? {#sec-moyenne}
+
+On observe $X_1,\dots,X_n$, et l'on calcule $\bar X$. C'est le retour au Nil.
+
+::: {#thm-moyenne}
+## La variance d'une moyenne
+
+Si $(X_t)$ est stationnaire, $E(\bar X)=\mu$ et
+$$V(\bar X)=\frac1n\sum_{h=-(n-1)}^{n-1}\Big(1-\frac{|h|}n\Big)\gamma(h).$$
+
+1. Si $\gamma(h)\to0$ quand $h\to\infty$, alors $V(\bar X)\to0$ : la moyenne **du temps** retrouve la moyenne **des histoires**.
+2. Si de plus $\sum|\gamma(h)|<\infty$, alors $n\,V(\bar X)\to\displaystyle\omega^2=\sum_{h=-\infty}^{\infty}\gamma(h)$, la **variance de long terme**.
+:::
+
+::: {.proof}
+$V(\bar X)=\frac1{n^2}\sum_{s,t}\gamma(t-s)$, et il y a $n-|h|$ couples $(s,t)$ d'écart $h$.
+
+1. $V(\bar X)\le\frac1n\sum_{|h|<n}|\gamma(h)|$. C'est, à un facteur 2 près, la moyenne des $n$ premiers termes d'une suite qui tend vers 0 : elle tend vers 0 (Cesàro).
+2. Soit $M$ un entier. Les termes $|h|\le M$ tendent vers $\sum_{|h|\le M}\gamma(h)$. Les autres sont, au total, plus petits que $\sum_{|h|>M}|\gamma(h)|$, aussi petit que l'on veut si $M$ est grand.
+:::
+
+Le point 1 est la raison d'être de la stationnarité. Une seule histoire, assez longue, remplace toutes celles que l'on n'a pas vues. Mais il faut que la mémoire **s'efface**.
+
+**Combien d'années comptent vraiment ?** Avec des tirages indépendants, $V(\bar X)=\frac{\gamma(0)}n$. Ici, tout se passe comme si l'on n'avait que $n^*=n\frac{\gamma(0)}{\omega^2}$ observations. Pour l'autorégression,
+$$\frac{\omega^2}{\gamma(0)}=1+2\sum_{h\ge1}\varphi^h=1+\frac{2\varphi}{1-\varphi}=\frac{1+\varphi}{1-\varphi}.$$
+
+| $\varphi$ | $-0{,}5$ | 0 | 0,5 | 0,9 | 0,99 |
+|:-------------------------------|:---:|:---:|:---:|:---:|:---:|
+| $\omega^2/\gamma(0)$ | 0,33 | 1 | 3 | 19 | 199 |
+| 100 observations en valent | 300 | 100 | 33 | 5 | 1 |
+
+### Estimer les covariances {#sec-estimer}
+
+On remplace les moyennes de toutes les histoires par des moyennes dans le temps :
+$$\hat\gamma(h)=\frac1n\sum_{t=1}^{n-h}(x_t-\bar x)(x_{t+h}-\bar x),\qquad\hat\rho(h)=\frac{\hat\gamma(h)}{\hat\gamma(0)}.$$
+On divise par $n$, et non par $n-h$ : c'est ce qui garde la propriété 3 de la [proposition @prp-gamma] ([exercice @exr-diviser]).
+
+Pour $\omega^2$, on ne peut pas ajouter **tous** les $\hat\gamma(h)$ : leur somme vaut toujours zéro ([exercice @exr-zero]). Newey et West s'arrêtent à un décalage $L$, avec des poids qui descendent [@neweywest1987] :
+$$\hat\omega^2=\hat\gamma(0)+2\sum_{h=1}^L\Big(1-\frac h{L+1}\Big)\hat\gamma(h).$$
+
+*À la main.* Six valeurs : 2, 4, 6, 5, 3, 4. La moyenne est 4 ; les écarts sont $-2,0,2,1,-1,0$.
+
+- $\hat\gamma(0)=\frac{4+0+4+1+1+0}6=1{,}67$.
+- $\hat\gamma(1)=\frac{(-2)(0)+(0)(2)+(2)(1)+(1)(-1)+(-1)(0)}6=\frac16=0{,}17$, donc $\hat\rho(1)=0{,}1$.
+- $\hat\gamma(2)=\frac{(-2)(2)+(0)(1)+(2)(-1)+(1)(0)}6=-1$, donc $\hat\rho(2)=-0{,}6$.
+
+Avec $L=1$, $\hat\omega^2=1{,}67+2\times\frac12\times0{,}17=1{,}83$.
+
+*Pour le Nil*, $\hat\gamma(0)=28\,352$, et $\hat\rho(1)=0{,}50$ ; $\hat\rho(2)=0{,}38$ ; $\hat\rho(3)=0{,}33$ ; $\hat\rho(4)=0{,}24$. Avec $L=4$,
+$$\frac{\hat\omega^2}{\hat\gamma(0)}=1+2\,(0{,}8\times0{,}50+0{,}6\times0{,}38+0{,}4\times0{,}33+0{,}2\times0{,}24)=2{,}62.$$
+L'erreur-type est donc $\sqrt{\frac{28\,352\times2{,}62}{100}}=27$, et non 17.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/nil.csv")
+x <- d$debit
+autocov <- function(x, H) {
+  n <- length(x); e <- x - mean(x)
+  sapply(0:H, function(h) sum(e[1:(n - h)] * e[(1 + h):n]) / n)
+}
+erreur_type <- function(x, L) {                         # Newey et West
+  g <- autocov(x, L)
+  sqrt((g[1] + 2 * sum((1 - (1:L) / (L + 1)) * g[-1])) / length(x))
+}
+g <- autocov(x, 6)
+round(rbind(formule = g / g[1], fonction_R = acf(x, 6, plot = FALSE)$acf[, 1, 1]), 3)
+c(naive = sd(x) / sqrt(100), L4 = erreur_type(x, 4), L10 = erreur_type(x, 10),
+  L15 = erreur_type(x, 15))
+avant <- x[d$annee <= 1898]; apres <- x[d$annee > 1898]
+restes <- c(avant - mean(avant), apres - mean(apres))   # deux niveaux au lieu d'un
+round(autocov(restes, 4) / autocov(restes, 4)[1], 3)
+c(moyenne = mean(apres), naive = sd(apres) / sqrt(72), L4 = erreur_type(apres, 4))
+#>            [,1]  [,2]  [,3]  [,4]  [,5]  [,6]  [,7]
+#> formule       1 0.498 0.385 0.328 0.239 0.228 0.227
+#> fonction_R    1 0.498 0.385 0.328 0.239 0.228 0.227
+#>    naive       L4      L10      L15
+#> 16.92275 27.23848 34.36592 38.53043
+#> [1]  1.000  0.160 -0.008 -0.072 -0.139
+#>   moyenne     naive        L4
+#> 849.97222  14.70504  15.45361
+```
+
+La correction double à peu près la marge : elle passe de 17 à 27, puis 34, puis 39. Mais elle ne se stabilise pas quand $L$ augmente, et c'est un signe : la mémoire semble **ne jamais** s'effacer.
+
+Les deux dernières sorties donnent une explication. Si l'on autorise deux niveaux, un avant 1898 et un après, l'autocorrélation tombe de $0{,}50$ à $0{,}16$. L'essentiel de la « mémoire » venait du changement de niveau. Après 1898, la moyenne est de $850\pm30$, et la correction ne change presque plus rien.
+
+**Que s'est-il passé en 1898 ?** On commence cette année-là un barrage à Assouan. Cobb propose une autre explication : des relevés montrent que les pluies tropicales diminuent à la même époque [@cobb1978]. Une précaution, enfin : la date de 1898 a été choisie **après** avoir vu les données. Un test ordinaire qui compare les deux moyennes est donc trop optimiste, comme au dernier chapitre de *Statistique inférentielle I*.
+
+## Se ramener à une série stable {#sec-ramener}
+
+Peu de séries économiques sont stationnaires telles quelles. On les transforme.
+
+| Ce que l'on voit | Transformation | Exemple |
+|:-------------------------------|:-------------------------------|:-----------------------------|
+| la dispersion grandit avec le niveau | logarithme | prix, production |
+| une dérive sans niveau fixe | différence | cours, taux de change |
+| une droite stable et du bruit | retirer la droite | certaines mesures physiques |
+| une saison | différence sur 12 mois | trafic, inflation |
+| un changement brusque de niveau | deux périodes, ou une indicatrice | le Nil |
+
+La différence d'un logarithme est, à peu près, un **taux de croissance** : $\ln X_t-\ln X_{t-1}\approx\frac{X_t-X_{t-1}}{X_{t-1}}$. C'est pourquoi l'économiste étudie la croissance plutôt que le PIB, et le rendement plutôt que le cours.
+
+**Droite ou différence ?** Il faut choisir la bonne. Charles Nelson et Heejoon Kang ajustent une droite à des marches aléatoires, qui n'ont pas de tendance. Ils trouvent presque toujours une pente « significative » [@nelsonkang1984]. Refaisons l'expérience, avec d'autres processus.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1951)
+n, B = 100, 5000
+t = np.arange(n) - (n - 1) / 2
+
+def trajectoires(phi):
+    """B histoires de n dates ; phi = 1 donne la marche aleatoire."""
+    eps = rng.normal(size=(B, n))
+    x = np.zeros((B, n))
+    x[:, 0] = eps[:, 0] / np.sqrt(1 - phi**2) if phi < 1 else eps[:, 0]
+    for i in range(1, n):
+        x[:, i] = phi * x[:, i - 1] + eps[:, i]
+    return x
+
+def oublis(x, L):
+    """Part des intervalles a 95 % qui ratent la vraie moyenne, 0."""
+    e = x - x.mean(1, keepdims=True)
+    v = (e**2).mean(1)
+    for h in range(1, L + 1):
+        v = v + 2 * (1 - h / (L + 1)) * (e[:, h:] * e[:, :-h]).sum(1) / n
+    return 100 * np.mean(np.abs(x.mean(1)) > 1.96 * np.sqrt(v / n))
+
+def fausse_pente(x):
+    """Part des pentes jugees significatives, alors qu'il n'y en a pas."""
+    b = x @ t / (t @ t)
+    e = x - x.mean(1, keepdims=True) - b[:, None] * t
+    return 100 * np.mean(np.abs(b) > 1.984 * np.sqrt((e**2).sum(1) / (n - 2) / (t @ t)))
+
+print(" phi   intervalles rates (%)        pentes")
+print("       naif    L = 4   L = 12    a tort (%)")
+for phi in (0, 0.5, 0.9, 1):
+    x = trajectoires(phi)
+    if phi < 1:
+        print("%4.1f %6.1f %8.1f %8.1f %11.1f" % (phi, oublis(x, 0), oublis(x, 4),
+                                                oublis(x, 12), fausse_pente(x)))
+    else:
+        print("%4.1f %6s %8s %8s %11.1f" % (phi, "-", "-", "-", fausse_pente(x)))
+#>  phi   intervalles rates (%)        pentes
+#>        naif    L = 4   L = 12    a tort (%)
+#>  0.0    5.6      6.9      8.9         4.9
+#>  0.5   25.8     11.9     11.9        25.6
+#>  0.9   68.5     42.7     30.2        66.5
+#>  1.0      -        -        -        87.5
+```
+
+Sans mémoire, tout va bien : 5 % d'erreurs. Avec $\varphi=0{,}5$, l'intervalle naïf se trompe une fois sur quatre. Avec $\varphi=0{,}9$, **deux fois sur trois**. La correction aide beaucoup, sans suffire : avec 100 observations qui en valent 5, il reste 30 % d'erreurs. Aucune formule ne remplace l'information qui manque.
+
+La dernière colonne est plus inquiétante encore. Ces séries n'ont **aucune** tendance. On trouve pourtant une pente « significative » dans les deux tiers des cas pour $\varphi=0{,}9$, et dans 87 % des cas pour la marche aléatoire. Une droite qui traverse joliment une série ne prouve pas qu'il y a une tendance.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.attention titre="la stationnarité ne se prouve pas"}
+On n'a qu'une histoire. Rien n'interdit que les règles changent demain. La stationnarité est une **hypothèse de travail** : on la rend plausible, en regardant la série, en comparant des périodes, en cherchant ce qui s'est passé. Et une période trop courte ne montre jamais les changements lents.
+:::
+
+```{=latex}
+\Needspace{19\baselineskip}
+```
+
+::: {.application titre="croissance moyenne, données qui dérivent"}
+**En économétrie.** Les erreurs-types de Newey et West servent bien au-delà des moyennes. On les utilise dans toute régression dont les erreurs se suivent dans le temps : c'est la version « temporelle » des erreurs-types robustes de *Régression linéaire*. Le problème final les applique à la croissance d'un pays.
+
+**En intelligence artificielle.** Un modèle apprend sur le passé et travaille dans le futur. Cela suppose que les règles restent les mêmes. Quand les clients, les prix ou les fraudeurs changent, on parle de **dérive** des données (*data drift*) : c'est une perte de stationnarité. On la surveille en comparant les périodes, comme pour le Nil.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Processus | Moyenne | Autocorrélation $\rho(h)$ | Stationnaire ? |
+|:----------------------------|:------:|:-----------------------------|:-------------:|
+| bruit blanc | 0 | 0 dès $h=1$ | oui |
+| $\varepsilon_t+\theta\varepsilon_{t-1}$ | 0 | $\frac\theta{1+\theta^2}$, puis 0 | oui |
+| $\varphi X_{t-1}+\varepsilon_t$, $\lvert\varphi\rvert<1$ | 0 | $\varphi^h$ | oui |
+| moyenne de $m$ bruits | 0 | $1-\frac hm$, puis 0 | oui |
+| marche aléatoire | 0 | dépend de la date | non |
+| droite et bruit | $a+bt$ | 0 dès $h=1$ | non |
+
+::: {.retenir titre="devant une série"}
+**1.** La dessiner. Le niveau et la dispersion sont-ils stables ? **2.** Sinon, transformer : logarithme, différence, rupture. **3.** Ne jamais utiliser $\frac s{\sqrt n}$ quand les observations se suivent. **4.** Calculer $\hat\rho(h)$, puis une erreur-type de long terme. **5.** Se demander ce qui a pu changer pendant la période.
+:::
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer
+
+::: {#exr-cinqvaleurs}
+## Cinq valeurs
+
+On observe 3, 5, 8, 6, 3.
+
+1. Calculer $\hat\gamma(0)$, $\hat\gamma(1)$ et $\hat\gamma(2)$.
+2. En déduire $\hat\rho(1)$ et $\hat\rho(2)$.
+3. Calculer $\hat\omega^2$ avec $L=1$, puis l'erreur-type de la moyenne.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Moyenne 5 ; écarts $-2,0,3,1,-2$. $\hat\gamma(0)=\frac{18}5=3{,}6$ ; $\hat\gamma(1)=\frac{0+0+3-2}5=0{,}2$ ; $\hat\gamma(2)=\frac{-6+0-6}5=-2{,}4$. 2. $0{,}06$ et $-0{,}67$. 3. $3{,}6+2\times\frac12\times0{,}2=3{,}8$ ; $\sqrt{\frac{3{,}8}5}=0{,}87$.
+:::
+
+::: {#exr-tri}
+## Stationnaire ou non ?
+
+$(\varepsilon_t)$ est un bruit blanc de variance 1. Dire si le processus est stationnaire. Si oui, donner $\gamma$.
+
+1. $X_t=3+\varepsilon_t-0{,}5\,\varepsilon_{t-1}$.
+2. $X_t=t\,\varepsilon_t$.
+3. $X_t=\varepsilon_t$ si $t$ est pair, $X_t=-\varepsilon_t$ si $t$ est impair.
+4. $X_t=\varepsilon_1$ pour tout $t$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Oui : $\gamma(0)=1{,}25$, $\gamma(1)=-0{,}5$, puis 0. 2. Non : la variance est $t^2$. 3. Oui : c'est encore un bruit blanc. 4. Oui, avec $\gamma(h)=1$ pour tout $h$ : la mémoire ne s'efface jamais ([exercice @exr-constante]).
+:::
+
+::: {#exr-effectif}
+## Combien d'observations ?
+
+Une autorégression a $\rho(1)=0{,}8$. On a 180 mois.
+
+1. Calculer $\frac{\omega^2}{\gamma(0)}$ et le nombre équivalent d'observations indépendantes.
+2. Par combien faut-il multiplier l'erreur-type ordinaire ?
+3. Combien de mois faudrait-il pour valoir 100 observations indépendantes ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{1{,}8}{0{,}2}=9$ ; $\frac{180}9=20$. 2. Par $\sqrt9=3$. 3. 900 mois, soit 75 ans.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-marche1}
+## Un cours qui erre
+
+Le logarithme d'un cours est une marche aléatoire, avec $\sigma=2$ % par jour.
+
+1. Quel est l'écart-type de son déplacement en 25 jours ? en 100 jours ?
+2. Calculer la corrélation entre $X_{25}$ et $X_{100}$.
+3. Que vaut-elle entre $X_{100}$ et $X_{101}$ ? Commenter.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $2\sqrt{25}=10$ % ; $20$ %. 2. $\frac{25}{\sqrt{25\times100}}=0{,}5$. 3. $\sqrt{\frac{100}{101}}=0{,}995$. Des valeurs voisines se ressemblent presque parfaitement ; cela n'aide pas à prévoir la suite.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxma}
+## Deux modèles, une même mémoire
+
+1. Calculer $\rho(1)$ pour $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$ avec $\theta=0{,}5$, puis $\theta=2$.
+2. Montrer que $\theta$ et $\frac1\theta$ donnent toujours la même autocorrélation.
+3. Quelle est la plus grande valeur possible de $\rho(1)$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{0{,}5}{1{,}25}=0{,}4$ et $\frac25=0{,}4$. 2. $\frac{1/\theta}{1+1/\theta^2}=\frac\theta{\theta^2+1}$. 3. $\frac12$, pour $\theta=1$, car $1+\theta^2\ge2\theta$.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interpréter
+
+::: {#exr-canicule}
+## Trois étés chauds
+
+Un journal écrit : « Trois étés très chauds de suite ! Chacun avait une chance sur dix. La probabilité est donc d'une sur mille. »
+
+1. Quelle hypothèse ce calcul utilise-t-il ?
+2. Donner deux raisons d'en douter.
+3. Que faudrait-il calculer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'indépendance des étés.
+2. Les étés voisins se ressemblent, par exemple à travers la température des océans ; et le climat se réchauffe, donc « une chance sur dix », calculée sur le passé, n'est plus juste.
+3. La probabilité de la suite entière, dans un modèle avec mémoire et tendance.
+:::
+
+::: {#exr-ventes}
+## La moyenne des ventes
+
+Un magasin note ses ventes chaque jour pendant un an. La moyenne est de 200 articles, l'écart-type de 40. Le gérant écrit : « $200\pm4$, à 95 %. »
+
+1. Retrouver son calcul.
+2. L'autocorrélation est de $0{,}6$ à un jour, et décroît comme $0{,}6^h$. Corriger la marge.
+3. Les ventes ont doublé en décembre. Que penser de cette moyenne ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1{,}96\times\frac{40}{\sqrt{365}}=4{,}1$.
+2. $\frac{1{,}6}{0{,}4}=4$ : la marge double, $\pm8$.
+3. Elle mélange deux régimes. Il faut séparer décembre, ou comparer d'une année à l'autre.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-derive}
+## Le modèle qui vieillit
+
+Une banque entraîne un modèle de fraude sur les données de 2023. Il détecte 90 % des fraudes en janvier 2024, 82 % en juin, 70 % en décembre.
+
+1. Traduire avec le vocabulaire du chapitre.
+2. Pourquoi une validation croisée ordinaire, sur 2023, n'aurait-elle rien vu ?
+3. Proposer deux mesures.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le processus n'est pas stationnaire : les fraudeurs changent de méthode.
+2. Elle mélange les mois. Le modèle est jugé sur des fraudes de la même époque que celles qu'il a apprises.
+3. L'évaluer toujours sur des mois **postérieurs** à l'apprentissage ; le réentraîner souvent, sur une fenêtre récente.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-stricte] | Loi et moments | Faible sans être stricte |
+| [-@exr-impossible] | Variance positive | Une autocorrélation impossible |
+| [-@exr-constante] | Contre-exemple | Une seule histoire ne suffit pas |
+| [-@exr-surdiff] | Filtre | Différencier une fois de trop |
+| [-@exr-zero] | Somme nulle | Pourquoi il faut s'arrêter |
+| [-@exr-diviser] | Compléter par des zéros | Pourquoi diviser par $n$ |
+
+::: {#exr-stricte}
+## Faible, mais pas stricte
+
+Les $X_t$ sont indépendantes. Pour $t$ pair, $X_t$ suit $\mathcal N(0,1)$ ; pour $t$ impair, $X_t$ vaut $1$ ou $-1$, avec probabilité $\frac12$.
+
+1. Montrer que $(X_t)$ est stationnaire.
+2. Montrer qu'il ne l'est pas au sens strict.
+3. Pourquoi cela n'arrive-t-il pas avec des processus gaussiens ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyenne 0, variance 1 à toutes les dates, covariances nulles : c'est même un bruit blanc.
+2. La loi de $X_1$ n'est pas celle de $X_2$.
+3. La loi d'un vecteur gaussien ne dépend que de sa moyenne et de ses covariances. Si elles ne changent pas par décalage, la loi non plus.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-impossible}
+## Une mémoire impossible
+
+On propose $\gamma(0)=1$, $\gamma(1)=0{,}8$, et $\gamma(h)=0$ pour $h\ge2$.
+
+1. Calculer la « variance » de $X_1-X_2+X_3$.
+2. Conclure.
+3. Pour quels $\gamma(1)$ ce contre-exemple ne fonctionne-t-il plus ? Comparer avec l'[exercice @exr-deuxma].
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $3-2\gamma(1)-2\gamma(1)+2\gamma(2)=3-3{,}2=-0{,}2$.
+2. Une variance négative : aucun processus n'a cette autocovariance.
+3. $|\gamma(1)|\le\frac34$. Mais avec des sommes alternées plus longues, on trouve $n-2(n-1)\gamma(1)\ge0$, c'est-à-dire $\gamma(1)\le\frac n{2(n-1)}$, qui descend vers $\frac12$ : c'est la limite trouvée pour les moyennes mobiles.
+:::
+
+::: {#exr-constante}
+## Une histoire ne suffit pas
+
+Soit $X_t=A+\varepsilon_t$, où $A$ est tirée une fois pour toutes, de moyenne 0 et de variance $\tau^2$, indépendante du bruit blanc.
+
+1. Montrer que $(X_t)$ est stationnaire, et calculer $\gamma$.
+2. Calculer $V(\bar X)$ et sa limite.
+3. Donner un exemple économique.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $E(X_t)=0$ ; $\gamma(0)=\tau^2+\sigma^2$, $\gamma(h)=\tau^2$ pour $h\ne0$.
+2. $\bar X=A+\bar\varepsilon$ : $V=\tau^2+\frac{\sigma^2}n\to\tau^2$. La moyenne ne converge pas vers $\mu=0$, mais vers $A$. La condition $\gamma(h)\to0$ est violée.
+3. Un pays tiré au sort, suivi pendant cinquante ans : on apprend **son** niveau, et non celui de tous les pays. Pour cela, il faut plusieurs pays, c'est-à-dire un **panel**.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-surdiff}
+## Une différence de trop
+
+1. On différencie un bruit blanc : $Y_t=\varepsilon_t-\varepsilon_{t-1}$. Calculer sa variance et $\rho(1)$.
+2. Calculer sa variance de long terme.
+3. Une série différenciée a $\hat\rho(1)=-0{,}48$. Que soupçonner ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2\sigma^2$ et $-\frac12$ : la dispersion a augmenté.
+2. $\gamma(0)+2\gamma(1)=2\sigma^2-2\sigma^2=0$. En effet, la somme des $Y_t$ se réduit à $\varepsilon_n-\varepsilon_0$.
+3. Que la série était déjà stationnaire, ou une droite et du bruit : la différence était de trop.
+:::
+
+::: {#exr-zero}
+## Pourquoi il faut s'arrêter
+
+1. Montrer que $\sum_{h=-(n-1)}^{n-1}\hat\gamma(h)=\frac1n\big(\sum_t(x_t-\bar x)\big)^2$.
+2. En déduire que cette somme est nulle, quelle que soit la série.
+3. Que se passe-t-il si l'on prend $L$ trop grand ? trop petit ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On développe le carré : les produits d'écart $h$ forment $n\hat\gamma(h)$.
+2. La somme des écarts à la moyenne est nulle.
+3. Trop grand, l'estimation est instable et tend à être trop petite ; trop petit, on oublie une partie de la mémoire. On essaie plusieurs $L$, et on le dit.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-diviser}
+## Pourquoi diviser par $n$
+
+On pose $e_t=x_t-\bar x$ pour $1\le t\le n$, et $e_t=0$ pour toute autre date.
+
+1. Montrer que $\hat\gamma(h)=\frac1n\sum_{t}e_te_{t+h}$, la somme portant sur tous les entiers.
+2. En déduire que $\sum_{i,j}a_ia_j\hat\gamma(i-j)=\frac1n\sum_t\big(\sum_ia_ie_{t+i}\big)^2$.
+3. Pourquoi est-ce important pour $\hat\omega^2$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les termes ajoutés sont nuls.
+2. On développe le carré, et l'on change l'indice : $\sum_te_{t+i}e_{t+j}=n\hat\gamma(i-j)$.
+3. Avec $a_1=\dots=a_{L+1}=1$, cette somme vaut $(L+1)\hat\omega^2$, avec les poids de Newey et West : l'estimation ne peut pas être négative.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une série stationnaire ne peut pas monter dix ans de suite.
+2. Un bruit blanc est une suite de variables indépendantes.
+3. $\gamma(h)$ peut être plus grande que $\gamma(0)$.
+4. La variance d'une marche aléatoire grandit avec le temps.
+5. Une différence rend stationnaire une droite plus un bruit blanc.
+6. Des observations corrélées positivement rendent la moyenne plus précise.
+7. La moyenne mobile d'un bruit blanc est encore un bruit blanc.
+8. On peut prouver la stationnarité avec un long échantillon.
+
+**Corrigé.** 1. Faux : ses règles sont stables, et non ses valeurs. 2. Faux : non corrélées seulement. 3. Faux. 4. Vrai : $t\sigma^2$. 5. Vrai. 6. Faux : moins précise. 7. Faux : Slutsky. 8. Faux : les règles peuvent changer demain.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Soit $X_t=5+\varepsilon_t+0{,}4\,\varepsilon_{t-1}+0{,}2\,\varepsilon_{t-2}$, avec $V(\varepsilon_t)=1$.
+
+1. Montrer que $(X_t)$ est stationnaire, et calculer $\gamma(0)$, $\gamma(1)$, $\gamma(2)$ et $\gamma(3)$. (8 points)
+2. Calculer la variance de long terme. Vérifier qu'elle vaut $(1+0{,}4+0{,}2)^2$. (5 points)
+3. Donner la variance approchée de $\bar X$ pour $n=64$, et la comparer au calcul naïf. (4 points)
+4. Généraliser la question 2. (3 points)
+
+**Corrigé.** 1. C'est un filtre d'un bruit blanc. $\gamma(0)=1+0{,}16+0{,}04=1{,}20$ ; $\gamma(1)=0{,}4+0{,}08=0{,}48$ ; $\gamma(2)=0{,}2$ ; $\gamma(3)=0$. 2. $1{,}20+2(0{,}48+0{,}20)=2{,}56=1{,}6^2$. 3. $\frac{2{,}56}{64}=0{,}04$, au lieu de $\frac{1{,}20}{64}=0{,}019$ : le double. 4. Pour un filtre de coefficients $a_j$, $\omega^2=\sigma^2\big(\sum a_j\big)^2$ : on développe le carré.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** On observe 200 semaines de ventes. $\bar x=50$, $\hat\gamma(0)=16$, $\hat\rho(1)=0{,}5$, $\hat\rho(2)=0{,}3$, $\hat\rho(3)=0{,}1$.
+
+1. Donner l'intervalle naïf à 95 % pour la moyenne. (2 points)
+2. Calculer $\hat\omega^2$ avec $L=3$, puis l'intervalle corrigé. (4 points)
+3. L'objectif était 50,7. Est-il exclu ? Comparer les deux réponses. (2 points)
+
+**Exercice 2 (6 points).** Soit $X_t=\varphi X_{t-1}+\varepsilon_t$, avec $X_0=0$ et $0<\varphi<1$. 1. Montrer que $V(X_t)=\sigma^2\frac{1-\varphi^{2t}}{1-\varphi^2}$. (3 points) 2. Ce processus est-il stationnaire ? Que se passe-t-il quand $t$ grandit ? (2 points) 3. Que conseiller quand on simule une autorégression ? (1 point)
+
+**Exercice 3 (6 points).** $(X_t)$ et $(Y_t)$ sont stationnaires, indépendants l'un de l'autre. 1. Montrer que $X_t+Y_t$ est stationnaire, et donner son autocovariance. (3 points) 2. Même question pour $X_tY_t$, si les deux sont centrés. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $1{,}96\times\frac4{\sqrt{200}}=0{,}55$ : $[49{,}4\,;50{,}6]$. 2. $16\,[1+2(0{,}75\times0{,}5+0{,}5\times0{,}3+0{,}25\times0{,}1)]=16\times2{,}1=33{,}6$ ; $1{,}96\sqrt{\frac{33{,}6}{200}}=0{,}80$ : $[49{,}2\,;50{,}8]$. 3. Le calcul naïf l'exclut ; le bon calcul, non.
+
+*Exercice 2.* 1. $X_t=\sum_{j=0}^{t-1}\varphi^j\varepsilon_{t-j}$ ; on somme $\varphi^{2j}$. 2. Non : la variance dépend de $t$. Elle tend très vite vers $\frac{\sigma^2}{1-\varphi^2}$ : le processus **devient** presque stationnaire. 3. Jeter les premières valeurs, ou partir de la bonne variance.
+
+*Exercice 3.* 1. Les covariances croisées sont nulles : $\gamma_X(h)+\gamma_Y(h)$. 2. $E(X_tY_tX_{t+h}Y_{t+h})=E(X_tX_{t+h})E(Y_tY_{t+h})=\gamma_X(h)\gamma_Y(h)$, et la moyenne est nulle.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : à quelle vitesse croît l'économie américaine ? {.unnumbered}
+
+On dispose du PIB réel des États-Unis, chaque trimestre, de 1950 à 2000 : 204 valeurs [@aer]. Soit $x_t=100\,(\ln\text{PIB}_t-\ln\text{PIB}_{t-1})$, la croissance trimestrielle en pourcentage. Il y a $n=203$ valeurs, de moyenne $0{,}864$ et d'écart-type $0{,}997$.
+
+| $h$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:---------------------------------------------|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
+| $\hat\rho(h)$, croissance | 0,35 | 0,16 | 0,01 | −0,08 | −0,15 | −0,07 |
+| $\hat\rho(h)$, écarts du logarithme à une droite | 0,95 | 0,89 | 0,83 | 0,76 | 0,71 | 0,66 |
+
+1. Pourquoi ne pas calculer la moyenne du PIB lui-même ?
+2. Donner la croissance annuelle moyenne, et son intervalle naïf à 95 %.
+3. Calculer l'erreur-type de Newey et West avec $L=2$, puis le nouvel intervalle.
+4. La croissance moyenne est de $0{,}912$ sur les 101 premiers trimestres et de $0{,}817$ sur les 102 suivants, avec des erreurs-types corrigées de $0{,}146$ et $0{,}098$. L'économie a-t-elle ralenti ?
+5. Ces deux périodes ont pour écarts-types $1{,}15$ et $0{,}82$. Que remettre en cause ?
+6. Un collègue préfère ajuster une droite au logarithme. Il trouve une pente de $0{,}824$ % par trimestre, avec une erreur-type de $0{,}005$. D'où vient cette précision ? Faut-il y croire ?
+
+**Corrigé.**
+
+1. Il a été multiplié par $5{,}8$ en cinquante ans : il n'a pas de moyenne stable. Une moyenne de 1950 à 2000 ne décrirait aucune époque.
+2. $4\times0{,}864=3{,}46$ % par an. Erreur-type : $\frac{0{,}997}{\sqrt{203}}=0{,}070$, soit $0{,}28$ par an. Intervalle : $3{,}46\pm0{,}55$.
+3. $1+2\big(\frac23\times0{,}35+\frac13\times0{,}16\big)=1{,}57$. L'erreur-type devient $0{,}070\times\sqrt{1{,}57}=0{,}088$ : $3{,}46\pm0{,}69$ % par an.
+4. L'écart est $0{,}095$, d'erreur-type $\sqrt{0{,}146^2+0{,}098^2}=0{,}176$, si l'on néglige le lien entre les deux périodes. Le rapport est $0{,}54$ : on ne peut pas le dire. Cinquante ans ne suffisent pas pour voir un ralentissement de $0{,}4$ point par an.
+5. La **variance** a nettement baissé. La croissance n'est donc peut-être pas stationnaire, même si sa moyenne l'est à peu près.
+6. Elle suppose des écarts à la droite indépendants. Or leur autocorrélation est de $0{,}95$ : chaque trimestre répète presque le précédent. La marge est bien trop petite. Et si le logarithme du PIB est une marche aléatoire avec dérive, la droite elle-même n'a pas de sens. Le chapitre 5 posera la question.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/pib_usa.csv")
+x <- 100 * diff(log(d$pib)); n <- length(x)
+autocov <- function(x, H) {
+  n <- length(x); e <- x - mean(x)
+  sapply(0:H, function(h) sum(e[1:(n - h)] * e[(1 + h):n]) / n)
+}
+erreur_type <- function(x, L) {
+  g <- autocov(x, L)
+  sqrt((g[1] + 2 * sum((1 - (1:L) / (L + 1)) * g[-1])) / length(x))
+}
+round(autocov(x, 6) / autocov(x, 0), 2)
+marges <- c(naive = sd(x) / sqrt(n), L2 = erreur_type(x, 2), L4 = erreur_type(x, 4),
+            L8 = erreur_type(x, 8))
+round(rbind(erreur_type = marges, marge_annuelle = 4 * 1.96 * marges), 3)
+a <- x[1:101]; b <- x[102:203]
+round(rbind(debut = c(moyenne = mean(a), ecart_type = sd(a), nw = erreur_type(a, 2)),
+            fin = c(mean(b), sd(b), erreur_type(b, 2))), 3)
+t <- seq_along(d$pib); droite <- lm(100 * log(pib) ~ t, d)
+u <- (t - mean(t)) * resid(droite)                      # la pente est une moyenne ponderee
+round(c(coef(summary(droite))[2, 1:2],
+        nw = length(u) * erreur_type(u, 12) / sum((t - mean(t))^2)), 4)
+#> [1]  1.00  0.35  0.16  0.01 -0.08 -0.15 -0.07
+#>                naive    L2    L4    L8
+#> erreur_type    0.070 0.088 0.092 0.088
+#> marge_annuelle 0.549 0.686 0.719 0.687
+#>       moyenne ecart_type    nw
+#> debut   0.912      1.154 0.146
+#> fin     0.817      0.816 0.098
+#>   Estimate Std. Error         nw
+#>     0.8236     0.0046     0.0124
+```
+
+Le programme confirme les calculs. Le choix de $L$ compte peu ici, parce que la mémoire de la croissance est courte : c'est ce que l'on attend d'une série vraiment stationnaire.
+
+La dernière ligne corrige l'erreur-type de la droite : elle est presque trois fois plus grande que celle du logiciel. Et cette correction suppose encore que les écarts à la droite sont stationnaires.
+
+Nous avons utilisé l'autocorrélation $\hat\rho(h)$ sans demander ce qu'elle vaut. Quand on lit $0{,}16$, est-ce une vraie mémoire, ou du hasard ? C'est le chapitre 2.
