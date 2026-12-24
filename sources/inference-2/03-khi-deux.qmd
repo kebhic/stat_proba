@@ -1,0 +1,777 @@
+# Tests du khi-deux {#sec-khi-deux}
+
+Brno, vers 1860. Dans le jardin de son monastère, Gregor Mendel croise des pois. Sa théorie prévoit des proportions exactes : trois graines rondes pour une ridée, trois jaunes pour une verte. Il sème, récolte, et compte des milliers de graines. Voici ses sept premières expériences.
+
+| Caractère | Dominant | Récessif | Rapport |
+|:--|--:|--:|:-:|
+| forme de la graine | 5 474 | 1 850 | 2,96 |
+| couleur de la graine | 6 022 | 2 001 | 3,01 |
+| couleur de la fleur | 705 | 224 | 3,15 |
+| forme de la gousse | 882 | 299 | 2,95 |
+| couleur de la gousse | 428 | 152 | 2,82 |
+| place de la fleur | 651 | 207 | 3,14 |
+| longueur de la tige | 787 | 277 | 2,84 |
+
+: {tbl-colwidths="[40,20,20,20]"}
+
+Trois, partout trois. La génétique vient de naître. En 1936, Ronald Fisher reprend les données et mesure l'accord entre les comptages et la théorie [@fisher1936]. Son outil est le test du **khi-deux** de Karl Pearson. Et là, surprise : l'accord n'est pas mauvais. Il est **trop bon**.
+
+::: {#fig-mendel}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=56mm,xmin=34,xmax=132,ymin=0,ymax=3.7,ytick=\empty,xtick={40,60,84,110,130},xlabel={écart total entre les comptages et la théorie}]
+\addplot[draw=none,fill=peche]coordinates{(36,0)(36,0.000)(39,0.000)(42,0.002)(45,0.007)(48,0.022)(51,0.059)(54,0.136)(57,0.279)(60,0.510)(60.54,0.562)(60.54,0)}\closedcycle;
+\addplot[draw=none,fill=peche]coordinates{(111.24,0)(111.24,0.375)(114.24,0.249)(117.24,0.161)(120.24,0.101)(123.24,0.062)(126.24,0.037)(129.24,0.022)(130,0.019)(130,0)}\closedcycle;
+\addplot[bleu,line width=1.6pt,smooth]coordinates{(36,0.000)(38,0.000)(40,0.001)(42,0.002)(44,0.005)(46,0.010)(48,0.022)(50,0.043)(52,0.079)(54,0.136)(56,0.223)(58,0.345)(60,0.510)(62,0.720)(64,0.973)(66,1.264)(68,1.582)(70,1.910)(72,2.230)(74,2.523)(76,2.770)(78,2.956)(80,3.071)(82,3.109)(84,3.072)(86,2.965)(88,2.800)(90,2.588)(92,2.345)(94,2.083)(96,1.817)(98,1.557)(100,1.311)(102,1.086)(104,0.886)(106,0.712)(108,0.563)(110,0.440)(112,0.339)(114,0.257)(116,0.193)(118,0.143)(120,0.105)(122,0.076)(124,0.054)(126,0.039)(128,0.027)(130,0.019)};
+\draw[orange2,line width=1.4pt,->,>=Stealth](axis cs:41.6,1.5)--(axis cs:41.6,.08);
+\node[font=\sffamily\footnotesize,text=orange2,align=center]at(axis cs:44,1.95){Mendel :\\41,6};
+\node[font=\sffamily\footnotesize,text=bleu,align=center]at(axis cs:84,1.2){ce que fait\\le hasard};
+\end{axis}
+\end{tikzpicture}
+```
+
+Écart total attendu si la théorie de Mendel est vraie (loi du khi-deux à 84 degrés). Les zones claires contiennent chacune 2,5 % des cas.
+:::
+
+Même si la théorie est parfaitement juste, le hasard doit écarter les comptages d'environ 84. Mendel est à $41{,}6$. En refaisant honnêtement toutes les expériences, on obtiendrait un accord aussi beau **trois fois sur cent mille**.
+
+Mendel a-t-il triché ? Un assistant trop zélé ? Ou une cause plus innocente ? Avant de répondre, il faut savoir mesurer l'écart entre des **effectifs** et une théorie. C'est l'objet de ce chapitre. Le même outil servira à juger des refus de prêt immobilier.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Compter}\\observé et attendu};
+\node[b](s) at (0,0){\textbf{Mesurer}\\la distance $D^2$};
+\node[b](r) at (5,0){\textbf{Juger}\\la loi du khi-deux};
+\node[b](m) at (5,-2.2){\textbf{Croiser}\\deux caractères liés ?};
+\node[b](p) at (0,-2.2){\textbf{Localiser}\\quelle case parle ?};
+\node[b](t) at (-5,-2.2){\textbf{Se méfier}\\petits effectifs, grappes};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule formule, trois questions.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="une erreur féconde"}
+**1866.** Gregor Mendel publie ses expériences sur les pois. Presque personne ne les remarque avant 1900.
+
+**1900.** Karl Pearson propose de mesurer l'accord entre des comptages et une théorie [@pearson1900]. Il l'essaie sur 26 306 lancers de douze dés, faits par son ami Weldon : les dés n'étaient pas équilibrés.
+
+**1922.** Pearson se trompait de loi quand la théorie est ajustée sur les données. Fisher, 32 ans, le corrige avec une idée nouvelle : les **degrés de liberté** [@fisher1922chi]. La querelle durera jusqu'à la mort de Pearson.
+
+**1934.** Frank Yates étudie les petits effectifs, et présente un test **exact** suggéré par Fisher [@yates1934petits].
+
+**1954.** William Cochran donne les règles pratiques encore suivies aujourd'hui [@cochran1954].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui a fondé un métier}{KP}{\textbf{Karl Pearson}\\1857–1936\\[3pt]Londres, Cambridge, Heidelberg, Berlin}\tcblower
+```
+
+Ses parents l'appellent Carl ; à 23 ans environ, il écrit Karl. À Cambridge, il fait supprimer l'obligation d'aller à la chapelle, puis continue d'y aller. En Allemagne, il étudie la physique, la philosophie, le droit romain. Il devient avocat sans jamais plaider, écrit un roman, donne des conférences sur Marx dans les clubs de Londres. Puis un zoologiste, Weldon, lui pose des questions sur les crabes et les crevettes. Il y répond pendant quarante ans, fonde la revue *Biometrika* et le premier grand laboratoire de statistique [@mactutor_pearson]. Il a aussi défendu l'**eugénisme**, l'idée de trier les êtres humains. L'outil lui a survécu ; cette idée, il faut la connaître pour la refuser.
+
+**Dans ce chapitre.** Sa distance entre l'observé et l'attendu, et la faute que Fisher y a trouvée.
+
+```{=latex}
+\end{portrait}
+```
+
+## Mesurer l'accord avec une théorie {#sec-accord}
+
+On observe $n$ individus, classés en $k$ catégories. La théorie donne à chaque catégorie une probabilité $p_i$. On compte $N_i$ individus ; on en attendait $np_i$.
+
+::: {#def-pearson}
+## Distance du khi-deux
+
+$$D^2=\sum_{i=1}^k\frac{(N_i-np_i)^2}{np_i}=\sum\frac{(\text{observé}-\text{attendu})^2}{\text{attendu}}.$$
+:::
+
+Pourquoi diviser ? Un écart de 10 est énorme si l'on attendait 5, et minuscule si l'on attendait 5 000.
+
+::: {#prp-moyenne3}
+## Un accord parfait n'est pas normal
+
+Si la théorie est vraie, $\mathbb E(D^2)=k-1$, **exactement**, quel que soit $n$.
+:::
+
+::: {.proof}
+$N_i$ suit la loi binomiale $\mathcal B(n,p_i)$ : $\mathbb E(N_i-np_i)^2=np_i(1-p_i)$. Chaque terme a donc pour moyenne $1-p_i$, et $\sum_i(1-p_i)=k-1$.
+:::
+
+::: {#thm-pearson}
+## Pearson, 1900
+
+Si la théorie est vraie et si $n\to\infty$, la loi de $D^2$ tend vers la loi du khi-deux à $k-1$ degrés de liberté.
+:::
+
+::: {.proof}
+Posons $W_i=\frac{N_i-np_i}{\sqrt{np_i}}$, de sorte que $D^2=\sum W_i^2$. Le vecteur $W$ est une somme de $n$ vecteurs indépendants de même loi, divisée par $\sqrt n$. Le théorème central limite, admis ici en dimension $k$, dit que $W$ devient gaussien. Sa matrice de covariance est
+$$\mathrm{Cov}(W_i,W_j)=\begin{cases}1-p_i&\text{si }i=j\\-\sqrt{p_ip_j}&\text{sinon,}\end{cases}\qquad\text{soit}\quad I-uu',\quad u=(\sqrt{p_1},\dots,\sqrt{p_k})'.$$
+Or $\|u\|^2=\sum p_i=1$ : $I-uu'$ est la projection sur l'orthogonal de $u$, de dimension $k-1$. Le carré de la norme d'un vecteur gaussien de cette covariance suit $\chi^2_{k-1}$.
+:::
+
+On perd un degré de liberté parce que les écarts se compensent : $\sum(N_i-np_i)=0$. Quand on en connaît $k-1$, on connaît le dernier.
+
+*À la main.* Mendel croise deux caractères à la fois. Il attend des proportions $9:3:3:1$. Sur 556 graines :
+
+| | Ronde, jaune | Ridée, jaune | Ronde, verte | Ridée, verte |
+|:--|:-:|:-:|:-:|:-:|
+| observé | 315 | 101 | 108 | 32 |
+| attendu | 312,75 | 104,25 | 104,25 | 34,75 |
+
+: {tbl-colwidths="[16,21,21,21,21]"}
+
+$$D^2=\frac{2{,}25^2}{312{,}75}+\frac{3{,}25^2}{104{,}25}+\frac{3{,}75^2}{104{,}25}+\frac{2{,}75^2}{34{,}75}=0{,}02+0{,}10+0{,}13+0{,}22=0{,}47.$$
+
+Trois degrés de liberté ; seuil $7{,}81$. On est très loin de rejeter. On attendait environ 3, on trouve $0{,}47$. Une fois, cela arrive ($7\ \%$ des cas). C'est la répétition qui devient suspecte.
+
+### Trop beau pour être vrai
+
+On rejette d'habitude quand $D^2$ est trop **grand**. Mais un $D^2$ trop **petit** a aussi un sens : les données ressemblent plus à la théorie que le hasard ne le permet.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+trois <- rbind(c(5474, 1850), c(6022, 2001), c(705, 224), c(882, 299),
+               c(428, 152), c(651, 207), c(787, 277))
+D2 <- apply(trois, 1, function(o) chisq.test(o, p = c(3, 1) / 4)$statistic)
+round(c(D2, somme = sum(D2)), 2)
+# tableau de Fisher (1936) : ecart total et degres de liberte par famille d'experiences
+f <- data.frame(ecart = c(2.1389, 5.1733, 2.8110, 3.6730, 15.3224, 12.4870),
+                ddl = c(7, 8, 8, 15, 26, 20))
+f <- rbind(f, colSums(f)); rownames(f) <- c("3:1", "2:1", "deux caracteres", "gametes",
+                                            "trois caracteres", "variations", "TOTAL")
+f$proba_plus_petit <- signif(pchisq(f$ecart, f$ddl), 2); f
+# une explication : on recommence si p < 0,2, et l'on garde le meilleur des deux essais
+set.seed(1866)
+total <- replicate(20000, { p <- runif(84); q <- runif(84)
+  sum(qchisq(ifelse(p < 0.2, pmax(p, q), p), 1, lower.tail = FALSE)) })
+round(c(moyenne = mean(total), proba_41.6 = mean(total <= 41.6)), 2)
+#>                                           somme
+#>  0.26  0.01  0.39  0.06  0.45  0.35  0.61  2.14
+#>                    ecart ddl proba_plus_petit
+#> 3:1               2.1389   7          4.8e-02
+#> 2:1               5.1733   8          2.6e-01
+#> deux caracteres   2.8110   8          5.4e-02
+#> gametes           3.6730  15          1.4e-03
+#> trois caracteres 15.3224  26          4.9e-02
+#> variations       12.4870  20          1.0e-01
+#> TOTAL            41.6056  84          2.9e-05
+#>    moyenne proba_41.6
+#>      43.44       0.38
+```
+
+Une seule famille est très suspecte à elle seule, celle des gamètes. Mais les six penchent **toutes** du même côté. Au total, la probabilité est de $0{,}00003$.
+
+Fisher ne croyait pas à une fraude de Mendel ; il soupçonnait un assistant. En 2010, deux statisticiens portugais proposent mieux [@piresbranco2010]. Supposons que Mendel **recommençait** une expérience quand le résultat le décevait, disons $p<0{,}2$, et gardait le meilleur essai. La simulation le montre : l'écart total tombe alors vers 43, et $41{,}6$ devient banal. Aucun chiffre inventé ; seulement des essais non signalés. Ce n'est pas une preuve. Mais c'est une leçon : **choisir** ses résultats suffit à les fausser, même quand on a raison.
+
+## Deux caractères sont-ils liés ? {#sec-lies}
+
+*Statistique descriptive II* a mesuré la liaison dans un tableau. Il s'agit maintenant de la **tester**. Chaque individu a deux caractères, à $a$ et $b$ modalités. On note $N_{ij}$ l'effectif d'une case, $N_{i\cdot}$ et $N_{\cdot j}$ les totaux.
+
+Si les caractères sont indépendants, $p_{ij}=p_{i\cdot}\,p_{\cdot j}$. On ne connaît pas ces probabilités ; on les estime par $\frac{N_{i\cdot}}n$ et $\frac{N_{\cdot j}}n$. L'effectif attendu est donc
+$$E_{ij}=\frac{\text{total de la ligne}\times\text{total de la colonne}}n.$$
+
+::: {#thm-independance3}
+## Test d'indépendance
+
+Si les deux caractères sont indépendants et si $n\to\infty$, alors
+$$D^2=\sum_{i,j}\frac{(N_{ij}-E_{ij})^2}{E_{ij}}\quad\text{suit approximativement la loi}\quad\chi^2_{(a-1)(b-1)}.$$
+Plus généralement, si une théorie à $k$ cases contient $r$ paramètres estimés sur les données, on compte $k-1-r$ degrés de liberté. *(Admis.)*
+:::
+
+Le compte est facile à retrouver : $k=ab$ cases, $r=(a-1)+(b-1)$ proportions estimées, et $ab-1-(a-1)-(b-1)=(a-1)(b-1)$. C'est **ici** que Pearson se trompait : il ne retirait rien pour l'estimation, et prenait $ab-1$. Pour un tableau $2\times2$, il comptait 3 degrés au lieu d'un [@stigler2008].
+
+::: {.attention titre="indépendance ou homogénéité ?"}
+On interroge 200 entreprises, et l'on note leur secteur et si elles exportent : **indépendance**. On tire 100 entreprises dans chaque secteur, et l'on compare les proportions : **homogénéité**. L'échantillon est construit autrement, la question se dit autrement. Le calcul et la loi sont les mêmes.
+:::
+
+*À la main.* Deux cents entreprises (données construites). Entre parenthèses, l'effectif attendu.
+
+| | Exporte | N'exporte pas | Total |
+|:--|:-:|:-:|:-:|
+| agroalimentaire | 18 (15) | 32 (35) | 50 |
+| textile | 20 (15) | 30 (35) | 50 |
+| services | 22 (30) | 78 (70) | 100 |
+| total | 60 | 140 | 200 |
+
+: {tbl-colwidths="[28,24,26,22]"}
+
+Pour la première case, $\frac{50\times60}{200}=15$. Puis
+$$D^2=\frac9{15}+\frac9{35}+\frac{25}{15}+\frac{25}{35}+\frac{64}{30}+\frac{64}{70}=6{,}29.$$
+
+Il y a $(3-1)(2-1)=2$ degrés ; le seuil est $5{,}99$. On rejette, de peu : $p=0{,}043$. L'exportation dépend du secteur.
+
+### Le cas des quatre cases
+
+::: {#prp-quatrecases}
+## Un vieux test sous un autre nom
+
+Pour un tableau $\begin{pmatrix}a&b\\c&d\end{pmatrix}$ d'effectif total $n$,
+$$D^2=\frac{n(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}=Z^2,$$
+où $Z$ est la statistique du test qui compare deux proportions.
+:::
+
+::: {.proof}
+Notons $n_1=a+b$, $n_2=c+d$ et $s=a+c$. $a-\frac{n_1s}n=\frac{an-(a+b)(a+c)}n=\frac{ad-bc}n$. Les quatre écarts ont donc la même taille $\delta=\frac{|ad-bc|}n$. La somme des inverses des quatre effectifs attendus vaut $\frac{n^3}{n_1n_2\,s\,(n-s)}$. Le produit donne la première formule. Pour la seconde, voir l'[exercice @exr-zcarre].
+:::
+
+## Quelle case parle ? {#sec-residus3}
+
+Un rejet dit : « il se passe quelque chose ». Il ne dit pas **où**.
+
+::: {#def-residu3}
+## Résidu ajusté
+
+$$r_{ij}=\frac{N_{ij}-E_{ij}}{\sqrt{E_{ij}\left(1-\frac{N_{i\cdot}}n\right)\left(1-\frac{N_{\cdot j}}n\right)}}.$$
+Sous l'indépendance, $r_{ij}$ suit à peu près la loi $\mathcal N(0,1)$. *(Admis.)*
+:::
+
+Pour les services qui exportent, $r=\frac{22-30}{\sqrt{30\times0{,}5\times0{,}7}}=-2{,}5$. Ils exportent moins que la moyenne ; c'est là que se trouve l'essentiel du lien.
+
+### Les prêts de Boston
+
+En 1990, la Réserve fédérale de Boston réunit des dossiers de prêt immobilier [@munnell1996]. Nous en avons 2 380. Les demandeurs noirs sont refusés dans 28 % des cas, les blancs dans 9 %. Mais leurs dossiers sont-ils les mêmes ? Une note de 1 à 6 résume les incidents de crédit passés ; 6 est la pire.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/prets_boston.csv")
+t1 <- table(d$origine, d$refus); k <- chisq.test(t1, correct = FALSE)
+D2 <- unname(k$statistic)
+round(k$expected); round(c(D2 = D2, V = sqrt(D2 / nrow(d))), 2)
+t2 <- table(d$historique, d$refus); k2 <- chisq.test(t2)
+data.frame(refus_pct = round(100 * prop.table(t2, 1)[, "oui"]),
+           residu = round(k2$stdres[, "oui"], 1))
+# a historique comparable ?
+d$passe <- ifelse(d$historique >= 4, "mauvais", "bon")
+round(100 * prop.table(table(d$origine, d$passe), 1))
+for (g in c("bon", "mauvais")) {
+  t <- table(d$origine[d$passe == g], d$refus[d$passe == g])
+  cat(g, ": refus blancs, noirs", round(100 * prop.table(t, 1)[, "oui"]),
+      "%  D2 =", round(chisq.test(t, correct = FALSE)$statistic, 1), "\n") }
+#>
+#>          non oui
+#>   blanc 1797 244
+#>   noir   298  41
+#>     D2      V
+#> 100.18   0.21
+#>   refus_pct residu
+#> 1         6   -9.9
+#> 2        12   -0.3
+#> 3        18    2.2
+#> 4        22    2.8
+#> 5        23    4.8
+#> 6        34   10.0
+#>
+#>         bon mauvais
+#>   blanc  84      16
+#>   noir   60      40
+#> bon : refus blancs, noirs 7 17 %  D2 = 23.8
+#> mauvais : refus blancs, noirs 20 46 %  D2 = 30.4
+```
+
+L'écart entre les groupes est énorme : $D^2=100$ pour un degré de liberté. Seulement, 40 % des demandeurs noirs ont un mauvais historique, contre 16 % des blancs. Une partie de l'écart vient donc du dossier, et pas de l'origine.
+
+Une partie seulement. À historique comparable, les demandeurs noirs sont encore refusés plus de deux fois plus souvent, dans les deux groupes. L'étude d'origine, avec bien plus de variables, arrive à la même conclusion : l'écart diminue nettement, mais ne disparaît pas.
+
+::: {.attention titre="significatif ne veut pas dire fort"}
+Si l'on multiplie tous les effectifs par 10, sans changer un pourcentage, $D^2$ est multiplié par 10. Avec assez de données, **tout** devient significatif. On donne donc toujours aussi la **force** du lien : les pourcentages, ou le coefficient $V=\sqrt{\frac{D^2}{n\,\min(a-1,\,b-1)}}$. Ici, $V=0{,}21$.
+:::
+
+## Quand la recette ne marche plus {#sec-limites3}
+
+### Petits effectifs
+
+La loi du khi-deux n'est qu'une approximation. Elle est bonne si les effectifs **attendus** ne sont pas trop petits. La règle de Cochran : aucun attendu sous 1, et au plus 20 % sous 5. Sinon, on regroupe des catégories (**avant** de voir les résultats), ou l'on fait un test exact.
+
+*Le test exact de Fisher.* Une formation est testée sur 16 chômeurs ; 7 des 8 formés trouvent un emploi, contre 2 des 8 autres. Supposons la formation inutile. Alors 9 personnes auraient trouvé un emploi de toute façon ; seul le hasard les a réparties. La probabilité d'en avoir $x$ parmi les formés est hypergéométrique :
+$$\mathbb P(X=x)=\frac{\binom9x\binom7{8-x}}{\binom{16}8},\qquad\mathbb P(X\ge7)=\frac{252+9}{12\,870}=0{,}020.$$
+En comptant aussi l'autre côté, symétrique ici, $p=0{,}041$. Le khi-deux donnait $D^2=6{,}35$ et $p=0{,}012$ : trois fois trop optimiste.
+
+Que valent vraiment ces tests ? On peut le calculer **exactement**, sans simulation.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+def niveaux(n, p):
+    """Probabilite reelle de rejeter a tort a 5 % : deux groupes de n, meme proportion p."""
+    loi = stats.binom.pmf(np.arange(n + 1), n, p); r = np.zeros(3)
+    for x in range(n + 1):
+        for y in range(n + 1):
+            s = x + y
+            if s in (0, 2 * n): continue
+            e = np.array([s / 2, n - s / 2]); d = abs(x - y) / 2
+            brut = 2 * np.sum(d**2 / e)
+            yates = 2 * np.sum(max(d - 0.5, 0)**2 / e)
+            exact = stats.fisher_exact([[x, n - x], [y, n - y]])[1]
+            r += loi[x] * loi[y] * np.array([brut > 3.841, yates > 3.841, exact < 0.05])
+    return 100 * r
+
+print("  n    p   attendu   khi-deux   Yates   Fisher exact   (niveau reel, en %)")
+for n in (10, 20, 50):
+    for p in (0.1, 0.3, 0.5):
+        print("%3d  %.1f  %7.0f %10.1f %7.1f %13.1f" % (n, p, n * p, *niveaux(n, p)))
+#>   n    p   attendu   khi-deux   Yates   Fisher exact   (niveau reel, en %)
+#>  10  0.1        1        0.9     0.1           0.1
+#>  10  0.3        3        3.7     1.2           1.2
+#>  10  0.5        5        4.2     1.3           1.3
+#>  20  0.1        2        3.9     0.4           1.2
+#>  20  0.3        6        5.3     2.1           2.5
+#>  20  0.5       10        4.3     1.7           2.0
+#>  50  0.1        5        5.1     1.8           1.8
+#>  50  0.3       15        5.0     3.1           3.1
+#>  50  0.5       25        5.7     3.5           3.5
+```
+
+Un bon test à 5 % doit afficher 5. Le khi-deux brut s'en approche dès que l'attendu atteint 5. Mais il ne se trompe pas toujours dans le sens que l'on croit : avec un attendu de 1, il ne rejette presque **jamais**. La correction de Yates et le test exact, eux, sont ici toujours prudents, et même trop : ils ne dépassent pas 5 %, au prix d'une puissance plus faible. Pour de petits échantillons, aucun test n'est à la fois exact et puissant.
+
+::: {.application titre="wilayas, tests en ligne et données qui dérivent"}
+**En économie.** Reprenons le tableau de *Statistique descriptive II* : urbanisation et analphabétisme des 48 wilayas. $D^2=17{,}9$ à 4 degrés, donc $p=0{,}001$. Deux doutes. Plusieurs attendus sont sous 5. Et les 48 wilayas sont **toute** la population : il n'y a pas d'échantillon. Une **permutation** répond aux deux. On mélange au hasard les taux entre wilayas, et l'on regarde combien de fois le lien est aussi fort.
+
+**En intelligence artificielle.** Dans un test A/B, la moitié des visiteurs doit aller vers chaque version. Avant de regarder le résultat, on teste ce partage avec un khi-deux. S'il échoue, l'expérience est cassée, et son résultat ne vaut rien [@fabijan2019]. On surveille de même si les données reçues par un modèle ressemblent encore à celles de son apprentissage.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+u <- cut(w$urbanisation, c(0, 50, 70, 100), right = FALSE)
+a <- cut(w$analphabetisme, c(0, 20, 26, 100), right = FALSE)
+D2 <- function(x, y) { N <- table(x, y); E <- outer(rowSums(N), colSums(N)) / sum(N)
+  sum((N - E)^2 / E) }
+set.seed(48); perm <- replicate(10000, D2(u, sample(a)))
+round(c(D2 = D2(u, a), p_khi2 = pchisq(D2(u, a), 4, lower.tail = FALSE),
+        p_permutation = mean(perm >= D2(u, a))), 4)
+#>            D2        p_khi2 p_permutation
+#>       17.8771        0.0013        0.0016
+```
+
+Le mélange au hasard fait aussi bien 16 fois sur 10 000. Les deux méthodes s'accordent, malgré les petits attendus. Le lien entre urbanisation et analphabétisme n'est pas un accident de découpage. Cela ne dit pas lequel cause l'autre, et les wilayas voisines se ressemblent : le mélange l'ignore, et exagère donc un peu la preuve.
+
+### Des individus qui n'en sont pas
+
+Le khi-deux compte des individus **indépendants**. Si l'on interroge les cinq membres d'une même famille, ou si un client répond trois fois, on compte plusieurs fois la même information. C'est la leçon des classes et des élèves, au chapitre 1.
+
+::: {#prp-doublons}
+## Le prix des doublons
+
+Si chaque individu est compté $m$ fois, $D^2$ est multiplié par $m$, alors que l'information n'a pas changé. Pour un degré de liberté et $m=2$, le test « à 5 % » se trompe environ 17 fois sur 100.
+:::
+
+::: {.proof}
+Tous les $N$ et tous les $E$ sont multipliés par $m$ : $\frac{(mN-mE)^2}{mE}=m\frac{(N-E)^2}E$. On rejette donc quand le vrai $D^2$ dépasse $\frac{3{,}84}2=1{,}92$, soit $|Z|>1{,}386$ : probabilité $0{,}166$.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Question | Outil | Degrés de liberté |
+|:--|:--|:-:|
+| accord avec des proportions données | $D^2$, attendu $np_i$ | $k-1$ |
+| accord avec une loi à $r$ paramètres estimés | $D^2$ | $k-1-r$ |
+| deux caractères liés ? | $D^2$, attendu $\frac{N_{i\cdot}N_{\cdot j}}n$ | $(a-1)(b-1)$ |
+| plusieurs groupes semblables ? | le même calcul | $(a-1)(b-1)$ |
+| quelle case ? | résidus ajustés | $\mathcal N(0,1)$ |
+| petits effectifs | Fisher exact, permutation | aucun |
+| mêmes personnes, deux fois | McNemar (*Inférentielle I*) | 1 |
+
+: {tbl-colwidths="[42,36,22]"}
+
+::: {.retenir titre="avant de calculer un khi-deux"}
+**1.** Des **effectifs**, jamais des pourcentages. **2.** Des individus indépendants. **3.** Des attendus d'au moins 5, en gros. **4.** Après un rejet, chercher la case. **5.** Donner la force du lien, pas seulement $p$. **6.** Un accord trop parfait est aussi un signal.
+:::
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+::: {#exr-absences}
+## Les absences du lundi
+
+Une entreprise compte 100 absences : lundi 30, mardi 16, mercredi 14, jeudi 16, dimanche 24. (Semaine algérienne, du dimanche au jeudi.)
+
+1. Tester l'hypothèse « tous les jours se valent ». Seuil : $9{,}49$.
+2. Le directeur teste alors le lundi seul : $Z=2{,}5$, $p=0{,}012$. Que lui répondre ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. Attendu 20 par jour. $D^2=\frac{100+16+36+16+16}{20}=9{,}2<9{,}49$ : on ne rejette pas, de peu. 2. Il a choisi le lundi **parce qu'**il était le plus élevé. Le plus grand de cinq nombres paraît toujours grand. Il faut de nouvelles données.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-formation3}
+## Formation et emploi
+
+| | Emploi | Sans emploi |
+|:--|:-:|:-:|
+| formés | 40 | 20 |
+| non formés | 50 | 50 |
+
+: {tbl-colwidths="[40,30,30]"}
+
+1. Calculer $D^2$ avec la formule des quatre cases. Conclure (seuil $3{,}84$).
+2. Donner la différence des pourcentages et $V$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{160\,(2000-1000)^2}{60\times100\times90\times70}=4{,}23$ : on rejette. 2. $67\ \%$ contre $50\ \%$ : 17 points. $V=\sqrt{\frac{4{,}23}{160}}=0{,}16$.
+:::
+
+::: {#exr-degres}
+## Compter les degrés
+
+Donner le nombre de degrés de liberté.
+
+1. Un dé est-il équilibré ?
+2. Le vote (4 partis) dépend-il de l'âge (3 classes) ?
+3. Cinq villes répondent-elles pareil à une question à 3 réponses ?
+4. Une loi de Poisson, de paramètre estimé, regroupée en 8 classes.
+:::
+
+::: {.proof}
+**Corrigé.** 1. 5. 2. $3\times2=6$. 3. $4\times2=8$. 4. $8-1-1=6$.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-residus3}
+## Le textile
+
+Dans le tableau des 200 entreprises du cours :
+
+1. Calculer le résidu ajusté de la case « textile, exporte ».
+2. Le textile exporte-t-il vraiment plus que les autres ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{20-15}{\sqrt{15\times0{,}75\times0{,}7}}=\frac5{2{,}81}=1{,}8$. 2. Ce n'est pas établi. Seul le retard des services ($-2{,}5$) dépasse 2 en valeur absolue.
+:::
+
+::: {#exr-foisdix}
+## Dix fois plus d'entreprises
+
+On refait l'enquête avec 2 000 entreprises, et l'on trouve les mêmes pourcentages.
+
+1. Que devient $D^2$ ? Et $V$ ?
+2. Que peut-on dire de plus qu'avant ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $62{,}9$ ; $V=\sqrt{\frac{6{,}29}{200}}=0{,}18$ dans les deux cas. 2. Que le lien est **certain**, et non qu'il est plus fort.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-srm}
+## 50 600 contre 49 400
+
+Un site partage ses visiteurs en deux moitiés au hasard. Version A : 50 600 visiteurs. Version B : 49 400. Les ventes de B sont meilleures, $p=0{,}001$.
+
+1. Tester le partage.
+2. Le partage est de 50,6 % contre 49,4 %. Est-ce vraiment grave ?
+3. Que faire du résultat ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $D^2=\frac{600^2}{50\,000}\times2=14{,}4$ ; $p=0{,}0001$ : le partage n'est pas au hasard.
+2. Oui. Des visiteurs ont disparu de B, et pas n'importe lesquels : peut-être ceux dont la page se chargeait mal.
+3. Rien, avant d'avoir trouvé la panne. Les groupes ne sont plus comparables.
+:::
+
+::: {#exr-pourcent}
+## Le khi-deux des pourcentages
+
+Un étudiant compare 52 % de oui à 50 %. Il calcule $\frac{2^2}{50}+\frac{2^2}{50}=0{,}16$ et conclut : « aucune différence ».
+
+1. Quelle est sa faute ?
+2. Refaire le calcul pour 400, puis 10 000 personnes.
+3. Que conclure dans chaque cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il a fait comme si $n=100$. Un pourcentage ne dit pas combien de personnes il résume.
+2. $0{,}16\times4=0{,}64$ ; $0{,}16\times100=16$.
+3. Avec 400 personnes, rien d'établi. Avec 10 000, la majorité est nette, même si elle reste courte.
+:::
+
+::: {#exr-enqueteur}
+## L'enquêteur parfait
+
+Un enquêteur rapporte des questionnaires. On les compare aux proportions connues du recensement, sur 21 catégories : $D^2=6$, à 20 degrés de liberté.
+
+1. Quelle valeur attendait-on ? La loi $\chi^2_{20}$ dépasse $9{,}6$ dans 97,5 % des cas.
+2. Donner deux explications, dont une honnête.
+3. Comment vérifier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Environ 20. Trouver 6 ou moins arrive une fois sur mille.
+2. Il a rempli les questionnaires chez lui. Ou bien il devait respecter des **quotas** : l'accord est alors fabriqué par la méthode, et c'est normal.
+3. Rappeler quelques personnes interrogées. Le test donne une alerte, pas une condamnation.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-zcarre] | Algèbre | Deux proportions, un seul test |
+| [-@exr-additionner] | Somme de lois | Réunir 84 petits accords |
+| [-@exr-gstat] | Développement limité | Le rapport de vraisemblance |
+| [-@exr-contraires] | Contre-exemple | Quand le total cache tout |
+| [-@exr-dixgraines] | Probabilité | Mendel, d'accord avec une erreur |
+
+: {tbl-colwidths="[14,28,58]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-zcarre}
+## Deux proportions, un seul test
+
+Soit $\hat p_1=\frac a{n_1}$, $\hat p_2=\frac c{n_2}$ et $\hat p=\frac{a+c}n$ la proportion commune.
+
+1. Montrer que $\hat p_1-\hat p_2=\frac{ad-bc}{n_1n_2}$.
+2. En déduire que $Z^2=\frac{(\hat p_1-\hat p_2)^2}{\hat p(1-\hat p)\left(\frac1{n_1}+\frac1{n_2}\right)}=D^2$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{a(c+d)-c(a+b)}{n_1n_2}=\frac{ad-bc}{n_1n_2}$.
+2. Le dénominateur vaut $\frac{(a+c)(b+d)}{n^2}\cdot\frac n{n_1n_2}=\frac{(a+c)(b+d)}{n\,n_1n_2}$. Le quotient est $\frac{n(ad-bc)^2}{n_1n_2(a+c)(b+d)}$.
+:::
+
+::: {#exr-additionner}
+## Réunir 84 petits accords
+
+La somme de $m$ variables $\chi^2_1$ indépendantes suit $\chi^2_m$.
+
+1. Donner la moyenne et l'écart-type pour $m=84$.
+2. À combien d'écarts-types se trouve Mendel ($41{,}6$) ?
+3. L'approximation normale donne $0{,}0005$, la vraie loi $0{,}00003$. Pourquoi cette différence ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 84 et $\sqrt{168}=13$.
+2. $\frac{41{,}6-84}{13}=-3{,}3$.
+3. La loi du khi-deux est dissymétrique : sa queue gauche est plus courte que celle de la loi normale. Un très petit total y est encore plus rare.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-gstat}
+## Le rapport de vraisemblance
+
+On définit $G=2\sum_iN_i\ln\frac{N_i}{E_i}$, avec $\sum N_i=\sum E_i$.
+
+1. Poser $N_i=E_i+\delta_i$ et montrer que $G\approx\sum\frac{\delta_i^2}{E_i}$ quand les $\delta_i$ sont petits.
+2. Calculer $G$ pour un attendu $(50,50)$ et un observé $(60,40)$. Comparer à $D^2$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(E+\delta)\ln\left(1+\frac\delta E\right)\approx(E+\delta)\left(\frac\delta E-\frac{\delta^2}{2E^2}\right)\approx\delta+\frac{\delta^2}{2E}$. Les $\delta_i$ ont une somme nulle ; il reste $2\sum\frac{\delta_i^2}{2E_i}$.
+2. $G=2\,(60\ln1{,}2+40\ln0{,}8)=4{,}03$ ; $D^2=4$.
+:::
+
+::: {#exr-contraires}
+## Quand le total cache tout
+
+Une aide est proposée dans deux régions. Région 1 : 60 succès sur 100 avec l'aide, 40 sur 100 sans. Région 2 : 40 sur 100 avec, 60 sur 100 sans.
+
+1. Calculer $D^2$ dans chaque région.
+2. Le calculer après avoir réuni les deux.
+3. Que faut-il conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{200\,(60\times60-40\times40)^2}{100^4}=8$ dans chacune.
+2. 100 succès sur 200 des deux côtés : $D^2=0$.
+3. L'aide a deux effets opposés. C'est une interaction (chapitre 2). La somme $8+8=16$, à 2 degrés, la voit ; le tableau réuni, non.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-dixgraines}
+## Mendel, d'accord avec une erreur
+
+Parmi les plants à caractère dominant, deux sur trois sont « hybrides ». Pour le savoir, Mendel semait 10 graines de chaque plant, et le disait hybride si l'une au moins donnait le caractère récessif (probabilité $\frac14$ par graine).
+
+1. Quelle est la probabilité qu'un hybride passe inaperçu ?
+2. Quelle proportion de plants **déclarés** hybrides fallait-il attendre ?
+3. Sur 600 plants, Mendel en déclare 399. Comparer aux deux théories, $\frac23$ et la bonne.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\left(\frac34\right)^{10}=0{,}056$.
+2. $\frac23\times0{,}944=0{,}629$.
+3. Avec $\frac23$ : attendu 400, $D^2=0{,}01$. Avec $0{,}629$ : attendu $377{,}5$, $D^2=\frac{21{,}5^2}{600\times0{,}629\times0{,}371}=3{,}3$, $p=0{,}07$.
+
+Mendel s'accorde parfaitement avec un nombre **faux** : un argument troublant de Fisher.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. On peut calculer un khi-deux sur des pourcentages.
+2. Si la théorie est vraie, $D^2$ est proche de zéro.
+3. Un tableau $3\times4$ a 6 degrés de liberté.
+4. Un $D^2$ plus grand signifie un lien plus fort.
+5. Estimer un paramètre fait perdre un degré de liberté.
+6. La règle « au moins 5 » porte sur les effectifs observés.
+7. Pour quatre cases, le khi-deux et la comparaison de deux proportions donnent la même conclusion.
+8. Un khi-deux significatif prouve une cause.
+
+**Corrigé.** 1. Faux : des effectifs. 2. Faux : proche de $k-1$. 3. Vrai. 4. Faux : il dépend de $n$. 5. Vrai. 6. Faux : sur les attendus. 7. Vrai : $D^2=Z^2$. 8. Faux : voir les prêts de Boston.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Un magasin prévoit que ses clients paient en espèces (40 %), par carte (35 %) ou par téléphone (25 %). Sur 300 clients, il compte 138, 87 et 75.
+
+1. Calculer les effectifs attendus et $D^2$. (8 points)
+2. Conclure, avec un seuil de $5{,}99$. Encadrer la valeur $p$. (6 points)
+3. Avec 600 clients et les mêmes pourcentages, que conclurait-on ? Commenter. (6 points)
+
+**Corrigé.** 1. 120, 105, 75 ; $D^2=\frac{324}{120}+\frac{324}{105}+0=5{,}79$. 2. On ne rejette pas ; $p$ est un peu au-dessus de $0{,}05$. 3. $D^2=11{,}6$ : on rejette nettement. La première enquête ne montrait pas que la prévision était bonne ; elle n'avait pas assez de clients pour la contredire.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Trois agences interrogent chacune 60 clients. Satisfaits : 45, 40 et 35.
+
+1. Dresser le tableau et les effectifs attendus. (2 points)
+2. Tester l'hypothèse « même satisfaction partout ». Seuil : $5{,}99$. (3 points)
+3. Calculer le résidu ajusté des satisfaits de la première agence. Commenter. (3 points)
+
+**Exercice 2 (6 points).** On observe $n$ individus dans $k$ catégories de probabilités $p_i$.
+
+1. Montrer que $\mathbb E(D^2)=k-1$ si les $p_i$ sont exactes. (3 points)
+2. Chaque individu a été saisi deux fois par erreur. Que deviennent $D^2$ et le niveau du test ? (3 points)
+
+**Exercice 3 (6 points).** Étude A : $n=20\,000$, $D^2=12$, 1 degré. Étude B : $n=40$, $D^2=3$, 1 degré.
+
+1. Laquelle est significative ? Laquelle montre le lien le plus fort ? (3 points)
+2. Quelle décision prendre dans chaque cas ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. Attendu : 40 satisfaits, 20 non satisfaits par agence. 2. $D^2=\frac{25}{40}+0+\frac{25}{40}+\frac{25}{20}+0+\frac{25}{20}=3{,}75$ : on ne rejette pas. 3. $\frac5{\sqrt{40\times\frac23\times\frac13}}=1{,}7$ : rien d'établi, ce qui est cohérent avec le test global.
+
+*Exercice 2.* 1. [Proposition @prp-moyenne3]. 2. $D^2$ double, et l'on rejette trop souvent : [proposition @prp-doublons].
+
+*Exercice 3.* 1. A est significative ($12>3{,}84$), B non. $V_A=0{,}024$, $V_B=0{,}27$. 2. A : le lien existe, mais il est minuscule ; il ne justifie sans doute aucune action. B : le lien est peut-être important ; il faut une étude plus grande.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : devenir cadre dans une banque {.unnumbered}
+
+Une banque américaine emploie 258 hommes. On note leur poste, et s'ils appartiennent à une minorité ethnique [@aer].
+
+| | Entretien | Bureau | Cadre | Total |
+|:--|:-:|:-:|:-:|:-:|
+| majorité | 14 | 110 | 70 | 194 |
+| minorité | 13 | 47 | 4 | 64 |
+| total | 27 | 157 | 74 | 258 |
+
+: {tbl-colwidths="[24,20,20,18,18]"}
+
+1. Quelle part de chaque groupe est cadre ? Combien de cadres « minorité » attendait-on ?
+2. $D^2=25$. Combien de degrés ? Conclure (seuil $5{,}99$).
+3. Les résidus ajustés de la minorité sont $3{,}0$ ; $2{,}4$ ; $-4{,}6$. Commenter.
+4. La durée moyenne des études est de $14{,}9$ ans dans la majorité, et de $12{,}9$ dans la minorité. En quoi cela change-t-il la lecture ?
+5. Parmi ceux qui ont au moins 16 ans d'études : 66 cadres sur 74, contre 3 sur 10. Quel test choisir ? Il donne $p=0{,}0001$.
+6. Peut-on conclure à une discrimination ? Que faudrait-il de plus ?
+
+**Corrigé.**
+
+1. 36 % contre 6 %. $\frac{64\times74}{258}=18{,}4$ ; on en observe 4.
+2. $(2-1)(3-1)=2$ degrés ; rejet très net.
+3. La minorité est surtout absente des cadres, et surreprésentée à l'entretien et au bureau.
+4. Une partie de l'écart peut venir des études. Il faut comparer à études égales.
+5. Le test exact de Fisher : un attendu vaut $1{,}8$. L'écart reste énorme (89 % contre 30 %) à diplôme comparable.
+6. C'est un indice sérieux, pas une preuve. Il manque l'ancienneté, le type de diplôme, l'expérience. Et l'écart d'études lui-même peut venir d'une injustice plus ancienne. De plus, il ne s'agit que d'une banque et de 10 personnes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+b <- subset(read.csv("donnees/banque_postes.csv"), sexe == "homme")
+b$poste <- factor(b$poste, levels = c("entretien", "bureau", "cadre"))
+t <- table(minorite = b$minorite, poste = b$poste); k <- chisq.test(t)
+round(k$expected, 1); round(k$stdres, 1)
+c(D2 = round(unname(k$statistic), 1), ddl = unname(k$parameter), p = signif(k$p.value, 2))
+e <- subset(b, etudes >= 16)
+t16 <- table(minorite = e$minorite, cadre = e$poste == "cadre"); t16
+signif(fisher.test(t16)$p.value, 2)
+#>         poste
+#> minorite entretien bureau cadre
+#>      non      20.3  118.1  55.6
+#>      oui       6.7   38.9  18.4
+#>         poste
+#> minorite entretien bureau cadre
+#>      non      -3.0   -2.4   4.6
+#>      oui       3.0    2.4  -4.6
+#>      D2     ddl       p
+#> 2.5e+01 2.0e+00 3.7e-06
+#>         cadre
+#> minorite FALSE TRUE
+#>      non     8   66
+#>      oui     7    3
+#> [1] 0.00013
+```
