@@ -1,0 +1,787 @@
+# Fonctions caractéristiques {#sec-fc}
+
+Une compagnie assure des bâtiments contre l'incendie. Combien d'argent doit-elle garder pour que l'année soit couverte 99 fois sur 100 ?
+
+Un fichier célèbre réunit les grands incendies danois de 1980 à 1990 : 2 167 sinistres de plus d'un million de couronnes [@mcneil1997]. Cela fait 197 par an, en moyenne. Le sinistre médian coûte $1{,}8$ million ; le plus gros, 263.
+
+Le total d'une année est une **somme**, d'un nombre **aléatoire** de termes très inégaux. Au chapitre 3, additionner deux variables demandait déjà une intégrale. Ici, il en faudrait environ deux cents, emboîtées.
+
+::: {#fig-total}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.88\linewidth,height=66mm,xmin=350,xmax=1300,ymin=0,ymax=.0044,xtick={400,600,...,1200},xticklabels={400,600,800,{1 000},{1 200}},ytick=\empty,scaled y ticks=false,xlabel={total annuel des sinistres (millions de couronnes)},ylabel={densité},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}},clip=false]
+\addplot[bleu,line width=1.6pt]coordinates{(355,0.000001)(365,0.000002)(375,0.000005)(385,0.000010)(395,0.000019)(405,0.000035)(415,0.000062)(425,0.000103)(435,0.000165)(445,0.000252)(455,0.000371)(465,0.000527)(475,0.000722)(485,0.000958)(495,0.001233)(505,0.001540)(515,0.001873)(525,0.002219)(535,0.002565)(545,0.002897)(555,0.003202)(565,0.003467)(575,0.003683)(585,0.003841)(595,0.003939)(605,0.003977)(615,0.003957)(625,0.003887)(635,0.003772)(645,0.003622)(655,0.003445)(665,0.003251)(675,0.003047)(685,0.002840)(695,0.002635)(705,0.002437)(715,0.002248)(725,0.002072)(735,0.001909)(745,0.001760)(755,0.001625)(765,0.001503)(775,0.001394)(785,0.001296)(795,0.001209)(805,0.001130)(815,0.001058)(825,0.000992)(835,0.000931)(845,0.000873)(855,0.000817)(865,0.000763)(875,0.000711)(885,0.000660)(895,0.000610)(905,0.000561)(915,0.000515)(925,0.000470)(935,0.000428)(945,0.000389)(955,0.000352)(965,0.000318)(975,0.000286)(985,0.000258)(995,0.000232)(1005,0.000208)(1015,0.000187)(1025,0.000169)(1035,0.000152)(1045,0.000136)(1055,0.000123)(1065,0.000111)(1075,0.000100)(1085,0.000090)(1095,0.000082)(1105,0.000074)(1115,0.000067)(1125,0.000060)(1135,0.000055)(1145,0.000049)(1155,0.000044)(1165,0.000040)(1175,0.000036)(1185,0.000032)(1195,0.000029)(1205,0.000025)(1215,0.000023)(1225,0.000020)(1235,0.000018)(1245,0.000016)(1255,0.000014)(1265,0.000012)(1275,0.000011)(1285,0.000010)(1295,0.000009)};
+\addplot[gris,line width=1.1pt,densely dashed,domain=350:1300,samples=120]{exp(-((x-667)^2)/(2*128.5^2))/(128.5*sqrt(2*pi))};
+\legend{loi exacte du modèle,loi normale}
+\draw[orange2,line width=1pt](axis cs:1068,0)--(axis cs:1068,.0011);\node[font=\small,orange2,anchor=south]at(axis cs:1080,.0011){réserve : 1 068};
+\draw[gris,line width=.8pt,densely dashed](axis cs:966,0)--(axis cs:966,.0019);\node[font=\small,gris,anchor=south]at(axis cs:975,.0019){966};
+\end{axis}
+\end{tikzpicture}
+```
+
+La loi du total, calculée en une ligne avec l'outil de ce chapitre. La loi normale, de même moyenne et de même écart-type, donne une réserve trop petite de 100 millions.
+:::
+
+Il existe un raccourci. On associe à chaque loi une fonction, sa **fonction caractéristique**. Elle a trois vertus : une somme devient un **produit** ; les moments se lisent par **dérivation** ; et l'on peut toujours **revenir** à la loi. C'est l'outil qui démontrera le théorème central limite au prochain chapitre.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une empreinte}\\enrouler la loi};
+\node[b](s) at (0,0){\textbf{Additionner}\\des produits};
+\node[b](r) at (5,0){\textbf{Dériver}\\moments, cumulants};
+\node[b](m) at (5,-2.2){\textbf{Revenir}\\l'inversion};
+\node[b](p) at (0,-2.2){\textbf{Passer à la limite}\\le théorème de Lévy};
+\node[b](t) at (-5,-2.2){\textbf{Calculer}\\la transformée rapide};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un aller, un calcul facile, un retour.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="un outil souvent retrouvé"}
+**1812.** Dans sa *Théorie analytique des probabilités*, Laplace utilise un ancêtre de ces fonctions pour étudier les sommes [@heunis2025].
+
+**Vers 1900.** Alexandre Liapounov étend la méthode, et n'a plus besoin que tous les moments existent [@heunis2025].
+
+**1912.** Henri Poincaré leur donne le nom de « fonctions caractéristiques », dans la seconde édition de son cours [@mazliak2012].
+
+**1925.** Paul Lévy publie son *Calcul des probabilités* [@mactutor_levy]. Il montre qu'une loi et sa fonction caractéristique se déterminent l'une l'autre, et donne une formule de retour [@heunis2025].
+
+**1963.** Benoît Mandelbrot propose de décrire les prix du coton par les lois **stables** de Lévy, plus sauvages que la loi normale [@mandelbrot1963].
+:::
+
+```{=latex}
+\begin{portrait}{une conférence imprévue}{PL}{\textbf{Paul Lévy}\\1886–1971\\[3pt]Paris}\tcblower
+```
+
+Fils et petit-fils de professeurs de mathématiques, Lévy enseigne à l'École polytechnique. En 1919, on lui demande quelques leçons de probabilités sur la loi de Gauss. Le sujet n'est alors qu'une collection de petits problèmes ; il en fait une théorie. En 1940, les lois antijuives de Vichy le chassent de sa chaire ; il y revient quelques mois plus tard, puis doit se cacher près de Grenoble. Il publie ensuite un grand livre sur le mouvement brownien. L'Académie des sciences ne l'accueille qu'en 1964, à 77 ans [@mactutor_levy].
+
+**Dans ce chapitre.** Le théorème de continuité ([théorème @thm-levy]), et ses lois stables, mises à l'épreuve sur la bourse de Francfort dans le problème final.
+
+```{=latex}
+\end{portrait}
+```
+
+## Une empreinte {#sec-empreinte}
+
+### Enrouler une loi sur un cercle
+
+On rappelle que $e^{i\theta}=\cos\theta+i\sin\theta$ est le point du cercle de rayon 1 à l'angle $\theta$.
+
+::: {#def-fc}
+## Fonction caractéristique
+
+La **fonction caractéristique** de $X$ est la fonction, à valeurs complexes,
+$$\varphi_X(t)=E\left(e^{itX}\right)=E\big(\cos(tX)\big)+i\,E\big(\sin(tX)\big),\qquad t\in\mathbb R.$$
+:::
+
+L'image est simple. Le nombre $t$ est une vitesse. On enroule la droite réelle autour du cercle : la valeur $x$ se place à l'angle $tx$. $\varphi_X(t)$ est le **centre de gravité** de la loi ainsi enroulée. Si $t$ est petit, tout reste groupé près du point 1 ; si $t$ est grand, les points s'éparpillent et leur centre s'approche de 0.
+
+::: {#fig-cercle}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=58mm,height=58mm,xmin=-1.25,xmax=1.25,ymin=-1.25,ymax=1.25,xtick={-1,0,1},ytick={-1,0,1},title={\sffamily\small\bfseries $t=0{,}6$}]
+\addplot[gris,line width=.5pt,domain=0:360,samples=120]({cos(x)},{sin(x)});
+\addplot[only marks,mark=*,mark size=1.3pt,bleu,opacity=.55]coordinates{(0.984,0.180)(1.000,-0.009)(0.684,0.729)(0.952,-0.305)(0.709,-0.706)(1.000,-0.025)(0.773,-0.634)(0.848,0.530)(0.949,-0.314)(0.949,-0.317)(0.993,-0.122)(1.000,-0.018)(0.546,0.838)(0.327,0.945)(0.966,-0.260)(0.794,-0.608)(0.946,-0.323)(0.935,0.355)(0.368,0.930)(0.924,-0.383)(0.951,-0.309)(0.919,-0.395)(0.987,0.161)(0.962,-0.273)(0.891,-0.455)(0.949,-0.315)(0.991,0.136)(0.991,0.135)(0.715,0.699)(0.986,0.165)(0.949,0.314)(0.976,-0.216)(0.548,-0.837)(0.860,-0.510)(0.940,-0.343)(0.945,-0.328)(0.473,-0.881)(1.000,0.027)(0.964,0.266)(0.965,0.261)(0.769,-0.639)(0.698,-0.716)(1.000,-0.029)(0.995,0.097)(0.969,0.248)(0.629,0.778)(0.876,0.482)(0.994,0.105)(0.807,-0.590)(0.907,-0.422)(0.897,0.442)(1.000,-0.007)(0.948,0.320)(0.443,-0.897)(0.957,-0.290)(0.953,0.302)(0.872,0.490)(0.882,-0.471)(0.988,0.154)(0.821,0.570)};
+\draw[->,orange2,line width=1.6pt,>=Stealth](axis cs:0,0)--(axis cs:.867,-.038);
+\end{axis}
+\begin{axis}[sobre,name=b,at={($(a.south east)+(14mm,0)$)},width=58mm,height=58mm,xmin=-1.25,xmax=1.25,ymin=-1.25,ymax=1.25,xtick={-1,0,1},ytick={-1,0,1},title={\sffamily\small\bfseries $t=2$}]
+\addplot[gris,line width=.5pt,domain=0:360,samples=120]({cos(x)},{sin(x)});
+\addplot[only marks,mark=*,mark size=1.3pt,bleu,opacity=.55]coordinates{(0.824,0.567)(1.000,-0.031)(-0.914,0.406)(0.511,-0.859)(-0.862,-0.506)(0.996,-0.084)(-0.657,-0.754)(-0.286,0.958)(0.484,-0.875)(0.477,-0.879)(0.918,-0.397)(0.998,-0.059)(-0.986,-0.168)(-0.555,-0.832)(0.640,-0.769)(-0.572,-0.820)(0.457,-0.890)(0.354,0.935)(-0.668,-0.745)(0.259,-0.966)(0.500,-0.866)(0.217,-0.976)(0.858,0.513)(0.606,-0.796)(-0.003,-1.000)(0.480,-0.877)(0.899,0.438)(0.899,0.438)(-0.846,0.533)(0.851,0.525)(0.485,0.874)(0.748,-0.663)(-0.987,0.161)(-0.210,-0.978)(0.394,-0.919)(0.440,-0.898)(-0.900,0.436)(0.996,0.089)(0.625,0.781)(0.636,0.771)(-0.675,-0.738)(-0.886,-0.464)(0.995,-0.095)(0.948,0.320)(0.670,0.743)(-0.985,0.171)(-0.106,0.994)(0.939,0.343)(-0.509,-0.861)(0.118,-0.993)(0.044,0.999)(1.000,-0.024)(0.468,0.884)(-0.844,0.536)(0.555,-0.832)(0.521,0.854)(-0.134,0.991)(-0.065,-0.998)(0.870,0.494)(-0.437,0.900)};
+\draw[->,orange2,line width=1.6pt,>=Stealth](axis cs:0,0)--(axis cs:.193,-.099);
+\end{axis}
+\end{tikzpicture}
+```
+
+Soixante valeurs tirées selon $\mathcal N(0,1)$, enroulées à deux vitesses. La flèche est leur centre : elle est proche de $\varphi(t)=e^{-t^2/2}$, soit $0{,}84$ et $0{,}14$.
+:::
+
+::: {#prp-fc}
+## Premières propriétés
+
+1. $\varphi_X$ existe **toujours**, car $|e^{itX}|=1$. On a $\varphi_X(0)=1$ et $|\varphi_X(t)|\le1$.
+2. $\varphi_{aX+b}(t)=e^{itb}\varphi_X(at)$.
+3. $\varphi_X(-t)=\overline{\varphi_X(t)}$. Si la loi de $X$ est symétrique, $\varphi_X$ est réelle.
+4. $\varphi_X$ est continue.
+:::
+
+::: {.proof}
+*Points 1 et 2.* La définition. *Point 3.* $\overline{e^{itX}}=e^{-itX}$ ; si $X$ et $-X$ ont la même loi, $\varphi_X(t)=\varphi_X(-t)=\overline{\varphi_X(t)}$. *Point 4.* $|\varphi_X(t+h)-\varphi_X(t)|\le E|e^{ihX}-1|$, qui tend vers 0 par convergence dominée (la borne est 2).
+:::
+
+Au contraire de l'espérance ou de la variance, elle existe même pour la loi de Cauchy.
+
+### Les lois usuelles
+
+| Loi | $\varphi(t)$ | Loi | $\varphi(t)$ |
+|:--|:--|:--|:--|
+| Bernoulli $p$ | $1-p+pe^{it}$ | normale $\mathcal N(m,\sigma^2)$ | $e^{itm-\sigma^2t^2/2}$ |
+| binomiale $n,p$ | $(1-p+pe^{it})^n$ | exponentielle $\lambda$ | $\left(1-\frac{it}\lambda\right)^{-1}$ |
+| Poisson $\lambda$ | $e^{\lambda(e^{it}-1)}$ | gamma $a,\lambda$ | $\left(1-\frac{it}\lambda\right)^{-a}$ |
+| uniforme sur $[-1,1]$ | $\frac{\sin t}t$ | Cauchy | $e^{-|t|}$ |
+
+: {tbl-colwidths="[25,25,27,23]"}
+
+::: {#prp-fcusuelles}
+## La loi normale
+
+Si $Z$ suit $\mathcal N(0,1)$, alors $\varphi_Z(t)=e^{-t^2/2}$.
+:::
+
+::: {.proof}
+$\varphi_Z(t)=E\big(\cos(tZ)\big)$, par symétrie. On dérive sous l'espérance : $\varphi_Z'(t)=-E\big(Z\sin(tZ)\big)$. L'identité de Stein ([exercice @exr-stein]) donne $E\big(Z\sin(tZ)\big)=t\,E\big(\cos(tZ)\big)$. Donc $\varphi_Z'=-t\,\varphi_Z$, et $\varphi_Z(0)=1$ : c'est $e^{-t^2/2}$.
+:::
+
+La loi normale est presque sa **propre** image. C'est la raison profonde de son rôle. Pour les lois discrètes, le calcul est une somme : $\sum_ke^{itk}e^{-\lambda}\frac{\lambda^k}{k!}=e^{-\lambda}e^{\lambda e^{it}}$. Pour la loi exponentielle, $\int_0^\infty\lambda e^{-(\lambda-it)x}dx=\frac\lambda{\lambda-it}$. La loi de Cauchy sera traitée par inversion.
+
+```{=latex}
+\Needspace{7\baselineskip}
+```
+
+::: {#exm-lire7}
+## Reconnaître une loi
+
+Quelle loi a pour fonction caractéristique $e^{3it-2t^2}$ ? Et $\left(0{,}4+0{,}6e^{it}\right)^5$ ?
+:::
+
+**Résolution.** $itm-\frac{\sigma^2t^2}2$ avec $m=3$ et $\sigma^2=4$ : la loi $\mathcal N(3,4)$. La seconde est la loi binomiale de paramètres 5 et $0{,}6$. On a le droit de conclure, car deux lois différentes n'ont jamais la même fonction : c'est le [théorème @thm-unicite].
+
+## Les sommes deviennent des produits {#sec-produits}
+
+::: {#thm-produit}
+## Somme de variables indépendantes
+
+Si $X$ et $Y$ sont indépendantes, $\varphi_{X+Y}(t)=\varphi_X(t)\,\varphi_Y(t)$.
+:::
+
+::: {.proof}
+$e^{it(X+Y)}=e^{itX}e^{itY}$, et l'espérance d'un produit de variables indépendantes est le produit des espérances.
+:::
+
+En une ligne, on retrouve le chapitre 3 : deux lois normales, $e^{-\sigma^2t^2/2}e^{-\tau^2t^2/2}$ ; deux lois gamma de même taux, les puissances s'ajoutent ; deux lois de Poisson, $e^{(\lambda+\mu)(e^{it}-1)}$.
+
+::: {.attention titre="faire la moyenne ne sert pas toujours"}
+La moyenne de $n$ variables de Cauchy indépendantes a pour fonction caractéristique $\left(e^{-|t|/n}\right)^n=e^{-|t|}$ : la **même** loi de Cauchy. Mille observations moyennées ne sont pas plus précises qu'une seule. La loi des grands nombres ne s'applique pas, car l'espérance n'existe pas.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1886)
+def largeur(tirage, n, B=2000):            # ecart entre les quartiles de la moyenne de n valeurs
+    m = np.array([tirage(n).mean() for _ in range(B)])
+    q = np.quantile(m, [0.25, 0.75]); return q[1] - q[0]
+for n in (1, 100, 10_000):
+    print("n = %6d   Cauchy : %.2f    normale : %.4f" % (n, largeur(rng.standard_cauchy, n), largeur(rng.standard_normal, n)))
+t = 1.5; x = rng.standard_cauchy(1_000_000)
+print("phi(1,5) : estimee %.3f, exacte %.3f" % (np.cos(t * x).mean(), np.exp(-t)))
+#> n =      1   Cauchy : 1.99    normale : 1.3911
+#> n =    100   Cauchy : 1.96    normale : 0.1363
+#> n =  10000   Cauchy : 1.97    normale : 0.0139
+#> phi(1,5) : estimee 0.223, exacte 0.223
+```
+
+Pour la loi normale, la moyenne de 10 000 valeurs est cent fois plus précise qu'une seule. Pour la loi de Cauchy, elle ne l'est pas du tout.
+
+### Un nombre aléatoire de termes
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#prp-compose}
+## Somme composée
+
+Soit $N$ de loi de Poisson de moyenne $\lambda$, et $X_1,X_2,\dots$ indépendantes, de même loi, indépendantes de $N$. La somme $S=X_1+\dots+X_N$ (nulle si $N=0$) a pour fonction caractéristique
+$$\varphi_S(t)=\exp\big(\lambda\left(\varphi_X(t)-1\right)\big).$$
+Si $E(X^2)$ est finie, $E(S)=\lambda E(X)$ et $V(S)=\lambda E(X^2)$.
+:::
+
+::: {.proof}
+Sachant $N=n$, la fonction caractéristique est $\varphi_X(t)^n$. On fait la moyenne sur $N$ : $\sum_ne^{-\lambda}\frac{\lambda^n}{n!}\varphi_X(t)^n$. Les moments viennent de la décomposition de la variance : $V(S)=E\big(NV(X)\big)+V\big(NE(X)\big)=\lambda V(X)+\lambda E(X)^2$.
+:::
+
+Voilà les deux cents intégrales de l'assureur : une exponentielle.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-incendies}
+## Une première estimation
+
+Pour les incendies danois, $\lambda=197$, $E(X)=3{,}385$ et $E(X^2)=83{,}8$ (en millions). Calculer l'espérance et l'écart-type du total, et la réserve à 99 % si le total suivait une loi normale.
+:::
+
+**Résolution.** $197\times3{,}385\approx667$ ; $\sqrt{197\times83{,}8}\approx128{,}5$. Réserve : $667+2{,}326\times128{,}5\approx966$ millions. Reste à savoir si la loi normale est acceptable. Il faut la **forme** de la loi.
+
+## Les moments par dérivation {#sec-cumulants}
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#thm-moments7}
+## Moments
+
+Si $E(|X|^k)$ est finie, $\varphi_X$ est $k$ fois dérivable, et $\varphi_X^{(k)}(0)=i^kE(X^k)$. En particulier, si $E(X^2)$ est finie, quand $t\to0$,
+$$\varphi_X(t)=1+it\,E(X)-\frac{t^2}2E(X^2)+o(t^2).$$
+:::
+
+::: {.proof}
+La dérivée de $e^{itX}$ par rapport à $t$ est $iXe^{itX}$, de module $|X|$, d'espérance finie : on peut dériver sous l'espérance (convergence dominée), et recommencer. Le développement est celui de Taylor-Young.
+:::
+
+Ce développement est la clé du chapitre 8 : près de 0, toutes les lois de même espérance et de même variance **se ressemblent**.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#def-cumulants}
+## Cumulants
+
+Si $X$ a des moments jusqu'à l'ordre $r$, ses **cumulants** $\kappa_1,\dots,\kappa_r$ sont les coefficients du développement
+$$\ln\varphi_X(t)=\kappa_1\,it+\kappa_2\frac{(it)^2}{2!}+\dots+\kappa_r\frac{(it)^r}{r!}+o(t^r).$$
+:::
+
+$\kappa_1$ est l'espérance, $\kappa_2$ la variance, et $\kappa_3=E\big((X-m)^3\big)$. L'**asymétrie** est $\frac{\kappa_3}{\sigma^3}$ et l'**excès d'aplatissement** $\frac{\kappa_4}{\sigma^4}$. Pour la loi normale, tous les cumulants sont nuls à partir du troisième.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#prp-cumulants}
+## Les cumulants s'ajoutent
+
+1. Pour des variables indépendantes, $\kappa_r(X+Y)=\kappa_r(X)+\kappa_r(Y)$.
+2. Une somme de $n$ variables indépendantes de même loi a une asymétrie divisée par $\sqrt n$ et un excès d'aplatissement divisé par $n$.
+3. Pour une somme composée, $\kappa_r(S)=\lambda E(X^r)$.
+:::
+
+::: {.proof}
+*Point 1.* Le logarithme d'un produit est une somme. *Point 2.* $\frac{n\kappa_3}{(n\sigma^2)^{3/2}}=\frac1{\sqrt n}\frac{\kappa_3}{\sigma^3}$ et $\frac{n\kappa_4}{(n\sigma^2)^2}=\frac1n\frac{\kappa_4}{\sigma^4}$. *Point 3.* $\ln\varphi_S=\lambda(\varphi_X-1)$, dont les coefficients sont $\lambda E(X^r)$.
+:::
+
+*Suite de l'exemple.* Pour les incendies, $E(X^3)\approx12\,311$. L'asymétrie du total est $\frac{197\times12\,311}{(197\times83{,}8)^{3/2}}\approx1{,}14$. C'est beaucoup : malgré deux cents termes, la loi normale est mauvaise. Quelques sinistres géants dominent la somme.
+
+## Revenir à la loi {#sec-inversion}
+
+### Lisser, puis inverser
+
+Comment remonter de $\varphi_X$ à la loi de $X$ ? L'astuce est d'ajouter à $X$ un petit bruit normal, qui rend tout régulier.
+
+::: {#prp-lissage}
+## Lissage
+
+Soit $Z$ de loi $\mathcal N(0,1)$, indépendante de $X$, et $\sigma>0$. La variable $X+\sigma Z$ a pour densité
+$$h_\sigma(x)=\frac1{2\pi}\int_{-\infty}^{+\infty}e^{-itx}\,\varphi_X(t)\,e^{-\sigma^2t^2/2}\,dt.$$
+:::
+
+::: {.proof}
+La [proposition @prp-fcusuelles], appliquée à une loi normale de variance $\frac1{\sigma^2}$, s'écrit $\frac1{\sigma\sqrt{2\pi}}e^{-y^2/(2\sigma^2)}=\frac1{2\pi}\int e^{-ity}e^{-\sigma^2t^2/2}dt$. Or la densité de $X+\sigma Z$ en $x$ est l'espérance du membre de gauche en $y=x-X$. On échange l'espérance et l'intégrale, ce que permet le facteur $e^{-\sigma^2t^2/2}$, et $E\left(e^{-it(x-X)}\right)=e^{-itx}\varphi_X(t)$.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#thm-unicite}
+## Unicité et inversion
+
+1. Deux variables qui ont la même fonction caractéristique ont la même loi.
+2. Si $\int|\varphi_X(t)|\,dt$ est finie, $X$ a pour densité la fonction continue
+$$f(x)=\frac1{2\pi}\int_{-\infty}^{+\infty}e^{-itx}\,\varphi_X(t)\,dt.$$
+:::
+
+::: {.proof}
+*Point 1.* D'après la [proposition @prp-lissage], $X+\sigma Z$ et $Y+\sigma Z$ ont la même loi pour tout $\sigma>0$. Soit $g$ une fonction bornée telle que $|g(u)-g(v)|\le L|u-v|$. Alors $|E(g(X))-E(g(X+\sigma Z))|\le L\sigma E|Z|$, qui tend vers 0 avec $\sigma$. Donc $E(g(X))=E(g(Y))$ pour toutes ces fonctions. On prend $g$ égale à 1 avant $a$, à 0 après $a+\varepsilon$, et affine entre les deux ; quand $\varepsilon\to0$, on obtient $P(X\le a)=P(Y\le a)$. *Point 2.* Quand $\sigma\to0$, $h_\sigma(x)$ tend vers $f(x)$, par convergence dominée, et $|h_\sigma|\le\frac1{2\pi}\int|\varphi_X|$. Pour $g$ comme ci-dessus et nulle hors d'un intervalle borné, $E(g(X))=\lim\int gh_\sigma=\int gf$ : $f$ est la densité.
+:::
+
+**La loi de Cauchy, enfin.** La fonction $e^{-|t|}$ est intégrable, et
+$$\frac1{2\pi}\int e^{-itx}e^{-|t|}dt=\frac1{2\pi}\left(\frac1{1+ix}+\frac1{1-ix}\right)=\frac1{\pi(1+x^2)}.$$
+Pour conclure, on lit cette égalité à l'envers : la loi de densité $\frac12e^{-|x|}$ a pour fonction caractéristique $\frac1{1+t^2}$, qui est intégrable ; la formule d'inversion donne $\frac12e^{-|x|}=\frac1{2\pi}\int\frac{e^{-itx}}{1+t^2}dt$. En échangeant les noms de $x$ et $t$, on trouve que la loi de Cauchy a pour fonction caractéristique $e^{-|t|}$.
+
+::: {.attention titre="les moments, eux, ne suffisent pas"}
+Deux lois différentes peuvent avoir **tous** leurs moments égaux ! La loi log-normale en donne un exemple célèbre ([exercice @exr-indetermine]). Une moyenne, une variance, une asymétrie, même une infinité de moments, ne déterminent pas toujours une loi. La fonction caractéristique, oui.
+:::
+
+### Passer à la limite
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#thm-levy}
+## Continuité (Lévy)
+
+Soit $X_1,X_2,\dots$ et $X$ des variables aléatoires. Si $\varphi_{X_n}(t)\to\varphi_X(t)$ pour tout $t$, alors $P(X_n\le x)\to P(X\le x)$ en tout point $x$ où la fonction de répartition de $X$ est continue. On dit que $X_n$ **converge en loi** vers $X$.
+:::
+
+::: {.proof}
+*Avec du bruit.* Dans la [proposition @prp-lissage], le facteur $e^{-\sigma^2t^2/2}$ domine tout : la densité $h_{n,\sigma}$ de $X_n+\sigma Z$ tend en chaque point vers celle de $X+\sigma Z$, notée $h_\sigma$. Comme $\int(h_\sigma-h_{n,\sigma})=0$, on a $\int|h_\sigma-h_{n,\sigma}|=2\int\max(h_\sigma-h_{n,\sigma},0)$, qui tend vers 0 (dominé par $h_\sigma$). Donc $E(g(X_n+\sigma Z))\to E(g(X+\sigma Z))$ pour $g$ bornée. *Sans bruit.* Si $|g(u)-g(v)|\le L|u-v|$, on commet deux fois une erreur d'au plus $L\sigma E|Z|$, aussi petite que l'on veut : $E(g(X_n))\to E(g(X))$. *Répartition.* Avec la fonction $g$ de la démonstration précédente, $P(X_n\le x)\le E(g(X_n))\to E(g(X))\le P(X\le x+\varepsilon)$. De même, en décalant $g$, la limite est au moins $P(X\le x-\varepsilon)$. On fait tendre $\varepsilon$ vers 0.
+:::
+
+::: {#exm-binpoisson}
+## Les événements rares
+
+Retrouver l'approximation de la loi binomiale de paramètres $n$ et $\frac\lambda n$ par la loi de Poisson.
+:::
+
+**Résolution.** $\left(1+\frac{\lambda(e^{it}-1)}n\right)^n\to e^{\lambda(e^{it}-1)}$, car $\left(1+\frac zn\right)^n\to e^z$ pour tout nombre complexe $z$. Le [théorème @thm-levy] conclut. Au volume I, il fallait travailler sur les factorielles.
+
+## Calculer pour de bon {#sec-fft}
+
+::: {#prp-entier}
+## Inversion pour les entiers
+
+Si $X$ prend ses valeurs dans $\{0,1,\dots,M-1\}$, alors
+$$P(X=k)=\frac1M\sum_{j=0}^{M-1}\varphi_X\left(\frac{2\pi j}M\right)e^{-2\pi ijk/M}.$$
+:::
+
+::: {.proof}
+On remplace $\varphi_X$ par $\sum_lP(X=l)e^{2\pi ijl/M}$ et l'on échange les sommes : $\sum_je^{2\pi ij(l-k)/M}$ vaut $M$ si $l=k$, et 0 sinon (somme géométrique).
+:::
+
+Un algorithme célèbre, la **transformée de Fourier rapide**, calcule ces $M$ sommes en quelques millisecondes. D'où la recette de l'assureur : arrondir les montants à un pas fixe ; transformer ; prendre l'exponentielle ; revenir.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+x <- read.csv("donnees/incendies.csv")$montant; lambda <- length(x) / 11
+pas <- 0.1; M <- 2^15                                      # grille de 0 a 3 276 millions
+p <- tabulate(round(x / pas) + 1, M) / length(x)           # loi d'un sinistre, arrondie
+phi <- fft(p)                                              # aller
+loi <- Re(fft(exp(lambda * (phi - 1)), inverse = TRUE)) / M     # exponentielle, puis retour
+total <- pas * (0:(M - 1)); F <- cumsum(loi)
+m <- sum(total * loi); s <- sqrt(sum(total^2 * loi) - m^2)
+round(c(moyenne = m, ecart_type = s, asymetrie = sum((total - m)^3 * loi) / s^3), 2)
+reserve <- total[which(F >= 0.99)[1]]; normale <- m + qnorm(0.99) * s
+round(c(reserve_99 = reserve, normale_99 = normale, risque_reel = 1 - F[floor(normale / pas) + 1]), 3)
+set.seed(1925)                                             # controle : 50 000 annees simulees
+annee <- replicate(50000, sum(sample(x, rpois(1, lambda), replace = TRUE)))
+round(quantile(annee, c(0.5, 0.99)), 0)
+#>    moyenne ecart_type  asymetrie
+#>     667.01     128.50       1.14
+#>  reserve_99  normale_99 risque_reel
+#>    1068.100     965.954       0.030
+#>  50%  99%
+#>  641 1066
+```
+
+La réserve exacte est de 1 068 millions. Avec 966, l'assureur croit se tromper une année sur cent ; il se trompe trois fois sur cent.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {.attention titre="exact, mais pour quel modèle ?"}
+Le calcul est exact **si** le modèle l'est. Or le nombre d'incendies a augmenté pendant la période : il était plus faible avant 1986 [@witkovsky2017]. Et aucun sinistre futur ne peut dépasser ici le plus gros sinistre passé, 263 millions : c'est optimiste. La bonne réserve est sans doute plus élevée.
+:::
+
+::: {.application titre="de Heston aux noyaux aléatoires"}
+**En finance.** Pour beaucoup de modèles de prix, la densité n'a pas de formule, mais la fonction caractéristique en a une. On calcule alors le prix des options par inversion, avec la transformée rapide.
+
+**En séries temporelles.** La même transformation, appliquée aux autocovariances, donne le **spectre** : il montre les cycles cachés d'une série.
+
+**En apprentissage automatique.** Une fonction caractéristique mesure une ressemblance : $e^{-(x-y)^2/2}$ est celle d'une loi normale, prise en $x-y$. On peut donc remplacer ce **noyau** par une moyenne de cosinus tirés au hasard ([exercice @exr-noyau]), et traiter des millions de données.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Pour... | on... |
+|:--|:--|
+| calculer $\varphi_X$ | calcule $E(e^{itX})$, somme ou intégrale ([définition @def-fc]) |
+| trouver la loi d'une somme | multiplie, puis reconnaît ([théorème @thm-produit]) |
+| traiter un nombre aléatoire de termes | écrit $e^{\lambda(\varphi_X(t)-1)}$ ([proposition @prp-compose]) |
+| trouver des moments | dérive en 0, ou développe ([théorème @thm-moments7]) |
+| trouver asymétrie et aplatissement | développe $\ln\varphi$ ([proposition @prp-cumulants]) |
+| retrouver une densité | inverse ([théorème @thm-unicite]) |
+| trouver une limite en loi | passe à la limite dans $\varphi$ ([théorème @thm-levy]) |
+| calculer numériquement | utilise la transformée rapide ([proposition @prp-entier]) |
+
+: {tbl-colwidths="[38,62]"}
+
+::: {.retenir titre="trois mots"}
+**Produit** pour les sommes. **Dérivée** pour les moments. **Unicité** pour conclure.
+:::
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer
+
+::: {#exr-piece7}
+## Trois valeurs
+
+$X$ prend les valeurs $-1$, $0$ et $1$ avec les probabilités $\frac14$, $\frac12$ et $\frac14$.
+
+1. Calculer $\varphi_X$ et la mettre sous la forme d'un carré.
+2. En déduire que $X$ est la somme de deux variables indépendantes simples.
+3. Retrouver $E(X)$ et $V(X)$ par un développement.
+:::
+
+**Solution.**
+
+1. $\frac12+\frac14(e^{it}+e^{-it})=\frac{1+\cos t}2=\cos^2\frac t2$.
+2. $\cos\frac t2$ est la fonction caractéristique d'une variable qui vaut $\pm\frac12$ à pile ou face. $X$ a la loi de la somme de deux telles variables.
+3. $\frac{1+\cos t}2=1-\frac{t^2}4+o(t^2)$ : $E(X)=0$ et $E(X^2)=\frac12$.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-identifier}
+## Qui suis-je ?
+
+Reconnaître les lois de fonctions caractéristiques :
+
+1. $e^{2it-8t^2}$ ;
+2. $e^{4(e^{it}-1)}$ ;
+3. $(1-2it)^{-3}$ ;
+4. $e^{-3|t|}$ ;
+5. $e^{5it}\,\frac{\sin t}t$.
+:::
+
+**Solution.**
+
+1. $\mathcal N(2,16)$.
+2. Poisson de moyenne 4.
+3. Gamma de forme 3 et de taux $\frac12$ : le khi-deux à 6 degrés de liberté.
+4. $3Y$, où $Y$ suit la loi de Cauchy.
+5. Uniforme sur $[4,6]$.
+
+::: {#exr-difference}
+## La différence de deux attentes
+
+$X$ et $Y$ sont indépendantes, exponentielles de paramètre 1.
+
+1. Calculer la fonction caractéristique de $X-Y$.
+2. Vérifier que c'est celle de la densité $\frac12e^{-|x|}$ (loi de Laplace).
+3. Calculer la variance de deux façons.
+:::
+
+**Solution.**
+
+1. $\frac1{1-it}\times\frac1{1+it}=\frac1{1+t^2}$.
+2. $\frac12\int_0^\infty e^{-x}(e^{itx}+e^{-itx})dx=\frac12\left(\frac1{1-it}+\frac1{1+it}\right)=\frac1{1+t^2}$.
+3. $V(X)+V(Y)=2$ ; et $\frac1{1+t^2}=1-t^2+\dots$, donc $E\big((X-Y)^2\big)=2$.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-expocum}
+## Les cumulants de l'exponentielle
+
+$X$ est exponentielle de paramètre $\lambda$.
+
+1. Développer $\ln\varphi_X(t)$ et donner les cumulants.
+2. Calculer l'asymétrie et l'excès d'aplatissement.
+3. Que deviennent-ils pour une loi gamma de forme $n$ ? Interpréter.
+:::
+
+**Solution.**
+
+1. $-\ln\left(1-\frac{it}\lambda\right)=\sum_{r\ge1}\frac1r\left(\frac{it}\lambda\right)^r$ : $\kappa_r=\frac{(r-1)!}{\lambda^r}$.
+2. $\kappa_3/\sigma^3=2$ ; $\kappa_4/\sigma^4=6$.
+3. $\frac2{\sqrt n}$ et $\frac6n$ : la loi gamma se rapproche d'une loi normale quand $n$ grandit.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-atelier7}
+## Un atelier de réparation
+
+Le nombre de pannes d'un mois suit une loi de Poisson de moyenne 3. Chaque réparation coûte un montant exponentiel de moyenne 10 (milliers de dinars).
+
+1. Donner l'espérance, la variance et l'asymétrie du coût mensuel.
+2. Quelle est la probabilité que le coût soit nul ? Est-ce une loi à densité ?
+:::
+
+**Solution.**
+
+1. $\lambda E(X^r)$, avec $E(X)=10$, $E(X^2)=200$ et $E(X^3)=6\,000$ : 30, 600 et $\frac{18\,000}{600^{3/2}}\approx1{,}22$.
+2. $e^{-3}\approx0{,}05$. Non : elle a une masse en 0 et une densité au-delà.
+
+### Interpréter
+
+::: {#exr-labo}
+## Un appareil capricieux
+
+Un laboratoire mesure une grandeur avec un appareil dont l'erreur suit la loi de Cauchy. Le directeur propose de faire la moyenne de 10 000 mesures.
+
+1. Que vaudra la précision ?
+2. Que proposer à la place ?
+3. Comment reconnaître ce problème sur des données ?
+:::
+
+**Solution.**
+
+1. La même qu'avec une seule mesure.
+2. La **médiane** : elle ne dépend que du centre de la loi, et sa précision s'améliore avec $n$.
+3. La moyenne calculée au fil des mesures fait des sauts brusques, au lieu de se stabiliser. Quelques valeurs énormes pèsent plus que toutes les autres.
+
+::: {#exr-flou}
+## Une photographie floue
+
+Une mesure $Y=X+\varepsilon$ ajoute à la vraie valeur $X$ un bruit indépendant, de loi connue $\mathcal N(0,\sigma^2)$. On connaît $\varphi_Y$.
+
+1. Exprimer $\varphi_X$.
+2. En pratique, $\varphi_Y$ est estimée, avec une petite erreur. Que devient cette erreur pour $t$ grand ?
+3. Quel compromis s'impose ?
+:::
+
+**Solution.**
+
+1. $\varphi_X(t)=\varphi_Y(t)\,e^{\sigma^2t^2/2}$.
+2. Elle est multipliée par $e^{\sigma^2t^2/2}$ : elle explose.
+3. On ne garde que les petites valeurs de $t$ : on retrouve les grandes lignes, pas les détails. Ajouter du bruit est facile, l'enlever est difficile. Les économistes rencontrent ce problème avec les revenus **mal déclarés**.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-frequence7}
+## Du jour au mois
+
+Les rendements quotidiens d'un indice ont une asymétrie de $-0{,}5$ et un excès d'aplatissement de 6.
+
+1. S'ils sont indépendants et de même loi, que valent ces nombres pour un mois de 20 jours ?
+2. Un gérant calcule son risque mensuel avec une loi normale. Est-ce plus raisonnable que pour un jour ?
+3. On mesure en réalité un excès mensuel de 1. Quelle hypothèse est en cause ?
+:::
+
+**Solution.**
+
+1. $\frac{-0{,}5}{\sqrt{20}}\approx-0{,}11$ et $\frac6{20}=0{,}3$.
+2. Oui : les sommes gomment les bizarreries. Mais il y a peu de mois pour le vérifier.
+3. L'indépendance : si les jours agités se suivent (chapitre 4), l'aplatissement diminue moins vite que prévu.
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-stables] | Lois stables | Des sommes qui ne sont jamais normales |
+| [-@exr-indetermine] | Moments | Deux lois, les mêmes moments |
+| [-@exr-vecteur7] | Plusieurs variables | $E(X^2Y^2)$ pour un vecteur gaussien |
+| [-@exr-dualite] | Inversion | Un triangle et sa transformée |
+| [-@exr-noyau] | Cosinus aléatoires | Accélérer une méthode à noyau |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-stables}
+## Les lois stables
+
+Pour $0<\alpha\le2$, on admet qu'il existe une loi de fonction caractéristique $e^{-|t|^\alpha}$.
+
+1. Reconnaître les cas $\alpha=1$ et $\alpha=2$.
+2. Montrer que la somme $S_n$ de $n$ variables indépendantes de cette loi a la même loi que $n^{1/\alpha}X_1$.
+3. Montrer que la variance est infinie si $\alpha<2$.
+4. Pourquoi n'y a-t-il pas de loi pour $\alpha>2$ ?
+:::
+
+**Solution.**
+
+1. Cauchy ; $\mathcal N(0,2)$.
+2. $\left(e^{-|t|^\alpha}\right)^n=e^{-|n^{1/\alpha}t|^\alpha}$.
+3. Si $E(X^2)$ était finie, on aurait $\varphi(t)=1-\frac{t^2}2E(X^2)+o(t^2)$ (loi symétrique) ; or $\varphi(t)=1-|t|^\alpha+o(|t|^\alpha)$, qui descend beaucoup plus vite près de 0.
+4. On aurait $\frac{1-\varphi(t)}{t^2}\to0$. Or $\frac{1-\cos(tX)}{t^2}$ tend vers $\frac{X^2}2$ ; par le lemme de Fatou, $E(X^2)=0$, donc $X=0$ et $\varphi=1$ : contradiction.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-indetermine}
+## Mêmes moments, autres lois
+
+Soit $f$ la densité de $e^Z$, où $Z$ suit $\mathcal N(0,1)$, et $g(x)=f(x)\big(1+\sin(2\pi\ln x)\big)$ pour $x>0$.
+
+1. Montrer que $E\big(e^{kZ}\sin(2\pi Z)\big)=0$ pour tout entier $k\ge0$. (Indication : $e^{kz}$ multiplié par la densité normale est, à une constante près, une densité normale décalée de $k$.)
+2. En déduire que $g$ est une densité, qui a les mêmes moments que $f$.
+3. Quelle leçon en tirer pour qui résume une loi par ses moments ?
+:::
+
+**Solution.**
+
+1. $kz-\frac{z^2}2=\frac{k^2}2-\frac{(z-k)^2}2$ : l'espérance est $e^{k^2/2}E\big(\sin(2\pi(Z+k))\big)=e^{k^2/2}E\big(\sin(2\pi Z)\big)=0$, car le sinus est impair.
+2. $g\ge0$, et $\int x^kg(x)\,dx=\int x^kf(x)\,dx+0$, y compris pour $k=0$.
+3. Quand la queue est épaisse, les moments peuvent ne pas déterminer la loi. On compare des quantiles, ou des fonctions caractéristiques.
+
+::: {#exr-vecteur7}
+## Plusieurs variables
+
+Pour un vecteur $X$, on pose $\varphi_X(t)=E\left(e^{it^\top X}\right)$, avec $t\in\mathbb R^n$.
+
+1. Montrer que si $X\sim\mathcal N_n(m,\Sigma)$, alors $\varphi_X(t)=e^{it^\top m-t^\top\Sigma t/2}$.
+2. Pour $n=2$, $m=0$, des variances égales à 1 et une corrélation $\rho$, calculer $E(X_1^2X_2^2)$ par un développement.
+3. En déduire la corrélation de $X_1^2$ et $X_2^2$. Commenter.
+:::
+
+**Solution.**
+
+1. $t^\top X$ suit $\mathcal N(t^\top m,t^\top\Sigma t)$ : on prend sa fonction caractéristique en 1. Cette formule a un sens même si $\Sigma$ n'est pas inversible ; elle sert à définir les vecteurs gaussiens dégénérés.
+2. Soit $q=t_1^2+2\rho t_1t_2+t_2^2$. Dans $e^{-q/2}$, les termes de degré 4 forment $\frac{q^2}8$, et le coefficient de $t_1^2t_2^2$ y est $\frac{2+4\rho^2}8$. Il vaut aussi $\frac{E(X_1^2X_2^2)}{2!\,2!}$ : donc $E(X_1^2X_2^2)=1+2\rho^2$.
+3. $\frac{1+2\rho^2-1}2=\rho^2$ : elle est plus faible que $|\rho|$, et ne voit plus le signe.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-dualite}
+## Un triangle et sa transformée
+
+1. Montrer que la somme de deux variables uniformes sur $\left[-\frac12,\frac12\right]$, indépendantes, a pour densité $1-|x|$ sur $[-1,1]$ et pour fonction caractéristique $\left(\frac{\sin(t/2)}{t/2}\right)^2$.
+2. En déduire, par inversion, qu'il existe une loi dont la fonction caractéristique est $1-|t|$ sur $[-1,1]$, et 0 ailleurs. Quelle est sa densité ?
+3. Cette fonction est nulle dès que $|t|\ge1$. Que penser de l'idée « $\varphi$ ne s'annule jamais » ?
+:::
+
+**Solution.**
+
+1. La convolution du chapitre 3, décalée ; et le carré de $\frac{\sin(t/2)}{t/2}$.
+2. L'inversion donne $1-|x|=\frac1{2\pi}\int e^{-itx}\left(\frac{\sin(t/2)}{t/2}\right)^2dt$. On échange les rôles : la densité est $\frac1{2\pi}\left(\frac{\sin(x/2)}{x/2}\right)^2=\frac{1-\cos x}{\pi x^2}$. Elle est positive, et son intégrale est la valeur en 0, soit 1.
+3. Elle est fausse. $\varphi$ ne s'annule jamais **près de** 0, par continuité, mais elle peut s'annuler plus loin.
+
+::: {#exr-noyau}
+## Des cosinus au hasard
+
+Soit $W$ de loi $\mathcal N(0,1)$ et $B$ uniforme sur $[0,2\pi]$, indépendantes. Pour deux réels $x$ et $y$, on pose $T=2\cos(Wx+B)\cos(Wy+B)$.
+
+1. Montrer que $E(T)=e^{-(x-y)^2/2}$. (On rappelle $2\cos a\cos b=\cos(a-b)+\cos(a+b)$.)
+2. Une méthode à noyau, avec $n$ données, stocke les $n^2$ valeurs $e^{-(x_i-x_j)^2/2}$. Comment la question 1 permet-elle de s'en passer ?
+3. Avec $D$ tirages, quel est l'ordre de grandeur de l'erreur ?
+:::
+
+**Solution.**
+
+1. $E\big(\cos(W(x-y))\big)=\varphi_W(x-y)$ ; et $E\big(\cos(W(x+y)+2B)\big)=0$, car $2B$ fait deux tours complets.
+2. On tire $D$ couples $(W_d,B_d)$ et l'on remplace chaque $x_i$ par le vecteur des $\sqrt{\frac2D}\cos(W_dx_i+B_d)$. Les produits scalaires de ces vecteurs approchent le noyau : il suffit de garder $nD$ nombres, et d'utiliser une régression linéaire.
+3. $\frac1{\sqrt D}$, comme toute moyenne.
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Toute variable aléatoire a une fonction caractéristique.
+2. $\varphi_X(0)=0$.
+3. Si $X$ et $Y$ sont indépendantes, $\varphi_{X+Y}=\varphi_X+\varphi_Y$.
+4. $\varphi_{2X}(t)=\varphi_X(2t)$.
+5. Si $\varphi_X=\varphi_Y$, alors $X=Y$.
+6. La moyenne de $n$ variables de Cauchy indépendantes est de plus en plus concentrée.
+7. Tous les cumulants de la loi normale sont nuls à partir de l'ordre 3.
+8. Deux lois qui ont les mêmes moments sont égales.
+
+**Corrigé.** 1. Vrai : $|e^{itX}|=1$. 2. Faux : 1. 3. Faux : le produit. 4. Vrai. 5. Faux : elles ont la même **loi**. 6. Faux : elle garde la même loi. 7. Vrai : $\ln\varphi$ est un polynôme de degré 2. 8. Faux : [exercice @exr-indetermine].
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Calculer la fonction caractéristique d'une variable qui vaut $1$ ou $-1$ avec la probabilité $\frac12$. (4 points)
+2. En déduire celle de $S_n$, somme de $n$ telles variables indépendantes, puis celle de $\frac{S_n}{\sqrt n}$. (5 points)
+3. Avec $\cos u=1-\frac{u^2}2+o(u^2)$, trouver la limite quand $n\to\infty$. (6 points)
+4. Quelle est la loi limite ? Quel théorème utilise-t-on ? (5 points)
+
+**Corrigé.** 1. $\cos t$. 2. $\cos^nt$ ; $\cos^n\frac t{\sqrt n}$. 3. $\left(1-\frac{t^2}{2n}+o\left(\frac1n\right)\right)^n\to e^{-t^2/2}$. 4. $\mathcal N(0,1)$, par le [théorème @thm-levy] : c'est un premier théorème central limite.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $X$ a pour densité $\frac12e^{-|x|}$.
+
+1. Calculer $\varphi_X$. (2 points)
+2. En déduire $E(X)$ et $V(X)$. (2 points)
+3. Montrer que $X$ a la même loi que la différence de deux exponentielles indépendantes. (2 points)
+4. $X_1,\dots,X_n$ sont indépendantes, de cette loi. Trouver la limite en loi de $\frac{X_1+\dots+X_n}{\sqrt n}$. (2 points)
+
+**Exercice 2 (6 points).**
+
+1. Reconnaître les lois de fonctions caractéristiques $(1-it)^{-4}$, $e^{-t^2+it}$ et $\frac14(1+e^{it})^2$. (3 points)
+2. Montrer que la somme de deux variables de Poisson indépendantes suit une loi de Poisson. (3 points)
+
+**Exercice 3 (6 points).** Le nombre de clients d'une journée suit une loi de Poisson de moyenne 4. Chacun dépense un montant uniforme sur $[0,6]$.
+
+1. Écrire la fonction caractéristique de la recette $S$ en fonction de celle d'un montant. (2 points)
+2. Calculer $E(S)$ et $V(S)$. (3 points)
+3. Calculer $P(S=0)$. (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\frac1{1+t^2}$. 2. $1-t^2+\dots$ : 0 et 2. 3. $\frac1{1-it}\cdot\frac1{1+it}$. 4. $\left(1+\frac{t^2}n\right)^{-n}\to e^{-t^2}$ : la loi $\mathcal N(0,2)$.
+
+*Exercice 2.* 1. Gamma de forme 4 et de taux 1 ; $\mathcal N(1,2)$ ; binomiale de paramètres 2 et $\frac12$. 2. $e^{\lambda(e^{it}-1)}e^{\mu(e^{it}-1)}=e^{(\lambda+\mu)(e^{it}-1)}$, et l'unicité.
+
+*Exercice 3.* 1. $e^{4(\varphi_X(t)-1)}$. 2. $4\times3=12$ ; $4E(X^2)=4\times12=48$. 3. $e^{-4}\approx0{,}018$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la bourse est-elle stable ? {.unnumbered}
+
+En 1963, Mandelbrot propose une idée inquiétante : les variations des prix suivraient une loi **stable** d'exposant $\alpha<2$. Leur variance serait infinie, et aucune somme ne se rapprocherait de la loi normale [@mandelbrot1963]. Testons cette idée sur l'indice de Francfort (chapitre 4), par jour, par semaine de 5 jours et par mois de 20 jours.
+
+1. On observe $x_1,\dots,x_n$. La **fonction caractéristique empirique** est $\hat\varphi(t)=\frac1n\sum_ke^{itx_k}$. Montrer que $E\big(\hat\varphi(t)\big)=\varphi(t)$.
+2. On suppose $|\varphi(t)|=e^{-|ct|^\alpha}$, avec $c>0$. Montrer que $\ln\big(-\ln|\varphi(t)|\big)$ est une fonction affine de $\ln|t|$. Quelle est sa pente ?
+3. Si les variations quotidiennes sont indépendantes et stables d'exposant $\alpha$, quelle pente trouve-t-on pour les variations mensuelles ?
+4. Si au contraire leur variance est finie, quelle est la limite de la pente quand on additionne beaucoup de jours ? Et que devient l'excès d'aplatissement ?
+5. Interpréter les résultats.
+
+**Corrigé.**
+
+1. Chaque terme a pour espérance $\varphi(t)$.
+2. $-\ln|\varphi(t)|=c^\alpha|t|^\alpha$, donc $\ln(-\ln|\varphi(t)|)=\alpha\ln|t|+\alpha\ln c$ : la pente est $\alpha$.
+3. La **même** pente $\alpha$ : la famille est stable par addition ([exercice @exr-stables]).
+4. La loi se rapproche d'une loi normale (chapitre 8) : la pente tend vers 2. L'excès d'aplatissement est divisé par le nombre de jours ([proposition @prp-cumulants]), si les jours sont indépendants et si le moment d'ordre 4 est fini.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+prix <- read.csv("donnees/indices.csv")$Francfort; jour <- 100 * diff(log(prix))
+cumul <- function(x, h) colSums(matrix(x[1:(h * (length(x) %/% h))], h))       # sommes de h jours
+pente <- function(x) {
+  z <- (x - median(x)) / sd(x); t <- seq(0.2, 1, 0.1)
+  phi <- sapply(t, function(u) abs(mean(exp(1i * u * z))))
+  unname(coef(lm(log(-log(phi)) ~ log(t)))[2])
+}
+exces <- function(x) mean((x - mean(x))^4) / mean((x - mean(x))^2)^2 - 3
+h <- c(1, 5, 20)
+round(rbind(jours = h, pente = sapply(h, function(k) pente(cumul(jour, k))),
+            exces = sapply(h, function(k) exces(cumul(jour, k))), exces_prevu = exces(jour) / h), 2)
+set.seed(1963); n <- length(jour); a <- 1.7                    # une vraie loi stable, pour comparer
+u <- runif(200 * n, -pi / 2, pi / 2); e <- rexp(200 * n)
+s <- matrix(sin(a * u) / cos(u)^(1 / a) * (cos((1 - a) * u) / e)^((1 - a) / a), n)
+round(sapply(h, function(k) median(apply(s, 2, function(x) pente(cumul(x, k))))), 2)
+#>             [,1] [,2]  [,3]
+#> jours       1.00 5.00 20.00
+#> pente       1.88 1.94  1.98
+#> exces       6.28 1.23  0.37
+#> exces_prevu 6.28 1.26  0.31
+#> [1] 1.71 1.70 1.82
+```
+
+5. La pente **monte** vers 2 : $1{,}88$ par jour, $1{,}94$ par semaine, $1{,}98$ par mois. L'excès d'aplatissement tombe de $6{,}3$ à $1{,}2$, puis à $0{,}4$, presque exactement comme prévu pour une variance finie. La dernière ligne sert de témoin : une vraie loi stable d'exposant $1{,}7$ garde une pente voisine de $1{,}7$ ; elle monte à $1{,}8$ pour les mois, parce que l'on n'en a que 92. Sur cet indice et cette période, l'hypothèse stable ne tient pas : les variations sont sauvages d'un jour à l'autre, mais elles s'assagissent en s'additionnant. Mandelbrot avait raison sur un point essentiel : la loi normale sous-estime gravement les variations **quotidiennes**.
