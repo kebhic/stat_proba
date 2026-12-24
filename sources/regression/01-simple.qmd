@@ -1,0 +1,789 @@
+# Régression simple {#sec-simple}
+
+Comment mesurer l'altitude d'un col, quand on n'a qu'une casserole et un thermomètre ? L'eau bout à 100 °C au bord de la mer, et plus tôt en montagne, parce que l'air y pèse moins. Dans les années 1840, le physicien écossais James Forbes veut remplacer le baromètre, lourd et fragile, par de l'eau bouillante. Il lui faut la relation entre les deux. Il relève 17 fois, dans les Alpes et en Écosse, la température d'ébullition et la pression de l'air [@forbes1857].
+
+::: {#fig-forbes}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=68mm,xmin=89,xmax=101.5,ymin=660,ymax=1050,xtick={90,92,...,100},ytick={700,800,900,1000},xlabel={température d'ébullition (°C)},ylabel={pression (hPa)}]
+\addplot[encre,line width=1pt,domain=89.3:101,samples=2]{-2179.68+31.8854*x};
+\addplot[only marks,mark=*,mark size=2.2pt,orange2]coordinates{(90.28,704)(90.17,704)(92.17,758.6)(92.44,767.7)(93,783.9)(93.28,790.7)(93.83,809)(93.94,812.4)(94.11,813.4)(94.06,813.1)(95.33,851.3)(95.89,899.8)(98.61,964.8)(98.11,940.1)(99.28,983.4)(99.94,1011.9)(100.11,1017.9)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les 17 mesures de Forbes, converties en unités actuelles, et leur droite des moindres carrés. $R^2=0{,}994$.
+:::
+
+L'ajustement paraît parfait. *Statistique descriptive II* a montré comment calculer cette droite. Restent trois questions. Avec d'autres mesures, on aurait eu une autre droite : **de combien** ? Que peut-on **prévoir**, et avec quelle marge ? Et la droite vaut-elle encore dans l'Himalaya, où l'on n'a rien mesuré ?
+
+Ce chapitre répond aux trois. La troisième réserve une mauvaise surprise.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le modèle}\\une droite et du bruit};
+\node[b](s) at (0,0){\textbf{Estimer}\\une moyenne pondérée};
+\node[b](r) at (5,0){\textbf{Le bruit}\\$n-2$ degrés de liberté};
+\node[b](m) at (5,-2.2){\textbf{Tester, encadrer}\\Student, encore};
+\node[b](p) at (0,-2.2){\textbf{Prévoir}\\deux marges différentes};
+\node[b](t) at (-5,-2.2){\textbf{Se méfier}\\$R^2$, variables oubliées};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. La droite est déjà connue ; on apprend ici ce qu'elle vaut.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {.reperes titre="l'invention d'une méthode"}
+**1805.** Adrien-Marie Legendre publie la « méthode des moindres quarrés », en annexe d'un livre sur les comètes [@legendre1805].
+
+**1809.** Carl Friedrich Gauss la relie aux probabilités, et affirme l'employer depuis 1795. La querelle qui suit est la plus célèbre de la statistique [@stigler1981].
+
+**1857.** Forbes publie ses mesures, et celles que le botaniste Joseph Hooker a faites dans l'Himalaya [@forbes1857].
+
+**1886.** Francis Galton observe un « retour vers la médiocrité » dans les familles. Le mot **régression** restera [@galton1886].
+
+**1929.** Holbrook Working et Harold Hotelling calculent la marge d'erreur d'une droite **entière** [@working1929].
+:::
+
+```{=latex}
+\begin{portrait}{un visage d'emprunt}{AML}{\textbf{A.-M. Legendre}\\1752–1833\\[3pt]Paris}\tcblower
+```
+
+Legendre enseigne à l'École militaire, avec Laplace. La Révolution lui prend sa petite fortune. Il participe aux travaux qui fixent la longueur du mètre, et cherche une règle pour accorder des mesures qui se contredisent. Il la trouve : rendre minimale la somme des **carrés** des erreurs. Gauss prétendra l'avoir eue avant lui, et Legendre en restera blessé. En 1824, il refuse de voter pour le candidat du gouvernement à l'Institut ; on supprime sa pension [@mactutor_legendre]. Dernière injustice : pendant longtemps, les livres ont montré comme son portrait celui d'un autre Legendre, boucher et homme politique. On ne connaît de lui qu'une caricature [@duren2009].
+
+**Dans ce chapitre.** Sa méthode, à laquelle il manquait une chose : la marge d'erreur.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le modèle {#sec-modele}
+
+En descriptive, on ajustait une droite à un nuage. Ici, on suppose qu'il **existe** une vraie droite, que l'on ne voit pas, et que les mesures s'en écartent au hasard.
+
+::: {#def-modele}
+## Modèle de régression simple
+
+On observe $n\ge3$ couples $(x_i,Y_i)$. Les $x_i$ sont des nombres connus, non tous égaux. On suppose
+$$Y_i=a+b\,x_i+\varepsilon_i,\qquad i=1,\dots,n.$$
+
+- **(H1)** Les erreurs sont centrées : $E(\varepsilon_i)=0$.
+- **(H2)** Elles ont la même variance $\sigma^2$, et ne sont pas corrélées entre elles.
+- **(H3)** Elles sont normales : $(\varepsilon_1,\dots,\varepsilon_n)$ suit $\mathcal N(0,\sigma^2 I_n)$.
+
+$x$ est la variable **explicative**, $Y$ la variable **expliquée**. Les paramètres inconnus sont $a$, $b$ et $\sigma^2$.
+:::
+
+(H1) dit que la moyenne de $Y$ est bien une droite en $x$ : $E(Y_i)=a+bx_i$. C'est l'hypothèse la plus importante, et la moins vérifiée. (H3) entraîne que les erreurs sont **indépendantes**. On ne l'utilisera que lorsqu'on ne pourra pas faire autrement.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+| Hypothèse | Ce qu'elle donne |
+|:-----------|:--------------------------------------|
+| (H1) | la droite estimée est juste en moyenne |
+| (H1) et (H2) | sa précision, et une estimation de $\sigma^2$ |
+| (H1), (H2) et (H3) | des tests et des intervalles exacts, même avec peu de données |
+
+**Et si les $x_i$ sont eux aussi le fruit du hasard ?** C'est le cas dans une enquête. On raisonne alors **à $x$ fixés** : on suppose (H1), (H2) et (H3) pour la loi des erreurs sachant les $x_i$. Un intervalle qui a 95 % de chances de réussir quels que soient les $x_i$ a aussi 95 % de chances de réussir en tout.
+
+**Linéaire en quoi ?** En $a$ et $b$, et non en $x$. Le modèle $\ln Y=a+b\ln x+\varepsilon$ est une régression linéaire : il suffit de changer les noms des colonnes.
+
+## Estimer {#sec-estimer}
+
+### Rappel
+
+On note $S_{xx}=\sum(x_i-\bar x)^2$, $S_{xY}=\sum(x_i-\bar x)(Y_i-\bar Y)$ et $S_{YY}=\sum(Y_i-\bar Y)^2$. Les estimateurs des moindres carrés minimisent $\sum(Y_i-\alpha-\beta x_i)^2$. On sait depuis *Statistique descriptive II* que
+$$\hat b=\frac{S_{xY}}{S_{xx}},\qquad\hat a=\bar Y-\hat b\,\bar x.$$
+On note $\hat Y_i=\hat a+\hat bx_i$ la valeur ajustée et $e_i=Y_i-\hat Y_i$ le **résidu**. Les résidus vérifient $\sum e_i=0$ et $\sum x_ie_i=0$.
+
+Attention à ne pas confondre : $\varepsilon_i$ est l'écart à la **vraie** droite, on ne le voit jamais ; $e_i$ est l'écart à la droite **estimée**.
+
+### La pente est une moyenne pondérée
+
+::: {#prp-poids}
+## Les poids de la pente
+
+Posons $w_i=\dfrac{x_i-\bar x}{S_{xx}}$. Alors $\sum w_i=0$, $\sum w_ix_i=1$, $\sum w_i^2=\dfrac1{S_{xx}}$, et
+$$\hat b=\sum w_iY_i=b+\sum w_i\varepsilon_i.$$
+:::
+
+::: {.proof}
+$\sum(x_i-\bar x)=0$ donne la première égalité. $\sum(x_i-\bar x)x_i=\sum(x_i-\bar x)^2=S_{xx}$ donne la deuxième. La troisième est immédiate. Ensuite, $S_{xY}=\sum(x_i-\bar x)Y_i-\bar Y\sum(x_i-\bar x)=\sum(x_i-\bar x)Y_i$, donc $\hat b=\sum w_iY_i$. On remplace $Y_i$ par $a+bx_i+\varepsilon_i$ : $\hat b=a\sum w_i+b\sum w_ix_i+\sum w_i\varepsilon_i$.
+:::
+
+Tout le chapitre tient dans cette formule. La pente estimée est la **vraie pente**, plus une moyenne pondérée des erreurs. Les points éloignés de $\bar x$ pèsent le plus.
+
+::: {#thm-precision}
+## Justesse et précision
+
+Sous (H1), $E(\hat a)=a$ et $E(\hat b)=b$ : les deux estimateurs sont sans biais. Sous (H1) et (H2),
+$$V(\hat b)=\frac{\sigma^2}{S_{xx}},\qquad V(\hat a)=\sigma^2\left(\frac1n+\frac{\bar x^2}{S_{xx}}\right),\qquad \operatorname{Cov}(\bar Y,\hat b)=0.$$
+:::
+
+::: {.proof}
+$E(\hat b)=b+\sum w_iE(\varepsilon_i)=b$. Les erreurs ne sont pas corrélées : $V(\hat b)=\sigma^2\sum w_i^2=\frac{\sigma^2}{S_{xx}}$.
+
+De même, $\bar Y=a+b\bar x+\bar\varepsilon$, et $\operatorname{Cov}(\bar Y,\hat b)=\sum\frac1n\,w_i\,\sigma^2=0$. Enfin $\hat a=\bar Y-\hat b\bar x$ a pour espérance $a+b\bar x-b\bar x=a$, et pour variance $V(\bar Y)+\bar x^2V(\hat b)$.
+:::
+
+**Comment être précis ?** L'erreur-type de $\hat b$ est $\frac\sigma{\sqrt{S_{xx}}}$. On peut réduire le bruit $\sigma$ ; prendre plus de mesures ; ou **écarter les $x$**. Forbes a eu raison de marcher : rester au même refuge ne lui aurait rien appris.
+
+## Mesurer le bruit {#sec-bruit}
+
+Il reste à estimer $\sigma^2$. Les $\varepsilon_i$ sont invisibles, mais on a les résidus.
+
+::: {#thm-loi}
+## Lois des estimateurs
+
+On pose $S^2=\dfrac1{n-2}\sum e_i^2$.
+
+1. Sous (H1) et (H2), $E(S^2)=\sigma^2$.
+2. Sous (H1), (H2) et (H3) : $\hat b$ suit $\mathcal N\left(b,\frac{\sigma^2}{S_{xx}}\right)$ ; $\dfrac{(n-2)S^2}{\sigma^2}$ suit $\chi^2_{n-2}$ ; et $\bar Y$, $\hat b$ et $S^2$ sont **indépendants**.
+:::
+
+::: {.proof}
+On change de repère dans $\mathbb R^n$, comme pour le théorème de Student. Soient les deux vecteurs
+$$u_1=\frac1{\sqrt n}(1,\dots,1),\qquad u_2=\frac1{\sqrt{S_{xx}}}(x_1-\bar x,\dots,x_n-\bar x).$$
+Ils sont de longueur 1, et orthogonaux car $\sum(x_i-\bar x)=0$. On complète par $u_3,\dots,u_n$ pour former une base orthonormée. Soit $Z_j=u_j\cdot\varepsilon$ la $j$-ième coordonnée du vecteur des erreurs.
+
+*Les erreurs dans ce repère.* On a $E(Z_j)=0$ et $\operatorname{Cov}(Z_j,Z_k)=\sigma^2\,u_j\cdot u_k$, qui vaut $\sigma^2$ si $j=k$ et 0 sinon. Sous (H3), les $Z_j$ sont de plus normaux, donc indépendants.
+
+*Les estimateurs.* $\bar Y=a+b\bar x+\frac{Z_1}{\sqrt n}$, et $\hat b=b+\sum w_i\varepsilon_i=b+\frac{Z_2}{\sqrt{S_{xx}}}$.
+
+*Les résidus.* On a $e_i=Y_i-\bar Y-\hat b(x_i-\bar x)=\varepsilon_i-\frac{Z_1}{\sqrt n}-\frac{Z_2}{\sqrt{S_{xx}}}(x_i-\bar x)$. En vecteurs, $e=\varepsilon-Z_1u_1-Z_2u_2=\sum_{j\ge3}Z_ju_j$. Donc
+$$\sum e_i^2=Z_3^2+\dots+Z_n^2.$$
+
+Il y a $n-2$ termes, d'espérance $\sigma^2$ chacun : c'est le point 1. Sous (H3), leur somme divisée par $\sigma^2$ suit $\chi^2_{n-2}$. Et $\bar Y$, $\hat b$, $S^2$ dépendent respectivement de $Z_1$, de $Z_2$ et des autres : ils sont indépendants.
+:::
+
+Les erreurs vivent dans un espace à $n$ directions. La droite en utilise **deux** : une pour le niveau, une pour la pente. Le bruit remplit les $n-2$ autres. C'est pourquoi l'on divise par $n-2$. Avec deux points, la droite passe par les deux, les résidus sont nuls, et l'on ne sait rien du bruit.
+
+## Tester et encadrer {#sec-tester}
+
+::: {#thm-tpente}
+## Student pour la pente
+
+Sous (H1), (H2) et (H3), on note $\hat\sigma_b=\dfrac S{\sqrt{S_{xx}}}$ l'**erreur-type** de $\hat b$. Alors
+$$\frac{\hat b-b}{\hat\sigma_b}\quad\text{suit la loi de Student à } n-2 \text{ degrés de liberté.}$$
+
+- L'intervalle $\hat b\pm t_{n-2}\,\hat\sigma_b$, où $t_{n-2}$ est le quantile d'ordre $0{,}975$, contient $b$ avec probabilité 95 %.
+- On rejette $H_0:b=b_0$ au niveau 5 % si $\left|\dfrac{\hat b-b_0}{\hat\sigma_b}\right|>t_{n-2}$.
+:::
+
+::: {.proof}
+$\frac{\hat b-b}{\sigma/\sqrt{S_{xx}}}$ suit $\mathcal N(0,1)$, et il est indépendant de $\frac{(n-2)S^2}{\sigma^2}$, qui suit $\chi^2_{n-2}$ ([théorème @thm-loi]). Le quotient du premier par $\sqrt{S^2/\sigma^2}$ suit, par définition, la loi de Student.
+:::
+
+Le test le plus courant est celui de $b=0$ : « $x$ est-il lié à $Y$ ? » C'est lui que les logiciels affichent. Ce n'est pas toujours la bonne question ([exercice @exr-marche]).
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-boutiques}
+## Les cinq boutiques
+
+Cinq boutiques ont dépensé en publicité $x=1,2,3,4,5$ milliers de dinars, et vendu $y=2,4,5,4,10$ milliers. La publicité est-elle liée aux ventes ?
+:::
+
+*Solution.* $\bar x=3$, $\bar y=5$, $S_{xx}=10$, $S_{xy}=(-2)(-3)+(-1)(-1)+0+(1)(-1)+(2)(5)=16$. Donc $\hat b=1{,}6$ et $\hat a=0{,}2$.
+
+| $x_i$ | 1 | 2 | 3 | 4 | 5 |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $y_i$ | 2 | 4 | 5 | 4 | 10 |
+| $\hat y_i$ | 1,8 | 3,4 | 5,0 | 6,6 | 8,2 |
+| $e_i$ | 0,2 | 0,6 | 0 | $-2{,}6$ | 1,8 |
+
+$\sum e_i^2=10{,}4$, donc $s^2=\frac{10{,}4}3=3{,}47$ et $s=1{,}86$. L'erreur-type de la pente est $\frac{1{,}86}{\sqrt{10}}=0{,}589$, et $t=\frac{1{,}6}{0{,}589}=2{,}72$. Or $t_3=3{,}18$ : **on ne rejette pas** $b=0$. L'intervalle va de $-0{,}27$ à $3{,}47$.
+
+La droite était jolie, et $R^2$ valait $0{,}71$. Mais cinq points ne suffisent pas à établir la pente.
+
+### Les mesures de Forbes
+
+Forbes avait compris que la relation n'est pas une droite. Quand la température monte régulièrement, la pression est **multipliée** : elle croît comme une exponentielle. On régresse donc $\ln P$ sur la température $T$.
+
+*À la main.* $n=17$ ; $\bar T=94{,}974$ ; moyenne de $\ln P$ : $6{,}7368$ ; $S_{xx}=163{,}72$ ; $S_{xy}=6{,}0798$ ; $\sum e_i^2=0{,}001145$. On en tire :
+$$\hat b=\frac{6{,}0798}{163{,}72}=0{,}03713,\qquad s=\sqrt{\frac{0{,}001145}{15}}=0{,}00874,\qquad\hat\sigma_b=\frac{0{,}00874}{12{,}80}=0{,}00068.$$
+Avec $t_{15}=2{,}13$, l'intervalle est $0{,}0371\pm0{,}0015$.
+
+**Que veut dire cette pente ?** Chaque degré de plus augmente la pression de $3{,}7$ %. En altitude, la pression suit à peu près $P=1\,013\,e^{-h/8\,000}$, avec $h$ en mètres : c'est la formule barométrique, que nous admettons. Donc $h=8\,000\ln\frac{1\,013}P$, et un degré de **moins** correspond à $8\,000\times0{,}0371=297$ mètres de montée, à 12 mètres près. Forbes avait trouvé 543 pieds par degré Fahrenheit, soit 298 mètres par degré Celsius [@forbes1855].
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/ebullition.csv")
+a <- d[d$lieu == "Alpes", ]
+x <- a$temperature; y <- log(a$pression); n <- length(x)
+Sxx <- sum((x - mean(x))^2)
+b <- sum((x - mean(x)) * (y - mean(y))) / Sxx
+k <- mean(y) - b * mean(x)                          # la constante
+e <- y - k - b * x
+s <- sqrt(sum(e^2) / (n - 2))
+se <- s / sqrt(Sxx)
+round(c(constante = k, pente = b, s = s, erreur_type = se, t = b / se), 5)
+round(8000 * (b + c(bas = -1, estime = 0, haut = 1) * qt(0.975, n - 2) * se), 1)
+m <- lm(log(pression) ~ temperature, data = a)      # la fonction de R
+round(coef(summary(m)), 5)
+print(round(1000 * resid(m), 1), width = 100)       # residus, en milliemes
+#>   constante       pente           s erreur_type           t
+#>     3.21004     0.03713     0.00874     0.00068    54.37518
+#>    bas estime   haut
+#>  285.4  297.1  308.7
+#>             Estimate Std. Error  t value Pr(>|t|)
+#> (Intercept)  3.21004    0.06490 49.46491        0
+#> temperature  0.03713    0.00068 54.37518        0
+#>    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16   17
+#> -5.8 -1.7 -1.3  0.6  0.7 -1.0  1.4  1.5 -3.6 -2.1 -3.3 31.3  0.0 -7.3 -5.8 -1.7 -2.1
+```
+
+La fonction `lm` retrouve nos calculs. Regardons la dernière ligne : un résidu, le douzième, vaut 31 millièmes ; aucun autre n'atteint 8. Cette mesure est suspecte. À elle seule, elle fait l'essentiel de $s$. Le chapitre 6 dira que faire de tels points.
+
+## Prévoir {#sec-prevoir}
+
+On demande la valeur en un nouveau point $x_0$. Il y a **deux** questions, qu'il ne faut pas confondre : où est la droite en $x_0$ ? et où tombera une **nouvelle mesure** ?
+
+::: {#thm-prevision}
+## Deux marges
+
+On note $\hat Y_0=\hat a+\hat bx_0$ et $h_0=\dfrac1n+\dfrac{(x_0-\bar x)^2}{S_{xx}}$. Sous (H1), (H2) et (H3) :
+
+1. l'intervalle $\hat Y_0\pm t_{n-2}\,S\sqrt{h_0}$ contient la **moyenne** $a+bx_0$ avec probabilité 95 % ;
+2. si $Y_0=a+bx_0+\varepsilon_0$ est une nouvelle observation, dont l'erreur suit $\mathcal N(0,\sigma^2)$ et ne dépend pas des précédentes, l'intervalle $\hat Y_0\pm t_{n-2}\,S\sqrt{1+h_0}$ contient $Y_0$ avec probabilité 95 %.
+:::
+
+::: {.proof}
+On écrit $\hat Y_0=\bar Y+\hat b(x_0-\bar x)$. Les deux termes ne sont pas corrélés, donc $V(\hat Y_0)=\frac{\sigma^2}n+(x_0-\bar x)^2\frac{\sigma^2}{S_{xx}}=\sigma^2h_0$. $\hat Y_0$ est normal, et indépendant de $S^2$ : on conclut comme au [théorème @thm-tpente].
+
+Pour 2, l'erreur de prévision $Y_0-\hat Y_0$ est la différence de deux variables indépendantes. Sa variance est $\sigma^2+\sigma^2h_0$.
+:::
+
+La première marge tend vers 0 quand $n$ augmente : on finit par connaître la droite. La seconde ne descend jamais sous $\pm1{,}96\,\sigma$ : le bruit de la nouvelle mesure reste. Et toutes deux s'élargissent quand on s'éloigne de $\bar x$.
+
+*À la main, pour les boutiques.* Une sixième boutique dépense 6 milliers. On prévoit $0{,}2+1{,}6\times6=9{,}8$. Ici $h_0=\frac15+\frac9{10}=1{,}1$. Pour la moyenne de telles boutiques : $9{,}8\pm3{,}18\times1{,}86\times1{,}05=9{,}8\pm6{,}2$. Pour cette boutique-là : $9{,}8\pm3{,}18\times1{,}86\times1{,}45=9{,}8\pm8{,}6$. Autant dire que l'on ne sait pas.
+
+### Prolonger
+
+Joseph Hooker a fait bouillir de l'eau plus haut que Forbes, dans l'Himalaya, jusqu'à $82{,}6$ °C. Prolongeons les deux modèles ajustés sur les **Alpes seules** : la droite de la [figure @fig-forbes], et la droite sur $\ln P$.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import csv
+import numpy as np
+with open("donnees/ebullition.csv", encoding="utf-8") as f:
+    d = [(r["lieu"], float(r["temperature"]), float(r["pression"]))
+         for r in csv.DictReader(f)]
+alpes = np.array([(t, p) for l, t, p in d if l == "Alpes"])
+haut = np.array([(t, p) for l, t, p in d if l == "Himalaya"])
+t15 = 2.1314                                            # quantile de Student, 15 ddl
+
+def ajuster(x, y):
+    n, sxx = len(x), ((x - x.mean())**2).sum()
+    b = ((x - x.mean()) * y).sum() / sxx
+    a = y.mean() - b * x.mean()
+    s = np.sqrt(((y - a - b * x)**2).sum() / (n - 2))
+    r2 = 1 - (n - 2) * s**2 / ((y - y.mean())**2).sum()
+    marge = lambda x0: t15 * s * np.sqrt(1 + 1 / n + (x0 - x.mean())**2 / sxx)
+    return a, b, r2, marge
+
+print("%-14s %6s %18s %14s" % ("modele", "R2", "Himalaya couverts", "pire erreur"))
+identite = lambda u: u
+for nom, f, inverse in (("droite", identite, identite), ("exponentielle", np.log, np.exp)):
+    a, b, r2, marge = ajuster(alpes[:, 0], f(alpes[:, 1]))
+    x0, p0 = haut.T
+    prevu = a + b * x0
+    dedans = np.abs(f(p0) - prevu) <= marge(x0)
+    ecart = inverse(prevu) - p0
+    pire = np.argmax(np.abs(ecart))
+    print("%-14s %6.4f %10d sur %d %10.1f hPa"
+          % (nom, r2, dedans.sum(), len(x0), ecart[pire]))
+#> modele             R2  Himalaya couverts    pire erreur
+#> droite         0.9944         13 sur 31      -79.3 hPa
+#> exponentielle  0.9950         31 sur 31       11.7 hPa
+```
+
+::: {#fig-himalaya}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=72mm,xmin=82,xmax=101,ymin=420,ymax=1060,xtick={85,90,95,100},ytick={500,600,...,1000},xlabel={température d'ébullition (°C)},ylabel={pression (hPa)},clip=false]
+\addplot[encre,line width=.9pt,domain=90:100.3,samples=2]{-2179.68+31.8854*x};\addplot[encre,dashed,line width=.9pt,domain=82.4:90,samples=2]{-2179.68+31.8854*x};
+\addplot[orange2,line width=1.1pt,domain=82.4:100.3,samples=40]{exp(3.21004+.0371347*x)};
+\addplot[only marks,mark=*,mark size=1.9pt,orange2]coordinates{(90.28,704)(90.17,704)(92.17,758.6)(92.44,767.7)(93,783.9)(93.28,790.7)(93.83,809)(93.94,812.4)(94.11,813.4)(94.06,813.1)(95.33,851.3)(95.89,899.8)(98.61,964.8)(98.11,940.1)(99.28,983.4)(99.94,1011.9)(100.11,1017.9)};
+\addplot[only marks,mark=*,mark size=1.9pt,bleu]coordinates{(99.33,989.2)(99,967.1)(98,947.2)(94.72,836.3)(93.67,803.5)(93.39,791.4)(93.06,779.9)(91.67,741.3)(91.33,742.6)(91.28,733.3)(90.89,731.6)(89.67,693.5)(89.78,684.5)(88.56,669.1)(88.39,660)(88.11,656.5)(87.5,639)(87.11,621.6)(86.94,626.7)(85.39,584.7)(85.56,583.2)(85.33,577.8)(84.5,574.3)(84.78,571.7)(84.5,569.5)(84,554.9)(83.56,549.8)(83.28,545.4)(83.28,539.4)(82.78,539.1)(82.56,520.7)};
+\node[font=\small,bleu,anchor=south east]at(axis cs:87.6,650){Himalaya (Hooker)};\node[font=\small,orange2,anchor=north west]at(axis cs:95.2,820){Alpes (Forbes)};
+\node[font=\small,anchor=north west]at(axis cs:84.6,505){droite prolongée};
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux modèles ajustés sur les points orange. Dans les Alpes, on ne les distingue presque pas. Dans l'Himalaya, un seul tient.
+:::
+
+Le premier modèle avait $R^2=0{,}994$. Il annonce ses prévisions avec une marge « à 95 % », et n'atteint que **13 mesures sur 31**. À $82{,}8$ °C, il se trompe de 79 hPa. Traduit en altitude, c'est une erreur de près de 1 300 mètres : de quoi se croire à $6\,300$ mètres quand on est à $5\,000$. Le second modèle réussit 31 fois sur 31.
+
+Pourtant, dans les Alpes, les deux ajustements ont presque le même $R^2$. Ce qui les sépare n'est pas dans les données de Forbes : c'est une **raison physique**. La pression de la vapeur croît comme une exponentielle de la température, à peu près. On ne prolonge pas une droite parce qu'elle passe bien ; on la prolonge parce qu'on a une raison de croire à sa forme.
+
+Une réserve, pour être juste. Nos marges sont larges à cause de la douzième mesure. Si on la retire, $s$ est divisé par trois, et le bon modèle ne couvre plus que 17 mesures sur 31. Hooker avait sans doute d'autres instruments, et ses erreurs étaient plus grandes que celles de Forbes. Une marge suppose que le **bruit** reste le même, lui aussi.
+
+## Ce que la pente ne dit pas {#sec-mefier}
+
+### Le coefficient $R^2$
+
+::: {#prp-r2}
+## $R^2$ et le test de la pente
+
+On rappelle que $R^2=1-\dfrac{\sum e_i^2}{S_{YY}}=\dfrac{\hat b^2S_{xx}}{S_{YY}}$. La statistique $T=\dfrac{\hat b}{\hat\sigma_b}$ du test de $b=0$ vérifie
+$$T^2=(n-2)\,\frac{R^2}{1-R^2}.$$
+:::
+
+::: {.proof}
+$T^2=\frac{\hat b^2S_{xx}}{S^2}$. Le numérateur vaut $R^2S_{YY}$. Le dénominateur vaut $\frac1{n-2}\sum e_i^2=\frac{(1-R^2)S_{YY}}{n-2}$.
+:::
+
+$R^2$ mesure la part expliquée, $T$ mesure la certitude. Avec 5 000 observations, un $R^2$ de $0{,}2$ % suffit pour rejeter $b=0$ : l'effet est sûr, et il explique très peu. Avec nos cinq boutiques, un $R^2$ de 71 % ne suffisait pas. Et Forbes nous a montré le pire : un $R^2$ de $0{,}994$ avec la **mauvaise courbe**. Un $R^2$ élevé ne prouve pas que le modèle est juste.
+
+### La variable oubliée
+
+::: {#prp-omise}
+## Biais de variable oubliée
+
+La vraie relation est $Y_i=a+bx_i+cz_i+\varepsilon_i$, avec $E(\varepsilon_i)=0$. On oublie $z$, et l'on régresse $Y$ sur $x$ seul. Alors
+$$E(\hat b)=b+c\,\hat d,\qquad\hat d=\frac{S_{xz}}{S_{xx}},$$
+où $\hat d$ est la pente de la régression de $z$ sur $x$.
+:::
+
+::: {.proof}
+$\hat b=\sum w_iY_i=a\sum w_i+b\sum w_ix_i+c\sum w_iz_i+\sum w_i\varepsilon_i$. Les deux premières sommes valent 0 et 1, et $\sum w_iz_i=\frac{\sum(x_i-\bar x)z_i}{S_{xx}}=\hat d$.
+:::
+
+L'erreur ne diminue pas quand $n$ augmente. Elle ne disparaît que si $c=0$ (la variable ne compte pas) ou si $\hat d=0$ (elle n'est pas liée à $x$). C'est ce que garantit, en moyenne, un tirage au sort de $x$.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {.attention titre="lier n'est pas causer"}
+« Un point de plus de $x$ s'accompagne de $\hat b$ points de plus de $Y$ » : la régression dit cela. « Si j'**augmente** $x$ d'un point, $Y$ augmentera de $\hat b$ » : elle ne le dit pas, sauf si $x$ a été fixé par l'expérimentateur ou tiré au sort. Faire bouillir l'eau plus fort ne change pas la pression de l'atmosphère.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.application titre="le salaire et le diplôme, le neurone linéaire"}
+**En économétrie.** On régresse le logarithme du salaire sur les années d'études. On trouve souvent autour de 10 % par année. Mais les plus doués étudient peut-être plus longtemps, **et** gagneraient plus sans cela. Avec $z$ le talent, $c>0$ et $\hat d>0$ : le rendement des études serait surestimé. Toute l'économétrie est une lutte contre le terme $c\,\hat d$ : ajouter des variables (chapitre 2), tirer au sort, ou trouver une source de variation de $x$ qui ne dépend pas de $z$.
+
+**En intelligence artificielle.** Un **neurone linéaire** à une entrée calcule $ax+b$, et l'on règle ses deux poids par descente de gradient sur la somme des carrés. Il arrive exactement à $\hat a$ et $\hat b$. Un réseau en ajoute des millions, mais garde le problème de Forbes : hors des données d'entraînement, deux modèles aussi bons l'un que l'autre peuvent donner des réponses très différentes. Avant tout modèle compliqué, on ajuste une régression : c'est la **référence** à battre.
+:::
+
+```{=latex}
+\Needspace{25\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Question | Réponse |
+|:--------------------------|:-----------------------------------|
+| Quelle est la pente ? | $\hat b=\frac{S_{xY}}{S_{xx}}$ |
+| Quelle est la constante ? | $\hat a=\bar Y-\hat b\bar x$ |
+| Quel est le bruit ? | $S^2=\frac1{n-2}\sum e_i^2=\frac{S_{YY}-\hat b^2S_{xx}}{n-2}$ |
+| Quelle est l'erreur-type de la pente ? | $\hat\sigma_b=\frac S{\sqrt{S_{xx}}}$ |
+| La pente vaut-elle $b_0$ ? | $\frac{\hat b-b_0}{\hat\sigma_b}$, Student à $n-2$ degrés |
+| Où est la droite en $x_0$ ? | $\hat Y_0\pm t\,S\sqrt{\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}}$ |
+| Où tombera une nouvelle mesure ? | $\hat Y_0\pm t\,S\sqrt{1+\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}}$ |
+
+::: {.retenir titre="avant de croire une droite"}
+**1.** Dessiner les points, puis les **résidus** : une courbe cachée s'y voit mieux. **2.** Donner la pente avec son unité et son intervalle. **3.** Choisir la bonne marge : la moyenne, ou une nouvelle observation. **4.** Ne pas prolonger hors des données, sauf si une loi connue le justifie. **5.** Se demander ce que l'on a **oublié**.
+:::
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer
+
+::: {#exr-atelier}
+## Un atelier
+
+Vingt employés : $x$ est l'ancienneté en années, $y$ le nombre de pièces par jour. $\bar x=10$ ; $\bar y=50$ ; $S_{xx}=80$ ; $S_{xy}=240$ ; $S_{yy}=1\,000$.
+
+1. Calculer la droite, puis $s$.
+2. Donner l'intervalle à 95 % de la pente ($t_{18}=2{,}10$). Tester $b=0$.
+3. Calculer $R^2$ et vérifier la [proposition @prp-r2].
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\hat b=3$ ; $\hat a=20$. $\sum e_i^2=1\,000-9\times80=280$ ; $s^2=\frac{280}{18}=15{,}6$ ; $s=3{,}94$.
+2. Erreur-type : $\frac{3{,}94}{\sqrt{80}}=0{,}441$. Intervalle : $3\pm0{,}93$. $T=6{,}8$ : on rejette.
+3. $R^2=\frac{720}{1\,000}=0{,}72$. $18\times\frac{0{,}72}{0{,}28}=46{,}3=6{,}8^2$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-atelier2}
+## Un nouvel employé
+
+On garde les données de l'exercice précédent.
+
+1. Prévoir la production moyenne des employés qui ont 12 ans d'ancienneté, avec un intervalle à 95 %.
+2. Prévoir celle d'**un** employé qui a 12 ans d'ancienneté.
+3. Pour laquelle des deux questions serait-il utile d'observer 2 000 employés ?
+:::
+
+::: {.proof}
+**Corrigé.** $\hat y_0=56$ et $h_0=\frac1{20}+\frac4{80}=0{,}10$.
+
+1. $56\pm2{,}10\times3{,}94\sqrt{0{,}10}=56\pm2{,}6$.
+2. $56\pm2{,}10\times3{,}94\sqrt{1{,}10}=56\pm8{,}7$.
+3. Pour la première, la marge serait environ dix fois plus petite. Pour la seconde, elle resterait proche de $1{,}96\times3{,}94=7{,}7$ : les employés diffèrent entre eux.
+:::
+
+::: {#exr-plan}
+## Où placer ses mesures ?
+
+On peut faire 10 essais avec $x$ entre 0 et 10. Plan A : dix valeurs à intervalles réguliers, de 0 à 10. Plan B : cinq essais en 0 et cinq en 10.
+
+1. Calculer $S_{xx}$ pour chaque plan. (Pour les entiers de 1 à 10, la somme des carrés des écarts à la moyenne vaut $82{,}5$.)
+2. Comparer les erreurs-types de la pente.
+3. Quel est le défaut du plan B ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. A : le pas est $\frac{10}9$, donc $S_{xx}=\frac{100}{81}\times82{,}5=102$. B : $10\times5^2=250$.
+2. Le rapport est $\sqrt{\frac{250}{102}}=1{,}57$ : le plan B est une fois et demie plus précis, avec le même travail.
+3. Il ne permet pas de voir si la relation est une droite. Entre 0 et 10, on ne sait rien. Forbes aurait manqué sa courbe.
+:::
+
+::: {#exr-marche}
+## Suivre le marché
+
+Sur 60 mois, on régresse le rendement d'une action sur celui de la bourse : $\hat y=0{,}4+1{,}25\,x$ (en %), avec des erreurs-types $0{,}30$ et $0{,}11$.
+
+1. Tester $b=0$ ($t_{58}=2{,}00$). Le résultat est-il intéressant ?
+2. Une action « de même risque que le marché » a $b=1$. Tester cette hypothèse.
+3. L'action rapporte-t-elle plus que ne le justifie son risque, c'est-à-dire a-t-on $a>0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $T=\frac{1{,}25}{0{,}11}=11{,}4$ : on rejette. C'est sans intérêt : presque toutes les actions suivent un peu le marché.
+2. $T=\frac{0{,}25}{0{,}11}=2{,}27>2$ : on rejette. L'action amplifie les mouvements du marché ; l'intervalle va de $1{,}03$ à $1{,}47$.
+3. $T=\frac{0{,}4}{0{,}30}=1{,}33$ : rien ne l'établit.
+:::
+
+::: {#exr-t2r2}
+## De $T$ à $R^2$
+
+Deux articles annoncent $T=2{,}5$ pour leur pente. Le premier a 52 observations, le second 5 002.
+
+1. Retrouver $R^2$ dans les deux cas.
+2. Lequel des deux modèles permet de mieux prévoir un cas particulier ?
+:::
+
+::: {.proof}
+**Corrigé.** De $T^2=(n-2)\frac{R^2}{1-R^2}$, on tire $R^2=\frac{T^2}{T^2+n-2}$.
+
+1. $\frac{6{,}25}{56{,}25}=0{,}111$ ; $\frac{6{,}25}{5\,006{,}25}=0{,}001$.
+2. Aucun ne prévoit bien. Le premier explique 11 % de la variance ; le second, un millième : pour un cas particulier, il n'apprend rien. Pourtant, les étoiles du tableau sont les mêmes.
+:::
+
+### Interpréter
+
+::: {#exr-engel}
+## La nourriture est-elle un luxe ?
+
+Sur 235 ménages belges du XIX^e^ siècle, on régresse le logarithme de la dépense de nourriture sur celui du revenu. Pente : $0{,}856$ ; erreur-type : $0{,}0203$.
+
+1. Donner l'intervalle à 95 %, et dire en une phrase ce que mesure la pente.
+2. Un bien est « de luxe » si son élasticité dépasse 1, « nécessaire » si elle est entre 0 et 1. Quel test faut-il faire ? Conclure.
+3. Un logiciel affiche $T=42$. À quelle question répond-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}856\pm0{,}040$. Un revenu plus élevé de 1 % s'accompagne d'une dépense plus élevée de $0{,}86$ %.
+2. $H_0:b=1$. $T=\frac{0{,}856-1}{0{,}0203}=-7{,}1$ : on rejette nettement. La nourriture est un bien nécessaire : c'est la **loi d'Engel**, que l'on avait seulement lue en descriptive.
+3. À « $b=0$ ? », c'est-à-dire : « les riches dépensent-ils autant que les pauvres pour manger ? » Personne ne se le demandait.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-concours}
+## Le concours qui ne sert à rien
+
+Une école recrute sur concours. Elle ne garde que les meilleurs. Un an plus tard, elle régresse les résultats scolaires sur la note du concours, et trouve $R^2=0{,}08$. Le directeur veut supprimer le concours.
+
+1. On suppose que, pour **tous** les candidats, $b=1$, $\sigma=10$ et que les notes ont un écart-type de 10. Quelle est la part de variance expliquée ?
+2. Parmi les seuls admis, l'écart-type des notes est 3. Refaire le calcul.
+3. Conseiller le directeur.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{b^2s_x^2}{b^2s_x^2+\sigma^2}=\frac{100}{200}=0{,}5$.
+2. $\frac9{109}=0{,}08$.
+3. La pente et le bruit sont les mêmes. Seule l'**étendue** des notes a changé. $R^2$ dépend des $x$ que l'on observe ; il ne mesure pas la qualité du concours. Si le concours était inutile, il faudrait le montrer sur des élèves admis sans lui.
+:::
+
+::: {#exr-sprint}
+## La course de 2156
+
+En 2004, des chercheurs publient dans la revue *Nature* deux droites : le temps des vainqueurs du 100 mètres olympique, hommes et femmes, selon l'année. Celle des femmes descend plus vite. Prolongées, elles se croisent aux Jeux de 2156 [@tatem2004].
+
+1. Les données s'arrêtent en 2004. Que devient la marge de prévision en 2156 ?
+2. La formule du [théorème @thm-prevision] tient-elle compte de tout le risque ?
+3. Que prédit la droite des femmes pour une année très lointaine ? Qu'en conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle grandit avec $(x_0-\bar x)^2$ : la prévision se fait à une distance plus grande que toute la durée observée.
+2. Non. Elle suppose que la droite reste **vraie**. C'est l'erreur principale, et aucune formule ne la chiffre à partir des seules données. C'est la leçon de l'Himalaya.
+3. Un temps nul, puis négatif. La relation est donc forcément courbe : les progrès ralentissent. Une droite peut être très bonne sur un siècle, et absurde sur trois.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:----------------------------|
+| [-@exr-extremites] | Deux points seulement | Une droite honnête, mais imprécise |
+| [-@exr-mv] | Vraisemblance | Pourquoi des carrés ? |
+| [-@exr-correlation] | Test de corrélation | Le même test, dans les deux sens |
+| [-@exr-setif] | Prévision inverse | À quelle température bout l'eau à Sétif ? |
+| [-@exr-bande] | Bande de confiance | Encadrer toute la droite d'un coup |
+
+::: {#exr-extremites}
+## Relier les extrémités
+
+On estime la pente par $\tilde b=\dfrac{Y_n-Y_1}{x_n-x_1}$.
+
+1. Montrer que $\tilde b$ est sans biais sous (H1), et calculer sa variance sous (H2).
+2. Comparer à $\hat b$ quand $x_i=i$, pour $n=5$ puis $n=100$. (On rappelle que $S_{xx}=\frac{n(n^2-1)}{12}$.)
+3. Dans quel cas les deux estimateurs sont-ils égaux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $E(\tilde b)=\frac{b(x_n-x_1)}{x_n-x_1}=b$ ; $V(\tilde b)=\frac{2\sigma^2}{(x_n-x_1)^2}$.
+2. $n=5$ : $\frac2{16}=0{,}125$ contre $\frac1{10}=0{,}100$. $n=100$ : $\frac2{99^2}=0{,}000204$ contre $\frac1{83\,325}=0{,}000012$. La variance est 17 fois plus grande : on a jeté 98 mesures.
+3. Quand $n=3$ et que $x_2$ est au milieu : le point central a alors un poids nul. Le chapitre 4 montrera qu'aucun estimateur linéaire sans biais ne fait mieux que $\hat b$.
+:::
+
+::: {#exr-mv}
+## Pourquoi des carrés ?
+
+1. Sous (H1), (H2) et (H3), écrire la log-vraisemblance de $(a,b,\sigma^2)$, et montrer que l'on retrouve les moindres carrés.
+2. Quel est l'estimateur du maximum de vraisemblance de $\sigma^2$ ? Est-il biaisé ?
+3. Quel critère obtient-on si les erreurs suivent la loi de Laplace, de densité $\frac1{2\lambda}e^{-|u|/\lambda}$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ell=-\frac n2\ln(2\pi\sigma^2)-\frac1{2\sigma^2}\sum(Y_i-a-bx_i)^2$. À $\sigma^2$ fixé, on maximise $\ell$ en rendant la somme des carrés minimale.
+2. En annulant la dérivée : $\frac1n\sum e_i^2=\frac{n-2}nS^2$. Il est trop petit en moyenne.
+3. On minimise $\sum|Y_i-a-bx_i|$, la somme des écarts **absolus**. Le carré de Legendre correspond à la loi de Gauss ; un autre bruit demande un autre critère.
+:::
+
+::: {#exr-correlation}
+## Dans les deux sens
+
+1. Montrer que la statistique du test de $b=0$ s'écrit $T=\dfrac{r\sqrt{n-2}}{\sqrt{1-r^2}}$, où $r$ est la corrélation.
+2. En déduire que tester la pente de $y$ en $x$ ou celle de $x$ en $y$ donne le même $T$.
+3. Pour les 48 wilayas en 2008, la corrélation entre urbanisation et analphabétisme est $-0{,}499$. Conclure ($t_{46}=2{,}01$).
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $R^2=r^2$, et $T$ a le signe de $\hat b$, donc de $r$. On applique la [proposition @prp-r2].
+2. $r$ ne change pas quand on échange $x$ et $y$.
+3. $T=\frac{-0{,}499\times6{,}78}{0{,}867}=-3{,}9$ : on rejette. Mais les 48 wilayas ne sont pas un échantillon : on les a **toutes**. Le test répond à une question plus subtile : un lien de cette force pourrait-il venir d'un bruit pur, si les wilayas étaient des tirages d'un même modèle ?
+:::
+
+::: {#exr-setif}
+## À quelle température l'eau bout-elle à Sétif ?
+
+Sétif est à environ 1 100 mètres. On utilise la droite de Forbes : $\ln P=3{,}210+0{,}03713\,T$, avec $s=0{,}00874$.
+
+1. Calculer la pression par la formule barométrique, puis la température $\hat T$.
+2. Une erreur $\varepsilon$ sur $\ln P$ se traduit par une erreur $\frac\varepsilon b$ sur $T$. En déduire une marge approchée à 95 %, en négligeant l'erreur sur $\hat b$.
+3. Avec un thermomètre, on mesure $T$ et l'on cherche l'altitude. À combien de mètres près la connaît-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln P=\ln1\,013-\frac{1\,100}{8\,000}=6{,}921-0{,}1375=6{,}783$, soit 883 hPa. $\hat T=\frac{6{,}783-3{,}210}{0{,}03713}=96{,}2$ °C.
+2. $\frac s{\hat b}=0{,}235$ °C. Avec $\sqrt{1+h_0}\approx1{,}03$, la marge est $2{,}13\times0{,}235\times1{,}03=0{,}5$ °C.
+3. $8\,000\times0{,}00874\times2{,}13\times1{,}03\approx150$ mètres. Pas mal, pour une casserole.
+:::
+
+::: {#exr-bande}
+## Encadrer toute la droite
+
+Le [théorème @thm-prevision] encadre la droite en **un** point choisi d'avance. On cherche une marge valable pour **tous** les $x_0$ à la fois. On garde les notations du [théorème @thm-loi].
+
+1. Montrer que $\hat Y_0-(a+bx_0)=Z_1\,\alpha+Z_2\,\beta$, avec $\alpha=\frac1{\sqrt n}$, $\beta=\frac{x_0-\bar x}{\sqrt{S_{xx}}}$, et que $\alpha^2+\beta^2=h_0$.
+2. En déduire que $\dfrac{(\hat Y_0-a-bx_0)^2}{S^2h_0}\le\dfrac{Z_1^2+Z_2^2}{S^2}$ pour tout $x_0$.
+3. Quelle est la loi de $\frac{Z_1^2+Z_2^2}{2S^2}$ ? Conclure, et comparer à $t_{15}=2{,}13$ pour Forbes (quantile à 95 % de $F_{2,15}$ : $3{,}68$).
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\hat Y_0=\bar Y+\hat b(x_0-\bar x)$, et l'on remplace $\bar Y$ et $\hat b$ par leurs expressions. $\alpha^2+\beta^2=\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}$.
+2. Inégalité de Cauchy et Schwarz : $(Z_1\alpha+Z_2\beta)^2\le(Z_1^2+Z_2^2)(\alpha^2+\beta^2)$.
+3. $F_{2,n-2}$. Avec probabilité 95 %, la droite **entière** est dans la bande $\hat Y_0\pm\sqrt{2F}\,S\sqrt{h_0}$. Pour Forbes, $\sqrt{2\times3{,}68}=2{,}71$ au lieu de $2{,}13$ : la bande est 27 % plus large. C'est le résultat de Working et Hotelling.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. $e_i$ et $\varepsilon_i$ sont la même chose.
+2. $\hat b$ est sans biais même si les erreurs ne sont pas normales.
+3. Pour mieux estimer la pente, il faut resserrer les $x_i$ autour de leur moyenne.
+4. On divise $\sum e_i^2$ par $n-2$ parce que l'on a estimé deux coefficients.
+5. Avec une infinité de données, on prévoit exactement une nouvelle observation.
+6. Un $R^2$ de $0{,}99$ prouve que la relation est une droite.
+7. Oublier une variable qui n'est pas liée à $x$ ne biaise pas la pente.
+8. Le test de $b=0$ répond toujours à la bonne question.
+
+**Corrigé.** 1. Faux : l'un est l'écart à la droite estimée, l'autre à la vraie. 2. Vrai : (H1) suffit. 3. Faux : il faut les écarter. 4. Vrai. 5. Faux : il reste le bruit $\varepsilon_0$. 6. Faux : Forbes. 7. Vrai : $\hat d=0$. 8. Faux : souvent, c'est $b=1$ qui intéresse.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On a mesuré le rendement d'une parcelle ($y$, en quintaux) selon la dose d'engrais ($x$, en kg), sur 12 parcelles. $\bar x=5$ ; $\bar y=40$ ; $S_{xx}=50$ ; $S_{xy}=150$ ; $S_{yy}=610$. On donne $t_{10}=2{,}23$.
+
+1. Calculer la droite, $s$ et $R^2$. (6 points)
+2. Donner l'intervalle à 95 % de la pente. (5 points)
+3. Prévoir le rendement d'une parcelle qui reçoit 7 kg, avec sa marge. (6 points)
+4. Les doses allaient de 2 à 8 kg. Que dire de 20 kg ? (3 points)
+
+**Corrigé.** 1. $\hat b=3$ ; $\hat a=25$ ; $\sum e_i^2=160$ ; $s=4$ ; $R^2=0{,}74$. 2. $\frac4{\sqrt{50}}=0{,}566$ ; $3\pm1{,}26$. 3. $46\pm2{,}23\times4\sqrt{1+\frac1{12}+\frac4{50}}=46\pm9{,}6$. 4. Rien : trop d'engrais finit par brûler la plante, et la relation se courbe.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Une usine relève pendant 27 mois sa production $x$ (en tonnes) et son coût $y$ (en milliers de dinars). $\bar x=20$ ; $\bar y=500$ ; $S_{xx}=400$ ; $S_{xy}=6\,000$ ; $S_{yy}=115\,000$ ; $t_{25}=2{,}06$.
+
+1. Estimer le coût fixe et le coût marginal. (2 points)
+2. Donner l'intervalle à 95 % du coût marginal. (2 points)
+3. Le directeur affirme qu'une tonne de plus coûte 12 000 dinars. Tester. (2 points)
+4. Prévoir le coût d'un mois à 30 tonnes, avec sa marge. (2 points)
+
+**Exercice 2 (6 points).** On fait trois mesures, en $x=-1$, $0$ et $1$. On suppose (H1), (H2) et (H3).
+
+1. Exprimer $\hat a$ et $\hat b$ avec $Y_1$, $Y_2$, $Y_3$, et donner leurs variances. (3 points)
+2. Montrer que $S^2=\frac{(Y_1-2Y_2+Y_3)^2}6$. (2 points)
+3. Quelle est l'utilité de $Y_2$ ? (1 point)
+
+**Exercice 3 (6 points).** Sur 500 salariés, on trouve $\ln(\text{salaire})=1{,}2+0{,}09\times\text{années d'études}$, avec une erreur-type de $0{,}01$ pour la pente et $R^2=0{,}14$.
+
+1. Interpréter la pente. Donner son intervalle à 95 %. (2 points)
+2. « $R^2$ est faible, donc les études ne comptent pas. » Répondre. (2 points)
+3. Le milieu familial favorise à la fois les études et le salaire. Dans quel sens la pente est-elle biaisée ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\hat b=15$ ; $\hat a=200$ : 200 000 dinars fixes, 15 000 par tonne. 2. $\sum e_i^2=25\,000$ ; $s=31{,}6$ ; erreur-type $\frac{31{,}6}{20}=1{,}58$ ; $15\pm3{,}3$. 3. $T=\frac3{1{,}58}=1{,}90<2{,}06$ : on ne rejette pas ; 12 est dans l'intervalle. 4. $650\pm2{,}06\times31{,}6\sqrt{1+\frac1{27}+\frac{100}{400}}=650\pm74$.
+
+*Exercice 2.* 1. $\hat a=\bar Y$, de variance $\frac{\sigma^2}3$ ; $\hat b=\frac{Y_3-Y_1}2$, de variance $\frac{\sigma^2}2$. 2. Les résidus sont $\frac{Y_1-2Y_2+Y_3}6$ fois $(1,-2,1)$ ; la somme de leurs carrés est $\frac{(Y_1-2Y_2+Y_3)^2}{36}\times6$, et $n-2=1$. 3. $Y_2$ n'entre pas dans la pente, mais sans elle on ne saurait rien du bruit.
+
+*Exercice 3.* 1. Une année de plus s'accompagne d'un salaire plus élevé de 9 % environ ; $0{,}09\pm0{,}02$. 2. $T=9$ : le lien est très bien établi. Un $R^2$ faible dit que les salaires dépendent aussi de beaucoup d'autres choses. 3. $c>0$ et $\hat d>0$ : la pente est surestimée.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la richesse et le nombre d'enfants {.unnumbered}
+
+Les Nations unies donnent, pour 199 pays ou territoires vers 2010, le nombre moyen d'enfants par femme et le produit intérieur brut par habitant, en dollars [@alr4]. On pose $y=\ln(\text{enfants})$ et $x=\ln(\text{PIB})$. On donne : $\bar x=8{,}464$ ; $\bar y=0{,}9122$ ; $S_{xx}=480{,}5$ ; $S_{xy}=-99{,}53$ ; $S_{yy}=39{,}20$ ; $t_{197}=1{,}97$.
+
+1. Calculer la droite, $s$, et l'intervalle à 95 % de la pente. L'interpréter.
+2. Calculer $R^2$. Que reste-t-il à expliquer ?
+3. En Algérie, le PIB par habitant était de 4 473 dollars ($x_0=8{,}406$). Combien d'enfants prévoit-on ? Donner l'intervalle pour la moyenne des pays de même richesse, puis pour un pays particulier.
+4. On observait $2{,}14$ enfants en Algérie. L'Algérie est-elle une exception ?
+5. « Si l'Algérie double son PIB, la fécondité baissera de 13 %. » D'où vient ce chiffre ? Que penser de la phrase ?
+6. Les 199 pays sont-ils un échantillon ? Leurs erreurs sont-elles indépendantes ?
+
+**Corrigé.**
+
+1. $\hat b=\frac{-99{,}53}{480{,}5}=-0{,}2071$ ; $\hat a=0{,}9122+0{,}2071\times8{,}464=2{,}665$. $\sum e_i^2=39{,}20-0{,}2071\times99{,}53=18{,}58$ ; $s=\sqrt{\frac{18{,}58}{197}}=0{,}307$ ; erreur-type $\frac{0{,}307}{21{,}92}=0{,}0140$. Intervalle : $-0{,}207\pm0{,}028$. Un pays 10 % plus riche a en moyenne 2 % d'enfants en moins par femme.
+2. $R^2=\frac{20{,}62}{39{,}20}=0{,}53$. L'autre moitié tient à la scolarisation des filles, à la santé, à la culture, aux politiques.
+3. $\hat y_0=2{,}665-0{,}2071\times8{,}406=0{,}924$, soit $e^{0{,}924}=2{,}52$ enfants. $h_0\approx\frac1{199}=0{,}0050$. Moyenne : $0{,}924\pm1{,}97\times0{,}307\times0{,}071=0{,}924\pm0{,}043$, soit de $2{,}41$ à $2{,}63$. Un pays : $0{,}924\pm0{,}607$, soit de $1{,}37$ à $4{,}62$.
+4. Non : $2{,}14$ est au milieu de l'intervalle pour un pays. Il est sous la **moyenne** des pays de même richesse, mais les pays diffèrent beaucoup entre eux. C'est la seconde marge qu'il fallait regarder.
+5. $2^{-0{,}2071}=0{,}866$ : la droite baisse de 13 % quand le PIB double. Mais elle compare des pays **différents** à une même date. Elle ne dit pas ce qui arrive à un pays qui s'enrichit, et l'enrichissement n'agit peut-être pas lui-même : la scolarisation des filles est une variable oubliée.
+6. Non : ce sont presque tous les pays. Les intervalles supposent que l'on imagine un modèle qui les aurait produits. Et les voisins se ressemblent : les erreurs sont sans doute liées par région, ce qui rend nos marges trop optimistes.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+p <- read.csv("donnees/pays.csv")
+m <- lm(log(fecondite) ~ log(pib), data = p)
+round(cbind(coef(summary(m))[, 1:3], confint(m)), 4)
+c(R2 = round(summary(m)$r.squared, 3), s = round(summary(m)$sigma, 3))
+dz <- p[p$pays == "Algeria", ]
+rbind(moyenne = exp(predict(m, dz, interval = "confidence"))[1, ],
+      un_pays = exp(predict(m, dz, interval = "prediction"))[1, ])
+e <- setNames(resid(m), p$pays)
+round(c(Algerie = e[["Algeria"]], sort(e)[1:3], rev(sort(e))[1:3]), 2)
+round(sort(tapply(e, p$region, mean)), 2)              # residu moyen par region
+#>             Estimate Std. Error  t value   2.5 %  97.5 %
+#> (Intercept)   2.6655     0.1206  22.1083  2.4277  2.9033
+#> log(pib)     -0.2071     0.0140 -14.7851 -0.2348 -0.1795
+#>    R2     s
+#> 0.526 0.307
+#>              fit      lwr      upr
+#> moyenne 2.519964 2.413991 2.630589
+#> un_pays 2.519964 1.373105 4.624715
+#>                Algerie Bosnia and Herzegovina                Moldova
+#>                  -0.16                  -0.80                  -0.76
+#>            North Korea      Equatorial Guinea                 Angola
+#>                  -0.69                   0.96                   0.70
+#>                 Zambia
+#>                   0.65
+#>        Europe          Asia     Caribbean    Latin Amer        Africa
+#>         -0.18         -0.11         -0.06         -0.03          0.18
+#> North America       Oceania NorthAtlantic
+#>          0.19          0.22          0.30
+```
+
+L'ordinateur confirme les calculs. Le résidu de l'Algérie est faible. Les plus grands sont ceux de la Guinée équatoriale et de l'Angola : des pays producteurs de pétrole, où la richesse moyenne dit mal comment vit la population.
+
+La dernière ligne répond à la question 6. Si les erreurs étaient indépendantes, les moyennes par région seraient proches de zéro. Or l'Europe est en dessous, l'Afrique et l'Océanie au-dessus. Une variable manque. Il faut donc en mettre **plusieurs** : c'est l'objet du chapitre 2.
