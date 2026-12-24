@@ -1,0 +1,817 @@
+# Analyse des résidus et points influents {#sec-residus}
+
+Novembre 2000, élection présidentielle en Floride. L'État compte 67 comtés. Un petit candidat, Patrick Buchanan, y obtient en général d'autant plus de voix que le comté est grand et vote pour George Bush. Sauf dans un comté, Palm Beach : 3 407 voix [@alr4].
+
+::: {#fig-floride}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=74mm,xmin=0,xmax=310,ymin=0,ymax=3800,xtick={0,100,200,300},ytick={0,1000,2000,3000},xlabel={voix pour Bush (milliers)},ylabel={voix pour Buchanan},clip=false]
+\addplot[only marks,mark=*,mark size=1.6pt,encre!75]coordinates{(34.06,262)(5.61,73)(38.64,248)(5.413,65)(115.2,570)(177.3,789)(2.873,90)(35.42,182)(29.74,270)(41.74,186)(60.43,122)(10.96,89)(289.5,561)(4.256,36)(2.698,29)(152.1,650)(73.03,504)(12.61,83)(2.448,33)(4.75,39)(3.3,29)(1.84,9)(3.546,71)(2.153,24)(3.764,30)(4.743,22)(30.65,242)(20.2,99)(177,836)(4.985,76)(28.63,105)(9.138,102)(2.481,29)(1.669,10)(49.96,289)(106.1,305)(39.05,282)(6.86,67)(1.316,39)(3.038,29)(57.95,272)(55.13,563)(33.86,108)(16.06,47)(16.4,90)(52.04,267)(5.058,43)(134.5,446)(26.22,145)(68.58,570)(184.3,1010)(90.1,538)(13.44,147)(39.5,229)(34.7,124)(36.25,311)(83.1,305)(75.29,194)(12.13,114)(8.014,108)(4.051,27)(2.326,26)(82.21,396)(4.511,46)(12.18,120)(4.983,88)};
+\addplot[only marks,mark=*,mark size=2.8pt,orange2]coordinates{(152.8,3407)};\node[font=\small,orange2,anchor=west]at(axis cs:157,3407){Palm Beach};
+\node[font=\small,anchor=north]at(axis cs:289,520){Dade};
+\addplot[orange2,line width=1pt]coordinates{(0,45)(300,1520)};\addplot[bleu,line width=1pt]coordinates{(0,66)(300,1110)};
+\node[font=\small,orange2,anchor=south east]at(axis cs:283,1460){avec les 67 comtés};\node[font=\small,bleu,anchor=north west]at(axis cs:300,1200){sans};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les 67 comtés de Floride. Un seul point fait tourner la droite de tous les autres.
+:::
+
+Trois questions se posent. Ce point est-il **vraiment** anormal, ou faut-il bien qu'il y en ait un plus haut que les autres ? Que **change**-t-il au résultat ? Et que faut-il en **faire** ?
+
+La même figure cache un second problème. À droite, Dade est loin sous la ligne, et les petits comtés s'entassent à gauche. Peut-être que la droite elle-même est une mauvaise idée. Les résidus répondent aux deux questions.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Les résidus}\\quatre portraits};
+\node[b](s) at (0,0){\textbf{Un point de moins}\\sans rien recalculer};
+\node[b](r) at (5,0){\textbf{L'influence}\\écart et levier};
+\node[b](m) at (5,-2.2){\textbf{Des tests}\\courbe, éventail, vagues};
+\node[b](p) at (0,-2.2){\textbf{Corriger}\\l'erreur ou l'échelle};
+\node[b](t) at (-5,-2.2){\textbf{Résister}\\la méthode de Huber};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Regarder, mesurer, puis décider.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.reperes titre="regarder ce qui reste"}
+**1950.** James Durbin et Geoffrey Watson testent si les erreurs se suivent dans le temps [@durbinwatson1950].
+
+**1963.** Frank Anscombe et John Tukey font de l'examen des résidus une étape normale du calcul [@anscombetukey1963].
+
+**1964.** George Box et David Cox choisissent l'échelle de $Y$ avec les données [@boxcox1964]. Peter Huber propose un estimateur qui résiste aux valeurs aberrantes [@huber1964].
+
+**1977.** Dennis Cook mesure l'influence d'une observation par un seul nombre [@cook1977].
+
+**1980.** David Belsley, Edwin Kuh et Roy Welsch rassemblent ces outils dans un livre [@belsley1980].
+:::
+
+```{=latex}
+\begin{portrait}{quatre dessins, une seule droite}{FA}{\textbf{Frank Anscombe}\\1918–2001\\[3pt]Cambridge, Princeton, Yale}\tcblower
+```
+
+Frank Anscombe étudie les mathématiques à Cambridge. Pendant la guerre, il travaille au ministère britannique de l'Approvisionnement, sur les armes antiaériennes. En 1956, il part pour Princeton, où il épouse la sœur de la femme de John Tukey. En 1963, il fonde le département de statistique de Yale [@yale_anscombe; @wiki_anscombe]. Dix ans plus tard, il publie quatre petits jeux de données qui ont la même droite, le même $R^2$ et les mêmes tests, et qui n'ont rien en commun quand on les dessine [@anscombe1973]. Son message : un ordinateur doit faire les calculs **et** les graphiques.
+
+**Dans ce chapitre.** L'idée que les résidus sont des données, et qu'il faut les regarder.
+
+```{=latex}
+\end{portrait}
+```
+
+## Lire les résidus {#sec-lire6}
+
+### Un résidu n'est pas une erreur
+
+Les hypothèses portent sur les erreurs $\varepsilon_i$, que l'on ne voit pas. On ne voit que les résidus, $e=MY=M\varepsilon$. Même si toutes les hypothèses sont vraies, les résidus n'ont pas la même variance, et ils sont liés :
+$$V(e_i)=\sigma^2(1-h_{ii}),\qquad\operatorname{Cov}(e_i,e_j)=-\sigma^2h_{ij}\quad(i\ne j).$$
+C'est la [proposition @prp-levier]. Un point de fort levier attire la droite : son résidu est petit **parce qu'**il est influent. Il faut donc corriger. On note désormais $h_i$ pour $h_{ii}$, et l'on suppose $h_i<1$.
+
+::: {#def-standard}
+## Résidu standardisé
+
+$$r_i=\frac{e_i}{S\sqrt{1-h_i}}.$$
+:::
+
+Si le modèle est juste, les $r_i$ ont tous à peu près la même dispersion, proche de 1. La plupart sont entre $-2$ et $2$.
+
+### Quatre portraits
+
+On dessine les résidus en fonction des valeurs ajustées $\hat Y_i$, ou d'une variable, ou du temps. Un bon modèle laisse un nuage **sans forme**. Toute forme est un message.
+
+::: {#fig-portraits6}
+```{=latex}
+\begin{tikzpicture}
+\begin{scope}
+\begin{axis}[sobre,width=.49\linewidth,height=43mm,xmin=0,xmax=10.3,ymin=-2.4,ymax=2.4,xtick=\empty,ytick={0},title={\small\textbf{Sans forme} : rien à dire}]
+\addplot[encre,line width=.4pt]coordinates{(0,0)(10.3,0)};\addplot[only marks,mark=*,mark size=1.3pt,bleu]coordinates{(9.073,-0.963)(1.998,0.293)(0.3052,0.398)(0.7819,-0.088)(6.888,0.693)(7.385,0.465)(0.2872,-1.073)(2.095,1.098)(7.078,0.686)(0.7709,0.601)(1.419,-0.223)(0.2293,0.000)(6.563,-0.035)(8.006,-0.685)(5.527,-2.117)(4.868,1.052)(0.4913,0.328)(9.429,0.851)(6.641,0.173)(5.837,-0.135)(6.49,0.387)(5.411,0.074)(4.428,0.061)(4.853,-0.868)(6.334,-0.208)(6.141,-1.740)(5.71,-0.331)(4.207,-0.549)(4.044,-0.649)(6.884,1.061)(5.861,-0.425)(8.971,0.442)(3.495,-0.601)(8.159,0.212)(8.194,-0.512)(0.588,0.024)(8.301,0.413)(4.563,0.687)(8.832,-0.615)(6.044,0.083)(8.402,0.848)(1.503,-0.063)(2.161,-0.217)(8.358,-0.942)(1.903,0.167)(7.681,-0.144)(7.278,-0.912)(3.309,-0.592)(2.315,0.660)(3.021,0.025)(9.666,0.423)(8.782,-1.359)(7.786,0.972)(9.037,1.270)(0.8991,-0.271)(4.499,-0.250)(6.86,-1.263)(5.696,-0.886)(5.51,-0.027)(9.528,-1.108)};\end{axis}
+\end{scope}
+\begin{scope}[xshift=.5\linewidth]
+\begin{axis}[sobre,width=.49\linewidth,height=43mm,xmin=0,xmax=10.3,ymin=-2.4,ymax=2.4,xtick=\empty,ytick={0},title={\small\textbf{Courbe} : (H1) est fausse}]
+\addplot[encre,line width=.4pt]coordinates{(0,0)(10.3,0)};\addplot[only marks,mark=*,mark size=1.3pt,orange2]coordinates{(9.073,0.7959)(1.998,0.08293)(0.3052,2.008)(0.7819,1.445)(6.888,-0.2885)(7.385,0.112)(0.2872,1.357)(2.095,0.1376)(7.078,-0.8271)(0.7709,1.019)(1.419,1.366)(0.2293,1.156)(6.563,-0.9924)(8.006,0.1701)(5.527,-0.9262)(4.868,-0.5538)(0.4913,1.005)(9.429,0.6087)(6.641,-0.6762)(5.837,-0.7845)(6.49,-0.4233)(5.411,-0.4715)(4.428,-0.9683)(4.853,-0.7816)(6.334,-0.7911)(6.141,-0.3244)(5.71,-0.8628)(4.207,-0.5987)(4.044,-0.6611)(6.884,-1.079)(5.861,-0.6584)(8.971,0.7638)(3.495,-0.8306)(8.159,-0.1188)(8.194,-0.02688)(0.588,1.007)(8.301,-0.7377)(4.563,-0.7354)(8.832,0.5781)(6.044,-0.5269)(8.402,0.5847)(1.503,0.6742)(2.161,-1.124)(8.358,0.08735)(1.903,0.04453)(7.681,-0.3521)(7.278,-0.4964)(3.309,-0.1088)(2.315,-0.7678)(3.021,-0.8956)(9.666,2.072)(8.782,0.7321)(7.786,0.1253)(9.037,1.169)(0.8991,0.8702)(4.499,-0.5831)(6.86,-0.4579)(5.696,-1.055)(5.51,-1.27)(9.528,1.316)};\end{axis}
+\end{scope}
+\begin{scope}[yshift=-41mm]
+\begin{axis}[sobre,width=.49\linewidth,height=43mm,xmin=0,xmax=10.3,ymin=-2.4,ymax=2.4,xtick=\empty,ytick={0},title={\small\textbf{Éventail} : variances inégales}]
+\addplot[encre,line width=.4pt]coordinates{(0,0)(10.3,0)};\addplot[only marks,mark=*,mark size=1.3pt,orange2]coordinates{(9.073,0.06979)(1.998,0.06266)(0.3052,-0.129)(0.7819,-0.07978)(6.888,-0.1842)(7.385,-0.2334)(0.2872,0.08799)(2.095,0.04146)(7.078,0.5561)(0.7709,0.1528)(1.419,0.06616)(0.2293,0.1181)(6.563,-0.2605)(8.006,0.09987)(5.527,-0.3818)(4.868,0.2334)(0.4913,0.1022)(9.429,-0.6283)(6.641,0.2735)(5.837,-0.1336)(6.49,0.5241)(5.411,0.7945)(4.428,0.1664)(4.853,-1.36)(6.334,-0.2716)(6.141,-1.185)(5.71,0.3885)(4.207,-0.2963)(4.044,-0.05314)(6.884,0.2411)(5.861,-0.574)(8.971,0.4806)(3.495,-0.5607)(8.159,-0.8779)(8.194,1.821)(0.588,-0.2254)(8.301,-1.622)(4.563,0.4384)(8.832,-0.4077)(6.044,-0.5607)(8.402,0.5164)(1.503,0.1202)(2.161,-0.4409)(8.358,-1.003)(1.903,-0.186)(7.681,0.216)(7.278,-0.5942)(3.309,0.01216)(2.315,-0.4058)(3.021,-0.1816)(9.666,0.4695)(8.782,-0.5677)(7.786,-0.1928)(9.037,1.513)(0.8991,-0.0846)(4.499,-0.2451)(6.86,1.48)(5.696,-0.6257)(5.51,-0.0649)(9.528,0.6497)};\end{axis}
+\end{scope}
+\begin{scope}[xshift=.5\linewidth,yshift=-41mm]
+\begin{axis}[sobre,width=.49\linewidth,height=43mm,xmin=0,xmax=10.3,ymin=-2.4,ymax=2.4,xtick=\empty,ytick={0},title={\small\textbf{Vagues} : erreurs liées dans le temps}]
+\addplot[encre,line width=.4pt]coordinates{(0,0)(10.3,0)};\addplot[orange2,line width=.6pt,mark=*,mark size=1pt]coordinates{(0.1667,0.07555)(0.3333,0.1471)(0.5,-0.1589)(0.6667,0.4573)(0.8333,0.4081)(1,0.1469)(1.167,0.5538)(1.333,0.8588)(1.5,0.8685)(1.667,0.875)(1.833,0.9027)(2,0.496)(2.167,0.2644)(2.333,-0.01462)(2.5,-0.4298)(2.667,-0.08268)(2.833,0.375)(3,0.2025)(3.167,0.3102)(3.333,0.5195)(3.5,0.937)(3.667,1.146)(3.833,0.7429)(4,0.5371)(4.167,0.09424)(4.333,-0.2412)(4.5,-0.5167)(4.667,-0.5986)(4.833,-0.679)(5,-0.8328)(5.167,0.03914)(5.333,-0.1907)(5.5,-0.3424)(5.667,-0.6857)(5.833,-0.4865)(6,-0.4257)(6.167,-0.5382)(6.333,-0.1731)(6.5,-0.04237)(6.667,0.8506)(6.833,1.223)(7,0.1991)(7.167,0.219)(7.333,-0.1596)(7.5,-0.4807)(7.667,-0.5818)(7.833,-0.5943)(8,-0.5039)(8.167,-0.4903)(8.333,-0.4521)(8.5,0.03539)(8.667,-0.3699)(8.833,-0.139)(9,0.01894)(9.167,-0.3062)(9.333,0.1836)(9.5,-0.7617)(9.667,-0.8785)(9.833,-1.115)(10,-0.4153)};\end{axis}
+\end{scope}
+\end{tikzpicture}
+```
+
+Quatre portraits de résidus. Données construites.
+:::
+
+| Portrait | Ce qui casse | Gravité | Remède |
+|:------------|:---------------------------|:------------------------|:------------------------|
+| courbe | la droite n'est pas la bonne forme | tout est faux | autre échelle, carré, variable oubliée |
+| éventail | les erreurs-types | les tests sont faux | logarithme, poids, version robuste |
+| vagues | les erreurs-types, souvent trop petites | les tests sont faux | modèle dynamique, différences |
+| queues lourdes | l'optimalité, les prévisions | faible si $n$ est grand | méthode robuste |
+
+Pour le dernier défaut, on range les résidus et on les compare aux quantiles de la loi normale, sur un diagramme quantile-quantile. Des points alignés sont bon signe.
+
+**Pourquoi $\hat Y$ et non $Y$ en abscisse ?** Parce que $e$ et $\hat Y$ sont perpendiculaires. Contre $Y$, on verrait **toujours** une pente positive, même si tout va bien, car $e^\top Y=\|e\|^2>0$.
+
+## Un point de moins {#sec-retirer}
+
+Pour savoir si un point est anormal, il ne faut pas lui demander son avis. On le retire, on ajuste la droite sur **les autres**, puis on regarde où il tombe. Faut-il refaire $n$ régressions ? Non : une seule suffit.
+
+On note $\hat\beta_{(i)}$ et $S_{(i)}$ les résultats obtenus sans l'observation $i$, et $x_i$ sa ligne dans $X$, écrite en colonne.
+
+::: {#thm-retirer}
+## Retirer une observation
+
+1. L'écart entre $Y_i$ et la prévision faite par les autres est $\delta_i=Y_i-x_i^\top\hat\beta_{(i)}=\dfrac{e_i}{1-h_i}$.
+2. $\hat\beta-\hat\beta_{(i)}=(X^\top X)^{-1}x_i\,\delta_i$.
+3. $(n-p-1)\,S_{(i)}^2=(n-p)\,S^2-\dfrac{e_i^2}{1-h_i}$.
+:::
+
+::: {.proof}
+On ajoute à $X$ la colonne $d$ qui vaut 1 pour $i$ et 0 ailleurs. D'après l'[exercice @exr-pire], les autres coefficients deviennent $\hat\beta_{(i)}$, et celui de $d$ est $\delta_i$.
+
+1. D'après le théorème de Frisch, Waugh et Lovell ([théorème @thm-fwl]), ce coefficient est $\frac{(Md)^\top Y}{\|Md\|^2}=\frac{e_i}{1-h_i}$, car $d^\top MY=e_i$ et $d^\top Md=1-h_i$.
+2. Les équations normales donnent $X^\top X\hat\beta_{(i)}+X^\top d\,\delta_i=X^\top Y=X^\top X\hat\beta$, et $X^\top d=x_i$.
+3. Ajouter la direction $Md$ fait baisser la somme des carrés de $\frac{(d^\top MY)^2}{\|Md\|^2}=\frac{e_i^2}{1-h_i}$. Ce qui reste est la somme des carrés sans le point $i$.
+:::
+
+Le résidu $e_i$ est l'écart **vu par une droite que le point a tirée vers lui**. La division par $1-h_i$ enlève cette tricherie. Avec $h_i=0{,}5$, le vrai écart est le double du résidu affiché.
+
+::: {#thm-student6}
+## Résidu de Student
+
+Sous (H0) à (H3),
+$$t_i=\frac{e_i}{S_{(i)}\sqrt{1-h_i}}\quad\text{suit la loi de Student à } n-p-1 \text{ degrés de liberté,}\qquad t_i=r_i\sqrt{\frac{n-p-1}{n-p-r_i^2}}.$$
+:::
+
+::: {.proof}
+C'est la statistique de Student du coefficient de $d$ : $\delta_i$ a pour variance $\frac{\sigma^2}{\|Md\|^2}=\frac{\sigma^2}{1-h_i}$, et le modèle agrandi laisse $n-p-1$ degrés de liberté. La seconde formule vient du point 3 du [théorème @thm-retirer], divisé par $S^2$.
+:::
+
+**Attention au plus grand.** Pour un point choisi **d'avance**, le seuil est voisin de 2. Mais on regarde toujours le plus grand des $n$ résidus. Sur 67 points sans problème, trois ou quatre dépassent 2. La correction de Bonferroni demande de dépasser le quantile d'ordre $1-\frac{0{,}05}{2n}$.
+
+### Palm Beach, à la main
+
+Travaillons en logarithmes ; la suite dira pourquoi. La droite des 67 comtés est $\ln(\text{Buchanan})=-2{,}577+0{,}758\ln(\text{Bush})$, avec $S=0{,}4673$. Pour Palm Beach, $e=1{,}666$ et $h=0{,}0479$.
+
+- Écart aux autres : $\delta=\frac{1{,}666}{0{,}9521}=1{,}749$. En voix, il faut multiplier par $e^{1{,}749}=5{,}75$ : les autres comtés prévoient **592** voix, et non 3 407.
+- $64\,S_{(i)}^2=65\times0{,}2184-\frac{1{,}666^2}{0{,}9521}=14{,}19-2{,}91=11{,}28$, donc $S_{(i)}=0{,}420$.
+- $t=\frac{1{,}666}{0{,}420\times0{,}976}=4{,}07$.
+
+Le seuil de Bonferroni, pour 67 points et 64 degrés de liberté, est $3{,}54$. Palm Beach est donc anormal, même en tenant compte du fait qu'on l'a choisi. L'intervalle de prévision à 95 %, calculé sans lui, va de 251 à 1 399 voix.
+
+**Que s'est-il passé ?** La régression ne le dit pas. Elle dit seulement où chercher. À Palm Beach, le bulletin plaçait les noms sur deux pages, avec une seule colonne de trous au milieu. Une équipe de chercheurs a croisé plusieurs sources. Les votes par correspondance, qui n'utilisaient pas ce bulletin, ne montrent rien d'anormal. Elle conclut que plus de 2 000 électeurs se sont trompés de trou [@wand2001].
+
+## Écart, levier, influence {#sec-influence}
+
+Un point peut être anormal sans rien changer, ou changer beaucoup sans paraître anormal. On mesure donc aussi son **influence** : de combien le résultat bouge si on le retire.
+
+::: {#prp-cook}
+## Distance de Cook
+
+$$D_i=\frac{(\hat\beta-\hat\beta_{(i)})^\top X^\top X\,(\hat\beta-\hat\beta_{(i)})}{p\,S^2}=\frac{r_i^2}p\times\frac{h_i}{1-h_i}.$$
+:::
+
+::: {.proof}
+D'après le [théorème @thm-retirer], le numérateur est $\delta_i^2\,x_i^\top(X^\top X)^{-1}x_i=\frac{e_i^2\,h_i}{(1-h_i)^2}$, et $e_i^2=r_i^2S^2(1-h_i)$.
+:::
+
+L'influence est un **produit** : l'écart fois le levier. Il faut les deux. La première écriture dit ce que $D$ mesure : le déplacement de $\hat\beta$, compté comme dans l'ellipse de confiance du chapitre 5. Les seuils sont des habitudes, non des théorèmes : on regarde les points où $D_i>\frac4n$, et l'on s'inquiète quand $D_i$ approche 1.
+
+::: {#fig-influence}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=76mm,xmin=0,xmax=.082,ymin=-4.6,ymax=4.8,xtick={0,.02,.04,.06,.08},scaled x ticks=false,x tick label style={/pgf/number format/fixed},ytick={-4,-2,0,2,4},xlabel={levier $h$},ylabel={résidu de Student $t$},clip=false]
+\addplot[encre,line width=.4pt]coordinates{(0,0)(.082,0)};
+\addplot[bleu,dashed,line width=.7pt]coordinates{(0,3.54)(.082,3.54)};\addplot[bleu,dashed,line width=.7pt]coordinates{(0,-3.54)(.082,-3.54)};
+\addplot[orange,line width=1pt]coordinates{(0.012,3.377)(0.014,3.084)(0.016,2.855)(0.018,2.670)(0.020,2.516)(0.022,2.386)(0.024,2.273)(0.026,2.175)(0.028,2.088)(0.030,2.010)(0.032,1.941)(0.034,1.877)(0.036,1.820)(0.038,1.767)(0.040,1.718)(0.042,1.673)(0.044,1.631)(0.046,1.592)(0.048,1.556)(0.050,1.521)(0.052,1.489)(0.054,1.459)(0.056,1.430)(0.058,1.403)(0.060,1.377)(0.062,1.353)(0.064,1.329)(0.066,1.307)(0.068,1.286)(0.070,1.265)(0.072,1.246)(0.074,1.227)(0.076,1.209)(0.078,1.192)(0.080,1.175)};\addplot[orange,line width=1pt]coordinates{(0.012,-3.377)(0.014,-3.084)(0.016,-2.855)(0.018,-2.670)(0.020,-2.516)(0.022,-2.386)(0.024,-2.273)(0.026,-2.175)(0.028,-2.088)(0.030,-2.010)(0.032,-1.941)(0.034,-1.877)(0.036,-1.820)(0.038,-1.767)(0.040,-1.718)(0.042,-1.673)(0.044,-1.631)(0.046,-1.592)(0.048,-1.556)(0.050,-1.521)(0.052,-1.489)(0.054,-1.459)(0.056,-1.430)(0.058,-1.403)(0.060,-1.377)(0.062,-1.353)(0.064,-1.329)(0.066,-1.307)(0.068,-1.286)(0.070,-1.265)(0.072,-1.246)(0.074,-1.227)(0.076,-1.209)(0.078,-1.192)(0.080,-1.175)};
+\addplot[only marks,mark=*,mark size=1.6pt,encre!75]coordinates{(0.01797,0.5109)(0.02429,0.705)(0.01925,0.1877)(0.02488,0.5122)(0.03982,0.1995)(0.0526,0.1974)(0.03838,2.355)(0.01834,-0.3347)(0.01684,0.7979)(0.02015,-0.5565)(0.02562,-2.139)(0.01655,0.03671)(0.07033,-1.391)(0.02933,-0.3689)(0.04003,-0.09058)(0.04775,0.0279)(0.02918,0.6797)(0.01574,-0.3396)(0.04269,0.35)(0.0272,-0.3753)(0.03494,-0.4208)(0.05128,-2.076)(0.03326,1.418)(0.04641,-0.1306)(0.03193,-0.5629)(0.02723,-1.638)(0.01706,0.5121)(0.01505,-0.7289)(0.05254,0.3267)(0.02631,0.9898)(0.01657,-1.179)(0.01803,0.6266)(0.04231,0.04719)(0.05448,-1.656)(0.02257,0.09821)(0.03769,-1.029)(0.01937,0.4465)(0.0213,0.19)(0.06284,1.795)(0.03696,-0.2852)(0.02491,-0.2738)(0.02409,1.392)(0.01791,-1.401)(0.01499,-2.009)(0.01497,-0.5942)(0.02318,-0.1383)(0.02605,-0.2671)(0.0441,-0.5893)(0.01602,-0.3328)(0.02794,1.053)(0.05388,0.6746)(0.03372,0.4769)(0.01546,0.7843)(0.0195,-0.01903)(0.01814,-1.135)(0.01857,0.7802)(0.0319,-0.6189)(0.0298,-1.454)(0.01594,0.4038)(0.01938,0.968)(0.03035,-0.9143)(0.04414,-0.08378)(0.03166,-0.03597)(0.02818,0.0648)(0.01592,0.5074)(0.02632,1.316)};
+\addplot[only marks,mark=*,mark size=2.8pt,orange2]coordinates{(.0479,4.066)};\node[font=\small,orange2,anchor=west]at(axis cs:.0495,4.15){Palm Beach};
+\node[font=\small,bleu,anchor=south west]at(axis cs:.0005,3.54){seuil de Bonferroni};\node[font=\small,orange2,anchor=north east]at(axis cs:.083,-1.45){$D=4/n$};
+\end{axis}
+\end{tikzpicture}
+```
+
+La carte des 67 comtés, en logarithmes. En haut et en bas, les points anormaux ; à droite, les leviers ; hors des courbes orange, les points influents.
+:::
+
+Trois histoires vraies, trois réponses différentes.
+
+| Point | $h$ | $t$ | $D$ | sans lui |
+|:-----------------------------|:----:|:-----:|:----:|:------------------------------|
+| Forbes, 12^e^ mesure (chapitre 1) | 0,06 | 12,1 | 0,47 | pente 0,0369 au lieu de 0,0371 |
+| Palm Beach (logarithmes) | 0,05 | 4,07 | 0,34 | pente 0,73 au lieu de 0,76 |
+| Cobb et Douglas, 1922 | 0,31 | 3,76 | 1,32 | capital 0,12 au lieu de 0,23 |
+
+La mesure de Forbes est la plus anormale des trois, et la **moins** gênante pour la pente : elle est au milieu du nuage. Elle fausse pourtant tout le reste, car sans elle $s$ passe de $0{,}0087$ à $0{,}0027$ : les intervalles étaient trois fois trop larges. L'année 1922 est moins extrême, mais elle est au bord du nuage : la retirer divise par deux la part du capital. Le problème final y revient.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/floride.csv")
+m <- lm(log(buchanan) ~ log(bush), d)
+X <- model.matrix(m); n <- nrow(X); p <- ncol(X)
+e <- resid(m); S2 <- sum(e^2) / (n - p)
+h <- rowSums((X %*% solve(t(X) %*% X)) * X)             # leviers
+S2i <- ((n - p) * S2 - e^2 / (1 - h)) / (n - p - 1)     # sans le point i
+t <- e / sqrt(S2i * (1 - h))
+D <- e^2 / (S2 * (1 - h)) / p * h / (1 - h)
+o <- order(-abs(t))[1:4]
+data.frame(comte = d$comte[o], h = round(h[o], 3), t = round(t[o], 2), D = round(D[o], 2))
+c(max(abs(t - rstudent(m))), max(abs(D - cooks.distance(m)))) < 1e-10  # fonctions de R
+i <- o[1]; sans <- lm(log(buchanan) ~ log(bush), d[-i, ])
+c(delta = e[[i]] / (1 - h[[i]]),                        # le raccourci, puis le vrai calcul
+  verif = log(d$buchanan[i]) - predict(sans, d[i, ])[[1]])
+round(exp(predict(sans, d[i, ], interval = "prediction")))
+c(seuil = qt(1 - 0.05 / (2 * n), n - p - 1),
+  p_corrigee = n * 2 * pt(-abs(t[[i]]), n - p - 1))
+#>         comte     h     t    D
+#> 50 PALM BEACH 0.048  4.07 0.34
+#> 7     CALHOUN 0.038  2.35 0.10
+#> 11    COLLIER 0.026 -2.14 0.06
+#> 22     GLADES 0.051 -2.08 0.11
+#> [1] TRUE TRUE
+#>    delta    verif
+#> 1.749444 1.749444
+#>    fit lwr  upr
+#> 50 592 251 1399
+#>      seuil p_corrigee
+#> 3.54230197 0.00892782
+```
+
+Les formules donnent exactement ce que l'on obtient en retirant vraiment le point. La valeur p corrigée est $0{,}009$. Trois autres comtés dépassent 2, sans approcher du seuil : c'est ce que l'on attend de 67 points.
+
+### Se cacher, accuser à tort
+
+Un point anormal gonfle $S$, et tire la droite. Il peut donc en **cacher** un autre, ou faire paraître coupable un innocent.
+
+*Dans l'échelle des voix.* Avec Palm Beach, Dade a $t=-3{,}3$. Sans Palm Beach, il passe à $-7{,}6$. Faut-il le retirer aussi ? Ensuite un troisième comté sortirait du rang, puis un autre. Quand les coupables se succèdent, l'accusé est le **modèle**. En logarithmes, Dade a $t=-1{,}3$ : il n'a rien d'anormal.
+
+*Chez Cobb et Douglas.* 1921 a une distance de Cook de $0{,}97$. Retirons 1922 : le résidu de Student de 1921 tombe de $-1{,}8$ à $0{,}4$. C'est 1922 qui le faisait paraître étrange.
+
+On retire donc les points **un par un**, en recalculant à chaque fois, et l'on cherche d'abord ce qu'ils ont en commun.
+
+## Trois tests pour trois portraits {#sec-tests6}
+
+L'œil voit des formes partout, même dans le hasard. Un test dit si la forme est crédible.
+
+::: {#prp-tests6}
+## Courbe, éventail, vagues
+
+Si le modèle est juste, avec des erreurs normales :
+
+1. **Ramsey.** On ajoute $\hat Y^2$ et $\hat Y^3$ aux variables, et l'on teste leurs deux coefficients. $F$ suit la loi de Fisher à $(2,\,n-p-2)$ degrés de liberté.
+2. **Breusch et Pagan.** On régresse $e_i^2$ sur les variables, ou sur $\hat Y_i$. $n\,R^2$ de cette régression suit à peu près $\chi^2_k$, où $k$ est le nombre de pentes, quand $n$ est grand.
+3. **Durbin et Watson.** $d=\dfrac{\sum_{t=2}^n(e_t-e_{t-1})^2}{\sum_{t=1}^ne_t^2}\approx2(1-\hat\rho)$, où $\hat\rho$ est la corrélation entre un résidu et le précédent. Sans dépendance, $d$ est voisin de 2.
+:::
+
+Le premier est démontré à l'[exercice @exr-reset], le troisième à l'[exercice @exr-dw]. La loi du deuxième est admise ; la forme $nR^2$ est une variante de Koenker, qui résiste mieux à la non-normalité [@breuschpagan1979; @koenker1981; @ramsey1969].
+
+*Pour la Floride*, sans Palm Beach, on régresse $e^2$ sur $\hat Y$. Dans l'échelle des voix, $nR^2=31{,}0$ : l'éventail est certain (seuil : $3{,}84$). En logarithmes, $nR^2=2{,}4$ : il a disparu.
+
+La loi de $d$ dépend de $X$. Les tables donnent deux bornes, et une zone où l'on ne sait pas conclure. Aujourd'hui, on la **simule** : $d$ ne dépend pas de $\sigma$, puisque $e=M\varepsilon$ ; on tire des $\varepsilon$ normaux et l'on calcule $d$ des milliers de fois.
+
+**Ne pas rejeter n'est pas prouver.** Avec 15 points, ces tests voient peu de choses. Avec 100 000, ils rejettent des défauts sans importance. Le dessin et l'ampleur comptent plus que la valeur p.
+
+## Que faire ? {#sec-remedes}
+
+### Chercher la cause
+
+- **Une erreur de saisie**, un point décimal déplacé : on corrige, si l'on a la source.
+- **Un autre monde** : une grève, une guerre, un bulletin mal dessiné. On retire le point ou on lui donne une indicatrice, **et on le dit**.
+- **Une mauvaise échelle** : on transforme.
+- **Aucune explication** : on garde le point, et l'on publie les deux résultats, avec et sans.
+
+### Changer d'échelle
+
+Quand les effets se **multiplient**, le logarithme les rend additifs. Il redresse souvent la courbe et referme l'éventail **en même temps**. Si l'écart-type de $Y$ est proportionnel à sa moyenne $\mu$, soit $c\mu$, alors $V(\ln Y)\approx\frac{(c\mu)^2}{\mu^2}=c^2$ : la variance devient constante. C'est la méthode delta.
+
+Box et Cox laissent les données choisir l'exposant $\lambda$ de
+$$Y^{(\lambda)}=\frac{Y^\lambda-1}\lambda\quad(\lambda\ne0),\qquad Y^{(0)}=\ln Y,$$
+en maximisant la vraisemblance. Pour la Floride, sans Palm Beach et avec $\ln(\text{Bush})$ comme variable, on trouve $\hat\lambda=0{,}1$, et l'intervalle à 95 % va de $0$ à $0{,}2$ environ. On garde le logarithme, plus facile à lire.
+
+Un avertissement : on change alors la question. $e^{\hat Y}$ prévoit la **médiane** des voix, et non leur moyenne.
+
+### Résister : la méthode de Huber {#sec-huber}
+
+Les moindres carrés élèvent les écarts au carré : un écart dix fois plus grand pèse cent fois plus. Huber garde le carré pour les petits écarts, et compte les grands **sans** les élever au carré.
+
+::: {#def-huber}
+## Estimateur de Huber
+
+On minimise $\sum\rho\!\left(\dfrac{Y_i-x_i^\top b}s\right)$, où $s$ est une mesure robuste de la dispersion et
+$$\rho(u)=\frac{u^2}2\ \text{ si } |u|\le k,\qquad \rho(u)=k|u|-\frac{k^2}2\ \text{ si } |u|>k.$$
+L'usage est $k=1{,}345$, et $s=\dfrac{\text{médiane}\,|e_i-\text{médiane}(e)|}{0{,}6745}$.
+:::
+
+::: {#prp-irls}
+## Des moindres carrés pondérés
+
+Pour $s$ fixé, le minimum vérifie $\sum w_i\,x_i\,(Y_i-x_i^\top b)=0$, avec $w_i=\min\!\left(1,\dfrac{k\,s}{|Y_i-x_i^\top b|}\right)$.
+:::
+
+::: {.proof}
+$\rho'(u)=u$ si $|u|\le k$, et $k\operatorname{signe}(u)$ sinon : dans les deux cas $\rho'(u)=u\min(1,\frac k{|u|})$. On annule le gradient.
+:::
+
+Ce sont les équations normales pondérées du chapitre 4. Mais les poids dépendent de $b$. On **itère** : on ajuste, on calcule les poids, on ajuste à nouveau, jusqu'à ce que rien ne bouge. Avec des erreurs normales, la perte d'efficacité n'est que de 5 % (admis).
+
+*Un pas à la main.* Cinq salaires : 5, 6, 6, 7 et 16. La moyenne est 8, la médiane 6. Partons de 6 : les écarts absolus sont 1, 0, 0, 1, 10, de médiane 1. Donc $s=1{,}48$ et $ks=1{,}99$. Les poids sont 1, 1, 1, 1 et $\frac{1{,}99}{10}=0{,}2$. La nouvelle estimation est $\frac{24+0{,}2\times16}{4{,}2}=6{,}5$. Le cinquième salaire compte encore, mais il ne commande plus.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```python
+import numpy as np
+
+def huber(x, y, k=1.345):
+    """Moindres carres repondes jusqu'a stabilite ; rend les coefficients et les poids."""
+    X = np.column_stack([np.ones(len(x)), x])
+    b = np.linalg.lstsq(X, y, rcond=None)[0]
+    for _ in range(500):
+        e = y - X @ b
+        s = np.median(np.abs(e - np.median(e))) / 0.6745
+        w = np.minimum(1, k * s / np.maximum(np.abs(e), 1e-12))
+        nouveau = np.linalg.solve((X.T * w) @ X, (X.T * w) @ y)
+        if np.max(np.abs(nouveau - b)) < 1e-10:
+            break
+        b = nouveau
+    return b, w
+
+def comparer(nom, x, y, suspect):
+    mc = np.polyfit(x, y, 1)[0]
+    sans = np.polyfit(np.delete(x, suspect), np.delete(y, suspect), 1)[0]
+    b, w = huber(x, y)
+    print("%-22s %8.4f %8.4f %8.4f %8.2f" % (nom, mc, sans, b[1], w[suspect]))
+
+def lire(fichier):
+    return np.genfromtxt("donnees/" + fichier, delimiter=",", names=True,
+                         dtype=None, encoding="utf8")
+
+print("pente                    carres     sans    Huber    poids")
+d = lire("floride.csv")
+i = list(d["comte"]).index("PALM BEACH")
+comparer("Floride (log)", np.log(d["bush"]), np.log(d["buchanan"]), i)
+f = lire("ebullition.csv")
+f = f[f["lieu"] == "Alpes"]
+comparer("Forbes", f["temperature"], np.log(f["pression"]), 11)
+bruit = np.array([.3, -.2, .1, -.4, .2, .1, -.3, .4, -.1, -.1])      # donnees construites
+x = np.append(np.arange(10.), 50); y = np.append(np.arange(10.) + bruit, 0)
+comparer("Un levier geant", x, y, 10)
+#> pente                    carres     sans    Huber    poids
+#> Floride (log)            0.7577   0.7310   0.7459     0.29
+#> Forbes                   0.0371   0.0369   0.0370     0.12
+#> Un levier geant         -0.0531   0.9927  -0.0531     1.00
+```
+
+En Floride, Palm Beach ne pèse plus que $0{,}29$, et la pente se rapproche de celle des 66 autres. Chez Forbes, la douzième mesure tombe à $0{,}12$, sans que personne ait eu à la désigner.
+
+La troisième ligne est l'échec. Dix points suivent la droite $y=x$ ; le onzième, très loin à droite, est faux. Huber lui donne le poids **1** : la droite est passée si près de lui que son résidu est petit. Huber résiste aux erreurs sur $Y$, et non aux erreurs sur $x$. Contre un levier, il faut regarder $h$, ou des méthodes plus complexes.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.attention titre="on ne retire pas ce qui dérange"}
+Retirer un point parce qu'il est anormal, puis publier des erreurs-types calculées sans lui, c'est fabriquer de la certitude. Si on le fait dix fois, tout devient significatif. La règle : une **raison** extérieure aux données, la même pour tous les points, et les deux résultats dans le rapport.
+:::
+
+```{=latex}
+\Needspace{19\baselineskip}
+```
+
+::: {.application titre="pays influents, données mal étiquetées"}
+**En économétrie.** Avec 40 pays ou 24 années, un seul peut porter toute la conclusion. Montrer les coefficients **sans chaque pays**, l'un après l'autre, est une vérification courante. La formule $\frac{e_i}{1-h_i}$ corrige aussi les erreurs-types robustes : c'est la version HC3, meilleure que celle de White dans les petits échantillons ([exercice @exr-hc3]).
+
+**En intelligence artificielle.** Juger un modèle sur des données qu'il n'a pas vues est la règle d'or. Pour la régression, la **validation croisée** « un point de moins » est gratuite : c'est $\frac1n\sum\big(\frac{e_i}{1-h_i}\big)^2$. Pour un réseau, il faut tout réapprendre, ou approcher. La même idée sert à trouver les images mal étiquetées : ce sont souvent celles que le reste des données prévoit mal.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Question | Outil | Repère |
+|:-------------------------------|:-------------------------------|:------------------------|
+| ce point est-il anormal ? | $t_i=\frac{e_i}{S_{(i)}\sqrt{1-h_i}}$ | Student, $1-\frac{0{,}05}{2n}$ |
+| peut-il peser ? | levier $h_i$ | moyenne $\frac pn$ |
+| pèse-t-il ? | $D_i=\frac{r_i^2}p\frac{h_i}{1-h_i}$ | $\frac4n$ ; 1 |
+| où le verraient les autres ? | $\frac{e_i}{1-h_i}$ | intervalle de prévision |
+| une courbe ? | Ramsey | Fisher, $(2,n-p-2)$ |
+| un éventail ? | Breusch et Pagan, $nR^2$ | $\chi^2_k$ |
+| des vagues ? | Durbin et Watson | 2 |
+| des valeurs aberrantes ? | Huber | comparer aux moindres carrés |
+
+::: {.retenir titre="après chaque régression"}
+**1.** Dessiner les résidus contre $\hat Y$, contre chaque variable, contre le temps. **2.** Une forme accuse le modèle ; un point isolé accuse le point. **3.** Influence = écart × levier. **4.** Corriger le modèle avant de retirer des points. **5.** Publier avec et sans.
+:::
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer
+
+::: {#exr-diag1}
+## Un point suspect
+
+Une régression a $n=20$, $p=3$ et $S=2{,}5$. Une observation a $e=6$ et $h=0{,}2$.
+
+1. Calculer $r$, $t$ et $D$.
+2. De combien les autres points la prévoient-ils trop basse ?
+3. Le seuil de Bonferroni est $3{,}58$. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $r=\frac6{2{,}5\times0{,}894}=2{,}68$ ; $r^2=7{,}2$ ; $t=2{,}68\sqrt{\frac{16}{17-7{,}2}}=3{,}43$ ; $D=\frac{7{,}2}3\times\frac{0{,}2}{0{,}8}=0{,}60$. 2. $\frac6{0{,}8}=7{,}5$. 3. $3{,}43<3{,}58$ : le plus grand de 20 résidus peut être aussi grand par hasard, de justesse. Mais $D$ dépasse $\frac4{20}$ : le point pèse, il faut vérifier la donnée.
+:::
+
+::: {#exr-cinq}
+## Cinq points, à la main
+
+$x=-2,-1,0,1,2$ et $Y=0,1,2,3,9$.
+
+1. Calculer la droite, les résidus et les leviers ($h=\frac15+\frac{x^2}{10}$).
+2. Prévoir le cinquième point par les quatre autres, avec la formule, puis directement.
+3. Calculer $\mathrm{SCR}$ sans ce point. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\hat Y=3+2x$ ; $e=(1,0,-1,-2,2)$ ; $h=(0{,}6\,;0{,}3\,;0{,}2\,;0{,}3\,;0{,}6)$. 2. $\delta=\frac2{0{,}4}=5$ : les autres prévoient $9-5=4$. En effet, ils sont exactement sur $Y=2+x$. 3. $10-\frac{4}{0{,}4}=0$. Le résidu affiché, 2, n'est pas plus grand que celui du quatrième point, qui est innocent.
+:::
+
+::: {#exr-press}
+## La validation croisée gratuite
+
+On reprend l'[exercice @exr-cinq].
+
+1. Calculer $\mathrm{PRESS}=\sum\big(\frac{e_i}{1-h_i}\big)^2$.
+2. Comparer $R^2=1-\frac{\mathrm{SCR}}{\mathrm{SCT}}$ et $1-\frac{\mathrm{PRESS}}{\mathrm{SCT}}$.
+3. Lequel dit si le modèle prévoit bien ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\delta=(2{,}5\,;0\,;-1{,}25\,;-2{,}86\,;5)$ ; $\mathrm{PRESS}=6{,}25+0+1{,}56+8{,}16+25=41{,}0$. 2. $\mathrm{SCT}=9+4+1+0+36=50$ : $0{,}80$ et $0{,}18$. 3. Le second. Le premier note le modèle sur les points qui ont servi à l'ajuster.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-testsm}
+## Deux tests en une ligne
+
+1. Avec $n=100$, la régression de $e^2$ sur $\hat Y$ a $R^2=0{,}06$. Y a-t-il un éventail ?
+2. Dans une série annuelle, $\hat\rho=0{,}6$. Donner la valeur approchée de $d$.
+3. On ajoute $\hat Y^2$ et $\hat Y^3$ : $\mathrm{SCR}$ passe de 80 à 64, avec $n=45$ et $p=3$. Conclure ($f_{2,40}=3{,}23$).
+:::
+
+::: {.proof}
+**Corrigé.** 1. $nR^2=6>3{,}84$ : oui. 2. $d\approx0{,}8$ : des vagues nettes. 3. $F=\frac{16/2}{64/40}=5$ : la forme linéaire est rejetée.
+:::
+
+::: {#exr-poids}
+## Les poids de Huber
+
+Les résidus d'un ajustement sont $-3,-1,0,1,2,12$.
+
+1. Calculer leur médiane, puis la médiane des écarts absolus à cette médiane.
+2. En déduire $s$ et $ks$.
+3. Calculer les poids.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Médiane $0{,}5$ ; écarts $3{,}5\,;1{,}5\,;0{,}5\,;0{,}5\,;1{,}5\,;11{,}5$, de médiane $1{,}5$. 2. $s=2{,}22$ et $ks=2{,}99$. 3. $\frac{2{,}99}3\approx1$, puis 1, 1, 1, 1, et $\frac{2{,}99}{12}=0{,}25$.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interpréter
+
+::: {#exr-nettoyage}
+## Le grand nettoyage
+
+Un étudiant écrit : « J'ai retiré les points dont le résidu dépassait 2, puis recommencé, quatre fois. $R^2$ est passé de $0{,}71$ à $0{,}94$. Le modèle est excellent. »
+
+1. Pourquoi retrouve-t-on des points à retirer à chaque tour ?
+2. Que mesure ce $R^2$ ?
+3. Que devait-il faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Chaque retrait diminue $S$ ; de nouveaux points passent la limite. On peut continuer longtemps.
+2. La qualité de l'ajustement aux points que le modèle ajuste bien. C'est un cercle.
+3. Dessiner les résidus, chercher une cause, corriger la forme du modèle. Pour des points sans explication, donner le résultat de tous les points et un ajustement robuste.
+:::
+
+::: {#exr-mine}
+## Un pays minier
+
+Sur 40 pays, on explique la croissance par l'investissement et la part des mines ($p=3$). Un pays minier a $h=0{,}62$, $r=0{,}4$.
+
+1. Calculer $D$.
+2. Ce point est-il sans importance ?
+3. Que faut-il dire dans l'article ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}16}3\times\frac{0{,}62}{0{,}38}=0{,}087$ : au-dessous de $\frac4{40}=0{,}10$.
+2. Non. Les autres pays le prévoient bien, donc le retirer change peu les coefficients. Mais il porte à lui seul une grande part de l'**information** sur l'effet des mines : sans lui, l'erreur-type augmenterait beaucoup.
+3. Que l'effet des mines repose surtout sur un pays, et donner l'intervalle sans lui.
+:::
+
+::: {#exr-shapiro}
+## Cinquante mille clients
+
+Une banque modélise les dépenses de 50 000 clients. Un test de normalité des résidus donne $p<10^{-10}$. Le responsable veut abandonner la régression.
+
+1. A-t-il raison pour les tests sur les coefficients ?
+2. Dans quel cas la loi des erreurs compte-t-elle vraiment ?
+3. Que vaut-il mieux vérifier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : avec 50 000 observations, le test voit des écarts minuscules, et les coefficients sont presque normaux par le théorème central limite.
+2. Pour l'intervalle de prévision d'**un** client, qui utilise la loi elle-même.
+3. La forme de la relation, l'éventail, et la dépendance entre clients.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-max] | Borne | Un résidu standardisé ne peut pas être immense |
+| [-@exr-reset] | Indépendance | Le test de Ramsey est exact |
+| [-@exr-dw] | Développer un carré | D'où vient le 2 |
+| [-@exr-hc3] | Un point de moins | L'erreur-type robuste HC3 |
+| [-@exr-masque] | Médiane | Deux complices se cachent |
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#exr-max}
+## Un plafond
+
+1. Montrer que $r_i^2\le n-p$.
+2. Que vaut $t_i$ quand $r_i^2$ s'approche de $n-p$ ?
+3. Pour Forbes, $n=17$, $p=2$ et $r_{12}=3{,}70$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $S_{(i)}^2\ge0$ donne $(n-p)S^2\ge\frac{e_i^2}{1-h_i}=r_i^2S^2$.
+2. Il tend vers l'infini : les autres points sont presque parfaitement alignés.
+3. Le plafond est $\sqrt{15}=3{,}87$. Le point est presque au maximum possible. Avec $n=8$ et $p=2$, aucun $r_i$ ne dépasse $2{,}45$ : attendre un résidu standardisé de 3 serait attendre pour toujours.
+:::
+
+::: {#exr-reset}
+## Un test exact
+
+On se place sous (H0) à (H3). Soit $z=(\hat Y_1^2,\dots,\hat Y_n^2)$, que l'on ajoute à $X$.
+
+1. Montrer que $z$ et $e$ sont indépendants.
+2. On fixe $\hat Y$. Montrer que $\frac{(z^\top e)^2}{\sigma^2\|Mz\|^2}$ suit $\chi^2_1$, si $Mz\ne0$.
+3. En déduire que la statistique $F$ suit exactement $F_{1,n-p-1}$, bien que $z$ dépende des données.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $z$ est une fonction de $\hat Y$, indépendant de $e$ (chapitre 5).
+2. $z^\top e=(Mz)^\top\varepsilon$. Sachant $\hat Y$, $z$ est fixe et $M\varepsilon$ garde sa loi : la variable est normale, centrée, de variance $\sigma^2\|Mz\|^2$.
+3. De même, $\|e\|^2-\frac{(z^\top e)^2}{\|Mz\|^2}$ est le carré de la projection de $\varepsilon$ sur l'orthogonal de $Mz$ dans l'espace des résidus : $\sigma^2\chi^2_{n-p-1}$, indépendant du premier. La loi du rapport ne dépend pas de la valeur fixée de $\hat Y$, donc elle est vraie sans fixer $\hat Y$. Avec $\hat Y^2$ et $\hat Y^3$, le raisonnement est le même.
+:::
+
+::: {#exr-dw}
+## D'où vient le 2
+
+1. Développer $d$, et montrer que $d\approx2(1-\hat\rho)$, avec $\hat\rho=\frac{\sum_{t=2}^ne_te_{t-1}}{\sum e_t^2}$.
+2. Entre quelles valeurs $d$ peut-il varier ?
+3. On mélange l'ordre des lignes d'un fichier d'enquête. Que devient $d$ ? Que faut-il en penser ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_{t\ge2}(e_t-e_{t-1})^2=\sum_{t\ge2}e_t^2+\sum_{t\ge2}e_{t-1}^2-2\sum e_te_{t-1}$. Les deux premières sommes sont $\sum e_t^2$, à un terme du bord près.
+2. $(e_t-e_{t-1})^2\le2e_t^2+2e_{t-1}^2$, donc $0\le d\le4$.
+3. Il change, alors que la régression est la même. $d$ n'a de sens que si l'ordre des lignes en a un : le temps, ou une position.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-hc3}
+## L'erreur-type robuste, améliorée
+
+1. Calculer $E(e_i^2)$ sous (H2). Pourquoi la formule de White, qui utilise $e_i^2$, est-elle trop petite dans les petits échantillons ?
+2. HC3 remplace $e_i$ par $\frac{e_i}{1-h_i}$ [@mackinnonwhite1985]. Montrer que cette matrice est $\sum_i(\hat\beta-\hat\beta_{(i)})(\hat\beta-\hat\beta_{(i)})^\top$.
+3. Interpréter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sigma^2(1-h_i)$ : trop petit, surtout aux points de fort levier, qui comptent le plus.
+2. $\hat\beta-\hat\beta_{(i)}=(X^\top X)^{-1}x_i\frac{e_i}{1-h_i}$ ; on forme les produits et l'on additionne :
+   $$(X^\top X)^{-1}\Big[\sum\frac{e_i^2}{(1-h_i)^2}x_ix_i^\top\Big](X^\top X)^{-1}.$$
+3. On mesure l'incertitude en regardant de combien le résultat bouge quand on retire chaque point. Aucune hypothèse sur les variances n'intervient.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-masque}
+## Deux complices
+
+Dix mesures d'une même quantité : quatre valent $-1$, quatre valent $1$, deux valent 10. Le modèle n'a qu'une constante.
+
+1. Calculer $S$, puis $r$ et $t$ pour une valeur 10. Le seuil de Bonferroni est $3{,}83$.
+2. Refaire le calcul en remplaçant la moyenne par la médiane, et $S$ par le $s$ de Huber.
+3. Expliquer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyenne 2 ; $\mathrm{SCR}=4\times9+4\times1+2\times64=168$ ; $S=4{,}32$ ; $h=0{,}1$ ; $r=\frac8{4{,}32\times0{,}949}=1{,}95$ ; $t=1{,}95\sqrt{\frac8{9-3{,}81}}=2{,}42$. Rien d'anormal.
+2. Médiane 1 ; écarts absolus : 0 (quatre fois), 2 (quatre fois), 9 (deux fois) ; leur médiane est 2, $s=2{,}97$ et $\frac{9}{2{,}97}=3{,}0$.
+3. Quand on retire un complice, l'autre reste, et gonfle $S$. Retirer un point à la fois ne suffit plus. La médiane, elle, ne se laisse pas influencer par deux points sur dix.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Si les erreurs ont la même variance, les résidus aussi.
+2. Un point de fort levier a toujours un grand résidu.
+3. Une observation anormale peut n'avoir presque aucun effet sur la pente.
+4. Sur 200 points, un résidu de Student de 2,3 est une anomalie.
+5. Pour calculer les $n$ écarts « un point de moins », il faut $n$ régressions.
+6. Des résidus en éventail rendent $\hat\beta$ biaisé.
+7. Un $d$ de Durbin et Watson voisin de 0 indique des erreurs qui se suivent.
+8. La méthode de Huber protège contre un point de levier énorme.
+
+**Corrigé.** 1. Faux : $\sigma^2(1-h_i)$. 2. Faux : il attire la droite. 3. Vrai : Forbes. 4. Faux : on en attend quelques-uns. 5. Faux : une seule. 6. Faux : ce sont les erreurs-types qui sont fausses. 7. Vrai : $\hat\rho$ est proche de 1. 8. Faux : son résidu est petit, donc son poids reste 1.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+En régression simple, $n=25$, $S_{xx}=100$ et $S=2$. L'observation $k$ a $x_k-\bar x=4$ et $e_k=4$.
+
+1. Calculer $h_k$, $r_k$ et $D_k$. (6 points)
+2. Calculer $S_{(k)}$ et $t_k$. (6 points)
+3. De combien la pente change-t-elle si l'on retire $k$ ? (4 points)
+4. Le seuil de Bonferroni est $3{,}50$. Rédiger la conclusion. (4 points)
+
+**Corrigé.** 1. $h=\frac1{25}+\frac{16}{100}=0{,}20$ ; $r=\frac4{2\sqrt{0{,}8}}=2{,}24$ ; $D=\frac52\times\frac{0{,}2}{0{,}8}=0{,}625$. 2. $22S_{(k)}^2=23\times4-\frac{16}{0{,}8}=72$ ; $S_{(k)}=1{,}81$ ; $t=\frac4{1{,}81\times0{,}894}=2{,}47$. 3. $\frac{x_k-\bar x}{S_{xx}}\delta_k=0{,}04\times5=0{,}2$. 4. Le point n'est pas anormal, puisque $2{,}47<3{,}50$. Mais il est influent ($D>\frac4{25}$) : on garde le point, et l'on donne aussi la pente sans lui.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** On explique les ventes de 30 magasins par leur surface et leur budget de publicité ($p=3$, $S=10$). Trois magasins attirent l'attention.
+
+| Magasin | $e$ | $h$ |
+|:--|:--:|:--:|
+| A | 27 | 0,05 |
+| B | 6 | 0,64 |
+| C | 1 | 0,55 |
+
+1. Calculer $r$ et $D$ pour chacun. (3 points)
+2. Quel magasin est le plus anormal ? le plus influent ? (2 points)
+3. Que valent les écarts prévus par les autres ? (1 point)
+4. Que recommander pour chacun ? (2 points)
+
+**Exercice 2 (6 points).** Le modèle n'a qu'une constante : $Y_i=\mu+\varepsilon_i$. 1. Montrer que $h_i=\frac1n$, et retrouver directement que $Y_i-\bar Y_{(i)}=\frac{n}{n-1}(Y_i-\bar Y)$. (3 points) 2. Montrer que la validation croisée « un point de moins » vaut $\frac{n}{n-1}S^2$. (3 points)
+
+**Exercice 3 (6 points).** Une demande est estimée sur 36 mois. $d=0{,}7$ ; pour l'éventail, $nR^2=1{,}2$ avec un degré de liberté ; pour la courbe, $F=0{,}9$. 1. Quel est le problème ? (2 points) 2. Les coefficients sont-ils biaisés ? Les erreurs-types ? On suppose les variables fixes. (2 points) 3. Proposer deux remèdes. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. A : $r=\frac{27}{9{,}75}=2{,}77$, $D=\frac{7{,}67}3\times0{,}053=0{,}13$. B : $r=\frac6{6}=1$, $D=\frac13\times1{,}78=0{,}59$. C : $r=\frac1{6{,}71}=0{,}15$, $D=\frac{0{,}022}3\times1{,}22=0{,}009$. 2. A est le plus anormal ; B le plus influent, avec un résidu quatre fois plus petit. 3. $28{,}4$ ; $16{,}7$ ; $2{,}2$. 4. A : chercher une cause (ouverture, travaux). B : vérifier la donnée et donner les résultats sans lui. C : rien à corriger ; dire que la précision dépend de lui.
+
+*Exercice 2.* 1. $H=\frac1n\mathbf 1\mathbf 1^\top$. $\bar Y_{(i)}=\frac{n\bar Y-Y_i}{n-1}$, donc $Y_i-\bar Y_{(i)}=\frac{nY_i-n\bar Y}{n-1}$. 2. $\frac1n\sum\frac{n^2}{(n-1)^2}(Y_i-\bar Y)^2=\frac{n}{(n-1)^2}(n-1)S^2=\frac n{n-1}S^2$.
+
+*Exercice 3.* 1. $\hat\rho\approx0{,}65$ : les erreurs se suivent. Rien contre la forme ni contre l'égalité des variances. 2. Les coefficients non ; les erreurs-types oui, et si la variable évolue lentement elles sont trop petites. 3. Ajouter ce qui manque et qui dure (saison, tendance, demande du mois précédent) ; estimer en différences ou par moindres carrés généralisés.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la loi de Cobb et Douglas tient-elle à deux années ? {.unnumbered}
+
+On reprend les 24 années du chapitre 2. $\ln P=\beta_1+\beta_2\ln L+\beta_3\ln K+\varepsilon$, avec $S=0{,}0581$. Voici les quatre dernières années.
+
+| Année | $e$ | $h$ | $t$ | $D$ |
+|:--|:-----:|:----:|:-----:|:----:|
+| 1919 | −0,075 | 0,14 | −1,43 | 0,10 |
+| 1920 | −0,029 | 0,14 | −0,53 | 0,02 |
+| 1921 | −0,070 | 0,50 | −1,79 | 0,97 |
+| 1922 | 0,142 | 0,31 | 3,76 | 1,32 |
+
+Et voici les coefficients, avec leurs erreurs-types.
+
+| Années gardées | travail | capital |
+|:--------------------|:--------------:|:--------------:|
+| toutes (24) | 0,81 (0,15) | 0,23 (0,06) |
+| sans 1922 | 1,02 (0,13) | 0,12 (0,06) |
+| sans 1921 ni 1922 | 1,09 (0,22) | 0,08 (0,11) |
+
+1. Retrouver $t$ et $D$ pour 1922.
+2. Le seuil de Bonferroni est $3{,}53$. L'année 1922 est-elle anormale ? De combien, en pourcentage, la production dépasse-t-elle ce que les autres années prévoient ?
+3. Que devient la conclusion sur le capital sans 1922 ($t_{20}=2{,}09$) ? sans les deux années ($t_{19}=2{,}09$) ?
+4. Le facteur d'inflation de la variance passe de $5{,}8$ à $21$ quand on retire les deux années. Pourquoi ? Est-ce un argument pour les garder ?
+5. $d=1{,}52$ ; par simulation, le seuil à 5 % est $1{,}50$. Le test de Ramsey donne $F=1{,}80$ ($p=0{,}19$). Conclure.
+6. Rédiger un avis en quatre phrases.
+
+**Corrigé.**
+
+1. $\frac{e^2}{1-h}=\frac{0{,}0202}{0{,}69}=0{,}0293$. $20\,S_{(i)}^2=21\times0{,}00338-0{,}0293=0{,}0417$, donc $S_{(i)}=0{,}0457$ et $t=\frac{0{,}142}{0{,}0457\times0{,}831}=3{,}74$, aux arrondis près. $r^2=\frac{0{,}0293}{0{,}00338}=8{,}67$ et $D=\frac{8{,}67}3\times\frac{0{,}31}{0{,}69}=1{,}30$.
+2. Oui, de peu ($p$ corrigée : $0{,}03$). $\delta=\frac{0{,}142}{0{,}69}=0{,}206$ : 23 % de plus. Les autres années prévoient un indice de 195 ; on a observé 240.
+3. $\frac{0{,}12}{0{,}058}=2{,}03$ : l'effet du capital n'est plus établi à 5 %. Sans les deux années, $\frac{0{,}08}{0{,}11}=0{,}7$ : on ne sait plus rien.
+4. Avant 1921, l'emploi et les machines montent ensemble. En 1921, l'emploi s'effondre et les machines restent : c'est la seule année qui les **sépare**. La retirer, c'est jeter l'essentiel de l'information. C'est un argument pour la garder, si la fonction de production est vraie aussi en pleine crise : or, dans une crise, les machines existent mais ne tournent pas.
+5. Pour les vagues, on est juste à la limite : on ne rejette pas, mais le doute reste. Pour la forme, rien. Avec 24 points, ces tests sont peu puissants.
+6. « Des rendements constants ne sont jamais contredits : la somme des coefficients va de $1{,}04$ à $1{,}17$, à moins de deux erreurs-types de 1. Le partage entre travail et capital, lui, est fragile : il repose sur la crise de 1921 et la reprise de 1922. Le capital de ces années est mal mesuré, car on compte les machines et non leur usage. Ces 24 années ne suffisent pas à fixer la part du capital. »
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cobb_douglas.csv")
+f <- log(production) ~ log(travail) + log(capital)
+m <- lm(f, d)
+g <- data.frame(annee = d$annee, e = resid(m), h = hatvalues(m),
+                t = rstudent(m), D = cooks.distance(m))
+print(round(tail(g, 4), 3), row.names = FALSE)
+garder <- list(toutes = 1:24, sans_1922 = 1:23, sans_21_22 = 1:22)
+round(t(sapply(garder, function(i) {
+  s <- coef(summary(lm(f, d[i, ])))
+  c(travail = s[2, 1], et = s[2, 2], capital = s[3, 1], et = s[3, 2],
+    somme = s[2, 1] + s[3, 1])
+})), 3)
+c(t_1921_sans_1922 = rstudent(lm(f, d[1:23, ]))[[23]])
+dw <- function(e) sum(diff(e)^2) / sum(e^2)
+set.seed(1928)
+hasard <- replicate(20000, dw(lm.fit(model.matrix(m), rnorm(24))$residuals))
+d0 <- dw(resid(m))
+round(c(d = d0, seuil = quantile(hasard, 0.05)[[1]], p = mean(hasard <= d0)), 3)
+y2 <- fitted(m)^2; y3 <- fitted(m)^3
+round(c(F_Ramsey = anova(m, update(m, . ~ . + y2 + y3))$F[2]), 2)
+#>  annee      e     h     t     D
+#>   1919 -0.075 0.139 -1.43 0.105
+#>   1920 -0.029 0.139 -0.53 0.016
+#>   1921 -0.070 0.500 -1.79 0.967
+#>   1922  0.142 0.313  3.76 1.320
+#>            travail    et capital    et somme
+#> toutes       0.807 0.145   0.233 0.064 1.040
+#> sans_1922    1.018 0.127   0.119 0.058 1.137
+#> sans_21_22   1.094 0.224   0.081 0.110 1.174
+#> t_1921_sans_1922
+#>        0.4108615
+#>     d seuil     p
+#> 1.523 1.497 0.057
+#> F_Ramsey
+#>      1.8
+```
+
+Le programme confirme les tableaux, et montre que 1921 n'était pas coupable : sans 1922, son résidu de Student n'est que de $0{,}4$.
+
+Un point influent n'est ni un ennemi ni un ami. C'est un point dont le résultat **dépend**, et le lecteur a le droit de le savoir.
+
+Nous savons maintenant juger un modèle. Reste à le choisir. Avec dix variables, il y a 1 024 modèles possibles : lequel garder, et que vaut un test fait après avoir choisi ? C'est le chapitre 7.
