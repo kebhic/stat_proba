@@ -1,0 +1,765 @@
+# Covariance et corrélation {#sec-covariance4}
+
+« Ne mets pas tous tes œufs dans le même panier. » Le conseil est ancien. Mais combien d'œufs dans chaque panier ?
+
+Prenons quatre bourses européennes : Francfort, Zurich, Paris et Londres. On connaît la variation de leurs indices pendant 1 859 jours, de 1991 à 1998 [@r_eustock]. Mesurons le risque par l'écart-type des variations quotidiennes.
+
+::: {#fig-risques}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=62mm,xbar,bar width=9pt,xmin=0,xmax=1.28,ymin=.4,ymax=6.6,y dir=reverse,ytick={1,...,6},yticklabels={Paris,Francfort,Zurich,Londres,un quart partout,le meilleur mélange},xtick={0,.25,.5,.75,1},xticklabels={0,{0,25},{0,50},{0,75},1},xlabel={écart-type des variations quotidiennes (\%)},clip=false]
+\addplot[fill=peche,draw=orange2,bar shift=0pt]coordinates{(1.103,1)(1.030,2)(.925,3)(.796,4)};
+\addplot[fill=bleuclair,draw=bleu,bar shift=0pt]coordinates{(.832,5)(.753,6)};
+\node[font=\small,anchor=west]at(axis cs:1.11,1){1,10};\node[font=\small,anchor=west]at(axis cs:1.037,2){1,03};\node[font=\small,anchor=west]at(axis cs:.932,3){0,93};\node[font=\small,anchor=west]at(axis cs:.803,4){0,80};\node[font=\small,anchor=west]at(axis cs:.839,5){0,83};\node[font=\small,anchor=west]at(axis cs:.760,6){0,75};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le risque de quatre placements, et de deux façons de les mélanger.
+:::
+
+Surprise : partager son argent en quatre parts égales est **plus risqué** que de tout mettre à Londres. Diversifier ne suffit pas ; il faut diversifier **bien**. Le meilleur mélange existe, et il a une formule.
+
+Cette formule n'utilise que deux choses : les variances, et les covariances. Au volume I, on a appris à mesurer le lien de **deux** variables. Ici, on range tous les liens dans un tableau, la **matrice de covariance**. Elle sert à mélanger, à prévoir et à résumer.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Covariance}\\un lien, un angle};
+\node[b](s) at (0,0){\textbf{Matrice}\\tous les liens};
+\node[b](r) at (5,0){\textbf{Mélanger}\\le risque minimal};
+\node[b](m) at (5,-2.2){\textbf{Prévoir}\\plusieurs variables};
+\node[b](p) at (0,-2.2){\textbf{Résumer}\\directions principales};
+\node[b](t) at (-5,-2.2){\textbf{Se méfier}\\ce qu'elle ne voit pas};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule matrice, trois usages.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="de l'hérédité à la bourse"}
+**1846.** L'astronome Auguste Bravais étudie les erreurs sur la position d'un point. Un produit des deux erreurs apparaît dans sa formule, mais il n'y voit pas une mesure du lien [@rodgers1988].
+
+**1888.** Francis Galton comprend que trois de ses problèmes n'en font qu'un, et invente la corrélation [@stigler1989].
+
+**1896.** Karl Pearson donne le coefficient que l'on calcule encore [@rodgers1988]. En 1901, il cherche la droite et le plan les plus proches d'un nuage de points : l'analyse en composantes principales est née [@pearson1901].
+
+**1952.** Harry Markowitz publie « Portfolio Selection ». Le risque d'un placement ne se juge plus seul, mais par ses covariances avec les autres [@nobel_markowitz].
+:::
+
+```{=latex}
+\begin{portrait}{un après-midi à la bibliothèque}{HM}{\textbf{H. Markowitz}\\1927–2023\\[3pt]Chicago, San Diego}\tcblower
+```
+
+Fils unique d'un couple d'épiciers de Chicago, Markowitz étudie l'économie. Un après-midi, il lit à la bibliothèque un traité qui juge une action par ses dividendes futurs. Il remarque alors un défaut : si l'on ne regardait que le rendement espéré, on achèterait **une seule** action, la meilleure. Personne ne le fait. Il manque donc le risque. Il reçoit le prix Nobel en 1990. On lui doit aussi un langage de simulation et des méthodes pour les matrices pleines de zéros [@nobel_markowitz].
+
+**Dans ce chapitre.** Le portefeuille de risque minimal ([théorème @thm-markowitz]) et l'[exercice @exr-frontiere], où l'on exige aussi un rendement.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un lien, un angle {#sec-angle}
+
+### Rappel et calcul
+
+Pour deux variables de carrés intégrables, $\mathrm{Cov}(X,Y)=E(XY)-E(X)E(Y)$ et $\rho=\dfrac{\mathrm{Cov}(X,Y)}{\sigma_X\sigma_Y}$. Les propriétés du volume I restent vraies pour les variables à densité : la covariance est symétrique, linéaire en chaque variable, et nulle pour des variables indépendantes. Seul le calcul change : $E(XY)=\iint xy\,f(x,y)\,dx\,dy$.
+
+::: {#exm-cov4}
+## Reprendre une densité jointe
+
+Au chapitre 3, on a étudié $f(x,y)=x+y$ sur $[0,1]^2$, avec $E(X)=E(Y)=\frac7{12}$. Calculer la covariance et la corrélation.
+:::
+
+**Résolution.** $E(XY)=\iint(x^2y+xy^2)\,dx\,dy=\frac16+\frac16=\frac13$. Donc $\mathrm{Cov}=\frac13-\frac{49}{144}=-\frac1{144}$. Ensuite $E(X^2)=\int_0^1x^2\left(x+\frac12\right)dx=\frac5{12}$, et $V(X)=\frac{60-49}{144}=\frac{11}{144}$. D'où $\rho=-\frac1{11}\approx-0{,}09$ : un lien réel, mais très faible.
+
+### La géométrie des variables
+
+::: {#thm-cauchy}
+## Cauchy et Schwarz
+
+Si $E(X^2)$ et $E(Y^2)$ sont finies, alors $|\mathrm{Cov}(X,Y)|\le\sigma_X\,\sigma_Y$, donc $-1\le\rho\le1$.
+:::
+
+::: {.proof}
+Pour tout réel $t$, $V(tX+Y)=t^2V(X)+2t\,\mathrm{Cov}(X,Y)+V(Y)\ge0$. Si $V(X)>0$, ce trinôme en $t$ ne change pas de signe : son discriminant $4\,\mathrm{Cov}(X,Y)^2-4V(X)V(Y)$ est négatif ou nul. Si $V(X)=0$, l'expression est affine en $t$ et reste positive : la covariance est nulle.
+:::
+
+Cela ressemble au produit scalaire. Ce n'est pas un hasard. On peut voir une variable centrée comme une **flèche** : sa longueur est l'écart-type, et la corrélation est le **cosinus de l'angle** entre deux flèches.
+
+::: {#fig-angle}
+```{=latex}
+\begin{tikzpicture}[>={Stealth}]
+\begin{scope}
+\draw[->,bleu,line width=1.4pt](0,0)--(3.6,0)node[midway,below,font=\small]{$X$, longueur $\sigma_X$};
+\draw[->,orange2,line width=1.4pt](0,0)--(2.2,2.4)node[midway,above left,font=\small]{$Y$};
+\draw[encre,line width=.5pt](.9,0)arc(0:47.5:.9);\node[font=\small,anchor=west]at(4.65,.75){$\cos(\text{angle})=\rho$};\draw[encre,line width=.3pt](4.65,.75)to[out=180,in=0](.92,.2);
+\draw[->,gris,line width=1.1pt,densely dashed](0,0)--(5.8,2.4)node[right,font=\small]{$X+Y$};
+\draw[gris,line width=.4pt](3.6,0)--(5.8,2.4)--(2.2,2.4);
+\end{scope}
+\begin{scope}[xshift=88mm]
+\draw[->,bleu,line width=1.4pt](0,0)--(4.4,0)node[right,font=\small]{$X$};
+\draw[->,orange2,line width=1.4pt](0,0)--(2.7,2.4)node[above,font=\small]{$Y$};
+\draw[encre,line width=1.2pt](0,0)--(2.7,0)node[midway,below,font=\small]{prévision $\beta X$};
+\draw[gris,line width=1pt,densely dashed](2.7,0)--(2.7,2.4)node[midway,right,font=\small]{erreur};
+\draw[encre,line width=.4pt](2.7,.25)--(2.45,.25)--(2.45,0);
+\end{scope}
+\end{tikzpicture}
+```
+
+À gauche, additionner deux variables, c'est additionner deux flèches : la règle $V(X+Y)=V(X)+V(Y)+2\rho\,\sigma_X\sigma_Y$ est celle du triangle. À droite, la meilleure prévision linéaire de $Y$ par $X$ est une **projection** : l'erreur est perpendiculaire à $X$.
+:::
+
+« Non corrélées » veut dire « perpendiculaires », et $V(X+Y)=V(X)+V(Y)$ est alors le théorème de Pythagore.
+
+## La matrice de covariance {#sec-matrice}
+
+### Tous les liens dans un tableau
+
+::: {#def-matcov}
+## Matrice de covariance
+
+Soit $X=(X_1,\dots,X_n)^\top$ un vecteur aléatoire dont les composantes ont un carré intégrable. Son espérance est le vecteur $m=\big(E(X_1),\dots,E(X_n)\big)^\top$. Sa **matrice de covariance** est la matrice $\Sigma$, de taille $n\times n$, dont la case $(i,j)$ est $\mathrm{Cov}(X_i,X_j)$ :
+$$\Sigma=E\big[(X-m)(X-m)^\top\big].$$
+:::
+
+Sur la diagonale, les variances. Ailleurs, les covariances. La matrice est symétrique. En divisant chaque case par $\sigma_i\sigma_j$, on obtient la **matrice de corrélation**, qui a des 1 sur la diagonale.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#prp-lineaire}
+## Transformer un vecteur
+
+1. Pour un vecteur de poids $a$, $V(a^\top X)=a^\top\Sigma\,a$, et $\mathrm{Cov}(a^\top X,b^\top X)=a^\top\Sigma\,b$.
+2. Pour une matrice $A$ et un vecteur $c$, la matrice de covariance de $AX+c$ est $A\Sigma A^\top$.
+3. $\Sigma$ est **positive** : $a^\top\Sigma\,a\ge0$ pour tout $a$.
+4. $\Sigma$ n'est pas inversible si et seulement si une combinaison $a^\top X$, avec $a\neq0$, est constante (sauf sur un ensemble de probabilité nulle).
+:::
+
+::: {.proof}
+*Point 1.* $\mathrm{Cov}\left(\sum_ia_iX_i,\sum_jb_jX_j\right)=\sum_i\sum_ja_ib_j\Sigma_{ij}$. *Point 2.* $E\big[A(X-m)(X-m)^\top A^\top\big]=A\Sigma A^\top$. *Point 3.* C'est une variance. *Point 4.* Si $a^\top X$ est constante, $\Sigma a$ a pour coordonnées $\mathrm{Cov}(X_i,a^\top X)=0$ : la matrice n'est pas inversible. Inversement, si $\Sigma a=0$ avec $a\ne0$, alors $V(a^\top X)=a^\top\Sigma a=0$.
+:::
+
+Le point 3 est une contrainte forte : on ne peut pas remplir un tableau de corrélations **au hasard**. Le point 4 décrit la colinéarité parfaite : une matrice de covariance qui ne s'inverse pas signale une variable de trop.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-main4}
+## Un calcul à la main
+
+Deux placements ont pour matrice de covariance $\Sigma=\begin{pmatrix}4&2\\2&9\end{pmatrix}$. Calculer la corrélation, puis la variance d'un mélange à parts égales.
+:::
+
+**Résolution.** $\rho=\frac2{2\times3}=\frac13$. Avec $a=\left(\frac12,\frac12\right)^\top$ : $\Sigma a=\left(3,\frac{11}2\right)^\top$, puis $a^\top\Sigma a=\frac32+\frac{11}4=4{,}25$. C'est plus que 4, la variance du premier placement seul. Partager en deux a **augmenté** le risque, comme pour les bourses.
+
+### Le mélange de risque minimal
+
+::: {#thm-markowitz}
+## Portefeuille de variance minimale
+
+Soit $\Sigma$ inversible, et $\mathbf 1$ le vecteur dont toutes les coordonnées valent 1. Parmi les poids $w$ de somme 1, celui qui rend $V(w^\top X)$ minimale est
+$$w^*=\frac{\Sigma^{-1}\mathbf 1}{\mathbf 1^\top\Sigma^{-1}\mathbf 1},\qquad\text{et la variance minimale est}\quad\frac1{\mathbf 1^\top\Sigma^{-1}\mathbf 1}.$$
+:::
+
+::: {.proof}
+Soit $c=\mathbf 1^\top\Sigma^{-1}\mathbf 1$ : c'est $u^\top\Sigma u$ pour $u=\Sigma^{-1}\mathbf1\ne0$, donc $c>0$. On a $\Sigma w^*=\frac1c\mathbf 1$. Soit $w$ un autre vecteur de poids, et $d=w-w^*$, dont la somme est nulle. Alors
+$$w^\top\Sigma w=w^{*\top}\Sigma w^*+2\,d^\top\Sigma w^*+d^\top\Sigma d=\frac1c+0+d^\top\Sigma d\ge\frac1c,$$
+car $d^\top\Sigma w^*=\frac1cd^\top\mathbf 1=0$.
+:::
+
+L'égalité $\Sigma w^*=\frac1c\mathbf 1$ a un sens : à l'optimum, **chaque placement a la même covariance avec le portefeuille**. Sinon, on réduirait le risque en déplaçant un peu d'argent de l'un vers l'autre.
+
+*Suite de l'exemple.* On résout $\Sigma u=\mathbf 1$ : $u$ est proportionnel à $(9-2,\,4-2)=(7,2)$. Donc $w^*=\left(\frac79,\frac29\right)$. La variance minimale est $\frac{\det\Sigma}{7+2}=\frac{32}9\approx3{,}56$ : cette fois, moins que 4.
+
+### Les quatre bourses
+
+Voici leur matrice de covariance, en pourcentages au carré.
+
+| | Francfort | Zurich | Paris | Londres |
+|:--|:-:|:-:|:-:|:-:|
+| Francfort | 1,061 | 0,670 | 0,835 | 0,524 |
+| Zurich | 0,670 | 0,856 | 0,629 | 0,430 |
+| Paris | 0,835 | 0,629 | 1,217 | 0,569 |
+| Londres | 0,524 | 0,430 | 0,569 | 0,633 |
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+prix <- read.csv("donnees/indices.csv")
+r <- 100 * apply(log(prix), 2, diff)                # variations quotidiennes, en %
+S <- cov(r); round(cor(r), 2)
+melange <- function(S) { u <- solve(S, rep(1, ncol(S))); u / sum(u) }
+risque <- function(w, S) sqrt(drop(t(w) %*% S %*% w))
+w <- melange(S); quart <- rep(1/4, 4)
+round(w, 3)
+round(c(sqrt(diag(S)), quart = risque(quart, S), minimal = risque(w, S)), 3)
+# l'epreuve : choisir sur la premiere moitie, juger sur la seconde
+avant <- 1:929; S1 <- cov(r[avant, ]); S2 <- cov(r[-avant, ])
+round(rbind(poids_choisis = melange(S1), poids_ideaux = melange(S2)), 2)
+round(c(quart = risque(quart, S2), choisi = risque(melange(S1), S2), ideal = risque(melange(S2), S2),
+        Londres = sqrt(S2[4, 4])), 3)
+#>           Francfort Zurich Paris Londres
+#> Francfort      1.00   0.70  0.73    0.64
+#> Zurich         0.70   1.00  0.62    0.58
+#> Paris          0.73   0.62  1.00    0.65
+#> Londres        0.64   0.58  0.65    1.00
+#> Francfort    Zurich     Paris   Londres
+#>     0.012     0.333    -0.039     0.694
+#> Francfort    Zurich     Paris   Londres     quart   minimal
+#>     1.030     0.925     1.103     0.796     0.832     0.753
+#>               Francfort Zurich Paris Londres
+#> poids_choisis      0.13   0.37 -0.07    0.57
+#> poids_ideaux      -0.12   0.27  0.01    0.84
+#>   quart  choisi   ideal Londres
+#>   0.866   0.781   0.753   0.775
+```
+
+Le meilleur mélange met les deux tiers à Londres, un tiers à Zurich, presque rien à Francfort, et un poids légèrement **négatif** à Paris : il faudrait vendre des titres empruntés. L'épreuve finale est la plus honnête. On choisit les poids sur le passé, puis on les juge sur la suite. Le mélange choisi (risque $0{,}78$) bat nettement les parts égales ($0{,}87$), mais il ne fait **pas mieux que Londres seule** ($0{,}775$) : les poids idéaux ont changé entre-temps. Un optimum calculé sur le passé promet toujours plus qu'il ne tient. Le problème final montre pourquoi.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {.attention titre="le risque n'est pas toute l'histoire"}
+Ce calcul ignore les rendements espérés, les frais et les taux de change. Il mesure le risque par l'écart-type, qui traite de la même façon les bonnes et les mauvaises surprises. Et il suppose que l'avenir ressemble au passé. C'est un exemple de calcul, pas un conseil de placement.
+:::
+
+## Prévoir avec plusieurs variables {#sec-prevoir4}
+
+### La meilleure prévision linéaire
+
+Au volume I, on a prévu $Y$ avec **une** variable. En voici autant que l'on veut.
+
+::: {#thm-blp}
+## Meilleur prédicteur linéaire
+
+Soit $X$ un vecteur de matrice de covariance $\Sigma$ inversible, et $\gamma$ le vecteur des $\mathrm{Cov}(X_i,Y)$. L'erreur $E\big[(Y-a-b^\top X)^2\big]$ est minimale pour
+$$\beta=\Sigma^{-1}\gamma,\qquad\alpha=E(Y)-\beta^\top E(X).$$
+L'erreur $\varepsilon=Y-\alpha-\beta^\top X$ est alors d'espérance nulle et **non corrélée** à chaque $X_i$, et $V(\varepsilon)=V(Y)-\gamma^\top\Sigma^{-1}\gamma$.
+:::
+
+::: {.proof}
+Avec ce $\beta$, le vecteur des $\mathrm{Cov}(X_i,\varepsilon)$ est $\gamma-\Sigma\beta=0$. Pour $a$ et $b$ quelconques, $Y-a-b^\top X=\varepsilon+(\beta-b)^\top\big(X-E(X)\big)+\text{constante}$. Les deux premiers termes ne sont pas corrélés, donc
+$$E\big[(Y-a-b^\top X)^2\big]=V(\varepsilon)+(\beta-b)^\top\Sigma(\beta-b)+\text{constante}^2\ge V(\varepsilon).$$
+Enfin, $V(Y)=V(\beta^\top X)+V(\varepsilon)$, et $V(\beta^\top X)=\beta^\top\Sigma\beta=\gamma^\top\Sigma^{-1}\gamma$.
+:::
+
+La part de variance expliquée, $R^2=\dfrac{\gamma^\top\Sigma^{-1}\gamma}{V(Y)}$, remplace $\rho^2$. La formule $\beta=\Sigma^{-1}\gamma$ est celle de la **régression multiple** : en économétrie, on remplacera $\Sigma$ et $\gamma$ par leurs estimations.
+
+### La variable oubliée
+
+::: {#prp-omise}
+## Oublier une variable
+
+On suppose $Y=\alpha+\beta_1X_1+\beta_2X_2+\varepsilon$, où $\varepsilon$ n'est corrélée ni à $X_1$ ni à $X_2$. Si l'on prévoit $Y$ avec $X_1$ **seule**, la pente est
+$$\beta_1+\beta_2\,\frac{\mathrm{Cov}(X_1,X_2)}{V(X_1)}.$$
+:::
+
+::: {.proof}
+$\mathrm{Cov}(X_1,Y)=\beta_1V(X_1)+\beta_2\,\mathrm{Cov}(X_1,X_2)$. On divise par $V(X_1)$.
+:::
+
+$X_1$ reçoit une partie de l'effet de $X_2$, à proportion de leur lien. C'est le **biais de variable omise**, le souci quotidien de l'économètre.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-paris}
+## Prévoir Paris
+
+On prévoit la variation de Paris le jour même, avec celle de Francfort seule, puis avec Francfort et Londres. Utiliser le tableau des covariances.
+:::
+
+**Résolution.** *Francfort seule* : pente $\frac{0{,}835}{1{,}061}\approx0{,}79$. *Les deux* : on résout
+$$\begin{pmatrix}1{,}061&0{,}524\\0{,}524&0{,}633\end{pmatrix}\begin{pmatrix}\beta_1\\\beta_2\end{pmatrix}=\begin{pmatrix}0{,}835\\0{,}569\end{pmatrix}.$$
+Le déterminant est $0{,}397$ ; $\beta_1=\frac{0{,}835\times0{,}633-0{,}524\times0{,}569}{0{,}397}\approx0{,}58$ et $\beta_2=\frac{1{,}061\times0{,}569-0{,}524\times0{,}835}{0{,}397}\approx0{,}42$. *Vérification* : $0{,}58+0{,}42\times\frac{0{,}524}{1{,}061}\approx0{,}79$. Francfort seule portait donc une partie du rôle de Londres.
+
+::: {#def-partielle}
+## Corrélation partielle
+
+La **corrélation partielle** de $X$ et $Y$, compte tenu de $Z$, est la corrélation des deux erreurs que l'on commet en prévoyant linéairement $X$ par $Z$ et $Y$ par $Z$. Elle vaut
+$$\rho_{XY\,|\,Z}=\frac{\rho_{XY}-\rho_{XZ}\,\rho_{YZ}}{\sqrt{(1-\rho_{XZ}^2)(1-\rho_{YZ}^2)}}.$$
+:::
+
+La formule se vérifie en développant la covariance des deux erreurs, avec des variables réduites. Quand il y a plusieurs variables à neutraliser, on lit toutes les corrélations partielles dans la matrice **inverse** $\Sigma^{-1}$ ; le chapitre 6 le montrera.
+
+## Résumer : les directions principales {#sec-acp4}
+
+Quatre bourses, quatre nombres par jour. Peut-on les résumer par un seul ? On cherche la combinaison $a^\top X$ qui **varie le plus**, avec $\|a\|=1$ pour ne pas tricher sur la longueur.
+
+::: {#thm-acp}
+## Première direction principale
+
+Soit $\lambda_1\ge\dots\ge\lambda_n\ge0$ les valeurs propres de $\Sigma$, et $v_1,\dots,v_n$ une base orthonormée de vecteurs propres associés.
+
+1. Le maximum de $V(a^\top X)$, pour $\|a\|=1$, est $\lambda_1$. Il est atteint pour $a=v_1$.
+2. Les variables $v_1^\top X,\dots,v_n^\top X$ ne sont pas corrélées, et leurs variances sont $\lambda_1,\dots,\lambda_n$.
+3. $\lambda_1+\dots+\lambda_n=V(X_1)+\dots+V(X_n)$.
+:::
+
+::: {.proof}
+Une matrice symétrique réelle a une telle base (théorème spectral). *Point 1.* On écrit $a=\sum c_iv_i$, avec $\sum c_i^2=1$. Alors $a^\top\Sigma a=\sum\lambda_ic_i^2\le\lambda_1$, avec égalité si $a=v_1$. *Point 2.* $v_i^\top\Sigma v_j=\lambda_jv_i^\top v_j$, qui vaut 0 si $i\ne j$ et $\lambda_i$ si $i=j$. *Point 3.* Les deux nombres sont la trace de $\Sigma$.
+:::
+
+La part $\frac{\lambda_1}{\lambda_1+\dots+\lambda_n}$ mesure la qualité du résumé. C'est l'**analyse en composantes principales**.
+
+```{=latex}
+\Needspace{7\baselineskip}
+```
+
+::: {#exm-acp4}
+## Deux variables, une direction
+
+Soit $\Sigma=\begin{pmatrix}5&2\\2&2\end{pmatrix}$. Trouver les directions principales et la part de la première.
+:::
+
+**Résolution.** $\det(\Sigma-\lambda I)=\lambda^2-7\lambda+6=(\lambda-6)(\lambda-1)$. Pour $\lambda_1=6$ : $-x+2y=0$, donc $v_1=\frac1{\sqrt5}(2,1)^\top$. Pour $\lambda_2=1$ : $v_2=\frac1{\sqrt5}(1,-2)^\top$. La première direction porte $\frac67\approx86$ % de la variance.
+
+::: {#fig-acp4}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=74mm,height=74mm,xmin=-4.4,xmax=4.4,ymin=-4.4,ymax=4.4,xtick={-4,-2,0,2,4},ytick={-4,-2,0,2,4},title={\sffamily\small\bfseries Deux bourses, deux directions},xlabel={Francfort (\%)},ylabel={Paris (\%)}]
+\addplot[only marks,mark=*,mark size=.8pt,bleu,opacity=.45]coordinates{(-0.93,-1.27)(-0.18,0.87)(0.58,1.31)(0.12,0.31)(-0.52,-0.03)(0.27,0.35)(-0.53,-0.70)(0.16,-0.11)(0.21,-0.24)(-0.09,0.40)(1.46,1.58)(-0.03,0.00)(0.94,1.08)(0.07,0.32)(0.24,0.52)(-0.16,-0.45)(0.17,0.11)(-0.15,0.11)(0.21,0.59)(0.60,-0.17)(-0.12,0.39)(-0.11,-0.48)(-0.99,-0.45)(0.01,0.01)(0.87,1.27)(0.21,0.47)(0.84,-0.35)(0.45,0.94)(-0.39,-0.27)(0.64,0.29)(1.76,1.03)(-0.53,-0.63)(-1.32,-2.99)(0.85,0.14)(0.79,1.46)(-1.07,-0.87)(0.34,-0.48)(0.29,-1.33)(0.40,1.57)(0.71,0.87)(-0.86,-2.14)(0.00,0.00)(0.83,1.22)(1.32,-0.90)(-0.69,-0.50)(0.91,0.19)(2.08,1.60)(0.95,0.31)(-0.49,-0.14)(-0.07,1.13)(0.16,0.07)(0.42,0.50)(-0.17,0.21)(-0.25,0.80)(0.48,1.59)(-0.00,0.57)(1.55,1.41)(0.14,-0.19)(0.00,-0.76)(-0.02,0.89)(0.61,0.27)(-0.18,-0.80)(-0.97,-1.81)(-0.05,0.34)(0.21,-0.07)(-0.42,0.04)(-1.31,-3.50)(-0.22,-0.55)(0.14,-0.63)(0.03,0.11)(0.03,0.34)(-0.03,1.49)(0.19,0.52)(0.39,0.79)(-0.16,-0.67)(-0.89,0.35)(1.05,0.38)(0.44,0.06)(0.00,0.00)(0.13,0.37)(-0.13,-0.67)(0.27,-0.43)(-0.77,-0.53)(0.00,-0.89)(0.09,0.53)(-0.66,-0.26)(0.28,-1.04)(-0.37,-0.80)(0.45,0.75)(0.23,0.00)(-1.83,-2.70)(-1.05,-2.02)(0.27,1.19)(-0.95,-1.06)(0.28,0.18)(-0.38,-0.92)(-0.87,-0.44)(-0.35,0.22)(-1.13,-0.58)(-1.42,-1.31)(0.24,-0.01)(-0.06,2.20)(0.26,0.02)(0.21,0.99)(-1.33,-2.02)(1.33,1.62)(-0.92,-0.21)(-1.98,-4.05)(0.99,-0.73)(1.36,0.09)(-0.60,-1.00)(-1.21,-1.03)(1.47,0.89)(0.96,0.49)(0.17,0.21)(-0.26,0.66)(-0.86,0.96)(1.40,-0.39)(2.13,1.27)(0.50,-0.47)(0.29,0.11)(-0.87,0.02)(1.00,1.23)(0.17,0.90)(-0.85,-1.28)(-0.27,-0.61)(-0.14,-0.47)(1.45,1.48)(0.00,1.82)(-0.11,0.69)(0.00,0.00)(-0.18,0.47)(-0.45,-2.07)(1.10,1.17)(-0.56,0.01)(0.80,0.45)(-0.88,-0.85)(1.03,0.77)(0.63,1.65)(-0.47,-0.56)(-0.57,0.34)(0.29,1.42)(-0.23,1.13)(0.55,-0.45)(0.59,0.13)(0.04,0.42)(0.15,-0.86)(0.96,1.05)(0.39,-0.19)(-0.20,0.66)(0.24,1.21)(-0.58,-0.22)(0.08,-0.81)(0.21,0.15)(0.81,1.56)(0.24,-0.10)(-0.81,-0.90)(-0.76,-0.26)(-0.76,-1.13)(-0.74,-0.69)(-0.62,-2.21)(1.20,0.98)(-0.12,-0.87)(0.00,0.00)(0.90,1.58)(-0.37,-0.84)(0.18,0.16)(1.36,1.50)(0.00,-0.21)(-0.11,-0.99)(0.34,0.52)(-0.43,0.37)(0.75,1.53)(-0.15,-0.60)(0.64,0.50)(-0.02,0.27)(0.50,0.00)(0.31,0.34)(0.40,0.93)(-0.73,-0.40)(-0.02,2.42)(0.21,-0.44)(-0.46,-0.53)(0.74,-0.25)(0.80,-0.55)(-1.47,-0.52)(0.42,1.68)(1.04,0.99)(0.26,-0.31)(-1.71,-0.96)(-0.12,-0.02)(-0.88,-2.64)(2.00,0.38)(0.14,-1.09)(0.06,0.54)(0.53,0.10)(1.04,0.26)(-0.32,-0.82)(-0.21,-0.63)(0.23,0.11)(1.72,1.45)(-0.38,-0.84)(0.17,0.00)(-1.41,-1.63)(1.64,1.34)(0.06,0.46)(0.00,1.51)(-2.53,-2.96)(1.04,2.28)(0.04,-0.44)(1.35,1.28)(1.80,1.33)(-0.08,-0.08)(0.68,-0.11)(-0.20,-0.34)(0.00,0.38)(-0.33,0.76)(0.85,0.98)(-0.58,1.13)(0.14,0.60)(0.40,0.45)(0.10,1.21)(1.60,1.35)(-0.25,-0.06)(-0.49,-0.13)(0.32,0.31)(0.80,0.10)(-0.32,0.29)(1.26,1.02)(0.26,0.52)(-0.36,-0.42)(-1.89,-1.77)(2.63,1.87)(0.31,-0.69)(0.44,1.94)(-0.93,-1.19)(0.99,-0.02)(1.10,0.37)(-0.42,-0.10)(1.58,0.88)(0.03,-0.23)(0.18,0.18)(0.29,0.02)(0.01,-0.51)(1.47,0.69)(0.65,0.73)(-0.88,-1.73)(-0.66,-0.87)(0.00,0.00)(-0.21,0.34)(-0.30,-0.46)(-2.33,-2.32)(0.80,0.09)(0.31,1.39)(-1.48,-0.66)(0.58,-0.38)(-0.73,-1.29)(-2.26,-1.72)(1.37,1.14)(1.08,0.74)(0.98,-1.01)(-0.16,0.55)(1.05,1.50)(0.94,0.00)(0.61,1.33)(1.00,-0.61)(-1.27,-1.02)(0.43,-0.26)(-0.65,-0.88)(-1.00,-1.52)(-1.05,-1.58)(0.64,1.12)(-1.43,-1.44)(0.96,1.00)(-0.45,-0.72)(0.53,-0.72)(0.44,0.14)(0.01,0.92)(0.53,1.24)(-1.99,-0.19)(1.18,1.46)(0.65,0.19)(0.00,-1.42)(0.97,0.53)(1.89,1.08)(0.49,-1.16)(-0.66,-1.18)(0.30,-0.03)(0.84,1.44)(0.22,0.00)(0.39,1.07)(1.66,1.16)(0.83,-0.38)(-0.96,-1.17)(-1.15,-0.85)(-0.12,0.58)(1.02,1.83)(1.21,-0.45)(-0.11,-0.80)(0.77,-0.11)(0.76,-0.36)(0.73,0.84)(0.00,0.85)(-1.09,-1.76)(-0.50,0.25)(0.33,0.79)(-0.02,-0.54)(1.16,1.01)(-0.29,-1.25)(0.72,0.42)(-0.50,-0.67)(1.11,1.65)(0.34,1.60)(1.43,1.26)(0.44,0.32)(0.34,-0.68)(-0.26,-0.07)(-0.55,-0.19)(-0.50,-0.06)(-1.40,-1.40)(0.98,0.92)(-1.36,-1.73)(0.28,1.27)(-2.20,-1.23)(-0.89,0.06)(-1.82,-1.79)(0.35,-0.53)(0.11,-1.03)(-0.41,0.49)(-1.44,-1.36)(1.64,2.44)(1.04,-0.19)(0.00,0.00)(-0.19,-1.27)(0.98,3.13)(0.76,0.68)(-0.97,0.17)(1.56,0.71)(0.00,0.00)(0.59,-0.03)(0.63,0.53)(-0.81,0.45)(0.97,0.57)(0.28,1.42)(-0.64,-1.17)(0.00,-1.58)(-1.79,-0.65)(0.51,1.12)(-0.30,-0.96)(0.45,0.61)(-0.11,0.00)(0.53,0.11)(1.60,0.92)(0.07,0.28)(-0.51,-0.11)(0.08,0.32)(-0.66,-0.56)(-0.90,0.00)(0.10,-0.16)(-0.47,-1.07)(0.15,-0.07)(0.94,1.15)(0.90,0.99)(-0.14,-1.23)(-0.10,0.21)(0.23,-0.66)(-0.54,-1.00)(0.39,0.55)(-0.30,-1.36)(0.00,1.12)(-0.70,0.52)(0.77,0.92)(-0.56,-1.47)(-0.98,-0.76)(-0.09,0.18)(-1.44,-0.67)(0.75,0.00)(-0.05,-0.52)(-0.07,-0.74)(0.10,0.00)(-0.12,-0.77)(-0.34,0.14)(1.66,-0.06)(0.23,-1.57)(0.36,2.23)(0.75,0.51)(0.20,-0.82)(-1.93,-2.11)(0.01,0.17)(0.00,-0.36)(-0.58,-0.38)(0.80,1.80)(0.91,-0.06)(-0.40,-0.64)(0.76,1.43)(0.46,0.21)(1.80,0.61)(-0.49,0.71)(0.39,0.15)(0.87,0.15)(0.97,0.23)(-0.34,-1.37)(-1.50,-0.66)(0.84,0.84)(0.42,0.69)(0.15,1.32)(-0.05,0.20)(-1.19,-1.36)(0.64,0.93)(0.49,0.11)(-1.02,-0.13)(0.72,1.11)(0.46,0.53)(0.37,0.53)(0.48,0.32)(0.74,0.11)(-1.09,-1.06)(0.53,1.14)(0.55,-0.27)(-0.53,0.75)(0.28,-1.01)(-0.43,0.00)(-0.11,-0.66)(0.00,0.00)(0.87,0.43)(0.12,0.15)(-0.42,-0.74)(0.80,0.52)(0.31,0.84)(0.71,0.78)(-0.83,-0.68)(-0.32,-0.34)(0.56,0.64)(-0.79,-0.02)(-0.32,-0.33)(-0.39,-1.33)(0.42,0.25)(-0.77,-1.03)(0.31,0.61)(0.83,1.11)(0.20,-0.60)(0.99,1.38)(0.01,-0.51)(-0.27,0.04)(0.65,0.12)(0.99,0.00)(-1.09,-0.93)(-0.30,-0.02)(-0.31,-1.27)(-0.38,-0.28)(0.40,0.43)(-0.00,-0.20)(0.60,0.28)(0.16,0.46)(0.73,0.69)(-0.19,0.14)(1.16,0.87)(0.04,-0.05)(-0.06,-0.52)(0.66,1.15)(0.37,0.91)(-1.59,-1.23)(0.46,-0.56)(0.25,0.74)(1.39,2.08)(0.29,-0.30)(0.24,-0.54)(-1.15,-0.51)(-0.03,0.01)(0.29,-0.09)(0.67,1.10)(-0.69,-1.73)(1.32,0.67)(0.37,-0.05)(-1.16,-1.31)(0.38,1.32)(0.00,0.00)(0.73,0.50)(-2.08,-2.57)(-0.48,-0.22)(-0.71,-0.92)(-0.08,-0.59)(-0.26,-0.79)(0.35,0.77)(1.19,1.94)(0.63,0.54)(1.53,1.51)(0.77,-0.08)(1.42,1.11)(-0.91,-0.65)(0.21,-0.48)(0.36,-0.21)(-0.07,-0.29)(0.62,1.22)(0.12,-0.85)(1.08,0.51)(0.49,0.88)(0.43,-0.30)(-0.92,0.30)(-3.78,-2.86)(0.70,0.14)(1.09,1.49)(-0.66,-0.33)(0.43,-0.22)(0.61,-0.32)(-1.15,-0.14)(0.36,1.40)(2.11,0.66)(0.00,0.00)(-0.95,0.98)(0.12,0.30)(2.37,1.27)(1.31,-3.99)(0.24,-0.15)(1.63,0.88)(0.43,1.05)(0.02,1.19)(-0.06,-0.45)(1.25,-0.44)(0.33,0.81)(-0.27,-0.09)(0.85,-1.18)(1.42,0.45)(-0.66,-0.73)(-0.06,0.31)(-1.73,-2.81)(2.01,2.78)(0.72,-0.12)(-1.20,0.21)(0.54,-0.28)(-1.96,-1.98)(-3.26,-2.52)(0.07,-1.79)(-1.11,-0.74)(-2.06,-1.02)(0.57,-2.07)(-1.59,-0.11)(1.40,0.56)(-3.48,-1.08)(3.21,1.44)(-0.53,-0.04)(1.44,0.88)(-0.45,0.11)(0.07,-0.09)(-0.35,-0.44)(-0.37,-0.19)(-1.11,-0.34)(0.49,-0.38)(-3.67,-3.48)(0.13,-0.01)(1.48,1.70)(0.35,0.00)(0.12,0.23)(0.72,0.35)(0.26,1.43)(1.97,0.91)(3.80,2.22)(2.07,0.42)(-0.50,0.91)(1.12,0.06)(0.10,-0.65)(1.72,1.64)(0.00,0.00)(-0.98,1.22)(3.26,1.32)(-0.46,-1.03)(-2.46,-1.98)(-0.13,0.44)(0.48,0.71)(-0.39,-0.75)(1.59,1.18)(1.95,0.48)(-0.32,0.73)(0.86,0.46)(0.29,0.28)(-0.34,0.04)(0.60,0.34)(-0.19,1.45)(-0.46,-0.93)(1.83,2.54)(0.21,0.51)(0.68,1.63)(0.84,0.99)(1.00,1.57)(0.75,0.70)(0.74,0.21)(1.73,1.38)(0.85,0.53)(1.04,-0.69)(0.63,0.41)(-1.15,-0.66)(-2.79,-2.66)(3.05,3.73)(-2.11,-0.85)(2.03,0.00)(1.20,0.81)(-1.31,-1.13)(0.00,0.00)(0.84,0.18)(0.90,0.65)(1.01,1.52)(1.08,0.46)(0.00,-1.60)(0.72,0.20)(-0.81,-0.62)(0.63,1.50)(1.07,0.77)(-0.09,-0.20)(0.57,0.51)(0.01,-1.46)(0.07,2.04)(0.38,-0.45)(-0.62,0.37)(0.22,-0.41)(-0.77,-0.48)(-1.83,-1.78)(-2.49,-2.57)(-0.59,0.15)};
+\draw[->,orange2,line width=1.6pt,>=Stealth](axis cs:0,0)--(axis cs:1.894,2.079);
+\draw[->,orange2,line width=1.6pt,>=Stealth](axis cs:0,0)--(axis cs:-0.811,0.739);
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=66mm,height=74mm,ybar,bar width=15pt,xmin=.4,xmax=4.6,ymin=0,ymax=88,xtick={1,2,3,4},ytick={0,25,50,75},title={\sffamily\small\bfseries Les quatre bourses},xlabel={direction principale},ylabel={part de la variance (\%)}]
+\addplot[fill=peche,draw=orange2]coordinates{(1,75.5)(2,10.3)(3,7.4)(4,6.7)};
+\end{axis}
+\end{tikzpicture}
+```
+
+À gauche, les flèches ont pour longueur deux écarts-types. À droite, une seule direction porte les trois quarts des mouvements des quatre bourses.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```python
+import numpy as np
+prix = np.loadtxt("donnees/indices.csv", delimiter=",", skiprows=1)
+r = 100 * np.diff(np.log(prix), axis=0)
+S = np.cov(r.T)
+valeurs, vecteurs = np.linalg.eigh(S)
+valeurs, vecteurs = valeurs[::-1], vecteurs[:, ::-1]
+print("parts (%)           :", (100 * valeurs / valeurs.sum()).round(1))
+print("premiere direction  :", np.abs(vecteurs[:, 0]).round(2))
+c = r @ vecteurs                                       # les nouvelles variables
+print("correlations nulles :", np.allclose(np.corrcoef(c.T), np.eye(4), atol=1e-10))
+g = S[[0, 3], 2]; X = S[np.ix_([0, 3], [0, 3])]        # Paris par Francfort et Londres
+b = np.linalg.solve(X, g)
+print("Paris : pentes", b.round(2), "  R2 =", (g @ b / S[2, 2]).round(3), "  avec Francfort seule :", (S[0, 2]**2 / S[0, 0] / S[2, 2]).round(3))
+#> parts (%)           : [75.5 10.3  7.4  6.7]
+#> premiere direction  : [0.56 0.45 0.59 0.37]
+#> correlations nulles : True
+#> Paris : pentes [0.58 0.42]   R2 = 0.594   avec Francfort seule : 0.539
+```
+
+Dans la première direction, les quatre poids ont le même signe et des tailles voisines : c'est « le marché européen » qui monte ou descend. Personne ne l'a mesuré ; la matrice l'a trouvé.
+
+## Ce que la corrélation ne voit pas {#sec-aveugle}
+
+**Un lien courbe.** Si $Y=X^2$ avec $X$ symétrique, $\rho=0$ alors que $Y$ est une fonction de $X$. Les bourses en donnent un exemple célèbre : la variation d'un jour ne dit presque rien de celle du lendemain, mais sa **taille** en dit quelque chose. À Francfort, la corrélation entre un jour et le suivant est de $0{,}00$ ; entre les valeurs absolues, elle est de $0{,}11$. Les jours agités se suivent. Non corrélé ne veut pas dire indépendant.
+
+**L'échelle.** $\rho$ ne change pas si l'on multiplie ou décale une variable. Mais il change si l'on prend un logarithme. Et il n'atteint 1 que pour un lien **droit** : l'[exercice @exr-lognormales] montre deux variables liées par une fonction croissante exacte, dont la corrélation n'est que de $0{,}67$.
+
+**La tendance.** Les **niveaux** des indices de Francfort et de Londres ont une corrélation de $0{,}98$ ; leurs **variations**, $0{,}64$. Deux séries qui montent se ressemblent toujours.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+prix <- read.csv("donnees/indices.csv"); r <- apply(log(prix), 2, diff); n <- nrow(r)
+round(c(niveaux = cor(prix$Francfort, prix$Londres), variations = cor(r[, 1], r[, 4])), 2)
+round(c(lendemain = cor(r[-1, 1], r[-n, 1]), taille = cor(abs(r[-1, 1]), abs(r[-n, 1]))), 2)
+set.seed(1926)                                     # deux series sans aucun lien, en niveaux
+faux <- replicate(2000, cor(cumsum(rnorm(n)), cumsum(rnorm(n))))
+round(c(part_au_dela_de_0.5 = mean(abs(faux) > 0.5)), 2)
+#>    niveaux variations
+#>       0.98       0.64
+#> lendemain    taille
+#>      0.00      0.11
+#> part_au_dela_de_0.5
+#>                0.39
+```
+
+La dernière ligne est la plus instructive. On cumule des hasards **indépendants**, deux fois. Plus d'une fois sur trois, les deux séries ont une corrélation supérieure à $0{,}5$ en valeur absolue. Avant de corréler deux séries économiques, on regarde donc leurs variations.
+
+::: {.application titre="des matrices de covariance partout"}
+**En économétrie.** $\beta=\Sigma^{-1}\gamma$ est la régression. Quand deux variables explicatives sont presque liées, $\Sigma$ est presque non inversible, et $\Sigma^{-1}$ devient énorme : les coefficients tremblent. C'est la quasi-colinéarité.
+
+**En apprentissage automatique.** On « blanchit » souvent les données : on les transforme pour que leur matrice de covariance soit la matrice identité, ce qui accélère l'entraînement. Et l'on ajoute souvent à $\Sigma$ un petit multiple de l'identité avant de l'inverser : c'est la régression **ridge**, le remède classique aux matrices presque singulières. Le problème de ce chapitre montre pourquoi il fonctionne.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Pour... | on... |
+|:--|:--|
+| calculer une covariance | calcule $E(XY)-E(X)E(Y)$ |
+| trouver la variance d'un mélange | calcule $a^\top\Sigma a$ ([proposition @prp-lineaire]) |
+| transformer un vecteur | calcule $A\Sigma A^\top$ |
+| vérifier un tableau de covariances | vérifie qu'aucune valeur propre n'est négative |
+| trouver le mélange le moins risqué | résout $\Sigma u=\mathbf 1$, puis divise par la somme ([théorème @thm-markowitz]) |
+| prévoir avec plusieurs variables | résout $\Sigma\beta=\gamma$ ([théorème @thm-blp]) |
+| corriger un oubli | utilise la formule de la variable omise ([proposition @prp-omise]) |
+| neutraliser une variable | calcule une corrélation partielle ([définition @def-partielle]) |
+| résumer un vecteur | cherche les vecteurs propres de $\Sigma$ ([théorème @thm-acp]) |
+
+: {tbl-colwidths="[40,60]"}
+
+::: {.retenir titre="avant de croire une corrélation"}
+**Dessiner** le nuage. Demander si le lien est **droit**. Passer des niveaux aux **variations**. Chercher la **troisième variable**.
+:::
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer
+
+::: {#exr-carre4}
+## Une fonction, une corrélation
+
+$X$ est uniforme sur $[0,1]$ et $Y=X^2$.
+
+1. Calculer $\mathrm{Cov}(X,Y)$ et $\rho$.
+2. Trouver la meilleure droite pour prévoir $Y$.
+3. Reprendre la question 1 avec $X$ uniforme sur $[-1,1]$.
+:::
+
+**Solution.**
+
+1. $E(X^3)-E(X)E(X^2)=\frac14-\frac16=\frac1{12}$. $V(X)=\frac1{12}$, $V(Y)=\frac15-\frac19=\frac4{45}$. $\rho=\frac{1/12}{\sqrt{4/540}}\approx0{,}97$.
+2. Pente $1$, constante $\frac13-\frac12=-\frac16$.
+3. $E(X^3)=0$ et $E(X)=0$ : la corrélation est nulle. Le lien n'a pas changé, seul l'intervalle a changé.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-triangle4}
+## Sur un triangle
+
+$(X,Y)$ est uniforme sur le triangle $0<y<x<1$, de densité 2.
+
+1. Calculer $E(X)$, $E(Y)$ et $E(XY)$.
+2. Calculer la corrélation.
+:::
+
+**Solution.**
+
+1. $f_X(x)=2x$ et $f_Y(y)=2(1-y)$ : $\frac23$ et $\frac13$. $E(XY)=\int_0^12x\cdot\frac{x^2}2dx=\frac14$.
+2. $\mathrm{Cov}=\frac14-\frac29=\frac1{36}$. $V(X)=\frac12-\frac49=\frac1{18}$, et $V(Y)=\frac1{18}$ aussi. $\rho=\frac12$.
+
+::: {#exr-matrice4}
+## Combinaisons
+
+$(X,Y)$ a pour matrice de covariance $\begin{pmatrix}4&1\\1&9\end{pmatrix}$.
+
+1. Calculer $V(X+Y)$, $V(2X-Y)$ et $\mathrm{Cov}(X+Y,X-Y)$.
+2. Trouver $c$ tel que $Y-cX$ ne soit pas corrélée à $X$. Que représente $cX$ ?
+:::
+
+**Solution.**
+
+1. $4+9+2=15$ ; $16+9-4=21$ ; $4-9=-5$.
+2. $\mathrm{Cov}(X,Y-cX)=1-4c=0$ : $c=\frac14$. À une constante près, $cX$ est la meilleure prévision linéaire de $Y$ par $X$.
+
+::: {#exr-possible}
+## Un tableau impossible
+
+1. Trois variables ont pour corrélations $\rho_{12}=\rho_{13}=0{,}9$ et $\rho_{23}=0$. Est-ce possible ?
+2. Trois variables ont deux à deux la même corrélation $\rho$. Quelles valeurs de $\rho$ sont possibles ?
+:::
+
+**Solution.**
+
+1. Le déterminant de la matrice est $1-0{,}81-0{,}81<0$. Le produit des valeurs propres est négatif, donc l'une est négative : c'est **impossible**. Deux variables très liées à une troisième sont liées entre elles.
+2. $V(X_1+X_2+X_3)=3+6\rho\ge0$ (variables réduites) donne $\rho\ge-\frac12$. Les valeurs propres sont $1+2\rho$ et $1-\rho$ (deux fois) : la condition est $-\frac12\le\rho\le1$. Trois variables ne peuvent pas être toutes opposées les unes aux autres.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-deux4}
+## Deux variables explicatives
+
+On donne $V(X_1)=V(X_2)=1$, $\mathrm{Cov}(X_1,X_2)=0{,}5$, $\mathrm{Cov}(X_1,Y)=1$, $\mathrm{Cov}(X_2,Y)=0{,}8$ et $V(Y)=2$.
+
+1. Trouver $\beta_1$, $\beta_2$ et $R^2$.
+2. Quelle pente trouve-t-on avec $X_1$ seule ? Vérifier la formule de la variable omise.
+:::
+
+**Solution.**
+
+1. $\beta_1=\frac{1-0{,}5\times0{,}8}{0{,}75}=0{,}8$ ; $\beta_2=\frac{0{,}8-0{,}5\times1}{0{,}75}=0{,}4$. $R^2=\frac{0{,}8\times1+0{,}4\times0{,}8}2=0{,}56$.
+2. $1=0{,}8+0{,}4\times0{,}5$.
+
+### Interpréter
+
+::: {#exr-irrigation}
+## L'eau et le blé
+
+Un agronome mesure l'irrigation et le rendement de 60 parcelles. La corrélation est de $0{,}03$. Il conclut : « L'irrigation ne sert à rien ; on peut couper l'eau. »
+
+1. Imaginer un nuage de points qui donne cette corrélation, et contredit la conclusion.
+2. Que faut-il calculer ou dessiner ?
+:::
+
+**Solution.**
+
+1. Une courbe en cloche : peu d'eau, rendement faible ; trop d'eau, rendement faible aussi ; un maximum au milieu. La pente moyenne est nulle.
+2. Le nuage d'abord ; puis une prévision avec l'eau **et** son carré. La corrélation ne cherche que des droites.
+
+::: {#exr-partielle4}
+## Zurich et Paris
+
+La corrélation des variations de Zurich et de Paris est de $0{,}62$. Leur corrélation partielle, compte tenu de Francfort et de Londres, est de $0{,}13$.
+
+1. Expliquer la différence.
+2. Un investisseur détient déjà Francfort et Londres. Laquelle des deux corrélations lui parle ?
+3. La corrélation partielle prouve-t-elle que Francfort **cause** les mouvements de Paris et de Zurich ?
+:::
+
+**Solution.**
+
+1. L'essentiel du lien passe par ce que Zurich et Paris ont en commun avec les deux autres : le marché européen.
+2. Plutôt la seconde, si ses placements suivent déjà Francfort et Londres.
+3. Non. Les quatre bourses réagissent aux mêmes nouvelles. Une corrélation partielle neutralise des variables mesurées ; elle ne dit rien de celles que l'on n'a pas.
+
+::: {#exr-salaire4}
+## Le diplôme et le talent
+
+On suppose que le logarithme du salaire est $Y=\alpha+0{,}06\,E+0{,}10\,T+\varepsilon$, où $E$ est le nombre d'années d'études et $T$ un talent que l'on ne mesure pas, avec $V(E)=9$ et $\mathrm{Cov}(E,T)=1{,}8$ (exemple construit).
+
+1. Quelle pente obtient-on en régressant $Y$ sur $E$ seulement ?
+2. Interpréter l'écart. Que faudrait-il pour qu'il disparaisse ?
+:::
+
+**Solution.**
+
+1. $0{,}06+0{,}10\times\frac{1{,}8}9=0{,}08$.
+2. Une année d'études semble rapporter 8 %, au lieu de 6 % : la pente mesure aussi le talent de ceux qui étudient longtemps. L'écart disparaît si le talent est sans effet, ou s'il n'est pas corrélé aux études ; ou si l'on trouve une source de variation des études sans lien avec le talent. C'est l'idée des **variables instrumentales**.
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-hoeffding] | Formule de Hoeffding | La covariance vue par la copule |
+| [-@exr-lognormales] | Log-normale | Une corrélation qui ne peut pas atteindre 1 |
+| [-@exr-cholesky] | Factorisation | Simuler des variables liées |
+| [-@exr-delta] | Linéarisation | L'erreur d'un rapport |
+| [-@exr-frontiere] | Multiplicateurs | Rendement contre risque |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-hoeffding}
+## La formule de Hoeffding
+
+Soit $X$ et $Y$ bornées, de répartition jointe $F$, et $(X',Y')$ une copie indépendante de $(X,Y)$.
+
+1. Montrer que $2\,\mathrm{Cov}(X,Y)=E\big[(X-X')(Y-Y')\big]$.
+2. Vérifier que $X-X'=\int\left(\mathbf 1_{X'\le x}-\mathbf 1_{X\le x}\right)dx$.
+3. En déduire $\mathrm{Cov}(X,Y)=\iint\big(F(x,y)-F_X(x)F_Y(y)\big)\,dx\,dy$.
+4. À marges fixées, quelles copules donnent la plus grande et la plus petite covariance ?
+:::
+
+**Solution.**
+
+1. On développe : $2E(XY)-2E(X)E(Y)$.
+2. Si $X'\le X$, la différence vaut 1 exactement pour $x\in[X',X[$. Sinon, on échange les rôles, et le signe change.
+3. On multiplie les deux intégrales et l'on prend l'espérance (l'échange est permis : tout est borné). L'espérance du produit des deux différences vaut $2F(x,y)-2F_X(x)F_Y(y)$.
+4. Celles des bornes de Fréchet ([exercice @exr-frechet]) : $\min(u,v)$ et $\max(u+v-1,0)$.
+
+::: {#exr-lognormales}
+## Un lien parfait, une corrélation de 0,67
+
+Soit $Z$ de loi $\mathcal N(0,1)$, $X=e^Z$ et $Y=e^{2Z}$.
+
+1. Exprimer $Y$ avec $X$.
+2. Calculer $V(X)$, $V(Y)$ et $\mathrm{Cov}(X,Y)$, avec $E(e^{tZ})=e^{t^2/2}$.
+3. En déduire $\rho$. Que vaut la corrélation de $\ln X$ et $\ln Y$ ?
+4. $X$ et $Y$ gardent leurs lois. Peut-on augmenter leur corrélation en changeant leur lien ?
+:::
+
+**Solution.**
+
+1. $Y=X^2$, avec $X>0$ : une fonction croissante.
+2. $V(X)=e^2-e$ ; $V(Y)=e^8-e^4$ ; $\mathrm{Cov}=e^{9/2}-e^{1/2}e^2=e^{9/2}-e^{5/2}$.
+3. $\rho=\frac{e^{5/2}(e^2-1)}{\sqrt{e(e-1)\,e^4(e^4-1)}}=\frac{e^2-1}{\sqrt{(e-1)(e^4-1)}}\approx0{,}67$. Pour les logarithmes : 1.
+4. Non : le lien croissant correspond à la copule $\min(u,v)$, qui donne la plus grande covariance possible. Avec ces lois, $0{,}67$ est le **maximum**. (On admet que la formule de Hoeffding s'étend aux variables de carré intégrable.)
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cholesky}
+## Fabriquer des variables liées
+
+Soit $Z=(Z_1,Z_2)^\top$, de matrice de covariance $I$. On veut un vecteur de matrice de covariance $\Sigma=\begin{pmatrix}4&2\\2&9\end{pmatrix}$.
+
+1. Trouver une matrice triangulaire inférieure $L$, à diagonale positive, telle que $LL^\top=\Sigma$.
+2. Montrer que $X=LZ$ convient, et écrire $X_1$ et $X_2$.
+3. Comment « blanchir » un vecteur de matrice de covariance $\Sigma$ ?
+:::
+
+**Solution.**
+
+1. $L=\begin{pmatrix}2&0\\1&\sqrt8\end{pmatrix}$ : c'est la factorisation de **Cholesky**.
+2. $L\,I\,L^\top=\Sigma$. $X_1=2Z_1$ et $X_2=Z_1+\sqrt8\,Z_2$ : une part commune, une part propre.
+3. On calcule $L^{-1}(X-m)$, de matrice de covariance $L^{-1}\Sigma(L^{-1})^\top=I$.
+
+::: {#exr-delta}
+## L'erreur d'un rapport
+
+On estime un revenu par habitant $\frac XY$, où $X$ et $Y$ ont pour moyennes $m_X$ et $m_Y$, et sont peu dispersées autour d'elles.
+
+1. Écrire le développement limité à l'ordre 1 de $g(x,y)=\frac xy$ en $(m_X,m_Y)$.
+2. En déduire $\dfrac{V(X/Y)}{(m_X/m_Y)^2}\approx c_X^2+c_Y^2-2\rho\,c_Xc_Y$, où $c$ désigne le coefficient de variation.
+3. Calculer l'erreur relative pour $c_X=3$ %, $c_Y=2$ %, et $\rho=0$ puis $\rho=0{,}8$.
+:::
+
+**Solution.**
+
+1. $\frac xy\approx\frac{m_X}{m_Y}+\frac{x-m_X}{m_Y}-\frac{m_X(y-m_Y)}{m_Y^2}$.
+2. On prend la variance de cette combinaison et l'on divise par $\left(\frac{m_X}{m_Y}\right)^2$. En général, $V\big(g(X)\big)\approx\nabla g^\top\Sigma\nabla g$ : c'est la **méthode delta**.
+3. $\sqrt{9+4}\approx3{,}6$ % ; $\sqrt{13-9{,}6}\approx1{,}8$ %. Des erreurs de même sens se compensent dans un rapport.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-frontiere}
+## La frontière de Markowitz
+
+On cherche les poids $w$ de somme 1 qui rendent $w^\top\Sigma w$ minimal, pour un rendement espéré imposé $w^\top\mu=r$. La matrice $\Sigma$ est inversible, et les coordonnées de $\mu$ ne sont pas toutes égales.
+
+1. Montrer avec deux multiplicateurs que $w=\Sigma^{-1}(s\,\mu+t\,\mathbf 1)$.
+2. En déduire que toutes les solutions s'obtiennent en mélangeant **deux** portefeuilles fixes.
+3. Avec $\Sigma=\begin{pmatrix}4&0\\0&1\end{pmatrix}$ et $\mu=(8,4)^\top$, trouver $w$ et l'écart-type pour $r=6$, puis pour le risque minimal.
+:::
+
+**Solution.**
+
+1. On annule les dérivées de $\frac12w^\top\Sigma w-s(w^\top\mu-r)-t(w^\top\mathbf 1-1)$ : $\Sigma w=s\mu+t\mathbf 1$. C'est bien un minimum, car la fonction est convexe.
+2. $s$ et $t$ se calculent par un système linéaire dont le second membre est $(r,1)$ : $w$ est donc une fonction affine de $r$. Deux solutions, pour deux valeurs de $r$, donnent toutes les autres.
+3. Pour $r=6$ : $w=\left(\frac12,\frac12\right)$, variance $1{,}25$, écart-type $1{,}12$. Risque minimal : $w=(0{,}2\,;0{,}8)$, rendement $4{,}8$, variance $0{,}8$, écart-type $0{,}89$. Le rendement supplémentaire se paie en risque.
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Si $\mathrm{Cov}(X,Y)=0$, $X$ et $Y$ sont indépendantes.
+2. La corrélation de $X$ et de $3-2X$ est $-1$ (si $V(X)>0$).
+3. $V(X-Y)=V(X)-V(Y)$ si $X$ et $Y$ sont indépendantes.
+4. Une matrice de covariance peut avoir une valeur propre négative.
+5. Partager son argent en parts égales donne toujours moins de risque que le placement le plus sûr.
+6. L'erreur du meilleur prédicteur linéaire n'est pas corrélée aux variables explicatives.
+7. La somme des valeurs propres de $\Sigma$ est la somme des variances.
+8. Deux séries indépendantes ont toujours une corrélation proche de 0.
+
+**Corrigé.** 1. Faux : $Y=X^2$. 2. Vrai : fonction affine décroissante. 3. Faux : les variances s'ajoutent. 4. Faux : ce serait une variance négative. 5. Faux : @fig-risques. 6. Vrai : [théorème @thm-blp]. 7. Vrai : la trace. 8. Faux : des séries cumulées trompent.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$(X,Y)$ a pour matrice de covariance $\Sigma=\begin{pmatrix}9&3\\3&4\end{pmatrix}$.
+
+1. Calculer $\rho$ et $V(X-Y)$. (5 points)
+2. Trouver les poids du mélange de variance minimale et cette variance. (8 points)
+3. Donner la pente de la meilleure prévision linéaire de $Y$ par $X$, et la variance de l'erreur. (7 points)
+
+**Corrigé.** 1. $\frac12$ ; $9+4-6=7$. 2. $u$ est proportionnel à $(4-3,\,9-3)=(1,6)$ : $w=\left(\frac17,\frac67\right)$ ; $\frac{36-9}7\approx3{,}86$. 3. $\frac13$ ; $4(1-\frac14)=3$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $(X,Y)$ a pour densité $f(x,y)=\frac32(x^2+y^2)$ sur $[0,1]^2$.
+
+1. Trouver la loi de $X$ et $E(X)$. (2 points)
+2. Calculer $\mathrm{Cov}(X,Y)$ et $V(X)$. (3 points)
+3. Les variables sont-elles indépendantes ? (1 point)
+4. Donner la meilleure prévision linéaire de $Y$ par $X$. (2 points)
+
+**Exercice 2 (6 points).** Soit $\Sigma=\begin{pmatrix}2&1\\1&2\end{pmatrix}$.
+
+1. Trouver les valeurs propres et les directions principales. (2 points)
+2. Quelle part de la variance la première direction porte-t-elle ? (2 points)
+3. Trouver deux combinaisons non corrélées de $X$ et $Y$. (2 points)
+
+**Exercice 3 (6 points).** On suppose $Y=2X_1+3X_2+\varepsilon$, avec $V(X_1)=4$, $\mathrm{Cov}(X_1,X_2)=2$, et $\varepsilon$ non corrélée à $X_1$ et $X_2$.
+
+1. Quelle pente trouve-t-on en prévoyant $Y$ par $X_1$ seule ? (3 points)
+2. Donner un exemple économique où ce résultat trompe. (2 points)
+3. Que devient-elle si $X_1$ et $X_2$ ne sont pas corrélées ? (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $f_X(x)=\frac32x^2+\frac12$ ; $E(X)=\frac38+\frac14=\frac58$. 2. $E(XY)=\frac32\left(\frac18+\frac18\right)=\frac38$ ; $\mathrm{Cov}=\frac38-\frac{25}{64}=-\frac1{64}$ ; $E(X^2)=\frac3{10}+\frac16=\frac7{15}$, donc $V(X)=\frac7{15}-\frac{25}{64}=\frac{73}{960}$. 3. Non : la covariance n'est pas nulle. 4. Pente $-\frac{15}{73}\approx-0{,}21$ ; la droite passe par $\left(\frac58,\frac58\right)$.
+
+*Exercice 2.* 1. 3 et 1 ; $\frac1{\sqrt2}(1,1)$ et $\frac1{\sqrt2}(1,-1)$. 2. $\frac34$. 3. $X+Y$ et $X-Y$.
+
+*Exercice 3.* 1. $2+3\times\frac24=3{,}5$. 2. Le salaire et les études, quand on oublie le milieu familial. 3. 2 : la bonne valeur.
+
+### Problème : cent actions, soixante jours {.unnumbered}
+
+La formule du [théorème @thm-markowitz] suppose $\Sigma$ connue. En pratique, on l'**estime**, par la matrice $S$ calculée sur $T$ observations. Avec beaucoup d'actions et peu de jours, tout se dérègle.
+
+1. Combien de nombres différents contient une matrice de covariance de $n$ variables ? Calculer pour $n=100$.
+2. On observe $T$ jours, avec $T\le n$. Montrer que $S$ n'est pas inversible. (Indication : $S=\frac1{T-1}R^\top R$, où $R$ est le tableau centré, à $T$ lignes ; ses lignes ont une somme nulle.)
+3. En déduire qu'il existe une combinaison des $n$ actions dont le risque **mesuré** est nul. Est-elle sans risque ?
+4. On suppose le modèle à **un facteur** $X_i=\beta_iM+\varepsilon_i$ : $M$ est le marché, de variance $\tau^2$, et les $\varepsilon_i$ sont non corrélées entre elles et avec $M$, de variances $\delta_i^2$. Écrire $\Sigma$. Combien de paramètres pour $n=100$ ?
+5. On remplace $S$ par $S_\alpha=(1-\alpha)S+\alpha D$, avec $0<\alpha<1$, où $D$ est la matrice diagonale des variances de $S$, supposées non nulles. Montrer que $S_\alpha$ est toujours inversible.
+6. Interpréter le résultat de la simulation.
+
+**Corrigé.**
+
+1. $\frac{n(n+1)}2$, soit $5\,050$ nombres.
+2. Les $T$ lignes de $R$ ont une somme nulle : son rang est au plus $T-1$. Celui de $S$ aussi, donc il est inférieur à $n$.
+3. Il existe $a\ne0$ tel que $Sa=0$, donc $a^\top Sa=0$. Elle n'est sans risque que sur **ces** $T$ jours. On a choisi $a$ pour cela ; demain, elle bougera.
+4. $\Sigma=\tau^2\beta\beta^\top+\mathrm{diag}(\delta_1^2,\dots,\delta_n^2)$ : au plus $2n+1=201$ paramètres.
+5. Pour $a\ne0$, $a^\top S_\alpha a=(1-\alpha)\,a^\top Sa+\alpha\sum_iS_{ii}a_i^2>0$. Donc $S_\alpha a\ne0$.
+
+```r
+set.seed(1952)
+n <- 50; T <- 60                                     # 50 actions, 60 jours
+beta <- runif(n, 0.5, 1.5); delta <- runif(n, 1, 2)
+Sigma <- outer(beta, beta) + diag(delta^2)           # la vraie matrice, a un facteur
+melange <- function(S) { u <- solve(S, rep(1, n)); u / sum(u) }
+risque <- function(w, S) sqrt(drop(t(w) %*% S %*% w))
+essai <- function() {
+  x <- outer(rnorm(T), beta) + matrix(rnorm(T * n), T) %*% diag(delta)
+  S <- cov(x); Sa <- 0.5 * S + 0.5 * diag(diag(S)); w <- melange(S)
+  c(annonce = risque(w, S), reel = risque(w, Sigma), reel_retreci = risque(melange(Sa), Sigma))
+}
+round(rowMeans(replicate(500, essai())), 2)
+round(c(parts_egales = risque(rep(1/n, n), Sigma), ideal = risque(melange(Sigma), Sigma)), 2)
+#>      annonce         reel reel_retreci
+#>         0.28         1.69         0.82
+#> parts_egales        ideal
+#>         1.11         0.68
+```
+
+6. Ici $T$ dépasse un peu $n$ : $S$ est inversible, mais tout juste. Le portefeuille « optimal » annonce un risque de $0{,}28$. Son vrai risque est de $1{,}69$ : six fois plus, et pire que les parts égales ($1{,}11$). La formule a pris le bruit pour des occasions. En **rétrécissant** la matrice vers sa diagonale, on accepte un biais, et le vrai risque tombe à $0{,}82$, près de l'idéal ($0{,}68$). Moins de confiance dans les données donne ici une meilleure décision : c'est le principe de toute **régularisation**.
+
+Réduire un modèle pour mieux décider : on retrouvera cette idée dans la régression ridge, le lasso et les réseaux de neurones.
