@@ -1,0 +1,769 @@
+# Lois du khi-deux, de Student et de Fisher {#sec-troislois}
+
+En 1908, un homme découpe 3 000 cartons. Sur chacun, il écrit deux nombres : la taille d'un détenu anglais ou gallois et la longueur de son médius gauche. Il mélange longuement, puis tire les cartes quatre par quatre. Il obtient 750 échantillons [@zabell2008]. Il travaille chez Guinness, où une expérience coûte cher : quatre mesures, c'est déjà beaucoup.
+
+Recommençons. Les 3 000 mesures existent toujours. La longueur moyenne du doigt est connue : $m=11{,}547$ cm. Pour chaque main de quatre cartes, on calcule $\bar x$ et $s$, puis l'intervalle appris dans *Probabilités II* : $\bar x\pm1{,}96\,\frac s{\sqrt4}$. Il devrait contenir $m$ dans 95 % des cas.
+
+Il ne le contient que dans **84,8 %** des cas. Une fois sur sept, au lieu d'une fois sur vingt, l'intervalle se trompe.
+
+::: {#fig-mains}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=66mm,xmin=-6.9,xmax=6.9,ymin=0,ymax=.42,xtick={-6,-4,-2,0,2,4,6},ytick=\empty,xlabel={$\sqrt4\,(\bar x-m)/s$},ylabel={densité},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}}]
+\addplot[draw=white,fill=peche,ybar interval,area legend]coordinates{(-6.75,0.0107) (-6.25,0.0000) (-5.75,0.0000) (-5.25,0.0053) (-4.75,0.0107) (-4.25,0.0080) (-3.75,0.0000) (-3.25,0.0267) (-2.75,0.0320) (-2.25,0.0853) (-1.75,0.1547) (-1.25,0.2133) (-0.75,0.2853) (-0.25,0.3467) (0.25,0.3227) (0.75,0.1760) (1.25,0.1307) (1.75,0.0827) (2.25,0.0560) (2.75,0.0080) (3.25,0.0213) (3.75,0.0027) (4.25,0.0133) (4.75,0.0000) (5.25,0.0000) (5.75,0.0027) (6.25,0.0053) (6.75,0)};
+\addplot[bleu,line width=1.2pt,densely dashed,domain=-6.9:6.9,samples=121]{exp(-x*x/2)/sqrt(2*pi)};
+\addplot[orange2,line width=1.6pt,domain=-6.9:6.9,samples=121]{6*sqrt(3)/(pi*(3+x*x)^2)};
+\legend{750 mains de quatre cartes,loi normale,loi de Student}
+\end{axis}
+\end{tikzpicture}
+```
+
+L'écart entre $\bar x$ et $m$, mesuré en erreurs-types estimées. Les écarts au-delà de $6{,}75$ sont ramenés dans les barres extrêmes.
+:::
+
+La loi normale est trop optimiste : au-delà de 3 erreurs-types, elle prévoit 2 mains sur 750, et l'expérience en donne 37. La raison est simple. On a remplacé $\sigma$, inconnu, par $s$, calculé sur quatre valeurs. Quand $s$ tombe par hasard trop petit, l'intervalle est trop court. L'autre courbe, elle, suit les barres. Ce chapitre explique d'où elle vient.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Khi-deux}\\une somme de carrés};
+\node[b](s) at (0,0){\textbf{Projeter}\\séparer $\bar X$ et $S^2$};
+\node[b](r) at (5,0){\textbf{Student}\\diviser par $S$};
+\node[b](m) at (5,-2.2){\textbf{Fisher}\\comparer deux variances};
+\node[b](p) at (0,-2.2){\textbf{Sans loi normale}\\ce qui tient encore};
+\node[b](t) at (-5,-2.2){\textbf{Régression}\\les mêmes trois lois};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Trois lois, une seule idée : des carrés de variables normales.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="découvertes, oubliées, retrouvées"}
+**1876.** Le géodésien allemand Friedrich Helmert trouve la loi de la variance d'un échantillon normal. Les statisticiens anglais ne le sauront que bien plus tard [@zabell2008].
+
+**1900.** Karl Pearson retrouve la loi du khi-deux en mesurant l'accord entre des fréquences et une théorie [@pearson1900].
+
+**1908.** « Student » publie la loi de la moyenne divisée par l'écart-type. Sa preuve a une lacune, mais le résultat est juste [@student1908].
+
+**1925.** Ronald Fisher complète la preuve, généralise la loi et la fait connaître. C'est chez lui qu'elle prend la forme du $t$ actuel [@zabell2008].
+
+**1934.** L'Américain George Snedecor publie la table du rapport de deux variances, et l'appelle $F$ en l'honneur de Fisher [@dudley_f].
+:::
+
+```{=latex}
+\begin{portrait}{le brasseur anonyme}{WG}{\textbf{William Gosset}\\1876–1937\\[3pt]Canterbury, Dublin, Londres}\tcblower
+```
+
+Chimiste et mathématicien formé à Oxford, Gosset entre chez Guinness, à Dublin, en 1899. En 1906, il passe une année au laboratoire de Karl Pearson, à Londres [@mactutor_gosset]. Pearson travaille sur de grands échantillons ; Gosset n'en a que de petits. L'entreprise interdit à ses chimistes de publier. Elle lui permet de le faire sous un pseudonyme, choisi par le directeur : « Student », l'étudiant [@zabell2008].
+
+**Dans ce chapitre.** Sa loi, son expérience des 3 000 cartes, et les données de sommeil de son article.
+
+```{=latex}
+\end{portrait}
+```
+
+## La loi du khi-deux {#sec-khi2}
+
+### Définition
+
+::: {#def-khi2}
+## Loi du khi-deux
+
+Soit $Z_1,\dots,Z_k$ des variables indépendantes de loi $\mathcal N(0,1)$. La loi de $Z_1^2+\dots+Z_k^2$ s'appelle loi du **khi-deux à $k$ degrés de liberté**, notée $\chi^2_k$.
+:::
+
+Un degré de liberté, c'est un carré indépendant.
+
+::: {#thm-khi2}
+## Ce qu'il faut savoir du khi-deux
+
+Soit $U$ de loi $\chi^2_k$.
+
+1. $U$ suit la loi gamma de forme $\frac k2$ et de taux $\frac12$, de densité $\dfrac{u^{k/2-1}e^{-u/2}}{2^{k/2}\,\Gamma(k/2)}$ pour $u>0$.
+2. $E(U)=k$ et $V(U)=2k$.
+3. Si $U'$ suit $\chi^2_l$ et est indépendante de $U$, alors $U+U'$ suit $\chi^2_{k+l}$.
+4. Quand $k\to\infty$, $\dfrac{U-k}{\sqrt{2k}}$ converge en loi vers $\mathcal N(0,1)$.
+:::
+
+::: {.proof}
+*Point 1.* $Z^2$ suit la loi gamma $\left(\frac12,\frac12\right)$, et les lois gamma de même taux s'ajoutent (*Probabilités II*, chapitre 2). *Point 2.* $E(Z^2)=1$ et $V(Z^2)=E(Z^4)-1=2$. *Point 3.* On met bout à bout deux listes de carrés. *Point 4.* C'est le théorème central limite.
+:::
+
+::: {#fig-khi2}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=60mm,xmin=0,xmax=18,ymin=0,ymax=.5,xtick={0,2,...,18},ytick=\empty,xlabel={$u$},ylabel={densité},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}},samples=160]
+\addplot[gris,line width=1.2pt,domain=.35:18]{exp(-x/2)/sqrt(2*pi*x)};
+\addplot[encre,line width=1.2pt,densely dashed,domain=0:18]{exp(-x/2)/2};
+\addplot[bleu,line width=1.4pt,domain=0:18]{x*exp(-x/2)/4};
+\addplot[orange2,line width=1.6pt,domain=0:18]{x^3*exp(-x/2)/96};
+\legend{$k=1$,$k=2$,$k=4$,$k=8$}
+\end{axis}
+\end{tikzpicture}
+```
+
+La loi du khi-deux. Elle se déplace vers la droite, s'étale et devient peu à peu symétrique.
+:::
+
+Voici quelques quantiles. Le nombre $q$ de la colonne $0{,}95$ vérifie $P(U\le q)=0{,}95$.
+
+| $k$ | 1 | 2 | 3 | 4 | 5 | 9 | 10 | 20 | 30 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| $0{,}025$ | 0,001 | 0,05 | 0,22 | 0,48 | 0,83 | 2,70 | 3,25 | 9,59 | 16,79 |
+| $0{,}95$ | 3,84 | 5,99 | 7,81 | 9,49 | 11,07 | 16,92 | 18,31 | 31,41 | 43,77 |
+| $0{,}975$ | 5,02 | 7,38 | 9,35 | 11,14 | 12,83 | 19,02 | 20,48 | 34,17 | 46,98 |
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-machine}
+## Quatre alarmes discrètes
+
+Quatre capteurs indépendants donnent des écarts réduits de $1{,}5$ ; $-1{,}8$ ; $1{,}7$ et $1{,}6$. Aucun ne dépasse le seuil habituel de $1{,}96$. L'ensemble est-il normal ?
+:::
+
+**Résolution.** La somme des carrés est $2{,}25+3{,}24+2{,}89+2{,}56=10{,}94$. Pour $\chi^2_4$, on attend 4 en moyenne, et l'on ne dépasse $9{,}49$ qu'une fois sur vingt. L'ensemble est **suspect**, alors que chaque capteur, pris seul, ne l'est pas. Le khi-deux additionne des indices faibles.
+
+## Projeter l'échantillon {#sec-projeter}
+
+### L'idée
+
+L'échantillon $X=(X_1,\dots,X_n)$ est un point de l'espace $\mathbb R^n$. Notons $D$ la droite des vecteurs dont toutes les coordonnées sont égales. La projection orthogonale de $X$ sur $D$ est $(\bar X_n,\dots,\bar X_n)$. Ce qui reste est le vecteur des écarts $X_i-\bar X_n$. La moyenne et la variance sont donc les deux côtés d'un **angle droit**.
+
+::: {#fig-angle}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},scale=.95]
+\draw[gris,line width=.8pt](-.6,-.3)--(9.2,4.6)node[above,font=\small,encre]{$D$ : coordonnées égales};
+\draw[->,encre,line width=1.3pt](0,0)--(3.2,4.1);\draw[->,orange2,line width=1.6pt](0,0)--(4.2,2.1);\draw[->,bleu,line width=1.6pt](4.2,2.1)--(3.2,4.1);
+\draw[encre,line width=.6pt](3.93,1.965)--(3.795,2.235)--(4.065,2.37);
+\node[font=\small,anchor=east]at(1.6,2.6){échantillon $X$};\node[font=\small,anchor=north west]at(2.3,1.05){$(\bar X_n,\dots,\bar X_n)$ : 1 dimension};\node[font=\small,anchor=south]at(3.6,4.3){écarts $X_i-\bar X_n$ : $n-1$ dimensions};
+\fill[encre](0,0)circle(1.6pt);
+\end{tikzpicture}
+```
+
+Tout échantillon se décompose en deux morceaux perpendiculaires.
+:::
+
+Pour des variables normales, *perpendiculaire* veut dire *indépendant*. Voilà tout le secret de ce chapitre.
+
+::: {#thm-cochran}
+## Théorème de Cochran
+
+Soit $Z$ un vecteur de $n$ variables indépendantes $\mathcal N(0,1)$. Soit $E_1,\dots,E_r$ des sous-espaces deux à deux orthogonaux, de dimensions $d_1,\dots,d_r$, dont la somme est $\mathbb R^n$, et $P_j$ la projection orthogonale sur $E_j$. Alors
+
+1. les vecteurs $P_1Z,\dots,P_rZ$ sont indépendants ;
+2. $\lVert P_jZ\rVert^2$ suit la loi $\chi^2_{d_j}$.
+:::
+
+::: {.proof}
+On choisit une base orthonormée de chaque $E_j$. Ensemble, elles forment une base orthonormée de $\mathbb R^n$. Soit $H$ la matrice dont les lignes sont ces vecteurs : $HH^\top=I$. Le vecteur $Y=HZ$ est gaussien, centré, de covariance $HH^\top=I$ : ses coordonnées sont **encore** indépendantes et de loi $\mathcal N(0,1)$. Or $P_jZ$ ne dépend que des coordonnées de $Y$ qui correspondent à $E_j$. Pour des $j$ différents, ces groupes sont disjoints, donc indépendants. Et $\lVert P_jZ\rVert^2$ est la somme des carrés de $d_j$ de ces coordonnées.
+:::
+
+Un nuage normal standard est le même vu de tous les côtés : on peut faire tourner les axes sans rien changer. Le théorème de Cochran en tire parti.
+
+::: {#thm-normal}
+## L'échantillon normal
+
+Soit $X_1,\dots,X_n$ un échantillon de loi $\mathcal N(m,\sigma^2)$, avec $n\ge2$.
+
+1. $\bar X_n$ et $S_n^2$ sont **indépendantes**.
+2. $\dfrac{(n-1)S_n^2}{\sigma^2}$ suit la loi $\chi^2_{n-1}$.
+:::
+
+::: {.proof}
+On pose $Z_i=\frac{X_i-m}\sigma$. On applique le [théorème @thm-cochran] à $E_1=D$, de dimension 1, et à son orthogonal, de dimension $n-1$. La première projection ne dépend que de $\bar X_n$. La seconde a pour coordonnées $\frac{X_i-\bar X_n}\sigma$, et le carré de sa longueur est $\frac{(n-1)S_n^2}{\sigma^2}$.
+:::
+
+On comprend enfin les $n-1$ degrés de liberté : c'est la **dimension** de l'espace où vivent les écarts. Leur somme est nulle ; le dernier est connu quand on connaît les autres.
+
+### La matrice de Helmert, à la main
+
+Pour $n=4$, voici une matrice $H$ possible :
+$$H=\begin{pmatrix}\frac12&\frac12&\frac12&\frac12\\[7pt]\frac1{\sqrt2}&-\frac1{\sqrt2}&0&0\\[7pt]\frac1{\sqrt6}&\frac1{\sqrt6}&-\frac2{\sqrt6}&0\\[7pt]\frac1{\sqrt{12}}&\frac1{\sqrt{12}}&\frac1{\sqrt{12}}&-\frac3{\sqrt{12}}\end{pmatrix}.$$
+
+Chaque ligne est de longueur 1, et deux lignes différentes ont un produit scalaire nul. La première donne la moyenne. Les autres comparent chaque valeur à celles qui la précèdent.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-helmert}
+## Les quatre villages
+
+Les villages du chapitre 1 ont 2, 4, 6 et 12 commerces. Calculer $Y=Hx$ et retrouver $s^2$.
+:::
+
+**Résolution.** $Y_1=\frac{24}2=12$ ; $Y_2=\frac{2-4}{\sqrt2}=-\sqrt2$ ; $Y_3=\frac{6-12}{\sqrt6}=-\sqrt6$ ; $Y_4=\frac{12-36}{\sqrt{12}}=-\sqrt{48}$. Les carrés sont 144, 2, 6 et 48. Le premier vaut $4\bar x^2$. Les trois autres font $56=16+4+0+36$, la somme des carrés des écarts. Donc $s^2=\frac{56}3\approx18{,}7$. Quatre nombres sont devenus **une** moyenne et **trois** écarts purs.
+
+### Encadrer une variance
+
+Soit $a$ et $b$ les quantiles $0{,}025$ et $0{,}975$ de $\chi^2_{n-1}$. Dans 95 % des cas, $a\le\frac{(n-1)S_n^2}{\sigma^2}\le b$. On isole $\sigma^2$ :
+$$\frac{(n-1)S_n^2}b\ \le\ \sigma^2\ \le\ \frac{(n-1)S_n^2}a.$$
+
+Avec dix bouteilles et $s=2$ ml, on trouve $\frac{36}{19{,}02}\approx1{,}9$ et $\frac{36}{2{,}70}\approx13{,}3$ : $\sigma$ est entre $1{,}4$ et $3{,}7$ ml. Une variance estimée sur dix mesures est **très** imprécise.
+
+## La loi de Student {#sec-student}
+
+### Diviser par un nombre qui tremble
+
+::: {#def-student}
+## Loi de Student
+
+Soit $Z$ de loi $\mathcal N(0,1)$ et $U$ de loi $\chi^2_k$, indépendantes. La loi de $T=\dfrac Z{\sqrt{U/k}}$ s'appelle loi de **Student à $k$ degrés de liberté**, notée $t_k$.
+:::
+
+::: {#thm-student}
+## Ce qu'il faut savoir de Student
+
+1. $T$ a pour densité $f_k(t)=\dfrac{\Gamma\left(\frac{k+1}2\right)}{\sqrt{k\pi}\;\Gamma\left(\frac k2\right)}\left(1+\dfrac{t^2}k\right)^{-\frac{k+1}2}$.
+2. Elle est symétrique. $E(T)=0$ si $k>1$, et $V(T)=\dfrac k{k-2}$ si $k>2$.
+3. Quand $k\to\infty$, elle tend vers la loi $\mathcal N(0,1)$.
+:::
+
+::: {.proof}
+*Point 1.* Quand $U=u$, $T$ suit la loi $\mathcal N\left(0,\frac ku\right)$, de densité $\sqrt{\frac u{2\pi k}}\,e^{-ut^2/2k}$. On fait la moyenne sur $u$ :
+$$f_k(t)=\int_0^\infty\sqrt{\frac u{2\pi k}}\,e^{-\frac{ut^2}{2k}}\,\frac{u^{\frac k2-1}e^{-\frac u2}}{2^{k/2}\,\Gamma(k/2)}\,du=\frac1{\sqrt{2\pi k}\;2^{k/2}\,\Gamma(k/2)}\int_0^\infty u^{\frac{k+1}2-1}e^{-\frac u2\left(1+\frac{t^2}k\right)}du.$$
+La dernière intégrale est une intégrale gamma : elle vaut $\Gamma\left(\frac{k+1}2\right)\left(\frac2{1+t^2/k}\right)^{\frac{k+1}2}$. On simplifie. *Point 2.* $E(T^2)=k\,E(Z^2)\,E\left(\frac1U\right)$, et $E\left(\frac1U\right)=\frac1{k-2}$ par une intégrale gamma. *Point 3.* $\frac Uk$ tend vers 1 par la loi des grands nombres ; on conclut par le lemme de Slutsky.
+:::
+
+Pour $k=1$, c'est la loi de **Cauchy**, qui n'a même pas de moyenne. Les queues de Student décroissent comme une puissance, celles de la loi normale comme une exponentielle.
+
+::: {#thm-tstat}
+## Le théorème de Student
+
+Pour un échantillon de loi $\mathcal N(m,\sigma^2)$,
+$$T_n=\frac{\bar X_n-m}{S_n/\sqrt n}\ \text{ suit la loi }\ t_{n-1}.$$
+:::
+
+::: {.proof}
+On divise le haut et le bas par $\sigma$ : $T_n=\dfrac{\sqrt n(\bar X_n-m)/\sigma}{\sqrt{S_n^2/\sigma^2}}$. Le numérateur suit $\mathcal N(0,1)$. Sous la racine, on a une $\chi^2_{n-1}$ divisée par $n-1$. Les deux sont indépendants, d'après le [théorème @thm-normal].
+:::
+
+Le miracle est que **$\sigma$ a disparu**. La loi de $T_n$ est la même pour des doigts, des salaires ou des températures. On peut donc faire une table, une fois pour toutes. Voici le quantile $q$ d'ordre $0{,}975$ :
+
+| $k$ | 1 | 2 | 3 | 4 | 5 | 9 | 10 | 20 | 30 | 60 | $\infty$ |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| $q$ | 12,71 | 4,30 | 3,18 | 2,78 | 2,57 | 2,26 | 2,23 | 2,09 | 2,04 | 2,00 | 1,96 |
+
+Avec $k$ degrés de liberté, l'intervalle $\bar x\pm q\,\frac s{\sqrt n}$ contient $m$ dans 95 % des cas, **exactement**, même pour $n=2$.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-orge}
+## Quatre parcelles d'orge
+
+Quatre parcelles donnent 52, 48, 55 et 49 quintaux (exemple construit). Encadrer le rendement moyen.
+:::
+
+**Résolution.** $\bar x=51$. Écarts : $1,-3,4,-2$ ; carrés : $1+9+16+4=30$. $s^2=10$, $s\approx3{,}16$, erreur-type $1{,}58$. Avec $q=3{,}18$ : $51\pm5{,}0$, soit $[46\,;56]$. Avec $1{,}96$, on aurait annoncé $51\pm3{,}1$, et l'on se serait trompé une fois sur sept.
+
+### Les 3 000 cartes
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+# crimtab : 3 000 detenus, effectifs par longueur du medius (lignes) et taille (colonnes)
+doigt <- rep(as.numeric(rownames(crimtab)), rowSums(crimtab))
+m <- mean(doigt)
+set.seed(1908)
+mains <- matrix(sample(doigt), ncol = 4)                  # 750 mains de 4 cartes
+s <- apply(mains, 1, sd)
+t <- (rowMeans(mains) - m) / (s / sqrt(4))
+c(moyenne = m, mains = length(t), ecart_type_nul = sum(s == 0))
+seuils <- c(normale = 1.96, Student = qt(0.975, df = 3))
+round(rbind(seuil = seuils, observe = sapply(seuils, function(q) mean(abs(t) <= q)),
+            theorie = 2 * pt(seuils, df = 3) - 1), 3)
+#>        moyenne          mains ecart_type_nul
+#>       11.54737      750.00000        1.00000
+#>         normale Student
+#> seuil     1.960   3.182
+#> observe   0.848   0.957
+#> theorie   0.855   0.950
+```
+
+Le seuil $3{,}18$ répare l'intervalle : on passe de $84{,}8$ à $95{,}7$ %, tout près des 95 % promis. La théorie prévoyait aussi l'échec : $85{,}5$ %. Une main a donné quatre fois le même nombre, donc $s=0$ et un $t$ infini. C'est l'effet des mesures **arrondies** au millimètre, que la théorie ignore.
+
+## La loi de Fisher {#sec-fisher}
+
+::: {#def-fisher}
+## Loi de Fisher
+
+Soit $U$ de loi $\chi^2_a$ et $V$ de loi $\chi^2_b$, indépendantes. La loi de $F=\dfrac{U/a}{V/b}$ s'appelle loi de **Fisher à $a$ et $b$ degrés de liberté**, notée $F_{a,b}$.
+:::
+
+::: {#prp-fisher}
+## Ce qu'il faut savoir de Fisher
+
+1. Si $F$ suit $F_{a,b}$, alors $\frac1F$ suit $F_{b,a}$.
+2. Si $T$ suit $t_k$, alors $T^2$ suit $F_{1,k}$.
+3. $E(F)=\dfrac b{b-2}$ si $b>2$.
+4. Quand $b\to\infty$, $aF$ tend vers la loi $\chi^2_a$.
+:::
+
+::: {.proof}
+*Point 1.* On échange $U$ et $V$. *Point 2.* $T^2=\frac{Z^2/1}{U/k}$, et $Z^2$ suit $\chi^2_1$. *Point 3.* $E\left(\frac Ua\right)=1$ et $b\,E\left(\frac1V\right)=\frac b{b-2}$. *Point 4.* $\frac Vb$ tend vers 1.
+:::
+
+::: {#thm-rapport}
+## Rapport de deux variances
+
+Soit deux échantillons normaux indépendants, de tailles $n_1$ et $n_2$. Alors
+$$\frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}\ \text{ suit }\ F_{n_1-1,\,n_2-1}.$$
+Si les deux populations ont la même variance, $\dfrac{S_1^2}{S_2^2}$ suit cette loi.
+:::
+
+::: {.proof}
+On applique deux fois le [théorème @thm-normal].
+:::
+
+La loi $F$ répond à la question : ce rapport est-il **trop** loin de 1 pour être dû au hasard ?
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-ateliers}
+## Deux ateliers
+
+Onze pièces de l'atelier A donnent $s_A^2=18$ ; onze de l'atelier B donnent $s_B^2=6$. A est-il plus irrégulier ?
+:::
+
+**Résolution.** Le rapport vaut 3. Le quantile $0{,}975$ de $F_{10,10}$ est $3{,}72$ : à variances égales, un rapport plus grand que $3{,}72$ ou plus petit que $\frac1{3{,}72}\approx0{,}27$ arrive une fois sur vingt. Ici, on reste dans la zone ordinaire. Une variance **triple** ne suffit pas à conclure avec onze mesures.
+
+## Quand la loi n'est pas normale {#sec-robuste}
+
+Les trois théorèmes supposent la normalité. Que valent-ils sans elle ? Pour $T_n$, le théorème central limite vient au secours : quand $n$ grandit, $T_n$ tend vers $\mathcal N(0,1)$, quelle que soit la loi de variance finie. Pour la variance, **rien** ne vient au secours. On a vu au chapitre 1 que la variance limite de $\sqrt n\,(\hat\sigma^2_n-\sigma^2)$ est $\mu_4-\sigma^4$. Le khi-deux suppose qu'elle vaut $2\sigma^4$. Si l'aplatissement est différent de 3, il se trompe, même avec un million de données.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1908)
+B = 20_000
+# chaque loi : tirage, moyenne, variance
+lois = {"normale": (rng.normal, 0, 1), "uniforme": (rng.random, 1/2, 1/12),
+        "Laplace": (rng.laplace, 0, 2), "exponentielle": (rng.exponential, 1, 1)}
+print("couverture en %      moyenne (Student)       variance (khi-deux)")
+print("                   n = 10  n = 100         n = 10  n = 100")
+for nom, (tirer, m, v) in lois.items():
+    r = []
+    for n in (10, 100):
+        x = tirer(size=(B, n)); s2 = x.var(axis=1, ddof=1)
+        t = (x.mean(axis=1) - m) / np.sqrt(s2 / n); u = (n - 1) * s2 / v
+        a, b = stats.chi2.ppf([0.025, 0.975], n - 1)
+        r.append(100 * np.mean(abs(t) <= stats.t.ppf(0.975, n - 1)))
+        r.append(100 * np.mean((a <= u) & (u <= b)))
+    print("%-16s %8.1f %8.1f %14.1f %8.1f" % (nom, r[0], r[2], r[1], r[3]))
+#> couverture en %      moyenne (Student)       variance (khi-deux)
+#>                    n = 10  n = 100         n = 10  n = 100
+#> normale              94.9     95.1           95.0     94.9
+#> uniforme             94.9     94.9           99.4     99.8
+#> Laplace              95.6     95.0           83.9     78.9
+#> exponentielle        90.5     94.3           77.0     69.5
+```
+
+La moitié gauche rassure. L'intervalle de Student tient ses 95 % pour les lois symétriques, même avec dix observations. Une forte asymétrie lui coûte 4 à 5 points quand $n=10$ ; à $n=100$, il a presque récupéré.
+
+La moitié droite inquiète. Pour la loi de Laplace, l'intervalle du khi-deux ne vaut que 84 % avec dix observations, et 79 % avec cent : **plus de données, et pire**. Pour la loi uniforme, aux queues courtes, il est au contraire trop large. Pour encadrer une variance sans loi normale, on préférera l'erreur-type de l'aplatissement (chapitre 1) ou le bootstrap.
+
+::: {.attention titre="trois hypothèses, pas une"}
+La **normalité** compte peu pour la moyenne, beaucoup pour la variance. L'**indépendance** compte toujours : si les observations se ressemblent de proche en proche, comme dans une série temporelle, aucun de ces intervalles n'est valable, même pour un grand $n$. Et la **taille** de $n$ ne corrige ni la dépendance, ni un mauvais tirage.
+:::
+
+::: {.application titre="les trois lois de la régression, et cinq essais d'un réseau"}
+**En économétrie.** Un modèle linéaire à $p$ coefficients projette $Y$ sur un espace de dimension $p$. Si les erreurs sont normales, le théorème de Cochran donne tout d'un coup : la somme des carrés des résidus, divisée par $\sigma^2$, suit $\chi^2_{n-p}$ ; chaque coefficient divisé par son erreur-type suit $t_{n-p}$ quand le vrai coefficient est nul ; et la statistique $F$ du bas du tableau suit $F_{p-1,\,n-p}$ quand aucune variable n'agit. Moyenne et variance, c'est la régression avec $p=1$.
+
+**En intelligence artificielle.** On entraîne souvent un réseau cinq fois, avec cinq départs au hasard, et l'on publie « moyenne $\pm$ écart ». Avec cinq essais, l'intervalle à 95 % demande $2{,}78$ erreurs-types, pas 2. La loi de Student sert aussi à dessiner : la méthode *t-SNE*, qui représente en deux dimensions des images ou des mots, utilise la loi $t_1$ pour que des points moyennement éloignés puissent s'écarter sur la carte [@maaten2008].
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Pour... | on... |
+|:--|:--|
+| réunir plusieurs écarts réduits | additionne les carrés : $\chi^2_k$ ([définition @def-khi2]) |
+| compter les degrés de liberté | cherche la **dimension** de l'espace ([théorème @thm-cochran]) |
+| encadrer une moyenne, $\sigma$ inconnu | utilise $\bar x\pm q\,\frac s{\sqrt n}$ avec $t_{n-1}$ ([théorème @thm-tstat]) |
+| encadrer une variance | divise $(n-1)s^2$ par deux quantiles de $\chi^2_{n-1}$ |
+| comparer deux variances | calcule $\frac{s_1^2}{s_2^2}$ et lit $F_{n_1-1,\,n_2-1}$ ([théorème @thm-rapport]) |
+| passer de $t$ à $F$ | élève au carré : $t_k^2$ suit $F_{1,k}$ |
+| travailler sans loi normale | garde Student pour la moyenne, abandonne le khi-deux pour la variance |
+
+: {tbl-colwidths="[38,62]"}
+
+::: {.retenir titre="une phrase par loi"}
+**Khi-deux** : la longueur au carré d'un bruit normal. **Student** : un bruit normal divisé par sa propre taille estimée. **Fisher** : deux longueurs que l'on compare.
+:::
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer
+
+::: {#exr-khi2a}
+## Lire et additionner
+
+1. $U$ suit $\chi^2_2$. Calculer $P(U>6)$ sans table.
+2. $U$ suit $\chi^2_7$ et $V$ suit $\chi^2_3$, indépendantes. Donner l'espérance et la variance de $U+V$, et le seuil dépassé une fois sur vingt.
+3. $Z_1$, $Z_2$ et $Z_3$ sont indépendantes, de loi $\mathcal N(0,1)$. Donner la loi de $\frac{(Z_1+Z_2)^2}2+Z_3^2$.
+:::
+
+**Solution.**
+
+1. $\chi^2_2$ est la loi exponentielle de moyenne 2 : $e^{-3}\approx0{,}050$.
+2. $\chi^2_{10}$ : 10, 20 et $18{,}31$.
+3. $\frac{Z_1+Z_2}{\sqrt2}$ suit $\mathcal N(0,1)$ et est indépendante de $Z_3$ : $\chi^2_2$.
+
+::: {#exr-prix}
+## Cinq prix
+
+On relève un prix dans cinq magasins tirés au sort : 12, 14, 15, 17 et 17 dinars. On suppose la loi normale.
+
+1. Calculer $\bar x$, $s$ et l'erreur-type.
+2. Encadrer le prix moyen à 95 %.
+3. Encadrer $\sigma$ à 95 %.
+:::
+
+**Solution.**
+
+1. 15 ; $s^2=\frac{9+1+0+4+4}4=4{,}5$, $s\approx2{,}12$ ; $\frac{2{,}12}{\sqrt5}\approx0{,}95$.
+2. $q=2{,}78$ : $15\pm2{,}6$.
+3. $\frac{18}{11{,}14}\approx1{,}6$ et $\frac{18}{0{,}48}\approx37$ : $\sigma$ entre $1{,}3$ et $6{,}1$ dinars.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-t2}
+## Student sans table
+
+Soit $T$ de loi $t_2$.
+
+1. Vérifier que $G(t)=\frac t{\sqrt{2+t^2}}$ a pour dérivée $2f_2(t)$. En déduire $P(|T|\le t)=G(t)$ pour $t\ge0$.
+2. Retrouver le quantile $4{,}30$ de la table.
+3. Calculer $P(|T|\le1{,}96)$.
+:::
+
+**Solution.**
+
+1. $G'(t)=\frac2{(2+t^2)^{3/2}}$. Et $f_2(t)=\frac{\Gamma(3/2)}{\sqrt{2\pi}}\left(1+\frac{t^2}2\right)^{-3/2}=\frac1{(2+t^2)^{3/2}}$, car $\Gamma\left(\frac32\right)=\frac{\sqrt\pi}2$. Enfin $G(0)=0$.
+2. $t^2=0{,}9025\,(2+t^2)$ : $t^2=\frac{1{,}805}{0{,}0975}\approx18{,}51$ et $t\approx4{,}30$.
+3. $\frac{1{,}96}{\sqrt{5{,}84}}\approx0{,}81$.
+
+::: {#exr-sommeil}
+## Les dix dormeurs de Student
+
+Dans son article, Student compare deux substances sur dix patients. Les différences de sommeil gagné sont, en heures : $1{,}2$ ; $2{,}4$ ; $1{,}3$ ; $1{,}3$ ; $0$ ; $1$ ; $1{,}8$ ; $0{,}8$ ; $4{,}6$ ; $1{,}4$.
+
+1. Calculer la moyenne et l'écart-type (la somme des carrés vaut $38{,}58$).
+2. Encadrer la différence moyenne à 95 %. La valeur 0 est-elle plausible ?
+3. Quelle observation met la normalité en doute ? Pourquoi travailler sur les différences ?
+:::
+
+**Solution.**
+
+1. $\bar x=1{,}58$ ; $s^2=\frac{38{,}58-10\times1{,}58^2}9\approx1{,}51$ et $s\approx1{,}23$.
+2. $1{,}58\pm2{,}26\times\frac{1{,}23}{\sqrt{10}}$, soit $1{,}58\pm0{,}88$ : de $0{,}70$ à $2{,}46$ heures. Zéro est loin de l'intervalle.
+3. $4{,}6$. Les deux mesures d'un même patient sont liées ; leur différence élimine ce qui lui est propre. On sait depuis que Student s'était trompé sur le nom des substances, et que chaque nombre était déjà une moyenne de quelques nuits [@zabell2008].
+
+::: {#exr-fisher}
+## Deux méthodes de mesure
+
+Une méthode donne $s_1^2=24$ sur 13 mesures ; une autre, $s_2^2=8$ sur 10 mesures.
+
+1. Quelle est la loi du rapport si les variances sont égales ?
+2. Le quantile $0{,}975$ de $F_{12,9}$ est $3{,}87$. Conclure.
+3. Le quantile $0{,}975$ de $F_{9,12}$ est $3{,}44$. Donner le quantile $0{,}025$ de $F_{12,9}$.
+:::
+
+**Solution.**
+
+1. $F_{12,9}$.
+2. $3<3{,}87$ : la différence peut être due au hasard.
+3. $\frac1{3{,}44}\approx0{,}29$.
+
+### Interpréter
+
+::: {#exr-trois}
+## Trois mesures suffisent-elles ?
+
+Un étudiant fait trois mesures : $\bar x=20$ et $s=1$. Il écrit « $20\pm1{,}1$ à 95 % ».
+
+1. Comment a-t-il calculé ? Quelle est la vraie couverture de son intervalle ?
+2. Donner le bon intervalle.
+3. Combien gagne-t-on, en largeur moyenne, à faire une quatrième mesure ?
+:::
+
+**Solution.**
+
+1. $\frac{1{,}96}{\sqrt3}\approx1{,}13$. D'après l'[exercice @exr-t2], 81 %.
+2. $20\pm\frac{4{,}30}{\sqrt3}=20\pm2{,}5$.
+3. À $s$ égal, on passe de $\frac{4{,}30}{\sqrt3}=2{,}48$ à $\frac{3{,}18}{\sqrt4}=1{,}59$ : 36 % de moins. Avec de tout petits échantillons, une mesure de plus vaut de l'or.
+
+::: {#exr-graines}
+## Le nouveau modèle est meilleur
+
+Un article compare deux modèles, entraînés cinq fois chacun. L'ancien obtient $84{,}0$ % en moyenne, avec $s=0{,}8$ ; le nouveau, $84{,}8$ %, avec $s=0{,}8$.
+
+1. Donner l'intervalle à 95 % de chaque moyenne.
+2. Le tableau de l'article met $84{,}8$ en gras. Qu'en penser ?
+3. Et si l'on avait essayé vingt variantes avant de garder la meilleure ?
+:::
+
+**Solution.**
+
+1. $\frac{0{,}8}{\sqrt5}\times2{,}78\approx1{,}0$ : $[83{,}0\,;85{,}0]$ et $[83{,}8\,;85{,}8]$.
+2. Les intervalles se recouvrent largement : l'avantage n'est pas établi. (La comparaison directe des deux moyennes viendra au chapitre 7 ; elle ne conclut pas non plus.)
+3. Le maximum de vingt essais est toujours flatteur : l'avantage est encore plus douteux.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-volatilite}
+## Le risque d'une action
+
+Avec 250 rendements quotidiens, un logiciel annonce une volatilité de $1{,}50$ % par jour et, par le khi-deux, un intervalle à 95 % de $[1{,}38\,;1{,}64]$.
+
+1. Quelle hypothèse fait-il ?
+2. L'aplatissement des rendements est de 9 au lieu de 3. Par quel facteur faut-il élargir l'intervalle, environ ?
+3. Donner un intervalle plus honnête.
+:::
+
+**Solution.**
+
+1. La normalité (et l'indépendance).
+2. L'écart-type de $\hat\sigma^2$ est proportionnel à $\sqrt{\mu_4-\sigma^4}$ : $\sqrt8$ au lieu de $\sqrt2$. Facteur 2.
+3. Environ $1{,}50\pm0{,}26$ : $[1{,}24\,;1{,}76]$. Et la volatilité change avec le temps, ce qui aggrave le problème.
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-biais-s] | Moments du khi-deux | $S$ sous-estime $\sigma$, et de combien |
+| [-@exr-aberrante] | Comportement extrême | Pourquoi un point aberrant ne donne jamais un grand $t$ |
+| [-@exr-r2] | Fisher et bêta | Le $R^2$ de variables qui ne servent à rien |
+| [-@exr-deux] | Cochran avec deux groupes | La loi de la différence de deux moyennes |
+| [-@exr-prevision] | Student | Encadrer une observation **future** |
+
+: {tbl-colwidths="[14,32,54]"}
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-biais-s}
+## L'écart-type est biaisé
+
+Échantillon normal.
+
+1. Montrer que $E(S_n)<\sigma$, sans calcul.
+2. Montrer que $E(S_n)=c_n\sigma$, avec $c_n=\sqrt{\frac2{n-1}}\,\frac{\Gamma(n/2)}{\Gamma((n-1)/2)}$.
+3. Calculer $c_2$ et $c_4$, sachant que $\Gamma\left(\frac12\right)=\sqrt\pi$.
+:::
+
+**Solution.**
+
+1. $V(S_n)=E(S_n^2)-E(S_n)^2>0$, et $E(S_n^2)=\sigma^2$.
+2. $S_n=\frac\sigma{\sqrt{n-1}}\sqrt U$, avec $U$ de loi $\chi^2_k$, $k=n-1$. Et $E(\sqrt U)=\int\frac{u^{(k+1)/2-1}e^{-u/2}}{2^{k/2}\Gamma(k/2)}du=\sqrt2\,\frac{\Gamma((k+1)/2)}{\Gamma(k/2)}$.
+3. $c_2=\sqrt{\frac2\pi}\approx0{,}80$. $c_4=\sqrt{\frac23}\,\frac{\Gamma(2)}{\Gamma(3/2)}=\sqrt{\frac23}\,\frac2{\sqrt\pi}\approx0{,}92$. Avec quatre mesures, on sous-estime $\sigma$ de 8 % en moyenne.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-aberrante}
+## Un point fou
+
+On fixe $x_2,\dots,x_n$ et l'on fait tendre $x_1$ vers $+\infty$. On étudie $t=\frac{\bar x}{s/\sqrt n}$.
+
+1. Montrer que $\frac{\bar x}{x_1}\to\frac1n$ et $\frac{s^2}{x_1^2}\to\frac1n$.
+2. En déduire la limite de $t$.
+3. Une erreur de saisie multiplie une donnée par 1 000. Va-t-elle faire croire à un effet, ou le cacher ?
+:::
+
+**Solution.**
+
+1. $\bar x=\frac{x_1}n+$ constante. Et $\sum(x_i-\bar x)^2=\sum x_i^2-n\bar x^2\sim x_1^2\left(1-\frac1n\right)$ ; on divise par $n-1$.
+2. $\frac{1/n}{\sqrt{1/n}/\sqrt n}=1$.
+3. Elle le **cache** : $t$ tend vers 1, même si toutes les autres données montraient un effet très net. La valeur folle gonfle $s$ autant que $\bar x$.
+
+::: {#exr-r2}
+## Vingt pays, dix variables
+
+On régresse $Y$ sur une constante et $q$ variables qui n'ont **aucun** lien avec elle ; les erreurs sont normales. On note $A$ la somme des carrés expliquée et $B$ celle des résidus, et $R^2=\frac A{A+B}$.
+
+1. Avec le théorème de Cochran, donner les lois de $\frac A{\sigma^2}$ et de $\frac B{\sigma^2}$.
+2. En déduire que $R^2$ suit la loi bêta de paramètres $\frac q2$ et $\frac{n-q-1}2$. Donner son espérance.
+3. Application : $n=21$ pays et $q=10$ variables.
+:::
+
+**Solution.**
+
+1. Les espaces sont orthogonaux, de dimensions $q$ et $n-q-1$ : $\chi^2_q$ et $\chi^2_{n-q-1}$, indépendantes.
+2. Deux lois gamma indépendantes de même taux : leur rapport $\frac A{A+B}$ suit une loi bêta. Son espérance est $\frac{q/2}{(n-1)/2}=\frac q{n-1}$.
+3. $\frac{10}{20}=0{,}5$. Dix variables tirées au sort « expliquent » en moyenne la moitié de la variance. C'est pour cela que l'on regarde $F$, ou le $R^2$ ajusté.
+
+::: {#exr-deux}
+## Deux groupes, une variance
+
+Deux échantillons normaux indépendants, de tailles $n_1$ et $n_2$, de moyennes $m_1$ et $m_2$ et de **même** variance. On pose $S_c^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2}$.
+
+1. Donner la loi de $\frac{(n_1+n_2-2)S_c^2}{\sigma^2}$.
+2. Donner la loi de $\frac{(\bar X_1-\bar X_2)-(m_1-m_2)}{S_c\sqrt{\frac1{n_1}+\frac1{n_2}}}$.
+3. Appliquer à $n_1=n_2=6$, $\bar x_1=14$, $\bar x_2=11$, $s_1^2=5$, $s_2^2=3$.
+:::
+
+**Solution.**
+
+1. Une somme de deux khi-deux indépendants : $\chi^2_{n_1+n_2-2}$.
+2. La différence des moyennes suit $\mathcal N\left(m_1-m_2,\sigma^2\left(\frac1{n_1}+\frac1{n_2}\right)\right)$ et ne dépend pas de $S_c$ : c'est $t_{n_1+n_2-2}$.
+3. $s_c^2=4$, erreur-type $2\sqrt{\frac13}\approx1{,}15$, $q=2{,}23$ : $m_1-m_2$ est dans $3\pm2{,}6$.
+
+::: {#exr-prevision}
+## La prochaine valeur
+
+Soit $X_{n+1}$ une nouvelle observation, indépendante des $n$ premières.
+
+1. Montrer que $\frac{X_{n+1}-\bar X_n}{S_n\sqrt{1+\frac1n}}$ suit $t_{n-1}$.
+2. Avec les données de l'[exemple @exm-orge], encadrer à 95 % le rendement d'une cinquième parcelle.
+3. Comparer à l'intervalle de la moyenne. Que se passe-t-il quand $n\to\infty$ ?
+:::
+
+**Solution.**
+
+1. $X_{n+1}-\bar X_n$ suit $\mathcal N\left(0,\sigma^2\left(1+\frac1n\right)\right)$ et ne dépend pas de $S_n$.
+2. $51\pm3{,}18\times3{,}16\times\sqrt{1{,}25}\approx51\pm11{,}2$.
+3. Il est $\sqrt{n+1}\approx2{,}2$ fois plus large. L'intervalle de la moyenne se réduit à un point ; celui de la prévision tend vers $m\pm1{,}96\,\sigma$. On peut connaître parfaitement une loi et ne pas connaître la prochaine valeur.
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Une variable de loi $\chi^2_5$ a pour variance 5.
+2. La somme de deux khi-deux est toujours un khi-deux.
+3. Pour un échantillon normal, $\bar X_n$ et $S_n^2$ sont indépendantes.
+4. La loi de $T_n$ dépend de $\sigma$.
+5. La loi $t_2$ a une variance infinie.
+6. Si $T$ suit $t_{12}$, $T^2$ suit $F_{1,12}$.
+7. Un rapport de variances estimées égal à 3 prouve que les variances sont différentes.
+8. Avec un million de données, l'intervalle du khi-deux pour $\sigma^2$ est valable pour toute loi.
+
+**Corrigé.** 1. Faux : 10. 2. Faux : il faut l'indépendance. 3. Vrai : [théorème @thm-normal]. 4. Faux : $\sigma$ se simplifie. 5. Vrai : il faut $k>2$. 6. Vrai. 7. Faux : cela dépend de $n$. 8. Faux : il dépend de l'aplatissement.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Cinq durées, supposées normales : 3, 5, 6, 6 et 10 heures.
+
+1. Calculer $\bar x$ et $s^2$. (4 points)
+2. Encadrer $m$ à 95 %. (5 points)
+3. Encadrer $\sigma^2$ à 95 %. (5 points)
+4. On apprend que $\sigma=2{,}5$. Que devient l'intervalle de $m$ ? Pourquoi est-il plus court ? (4 points)
+5. Donner la loi de $T_5^2$. (2 points)
+
+**Corrigé.** 1. 6 ; $\frac{9+1+0+0+16}4=6{,}5$. 2. $6\pm2{,}78\times\sqrt{\frac{6{,}5}5}$, soit $6\pm3{,}2$. 3. $\frac{26}{11{,}14}\approx2{,}3$ et $\frac{26}{0{,}48}\approx54$. 4. $6\pm1{,}96\times\frac{2{,}5}{\sqrt5}$, soit $6\pm2{,}2$ : on ne paie plus l'ignorance de $\sigma$. 5. $F_{1,4}$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $Z_1,\dots,Z_4$ sont indépendantes, de loi $\mathcal N(0,1)$.
+
+1. Donner la loi de $Z_1^2+Z_2^2+Z_3^2+Z_4^2$, son espérance et sa variance. (2 points)
+2. Montrer que $\frac{(Z_1+Z_2)^2}2$ et $\frac{(Z_1-Z_2)^2}2$ sont indépendantes et suivent $\chi^2_1$. (2 points)
+3. Donner la loi de $\frac{Z_1+Z_2}{\sqrt{Z_3^2+Z_4^2}}$. (2 points)
+4. Soit $F=\frac{Z_1^2+Z_2^2}{Z_3^2+Z_4^2}$. Donner sa loi, et montrer que $P(F>x)=\frac1{1+x}$ pour $x\ge0$. (2 points)
+
+**Exercice 2 (6 points).** Neuf colis pèsent en moyenne 52 kg, avec $s=6$ kg ; on suppose la loi normale.
+
+1. Encadrer le poids moyen à 95 % ($q=2{,}31$ pour $t_8$). (2 points)
+2. Quelle serait la largeur avec 36 colis et le même $s$ ($q=2{,}03$) ? (2 points)
+3. Encadrer le poids d'un dixième colis. (2 points)
+
+**Exercice 3 (6 points).** On régresse le revenu sur une constante et 4 variables, avec $n=30$ observations. Les erreurs sont normales.
+
+1. Quelle est la loi de la somme des carrés des résidus divisée par $\sigma^2$ ? (2 points)
+2. Cette somme vaut 50. Estimer $\sigma^2$. (2 points)
+3. Un coefficient vaut $1{,}2$, d'erreur-type $0{,}5$. Quelle loi utiliser pour l'encadrer ? Le faire, avec $q=2{,}06$. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\chi^2_4$ : 4 et 8. 2. $\frac{Z_1+Z_2}{\sqrt2}$ et $\frac{Z_1-Z_2}{\sqrt2}$ forment un vecteur gaussien, de variances 1 et de covariance nulle. 3. C'est $\frac{(Z_1+Z_2)/\sqrt2}{\sqrt{(Z_3^2+Z_4^2)/2}}$ : $t_2$. 4. $F_{2,2}$. Le numérateur $U$ est exponentiel de moyenne 2 : $P(F>x)=E\big(e^{-xV/2}\big)$, avec $V$ exponentielle de moyenne 2, soit $\frac1{1+x}$.
+
+*Exercice 2.* 1. $52\pm2{,}31\times2=52\pm4{,}6$. 2. $\pm2{,}03$ kg : un peu mieux que la moitié. 3. $52\pm2{,}31\times6\sqrt{1+\frac19}\approx52\pm14{,}6$.
+
+*Exercice 3.* 1. $\chi^2_{25}$. 2. $\frac{50}{25}=2$. 3. $t_{25}$ : $1{,}2\pm1{,}03$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : trois lots de plantes {.unnumbered}
+
+On pèse trente plantes séchées : dix témoins, dix qui ont reçu un premier traitement, dix un second [@dobson1983]. Les poids sont en grammes.
+
+| Lot | effectif | moyenne $\bar x_j$ | variance $s_j^2$ |
+|:--|:-:|:-:|:-:|
+| Témoin | 10 | 5,032 | 0,340 |
+| Traitement 1 | 10 | 4,661 | 0,630 |
+| Traitement 2 | 10 | 5,526 | 0,196 |
+
+On suppose les trois lois normales, de même variance $\sigma^2$. On se demande si les trois moyennes $m_1,m_2,m_3$ sont égales.
+
+1. Dans $\mathbb R^{30}$, soit $D$ la droite des vecteurs constants et $G$ l'espace des vecteurs constants **par lot**. Donner les dimensions de $D$, de $G$, de l'orthogonal de $D$ dans $G$, et de l'orthogonal de $G$.
+2. Montrer que $\sum(x_{ij}-\bar x)^2=\sum_j10(\bar x_j-\bar x)^2+\sum_j9s_j^2$.
+3. On suppose les moyennes égales. Donner les lois des deux termes divisés par $\sigma^2$, puis celle de $F=\frac{\text{entre}/2}{\text{dans}/27}$.
+4. Calculer $F$. Le quantile $0{,}95$ de $F_{2,27}$ est $3{,}35$. Conclure.
+5. Que devient l'espérance du numérateur quand les moyennes sont différentes ? Pourquoi ne regarde-t-on que les **grandes** valeurs de $F$ ?
+6. Contrôler la loi de $F$ sans supposer la normalité, en mélangeant les étiquettes des lots.
+
+**Corrigé.**
+
+1. $1$ ; $3$ ; $3-1=2$ ; $30-3=27$.
+2. On projette $x$ sur $G$ : le vecteur des $\bar x_j$. Puis Pythagore : $x-\bar x$ est la somme de deux vecteurs orthogonaux.
+3. Le vecteur centré en $m$ et divisé par $\sigma$ a des coordonnées $\mathcal N(0,1)$. Par Cochran : $\chi^2_2$ et $\chi^2_{27}$, indépendantes. Donc $F_{2,27}$.
+4. $\bar x=5{,}073$. Entre : $10\,(0{,}0017+0{,}1697+0{,}2052)\approx3{,}77$. Dans : $9\,(0{,}340+0{,}630+0{,}196)\approx10{,}49$. $F=\frac{1{,}883}{0{,}389}\approx4{,}85$. C'est plus que $3{,}35$ : si les trois moyennes étaient égales, un tel écart arriverait moins d'une fois sur vingt.
+5. Elle vaut $\sigma^2+\frac{10}2\sum_j(m_j-\bar m)^2$ : des moyennes différentes ne peuvent que l'**augmenter**. Le dénominateur, lui, ne change pas.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+```r
+d <- PlantGrowth
+stat <- function(y, lot) {
+  entre <- sum(10 * (tapply(y, lot, mean) - mean(y))^2)
+  dans  <- sum(9 * tapply(y, lot, var))
+  (entre / 2) / (dans / 27)
+}
+F0 <- stat(d$weight, d$group)
+set.seed(1925)
+melange <- replicate(20000, stat(sample(d$weight), d$group))   # etiquettes au hasard
+round(c(F = F0, loi_F = pf(F0, 2, 27, lower.tail = FALSE), melange = mean(melange >= F0),
+        seuil_F = qf(0.95, 2, 27), seuil_melange = unname(quantile(melange, 0.95))), 3)
+#>             F         loi_F       melange       seuil_F seuil_melange
+#>         4.846         0.016         0.018         3.354         3.392
+```
+
+6. Si les lots ne comptent pas, les étiquettes sont interchangeables. On les mélange 20 000 fois : $F$ dépasse $4{,}85$ dans $1{,}8$ % des cas, contre $1{,}6$ % d'après la loi de Fisher. Les seuils à 95 % sont eux aussi voisins : $3{,}39$ et $3{,}35$. Deux raisonnements différents donnent la même réponse. L'écart entre les lots est difficile à attribuer au hasard seul ; $F$ ne dit pas **quels** lots diffèrent.
+
+Cette méthode s'appelle l'**analyse de la variance**. Elle ouvrira *Statistique inférentielle II*. Tout était déjà dans un angle droit.
