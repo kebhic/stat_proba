@@ -1,0 +1,821 @@
+# Tendance, saisonnalité et moyennes mobiles {#sec-series}
+
+En octobre 1960, les compagnies aériennes transportent 461 000 passagers sur leurs lignes internationales. En novembre, 390 000 seulement [@boxjenkins]. Le trafic a chuté de 15 % en un mois. Faut-il licencier ?
+
+Regardons les douze années.
+
+::: {#fig-passagers}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=76mm,xmin=1948.6,xmax=1961.4,ymin=0,ymax=680,xtick={1949,1951,...,1961},xticklabels={1949,1951,1953,1955,1957,1959,1961},ytick={0,200,400,600},xlabel={},ylabel={passagers (milliers par mois)}]
+\addplot[bleu,line width=.9pt]coordinates{(1949.000,112)(1949.083,118)(1949.167,132)(1949.250,129)(1949.333,121)(1949.417,135)(1949.500,148)(1949.583,148)(1949.667,136)(1949.750,119)(1949.833,104)(1949.917,118)(1950.000,115)(1950.083,126)(1950.167,141)(1950.250,135)(1950.333,125)(1950.417,149)(1950.500,170)(1950.583,170)(1950.667,158)(1950.750,133)(1950.833,114)(1950.917,140)(1951.000,145)(1951.083,150)(1951.167,178)(1951.250,163)(1951.333,172)(1951.417,178)(1951.500,199)(1951.583,199)(1951.667,184)(1951.750,162)(1951.833,146)(1951.917,166)(1952.000,171)(1952.083,180)(1952.167,193)(1952.250,181)(1952.333,183)(1952.417,218)(1952.500,230)(1952.583,242)(1952.667,209)(1952.750,191)(1952.833,172)(1952.917,194)(1953.000,196)(1953.083,196)(1953.167,236)(1953.250,235)(1953.333,229)(1953.417,243)(1953.500,264)(1953.583,272)(1953.667,237)(1953.750,211)(1953.833,180)(1953.917,201)(1954.000,204)(1954.083,188)(1954.167,235)(1954.250,227)(1954.333,234)(1954.417,264)(1954.500,302)(1954.583,293)(1954.667,259)(1954.750,229)(1954.833,203)(1954.917,229)(1955.000,242)(1955.083,233)(1955.167,267)(1955.250,269)(1955.333,270)(1955.417,315)(1955.500,364)(1955.583,347)(1955.667,312)(1955.750,274)(1955.833,237)(1955.917,278)(1956.000,284)(1956.083,277)(1956.167,317)(1956.250,313)(1956.333,318)(1956.417,374)(1956.500,413)(1956.583,405)(1956.667,355)(1956.750,306)(1956.833,271)(1956.917,306)(1957.000,315)(1957.083,301)(1957.167,356)(1957.250,348)(1957.333,355)(1957.417,422)(1957.500,465)(1957.583,467)(1957.667,404)(1957.750,347)(1957.833,305)(1957.917,336)(1958.000,340)(1958.083,318)(1958.167,362)(1958.250,348)(1958.333,363)(1958.417,435)(1958.500,491)(1958.583,505)(1958.667,404)(1958.750,359)(1958.833,310)(1958.917,337)(1959.000,360)(1959.083,342)(1959.167,406)(1959.250,396)(1959.333,420)(1959.417,472)(1959.500,548)(1959.583,559)(1959.667,463)(1959.750,407)(1959.833,362)(1959.917,405)(1960.000,417)(1960.083,391)(1960.167,419)(1960.250,461)(1960.333,472)(1960.417,535)(1960.500,622)(1960.583,606)(1960.667,508)(1960.750,461)(1960.833,390)(1960.917,432)};
+\addplot[orange2,line width=1.4pt]coordinates{(1949.500,126.8)(1949.583,127.2)(1949.667,128.0)(1949.750,128.6)(1949.833,129.0)(1949.917,129.8)(1950.000,131.2)(1950.083,133.1)(1950.167,134.9)(1950.250,136.4)(1950.333,137.4)(1950.417,138.8)(1950.500,140.9)(1950.583,143.2)(1950.667,145.7)(1950.750,148.4)(1950.833,151.5)(1950.917,154.7)(1951.000,157.1)(1951.083,159.5)(1951.167,161.8)(1951.250,164.1)(1951.333,166.7)(1951.417,169.1)(1951.500,171.2)(1951.583,173.6)(1951.667,175.5)(1951.750,176.8)(1951.833,178.0)(1951.917,180.2)(1952.000,183.1)(1952.083,186.2)(1952.167,189.0)(1952.250,191.3)(1952.333,193.6)(1952.417,195.8)(1952.500,198.0)(1952.583,199.7)(1952.667,202.2)(1952.750,206.2)(1952.833,210.4)(1952.917,213.4)(1953.000,215.8)(1953.083,218.5)(1953.167,220.9)(1953.250,222.9)(1953.333,224.1)(1953.417,224.7)(1953.500,225.3)(1953.583,225.3)(1953.667,225.0)(1953.750,224.6)(1953.833,224.5)(1953.917,225.5)(1954.000,228.0)(1954.083,230.5)(1954.167,232.2)(1954.250,233.9)(1954.333,235.6)(1954.417,237.7)(1954.500,240.5)(1954.583,244.0)(1954.667,247.2)(1954.750,250.2)(1954.833,253.5)(1954.917,257.1)(1955.000,261.8)(1955.083,266.7)(1955.167,271.1)(1955.250,275.2)(1955.333,278.5)(1955.417,282.0)(1955.500,285.8)(1955.583,289.3)(1955.667,293.2)(1955.750,297.2)(1955.833,301.0)(1955.917,305.5)(1956.000,310.0)(1956.083,314.4)(1956.167,318.6)(1956.250,321.7)(1956.333,324.5)(1956.417,327.1)(1956.500,329.5)(1956.583,331.8)(1956.667,334.5)(1956.750,337.5)(1956.833,340.5)(1956.917,344.1)(1957.000,348.2)(1957.083,353.0)(1957.167,357.6)(1957.250,361.4)(1957.333,364.5)(1957.417,367.2)(1957.500,369.5)(1957.583,371.2)(1957.667,372.2)(1957.750,372.4)(1957.833,372.8)(1957.917,373.6)(1958.000,375.2)(1958.083,377.9)(1958.167,379.5)(1958.250,380.0)(1958.333,380.7)(1958.417,381.0)(1958.500,381.8)(1958.583,383.7)(1958.667,386.5)(1958.750,390.3)(1958.833,394.7)(1958.917,398.6)(1959.000,402.5)(1959.083,407.2)(1959.167,411.9)(1959.250,416.3)(1959.333,420.5)(1959.417,425.5)(1959.500,430.7)(1959.583,435.1)(1959.667,437.7)(1959.750,441.0)(1959.833,445.8)(1959.917,450.6)(1960.000,456.3)(1960.083,461.4)(1960.167,465.2)(1960.250,469.3)(1960.333,472.7)(1960.417,475.0)};
+\addplot[only marks,mark=*,mark size=2.4pt,encre]coordinates{(1960.833,390)};
+\node[font=\small,anchor=north east]at(axis cs:1961.35,365){nov. 1960};
+\end{axis}
+\end{tikzpicture}
+```
+
+Passagers des lignes aériennes internationales, de janvier 1949 à décembre 1960. En orange, une moyenne mobile sur douze mois.
+:::
+
+Le dessin répond. **Chaque** année, sans exception, le trafic baisse d'octobre à novembre, et le sommet tombe en juillet ou en août. Novembre 1960 dépasse même novembre 1959 de $7{,}7$ %. Le trafic ne s'effondre pas : il respire.
+
+Une série chronologique mêle plusieurs mouvements : une direction de fond, un rythme qui revient chaque année, et du hasard. Ce chapitre apprend à les séparer. On saura alors répondre à la vraie question : **une fois la saison retirée, que s'est-il passé en novembre ?**
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Regarder}\\trois mouvements};
+\node[b](s) at (0,0){\textbf{Moyenne mobile}\\effacer la saison};
+\node[b](r) at (5,0){\textbf{Coefficients}\\mesurer la saison};
+\node[b](m) at (5,-2.2){\textbf{Série corrigée}\\comparer deux mois};
+\node[b](p) at (0,-2.2){\textbf{Prévoir}\\et vérifier};
+\node[b](t) at (-5,-2.2){\textbf{Pièges}\\faux cycles, ramadan};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre : séparer les mouvements, puis s'en servir.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {.reperes titre="de la météo à la conjoncture"}
+**1847.** Le météorologue Buys Ballot étudie les variations périodiques de la température. On cite souvent ce travail comme le premier du genre [@eurostat_cvs].
+
+**1919.** Warren Persons décrit une série économique par quatre mouvements : tendance, cycle, saison et résidu [@eurostat_cvs].
+
+**1927.** Eugen Slutsky montre que des moyennes de nombres au hasard dessinent des vagues qui ressemblent à des cycles. L'article paraît en anglais dix ans plus tard [@slutsky1937].
+
+**1965.** Le bureau du recensement des États-Unis diffuse la méthode X-11, fondée sur des moyennes mobiles [@shiskin1967]. Ses descendantes sont encore en usage dans les instituts de statistique.
+:::
+
+```{=latex}
+\begin{portrait}{le maître des tableaux de temps}{BB}{\textbf{C. H. D. Buys Ballot}\\1817–1890\\[3pt]Utrecht}\tcblower
+```
+
+Christophorus Buys Ballot enseigne à Utrecht la minéralogie, la chimie, les mathématiques, puis la physique. En 1845, il vérifie l'effet Doppler avec des sons émis depuis un train. En 1854, il fonde l'Institut météorologique royal des Pays-Bas, qu'il dirige jusqu'à sa mort. Une loi sur la direction des vents porte son nom [@ency_buysballot; @knaw_buysballot].
+
+**Dans ce chapitre.** On lui doit le tableau qui porte son nom : une ligne par année, une colonne par mois. C'est le premier geste devant une série saisonnière.
+
+```{=latex}
+\end{portrait}
+```
+
+## Lire une série {#sec-lire6}
+
+### Trois mouvements
+
+::: {#def-serie}
+## Série chronologique, composantes
+
+Une **série chronologique** est une suite $y_1,\dots,y_n$ d'observations d'une même grandeur, à intervalles réguliers. On y distingue :
+
+- la **tendance** $T_t$, mouvement lent et durable, qui inclut ici le cycle économique ;
+- la **composante saisonnière** $S_t$, qui se répète avec une **période** $p$ connue : 12 pour des mois, 4 pour des trimestres ;
+- le **résidu** $E_t$, ce qui reste.
+:::
+
+::: {#def-modeles}
+## Deux façons de composer
+
+**Modèle additif** : $y_t=T_t+S_t+E_t$, avec $S_t+S_{t+1}+\dots+S_{t+p-1}=0$.
+
+**Modèle multiplicatif** : $y_t=T_t\times S_t\times E_t$, avec des coefficients $S_t$ de moyenne 1 sur une période.
+:::
+
+Pour choisir, on regarde l'**amplitude** des vagues. Si elle est stable, le modèle additif convient. Si elle grandit avec le niveau, on prend le modèle multiplicatif. Chez les passagers, l'écart entre le meilleur et le pire mois passe de 44 en 1949 à 232 en 1960, pendant que le niveau moyen passe de 127 à 476 : modèle multiplicatif. Le logarithme ramène au cas additif, car $\ln y_t=\ln T_t+\ln S_t+\ln E_t$.
+
+### Le tableau de Buys Ballot
+
+| | J | F | M | A | M | J | J | A | S | O | N | D |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1958 | 340 | 318 | 362 | 348 | 363 | 435 | 491 | 505 | 404 | 359 | 310 | 337 |
+| 1959 | 360 | 342 | 406 | 396 | 420 | 472 | 548 | 559 | 463 | 407 | 362 | 405 |
+| 1960 | 417 | 391 | 419 | 461 | 472 | 535 | 622 | 606 | 508 | 461 | 390 | 432 |
+
+On lit une **ligne** pour voir la saison, une **colonne** pour voir la tendance. Trois comparaisons en sortent.
+
+| Comparaison | Calcul pour novembre 1960 | Elle mélange... |
+|:--|:-:|:--|
+| avec le mois précédent | $390/461-1=-15{,}4$ % | tendance **et** saison |
+| avec le même mois de l'année précédente | $390/362-1=+7{,}7$ % | douze mois de tendance |
+| avec le mois précédent, saison retirée | à calculer | presque rien d'autre que la tendance et le hasard |
+
+: {tbl-colwidths="[38,26,36]"}
+
+La deuxième est le **glissement annuel** du chapitre 5. Elle efface la saison, mais elle réagit en retard : elle parle des douze derniers mois, et non du dernier.
+
+## Les moyennes mobiles {#sec-mobiles}
+
+### Définition
+
+::: {#def-mobile}
+## Moyenne mobile
+
+Pour $p=2k+1$ impair, la **moyenne mobile centrée d'ordre $p$** est
+$$M_t=\frac1p\,(y_{t-k}+\dots+y_t+\dots+y_{t+k}).$$
+Pour $p=2k$ pair, on prend $p+1$ termes et l'on donne un demi-poids aux deux extrêmes :
+$$M_t=\frac1p\left(\tfrac12y_{t-k}+y_{t-k+1}+\dots+y_{t+k-1}+\tfrac12y_{t+k}\right).$$
+:::
+
+Avec des mois, $M_t$ porte sur treize mois. Le même mois de deux années y figure deux fois, avec un demi-poids. Chaque mois de l'année compte donc autant que les autres.
+
+::: {#thm-mobile}
+## Ce qu'une moyenne mobile efface, ce qu'elle garde
+
+Soit $M$ la moyenne mobile centrée d'ordre $p$.
+
+1. Elle est **linéaire** : la moyenne mobile d'une somme est la somme des moyennes mobiles.
+2. Elle **conserve** les tendances affines : si $y_t=a+bt$, alors $M_t=a+bt$.
+3. Elle **annule** toute composante saisonnière de période $p$ et de somme nulle.
+4. Si les résidus sont des variables aléatoires centrées, non corrélées et de même variance $\sigma^2$, elle ramène leur variance à $\frac{\sigma^2}p$ pour $p$ impair, et à $\frac{\sigma^2}p\left(1-\frac1{2p}\right)$ pour $p$ pair.
+:::
+
+::: {.proof}
+*Point 1.* Une somme pondérée est linéaire. *Point 2.* Les poids ont pour somme 1 et sont symétriques : les écarts $-j$ et $+j$ se compensent. *Point 3.* Pour $p$ impair, on additionne $p$ valeurs successives, dont la somme est nulle. Pour $p$ pair, $S_{t-k}=S_{t+k}$, car $2k=p$ : les deux moitiés font une valeur entière, et l'on a encore une période complète. *Point 4.* La variance est $\sigma^2$ fois la somme des carrés des poids : $p\times\frac1{p^2}$ dans le premier cas, $\frac{(p-1)+2\times\frac14}{p^2}=\frac{p-\frac12}{p^2}$ dans le second.
+:::
+
+Voilà pourquoi l'on choisit $p$ égal à la période : 12 pour des mois, 4 pour des trimestres, 7 pour des jours. La saison disparaît, la tendance reste, et le hasard est réduit.
+
+::: {.attention titre="le prix à payer"}
+**Les bords.** On perd $k$ valeurs au début et $k$ à la fin : six mois, là où l'on est le plus pressé de savoir.
+
+**Les virages.** Une moyenne mobile arrondit les sommets et comble les creux ([exercice @exr-virages]).
+
+**Un ordre mal choisi.** Une moyenne sur 5 mois n'efface pas une saison de 12 mois.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exm-trimestres}
+## Douze trimestres
+
+Ventes trimestrielles d'une entreprise sur trois ans (exemple construit). Calculer la moyenne mobile centrée d'ordre 4.
+
+| | T1 | T2 | T3 | T4 |
+|:--|:-:|:-:|:-:|:-:|
+| année 1 | 91 | 107 | 124 | 99 |
+| année 2 | 98 | 117 | 131 | 106 |
+| année 3 | 105 | 124 | 141 | 113 |
+:::
+
+**Résolution.** Première valeur possible, au troisième trimestre :
+$$M_3=\tfrac14\left(\tfrac{91}2+107+124+99+\tfrac{98}2\right)=\tfrac{424{,}5}4=106{,}125.$$
+De même, $M_4=\frac14\left(\frac{107}2+124+99+98+\frac{117}2\right)=108{,}25$. On obtient ainsi :
+
+| $t$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| $y_t$ | 124 | 99 | 98 | 117 | 131 | 106 | 105 | 124 |
+| $M_t$ | 106,13 | 108,25 | 110,38 | 112,13 | 113,88 | 115,63 | 117,75 | 119,88 |
+| $y_t-M_t$ | 17,88 | −9,25 | −12,38 | 4,88 | 17,13 | −9,63 | −12,75 | 4,13 |
+
+La moyenne mobile monte d'environ 2 par trimestre, sans vague. La dernière ligne contient la saison et le hasard.
+
+## Décomposer {#sec-decomposer}
+
+### La méthode en quatre temps
+
+::: {.lecture titre="décomposition par moyennes mobiles"}
+**1. Tendance.** Calculer la moyenne mobile centrée d'ordre $p$.
+
+**2. Saison brute.** Calculer $y_t-M_t$ (additif) ou $\frac{y_t}{M_t}$ (multiplicatif), puis en faire la moyenne pour chaque mois.
+
+**3. Correction.** Ajuster ces $p$ coefficients pour que leur somme soit 0 (on retire leur moyenne) ou leur moyenne 1 (on divise par elle).
+
+**4. Série corrigée.** Calculer $y_t-\hat S_t$ ou $\frac{y_t}{\hat S_t}$. C'est la **série corrigée des variations saisonnières**, dite **CVS**.
+:::
+
+::: {#thm-exacte}
+## La méthode est exacte sans hasard
+
+Si $y_t=a+bt+S_t$, avec $S$ de période $p$ et de somme nulle, la décomposition additive redonne exactement la tendance et la saison.
+:::
+
+::: {.proof}
+D'après le [théorème @thm-mobile], $M_t=a+bt$. Donc $y_t-M_t=S_t$ : les moyennes par mois valent $S_t$, et leur somme est déjà nulle.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exm-trimestres2}
+## Douze trimestres, suite
+
+Calculer les coefficients saisonniers et la série corrigée. L'entreprise passe de 141 à 113 au dernier trimestre. A-t-elle vraiment reculé ?
+:::
+
+**Résolution.** On fait la moyenne de la ligne $y_t-M_t$ par trimestre.
+
+| Trimestre | T1 | T2 | T3 | T4 | somme |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| écarts | −12,38 ; −12,75 | 4,88 ; 4,13 | 17,88 ; 17,13 | −9,25 ; −9,63 | |
+| $\hat S$ | −12,56 | 4,50 | 17,50 | −9,44 | 0 |
+
+: {tbl-colwidths="[14,24,18,20,18,10]"}
+
+La somme est déjà nulle : il n'y a rien à corriger. Pour les deux derniers trimestres, la série corrigée vaut $141-17{,}50=123{,}5$ et $113+9{,}44\approx122{,}4$. La baisse brute de 28 est presque toute saisonnière ; il reste un recul de 1.
+
+On peut ici révéler le secret : ces nombres ont été fabriqués avec une tendance $100+2t$, des saisons $-12,4,18,-10$ et un petit hasard. La méthode a presque retrouvé les saisons.
+
+### Les passagers
+
+On applique la version multiplicative aux 144 mois.
+
+::: {#fig-decomposition}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.42\linewidth,height=62mm,xmin=.2,xmax=12.8,ymin=.7,ymax=1.3,xtick={1,...,12},xticklabels={J,F,M,A,M,J,J,A,S,O,N,D},ytick={.8,1,1.2},yticklabels={{0,8},1,{1,2}},title={\sffamily\small\bfseries Coefficients saisonniers}]
+\draw[encre,line width=.5pt](axis cs:.2,1)--(axis cs:12.8,1);
+\fill[orange2](axis cs:0.68,1)rectangle(axis cs:1.32,0.910);
+\fill[orange2](axis cs:1.68,1)rectangle(axis cs:2.32,0.884);
+\fill[orange2](axis cs:2.68,1)rectangle(axis cs:3.32,1.007);
+\fill[orange2](axis cs:3.68,1)rectangle(axis cs:4.32,0.976);
+\fill[orange2](axis cs:4.68,1)rectangle(axis cs:5.32,0.981);
+\fill[orange2](axis cs:5.68,1)rectangle(axis cs:6.32,1.113);
+\fill[orange2](axis cs:6.68,1)rectangle(axis cs:7.32,1.227);
+\fill[orange2](axis cs:7.68,1)rectangle(axis cs:8.32,1.220);
+\fill[orange2](axis cs:8.68,1)rectangle(axis cs:9.32,1.060);
+\fill[orange2](axis cs:9.68,1)rectangle(axis cs:10.32,0.922);
+\fill[orange2](axis cs:10.68,1)rectangle(axis cs:11.32,0.801);
+\fill[orange2](axis cs:11.68,1)rectangle(axis cs:12.32,0.899);
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=.58\linewidth,height=62mm,xmin=1948.6,xmax=1961.4,ymin=80,ymax=660,xtick={1949,1953,1957,1961},xticklabels={1949,1953,1957,1961},ytick={200,400,600},title={\sffamily\small\bfseries Série corrigée}]
+\addplot[gris!60,line width=.6pt]coordinates{(1949.000,112)(1949.083,118)(1949.167,132)(1949.250,129)(1949.333,121)(1949.417,135)(1949.500,148)(1949.583,148)(1949.667,136)(1949.750,119)(1949.833,104)(1949.917,118)(1950.000,115)(1950.083,126)(1950.167,141)(1950.250,135)(1950.333,125)(1950.417,149)(1950.500,170)(1950.583,170)(1950.667,158)(1950.750,133)(1950.833,114)(1950.917,140)(1951.000,145)(1951.083,150)(1951.167,178)(1951.250,163)(1951.333,172)(1951.417,178)(1951.500,199)(1951.583,199)(1951.667,184)(1951.750,162)(1951.833,146)(1951.917,166)(1952.000,171)(1952.083,180)(1952.167,193)(1952.250,181)(1952.333,183)(1952.417,218)(1952.500,230)(1952.583,242)(1952.667,209)(1952.750,191)(1952.833,172)(1952.917,194)(1953.000,196)(1953.083,196)(1953.167,236)(1953.250,235)(1953.333,229)(1953.417,243)(1953.500,264)(1953.583,272)(1953.667,237)(1953.750,211)(1953.833,180)(1953.917,201)(1954.000,204)(1954.083,188)(1954.167,235)(1954.250,227)(1954.333,234)(1954.417,264)(1954.500,302)(1954.583,293)(1954.667,259)(1954.750,229)(1954.833,203)(1954.917,229)(1955.000,242)(1955.083,233)(1955.167,267)(1955.250,269)(1955.333,270)(1955.417,315)(1955.500,364)(1955.583,347)(1955.667,312)(1955.750,274)(1955.833,237)(1955.917,278)(1956.000,284)(1956.083,277)(1956.167,317)(1956.250,313)(1956.333,318)(1956.417,374)(1956.500,413)(1956.583,405)(1956.667,355)(1956.750,306)(1956.833,271)(1956.917,306)(1957.000,315)(1957.083,301)(1957.167,356)(1957.250,348)(1957.333,355)(1957.417,422)(1957.500,465)(1957.583,467)(1957.667,404)(1957.750,347)(1957.833,305)(1957.917,336)(1958.000,340)(1958.083,318)(1958.167,362)(1958.250,348)(1958.333,363)(1958.417,435)(1958.500,491)(1958.583,505)(1958.667,404)(1958.750,359)(1958.833,310)(1958.917,337)(1959.000,360)(1959.083,342)(1959.167,406)(1959.250,396)(1959.333,420)(1959.417,472)(1959.500,548)(1959.583,559)(1959.667,463)(1959.750,407)(1959.833,362)(1959.917,405)(1960.000,417)(1960.083,391)(1960.167,419)(1960.250,461)(1960.333,472)(1960.417,535)(1960.500,622)(1960.583,606)(1960.667,508)(1960.750,461)(1960.833,390)(1960.917,432)};
+\addplot[bleu,line width=1.1pt]coordinates{(1949.000,123.0)(1949.083,133.5)(1949.167,131.0)(1949.250,132.2)(1949.333,123.3)(1949.417,121.3)(1949.500,120.7)(1949.583,121.3)(1949.667,128.2)(1949.750,129.1)(1949.833,129.8)(1949.917,131.3)(1950.000,126.3)(1950.083,142.6)(1950.167,140.0)(1950.250,138.3)(1950.333,127.4)(1950.417,133.9)(1950.500,138.6)(1950.583,139.4)(1950.667,149.0)(1950.750,144.3)(1950.833,142.3)(1950.917,155.8)(1951.000,159.3)(1951.083,169.8)(1951.167,176.7)(1951.250,167.0)(1951.333,175.3)(1951.417,160.0)(1951.500,162.2)(1951.583,163.1)(1951.667,173.5)(1951.750,175.8)(1951.833,182.2)(1951.917,184.7)(1952.000,187.9)(1952.083,203.7)(1952.167,191.6)(1952.250,185.5)(1952.333,186.5)(1952.417,195.9)(1952.500,187.5)(1952.583,198.4)(1952.667,197.1)(1952.750,207.2)(1952.833,214.7)(1952.917,215.8)(1953.000,215.3)(1953.083,221.8)(1953.167,234.3)(1953.250,240.8)(1953.333,233.3)(1953.417,218.4)(1953.500,215.2)(1953.583,223.0)(1953.667,223.5)(1953.750,228.9)(1953.833,224.7)(1953.917,223.6)(1954.000,224.1)(1954.083,212.8)(1954.167,233.3)(1954.250,232.6)(1954.333,238.4)(1954.417,237.2)(1954.500,246.2)(1954.583,240.2)(1954.667,244.2)(1954.750,248.4)(1954.833,253.4)(1954.917,254.8)(1955.000,265.9)(1955.083,263.7)(1955.167,265.0)(1955.250,275.6)(1955.333,275.1)(1955.417,283.1)(1955.500,296.8)(1955.583,284.4)(1955.667,294.2)(1955.750,297.3)(1955.833,295.8)(1955.917,309.3)(1956.000,312.0)(1956.083,313.5)(1956.167,314.7)(1956.250,320.7)(1956.333,324.0)(1956.417,336.1)(1956.500,336.7)(1956.583,332.0)(1956.667,334.8)(1956.750,332.0)(1956.833,338.3)(1956.917,340.4)(1957.000,346.1)(1957.083,340.6)(1957.167,353.4)(1957.250,356.6)(1957.333,361.7)(1957.417,379.2)(1957.500,379.1)(1957.583,382.8)(1957.667,381.0)(1957.750,376.5)(1957.833,380.7)(1957.917,373.8)(1958.000,373.5)(1958.083,359.9)(1958.167,359.4)(1958.250,356.6)(1958.333,369.9)(1958.417,390.9)(1958.500,400.3)(1958.583,414.0)(1958.667,381.0)(1958.750,389.5)(1958.833,386.9)(1958.917,374.9)(1959.000,395.5)(1959.083,387.0)(1959.167,403.0)(1959.250,405.8)(1959.333,428.0)(1959.417,424.2)(1959.500,446.8)(1959.583,458.2)(1959.667,436.6)(1959.750,441.5)(1959.833,451.8)(1959.917,450.6)(1960.000,458.1)(1960.083,442.5)(1960.167,415.9)(1960.250,472.4)(1960.333,481.0)(1960.417,480.8)(1960.500,507.1)(1960.583,496.8)(1960.667,479.0)(1960.750,500.1)(1960.833,486.8)(1960.917,480.6)};
+\end{axis}
+\end{tikzpicture}
+```
+
+À gauche, juillet et août dépassent la tendance de 22 à 23 %, novembre est 20 % au-dessous. À droite, la série corrigée (bleu) sur la série brute (gris).
+:::
+
+::: {#exm-novembre}
+## Faut-il licencier ?
+
+Les coefficients de septembre, octobre et novembre sont $1{,}060$, $0{,}922$ et $0{,}801$. Répondre à la question du début.
+:::
+
+**Résolution.** Série corrigée : octobre, $\frac{461}{0{,}922}\approx500$ ; novembre, $\frac{390}{0{,}801}\approx487$. La baisse est de $2{,}7$ %, et non de $15{,}4$ %. Est-ce grave ? Le résidu $\hat E_t$ a un écart-type de $3{,}3$ % : un tel mouvement est ordinaire. On ne licencie pas ; on attend les mois suivants.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+x <- ts(read.csv("donnees/passagers.csv")$passagers, start = c(1949, 1), frequency = 12)
+poids <- c(0.5, rep(1, 11), 0.5) / 12
+tendance <- stats::filter(x, poids)
+brut <- tapply(x / tendance, cycle(x), mean, na.rm = TRUE)
+saison <- brut / mean(brut)
+round(setNames(saison, month.abb), 3)
+cvs <- x / saison[cycle(x)]
+round(window(cvs, c(1960, 9)), 1)
+residu <- x / tendance / saison[cycle(x)]
+round(sd(residu, na.rm = TRUE), 3)
+all.equal(as.numeric(saison), decompose(x, "multiplicative")$figure)
+#>   Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+#> 0.910 0.884 1.007 0.976 0.981 1.113 1.227 1.220 1.060 0.922 0.801 0.899
+#>        Sep   Oct   Nov   Dec
+#> 1960 479.0 500.1 486.8 480.6
+#> [1] 0.033
+#> [1] TRUE
+```
+
+La dernière ligne compare notre calcul à la fonction `decompose` de R : les coefficients sont identiques. Les instituts de statistique utilisent des méthodes plus fines, comme X-13ARIMA-SEATS, mais le principe est le même.
+
+## Prévoir, et vérifier {#sec-prevoir}
+
+### Prolonger la tendance
+
+Pour prévoir, on ajuste une droite à la série corrigée (chapitre 3), on la prolonge, et l'on remet la saison. Dans le cas multiplicatif, on ajuste $\ln(\text{CVS})$ : la pente donne alors un **taux** de croissance.
+
+::: {#exm-prevoir}
+## Le treizième trimestre
+
+La droite des moindres carrés de la série corrigée de l'[exemple @exm-trimestres2] est $\hat T_t=100{,}53+1{,}919\,t$. Prévoir les trimestres 13 et 15.
+:::
+
+**Résolution.** $\hat T_{13}=100{,}53+1{,}919\times13\approx125{,}5$, et $\hat y_{13}=125{,}5-12{,}6=112{,}9$. $\hat T_{15}\approx129{,}3$, et $\hat y_{15}=129{,}3+17{,}5=146{,}8$.
+
+### Se mesurer à une prévision naïve
+
+Une prévision ne se juge pas sur les données qui ont servi à la construire. On **cache** la fin de la série, on prévoit, puis on compare.
+
+::: {#def-erreurs}
+## Erreurs de prévision
+
+Pour $h$ valeurs cachées $y_t$ et leurs prévisions $\hat y_t$, l'**erreur absolue moyenne** et l'**erreur absolue moyenne en pourcentage** sont
+$$\text{EAM}=\frac1h\sum_t|y_t-\hat y_t|,\qquad\text{EAPM}=\frac{100}h\sum_t\left|\frac{y_t-\hat y_t}{y_t}\right|.$$
+:::
+
+On garde les dix premières années de passagers, et l'on prévoit 1959 et 1960, soit 24 mois.
+
+| Méthode | Idée | EAPM |
+|:--|:--|:-:|
+| naïve | demain comme aujourd'hui : 337 partout | 23,6 % |
+| naïve saisonnière | comme le même mois de 1958 | 15,5 % |
+| tendance de dix ans et saison | croissance de 13,6 % par an | 9,8 % |
+| tendance de trois ans et saison | croissance de 8,0 % par an | 5,2 % |
+
+: {tbl-colwidths="[36,46,18]"}
+
+::: {#fig-prevision}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=66mm,xmin=1956.8,xmax=1961.1,ymin=250,ymax=690,xtick={1957,1958,1959,1960,1961},xticklabels={1957,1958,1959,1960,1961},ytick={300,400,500,600},legend style={draw=none,fill=none,font=\sffamily\footnotesize,at={(.02,1)},anchor=north west,cells={anchor=west}}]
+\addplot[bleu,line width=1.2pt]coordinates{(1957.000,315)(1957.083,301)(1957.167,356)(1957.250,348)(1957.333,355)(1957.417,422)(1957.500,465)(1957.583,467)(1957.667,404)(1957.750,347)(1957.833,305)(1957.917,336)(1958.000,340)(1958.083,318)(1958.167,362)(1958.250,348)(1958.333,363)(1958.417,435)(1958.500,491)(1958.583,505)(1958.667,404)(1958.750,359)(1958.833,310)(1958.917,337)(1959.000,360)(1959.083,342)(1959.167,406)(1959.250,396)(1959.333,420)(1959.417,472)(1959.500,548)(1959.583,559)(1959.667,463)(1959.750,407)(1959.833,362)(1959.917,405)(1960.000,417)(1960.083,391)(1960.167,419)(1960.250,461)(1960.333,472)(1960.417,535)(1960.500,622)(1960.583,606)(1960.667,508)(1960.750,461)(1960.833,390)(1960.917,432)};
+\addplot[gris,line width=.9pt,densely dotted]coordinates{(1959.000,340.0)(1959.083,318.0)(1959.167,362.0)(1959.250,348.0)(1959.333,363.0)(1959.417,435.0)(1959.500,491.0)(1959.583,505.0)(1959.667,404.0)(1959.750,359.0)(1959.833,310.0)(1959.917,337.0)(1960.000,340.0)(1960.083,318.0)(1960.167,362.0)(1960.250,348.0)(1960.333,363.0)(1960.417,435.0)(1960.500,491.0)(1960.583,505.0)(1960.667,404.0)(1960.750,359.0)(1960.833,310.0)(1960.917,337.0)};
+\addplot[orange2,line width=1.1pt,densely dashed]coordinates{(1959.000,398.0)(1959.083,393.8)(1959.167,455.6)(1959.250,440.8)(1959.333,445.3)(1959.417,511.8)(1959.500,565.3)(1959.583,565.2)(1959.667,505.0)(1959.750,442.8)(1959.833,389.2)(1959.917,443.9)(1960.000,452.0)(1960.083,447.3)(1960.167,517.5)(1960.250,500.6)(1960.333,505.7)(1960.417,581.3)(1960.500,642.0)(1960.583,641.9)(1960.667,573.5)(1960.750,502.9)(1960.833,442.0)(1960.917,504.2)};
+\legend{observé,naïve saisonnière,tendance de dix ans et saison}
+\draw[encre,line width=.5pt](axis cs:1958.96,250)--(axis cs:1958.96,560);
+\end{axis}
+\end{tikzpicture}
+```
+
+Tout ce qui est à droite du trait vertical était caché. La forme de la saison est bien prévue ; le niveau dépend de la tendance choisie.
+:::
+
+La saison est facile, la tendance ne l'est pas. Prolonger dix ans de forte croissance surestime la suite ; trois ans suffisent ici à voir le ralentissement.
+
+::: {.attention titre="choisir après coup, c'est tricher"}
+La fenêtre de trois ans gagne **sur ces 24 mois**. Si on l'a choisie parce qu'elle gagne, son erreur de $5{,}2$ % est trop flatteuse. Pour être honnête, on choisit la fenêtre sur une première période cachée, et l'on juge sur une seconde. En apprentissage automatique, on parle de **validation** et de **test**. Et dans une série, on coupe toujours selon le temps : jamais au hasard, car on ne prévoit pas hier avec demain.
+:::
+
+### Le lissage exponentiel
+
+::: {#def-lissage}
+## Lissage exponentiel simple
+
+Soit $0<\alpha\le1$. On pose $\ell_1=y_1$, puis
+$$\ell_t=\alpha\,y_t+(1-\alpha)\,\ell_{t-1}.$$
+La prévision pour toutes les dates suivantes est $\ell_t$.
+:::
+
+::: {#prp-lissage}
+## Une mémoire qui s'efface
+
+Pour $t\ge2$,
+$$\ell_t=\alpha\sum_{j=0}^{t-2}(1-\alpha)^jy_{t-j}+(1-\alpha)^{t-1}y_1.$$
+Les poids diminuent de façon géométrique avec l'âge, et leur somme est 1.
+:::
+
+::: {.proof}
+On remplace $\ell_{t-1}$ par $\alpha y_{t-1}+(1-\alpha)\ell_{t-2}$, et ainsi de suite jusqu'à $\ell_1=y_1$. La somme des poids est $\alpha\,\frac{1-(1-\alpha)^{t-1}}{\alpha}+(1-\alpha)^{t-1}=1$.
+:::
+
+Contrairement à la moyenne mobile centrée, il n'utilise que le passé : on peut l'employer le jour même. Un petit $\alpha$ donne une série lisse et lente, un grand $\alpha$ une série nerveuse. La méthode de Holt et Winters ajoute sur le même principe une pente et une saison.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```python
+import numpy as np
+x = np.loadtxt("donnees/passagers.csv", delimiter=",", skiprows=1)[:, 2]
+n = 120; passe, futur = x[:n], x[n:]; t = np.arange(144)
+poids = np.r_[.5, np.ones(11), .5] / 12
+rapport = np.full(n, np.nan); rapport[6:-6] = passe[6:-6] / np.convolve(passe, poids, "valid")
+s = np.nanmean(rapport.reshape(10, 12), axis=0); s /= s.mean()
+logcvs = np.log(passe / np.tile(s, 10))
+def prevoir(k):
+    b, a = np.polyfit(t[n - k:n], logcvs[-k:], 1)
+    return np.exp(a + b * t[n:]) * np.tile(s, 2), np.exp(12 * b) - 1
+eapm = lambda p: 100 * np.mean(np.abs(futur - p) / futur)
+print(f"naive             {eapm(np.full(24, passe[-1])):5.1f} %")
+print(f"naive saisonniere {eapm(np.tile(passe[-12:], 2)):5.1f} %")
+for k in (120, 36):
+    p, taux = prevoir(k)
+    print(f"tendance {k:>3} mois {eapm(p):5.1f} %   (croissance annuelle {100 * taux:.1f} %)")
+#> naive              23.6 %
+#> naive saisonniere  15.5 %
+#> tendance 120 mois   9.8 %   (croissance annuelle 13.6 %)
+#> tendance  36 mois   5.2 %   (croissance annuelle 8.0 %)
+```
+
+## Trois pièges {#sec-pieges6}
+
+### Des cycles qui n'existent pas
+
+Prenons des nombres tirés au hasard, sans aucun lien entre eux. Calculons leur moyenne mobile sur douze valeurs.
+
+::: {#fig-slutsky}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.5\linewidth,height=50mm,xmin=-3,xmax=123,ymin=-3.6,ymax=3.6,xtick={0,60,120},ytick={-2,0,2},title={\sffamily\small\bfseries Du hasard pur}]
+\addplot[gris,line width=.6pt]coordinates{(0,-1.10)(1,-0.44)(2,-0.34)(3,0.43)(4,0.53)(5,-2.08)(6,-0.33)(7,-1.14)(8,1.13)(9,-0.60)(10,-0.45)(11,1.53)(12,-0.13)(13,-0.95)(14,-0.01)(15,0.52)(16,-0.48)(17,0.14)(18,-1.15)(19,-0.15)(20,0.26)(21,2.80)(22,-0.19)(23,0.64)(24,-1.45)(25,1.53)(26,-1.11)(27,-0.10)(28,1.02)(29,1.00)(30,0.75)(31,-0.56)(32,0.64)(33,-0.07)(34,-1.56)(35,0.15)(36,1.05)(37,0.26)(38,-0.58)(39,1.33)(40,-1.16)(41,1.23)(42,-0.91)(43,1.84)(44,0.62)(45,-0.36)(46,1.31)(47,-1.39)(48,0.77)(49,-0.70)(50,1.05)(51,-0.11)(52,2.39)(53,-1.56)(54,-0.01)(55,-0.11)(56,-0.07)(57,-0.22)(58,-0.40)(59,0.14)(60,0.35)(61,0.28)(62,-0.90)(63,0.46)(64,-0.22)(65,0.45)(66,-0.88)(67,0.35)(68,0.17)(69,0.67)(70,0.00)(71,2.92)(72,-0.55)(73,-3.04)(74,2.51)(75,0.86)(76,-0.25)(77,-0.08)(78,1.14)(79,0.58)(80,-0.35)(81,-0.86)(82,2.55)(83,0.59)(84,-0.84)(85,-0.84)(86,-0.38)(87,-2.64)(88,-0.45)(89,0.47)(90,0.70)(91,-1.63)(92,1.12)(93,-0.66)(94,-0.91)(95,-0.51)(96,1.82)(97,0.90)(98,-0.34)(99,1.09)(100,-0.63)(101,0.71)(102,-1.24)(103,-0.46)(104,-0.74)(105,1.61)(106,-2.19)(107,-1.32)(108,-0.07)(109,0.09)(110,2.13)(111,0.25)(112,-0.35)(113,-0.18)(114,-0.50)(115,1.02)(116,-0.44)(117,0.71)(118,-0.39)(119,1.75)};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(15mm,0)$)},width=.5\linewidth,height=50mm,xmin=-3,xmax=123,ymin=-.75,ymax=.75,xtick={0,60,120},ytick={-.5,0,.5},yticklabels={{$-0{,}5$},0,{$0{,}5$}},title={\sffamily\small\bfseries Le même hasard, lissé}]
+\addplot[orange2,line width=1.2pt]coordinates{(5.5,-0.24)(6.5,-0.16)(7.5,-0.20)(8.5,-0.17)(9.5,-0.16)(10.5,-0.25)(11.5,-0.06)(12.5,-0.13)(13.5,-0.05)(14.5,-0.12)(15.5,0.16)(16.5,0.18)(17.5,0.11)(18.5,-0.00)(19.5,0.20)(20.5,0.11)(21.5,0.06)(22.5,0.19)(23.5,0.26)(24.5,0.42)(25.5,0.38)(26.5,0.41)(27.5,0.18)(28.5,0.06)(29.5,0.02)(30.5,0.23)(31.5,0.12)(32.5,0.17)(33.5,0.29)(34.5,0.10)(35.5,0.12)(36.5,-0.01)(37.5,0.19)(38.5,0.18)(39.5,0.16)(40.5,0.40)(41.5,0.27)(42.5,0.25)(43.5,0.17)(44.5,0.30)(45.5,0.18)(46.5,0.48)(47.5,0.24)(48.5,0.32)(49.5,0.16)(50.5,0.10)(51.5,0.11)(52.5,-0.03)(53.5,0.10)(54.5,0.06)(55.5,0.14)(56.5,-0.02)(57.5,0.03)(58.5,-0.19)(59.5,-0.02)(60.5,-0.09)(61.5,-0.06)(62.5,-0.04)(63.5,0.04)(64.5,0.07)(65.5,0.30)(66.5,0.23)(67.5,-0.05)(68.5,0.24)(69.5,0.27)(70.5,0.27)(71.5,0.22)(72.5,0.39)(73.5,0.41)(74.5,0.37)(75.5,0.24)(76.5,0.45)(77.5,0.26)(78.5,0.23)(79.5,0.42)(80.5,0.18)(81.5,-0.12)(82.5,-0.13)(83.5,-0.09)(84.5,-0.12)(85.5,-0.31)(86.5,-0.19)(87.5,-0.17)(88.5,-0.46)(89.5,-0.55)(90.5,-0.33)(91.5,-0.18)(92.5,-0.18)(93.5,0.13)(94.5,0.12)(95.5,0.14)(96.5,-0.02)(97.5,0.07)(98.5,-0.08)(99.5,0.11)(100.5,0.00)(101.5,-0.07)(102.5,-0.22)(103.5,-0.29)(104.5,-0.09)(105.5,-0.16)(106.5,-0.13)(107.5,-0.21)(108.5,-0.14)(109.5,-0.02)(110.5,0.00)(111.5,-0.07)(112.5,0.08)(113.5,0.34)};
+\end{axis}
+\end{tikzpicture}
+```
+
+À droite, on croirait voir des périodes d'expansion et de récession. C'est l'effet de Slutsky et Yule.
+:::
+
+Deux moyennes voisines ont onze termes communs sur douze : elles se ressemblent forcément. Dans la simulation qui suit, la corrélation entre deux valeurs successives passe d'environ 0 à près de $0{,}9$. **Lisser crée de la mémoire.** On ne cherche donc pas de cycles dans une série que l'on vient de lisser, et l'on ne calcule pas de corrélation entre deux séries lissées.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+```python
+import numpy as np
+z = np.random.default_rng(1927).normal(size=500)
+u = np.convolve(z, np.ones(12) / 12, "valid")
+for nom, v in (("hasard", z), ("lisse", u)):
+    print(f"{nom:<7} variance {v.var():.3f}   correlation avec la valeur precedente {np.corrcoef(v[1:], v[:-1])[0, 1]:+.2f}")
+print("theorie :", round(1 / 12, 3), round(11 / 12, 2))
+#> hasard  variance 1.000   correlation avec la valeur precedente -0.08
+#> lisse   variance 0.055   correlation avec la valeur precedente +0.87
+#> theorie : 0.083 0.92
+```
+
+### Une saison qui se déplace
+
+La méthode suppose que la saison revient à la **même date** du calendrier civil. Or l'année hégirienne compte environ 354 jours. Le ramadan avance donc de 10 à 11 jours par an, et fait le tour des saisons en 33 à 34 ans. En Algérie, l'inflation est marquée par ces fêtes mobiles [@algerie_hijri]. Un coefficient « de mars » calculé sur dix ans mélange des mois de mars avec et sans ramadan. Il attribue l'effet au mauvais mois, puis se trompe l'année suivante.
+
+Le remède est celui du chapitre 3 : on ajoute une variable qui vaut la **part du ramadan** dans chaque mois civil, et l'on estime son effet. Le problème de fin de chapitre le fait.
+
+### Le bout de la série
+
+La dernière moyenne mobile centrée connue date de six mois. Pour corriger le mois en cours, les instituts **prolongent** la série par une prévision. Quand la vraie valeur arrive, la correction est refaite : les chiffres corrigés des derniers mois sont donc **révisés**. Ce n'est ni une erreur, ni une manipulation. Une rupture brutale, comme les confinements de 2020, aggrave le problème : la méthode peut prendre un choc pour une saison.
+
+::: {.application titre="prévoir à l'heure des réseaux de neurones"}
+Les modèles profonds savent traiter des milliers de séries à la fois. Mais leur évaluation suit les règles de ce chapitre : couper selon le temps, et battre la prévision naïve saisonnière. Un modèle qui ne la bat pas n'apporte rien, quelle que soit sa taille. En économétrie, les modèles ARIMA reprendront les mêmes idées : enlever la tendance et la saison par des différences, puis modéliser la mémoire du résidu.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Pour... | on... |
+|:--|:--|
+| voir la saison | dresse le tableau de Buys Ballot et trace la série |
+| choisir le modèle | regarde si l'amplitude grandit avec le niveau ([définition @def-modeles]) |
+| estimer la tendance | calcule la moyenne mobile d'ordre égal à la période ([définition @def-mobile]) |
+| mesurer la saison | fait la moyenne des écarts (ou des rapports) à la tendance, mois par mois |
+| comparer deux mois voisins | compare les séries corrigées |
+| comparer sans rien estimer | utilise le glissement annuel |
+| prévoir | prolonge la tendance, puis remet la saison ([exemple @exm-prevoir]) |
+| prévoir sans tendance | utilise le lissage exponentiel ([définition @def-lissage]) |
+| juger une prévision | cache la fin, calcule l'EAPM, compare à la prévision naïve |
+| traiter le ramadan | ajoute la part du ramadan dans chaque mois |
+
+: {tbl-colwidths="[36,64]"}
+
+::: {.retenir titre="dans l'ordre"}
+**Tracer.** **Lisser** avec la bonne période. **Retirer** la saison. **Comparer** ce qui est comparable. **Cacher** la fin avant de croire une prévision.
+:::
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer
+
+::: {#exr-mm3}
+## Une moyenne mobile d'ordre 3
+
+Soit la série $12,15,9,18,21,15,24$ (exemple construit).
+
+1. Calculer la moyenne mobile centrée d'ordre 3.
+2. Que remarque-t-on ?
+3. Combien de valeurs a-t-on perdues ? Combien en perdrait-on avec un ordre 5 ?
+:::
+
+**Solution.**
+
+1. $\frac{36}3=12$, $\frac{42}3=14$, $\frac{48}3=16$, $\frac{54}3=18$, $\frac{60}3=20$.
+2. Une tendance affine parfaite, de pente 2, que la série brute cachait.
+3. Deux, une à chaque bout ; quatre avec un ordre 5.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-normaliser}
+## Des coefficients à corriger
+
+Les rapports moyens à la tendance d'une station balnéaire sont, par trimestre, $0{,}80\,;1{,}10\,;1{,}30\,;0{,}84$ (exemple construit).
+
+1. Calculer les coefficients saisonniers.
+2. Au troisième trimestre, on compte 260 clients. Calculer la valeur corrigée.
+3. La tendance prévue pour le premier trimestre suivant est 210. Prévoir le nombre de clients.
+:::
+
+**Solution.**
+
+1. Leur moyenne est $\frac{4{,}04}4=1{,}01$. On divise : $0{,}792\,;1{,}089\,;1{,}287\,;0{,}832$.
+2. $\frac{260}{1{,}287}\approx202$.
+3. $210\times0{,}792\approx166$.
+
+::: {#exr-ipcalger}
+## Les prix à Alger
+
+Indice des prix à Alger, de mars 2024 à mars 2025 [@ons_mars2025] : 277,1 ; 277,9 ; 278,3 ; 282,0 ; 284,3 ; 287,2 ; 287,4 ; 287,2 ; 285,5 ; 283,4 ; 284,5 ; 285,4 ; 292,2.
+
+1. Calculer le glissement annuel en mars 2025.
+2. Calculer la moyenne mobile centrée d'ordre 12 en septembre 2024.
+3. En mars 2025, l'indice monte de $2{,}4$ % en un mois. Le ramadan a commencé vers le 11 mars en 2024 et vers le 1^er^ mars en 2025. Quelle comparaison faut-il préférer ?
+:::
+
+**Solution.**
+
+1. $\frac{292{,}2}{277{,}1}-1\approx5{,}4$ %.
+2. $\frac1{12}\left(\frac{277{,}1}2+277{,}9+\dots+285{,}4+\frac{292{,}2}2\right)\approx284{,}0$.
+3. La hausse sur un mois mêle l'inflation et l'effet du ramadan. Le glissement annuel compare deux mois de mars qui contiennent chacun une grande partie du ramadan ; il est plus sûr, sans être parfait. Il le sera moins pour février : le ramadan y entre à partir de 2026.
+
+::: {#exr-lisser}
+## Lisser à la main
+
+Soit $y=50,54,52,60$ et $\alpha=0{,}5$.
+
+1. Calculer $\ell_1,\dots,\ell_4$ et la prévision de $y_5$.
+2. Refaire le calcul avec $\alpha=1$. À quelle méthode revient-on ?
+3. Avec $\alpha=0{,}5$, quel est le poids de $y_4$, de $y_3$ et de $y_1$ dans $\ell_4$ ?
+:::
+
+**Solution.**
+
+1. $50\,;52\,;52\,;56$. Prévision : 56.
+2. $\ell_t=y_t$ : la prévision naïve, 60.
+3. $0{,}5\,;0{,}25\,;0{,}125$. Celui de $y_2$ est aussi $0{,}125$ : la somme est 1.
+
+### Interpréter
+
+::: {#exr-magasin}
+## Le bon mois de décembre
+
+Un magasin vend pour 700 en novembre et 900 en décembre. Les coefficients saisonniers sont $0{,}95$ et $1{,}25$ (exemple construit).
+
+1. Calculer la variation brute, puis la variation corrigée.
+2. Le directeur se félicite de la hausse. Que lui répondre ?
+3. Avec un coefficient de décembre égal à $1{,}20$, la conclusion change-t-elle ? Qu'en retenir ?
+:::
+
+**Solution.**
+
+1. $+28{,}6$ % ; corrigée : $736{,}8$ et $720{,}0$, soit $-2{,}3$ %.
+2. La hausse est celle de tous les mois de décembre, et un peu moins forte que d'habitude.
+3. Oui : $\frac{900}{1{,}20}=750$, soit $+1{,}8$ %. La conclusion dépend d'un coefficient **estimé**. Pour un écart de 2 %, on reste prudent.
+
+::: {#exr-base6}
+## L'effet de base
+
+Un indice vaut 100 pendant un an. Au treizième mois, il passe à 106 et n'en bouge plus.
+
+1. Que vaut le glissement annuel au treizième mois, au vingt-quatrième, au vingt-cinquième ?
+2. Un titre annonce au vingt-cinquième mois : « L'inflation s'effondre, de 6 % à 0 % ». Que s'est-il passé ce mois-là ?
+:::
+
+**Solution.**
+
+1. 6 %, 6 %, 0 %.
+2. Rien : les prix n'ont pas bougé. La hausse vieille d'un an est sortie de la comparaison. On parle d'**effet de base**.
+
+::: {#exr-comparer6}
+## Deux prévisions
+
+On observe $100,110,120,130$. Le modèle A avait prévu $102,108,123,129$ ; le modèle B, $110,110,110,110$.
+
+1. Calculer les EAM.
+2. Calculer l'EAPM de A.
+3. L'erreur moyenne **avec signe** de A est $-0{,}5$. Que mesure-t-elle ?
+:::
+
+**Solution.**
+
+1. A : $\frac{2+2+3+1}4=2$. B : $\frac{10+0+10+20}4=10$.
+2. $\frac14\left(2+1{,}82+2{,}5+0{,}77\right)\approx1{,}8$ %.
+3. Avec $y-\hat y$ : $\frac{-2+2-3+1}4=-0{,}5$. C'est le **biais** : A prévoit en moyenne un peu trop. Des erreurs peuvent se compenser, donc un biais nul ne suffit pas.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-ordre}
+## Quel ordre, quel modèle ?
+
+Pour chaque série, proposer l'ordre de la moyenne mobile et le modèle.
+
+1. Consommation d'électricité, par mois, avec des pointes d'été qui grossissent d'année en année.
+2. Fréquentation quotidienne d'une bibliothèque.
+3. Température moyenne mensuelle à Béjaïa.
+4. Taux de change quotidien du dinar.
+:::
+
+**Solution.**
+
+1. 12 ; multiplicatif.
+2. 7, pour la semaine. L'année universitaire ajoute une seconde saison, bien plus longue.
+3. 12 ; additif : l'écart entre été et hiver ne dépend pas du niveau.
+4. Pas de saison évidente. On peut lisser pour lire la tendance, mais sans y chercher de cycles.
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-virages] | Tendance courbe | Mesurer l'erreur dans les virages |
+| [-@exr-differences] | Différences | Effacer tendance et saison sans estimer |
+| [-@exr-composer] | Produit de lissages | D'où viennent les demi-poids |
+| [-@exr-age] | Suite géométrique | Relier $\alpha$ et l'ordre d'une moyenne mobile |
+| [-@exr-memoire] | Covariance | La corrélation créée par le lissage |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-virages}
+## Dans les virages
+
+Soit $y_t=t^2$ et $M_t$ la moyenne mobile d'ordre $p=2k+1$.
+
+1. Montrer que $M_t=t^2+\frac{k(k+1)}3$.
+2. En déduire que, pour une tendance $a+bt+ct^2$, l'erreur est constante.
+3. La calculer pour $k=6$ et $c=-0{,}5$. Que fait-on au sommet d'une courbe ?
+:::
+
+**Solution.**
+
+1. $\frac1p\sum_{j=-k}^k(t+j)^2=t^2+\frac1p\sum_{j=-k}^kj^2$, et $\sum_{j=-k}^kj^2=\frac{k(k+1)(2k+1)}3$.
+2. La partie affine est conservée ; il reste $c\,\frac{k(k+1)}3$.
+3. $-0{,}5\times14=-7$ : on passe 7 unités sous le sommet.
+
+::: {#exr-differences}
+## Différencier
+
+Soit $y_t=a+bt+S_t$, avec $S$ de période $p$.
+
+1. Montrer que la différence saisonnière $y_t-y_{t-p}$ est constante.
+2. Que donne la différence simple $y_t-y_{t-1}$ ?
+3. Si $y_t$ contient en plus un résidu $E_t$ de variance $\sigma^2$, sans corrélation, quelle est la variance de $y_t-y_{t-p}$ ?
+:::
+
+**Solution.**
+
+1. Elle vaut $bp$ : la saison s'annule.
+2. $b+S_t-S_{t-1}$ : la tendance devient une constante, la saison reste.
+3. $2\sigma^2$ : on efface sans rien estimer, mais on double le bruit. C'est l'outil des modèles ARIMA saisonniers.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-composer}
+## D'où viennent les demi-poids
+
+1. On calcule la moyenne de 4 trimestres successifs. Sur quelle date est-elle centrée ?
+2. On fait la moyenne de deux telles moyennes successives. Retrouver la définition de l'ordre 4.
+3. On applique deux fois une moyenne mobile d'ordre 3. Quels sont les poids obtenus ?
+:::
+
+**Solution.**
+
+1. Entre le deuxième et le troisième : elle ne correspond à aucun trimestre.
+2. $\frac12\left(\frac{y_1+y_2+y_3+y_4}4+\frac{y_2+y_3+y_4+y_5}4\right)=\frac14\left(\frac{y_1}2+y_2+y_3+y_4+\frac{y_5}2\right)$, centrée en 3.
+3. $\frac19(1,2,3,2,1)$. Les moyennes « $3\times3$ » servent dans X-11 à lisser les coefficients saisonniers d'une année à l'autre.
+
+::: {#exr-age}
+## L'âge moyen de l'information
+
+Dans un lissage exponentiel sur une longue série, le poids de l'observation d'âge $j$ est $\alpha(1-\alpha)^j$.
+
+1. Montrer que l'âge moyen est $\frac{1-\alpha}\alpha$.
+2. Montrer qu'une moyenne simple des $p$ dernières valeurs a un âge moyen $\frac{p-1}2$.
+3. Quel $\alpha$ correspond à $p$ ? Application à $p=9$.
+:::
+
+**Solution.**
+
+1. C'est l'espérance d'une loi géométrique de paramètre $\alpha$, diminuée de 1 (*Probabilités I*, chapitre 7) : $\frac1\alpha-1$.
+2. La moyenne de $0,1,\dots,p-1$.
+3. $\frac{1-\alpha}\alpha=\frac{p-1}2$ donne $\alpha=\frac2{p+1}$. Pour $p=9$, $\alpha=0{,}2$.
+
+::: {#exr-memoire}
+## La mémoire fabriquée
+
+Soit $Z_1,Z_2,\dots$ des variables centrées, non corrélées, de variance $\sigma^2$, et $U_t=\frac1p(Z_t+\dots+Z_{t+p-1})$.
+
+1. Calculer la variance de $U_t$.
+2. Calculer la covariance de $U_t$ et $U_{t+h}$, pour $0\le h<p$.
+3. En déduire leur corrélation. L'appliquer à $p=12$ et $h=1$, puis $h=12$.
+:::
+
+**Solution.**
+
+1. $\frac{\sigma^2}p$.
+2. Les deux sommes ont $p-h$ termes communs : $\frac{(p-h)\,\sigma^2}{p^2}$.
+3. $1-\frac hp$ : $\frac{11}{12}\approx0{,}92$, puis 0 pour $h=12$, où il n'y a plus de terme commun. Toute cette corrélation vient du lissage.
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Si l'amplitude des vagues grandit avec le niveau, on choisit le modèle additif.
+2. Une moyenne mobile d'ordre 12 efface une saison mensuelle.
+3. Une moyenne mobile centrée donne la tendance du mois en cours.
+4. Dans le modèle multiplicatif, un coefficient de $0{,}8$ signifie 20 % sous la tendance.
+5. Le glissement annuel n'est pas affecté par une saison stable.
+6. Une série lissée qui montre des vagues prouve l'existence d'un cycle.
+7. Le ramadan est une saison de période 12 mois.
+8. Pour juger une prévision, on utilise des données cachées au modèle.
+
+**Corrigé.** 1. Faux : multiplicatif. 2. Vrai : [théorème @thm-mobile]. 3. Faux : il manque les mois suivants. 4. Vrai. 5. Vrai dans son principe : il compare deux mêmes mois. 6. Faux : effet de Slutsky et Yule. 7. Faux dans le calendrier civil : il avance de 10 à 11 jours par an. 8. Vrai.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une série trimestrielle vaut $36,46,54,44$ la première année et $44,54,62,52$ la seconde.
+
+1. Calculer la moyenne mobile centrée d'ordre 4, là où c'est possible. (7 points)
+2. Calculer les coefficients saisonniers additifs. (5 points)
+3. Calculer la série corrigée. (4 points)
+4. Prévoir le premier trimestre de la troisième année. (4 points)
+
+**Corrigé.** 1. $46,48,50,52$ aux trimestres 3 à 6. 2. Écarts : $8,-4,-6,2$ ; pour T1 à T4 : $-6,2,8,-4$, de somme nulle. 3. $42,44,46,48,50,52,54,56$. 4. Tendance 58 ; prévision $58-6=52$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Les rapports moyens à la tendance des nuitées d'un hôtel sont, par trimestre, $0{,}70\,;1{,}00\,;1{,}46\,;0{,}88$. En 2025, l'hôtel compte $140\,;210\,;320\,;190$ nuitées (exemple construit).
+
+1. Corriger les coefficients pour que leur moyenne soit 1. (2 points)
+2. Calculer la série corrigée de 2025. (2 points)
+3. Comparer la variation du troisième au quatrième trimestre, brute puis corrigée. (2 points)
+4. La tendance prévue au troisième trimestre 2026 est 230. Prévoir les nuitées. (2 points)
+
+**Exercice 2 (6 points).** Soit $M$ la moyenne mobile centrée d'ordre 4.
+
+1. Démontrer qu'elle conserve $y_t=a+bt$. (3 points)
+2. Démontrer qu'elle annule toute saison de période 4 et de somme nulle. (3 points)
+
+**Exercice 3 (6 points).** Un article compare le chômage de juin et de septembre, en données brutes, et conclut à « une explosion à la rentrée ».
+
+1. Quelle erreur commet-il peut-être ? (2 points)
+2. Donner deux comparaisons plus justes, avec un défaut de chacune. (2 points)
+3. Trois mois plus tard, le chiffre corrigé de septembre a été révisé. Le lecteur crie à la manipulation. Répondre. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. Moyenne $1{,}01$ : $0{,}693\,;0{,}990\,;1{,}446\,;0{,}871$. 2. $202{,}0\,;212{,}1\,;221{,}4\,;218{,}1$. 3. Brute : $-40{,}6$ % ; corrigée : $-1{,}5$ %. 4. $230\times1{,}446\approx332$.
+
+*Exercice 2.* Voir le [théorème @thm-mobile].
+
+*Exercice 3.* 1. Il prend pour une crise un mouvement qui peut revenir chaque année : fin des études, fin des emplois d'été. 2. Septembre avec septembre de l'année précédente : juste, mais en retard. Les données corrigées : actuelles, mais estimées et révisées. 3. La correction du dernier mois repose sur une prévision des suivants. Quand ils sont connus, on refait le calcul. L'institut annonce ces révisions à l'avance.
+
+### Problème : une saison qui se déplace {.unnumbered}
+
+Dans un pays, un indice mensuel suit $y_t=10+\delta\,R_t+E_t$, où $R_t$ est la part du mois civil $t$ occupée par le ramadan, $\delta=5$, et $E_t$ un petit hasard. L'année solaire dure $365{,}24$ jours ; douze mois lunaires durent $354{,}37$ jours.
+
+1. De combien de jours le ramadan avance-t-il chaque année ? En combien d'années solaires revient-il à la même date ?
+2. On estime, par la méthode du chapitre, un coefficient saisonnier pour chaque mois civil, sur un très grand nombre d'années. Que valent ces coefficients ? Où est passé l'effet du ramadan ?
+3. De 2015 à 2024, le ramadan est tombé entre mars et juillet. On néglige $E_t$ et l'on pose que la moyenne de $R_t$ sur ces dix ans est $0{,}28$ en avril. Quel effet moyen la méthode attribue-t-elle à avril ? Que se passe-t-il en avril 2026, sans ramadan ?
+4. On régresse $y$ sur $R$. Que valent en théorie l'ordonnée à l'origine et la pente ? Pourquoi cette méthode ne souffre-t-elle pas du même défaut ?
+5. Que faudrait-il ajouter pour traiter l'Aïd, ou une vraie saison agricole ?
+
+**Corrigé.**
+
+1. $365{,}24-354{,}37=10{,}87$ jours. $\frac{365{,}24}{10{,}87}\approx33{,}6$ ans.
+2. Au bout d'un grand nombre de tours complets, chaque mois civil a reçu la même part de ramadan : tous les coefficients sont égaux, donc nuls après correction. L'effet n'a pas disparu : il est dans le résidu, qui paraît très agité.
+3. $5\times0{,}28=1{,}4$. En avril 2026, la méthode prévoit $1{,}4$ de trop, et elle oublie presque tout l'effet de février et de mars.
+4. 10 et 5. Elle suit le ramadan là où il est, et non le nom du mois : l'effet ne dépend pas du calendrier civil.
+5. Une variable de plus pour l'Aïd, ou pour les jours qui précèdent ; et onze variables indicatrices de mois pour la saison agricole. C'est une régression multiple.
+
+```python
+import numpy as np
+from datetime import date, timedelta
+def part_ramadan(debut, fin):               # calendrier approche, a un ou deux jours pres
+    R = np.zeros((fin - debut + 1, 12))
+    for k in range(-12, 4):
+        premier = date(2024, 3, 11) + timedelta(days=round(354.367 * k))
+        for j in range(30):
+            d = premier + timedelta(days=j)
+            if debut <= d.year <= fin: R[d.year - debut, d.month - 1] += 1 / 30
+    return R
+R = part_ramadan(2015, 2024)
+y = 10 + 5 * R + np.random.default_rng(33).normal(0, 0.2, R.shape)
+par_mois = y.mean(axis=0) - y.mean()
+r, v = R.ravel(), y.ravel()
+b = np.cov(r, v)[0, 1] / r.var(ddof=1); a = v.mean() - b * r.mean()
+print(f"regression : ordonnee {a:.2f}   pente {b:.2f}")
+R26 = part_ramadan(2026, 2026)[0]
+print("2026          janv   fevr   mars   avril  mai    juin")
+print("vrai effet  ", *[f"{e:6.2f}" for e in (5 * R26)[:6]])
+print("par mois    ", *[f"{e:6.2f}" for e in (y.mean() + par_mois - a)[:6]])
+print("regression  ", *[f"{e:6.2f}" for e in (b * R26)[:6]])
+#> regression : ordonnee 10.00   pente 5.07
+#> 2026          janv   fevr   mars   avril  mai    juin
+#> vrai effet     0.00   1.83   3.17   0.00   0.00   0.00
+#> par mois       0.03  -0.01   0.56   1.40   1.39   1.26
+#> regression     0.00   1.86   3.21   0.00   0.00   0.00
+```
+
+Le tableau résume tout le volume. Une moyenne par mois est un tableau croisé ; la régression est une droite ; et le choix entre les deux dépend de ce que l'on sait du phénomène, pas du logiciel.
+
+**Fin du volume.** *Statistique descriptive I* décrivait une variable. *Statistique descriptive II* en a relié deux : par un tableau, un coefficient, une droite, des rangs, un panier, un calendrier. Une question est restée ouverte à chaque chapitre : ce que l'on voit dans **ces** données vaut-il au-delà ? *Probabilités II* et la statistique inférentielle y répondront.
