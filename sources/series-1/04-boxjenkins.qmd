@@ -1,0 +1,772 @@
+# Méthode de Box et Jenkins {#sec-boxjenkins}
+
+Nous sommes en décembre 1960. Une étude compte, mois par mois, les passagers des lignes aériennes internationales : 144 nombres. Combien seront-ils dans un an ? Il faut commander des avions, et embaucher.
+
+::: {#fig-passagers}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 3,vertical sep=10mm,xticklabels at=edge bottom},sobre,width=.96\linewidth,height=39mm,xmin=1948.7,xmax=1961.2,xtick={1949,1951,...,1961},xticklabels={1949,1951,1953,1955,1957,1959,1961},title style={font=\sffamily\footnotesize\bfseries,yshift=-1mm}]
+\nextgroupplot[title={1. Les passagers, en milliers},ymin=60,ymax=660,ytick={200,400,600}]
+\addplot[bleu,line width=.9pt]coordinates{(1949,112)(1949.083,118)(1949.167,132)(1949.25,129)(1949.333,121)(1949.417,135)(1949.5,148)(1949.583,148)(1949.667,136)(1949.75,119)(1949.833,104)(1949.917,118)(1950,115)(1950.083,126)(1950.167,141)(1950.25,135)(1950.333,125)(1950.417,149)(1950.5,170)(1950.583,170)(1950.667,158)(1950.75,133)(1950.833,114)(1950.917,140)(1951,145)(1951.083,150)(1951.167,178)(1951.25,163)(1951.333,172)(1951.417,178)(1951.5,199)(1951.583,199)(1951.667,184)(1951.75,162)(1951.833,146)(1951.917,166)(1952,171)(1952.083,180)(1952.167,193)(1952.25,181)(1952.333,183)(1952.417,218)(1952.5,230)(1952.583,242)(1952.667,209)(1952.75,191)(1952.833,172)(1952.917,194)(1953,196)(1953.083,196)(1953.167,236)(1953.25,235)(1953.333,229)(1953.417,243)(1953.5,264)(1953.583,272)(1953.667,237)(1953.75,211)(1953.833,180)(1953.917,201)(1954,204)(1954.083,188)(1954.167,235)(1954.25,227)(1954.333,234)(1954.417,264)(1954.5,302)(1954.583,293)(1954.667,259)(1954.75,229)(1954.833,203)(1954.917,229)(1955,242)(1955.083,233)(1955.167,267)(1955.25,269)(1955.333,270)(1955.417,315)(1955.5,364)(1955.583,347)(1955.667,312)(1955.75,274)(1955.833,237)(1955.917,278)(1956,284)(1956.083,277)(1956.167,317)(1956.25,313)(1956.333,318)(1956.417,374)(1956.5,413)(1956.583,405)(1956.667,355)(1956.75,306)(1956.833,271)(1956.917,306)(1957,315)(1957.083,301)(1957.167,356)(1957.25,348)(1957.333,355)(1957.417,422)(1957.5,465)(1957.583,467)(1957.667,404)(1957.75,347)(1957.833,305)(1957.917,336)(1958,340)(1958.083,318)(1958.167,362)(1958.25,348)(1958.333,363)(1958.417,435)(1958.5,491)(1958.583,505)(1958.667,404)(1958.75,359)(1958.833,310)(1958.917,337)(1959,360)(1959.083,342)(1959.167,406)(1959.25,396)(1959.333,420)(1959.417,472)(1959.5,548)(1959.583,559)(1959.667,463)(1959.75,407)(1959.833,362)(1959.917,405)(1960,417)(1960.083,391)(1960.167,419)(1960.25,461)(1960.333,472)(1960.417,535)(1960.5,622)(1960.583,606)(1960.667,508)(1960.75,461)(1960.833,390)(1960.917,432)};
+\nextgroupplot[title={2. Leur logarithme},ymin=4.5,ymax=6.6,ytick={5,5.5,6}]
+\addplot[bleu,line width=.9pt]coordinates{(1949,4.718)(1949.083,4.771)(1949.167,4.883)(1949.25,4.86)(1949.333,4.796)(1949.417,4.905)(1949.5,4.997)(1949.583,4.997)(1949.667,4.913)(1949.75,4.779)(1949.833,4.644)(1949.917,4.771)(1950,4.745)(1950.083,4.836)(1950.167,4.949)(1950.25,4.905)(1950.333,4.828)(1950.417,5.004)(1950.5,5.136)(1950.583,5.136)(1950.667,5.063)(1950.75,4.89)(1950.833,4.736)(1950.917,4.942)(1951,4.977)(1951.083,5.011)(1951.167,5.182)(1951.25,5.094)(1951.333,5.147)(1951.417,5.182)(1951.5,5.293)(1951.583,5.293)(1951.667,5.215)(1951.75,5.088)(1951.833,4.984)(1951.917,5.112)(1952,5.142)(1952.083,5.193)(1952.167,5.263)(1952.25,5.198)(1952.333,5.209)(1952.417,5.384)(1952.5,5.438)(1952.583,5.489)(1952.667,5.342)(1952.75,5.252)(1952.833,5.147)(1952.917,5.268)(1953,5.278)(1953.083,5.278)(1953.167,5.464)(1953.25,5.46)(1953.333,5.434)(1953.417,5.493)(1953.5,5.576)(1953.583,5.606)(1953.667,5.468)(1953.75,5.352)(1953.833,5.193)(1953.917,5.303)(1954,5.318)(1954.083,5.236)(1954.167,5.46)(1954.25,5.425)(1954.333,5.455)(1954.417,5.576)(1954.5,5.71)(1954.583,5.68)(1954.667,5.557)(1954.75,5.434)(1954.833,5.313)(1954.917,5.434)(1955,5.489)(1955.083,5.451)(1955.167,5.587)(1955.25,5.595)(1955.333,5.598)(1955.417,5.753)(1955.5,5.897)(1955.583,5.849)(1955.667,5.743)(1955.75,5.613)(1955.833,5.468)(1955.917,5.628)(1956,5.649)(1956.083,5.624)(1956.167,5.759)(1956.25,5.746)(1956.333,5.762)(1956.417,5.924)(1956.5,6.023)(1956.583,6.004)(1956.667,5.872)(1956.75,5.724)(1956.833,5.602)(1956.917,5.724)(1957,5.753)(1957.083,5.707)(1957.167,5.875)(1957.25,5.852)(1957.333,5.872)(1957.417,6.045)(1957.5,6.142)(1957.583,6.146)(1957.667,6.001)(1957.75,5.849)(1957.833,5.72)(1957.917,5.817)(1958,5.829)(1958.083,5.762)(1958.167,5.892)(1958.25,5.852)(1958.333,5.894)(1958.417,6.075)(1958.5,6.196)(1958.583,6.225)(1958.667,6.001)(1958.75,5.883)(1958.833,5.737)(1958.917,5.82)(1959,5.886)(1959.083,5.835)(1959.167,6.006)(1959.25,5.981)(1959.333,6.04)(1959.417,6.157)(1959.5,6.306)(1959.583,6.326)(1959.667,6.138)(1959.75,6.009)(1959.833,5.892)(1959.917,6.004)(1960,6.033)(1960.083,5.969)(1960.167,6.038)(1960.25,6.133)(1960.333,6.157)(1960.417,6.282)(1960.5,6.433)(1960.583,6.407)(1960.667,6.23)(1960.75,6.133)(1960.833,5.966)(1960.917,6.068)};
+\nextgroupplot[title={3. Le logarithme, deux fois différencié},ymin=-.18,ymax=.18,ytick={-.1,0,.1}]
+\addplot[encre,line width=.4pt]coordinates{(1948.7,0)(1961.2,0)};
+\addplot[orange2,line width=.9pt]coordinates{(1950.083,0.0392)(1950.167,4e-04)(1950.25,-0.0205)(1950.333,-0.0129)(1950.417,0.0661)(1950.5,0.0399)(1950.583,0)(1950.667,0.0114)(1950.75,-0.0387)(1950.833,-0.0194)(1950.917,0.0792)(1951,0.0608)(1951.083,-0.0574)(1951.167,0.0587)(1951.25,-0.0445)(1951.333,0.1307)(1951.417,-0.1413)(1951.5,-0.0203)(1951.583,0)(1951.667,-0.0052)(1951.75,0.0449)(1951.833,0.0502)(1951.917,-0.0771)(1952,-0.0054)(1952.083,0.0174)(1952.167,-0.1014)(1952.25,0.0238)(1952.333,-0.0428)(1952.417,0.1407)(1952.5,-0.0579)(1952.583,0.0509)(1952.667,-0.0682)(1952.75,0.0373)(1952.833,-8e-04)(1952.917,-0.008)(1953,-0.0194)(1953.083,-0.0513)(1953.167,0.116)(1953.25,0.0599)(1953.333,-0.0369)(1953.417,-0.1157)(1953.5,0.0293)(1953.583,-0.021)(1953.667,0.0089)(1953.75,-0.0261)(1953.833,-0.0541)(1953.917,-0.01)(1954,0.0046)(1954.083,-0.0817)(1954.167,0.0374)(1954.25,-0.0304)(1954.333,0.0562)(1954.417,0.0613)(1954.5,0.0516)(1954.583,-0.0601)(1954.667,0.0144)(1954.75,-0.0069)(1954.833,0.0384)(1954.917,0.0102)(1955,0.0404)(1955.083,0.0438)(1955.167,-0.0869)(1955.25,0.0421)(1955.333,-0.0267)(1955.417,0.0335)(1955.5,0.0101)(1955.583,-0.0176)(1955.667,0.017)(1955.75,-0.0068)(1955.833,-0.0246)(1955.917,0.039)(1956,-0.0339)(1956.083,0.0129)(1956.167,-0.0013)(1956.25,-0.0202)(1956.333,0.0121)(1956.417,0.0081)(1956.5,-0.0454)(1956.583,0.0283)(1956.667,-0.0254)(1956.75,-0.0187)(1956.833,0.0236)(1956.917,-0.0381)(1957,0.0076)(1957.083,-0.0205)(1957.167,0.0329)(1957.25,-0.01)(1957.333,0.0041)(1957.417,0.0107)(1957.5,-0.0022)(1957.583,0.0239)(1957.667,-0.0131)(1957.75,-0.0036)(1957.833,-0.0075)(1957.917,-0.0247)(1958,-0.0172)(1958.083,-0.0214)(1958.167,-0.0382)(1958.25,-0.0167)(1958.333,0.0223)(1958.417,0.0081)(1958.5,0.0241)(1958.583,0.0238)(1958.667,-0.0782)(1958.75,0.034)(1958.833,-0.0177)(1958.917,-0.0133)(1959,0.0542)(1959.083,0.0156)(1959.167,0.0419)(1959.25,0.0145)(1959.333,0.0166)(1959.417,-0.0642)(1959.5,0.0282)(1959.583,-0.0082)(1959.667,0.0347)(1959.75,-0.0108)(1959.833,0.0296)(1959.917,0.0287)(1960,-0.0368)(1960.083,-0.0131)(1960.167,-0.1024)(1960.25,0.1205)(1960.333,-0.0353)(1960.417,0.0086)(1960.5,0.0014)(1960.583,-0.0459)(1960.667,0.012)(1960.75,0.0318)(1960.833,-0.0501)(1960.917,-0.01)};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+Passagers aériens internationaux, de 1949 à 1960 : la « série G » de Box et Jenkins [@boxjenkins1970; @rcore].
+:::
+
+La première courbe n'est pas stationnaire. Elle monte, elle a une saison, et ses vagues grandissent. Le chapitre 3 ne s'applique pas. Mais la troisième courbe, elle, ressemble à un bruit sage. On passe de l'une à l'autre avec un logarithme et deux soustractions.
+
+Reste une question. Les modèles possibles sont **innombrables**. Combien de retards ? Une moyenne mobile ? Une saison ? George Box et Gwilym Jenkins proposent en 1970 une manière de choisir. Avec elle, les 144 nombres se résument par un modèle à **deux** coefficients.
+
+Ce chapitre apprend cette méthode. Il apprend aussi à s'en méfier.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Transformer}\\rendre stationnaire};
+\node[b](s) at (0,0){\textbf{Identifier}\\lire les bâtons};
+\node[b](r) at (5,0){\textbf{Estimer}\\par la vraisemblance};
+\node[b](m) at (5,-2.2){\textbf{Vérifier}\\que reste-t-il ?};
+\node[b](p) at (0,-2.2){\textbf{Choisir}\\AIC, BIC};
+\node[b](t) at (-5,-2.2){\textbf{Juger}\\sur l'avenir};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\draw[->,orange2,line width=1pt](m)--node[sloped,above,font=\sffamily\scriptsize]{si non}(s);
+\end{tikzpicture}
+```
+
+Carte du chapitre. La flèche orange fait la méthode : on recommence tant que les résidus parlent.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="choisir un modèle"}
+**1959–1960.** George Box et Gwilym Jenkins se rencontrent à Princeton. Leur collaboration durera plus de vingt ans [@jenkins_informs].
+
+**1970.** Leur livre propose une boucle : identifier, estimer, vérifier [@boxjenkins1970]. La même année, Box et David Pierce étudient les autocorrélations des **résidus** [@boxpierce1970].
+
+**1974–1978.** Hirotugu Akaike, puis Gideon Schwarz, donnent des critères chiffrés [@akaike1974; @schwarz1978].
+
+**1979.** Spyros Makridakis et Michèle Hibon comparent les méthodes sur 111 séries. Les méthodes simples font souvent aussi bien, ou mieux. La discussion est vive [@makridakis1979; @hyndman_competitions].
+
+**2008.** Rob Hyndman et Yeasmin Khandakar automatisent le choix, dans un module de R [@hyndman2008].
+:::
+
+```{=latex}
+\begin{portrait}{statisticien par accident}{GB}{\textbf{George Box}\\1919–2013\\[3pt]Porton Down, Princeton, Madison}\tcblower
+```
+
+George Box étudie la chimie quand la guerre éclate. L'armée britannique l'affecte à une station où l'on mesure, sur de petits animaux, les effets des gaz de combat. Les résultats varient beaucoup d'un essai à l'autre. Il réclame un statisticien ; il n'y en a pas de disponible. Il apprend donc la statistique tout seul. Après la guerre, il en fait son métier, dans l'industrie chimique, puis à Princeton. En 1960, il part à Madison, dans le Wisconsin, pour y créer un département de statistique [@mactutor_box]. On retient de lui une phrase : tous les modèles sont faux, mais certains sont utiles [@box_ims].
+
+**Dans ce chapitre.** Sa méthode, et cet état d'esprit : un modèle n'est pas vrai, il est provisoire.
+
+```{=latex}
+\end{portrait}
+```
+
+## Transformer {#sec-transformer}
+
+### Le logarithme, si les vagues grandissent
+
+Quand la série est forte, ses variations le sont aussi. Le logarithme transforme « 10 % de plus » en « 0,095 de plus », à tout niveau. La deuxième courbe de la [figure @fig-passagers] a des vagues de taille égale.
+
+### La différence, si le niveau dérive
+
+On note $\nabla=1-B$, donc $\nabla X_t=X_t-X_{t-1}$. Pour une saison de période $s$, on note $\nabla_s=1-B^s$, donc $\nabla_sX_t=X_t-X_{t-s}$ : janvier moins janvier.
+
+::: {#prp-differencier}
+## Ce que les différences effacent
+
+1. Si $m_t$ est un polynôme de degré $d$ en $t$, alors $\nabla^dm_t$ est une constante.
+2. Si $s_t$ est de période $s$, alors $\nabla_ss_t=0$.
+3. Si $m_t=a+bt$, alors $\nabla\nabla_s(m_t+s_t)=0$.
+:::
+
+::: {.proof}
+1\. $t^k-(t-1)^k=kt^{k-1}+\dots$ : une différence baisse le degré d'une unité. On recommence $d$ fois. 2. C'est la définition d'une période. 3. $\nabla_s(a+bt)=bs$, une constante, que $\nabla$ annule. On utilise que $\nabla\nabla_s=\nabla_s\nabla$.
+:::
+
+::: {#def-arima}
+## ARIMA et sa version saisonnière
+
+$(X_t)$ est un **ARIMA$(p,d,q)$** si $\nabla^dX_t$ est un ARMA$(p,q)$ causal. Il est **saisonnier**, noté ARIMA$(p,d,q)(P,D,Q)_s$, si
+$$\Phi(B)\,\Phi_s(B^s)\,\nabla^d\nabla_s^DX_t=\Theta(B)\,\Theta_s(B^s)\,\varepsilon_t,$$
+où $\Phi_s$ et $\Theta_s$ sont de degrés $P$ et $Q$.
+:::
+
+Le premier triplet règle le mois sur le mois d'avant. Le second règle janvier sur le janvier d'avant.
+
+### Ni trop peu, ni trop
+
+::: {#prp-surdiff}
+## Différencier une fois de trop
+
+Soit $(X_t)$ **déjà** stationnaire, avec $\sum|\gamma(h)|<\infty$. Alors $\nabla X$ est stationnaire, et
+
+1. $V(\nabla X_t)=2\gamma(0)\,(1-\rho(1))$ : la variance **augmente** si $\rho(1)<\frac12$ ;
+2. la somme de toutes ses autocovariances est nulle.
+:::
+
+::: {.proof}
+$\gamma_\nabla(h)=\mathrm{Cov}(X_{t+h}-X_{t+h-1},\,X_t-X_{t-1})=2\gamma(h)-\gamma(h-1)-\gamma(h+1)$. Pour $h=0$, on obtient le point 1. En sommant sur tous les $h$, on obtient $2S-S-S=0$, où $S=\sum\gamma(h)$.
+:::
+
+Le point 2 est un signe de surdose. Pour $h\ge1$, les autocorrélations somment alors à $-\frac12$ : on voit un grand bâton **négatif** au retard 1.
+
+*Sur les passagers.* On suit l'écart-type et le premier bâton.
+
+| Série | Écart-type | $\hat\rho(1)$ | $\hat\rho(12)$ |
+|:--|:-:|:-:|:-:|
+| $y=\ln x$ | 0,442 | 0,95 | 0,76 |
+| $\nabla y$ | 0,107 | 0,20 | 0,84 |
+| $\nabla_{12}\,y$ | 0,062 | 0,71 | −0,24 |
+| $\nabla\nabla_{12}\,y$ | **0,046** | −0,34 | −0,39 |
+| $\nabla^2\nabla_{12}\,y$ | 0,075 | −0,67 | −0,36 |
+
+: {tbl-colwidths="[37,21,21,21]"}
+
+Après $\nabla y$, le bâton 12 reste immense : la saison est toujours là. Après $\nabla\nabla_{12}y$, tout est petit. Une différence de plus, et l'écart-type **remonte** : on s'arrête avant.
+
+::: {.attention titre="l'écart-type est un guide, pas un test"}
+Le tableau aide à voir. Il ne prouve pas qu'il **faut** différencier. Une série peut aussi osciller autour d'une droite fixe. La différence et la droite donnent des prévisions très différentes à long terme. Les tests du chapitre 5 sont faits pour cette question.
+:::
+
+## Identifier {#sec-identifier}
+
+On travaille sur $W_t=\nabla\nabla_{12}\ln x_t$, soit 131 valeurs. On compare ses bâtons aux signatures du [théorème @thm-signatures] : une autorégression coupe dans $\alpha$, une moyenne mobile coupe dans $\rho$.
+
+::: {#fig-batons4}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=12mm},sobre,width=.5\linewidth,height=48mm,xmin=0,xmax=27,ymin=-.5,ymax=.5,xtick={1,12,24},ytick={-.4,0,.4},xlabel={retard, en mois},title style={font=\sffamily\footnotesize\bfseries}]
+\nextgroupplot[title={Avant le modèle : $W_t$}]
+\addplot[draw=none,fill=peche]coordinates{(0,-.171)(27,-.171)(27,.171)(0,.171)}\closedcycle;
+\addplot[encre,line width=.4pt]coordinates{(0,0)(27,0)};
+\addplot[ycomb,bleu,line width=1.8pt]coordinates{(1,-0.341)(2,0.105)(3,-0.202)(4,0.021)(5,0.056)(6,0.031)(7,-0.056)(8,-0.001)(9,0.176)(10,-0.076)(11,0.064)(12,-0.387)(13,0.152)(14,-0.058)(15,0.15)(16,-0.139)(17,0.07)(18,0.016)(19,-0.011)(20,-0.117)(21,0.039)(22,-0.091)(23,0.223)(24,-0.018)(25,-0.1)(26,0.049)};
+\nextgroupplot[title={Après : les résidus}]
+\addplot[draw=none,fill=peche]coordinates{(0,-.163)(27,-.163)(27,.163)(0,.163)}\closedcycle;
+\addplot[encre,line width=.4pt]coordinates{(0,0)(27,0)};
+\addplot[ycomb,orange2,line width=1.8pt]coordinates{(1,0.014)(2,0.024)(3,-0.125)(4,-0.111)(5,0.061)(6,0.061)(7,-0.06)(8,-0.028)(9,0.117)(10,-0.06)(11,0.003)(12,-0.051)(13,0.011)(14,0.028)(15,0.057)(16,-0.157)(17,0.047)(18,0.01)(19,-0.101)(20,-0.098)(21,-0.031)(22,-0.033)(23,0.22)(24,0.012)(25,-0.035)(26,0.059)};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+Autocorrélations empiriques. À gauche, deux grands bâtons, aux retards 1 et 12. À droite, il ne reste presque rien.
+:::
+
+À gauche, deux bâtons dépassent nettement : le retard 1 et le retard 12. Tout le reste est petit. C'est une moyenne mobile, sur le mois et sur l'année :
+$$W_t=(1+\theta B)(1+\Theta B^{12})\,\varepsilon_t.$$
+C'est un ARIMA$(0,1,1)(0,1,1)_{12}$. Il est si célèbre qu'on l'appelle le **modèle des compagnies aériennes**.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#thm-aerien}
+## La signature du modèle aérien
+
+Pour $W_t=(1+\theta B)(1+\Theta B^{12})\varepsilon_t$,
+$$\gamma(0)=\sigma^2(1+\theta^2)(1+\Theta^2),\qquad\rho(1)=\frac\theta{1+\theta^2},\qquad\rho(12)=\frac\Theta{1+\Theta^2},$$
+$$\rho(11)=\rho(13)=\rho(1)\,\rho(12),$$
+et toutes les autres autocorrélations sont nulles.
+:::
+
+::: {.proof}
+On développe : $W_t=\varepsilon_t+\theta\varepsilon_{t-1}+\Theta\varepsilon_{t-12}+\theta\Theta\varepsilon_{t-13}$. L'autocovariance d'ordre $h$ additionne les produits de coefficients distants de $h$. Il y en a pour $h=0$ : $1+\theta^2+\Theta^2+\theta^2\Theta^2$ ; pour $h=1$ : $\theta+\Theta\cdot\theta\Theta=\theta(1+\Theta^2)$ ; pour $h=12$ : $\Theta+\theta\cdot\theta\Theta=\Theta(1+\theta^2)$ ; pour $h=11$ : $\theta\Theta$ ; pour $h=13$ : $\theta\Theta$. On divise par $\gamma(0)=\sigma^2(1+\theta^2)(1+\Theta^2)$.
+:::
+
+*À la main.* On lit $\hat\rho(1)=-0{,}34$. L'équation $\frac{\theta}{1+\theta^2}=-0{,}34$ s'écrit $0{,}34\,\theta^2+\theta+0{,}34=0$. La solution inversible est
+$$\hat\theta=\frac{-1+\sqrt{1-4\times0{,}34^2}}{2\times0{,}34}=\frac{-1+0{,}733}{0{,}68}=-0{,}39.$$
+De même, $\hat\rho(12)=-0{,}39$ donne $\hat\Theta=\frac{-1+0{,}626}{0{,}78}=-0{,}48$. Et le théorème annonce des bâtons 11 et 13 égaux à $0{,}34\times0{,}39=0{,}13$. On observe $0{,}06$ et $0{,}15$ : c'est compatible, à $\pm0{,}17$ près.
+
+Le bâton 3 vaut $-0{,}20$, un peu hors de la bande. Sur 26 retards, un ou deux dépassent par hasard. On le note, et l'on avance.
+
+## Estimer, puis vérifier {#sec-verifier}
+
+Les valeurs lues sur les bâtons servent de point de départ. Le logiciel les affine en maximisant la vraisemblance. Ensuite, on regarde **ce qui reste**.
+
+::: {#prp-verifier}
+## Le test de Ljung et Box, sur des résidus
+
+Si le modèle est bon, et si $n$ est grand, la statistique
+$$Q=n(n+2)\sum_{k=1}^h\frac{\hat r_k^2}{n-k}$$
+calculée sur les résidus suit à peu près la loi du $\chi^2$ à $h-m$ degrés de liberté, où $m$ est le nombre de coefficients ARMA estimés (admis).
+:::
+
+Pourquoi retirer $m$ ? L'estimation a choisi les coefficients pour rendre les résidus petits et peu corrélés. Ils sont donc un peu **trop** sages. C'est la même correction que $n-p$ en régression. Box et Pierce l'ont établie en 1970, Ljung et Box ont affiné la formule [@boxpierce1970; @ljungbox1978].
+
+```{=latex}
+\Needspace{33\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/passagers.csv")
+y <- ts(log(d$passagers), start = 1949, frequency = 12)
+# 1. transformer
+W <- diff(diff(y, 12))
+round(acf(W, 26, plot = FALSE)$acf[c(1, 3, 11, 12, 13) + 1], 2)
+# 2. identifier, puis estimer
+m <- arima(y, order = c(0, 1, 1), seasonal = c(0, 1, 1))
+round(rbind(coef = coef(m), erreur = sqrt(diag(m$var.coef))), 3)
+c(ecart_type = round(sqrt(m$sigma2), 4), AIC = round(m$aic, 1))
+# 3. verifier
+e <- resid(m)
+Q <- Box.test(e, lag = 24, type = "Ljung", fitdf = 2)
+round(c(Q = Q$statistic, p = Q$p.value, normalite = shapiro.test(e)$p.value), 3)
+# 4. prevoir les six premiers mois de 1961
+p <- predict(m, 6)
+bas <- p$pred - 1.96 * p$se; haut <- p$pred + 1.96 * p$se
+round(exp(cbind(bas, prevision = p$pred, haut)))
+#> [1] -0.34 -0.20  0.06 -0.39  0.15
+#>           ma1   sma1
+#> coef   -0.402 -0.557
+#> erreur  0.090  0.073
+#> ecart_type        AIC
+#>     0.0367  -483.4000
+#> Q.X-squared           p   normalite
+#>      26.446       0.233       0.167
+#>          bas prevision haut
+#> Jan 1961 419       450  484
+#> Feb 1961 391       426  463
+#> Mar 1961 436       479  526
+#> Apr 1961 444       492  546
+#> May 1961 455       509  570
+#> Jun 1961 517       583  658
+```
+
+Les deux coefficients sont à plus de quatre erreurs-types de zéro. Le test donne $p=0{,}23$ : les résidus ne parlent plus. Un bâton isolé dépasse au retard 23 : un seul sur 26, on l'accepte. L'écart-type du choc est de $0{,}037$ : on se trompe d'environ 4 % à un mois.
+
+::: {#exm-janvier}
+## Janvier 1961, à la main
+
+Écrire la prévision, sans logiciel.
+:::
+
+**Résolution.** On développe $\nabla\nabla_{12}y_t=\varepsilon_t+\theta\varepsilon_{t-1}+\Theta\varepsilon_{t-12}+\theta\Theta\varepsilon_{t-13}$. Le choc futur est inconnu, on le remplace par 0 :
+$$\hat y_{t}=\underbrace{y_{t-1}+y_{t-12}-y_{t-13}}_{\text{décembre, corrigé de la saison}}+\underbrace{\theta e_{t-1}+\Theta e_{t-12}+\theta\Theta e_{t-13}}_{\text{leçon des dernières erreurs}}.$$
+
+*Première partie.* Décembre 1960 vaut 432, janvier 1960 vaut 417, décembre 1959 vaut 405. En logarithmes, une somme est un produit : $432\times\frac{417}{405}=444{,}8$.
+
+*Seconde partie.* Les trois résidus sont $-0{,}0150$, $-0{,}0043$ et $0{,}0186$. D'où $-0{,}40\times(-0{,}0150)-0{,}56\times(-0{,}0043)+0{,}22\times0{,}0186=0{,}0125$.
+
+*Résultat.* $444{,}8\times e^{0{,}0125}\approx450$ milliers. C'est le nombre de R.
+
+::: {.attention titre="l'exponentielle d'une prévision"}
+Si $\hat y$ est la moyenne prévue de $\ln x$, alors $e^{\hat y}$ est la **médiane** prévue de $x$, et non sa moyenne. Pour des chocs gaussiens, la moyenne est $e^{\hat y+v/2}$, où $v$ est la variance de l'erreur. Ici, à un mois, l'écart est de $0{,}07$ % : on peut l'oublier. À long terme, ou si $v$ est grand, on ne le peut plus.
+:::
+
+## Choisir entre plusieurs modèles {#sec-choisir}
+
+Les bâtons ne tranchent pas toujours. On garde alors deux ou trois candidats, et l'on compare. Ajouter un coefficient augmente **toujours** la vraisemblance maximale $L$. Il faut donc faire payer chaque coefficient :
+$$\mathrm{AIC}=-2\ln L+2k,\qquad\mathrm{BIC}=-2\ln L+k\ln n,$$
+où $k$ compte tous les paramètres, y compris $\sigma^2$. On garde le **plus petit**. On ne compare que des modèles de la **même** série : mêmes différences, même transformation, mêmes dates.
+
+::: {#prp-criteres4}
+## Le prix d'un coefficient inutile
+
+On compare le vrai modèle au même modèle, augmenté d'**un** coefficient inutile. Quand $n$ est grand,
+
+- l'AIC choisit à tort le grand modèle dans 16 % des cas ;
+- le BIC le choisit à tort avec une probabilité qui tend vers 0.
+:::
+
+::: {.proof}
+Soit $D=2(\ln L_{\text{grand}}-\ln L_{\text{petit}})\ge0$. Sous l'hypothèse, $D$ suit à la limite la loi du $\chi^2$ à un degré (admis ; c'est le test du rapport de vraisemblance). Le grand modèle gagne pour l'AIC si $D>2$ : $P(\chi^2_1>2)=P(|Z|>1{,}41)=0{,}157$. Il gagne pour le BIC si $D>\ln n$, un seuil qui tend vers l'infini.
+:::
+
+Ce résultat ne concerne qu'un seul coefficient de trop. En pratique, on en essaie beaucoup. Et l'on peut aussi se tromper dans l'autre sens. Simulons un AR(2) avec $\varphi_1=0{,}5$ et $\varphi_2=0{,}2$, et laissons chaque critère choisir l'ordre, de 0 à 8.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1970)
+K = 8
+
+def ar2(n, B, a=0.5, b=0.2):
+    e = rng.normal(size=(B, n + 100)); x = np.zeros_like(e)
+    for t in range(2, n + 100):
+        x[:, t] = a * x[:, t - 1] + b * x[:, t - 2] + e[:, t]
+    return x[:, 100:]
+
+def ordres(x):
+    """Ordre choisi par AIC et par BIC, sur les memes n - 8 dates."""
+    n = len(x); m = n - K; k = np.arange(K + 1)
+    X = np.column_stack([np.ones(m)] + [x[K - j:n - j] for j in range(1, K + 1)])
+    q, _ = np.linalg.qr(X); y = x[K:]
+    scr = y @ y - np.cumsum((q.T @ y) ** 2)      # somme des carres, ordre 0 a 8
+    return (np.argmin(m * np.log(scr / m) + 2 * k),
+            np.argmin(m * np.log(scr / m) + np.log(m) * k))
+
+print("            AIC (%)               BIC (%)")
+print("   n   court juste  long    court juste  long")
+for n in (60, 200, 1000):
+    c = np.array([ordres(x) for x in ar2(n, 2000)])
+    r = [100 * np.mean(f(c[:, j])) for j in (0, 1)
+         for f in (lambda v: v < 2, lambda v: v == 2, lambda v: v > 2)]
+    print("%4d  %5.0f %5.0f %5.0f    %5.0f %5.0f %5.0f" % (n, *r))
+#>             AIC (%)               BIC (%)
+#>    n   court juste  long    court juste  long
+#>   60     52    26    22       80    17     3
+#>  200     10    63    26       39    59     2
+#> 1000      0    73    27        0    99     1
+```
+
+Avec 60 dates, soit quinze ans de trimestres, les deux critères se trompent le plus souvent. Ils choisissent un modèle trop **court** : 52 % pour l'AIC, 80 % pour le BIC. Avec 1 000 dates, le BIC trouve presque toujours. L'AIC, lui, garde un modèle trop long dans plus d'un quart des cas : c'est le prix annoncé, multiplié par le nombre d'essais.
+
+Faut-il donc préférer le BIC ? Pas toujours. L'AIC ne cherche pas le vrai modèle, il cherche de bonnes **prévisions**. Un coefficient de trop, presque nul, coûte peu. Un coefficient oublié peut coûter cher.
+
+::: {.attention titre="après le choix, les tests sont trop optimistes"}
+On a essayé trente modèles, et gardé le meilleur. Puis on lit ses erreurs-types comme si l'on n'avait rien essayé. Elles sont trop petites. C'est le piège vu en *Régression linéaire* : le choix fait partie du hasard. On doit dire **combien** de modèles on a essayés.
+:::
+
+## Juger sur l'avenir {#sec-juger}
+
+Un critère juge sur le passé. La vraie épreuve est ailleurs : cacher la fin, prévoir, comparer. On cache 1959 et 1960. On essaie les 36 modèles avec $p,q\le2$ et $P,Q\le1$.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+y <- ts(log(read.csv("donnees/passagers.csv")$passagers), start = 1949, frequency = 12)
+passe <- window(y, end = c(1958, 12)); futur <- exp(window(y, start = 1959))
+essai <- function(o) {
+  m <- arima(passe, o[1:3], seasonal = o[4:6], method = "ML")
+  c(AIC = m$aic, erreur = 100 * mean(abs(futur - exp(predict(m, 24)$pred)) / futur))
+}
+g <- expand.grid(p = 0:2, d = 1, q = 0:2, P = 0:1, D = 1, Q = 0:1)
+r <- cbind(g, t(apply(g, 1, essai)))
+r <- r[order(r$AIC), ]; r$rang <- 1:36
+print(round(r[c(1:5, 30, 36), c("p", "q", "P", "Q", "AIC", "erreur", "rang")], 1),
+      row.names = FALSE)
+range(round(r$erreur[1:10], 1))          # les dix meilleurs AIC
+#>  p q P Q    AIC erreur rang
+#>  0 1 0 1 -389.0    8.5    1
+#>  1 0 0 1 -388.6    9.0    2
+#>  1 1 0 1 -387.3    7.8    3
+#>  0 1 1 1 -387.2    8.4    4
+#>  0 2 0 1 -387.1    8.4    5
+#>  2 1 0 0 -363.2    6.0   30
+#>  0 0 0 0 -353.4   15.2   36
+#> [1] 6.9 9.0
+```
+
+Trois leçons.
+
+1. Le modèle aérien arrive **premier** pour l'AIC. Il se trompe de 8,5 % en moyenne sur deux ans. Répéter la dernière année, avec sa hausse, se trompe de 15 % : c'est la dernière ligne.
+2. Les dix meilleurs se valent : entre 6,9 et 9 %. L'AIC écarte les mauvais modèles. Il ne sépare pas les bons.
+3. Le modèle classé 30^e^ fait **mieux** que tous : 6 %. Est-il meilleur ? On n'a qu'une seule période cachée, donc un seul tirage. L'adopter pour cela, ce serait encore choisir après coup.
+
+Dans *Statistique descriptive II*, une simple tendance de trois ans, avec saison, faisait 5,2 % sur les mêmes mois. Nous avions prévenu : la fenêtre avait été choisie en connaissant la réponse. Mais le fait demeure. **Un modèle savant n'est pas toujours meilleur qu'un modèle simple.** C'est ce que Makridakis et Hibon ont montré en 1979 sur 111 séries, devant une salle de statisticiens mécontents [@makridakis1979; @hyndman_competitions].
+
+Et la frontière entre les deux est mince.
+
+::: {#prp-lissage4}
+## Un ARIMA déguisé
+
+Soit $\nabla X_t=\varepsilon_t+\theta\varepsilon_{t-1}$, avec $-1<\theta<0$. La prévision $P_{t+1}$ de $X_{t+1}$ vérifie
+$$P_{t+1}=\alpha\,X_t+(1-\alpha)\,P_t,\qquad\alpha=1+\theta.$$
+C'est le **lissage exponentiel simple**.
+:::
+
+::: {.proof}
+$X_{t+1}=X_t+\varepsilon_{t+1}+\theta\varepsilon_t$, donc $P_{t+1}=X_t+\theta\varepsilon_t$. Or $\varepsilon_t=X_t-P_t$ est l'erreur de prévision. D'où $P_{t+1}=X_t+\theta(X_t-P_t)=(1+\theta)X_t-\theta P_t$.
+:::
+
+Un gérant de stock qui corrige sa prévision de 60 % de sa dernière erreur utilise, sans le savoir, un ARIMA$(0,1,1)$ avec $\theta=-0{,}4$. Le chapitre 7 part de là.
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+::: {.attention titre="le Ramadan ne revient pas tous les douze mois"}
+La différence $\nabla_{12}$ efface ce qui revient au **même mois** du calendrier civil. Or l'année lunaire est plus courte d'environ onze jours. Le Ramadan avance donc chaque année, et change de mois tous les deux ou trois ans. Dans les prix alimentaires ou les ventes en Algérie, son effet traverse $\nabla_{12}$, et laisse de grands résidus. Le remède est d'ajouter une variable : la part des jours du mois qui tombent en Ramadan. On obtient une **régression à erreurs ARMA**. Bell et Hillmer ont traité ainsi la fête de Pâques, mobile elle aussi [@bellhillmer1983].
+:::
+
+::: {.application titre="corriger les saisons, prévoir en série"}
+**En économétrie.** Beaucoup de séries officielles sont publiées « corrigées des variations saisonnières ». Des programmes comme X-12-ARIMA prolongent d'abord la série par un modèle de ce chapitre, puis la lissent [@findley1998]. Le modèle aérien y est un candidat habituel.
+
+**En intelligence artificielle.** Une entreprise qui suit des milliers de produits ne lit pas des milliers de corrélogrammes. Un algorithme choisit les différences, puis cherche le plus petit AIC [@hyndman2008]. C'est du **réglage d'hyperparamètres**. Les mêmes règles valent pour un réseau de neurones : choisir sur une période, juger sur une autre, et toujours comparer à une prévision naïve.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Étape | Question | Outil | Alerte |
+|:--|:--|:--|:--|
+| transformer | les vagues grandissent-elles ? | $\ln$ | valeurs nulles |
+| différencier | le niveau dérive-t-il ? | $\nabla$, $\nabla_s$ | $\hat\rho(1)$ très négatif |
+| identifier | où sont les grands bâtons ? | $\hat\rho$, $\hat\alpha$, retards $s$, $2s$ | bâtons du hasard |
+| estimer | coefficients utiles ? | vraisemblance, erreurs-types | $\varphi\approx-\theta$ |
+| vérifier | reste-t-il une mémoire ? | Ljung et Box, $h-m$ degrés | $h$ trop petit |
+| choisir | lequel garder ? | AIC, BIC | séries différentes |
+| juger | prévoit-il ? | période cachée | choisir après coup |
+
+: {tbl-colwidths="[16,30,30,24]"}
+
+::: {.retenir titre="la boucle de Box et Jenkins"}
+**1.** Transformer, sans excès. **2.** Proposer un modèle court. **3.** Écouter les résidus ; s'ils parlent, recommencer. **4.** Départager par l'AIC ou le BIC. **5.** Se comparer à une prévision naïve. **6.** Dire combien de modèles on a essayés.
+:::
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+::: {#exr-developper}
+## Écrire en toutes lettres
+
+Développer chaque modèle, et l'écrire sous la forme $X_t=\dots$
+
+1. ARIMA$(1,1,0)$ avec $\varphi=0{,}5$.
+2. ARIMA$(0,1,1)$ avec $\theta=-0{,}3$.
+3. ARIMA$(0,1,0)(0,1,0)_4$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $(1-0{,}5B)(1-B)=1-1{,}5B+0{,}5B^2$, donc $X_t=1{,}5X_{t-1}-0{,}5X_{t-2}+\varepsilon_t$. 2. $X_t=X_{t-1}+\varepsilon_t-0{,}3\varepsilon_{t-1}$. 3. $(1-B)(1-B^4)=1-B-B^4+B^5$, donc $X_t=X_{t-1}+X_{t-4}-X_{t-5}+\varepsilon_t$.
+:::
+
+::: {#exr-differences}
+## Deux années de trimestres
+
+$x=(10\,;14\,;8\,;12\,;12\,;16\,;10\,;14)$.
+
+1. Calculer $\nabla x$, puis $\nabla_4x$.
+2. Calculer $\nabla\nabla_4x$. Que conclure ?
+3. Prévoir les quatre trimestres suivants.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\nabla x=(4\,;-6\,;4\,;0\,;4\,;-6\,;4)$ : la saison reste visible. $\nabla_4x=(2\,;2\,;2\,;2)$. 2. $(0\,;0\,;0)$ : une droite plus une saison, sans aucun hasard ([proposition @prp-differencier]). 3. On ajoute 2 : 14 ; 18 ; 12 ; 16.
+:::
+
+::: {#exr-trimestriel}
+## Le modèle aérien, en trimestres
+
+$W_t=(1-0{,}5B)(1-0{,}4B^4)\varepsilon_t$, avec $\sigma^2=1$.
+
+1. Calculer $\gamma(0)$, $\rho(1)$ et $\rho(4)$.
+2. Calculer $\rho(3)$ et $\rho(5)$.
+3. Peut-on espérer voir $\rho(3)$ avec 80 observations ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $1{,}25\times1{,}16=1{,}45$ ; $-\frac{0{,}5}{1{,}25}=-0{,}4$ ; $-\frac{0{,}4}{1{,}16}=-0{,}345$. 2. $0{,}138$ tous les deux. 3. Non : la bande est $\pm\frac{1{,}96}{\sqrt{80}}=\pm0{,}22$.
+:::
+
+::: {#exr-criteres}
+## Deux critères, deux réponses
+
+$n=100$. Trois modèles emboîtés, avec leur log-vraisemblance et leur nombre de paramètres : A ($-140$ ; 2), B ($-138{,}5$ ; 3), C ($-134{,}9$ ; 6).
+
+1. Calculer les AIC et les BIC.
+2. Quel modèle chaque critère choisit-il ?
+3. Tester A contre B, au seuil de 5 %.
+:::
+
+::: {.proof}
+**Corrigé.** 1. AIC : $284$ ; $283$ ; $281{,}8$. BIC, avec $\ln100=4{,}61$ : $289{,}2$ ; $290{,}8$ ; $297{,}4$. 2. L'AIC choisit le plus long, C ; le BIC le plus court, A. 3. $D=2\times1{,}5=3<3{,}84$ : on garde A.
+:::
+
+::: {#exr-ljung4}
+## Écouter des résidus
+
+On ajuste un AR(1) à 100 observations. Les résidus ont $\hat r_1=0{,}05$ ; $\hat r_2=-0{,}10$ ; $\hat r_3=0{,}20$ ; $\hat r_4=-0{,}05$.
+
+1. Calculer $Q$ pour $h=4$.
+2. Combien de degrés de liberté ? Conclure à 5 %.
+3. Un bâton sort-il de la bande ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $Q=100\times102\left(\frac{0{,}0025}{99}+\frac{0{,}01}{98}+\frac{0{,}04}{97}+\frac{0{,}0025}{96}\right)=5{,}77$. 2. $4-1=3$ ; le seuil est $7{,}81$ : on ne rejette pas. 3. $\hat r_3=0{,}20$ dépasse à peine $0{,}196$. Si les données sont trimestrielles ou mensuelles, un retard 3 n'a pas de sens évident : on surveille, sans l'ajouter d'office.
+:::
+
+### Interpréter {.unnumbered}
+
+::: {#exr-surete}
+## « Par sûreté »
+
+Un étudiant différencie sa série deux fois, « par sûreté ». L'écart-type passe de 3,1 à 4,4. Il trouve $\hat\rho(1)=-0{,}49$, et presque rien ensuite. Il ajuste une moyenne mobile : $\hat\theta=-0{,}98$.
+
+1. Que s'est-il passé ?
+2. Quel modèle la série différenciée **une** fois suit-elle ?
+3. Pourquoi $\hat\theta=-0{,}98$ est-il un signal ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une différence de trop : la variance a doublé ($4{,}4^2\approx2\times3{,}1^2$).
+2. Un bruit blanc. Sa différence $\varepsilon_t-\varepsilon_{t-1}$ a $\rho(1)=-0{,}5$ et une variance double. La série de départ est donc une marche aléatoire.
+3. Une racine de $1+\theta z$ est au bord du cercle : le facteur $1-B$ du modèle annule presque la différence de trop.
+:::
+
+::: {#exr-ramadan}
+## Des résidus en avril, puis en mars
+
+On modélise l'indice mensuel des prix alimentaires d'une ville algérienne par un modèle aérien. Les plus grands résidus tombent en avril 2021 et 2022, puis en mars 2023 et 2024.
+
+1. Que se passe-t-il ces mois-là ?
+2. Pourquoi $\nabla_{12}$ ne l'efface-t-il pas ?
+3. Que faire ? Faut-il ajouter des retards ?
+:::
+
+::: {.proof}
+**Corrigé.** (Situation imaginée ; les dates du Ramadan sont réelles.)
+
+1. Le Ramadan : l'essentiel du mois tombait en avril en 2021 et 2022, puis à partir de la fin mars en 2023, et surtout en mars en 2024.
+2. Il avance d'environ onze jours par an. Quand il change de mois, $\nabla_{12}$ compare un mois de Ramadan à un mois ordinaire.
+3. Ajouter la part des jours de Ramadan dans chaque mois, en variable explicative. Des retards en plus chercheraient une mémoire là où il y a un calendrier.
+:::
+
+::: {#exr-automate}
+## Le robot content de lui
+
+Un programme essaie 300 modèles sur 40 trimestres. Il retient un ARMA$(4,3)$, avec le plus petit AIC, et un test de Ljung et Box à $p=0{,}98$.
+
+1. Combien de paramètres, constante et $\sigma^2$ compris ? Commenter.
+2. Le $p=0{,}98$ est-il une bonne nouvelle ?
+3. Quel contrôle demander ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4+3+2=9$, pour 40 observations : beaucoup trop. Le modèle a appris le hasard.
+2. Non : des résidus trop sages sont un signe de surajustement.
+3. Cacher les huit derniers trimestres, et comparer à un AR(1) et à une prévision naïve.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-facteurs] | Factoriser $\nabla_s$ | La saison cache une tendance |
+| [-@exr-alpha] | Lissage | Ce que dit $\theta$ |
+| [-@exr-niveau] | Somme de deux chocs | D'où vient l'ARIMA$(0,1,1)$ |
+| [-@exr-essais] | Répéter un pari | Le prix de dix essais |
+| [-@exr-penteou] | Différences | Ce que cache une constante |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-facteurs}
+## Treize racines
+
+1. Montrer que $\nabla_s=\nabla\,(1+B+\dots+B^{s-1})$.
+2. Combien de racines $1-z^{12}$ a-t-il sur le cercle unité ? Et $(1-z)(1-z^{12})$ ?
+3. Que donne $\nabla\nabla_{12}$ appliqué à $t^2$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est l'identité $1-x^s=(1-x)(1+x+\dots+x^{s-1})$. La différence saisonnière contient donc une différence simple.
+2. Douze, les racines douzièmes de l'unité. Puis treize, avec 1 en double.
+3. $\nabla_{12}t^2=24t-144$, puis $\nabla$ donne 24. Même une parabole devient une constante. Il est donc rare d'avoir besoin de plus.
+:::
+
+::: {#exr-alpha}
+## La mémoire du gérant
+
+Dans le lissage de la [proposition @prp-lissage4] :
+
+1. donner $\alpha$ pour $\theta=-0{,}4$, et les poids des trois dernières valeurs ;
+2. que devient la prévision si $\theta=0$ ?
+3. et si $\theta$ s'approche de $-1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\alpha=0{,}6$ ; $0{,}6$, $0{,}24$, $0{,}096$.
+2. $\alpha=1$ : la dernière valeur. C'est la marche aléatoire.
+3. $\alpha\to0$ : on ne corrige presque plus. La prévision devient une moyenne de tout le passé.
+:::
+
+::: {#exr-niveau}
+## Un niveau qui bouge, une mesure qui tremble
+
+Le niveau est une marche aléatoire, $M_t=M_{t-1}+u_t$. On observe $X_t=M_t+w_t$. Les bruits blancs $(u_t)$ et $(w_t)$ sont non corrélés, de variances $\sigma_u^2>0$ et $\sigma_w^2>0$.
+
+1. Calculer les autocovariances de $\nabla X_t$.
+2. En déduire que $(X_t)$ est un ARIMA$(0,1,1)$ avec $-1<\theta<0$.
+3. Trouver $\theta$ et $\alpha$ si $\sigma_u^2=1$ et $\sigma_w^2=2$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\nabla X_t=u_t+w_t-w_{t-1}$ : $\gamma(0)=\sigma_u^2+2\sigma_w^2$, $\gamma(1)=-\sigma_w^2$, puis 0.
+2. L'autocovariance coupe après 1 : c'est une moyenne mobile d'ordre 1 (réciproque admise au chapitre 3). Et $\rho(1)=\frac{-\sigma_w^2}{\sigma_u^2+2\sigma_w^2}$ est entre $-\frac12$ et 0, donc $\theta$ est entre $-1$ et 0.
+3. $\rho(1)=-0{,}4$, d'où $\theta=-0{,}5$ et $\alpha=0{,}5$. Plus la mesure tremble, moins on la croit.
+:::
+
+::: {#exr-essais}
+## Dix essais
+
+On ajoute au vrai modèle, tour à tour, dix coefficients inutiles, et l'on suppose les dix tests indépendants.
+
+1. Pour l'AIC, quelle est la probabilité qu'au moins un soit retenu ?
+2. Même question pour le BIC avec $n=200$. On donne $P(\chi^2_1>5{,}30)=0{,}021$.
+3. Pourquoi l'hypothèse d'indépendance est-elle fragile ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-0{,}843^{10}=0{,}82$.
+2. $1-0{,}979^{10}=0{,}19$.
+3. Les retards d'une même série sont corrélés, et les modèles se ressemblent. L'ordre de grandeur reste un bon avertissement.
+:::
+
+::: {#exr-penteou}
+## Une constante anodine
+
+1. $\nabla X_t=c+\varepsilon_t$. Que vaut $E(X_t)$ si $X_0=0$ ?
+2. $\nabla^2X_t=c+\varepsilon_t$, avec $X_0=X_{-1}=0$. Même question.
+3. Conclure, pour une prévision à long terme.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $ct$ : la constante est une **pente**.
+2. $E(\nabla X_t)=ct$, puis $E(X_t)=c\,\frac{t(t+1)}2$ : une **parabole**.
+3. Avec deux différences et une constante, la prévision s'envole. On ne met pas de constante quand $d\ge2$, sauf raison forte. R n'en met pas dès que $d\ge1$ : il faut donc l'ajouter soi-même si la série a une pente.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Il vaut mieux différencier une fois de trop qu'une fois de moins, car cela ne coûte rien.
+2. $\nabla_{12}$ efface une saison mensuelle fixe.
+3. On peut comparer l'AIC d'un modèle de $x$ à celui d'un modèle de $\ln x$, sans précaution.
+4. Des résidus sans mémoire prouvent que le modèle est vrai.
+5. Pour $n>8$, le BIC punit plus que l'AIC.
+6. Le modèle aérien a deux coefficients, en plus de la variance.
+7. Le modèle au plus petit AIC est toujours celui qui prévoit le mieux.
+8. Le lissage exponentiel simple correspond à un ARIMA$(0,1,1)$.
+
+**Corrigé.** 1. Faux : la variance peut augmenter, et le modèle n'est plus inversible. 2. Vrai. 3. Faux : ce ne sont pas les mêmes données ; il faudrait corriger la vraisemblance. 4. Faux : plusieurs modèles donnent de tels résidus. 5. Vrai : $\ln n>2$ dès que $n\ge8$. 6. Vrai. 7. Faux : ici, le 30^e^ a gagné sur deux ans. 8. Vrai, avec $\alpha=1+\theta$.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une série trimestrielle $(X_t)$ a une tendance et une saison. Pour $W_t=\nabla\nabla_4X_t$, avec 100 valeurs, on trouve $\hat\rho(1)=-0{,}40$ ; $\hat\rho(3)=0{,}13$ ; $\hat\rho(4)=-0{,}30$ ; $\hat\rho(5)=0{,}12$. Les autres sont inférieures à $0{,}10$ en valeur absolue.
+
+1. Proposer un modèle. Justifier. (4 points)
+2. Estimer ses deux coefficients. (6 points)
+3. Que devraient valoir $\rho(3)$ et $\rho(5)$ ? Est-ce compatible ? (4 points)
+4. Écrire la prévision de $X_{t+1}$ en fonction du passé et des erreurs. (6 points)
+
+**Corrigé.** 1. Deux grands bâtons, aux retards 1 et 4 : ARIMA$(0,1,1)(0,1,1)_4$. 2. $0{,}4\theta^2+\theta+0{,}4=0$ : $\hat\theta=\frac{-1+0{,}6}{0{,}8}=-0{,}5$. $0{,}3\Theta^2+\Theta+0{,}3=0$ : $\hat\Theta=\frac{-1+0{,}8}{0{,}6}=-0{,}33$. 3. $0{,}4\times0{,}3=0{,}12$ : oui. 4. $\hat X_{t+1}=X_t+X_{t-3}-X_{t-4}-0{,}5e_t-0{,}33e_{t-3}+0{,}17e_{t-4}$.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $(X_t)$ suit $\nabla X_t=0{,}6\,\nabla X_{t-1}+\varepsilon_t$. On observe $X_{n-1}=100$ et $X_n=105$.
+
+1. Nommer ce modèle. $(X_t)$ est-il stationnaire ? Et $(\nabla X_t)$ ? (2 points)
+2. Prévoir $X_{n+1}$, $X_{n+2}$, $X_{n+3}$. (3 points)
+3. Vers quelle valeur la prévision tend-elle ? L'incertitude tend-elle aussi vers une limite ? (3 points)
+
+**Exercice 2 (6 points).** Sur $n=150$ observations, on ajuste quatre modèles. Log-vraisemblances, et nombres de paramètres : AR(1) $-210$ (2) ; AR(2) $-205$ (3) ; AR(3) $-204{,}6$ (4) ; ARMA(1,1) $-205{,}3$ (3). On donne $\ln150=5{,}01$.
+
+1. Calculer les AIC et les BIC. (3 points)
+2. Lequel garder ? Peut-on écarter l'ARMA(1,1) ? (3 points)
+
+**Exercice 3 (6 points).** $(X_t)$ est stationnaire, d'autocovariances absolument sommables.
+
+1. Montrer que $V(\nabla X_t)>V(X_t)$ si et seulement si $\rho(1)<\frac12$. (3 points)
+2. Montrer que la somme des autocovariances de $\nabla X$ est nulle. Quel est l'intérêt pratique ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. ARIMA$(1,1,0)$. $(X_t)$ non, $(\nabla X_t)$ oui. 2. Les hausses prévues sont 3 ; 1,8 ; 1,08, d'où 108 ; 109,8 ; 110,88. 3. $105+\frac{3}{1-0{,}6}=112{,}5$. Non : chaque choc laisse une trace définitive, et la variance de l'erreur croît sans limite.
+
+*Exercice 2.* 1. AIC : 424 ; 416 ; 417,2 ; 416,6. BIC : 430,0 ; 425,0 ; 429,2 ; 425,6. 2. L'AR(2) pour les deux. Mais $0{,}6$ point d'écart ne départage pas : on compare les résidus, les réponses à un choc et les prévisions.
+
+*Exercice 3.* 1. $V(\nabla X_t)=2\gamma(0)(1-\rho(1))$, et $2(1-\rho(1))>1\iff\rho(1)<\frac12$. 2. $\sum_h(2\gamma(h)-\gamma(h-1)-\gamma(h+1))=0$. Un premier bâton proche de $-0{,}5$ signale une différence de trop.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : écouter les résidus du chômage {.unnumbered}
+
+Au chapitre 3, un AR(2) sur les variations trimestrielles $u_t$ du chômage américain ($n=203$) annonçait ceci : un choc d'un point finit par élever le taux de $2{,}2$ points. Mais ses résidus gardaient une mémoire. Reprenons la boucle.
+
+| Modèle | Coefficients (erreurs-types) | AIC | BIC | $p$ (12 retards) |
+|:--|:--|:-:|:-:|:-:|
+| A : AR(2) | $\varphi_1=0{,}73$ (0,07), $\varphi_2=-0{,}19$ (0,07) | 104,4 | 117,7 | 0,016 |
+| B : AR(1) et $\varepsilon_{t-4}$ | $\varphi=0{,}66$ (0,06), $\Theta_1=-0{,}53$ (0,09) | 87,8 | 101,0 | 0,024 |
+| C : AR(1), $\varepsilon_{t-4}$, $\varepsilon_{t-8}$ | $\varphi=0{,}66$ (0,05), $\Theta_1=-0{,}42$ (0,07), $\Theta_2=-0{,}26$ (0,07) | 75,6 | 92,2 | 0,54 |
+
+: {tbl-colwidths="[21,49,9,9,12]"}
+
+1. Les résidus de A ont $\hat r_4=-0{,}18$ et $\hat r_8=-0{,}21$. Que suggèrent ces retards ?
+2. Écrire le modèle C. Comment le départager de A et de B ?
+3. Calculer l'effet final d'un choc d'un point sur le niveau du chômage, selon A, puis selon C.
+4. Dans le modèle C, calculer cet effet après 0, 1, 2, 3 et 4 trimestres.
+5. Quelle conclusion du chapitre 3 tombe ? Laquelle reste ?
+6. D'où peut venir cette mémoire à un an et à deux ans ? Combien de modèles a-t-on essayés ?
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+**Corrigé.**
+
+1. Quatre et huit trimestres : un an et deux ans. On ajoute des termes **saisonniers**, avec $s=4$.
+2. $u_t=0{,}66\,u_{t-1}+\varepsilon_t-0{,}42\,\varepsilon_{t-4}-0{,}26\,\varepsilon_{t-8}$, à une constante près. C a le plus petit AIC, le plus petit BIC, et c'est le seul dont les résidus se taisent.
+3. L'effet final est $\frac{\Theta(1)}{\Phi(1)}$. Selon A : $\frac1{1-0{,}73+0{,}19}=2{,}2$. Selon C : $\frac{1-0{,}42-0{,}26}{1-0{,}66}=\frac{0{,}32}{0{,}34}=0{,}9$.
+4. $1$ ; $1{,}66$ ; $2{,}10$ ; $2{,}39$ ; puis $2{,}39+0{,}19-0{,}42=2{,}16$. Le sommet est au troisième trimestre, ensuite l'effet redescend.
+5. L'effet **final** passe de 2,2 à 0,9 point. L'effet à **un an** est presque le même. Un modèle court voit bien le proche avenir ; sa réponse lointaine est une extrapolation.
+6. Peut-être d'un vrai retour du chômage vers son niveau moyen. Peut-être aussi du calcul qui corrige les saisons : il peut laisser une mémoire négative à un an. Les données ne tranchent pas. Nous montrons trois modèles ; nous en avons essayé une trentaine, en comptant les ARMA sans saison.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+u <- diff(read.csv("donnees/macro_usa.csv")$chomage); n <- length(u)
+ajuste <- function(p, Q)
+  arima(u, c(p, 0, 0), seasonal = list(order = c(0, 0, Q), period = 4))
+A <- ajuste(2, 0); B <- ajuste(1, 1); C <- ajuste(1, 2)
+bilan <- function(m, k) c(AIC = AIC(m), BIC = BIC(m),
+  p = Box.test(resid(m), 12, "Ljung", fitdf = k)$p.value)
+round(rbind(A = bilan(A, 2), B = bilan(B, 2), C = bilan(C, 3)), 3)
+round(acf(resid(A), 8, plot = FALSE)$acf[c(5, 9)], 2)
+# effet cumule d'un choc d'un point sur le niveau
+effet <- function(m) cumsum(c(1, ARMAtoMA(m$model$phi, m$model$theta, 60)))
+round(rbind(A = effet(A), C = effet(C))[, c(1:5, 9, 13, 61)], 2)
+#>       AIC     BIC     p
+#> A 104.420 117.672 0.016
+#> B  87.766 101.019 0.024
+#> C  75.647  92.213 0.541
+#> [1] -0.18 -0.21
+#>   [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8]
+#> A    1 1.73 2.07 2.17 2.19 2.16 2.16 2.16
+#> C    1 1.66 2.10 2.39 2.16 1.54 1.05 0.94
+```
+
+Les colonnes de la fin donnent l'effet après 0, 1, 2, 3, 4, 8, 12 et 60 trimestres.
