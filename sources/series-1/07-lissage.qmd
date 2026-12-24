@@ -1,0 +1,731 @@
+# Lissage exponentiel {#sec-lissage}
+
+En 1944, un analyste de la marine américaine doit suivre des sous-marins. Il dispose d'une machine très simple. Elle reçoit des positions, l'une après l'autre, toutes un peu fausses. Il ne peut presque rien garder en mémoire. Robert Brown trouve une règle : ne retenir qu'**un seul nombre**, et le corriger un peu à chaque nouvelle mesure. Quelques années plus tard, la même règle prévoit la demande de milliers de pièces de rechange [@gardner2006].
+
+Cette règle a un seul bouton : de combien corrige-t-on ? Essayons-la sur le Nil.
+
+::: {#fig-boutons}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.95\linewidth,height=66mm,xmin=1869,xmax=1972,ymin=430,ymax=1420,xtick={1870,1890,...,1970},xticklabels={1870,1890,1910,1930,1950,1970},ytick={600,800,1000,1200},yticklabels={600,800,1 000,1 200},ylabel={débit},legend style={draw=none,fill=none,font=\sffamily\footnotesize,at={(1,1.04)},anchor=north east,cells={anchor=west},legend columns=2}]
+\addplot[only marks,mark=*,mark size=1pt,gris]coordinates{(1871,1120)(1872,1160)(1873,963)(1874,1210)(1875,1160)(1876,1160)(1877,813)(1878,1230)(1879,1370)(1880,1140)(1881,995)(1882,935)(1883,1110)(1884,994)(1885,1020)(1886,960)(1887,1180)(1888,799)(1889,958)(1890,1140)(1891,1100)(1892,1210)(1893,1150)(1894,1250)(1895,1260)(1896,1220)(1897,1030)(1898,1100)(1899,774)(1900,840)(1901,874)(1902,694)(1903,940)(1904,833)(1905,701)(1906,916)(1907,692)(1908,1020)(1909,1050)(1910,969)(1911,831)(1912,726)(1913,456)(1914,824)(1915,702)(1916,1120)(1917,1100)(1918,832)(1919,764)(1920,821)(1921,768)(1922,845)(1923,864)(1924,862)(1925,698)(1926,845)(1927,744)(1928,796)(1929,1040)(1930,759)(1931,781)(1932,865)(1933,845)(1934,944)(1935,984)(1936,897)(1937,822)(1938,1010)(1939,771)(1940,676)(1941,649)(1942,846)(1943,812)(1944,742)(1945,801)(1946,1040)(1947,860)(1948,874)(1949,848)(1950,890)(1951,744)(1952,749)(1953,838)(1954,1050)(1955,918)(1956,986)(1957,797)(1958,923)(1959,975)(1960,815)(1961,1020)(1962,906)(1963,901)(1964,1170)(1965,912)(1966,746)(1967,919)(1968,718)(1969,714)(1970,740)};
+\addplot[encre,line width=1.2pt,densely dashed]coordinates{(1871,1122.6)(1872,1122.5)(1873,1124.3)(1874,1116.3)(1875,1121)(1876,1122.9)(1877,1124.8)(1878,1109.2)(1879,1115.2)(1880,1128)(1881,1128.6)(1882,1121.9)(1883,1112.5)(1884,1112.4)(1885,1106.5)(1886,1102.2)(1887,1095.1)(1888,1099.3)(1889,1084.3)(1890,1078)(1891,1081.1)(1892,1082)(1893,1088.4)(1894,1091.5)(1895,1099.4)(1896,1107.5)(1897,1113.1)(1898,1108.9)(1899,1108.5)(1900,1091.8)(1901,1079.2)(1902,1068.9)(1903,1050.2)(1904,1044.7)(1905,1034.1)(1906,1017.4)(1907,1012.4)(1908,996.3)(1909,997.5)(1910,1000.1)(1911,998.6)(1912,990.2)(1913,977)(1914,950.9)(1915,944.6)(1916,932.5)(1917,941.8)(1918,949.8)(1919,943.9)(1920,934.9)(1921,929.2)(1922,921.1)(1923,917.3)(1924,914.6)(1925,912)(1926,901.3)(1927,898.5)(1928,890.8)(1929,886)(1930,893.7)(1931,887)(1932,881.7)(1933,880.9)(1934,879.1)(1935,882.3)(1936,887.4)(1937,887.9)(1938,884.6)(1939,890.9)(1940,884.9)(1941,874.4)(1942,863.1)(1943,862.3)(1944,859.8)(1945,853.9)(1946,851.2)(1947,860.7)(1948,860.6)(1949,861.3)(1950,860.6)(1951,862.1)(1952,856.2)(1953,850.9)(1954,850.2)(1955,860.2)(1956,863.1)(1957,869.2)(1958,865.6)(1959,868.5)(1960,873.8)(1961,870.9)(1962,878.3)(1963,879.7)(1964,880.8)(1965,895.2)(1966,896.1)(1967,888.6)(1968,890.1)(1969,881.5)(1970,873.1)};
+\addplot[orange2,line width=1.5pt]coordinates{(1871,1122.6)(1872,1121.9)(1873,1131.5)(1874,1089.3)(1875,1119.5)(1876,1129.6)(1877,1137.2)(1878,1056.2)(1879,1099.6)(1880,1167.2)(1881,1160.4)(1882,1119.1)(1883,1073)(1884,1082.3)(1885,1060.2)(1886,1050.2)(1887,1027.6)(1888,1065.7)(1889,999)(1890,988.8)(1891,1026.6)(1892,1044.9)(1893,1086.2)(1894,1102.2)(1895,1139.1)(1896,1169.3)(1897,1182)(1898,1144)(1899,1133)(1900,1043.3)(1901,992.4)(1902,962.8)(1903,895.6)(1904,906.7)(1905,888.3)(1906,841.5)(1907,860.1)(1908,818.1)(1909,868.6)(1910,913.9)(1911,927.7)(1912,903.5)(1913,859.1)(1914,758.4)(1915,774.8)(1916,756.6)(1917,847.4)(1918,910.6)(1919,890.9)(1920,859.2)(1921,849.6)(1922,829.2)(1923,833.2)(1924,840.9)(1925,846.2)(1926,809.1)(1927,818.1)(1928,799.6)(1929,798.7)(1930,859)(1931,834)(1932,820.8)(1933,831.8)(1934,835.1)(1935,862.3)(1936,892.8)(1937,893.8)(1938,875.9)(1939,909.4)(1940,874.8)(1941,825.1)(1942,781.1)(1943,797.3)(1944,801)(1945,786.2)(1946,789.9)(1947,852.4)(1948,854.3)(1949,859.2)(1950,856.4)(1951,864.8)(1952,834.6)(1953,813.2)(1954,819.4)(1955,877.1)(1956,887.3)(1957,912)(1958,883.2)(1959,893.2)(1960,913.6)(1961,889)(1962,921.7)(1963,917.8)(1964,913.6)(1965,977.7)(1966,961.3)(1967,907.5)(1968,910.3)(1969,862.3)(1970,825.2)};
+\addplot[bleu,line width=.6pt]coordinates{(1871,1122.6)(1872,1120.5)(1873,1152.1)(1874,1000.8)(1875,1168.2)(1876,1161.6)(1877,1160.3)(1878,882.5)(1879,1160.5)(1880,1328.1)(1881,1177.6)(1882,1031.5)(1883,954.3)(1884,1078.9)(1885,1011)(1886,1018.2)(1887,971.6)(1888,1138.3)(1889,866.9)(1890,939.8)(1891,1100)(1892,1100)(1893,1188)(1894,1157.6)(1895,1231.5)(1896,1254.3)(1897,1226.9)(1898,1069.4)(1899,1093.9)(1900,838)(1901,839.6)(1902,867.1)(1903,728.6)(1904,897.7)(1905,845.9)(1906,730)(1907,878.8)(1908,729.4)(1909,961.9)(1910,1032.4)(1911,981.7)(1912,861.1)(1913,753)(1914,515.4)(1915,762.3)(1916,714.1)(1917,1038.8)(1918,1087.8)(1919,883.2)(1920,787.8)(1921,814.4)(1922,777.3)(1923,831.5)(1924,857.5)(1925,861.1)(1926,730.6)(1927,822.1)(1928,759.6)(1929,788.7)(1930,989.7)(1931,805.1)(1932,785.8)(1933,849.2)(1934,845.8)(1935,924.4)(1936,972.1)(1937,912)(1938,840)(1939,976)(1940,812)(1941,703.2)(1942,659.8)(1943,808.8)(1944,811.4)(1945,755.9)(1946,792)(1947,990.4)(1948,886.1)(1949,876.4)(1950,853.7)(1951,882.7)(1952,771.7)(1953,753.5)(1954,821.1)(1955,1004.2)(1956,935.2)(1957,975.8)(1958,832.8)(1959,905)(1960,961)(1961,844.2)(1962,984.8)(1963,921.8)(1964,905.2)(1965,1117)(1966,953)(1967,787.4)(1968,892.7)(1969,752.9)(1970,721.8)};
+\legend{observé,bouton à 0{,}05,bouton à 0{,}25,bouton à 0{,}80}
+\end{axis}
+\end{tikzpicture}
+```
+
+Débit annuel du Nil à Assouan, et la prévision de chaque année par la règle de Brown, avec trois réglages du bouton.
+:::
+
+Le niveau du fleuve a baissé vers 1899. En 1910, avec le bouton à $0{,}05$, la prévision est encore à 1 000 : trop **lente**, elle croit au fleuve d'hier. Avec le bouton à $0{,}80$, elle a compris tout de suite. Mais elle court après chaque caprice : trop **nerveuse**. À $0{,}25$, elle apprend en quelques années, et reste calme.
+
+Tout le chapitre tient dans ce dilemme : oublier assez vite, mais pas trop. Nous y ajouterons ensuite une pente, un frein et une saison.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un niveau}\\une seule mémoire};
+\node[b](s) at (0,0){\textbf{Le bouton}\\vite ou calme ?};
+\node[b](r) at (5,0){\textbf{Une pente}\\Holt};
+\node[b](m) at (5,-2.2){\textbf{Un frein}\\pente amortie};
+\node[b](p) at (0,-2.2){\textbf{Une saison}\\Holt et Winters};
+\node[b](t) at (-5,-2.2){\textbf{Une marge}\\le modèle caché};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une règle d'atelier, devenue un modèle.
+:::
+
+```{=latex}
+\Needspace{21\baselineskip}
+```
+
+::: {.reperes titre="de la marine aux magasins"}
+**1944.** Robert Brown lisse des positions de sous-marins. Dans les années 1950, il étend la méthode aux stocks de la marine [@gardner2006].
+
+**1957.** Charles Holt, de son côté, ajoute une pente et une saison, dans un rapport qui ne sera publié qu'en 2004 [@holt2004].
+
+**1960.** Peter Winters teste la méthode sur des ventes réelles [@winters1960]. La même année, John Muth trouve pour quel processus elle est **optimale** [@muth1960].
+
+**1985.** Everette Gardner et Ed McKenzie freinent la pente [@gardnermckenzie1985].
+
+**2002.** Rob Hyndman et ses collègues donnent un modèle aléatoire à toute la famille : on peut enfin calculer des marges [@hyndman2002].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui gardait un seul nombre}{RB}{\textbf{Robert G. Brown}\\1923–2013\\[3pt]Marine des\\États-Unis}\tcblower
+```
+
+Pendant la Seconde Guerre mondiale, Robert Brown est analyste dans la marine américaine. En 1944, on l'affecte à la lutte contre les sous-marins : il faut suivre une cible que l'on voit mal, avec un matériel rudimentaire. Il en tire une règle d'une seule ligne. Au début des années 1950, il l'applique à la demande de pièces de rechange. Elle se répand vite dans les magasins de la marine, pour une raison très concrète : une moyenne mobile oblige à garder des mois de données pour chaque pièce ; sa règle ne garde qu'un nombre. À une époque où la mémoire est rare et chère, c'est décisif. Il publie son livre en 1959 [@gardner2006].
+
+**Dans ce chapitre.** Une idée d'ingénieur : la bonne méthode est celle que l'on peut faire tourner sur dix mille produits.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un seul niveau {#sec-niveau}
+
+Le volume *Statistique descriptive II* a présenté cette règle. Nous la reprenons, sous une forme plus parlante.
+
+::: {#def-simple}
+## Lissage exponentiel simple
+
+Soit $0<\alpha\le1$, et un niveau de départ $\ell_0$. À chaque date,
+$$e_t=x_t-\ell_{t-1},\qquad\ell_t=\ell_{t-1}+\alpha\,e_t.$$
+La prévision, à tout horizon, est le dernier niveau : $\hat x_{t+h}=\ell_t$.
+:::
+
+On prévoit. On regarde son erreur. On corrige d'une **fraction** de cette erreur. C'est tout.
+
+*À la main.* $x=(20\,;24\,;22\,;30)$, $\ell_0=20$, $\alpha=0{,}5$. Les erreurs sont $0$ ; $4$ ; $0$ ; $8$. Les niveaux sont $20$ ; $22$ ; $22$ ; $26$. La prévision suivante est $26$.
+
+::: {#prp-memoire}
+## Les poids, l'âge et l'équivalent en moyenne mobile
+
+1. $\ell_t=\alpha\sum_{j=0}^{t-1}(1-\alpha)^jx_{t-j}+(1-\alpha)^t\ell_0$.
+2. Pour $t$ grand, l'**âge moyen** des données dans $\ell_t$ est $\frac{1-\alpha}\alpha$.
+3. Une moyenne mobile des $k$ dernières valeurs a le même âge moyen si $\alpha=\frac2{k+1}$.
+:::
+
+::: {.proof}
+1\. On remplace $\ell_{t-1}$ par son expression, de proche en proche. 2. Le poids de l'âge $j$ est $\alpha(1-\alpha)^j$ : c'est une loi géométrique, de moyenne $\frac{1-\alpha}\alpha$. 3. L'âge moyen de $k$ valeurs est $\frac{0+1+\dots+(k-1)}k=\frac{k-1}2$. On résout $\frac{1-\alpha}\alpha=\frac{k-1}2$.
+:::
+
+Le bouton à $0{,}25$ regarde donc le passé comme une moyenne de 7 ans. Mais il ne garde qu'un nombre, et n'oublie pas d'un coup la huitième année.
+
+## Régler le bouton {#sec-bouton}
+
+### Vite ou calme ?
+
+::: {#prp-dilemme}
+## Les deux effets de $\alpha$
+
+1. *Le bruit.* Si $x_t=\mu+\varepsilon_t$, avec un bruit blanc de variance $\sigma^2$, alors $V(\ell_t)\to\frac\alpha{2-\alpha}\,\sigma^2$.
+2. *Le saut.* Si le niveau saute de $\Delta$, l'écart moyen restant après $k$ dates est $\Delta\,(1-\alpha)^k$.
+:::
+
+::: {.proof}
+1\. $V(\ell_t)=\alpha^2\sigma^2\sum_j(1-\alpha)^{2j}\to\frac{\alpha^2\sigma^2}{1-(1-\alpha)^2}=\frac{\alpha\,\sigma^2}{2-\alpha}$. 2. En moyenne, $\mu'-\ell_t=(1-\alpha)(\mu'-\ell_{t-1})$, où $\mu'$ est le nouveau niveau.
+:::
+
+| $\alpha$ | mémoire équivalente | écart-type gardé du bruit | dates pour absorber 90 % d'un saut |
+|:-:|:-:|:-:|:-:|
+| 0,05 | 39 | 16 % | 45 |
+| 0,25 | 7 | 38 % | 8 |
+| 0,80 | 1,5 | 82 % | 1,4 |
+
+: {tbl-colwidths="[13,25,30,32]"}
+
+### Le meilleur bouton
+
+Muth a posé la bonne question : pour quel monde cette règle est-elle la meilleure possible ? Réponse : un niveau qui **marche** au hasard, vu à travers du **bruit**.
+
+::: {#prp-muth}
+## La règle de Muth
+
+Soit $M_t=M_{t-1}+u_t$ le niveau, et $X_t=M_t+w_t$ l'observation, avec deux bruits blancs non corrélés de variances $\sigma_u^2>0$ et $\sigma_w^2>0$. On pose $q=\frac{\sigma_u^2}{\sigma_w^2}$. La meilleure prévision linéaire, avec un long passé, est le lissage simple avec
+$$\alpha=\frac{\sqrt{q^2+4q}-q}2,\qquad\text{ou encore}\qquad q=\frac{\alpha^2}{1-\alpha}.$$
+:::
+
+::: {.proof}
+L'[exercice @exr-niveau] a montré que $(X_t)$ est un ARIMA$(0,1,1)$ avec $\rho(1)=\frac{-1}{q+2}$. La [proposition @prp-lissage4] dit que sa meilleure prévision est un lissage, avec $\alpha=1+\theta$. Il reste $\frac\theta{1+\theta^2}=\frac{-1}{q+2}$, soit $\theta^2+(q+2)\theta+1=0$. On remplace $\theta$ par $\alpha-1$ : $\alpha^2+q\alpha-q=0$. On garde la racine positive.
+:::
+
+Si le niveau bouge beaucoup par rapport au bruit, $q$ est grand et $\alpha$ proche de 1. S'il bouge peu, $\alpha$ est petit. Le bouton n'est donc pas une affaire de goût : il mesure le **rapport entre signal et bruit**.
+
+*Sur le Nil.* Le meilleur bouton est $\hat\alpha=0{,}25$, d'où $\hat q=\frac{0{,}0625}{0{,}75}=0{,}08$. D'une année à l'autre, la variance du niveau vaut 8 % de celle du bruit.
+
+### L'estimer
+
+On choisit $\alpha$ qui rend minimale la somme des carrés des erreurs à un pas. L'ordinateur essaie, et garde le meilleur. Mais ce choix est lui-même incertain.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1944)
+grille = np.arange(0.02, 1.001, 0.02)
+
+def meilleur(x):
+    """alpha qui minimise les erreurs a un pas ; x : une serie par ligne."""
+    scr = []
+    for a in grille:
+        l = x[:, :5].mean(1); s = 0
+        for t in range(x.shape[1]):
+            e = x[:, t] - l; l = l + a * e
+            if t >= 5:
+                s = s + e**2
+        scr.append(s)
+    return grille[np.argmin(scr, axis=0)]
+
+print("   q   alpha exact     n   alpha estime : 10 %  50 %  90 %")
+for q in (0.01, 0.08, 0.5):
+    exact = (np.sqrt(q * q + 4 * q) - q) / 2
+    for n in (30, 100, 400):
+        x = rng.normal(0, np.sqrt(q), (3000, n)).cumsum(1) + rng.normal(size=(3000, n))
+        a = np.quantile(meilleur(x), [0.1, 0.5, 0.9])
+        print("%5.2f %9.2f %9d %20.2f %5.2f %5.2f" % (q, exact, n, *a))
+#>    q   alpha exact     n   alpha estime : 10 %  50 %  90 %
+#>  0.01      0.10        30                 0.02  0.08  0.24
+#>  0.01      0.10       100                 0.02  0.10  0.16
+#>  0.01      0.10       400                 0.06  0.10  0.12
+#>  0.08      0.25        30                 0.02  0.22  0.42
+#>  0.08      0.25       100                 0.14  0.24  0.32
+#>  0.08      0.25       400                 0.20  0.24  0.28
+#>  0.50      0.50        30                 0.20  0.48  0.72
+#>  0.50      0.50       100                 0.38  0.50  0.62
+#>  0.50      0.50       400                 0.44  0.50  0.56
+```
+
+Avec 400 dates, le bouton est assez bien connu. Avec 30 dates, il ne l'est presque pas. Quand le bon réglage est $0{,}25$, on trouve dans huit cas sur dix une valeur entre $0{,}02$ et $0{,}42$ : c'est presque tout et son contraire. Sur une série courte, il vaut souvent mieux **fixer** $\alpha$ entre $0{,}1$ et $0{,}3$, ou l'estimer en commun sur tous les produits d'un même rayon.
+
+Une consolation, pourtant : la courbe d'erreur est **plate** près du minimum. Sur le Nil, de $\alpha=0{,}2$ à $\alpha=0{,}3$, la REQM ne change que de $0{,}1$ %. Il est inutile de régler le bouton au centième.
+
+## Une pente, puis un frein {#sec-pente}
+
+### Le retard
+
+::: {#prp-retard}
+## Le lissage simple court derrière
+
+Si $x_t=a+bt$, sans aucun bruit, l'erreur de prévision à un pas du lissage simple tend vers $\frac b\alpha$.
+:::
+
+::: {.proof}
+$e_{t+1}=x_{t+1}-\ell_t=(x_t+b)-(\ell_{t-1}+\alpha e_t)=e_t+b-\alpha e_t=(1-\alpha)e_t+b$. Cette suite tend vers la solution de $e=(1-\alpha)e+b$.
+:::
+
+Des ventes qui gagnent 10 par mois, avec $\alpha=0{,}2$ : on prévoit toujours **50 trop bas**. Il faut une seconde mémoire, pour la pente.
+
+::: {#def-holt}
+## Le lissage de Holt
+
+Soit $0<\alpha\le1$ et $0\le\beta\le1$. La prévision à un pas est $\hat x_t=\ell_{t-1}+b_{t-1}$, et $e_t=x_t-\hat x_t$. On corrige :
+$$\ell_t=\ell_{t-1}+b_{t-1}+\alpha\,e_t,\qquad b_t=b_{t-1}+\alpha\beta\,e_t,\qquad\hat x_{t+h}=\ell_t+h\,b_t.$$
+:::
+
+C'est la même idée, deux fois : une fraction de l'erreur pour le niveau, une autre pour la pente. Sur une droite parfaite, la bonne pente donne $e_t=0$ pour toujours : plus de retard.
+
+*À la main.* $\ell=100$, $b=5$, $\alpha=0{,}4$, $\beta=0{,}5$. On prévoit 105. On observe 111 : $e=6$. Le niveau devient $105+2{,}4=107{,}4$, et la pente $5+0{,}2\times6=6{,}2$. Les prévisions suivantes sont $113{,}6$ ; $119{,}8$ ; $126$.
+
+### Le frein
+
+La dernière formule est inquiétante : la pente du mois dernier est prolongée **pour toujours**. Rien ne croît ainsi. Gardner et McKenzie la freinent avec un coefficient $0<\phi<1$ :
+$$\hat x_{t+h}=\ell_t+(\phi+\phi^2+\dots+\phi^h)\,b_t\;\longrightarrow\;\ell_t+\frac\phi{1-\phi}\,b_t.$$
+Dans les corrections, $b_{t-1}$ est partout remplacé par $\phi\,b_{t-1}$. À court terme, la pente est là. À long terme, la prévision devient plate. Dans son bilan de 2006, Gardner juge cette pente **amortie** difficile à battre, quand on l'applique à toutes sortes de séries [@gardner2006]. Difficile ne veut pas dire impossible : le problème final le montrera.
+
+## Une saison {#sec-saison}
+
+On ajoute une troisième mémoire : un coefficient pour chaque mois.
+
+::: {#def-winters}
+## Le lissage de Holt et Winters
+
+Soit $s$ la période. La version **additive** prévoit $\hat x_{t+h}=\ell_t+h\,b_t+s_{t+h-s}$ pour $h\le s$, avec
+$$\begin{aligned}\ell_t&=\alpha\,(x_t-s_{t-s})+(1-\alpha)(\ell_{t-1}+b_{t-1})\\b_t&=\beta\,(\ell_t-\ell_{t-1})+(1-\beta)\,b_{t-1}\\s_t&=\gamma\,(x_t-\ell_t)+(1-\gamma)\,s_{t-s}.\end{aligned}$$
+La version **multiplicative** remplace $x_t-s_{t-s}$ par $\frac{x_t}{s_{t-s}}$, $x_t-\ell_t$ par $\frac{x_t}{\ell_t}$, et prévoit $(\ell_t+h\,b_t)\,s_{t+h-s}$.
+:::
+
+La deuxième ligne est celle de Holt, écrite autrement : $\ell_t-\ell_{t-1}=b_{t-1}+\alpha e_t$. Si la saison grandit avec le niveau, on prend la version multiplicative, ou l'on travaille sur le logarithme.
+
+*À la main.* Trimestres, version multiplicative : $\ell=200$, $b=4$, coefficient du trimestre $1{,}10$, du suivant $0{,}90$. On prévoit $204\times1{,}10=224{,}4$. On observe 240. Avec $\alpha=0{,}3$, $\beta=0{,}1$ et $\gamma=0{,}2$ :
+$$\begin{aligned}\ell&=0{,}3\times\tfrac{240}{1{,}10}+0{,}7\times204=208{,}3,\\b&=0{,}1\times8{,}3+0{,}9\times4=4{,}43,\\s&=0{,}2\times\tfrac{240}{208{,}3}+0{,}8\times1{,}10=1{,}11.\end{aligned}$$
+La prévision suivante est $(208{,}3+4{,}4)\times0{,}90=191$.
+
+### Les passagers, encore
+
+La fonction `HoltWinters` de R règle les trois boutons. Comparons-la au modèle aérien du chapitre 4, d'abord sur deux années cachées, puis avec une origine glissante.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+x <- ts(read.csv("donnees/passagers.csv")$passagers, start = 1949, frequency = 12)
+methodes <- list(
+  repeter = function(z, h) rep(tail(z, 12), length.out = h),
+  holt_winters = function(z, h) exp(predict(HoltWinters(log(z)), h)),
+  aerien = function(z, h) exp(predict(arima(log(z), c(0, 1, 1), c(0, 1, 1)), h)$pred))
+eapm <- function(obs, prev) 100 * mean(abs(obs - prev) / obs, na.rm = TRUE)
+# 1. deux annees cachees
+passe <- window(x, end = c(1958, 12)); futur <- as.numeric(window(x, start = 1959))
+m <- HoltWinters(log(passe)); round(c(m$alpha, m$beta, m$gamma), 3)
+round(sapply(methodes, function(f) eapm(futur, as.numeric(f(passe, 24)))), 1)
+# 2. origine glissante, de 1955 a 1960
+H <- c(1, 6, 12)
+glisser <- function(f) {
+  p <- matrix(NA, 144, 3)
+  for (i in 72:143) {
+    q <- as.numeric(f(window(x, end = time(x)[i]), 12))
+    ok <- i + H <= 144; p[cbind(i + H, 1:3)[ok, , drop = FALSE]] <- q[H][ok]
+  }
+  apply(p, 2, function(v) eapm(as.numeric(x), v))
+}
+r <- t(sapply(methodes, glisser)); colnames(r) <- paste("h =", H); round(r, 1)
+#> alpha  beta gamma
+#> 0.350 0.005 0.892
+#>      repeter holt_winters       aerien
+#>         15.5          3.5          8.5
+#>              h = 1 h = 6 h = 12
+#> repeter       10.7  10.4    9.8
+#> holt_winters   2.8   4.5    4.3
+#> aerien         2.4   3.9    4.8
+```
+
+::: {#fig-hw}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=58mm,xmin=1955.8,xmax=1961.1,ymin=240,ymax=690,xtick={1956,1957,...,1961},xticklabels={1956,1957,1958,1959,1960,1961},ytick={300,400,500,600},ylabel={milliers},legend style={draw=none,fill=none,font=\sffamily\footnotesize,at={(.02,1)},anchor=north west,cells={anchor=west}}]
+\addplot[bleu,line width=1.2pt]coordinates{(1956,284)(1956.083,277)(1956.167,317)(1956.25,313)(1956.333,318)(1956.417,374)(1956.5,413)(1956.583,405)(1956.667,355)(1956.75,306)(1956.833,271)(1956.917,306)(1957,315)(1957.083,301)(1957.167,356)(1957.25,348)(1957.333,355)(1957.417,422)(1957.5,465)(1957.583,467)(1957.667,404)(1957.75,347)(1957.833,305)(1957.917,336)(1958,340)(1958.083,318)(1958.167,362)(1958.25,348)(1958.333,363)(1958.417,435)(1958.5,491)(1958.583,505)(1958.667,404)(1958.75,359)(1958.833,310)(1958.917,337)(1959,360)(1959.083,342)(1959.167,406)(1959.25,396)(1959.333,420)(1959.417,472)(1959.5,548)(1959.583,559)(1959.667,463)(1959.75,407)(1959.833,362)(1959.917,405)(1960,417)(1960.083,391)(1960.167,419)(1960.25,461)(1960.333,472)(1960.417,535)(1960.5,622)(1960.583,606)(1960.667,508)(1960.75,461)(1960.833,390)(1960.917,432)};
+\addplot[orange2,line width=1.2pt,densely dashed]coordinates{(1959,353.4)(1959.083,337.1)(1959.167,393.2)(1959.25,387)(1959.333,405.9)(1959.417,485.8)(1959.5,542.5)(1959.583,545.5)(1959.667,444.9)(1959.75,392.6)(1959.833,340.8)(1959.917,375.4)(1960,392.7)(1960.083,374.6)(1960.167,436.9)(1960.25,430.1)(1960.333,451.1)(1960.417,539.8)(1960.5,602.9)(1960.583,606.3)(1960.667,494.4)(1960.75,436.3)(1960.833,378.7)(1960.917,417.2)};
+\legend{observé,Holt et Winters sur le logarithme}
+\draw[encre,line width=.5pt](axis cs:1958.96,240)--(axis cs:1958.96,560);
+\end{axis}
+\end{tikzpicture}
+```
+
+Passagers aériens. La prévision de 1959 et 1960 est faite à la fin de 1958.
+:::
+
+Sur les deux années cachées, Holt et Winters triomphent : 3,5 % d'erreur, contre 8,5 % pour le modèle aérien. On serait tenté de conclure. Puis vient l'origine glissante, et l'écart fond. À un mois et à six mois, c'est le modèle aérien qui fait mieux ; à un an, c'est Holt et Winters, de peu. Le triomphe tenait surtout à une seule date de départ. C'est exactement la leçon du chapitre 6. Les deux méthodes, elles, laissent loin derrière elles la simple répétition de l'année passée.
+
+::: {.attention titre="trois mémoires, trois façons de se tromper"}
+Avec une seule année de données, la saison n'est qu'un souvenir du hasard. Il faut au moins deux ou trois cycles complets pour commencer, et davantage pour s'y fier. Le lissage ne connaît que des saisons **fixes dans le calendrier** : le Ramadan, qui se déplace, lui échappe comme il échappait à $\nabla_{12}$ (chapitre 4).
+:::
+
+## Une marge {#sec-etats}
+
+Pendant quarante ans, le lissage fut une recette sans probabilités : une prévision, mais pas de marge. La solution tient en une phrase. On garde les mêmes équations, et l'on déclare que l'erreur $e_t$ est un **choc aléatoire** $\varepsilon_t$.
+
+::: {#prp-marges7}
+## Du lissage au modèle
+
+Soit $(\varepsilon_t)$ un bruit blanc de variance $\sigma^2$.
+
+1. Si $X_t=\ell_{t-1}+\varepsilon_t$ et $\ell_t=\ell_{t-1}+\alpha\varepsilon_t$, alors l'erreur à l'horizon $h$ a pour variance
+$$\sigma^2\big(1+(h-1)\alpha^2\big).$$
+2. Si l'on ajoute la pente de Holt, elle vaut
+$$\sigma^2\Big(1+\sum_{j=1}^{h-1}(\alpha+\alpha\beta j)^2\Big).$$
+:::
+
+::: {.proof}
+1\. $X_{n+h}=\ell_n+\alpha(\varepsilon_{n+1}+\dots+\varepsilon_{n+h-1})+\varepsilon_{n+h}$. Les chocs sont non corrélés : on additionne les variances. 2. Un choc $\varepsilon_{n+i}$ relève le niveau de $\alpha$ et la pente de $\alpha\beta$. À la date $n+h$, soit $j=h-i$ pas plus tard, son effet est $\alpha+\alpha\beta j$.
+:::
+
+Pour le lissage simple, la marge croît comme $\sqrt h$ : c'est une marche aléatoire vue de loin. Avec une pente, elle croît bien plus vite, comme $h^{3/2}$. C'est honnête : on ne connaît pas la pente de demain.
+
+Hyndman et ses collègues appliquent cette idée à toute la famille [@hyndman2002]. Niveau seul, pente, pente amortie, saison additive ou multiplicative, erreur additive ou multiplicative : chaque combinaison devient un modèle, avec une vraisemblance. On peut donc choisir par l'AIC, comme au chapitre 4. Dans R, le module `forecast` le fait avec la fonction `ets`.
+
+| Lissage | Modèle ARIMA équivalent |
+|:--|:--|
+| simple | ARIMA$(0,1,1)$, $\theta=\alpha-1$ |
+| Holt | ARIMA$(0,2,2)$ |
+| pente amortie | ARIMA$(1,1,2)$ |
+| Holt et Winters additif | un ARIMA saisonnier, avec contraintes |
+| multiplicatif | **aucun** |
+
+: {tbl-colwidths="[36,64]"}
+
+Les deux familles se recouvrent, sans se confondre. Aucune ne contient l'autre.
+
+::: {.attention titre="la demande par à-coups"}
+Une pièce rare se vend 0 ; 0 ; 0 ; 6 ; 0 ; 0 ; 0 ; 6. Le lissage simple est haut juste **après** une vente : au moment même où l'on repasse commande. On stocke donc trop. John Croston lisse séparément la **taille** des demandes et le **délai** entre elles [@croston1972]. L'exercice [-@exr-croston] chiffre l'écart.
+:::
+
+::: {.application titre="stocks et réseaux hybrides"}
+**En économétrie.** Une pharmacie d'hôpital, un magasin de pièces à Béjaïa : des centaines de références, peu de temps, pas de statisticien. Le lissage est fait pour cela. La prévision donne la commande moyenne ; la marge donne le **stock de sécurité** ; le coût d'un manque choisit le quantile (chapitre 6).
+
+**En intelligence artificielle.** La règle $\ell_t=\ell_{t-1}+\alpha(x_t-\ell_{t-1})$ est partout. C'est la moyenne glissante des gradients dans l'algorithme Adam. C'est la mise à jour d'une valeur en apprentissage par renforcement. En 2018, la compétition M4 fut gagnée par un modèle **hybride** : un lissage de Holt et Winters pour chaque série, et un réseau récurrent commun à toutes [@smyl2020].
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Méthode | Mémoires | Prévision à $h$ | Pour quelles séries ? |
+|:--|:--|:--|:--|
+| simple | $\ell$ | $\ell_t$ | niveau qui dérive, sans pente |
+| Holt | $\ell$, $b$ | $\ell_t+hb_t$ | pente stable, horizon court |
+| pente amortie | $\ell$, $b$ | $\ell_t+(\phi+\dots+\phi^h)b_t$ | pente qui s'essouffle |
+| Winters additif | $\ell$, $b$, $s$ | $\ell_t+hb_t+s_{t+h-s}$ | saison de taille constante |
+| Winters multiplicatif | $\ell$, $b$, $s$ | $(\ell_t+hb_t)\,s_{t+h-s}$ | saison proportionnelle au niveau |
+| Croston | taille, délai | $\frac{\text{taille}}{\text{délai}}$ | demandes rares |
+
+: {tbl-colwidths="[21,15,30,34]"}
+
+::: {.retenir titre="lisser avec mesure"}
+**1.** Corriger d'une fraction de l'erreur. **2.** $\alpha$ mesure le signal face au bruit. **3.** Sans pente, on court derrière une tendance. **4.** Se méfier d'une pente prolongée loin. **5.** Donner une marge, grâce au modèle caché. **6.** Se comparer à une règle encore plus simple.
+:::
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+::: {#exr-lisser}
+## Cinq semaines
+
+Ventes : $50, 58, 54, 62, 60$. On part de $\ell_0=50$, avec $\alpha=0{,}25$.
+
+1. Calculer les niveaux successifs.
+2. Donner la prévision des semaines 6 et 10.
+3. Calculer la REQM des cinq prévisions.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Erreurs : $0$ ; $8$ ; $2$ ; $9{,}5$ ; $5{,}125$. Niveaux : $50$ ; $52$ ; $52{,}5$ ; $54{,}875$ ; $56{,}16$. 2. $56{,}2$ dans les deux cas. 3. $\sqrt{\frac{0+64+4+90{,}25+26{,}27}5}=6{,}1$. Toutes les erreurs sont positives ou nulles : la série monte, il manque une pente.
+:::
+
+::: {#exr-age}
+## Traduire le bouton
+
+1. Pour $\alpha=0{,}2$, donner l'âge moyen des données et la moyenne mobile équivalente.
+2. Quel poids total portent les données de plus de dix dates ?
+3. Quel $\alpha$ correspond à une moyenne de 12 mois ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{0{,}8}{0{,}2}=4$ ; $k=\frac2{0{,}2}-1=9$. 2. Les âges $j\ge10$ pèsent $0{,}8^{10}=0{,}107$. 3. $\frac2{13}=0{,}15$.
+:::
+
+::: {#exr-frein}
+## Avec et sans frein
+
+$\ell=100$, $b=5$, $\alpha=0{,}4$, $\beta=0{,}5$, et l'on observe 111. Reprendre le calcul du cours avec un frein $\phi=0{,}8$.
+
+1. Calculer la prévision, l'erreur, le niveau et la pente.
+2. Prévoir à $h=1$ et $h=3$. Comparer à Holt.
+3. Vers quelle valeur la prévision tend-elle ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $100+4=104$ ; $e=7$ ; $\ell=104+2{,}8=106{,}8$ ; $b=4+0{,}2\times7=5{,}4$. 2. $106{,}8+0{,}8\times5{,}4=111{,}1$ ; $106{,}8+1{,}952\times5{,}4=117{,}3$, au lieu de $113{,}6$ et $126$. 3. $106{,}8+4\times5{,}4=128{,}4$.
+:::
+
+::: {#exr-marge7}
+## La marge s'ouvre
+
+Lissage simple, $\alpha=0{,}3$, erreurs gaussiennes d'écart-type $\sigma=10$.
+
+1. Donner la marge à 95 % pour $h=1$, $h=10$ et $h=100$.
+2. Même question avec $\alpha=0{,}05$, pour $h=100$.
+3. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\pm19{,}6$ ; $\pm19{,}6\sqrt{1{,}81}=\pm26{,}4$ ; $\pm19{,}6\sqrt{9{,}91}=\pm61{,}7$. 2. $\pm19{,}6\sqrt{1{,}2475}=\pm21{,}9$. 3. Un petit $\alpha$ dit que le niveau bouge peu : l'avenir lointain est donc mieux connu.
+:::
+
+::: {#exr-signal}
+## Du bouton au rapport signal sur bruit
+
+1. Calculer $\alpha$ pour $q=2$ et pour $q=0{,}5$.
+2. Pour $\alpha=0{,}1$, que vaut $q$ ? L'interpréter.
+3. Quel monde correspond à $\alpha=1$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{\sqrt{12}-2}2=0{,}73$ ; $\frac{1{,}5-0{,}5}2=0{,}5$. 2. $\frac{0{,}01}{0{,}9}=0{,}011$ : la variance des mouvements du niveau est 90 fois plus petite que celle du bruit. 3. $q\to\infty$ : plus aucun bruit, une marche aléatoire. La prévision est la dernière valeur.
+:::
+
+### Interpréter {.unnumbered}
+
+::: {#exr-stockretard}
+## Toujours en rupture
+
+Un magasin prévoit ses ventes mensuelles par un lissage simple, $\alpha=0{,}1$. Les ventes gagnent 6 unités par mois. Il est en rupture chaque mois.
+
+1. De combien se trompe-t-il, à la longue ?
+2. Faut-il augmenter $\alpha$ ?
+3. Quel remède préférer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac b\alpha=60$ unités, toujours dans le même sens.
+2. Avec $\alpha=0{,}5$, le biais tombe à 12, mais la prévision suit tous les bruits. On soigne un mal par un autre.
+3. Ajouter une pente : Holt, avec un frein si l'horizon est long.
+:::
+
+::: {#exr-extremes}
+## Deux réglages extrêmes
+
+Un logiciel règle le bouton sur deux séries. Il trouve $\hat\alpha=0{,}99$ pour un cours de change, et $\hat\alpha=0{,}01$ pour une température annuelle corrigée.
+
+1. Interpréter chaque valeur.
+2. Quelle méthode encore plus simple proposer dans chaque cas ?
+3. Pour la seconde, $n=25$. Que penser de la précision de $\hat\alpha$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le cours est presque une marche aléatoire. La température oscille autour d'un niveau fixe.
+2. La dernière valeur ; la moyenne de toutes les valeurs.
+3. Elle est très faible. La simulation du cours montre qu'avec 30 dates, des $\hat\alpha$ très différents sortent du même monde.
+:::
+
+::: {#exr-croston}
+## Le magasin de pièces rares
+
+La demande suit sans fin le motif $0\,;0\,;0\,;6$. On utilise un lissage simple, $\alpha=0{,}3$.
+
+1. Quelle est la demande moyenne par période ?
+2. En régime permanent, montrer que le niveau juste après une vente est $\frac{6\alpha}{1-(1-\alpha)^4}$. Le calculer.
+3. Le magasin commande juste après chaque vente. De combien surestime-t-il ? Que ferait Croston ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac64=1{,}5$.
+2. Soit $L$ ce niveau. Après trois zéros, il vaut $L(1-\alpha)^3$ ; après la vente, $(1-\alpha)^4L+6\alpha=L$. Donc $L=\frac{1{,}8}{1-0{,}24}=2{,}37$.
+3. De 58 %. Croston estime la taille, 6, et le délai, 4 : $\frac64=1{,}5$.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-equivalent] | Variances | Même âge, même bruit |
+| [-@exr-pondere] | Moindres carrés | Un niveau, des poids qui s'effacent |
+| [-@exr-holtarima] | Opérateurs | Holt est un ARIMA |
+| [-@exr-ajouter] | Récurrence | Le départ compte-t-il ? |
+| [-@exr-securite] | Variance d'une somme | Le stock de sécurité |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-equivalent}
+## Même âge, même bruit
+
+$x_t=\mu+\varepsilon_t$. On compare la moyenne des $k$ dernières valeurs et le lissage avec $\alpha=\frac2{k+1}$.
+
+1. Calculer la variance de chacune.
+2. Quelle remarque faire ?
+3. Quel avantage reste au lissage, dans un magasin de 10 000 articles avec $k=12$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\sigma^2}k$. Et $\frac\alpha{2-\alpha}=\frac{2/(k+1)}{2k/(k+1)}=\frac1k$ : la même.
+2. L'équivalence est double : même âge moyen, même bruit.
+3. Un nombre à garder par article, au lieu de 12.
+:::
+
+::: {#exr-pondere}
+## Une moyenne qui oublie
+
+On cherche $m$ qui minimise $\sum_{j\ge0}(1-\alpha)^j(x_{t-j}-m)^2$, avec un passé infini et borné.
+
+1. Montrer que la solution est $\ell_t$.
+2. Interpréter les poids.
+3. Quel problème minimiser pour obtenir une **droite** qui oublie ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La dérivée s'annule pour $m=\frac{\sum(1-\alpha)^jx_{t-j}}{\sum(1-\alpha)^j}=\alpha\sum(1-\alpha)^jx_{t-j}$.
+2. C'est une moyenne au sens des moindres carrés, où les vieilles données comptent de moins en moins.
+3. $\sum(1-\alpha)^j(x_{t-j}-a+bj)^2$ : c'est la méthode de Brown pour une tendance.
+:::
+
+::: {#exr-holtarima}
+## Holt est un ARIMA
+
+$X_t=\ell_{t-1}+b_{t-1}+\varepsilon_t$, avec les corrections de Holt.
+
+1. Montrer que $\nabla X_t=b_{t-1}+\varepsilon_t-(1-\alpha)\varepsilon_{t-1}$.
+2. En déduire $\nabla^2X_t$, et nommer le modèle.
+3. Que devient-il si $\beta=0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ell_{t-1}-\ell_{t-2}=b_{t-2}+\alpha\varepsilon_{t-1}$. Donc $\nabla X_t=b_{t-2}+\alpha\varepsilon_{t-1}+b_{t-1}-b_{t-2}+\varepsilon_t-\varepsilon_{t-1}$.
+2. $b_{t-1}-b_{t-2}=\alpha\beta\varepsilon_{t-1}$, d'où $\nabla^2X_t=\varepsilon_t+(\alpha+\alpha\beta-2)\varepsilon_{t-1}+(1-\alpha)\varepsilon_{t-2}$ : un ARIMA$(0,2,2)$.
+3. La pente est fixe : $\nabla X_t=b+\varepsilon_t-(1-\alpha)\varepsilon_{t-1}$, un ARIMA$(0,1,1)$ avec constante.
+:::
+
+::: {#exr-ajouter}
+## Le départ compte-t-il ?
+
+Deux personnes lissent la même série avec le même $\alpha$, mais des départs $\ell_0$ et $\ell'_0$ différents.
+
+1. Quel est l'écart entre leurs niveaux à la date $t$ ?
+2. Avec $\alpha=0{,}3$, puis $\alpha=0{,}05$, que reste-t-il de l'écart après 20 dates ?
+3. Quel conseil en tirer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(1-\alpha)^t(\ell_0-\ell'_0)$.
+2. $0{,}08$ % ; 36 %.
+3. Pour un petit $\alpha$ et une série courte, le départ compte beaucoup : on l'estime, ou l'on prend la moyenne des premières valeurs, et on le dit.
+:::
+
+::: {#exr-securite}
+## Le stock de sécurité
+
+Le délai de livraison est de $L$ mois. La demande suit le modèle du lissage simple, de niveau $\ell_n$.
+
+1. Montrer que l'erreur sur la demande totale des $L$ mois a pour variance $\sigma^2\sum_{j=0}^{L-1}(1+j\alpha)^2$.
+2. Pour $L=3$, $\alpha=0{,}2$, $\sigma=40$, calculer l'écart-type. Comparer à $\sigma\sqrt L$.
+3. Quel stock prévoir pour ne manquer qu'une fois sur 20, si $\ell_n=300$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le choc $\varepsilon_{n+i}$ compte une fois dans son mois, et $\alpha$ fois dans chacun des $L-i$ mois suivants : son poids est $1+(L-i)\alpha$.
+2. $40\sqrt{1+1{,}44+1{,}96}=83{,}9$, contre $69{,}3$. La formule usuelle sous-estime le risque.
+3. $900+1{,}645\times83{,}9=1\,038$ unités.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un $\alpha$ proche de 1 donne une prévision très lisse.
+2. Le lissage simple prévoit la même valeur à tout horizon.
+3. Sur une série qui monte, le lissage simple prévoit en moyenne trop bas.
+4. Le lissage exige de garder toutes les données passées.
+5. La pente amortie donne une prévision plate à long terme.
+6. Toute méthode de lissage est un cas particulier d'ARIMA.
+7. La marge du lissage simple est la même à un mois et à un an.
+8. Un bon résultat sur deux années cachées suffit pour choisir une méthode.
+
+**Corrigé.** 1. Faux : très nerveuse. 2. Vrai. 3. Vrai, de $\frac b\alpha$. 4. Faux : un seul nombre. 5. Vrai. 6. Faux : pas les versions multiplicatives. 7. Faux : elle grandit. 8. Faux : c'est un seul tirage.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On observe $x=(10\,;14\,;12\,;18\,;16)$. On part de $\ell_0=10$, avec $\alpha=0{,}25$.
+
+1. Calculer les cinq prévisions à un pas et les cinq erreurs. (6 points)
+2. Calculer l'EAM, et la comparer à celle de la prévision naïve, dont la première prévision est aussi 10. (6 points)
+3. Prévoir $x_6$ et $x_{12}$. (3 points)
+4. Les erreurs du lissage sont presque toutes du même signe. Que proposer ? (5 points)
+
+**Corrigé.** 1. Prévisions : $10$ ; $10$ ; $11$ ; $11{,}25$ ; $12{,}94$. Erreurs : $0$ ; $4$ ; $1$ ; $6{,}75$ ; $3{,}06$. 2. $2{,}96$ ; naïve : $\frac{0+4+2+6+2}5=2{,}8$. Le lissage fait un peu moins bien. 3. $\ell_5=12{,}94+0{,}77=13{,}7$ pour les deux. 4. La série monte : il faut une pente (Holt). Cinq valeurs ne permettent pas de la régler sérieusement.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $M_t=M_{t-1}+u_t$ et $X_t=M_t+w_t$, bruits blancs non corrélés, $\sigma_u^2=4$ et $\sigma_w^2=3$.
+
+1. Calculer $\rho(1)$ pour $\nabla X_t$. (3 points)
+2. Trouver $\theta$, puis $\alpha$. (3 points)
+3. Que devient $\alpha$ si l'instrument de mesure est deux fois moins précis en écart-type ? (2 points)
+
+**Exercice 2 (6 points).** Lissage de Holt : $\ell=500$, $b=20$, $\alpha=0{,}5$, $\beta=0{,}2$. On observe 530.
+
+1. Mettre à jour le niveau et la pente. Prévoir à $h=1$ et $h=4$. (4 points)
+2. Refaire la prévision à $h=4$, à partir du même niveau et de la même pente, avec un frein $\phi=0{,}5$. (2 points)
+
+**Exercice 3 (6 points).** Une pharmacie lisse la demande mensuelle d'un médicament : $\ell_n=500$, $\alpha=0{,}2$, $\sigma=30$. La livraison prend deux mois.
+
+1. Exprimer l'erreur sur la demande totale des deux mois. (3 points)
+2. Quel stock garantit 95 % de service ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\frac{-3}{4+6}=-0{,}3$. 2. $0{,}3\theta^2+\theta+0{,}3=0$ : $\theta=\frac{-1+0{,}8}{0{,}6}=-\frac13$, $\alpha=\frac23$. 3. $\sigma_w^2=12$, $q=\frac13$ : $\alpha=\frac{\sqrt{1/9+4/3}-1/3}2=0{,}43$. On croit moins la dernière mesure.
+
+*Exercice 2.* 1. Prévision 520, $e=10$ ; $\ell=525$, $b=20+0{,}1\times10=21$ ; $546$ et $609$. 2. $0{,}5+0{,}25+0{,}125+0{,}0625=0{,}9375$ : $525+19{,}7=544{,}7$.
+
+*Exercice 3.* 1. $(1+\alpha)\varepsilon_{n+1}+\varepsilon_{n+2}$, de variance $900\times(1{,}44+1)=2\,196$. 2. $1\,000+1{,}645\times46{,}9=1\,077$ boîtes.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : prolonger la croissance ? {.unnumbered}
+
+On prévoit le logarithme du PIB américain, multiplié par 100, avec cinq méthodes. **Naïve** : la dernière valeur. **Droite moyenne** : la dernière valeur, plus la croissance moyenne depuis 1950. **Holt** et **Holt amorti** : boutons réglés à chaque date. **Moyenne** : celle des trois méthodes qui ont une pente. L'origine glisse de 1969 à 2000. REQM, en points de pourcentage :
+
+| Méthode | $h=1$ | $h=4$ | $h=12$ |
+|:--|:-:|:-:|:-:|
+| Naïve | 1,18 | 3,87 | 10,10 |
+| Droite moyenne | 0,90 | **2,38** | **4,46** |
+| Holt | 0,92 | 2,96 | 8,51 |
+| Holt amorti | 0,91 | 2,87 | 8,35 |
+| Moyenne | **0,87** | 2,46 | 5,85 |
+
+: {tbl-colwidths="[40,20,20,20]"}
+
+Sur toute la période, le réglage de Holt donne $\hat\alpha=1$ et $\hat\beta=0{,}33$ ; celui de Holt amorti $\hat\alpha=1$, $\hat\beta=0{,}49$ et $\hat\phi=0{,}85$.
+
+1. Que signifie $\hat\alpha=1$ ? Quel lien avec le chapitre 5 ?
+2. Quelle méthode gagne à un trimestre ? L'écart est-il grand ?
+3. À trois ans, Holt se trompe presque deux fois plus que la droite moyenne. Expliquer.
+4. Avec $\hat\phi=0{,}85$, vers quel multiple de la dernière pente la prévision tend-elle ? Pourquoi le frein ne sauve-t-il pas la méthode ?
+5. La pente amortie a pourtant bonne réputation. Que conclure ?
+6. Le directeur du plan demande une prévision du PIB à trois ans. Que lui remettre ?
+
+**Corrigé.**
+
+1. Le niveau est la dernière valeur observée : aucun bruit à filtrer. C'est la racine unitaire du chapitre 5, avec une pente locale en plus.
+2. La moyenne des trois, puis la droite moyenne. Les quatre méthodes avec pente sont très proches : de $0{,}87$ à $0{,}92$.
+3. Holt prolonge la pente **récente**. En pleine récession, il prévoit trois ans de récession ; en pleine reprise, trois ans de reprise. Or la croissance revient vite vers sa moyenne.
+4. $\frac{0{,}85}{0{,}15}=5{,}7$ fois la dernière pente. Après une récession, la prévision devient plate, **trop basse** : le frein ramène la croissance vers **zéro**, pas vers sa moyenne de $0{,}86$ point par trimestre.
+5. Aucune méthode n'est bonne partout. La pente amortie convient aux ventes qui s'essoufflent, pas à une économie qui croît toujours au même rythme moyen.
+6. La droite moyenne, ou la moyenne des méthodes, avec une marge tirée des erreurs passées : environ $\pm9$ points à trois ans, soit deux fois $4{,}5$.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+y <- 100 * log(read.csv("donnees/pib_usa.csv")$pib); N <- length(y); H <- c(1, 4, 12)
+holt <- function(x, a, b, phi, h = 0) {     # h = 0 : somme des carres des erreurs
+  l <- x[2]; p <- x[2] - x[1]; s <- 0
+  for (t in 3:length(x)) {
+    e <- x[t] - l - phi * p; s <- s + e^2
+    l <- l + phi * p + a * e; p <- phi * p + a * b * e
+  }
+  if (h == 0) s else l + p * cumsum(phi^(1:h))
+}
+regler <- function(x, amorti) {             # plogis garde les boutons entre 0 et 1
+  g <- function(u) c(plogis(u[1:2]), if (amorti) plogis(u[3]) else 1)
+  perte <- function(u) do.call(holt, c(list(x), as.list(g(u))))
+  o <- optim(c(2, -1, if (amorti) 1.5), perte)
+  g(o$par)
+}
+prevoir <- function(x, amorti) do.call(holt, c(list(x), as.list(regler(x, amorti)), 12))
+round(rbind(holt = regler(y, FALSE), amorti = regler(y, TRUE)), 2)
+E <- array(NA, c(N, 3, 5))
+for (i in 80:(N - 1)) {
+  z <- y[1:i]; droite <- z[i] + mean(diff(z)) * (1:12)
+  p <- cbind(naive = z[i], droite, holt = prevoir(z, FALSE), amorti = prevoir(z, TRUE))
+  p <- cbind(p, moyenne = rowMeans(p[, 2:4]))
+  for (k in 1:3) if (i + H[k] <= N) E[i + H[k], k, ] <- y[i + H[k]] - p[H[k], ]
+}
+r <- t(apply(E, 2:3, function(v) sqrt(mean(v^2, na.rm = TRUE))))
+dimnames(r) <- list(colnames(p), paste("h =", H)); round(r, 2)
+#>        [,1] [,2] [,3]
+#> holt      1 0.33 1.00
+#> amorti    1 0.49 0.85
+#>         h = 1 h = 4 h = 12
+#> naive    1.18  3.87  10.10
+#> droite   0.90  2.38   4.46
+#> holt     0.92  2.96   8.51
+#> amorti   0.91  2.87   8.35
+#> moyenne  0.87  2.46   5.85
+```
