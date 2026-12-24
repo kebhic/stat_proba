@@ -1,0 +1,780 @@
+# Vecteur gaussien {#sec-gaussien}
+
+Un père mesure 1 m 90. Quelle taille son fils aura-t-il, une fois adulte ?
+
+En 1886, Francis Galton avait mesuré assez de familles pour répondre. Ses carnets ont été retrouvés et publiés : on y trouve 481 fils adultes, issus de 179 familles [@hanley2004]. Voici leurs tailles, converties en centimètres.
+
+::: {#fig-tailles}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.72\linewidth,height=86mm,xmin=156,xmax=201,ymin=151,ymax=203,xtick={160,170,...,200},ytick={160,170,...,200},xlabel={taille du père (cm)},ylabel={taille du fils (cm)},clip=false]
+\addplot[only marks,mark=*,mark size=.9pt,bleu,opacity=.5]coordinates{(199.4,185.7)(191.6,186.5)(192.4,184.4)(190.7,180.1)(190.7,178.6)(190.0,174.4)(189.9,183.5)(190.9,175.6)(190.0,172.3)(188.4,194.2)(188.2,187.5)(187.6,185.4)(188.3,185.4)(187.5,188.4)(187.6,177.7)(185.5,180.1)(185.3,173.2)(185.3,170.2)(186.0,180.0)(185.9,178.9)(185.2,183.4)(184.9,179.5)(185.8,178.8)(184.9,178.0)(185.7,175.7)(184.8,188.2)(185.8,186.0)(185.0,181.3)(185.8,158.3)(184.4,185.8)(184.6,185.5)(185.1,184.9)(183.1,185.5)(182.6,185.3)(183.5,180.8)(183.2,188.5)(183.3,179.3)(182.8,176.5)(182.5,179.2)(182.7,179.4)(183.3,175.9)(183.3,174.8)(183.2,170.6)(183.3,185.4)(182.9,170.2)(183.8,180.8)(184.8,177.5)(184.7,177.4)(182.4,188.3)(183.3,182.5)(183.4,175.2)(182.5,182.7)(182.4,181.9)(182.6,181.8)(182.9,177.3)(180.4,198.7)(179.9,188.6)(179.8,185.5)(179.9,183.5)(180.4,186.3)(180.5,185.3)(180.0,175.7)(180.8,178.1)(180.7,177.3)(180.0,175.4)(179.8,174.1)(180.8,180.1)(180.5,192.6)(180.7,183.4)(180.7,180.2)(180.1,167.1)(182.5,179.6)(180.4,183.2)(180.0,183.2)(180.0,180.6)(179.7,175.2)(181.3,184.8)(181.3,174.5)(181.4,171.5)(180.5,173.0)(180.1,173.2)(182.3,182.9)(182.6,180.7)(182.2,178.8)(180.3,172.8)(180.8,173.2)(179.8,172.7)(182.1,182.8)(181.9,180.0)(182.0,177.4)(180.0,185.1)(179.9,180.5)(180.7,169.8)(179.9,180.2)(180.1,178.0)(179.8,177.9)(180.3,162.1)(180.2,180.1)(179.8,180.1)(180.5,178.3)(180.8,180.6)(180.2,177.4)(180.5,183.0)(180.7,178.8)(180.5,178.6)(180.1,177.7)(180.7,178.9)(180.4,178.4)(180.8,175.3)(180.0,175.4)(180.7,167.7)(180.6,181.3)(180.0,174.9)(177.3,180.3)(178.1,177.6)(178.3,175.1)(177.7,178.2)(178.0,174.5)(177.5,190.0)(177.4,177.4)(177.7,175.1)(177.9,185.1)(178.0,183.4)(178.2,183.0)(177.5,169.2)(179.5,182.4)(179.5,178.8)(178.7,174.9)(179.4,174.0)(177.3,185.5)(178.2,183.2)(177.3,178.6)(177.8,165.3)(178.3,165.4)(178.0,170.7)(177.7,164.7)(177.3,177.6)(178.2,177.9)(177.3,201.2)(178.2,190.0)(178.1,179.9)(177.3,185.3)(178.0,183.9)(177.7,175.7)(177.3,175.5)(177.6,182.4)(178.1,178.0)(177.8,174.5)(177.7,179.8)(177.2,177.3)(177.3,172.2)(177.9,170.1)(178.0,167.6)(178.1,165.3)(177.2,177.3)(178.0,173.1)(178.2,168.9)(177.9,182.5)(177.6,178.2)(179.2,188.4)(179.2,177.0)(178.8,175.3)(179.6,173.0)(178.6,172.4)(178.9,172.9)(177.5,173.1)(178.2,180.2)(177.5,177.5)(177.5,177.8)(177.9,178.3)(177.8,176.6)(177.5,174.6)(177.8,177.4)(177.5,170.5)(177.5,167.0)(179.2,178.2)(179.2,174.2)(179.0,184.6)(179.5,175.7)(179.3,170.6)(178.2,180.0)(177.3,171.9)(177.7,172.2)(178.2,170.6)(177.9,177.3)(178.2,168.9)(178.6,182.5)(178.7,178.2)(179.6,177.0)(178.9,176.6)(179.2,172.5)(178.0,179.1)(178.1,176.9)(178.5,175.2)(178.1,165.5)(179.3,182.9)(179.4,183.0)(177.3,180.3)(177.6,170.3)(178.2,170.7)(178.4,164.2)(177.7,181.7)(177.3,164.3)(177.9,182.4)(178.3,167.9)(175.9,190.0)(175.2,179.8)(175.8,177.4)(175.6,185.6)(175.4,182.9)(175.2,182.5)(175.4,181.4)(175.6,181.0)(175.2,180.5)(174.9,177.7)(175.6,190.8)(175.6,188.6)(175.2,183.4)(175.6,174.3)(175.1,177.3)(175.6,173.5)(175.5,172.1)(174.9,185.3)(175.7,180.1)(175.8,179.6)(175.6,178.9)(175.2,170.8)(175.4,167.7)(176.6,178.7)(177.1,171.5)(175.5,180.7)(176.5,180.0)(177.0,179.9)(176.3,179.3)(176.4,179.2)(175.0,185.8)(175.7,182.8)(175.8,175.7)(175.5,175.0)(174.7,178.3)(175.8,174.1)(175.3,170.5)(176.4,176.8)(176.3,172.5)(176.5,151.8)(175.5,182.2)(176.3,168.9)(175.0,175.8)(175.7,182.6)(175.9,185.6)(175.0,177.9)(175.1,178.3)(175.4,162.1)(175.3,179.2)(175.7,170.7)(175.5,167.7)(175.3,178.7)(176.8,185.4)(176.4,183.2)(176.3,175.5)(175.1,185.0)(175.4,180.8)(174.9,179.9)(175.1,175.7)(176.4,182.8)(176.3,177.6)(176.6,172.1)(174.9,180.6)(174.9,177.9)(175.3,177.2)(175.0,175.7)(175.7,183.3)(174.9,173.0)(176.3,177.5)(176.1,177.0)(177.1,175.4)(175.8,172.3)(174.7,172.7)(175.8,171.4)(175.0,163.1)(175.5,159.8)(175.4,160.2)(174.8,179.2)(175.4,174.8)(174.9,167.0)(175.0,175.9)(174.6,180.7)(173.5,185.9)(173.7,179.7)(173.9,177.6)(173.8,175.1)(174.3,175.1)(174.4,174.7)(174.2,174.3)(173.6,174.5)(174.1,172.1)(173.6,173.2)(174.2,172.1)(173.5,168.7)(172.4,171.3)(172.8,167.0)(172.6,167.7)(172.1,182.1)(173.0,181.8)(172.4,179.5)(172.3,166.3)(172.5,182.8)(173.0,182.5)(174.5,176.1)(174.5,172.5)(174.2,167.8)(174.6,167.8)(174.0,182.5)(174.3,179.6)(174.2,174.5)(173.4,174.6)(174.4,172.2)(172.7,180.6)(173.1,172.5)(172.3,172.5)(172.3,170.2)(173.0,167.5)(172.7,159.6)(173.3,180.4)(173.2,180.5)(173.2,174.9)(172.8,174.1)(172.3,175.4)(172.7,170.7)(172.2,167.6)(172.1,179.5)(172.2,178.2)(173.0,173.2)(172.8,167.1)(173.0,167.0)(173.5,186.5)(174.0,177.3)(174.0,176.1)(172.4,170.7)(172.8,178.4)(173.0,172.6)(173.1,180.5)(172.4,172.5)(172.5,167.5)(173.2,166.9)(172.2,165.0)(172.3,170.6)(172.7,170.1)(173.0,168.0)(173.4,172.8)(172.2,178.3)(173.0,177.6)(173.0,174.9)(172.8,170.0)(173.7,166.3)(172.2,173.8)(174.4,172.4)(172.9,168.9)(172.5,173.5)(172.3,172.5)(173.1,162.0)(172.6,169.6)(172.2,162.6)(173.1,171.5)(172.5,170.7)(172.7,169.0)(173.8,175.6)(172.5,172.8)(172.6,165.0)(172.4,164.0)(172.7,162.7)(172.4,162.8)(173.2,160.2)(170.3,185.1)(170.3,184.4)(169.7,181.3)(170.2,180.1)(169.8,185.9)(170.6,179.9)(170.2,180.2)(170.7,177.5)(169.8,175.0)(169.6,177.4)(170.7,170.8)(170.7,177.5)(170.0,175.5)(169.7,178.2)(169.8,171.5)(170.0,164.8)(171.2,179.8)(171.3,175.6)(170.0,181.5)(170.0,177.4)(170.6,170.3)(170.5,170.2)(170.3,180.2)(170.2,178.4)(170.0,175.6)(169.7,174.3)(169.8,172.7)(170.0,169.7)(170.1,166.4)(170.5,174.8)(170.1,173.3)(171.4,177.7)(171.4,176.0)(171.9,174.9)(171.6,173.6)(170.3,169.7)(167.2,179.3)(167.1,179.1)(167.7,170.5)(168.0,167.9)(167.7,167.5)(167.8,182.6)(167.3,164.8)(167.3,164.9)(167.8,168.2)(167.7,165.6)(167.6,183.0)(167.6,172.2)(169.2,174.2)(168.7,173.4)(168.7,168.9)(168.6,163.5)(167.7,183.0)(167.7,180.1)(167.3,170.2)(167.3,177.4)(169.1,170.6)(168.4,170.7)(168.7,164.9)(168.9,178.1)(169.1,172.3)(167.8,177.7)(168.0,173.3)(168.2,170.4)(167.5,165.4)(168.1,165.0)(167.2,172.4)(167.4,170.0)(167.6,168.6)(167.7,167.2)(167.7,166.6)(167.7,166.1)(167.7,165.0)(165.6,168.5)(164.9,167.5)(164.9,167.4)(165.2,159.4)(165.0,170.1)(165.5,168.1)(165.5,165.5)(165.7,175.9)(165.3,172.2)(165.5,172.7)(164.5,179.2)(165.2,176.1)(165.7,175.7)(165.6,172.2)(165.0,172.4)(165.5,169.8)(165.2,169.9)(164.7,178.2)(165.0,168.1)(164.5,168.1)(166.8,180.3)(166.4,180.0)(166.4,175.6)(166.6,172.8)(166.0,172.4)(167.0,170.1)(166.3,170.1)(163.0,181.5)(162.7,172.6)(162.3,178.9)(162.3,173.1)(163.2,164.1)(162.6,167.7)(157.5,163.0)(158.4,168.4)};
+\addplot[encre,line width=.9pt]coordinates{(182.50,178.94)(182.47,179.55)(182.39,180.14)(182.26,180.70)(182.08,181.22)(181.85,181.69)(181.58,182.13)(181.25,182.51)(180.89,182.85)(180.48,183.13)(180.04,183.36)(179.56,183.53)(179.05,183.64)(178.52,183.69)(177.97,183.68)(177.39,183.61)(176.81,183.49)(176.21,183.30)(175.61,183.06)(175.01,182.77)(174.41,182.42)(173.83,182.02)(173.25,181.57)(172.70,181.08)(172.17,180.56)(171.66,179.99)(171.18,179.40)(170.74,178.77)(170.33,178.13)(169.97,177.46)(169.64,176.79)(169.37,176.11)(169.14,175.42)(168.96,174.74)(168.83,174.07)(168.75,173.41)(168.72,172.77)(168.75,172.16)(168.83,171.57)(168.96,171.01)(169.14,170.49)(169.37,170.01)(169.64,169.58)(169.97,169.20)(170.33,168.86)(170.74,168.58)(171.18,168.35)(171.66,168.18)(172.17,168.07)(172.70,168.02)(173.25,168.03)(173.83,168.09)(174.41,168.22)(175.01,168.40)(175.61,168.65)(176.21,168.94)(176.81,169.29)(177.39,169.69)(177.97,170.14)(178.52,170.62)(179.05,171.15)(179.56,171.72)(180.04,172.31)(180.48,172.94)(180.89,173.58)(181.25,174.24)(181.58,174.92)(181.85,175.60)(182.08,176.29)(182.26,176.97)(182.39,177.64)(182.47,178.30)(182.50,178.94)};
+\addplot[encre,line width=.9pt]coordinates{(189.93,182.26)(189.88,183.54)(189.71,184.77)(189.44,185.92)(189.07,187.00)(188.59,188.00)(188.01,188.90)(187.34,189.70)(186.58,190.40)(185.74,190.98)(184.82,191.45)(183.82,191.81)(182.77,192.04)(181.66,192.15)(180.51,192.13)(179.32,191.99)(178.10,191.73)(176.86,191.34)(175.61,190.84)(174.36,190.23)(173.12,189.50)(171.90,188.67)(170.71,187.75)(169.56,186.73)(168.45,185.63)(167.39,184.46)(166.40,183.22)(165.48,181.92)(164.64,180.58)(163.88,179.20)(163.21,177.80)(162.63,176.38)(162.15,174.96)(161.78,173.54)(161.50,172.15)(161.34,170.78)(161.29,169.45)(161.34,168.16)(161.50,166.94)(161.78,165.79)(162.15,164.71)(162.63,163.71)(163.21,162.81)(163.88,162.01)(164.64,161.31)(165.48,160.73)(166.40,160.25)(167.39,159.90)(168.45,159.67)(169.56,159.56)(170.71,159.58)(171.90,159.72)(173.12,159.98)(174.36,160.37)(175.61,160.87)(176.86,161.48)(178.10,162.21)(179.32,163.04)(180.51,163.96)(181.66,164.98)(182.77,166.08)(183.82,167.25)(184.82,168.49)(185.74,169.79)(186.58,171.13)(187.34,172.51)(188.01,173.91)(188.59,175.33)(189.07,176.75)(189.44,178.17)(189.71,179.56)(189.88,180.93)(189.93,182.26)};
+\addplot[orange2,line width=1.6pt,domain=158:198]{175.854+.4474*(x-175.61)};
+\addplot[gris,line width=.9pt,densely dashed,domain=158:198]{175.854+(x-175.61)};
+\node[font=\small,orange2,anchor=west]at(axis cs:198.4,185.9){prévision};
+\node[font=\small,gris,anchor=south west]at(axis cs:196.5,198.5){fils $=$ père};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les 481 fils et leurs pères. Les deux ellipses doivent contenir 50 % et 95 % des points ; elles en contiennent 54 % et 95 %.
+:::
+
+La réponse est 182 cm : plus que la moyenne ($175{,}9$), mais moins que le père. Galton appela cela une « régression vers la médiocrité » ; le mot *régression* vient de là.
+
+Deux choses frappent sur ce dessin. Les points remplissent des **ellipses**. Et la prévision suit une **droite**. Ce sont les deux signatures d'une même loi : la loi normale à plusieurs variables. C'est la seule que l'on sache entièrement calculer, et la moitié de l'économétrie repose sur elle.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Densité}\\des ellipses};
+\node[b](s) at (0,0){\textbf{Transformer}\\toujours gaussien};
+\node[b](r) at (5,0){\textbf{Indépendance}\\covariance nulle};
+\node[b](m) at (5,-2.2){\textbf{Conditionner}\\une droite};
+\node[b](p) at (0,-2.2){\textbf{Précision}\\les liens directs};
+\node[b](t) at (-5,-2.2){\textbf{Fusionner}\\croire et mesurer};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Tout se calcule avec un vecteur et une matrice.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="des tailles aux fusées"}
+**1886.** Galton trace à la main les courbes d'égale fréquence de son tableau de tailles : des ellipses. Il demande à un mathématicien, J. D. Hamilton Dickson, de les expliquer ; Dickson trouve la formule de la loi normale à deux variables [@pearson_galton].
+
+**1936.** Prasanta Mahalanobis, à Calcutta, propose une distance qui tient compte des covariances [@mahalanobis1936].
+
+**1960.** Rudolf Kalman publie une méthode pour suivre un état caché à partir de mesures bruitées [@kalman1960]. Neuf ans plus tard, l'ordinateur qui guide la descente d'Apollo 11 vers la Lune l'utilise [@kalman_siam].
+
+**1972.** Arthur Dempster simplifie les matrices de covariance en mettant des zéros dans leur **inverse** : chaque zéro est un lien direct absent [@dempster1972].
+:::
+
+```{=latex}
+\begin{portrait}{grand savant, mauvaise cause}{FG}{\textbf{Francis Galton}\\1822–1911\\[3pt]Birmingham, Londres}\tcblower
+```
+
+Cousin de Darwin, Galton explore l'Afrique australe, dessine des cartes météorologiques, invente le mot « anticyclone » et montre que les empreintes digitales ne changent pas avec l'âge. Il découvre la régression sur des pois, puis sur des familles, et invente la corrélation. Il est aussi le fondateur de l'**eugénisme** : il croyait le génie héréditaire, et voulait sélectionner les êtres humains [@mactutor_galton]. Cette doctrine a servi à justifier des crimes au XX^e^ siècle. Ses outils sont restés ; ses conclusions, non.
+
+**Dans ce chapitre.** Les tailles, et le retour vers la moyenne. L'[exercice @exr-radars] montre que ce retour n'a besoin d'aucune hérédité.
+
+```{=latex}
+\end{portrait}
+```
+
+## La loi {#sec-loigauss}
+
+### Transformer des hasards indépendants
+
+Au chapitre 4, on a fabriqué des variables liées en mélangeant des variables indépendantes. C'est la définition.
+
+::: {#def-gaussien}
+## Vecteur gaussien
+
+Soit $Z=(Z_1,\dots,Z_n)^\top$, où les $Z_i$ sont indépendantes et de loi $\mathcal N(0,1)$. Un vecteur $X$ est **gaussien** (non dégénéré) s'il a la même loi que $m+AZ$, où $m$ est un vecteur et $A$ une matrice carrée inversible. Son espérance est $m$, sa matrice de covariance est $\Sigma=AA^\top$. On note $X\sim\mathcal N_n(m,\Sigma)$.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#thm-densitegauss}
+## Densité
+
+Si $X\sim\mathcal N_n(m,\Sigma)$, sa densité est
+$$f(x)=\frac1{(2\pi)^{n/2}\sqrt{\det\Sigma}}\exp\left(-\frac12(x-m)^\top\Sigma^{-1}(x-m)\right).$$
+La loi ne dépend donc que de $m$ et de $\Sigma$.
+:::
+
+::: {.proof}
+La densité de $Z$ est $(2\pi)^{-n/2}e^{-z^\top z/2}$. On change de variables : $z=A^{-1}(x-m)$, de jacobien $\frac1{\det A}$. Alors $z^\top z=(x-m)^\top(A^{-1})^\top A^{-1}(x-m)=(x-m)^\top\Sigma^{-1}(x-m)$, et $\det\Sigma=(\det A)^2$.
+:::
+
+Des moyennes et des covariances : il n'y a **rien d'autre** à connaître. C'est la force de cette loi, et sa limite.
+
+### Des ellipses et une distance
+
+La densité est constante là où $d^2(x)=(x-m)^\top\Sigma^{-1}(x-m)$ est constant : ce sont des ellipses de centre $m$. Leurs axes sont les directions principales du chapitre 4.
+
+::: {#def-mahalanobis}
+## Distance de Mahalanobis
+
+Le nombre $d(x)=\sqrt{(x-m)^\top\Sigma^{-1}(x-m)}$ est la **distance de Mahalanobis** de $x$ au centre $m$.
+:::
+
+En dimension 1, c'est $\frac{|x-m|}\sigma$ : un nombre d'écarts-types. En dimension supérieure, elle corrige les liens entre les variables.
+
+::: {#prp-ellipse}
+## La probabilité d'une ellipse
+
+Si $X\sim\mathcal N_n(m,\Sigma)$, alors $d^2(X)$ suit la loi gamma de forme $\frac n2$ et de taux $\frac12$, appelée loi du **khi-deux à $n$ degrés de liberté**. Pour $n=2$, $P\big(d^2(X)>c\big)=e^{-c/2}$.
+:::
+
+::: {.proof}
+$d^2(X)=Z^\top Z=Z_1^2+\dots+Z_n^2$ : une somme de $n$ variables gamma de forme $\frac12$ ([propositions @prp-gamma] et [-@prp-stables]). Pour $n=2$, c'est une loi exponentielle de paramètre $\frac12$.
+:::
+
+Pour deux variables, l'ellipse qui contient 95 % de la probabilité est donc $d^2\le-2\ln0{,}05\approx5{,}99$. Celle de 50 % : $d^2\le1{,}39$.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-silhouette}
+## Ni très grand, ni très léger, mais étrange
+
+Dans une population adulte, la taille et le poids suivent une loi normale de moyennes 170 cm et 68 kg, d'écarts-types 7 et 10, et de corrélation $0{,}6$ (exemple construit). Une fiche indique 184 cm et 53 kg. Est-ce plausible ?
+:::
+
+**Résolution.** Séparément : $z_1=\frac{14}7=2$ et $z_2=\frac{-15}{10}=-1{,}5$. Rien d'alarmant. Ensemble, avec des variables réduites :
+$$d^2=\frac{z_1^2-2\rho z_1z_2+z_2^2}{1-\rho^2}=\frac{4+3{,}6+2{,}25}{0{,}64}\approx15{,}4.$$
+La probabilité d'être aussi loin est $e^{-7{,}7}\approx0{,}0005$. La fiche est à vérifier. C'est le principe de la **détection d'anomalies** : une banque ne cherche pas une dépense trop forte, mais une combinaison inhabituelle.
+
+## Rester gaussien {#sec-stabilite}
+
+::: {#thm-stabilite}
+## Transformations linéaires
+
+Soit $X\sim\mathcal N_n(m,\Sigma)$, et $B$ une matrice de taille $p\times n$ dont les $p$ lignes sont linéairement indépendantes. Alors $BX+c\sim\mathcal N_p(Bm+c,\,B\Sigma B^\top)$. En particulier, tout sous-vecteur de $X$ est gaussien, et toute combinaison $a^\top X$ avec $a\ne0$ suit une loi normale.
+:::
+
+::: {.proof}
+*Étape 1.* Si $O$ est une matrice orthogonale, $OZ$ a la même loi que $Z$, car $z^\top z$ et le volume ne changent pas. *Étape 2.* Les premières composantes. Toute matrice inversible s'écrit $A=LO$, avec $L$ triangulaire inférieure et $O$ orthogonale (algorithme de Gram-Schmidt sur les lignes). Donc $m+AZ$ a la même loi que $m+LZ$, dont les $p$ premières composantes ne dépendent que de $Z_1,\dots,Z_p$ : elles forment un vecteur gaussien. *Étape 3.* On complète $B$ par des lignes pour obtenir une matrice inversible $C$. $CX$ est gaussien par définition, et $BX$ est formé de ses $p$ premières composantes.
+:::
+
+::: {#thm-nonliees}
+## Non corrélées, donc indépendantes
+
+Soit $(X,Y)$ un vecteur gaussien, où $X$ et $Y$ sont deux sous-vecteurs. Si toutes les covariances entre $X$ et $Y$ sont nulles, alors $X$ et $Y$ sont indépendants.
+:::
+
+::: {.proof}
+$\Sigma$ est formée de deux blocs diagonaux ; son inverse et son déterminant aussi. La densité est un produit d'une fonction de $x$ et d'une fonction de $y$.
+:::
+
+C'est une propriété **exceptionnelle** : en général, une covariance nulle ne suffit pas.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.attention titre="deux lois normales ne font pas un vecteur gaussien"}
+Soit $X$ de loi $\mathcal N(0,1)$, et $S$ un signe tiré à pile ou face, indépendant de $X$. On pose $Y=SX$. Alors $Y$ suit aussi $\mathcal N(0,1)$, et $\mathrm{Cov}(X,Y)=E(S)E(X^2)=0$. Pourtant $|X|=|Y|$ : les variables sont très liées. Le couple n'est pas gaussien, car $X+Y$ vaut exactement 0 une fois sur deux.
+
+L'hypothèse porte sur le **couple**, pas sur chaque variable. Regarder deux histogrammes en cloche ne suffit pas.
+:::
+
+## Prévoir : la régression linéaire {#sec-regression6}
+
+### Le théorème central du chapitre
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#thm-condgauss}
+## Lois conditionnelles
+
+Soit $(X,Y)$ un vecteur gaussien, d'espérances $m_X,m_Y$ et de covariances $\Sigma_{XX},\Sigma_{XY},\Sigma_{YX},\Sigma_{YY}$. Sachant $X=x$, $Y$ est gaussien, avec
+$$E(Y\mid X=x)=m_Y+\Sigma_{YX}\Sigma_{XX}^{-1}(x-m_X),\qquad V(Y\mid X=x)=\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}.$$
+:::
+
+::: {.proof}
+Soit $E=Y-m_Y-\Sigma_{YX}\Sigma_{XX}^{-1}(X-m_X)$. Le vecteur $(X,E)$ est une transformation linéaire inversible de $(X,Y)$ : il est gaussien. Or la covariance de $E$ et de $X$ est $\Sigma_{YX}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XX}=0$. Donc $E$ est **indépendant** de $X$ ([théorème @thm-nonliees]). Fixer $X=x$ ne change pas la loi de $E$ : $Y$ est la somme d'une constante, qui dépend de $x$, et de $E$. Sa variance se calcule avec $V(E)=\mathrm{Cov}(E,Y)$.
+:::
+
+Pour deux variables :
+$$E(Y\mid X=x)=m_Y+\rho\,\frac{\sigma_Y}{\sigma_X}(x-m_X),\qquad V(Y\mid X=x)=\sigma_Y^2(1-\rho^2).$$
+
+Trois hypothèses classiques de l'économétrie sont ainsi **démontrées** dans le cas gaussien : la régression est une **droite** ; la variance de l'erreur est **constante** ; l'erreur est **indépendante** des variables explicatives. La meilleure prévision linéaire du chapitre 4 est alors la meilleure prévision tout court.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exm-main6}
+## Un calcul à la main
+
+Les notes de deux examens suivent la loi $\mathcal N_2$ de moyennes 10 et 12, et de matrice de covariance $\begin{pmatrix}4&3\\3&9\end{pmatrix}$. Un étudiant a eu 14 au premier. Donner la loi de sa seconde note, et la probabilité qu'elle dépasse 17.
+:::
+
+**Résolution.** Espérance : $12+\frac34(14-10)=15$. Variance : $9-\frac{3^2}4=6{,}75$, soit un écart-type de $2{,}6$. $P(Y>17)=1-\Phi\left(\frac2{2{,}6}\right)\approx1-\Phi(0{,}77)\approx0{,}22$. Sans la première note, on aurait dit $1-\Phi\left(\frac53\right)\approx0{,}05$.
+
+### Le retour vers la moyenne
+
+Écrivons la droite avec des variables réduites : si le père est à $z$ écarts-types de la moyenne, on prévoit le fils à $\rho z$. Comme $|\rho|<1$, la prévision est toujours **plus proche** de la moyenne.
+
+::: {#exm-pere}
+## Père et fils
+
+Pères : moyenne $175{,}6$ cm, écart-type $5{,}85$. Fils : $175{,}9$ et $6{,}66$. Corrélation : $0{,}393$.
+
+1. Donner la loi de la taille d'un fils dont le père mesure 190 cm.
+2. Un **fils** mesure 190 cm. Que dire de son père ?
+:::
+
+**Résolution.** *1.* Pente $0{,}393\times\frac{6{,}66}{5{,}85}\approx0{,}447$. Espérance : $175{,}9+0{,}447\times14{,}4\approx182{,}3$ cm. Écart-type : $6{,}66\sqrt{1-0{,}155}\approx6{,}1$ cm. *2.* Pente $0{,}393\times\frac{5{,}85}{6{,}66}\approx0{,}345$, et $175{,}6+0{,}345\times14{,}1\approx180{,}5$ cm. Les pères des hommes très grands sont, eux aussi, moins grands qu'eux !
+
+Le retour marche donc **dans les deux sens** : ce n'est pas une force qui rapproche les générations. L'écart-type des fils n'est pas plus petit que celui des pères. Pour être très grand, il faut de la chance en plus de l'hérédité ; et la chance ne se transmet pas.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+t <- read.csv("donnees/tailles.csv")
+round(rbind(moyenne = colMeans(t), ecart_type = sapply(t, sd)), 1); round(cor(t), 2)
+fils <- lm(fils ~ pere, t); inverse <- lm(pere ~ fils, t)
+round(c(fils = unname(predict(fils, data.frame(pere = 190))),
+        pere = unname(predict(inverse, data.frame(fils = 190)))), 1)
+# les trois signatures : moyennes sur une droite, ecart-type constant, ellipses
+classe <- cut(t$pere, c(160, 172, 176, 180, 200))
+round(cbind(pere = tapply(t$pere, classe, mean), fils = tapply(t$fils, classe, mean),
+            prevu = tapply(fitted(fils), classe, mean), ecart_type = tapply(t$fils, classe, sd)), 1)
+d2 <- mahalanobis(t[, c("pere", "fils")], colMeans(t[, c("pere", "fils")]), cov(t[, c("pere", "fils")]))
+round(c(dans_50 = mean(d2 < -2 * log(0.5)), dans_95 = mean(d2 < -2 * log(0.05))), 3)
+round(c(coef(lm(fils ~ pere + mere, t)), R2 = summary(lm(fils ~ pere + mere, t))$r.squared), 2)
+#>             pere  mere  fils
+#> moyenne    175.6 162.6 175.9
+#> ecart_type   5.9   5.9   6.7
+#>      pere mere fils
+#> pere 1.00 0.09 0.39
+#> mere 0.09 1.00 0.32
+#> fils 0.39 0.32 1.00
+#>  fils  pere
+#> 182.3 180.5
+#>            pere  fils prevu ecart_type
+#> (160,172] 167.8 173.2 172.4        5.6
+#> (172,176] 174.1 174.6 175.2        6.6
+#> (176,180] 177.9 176.4 176.9        6.6
+#> (180,200] 183.1 179.6 179.2        6.0
+#> dans_50 dans_95
+#>   0.536   0.952
+#> (Intercept)        pere        mere          R2
+#>       48.95        0.42        0.33        0.24
+```
+
+Le modèle est excellent. Avec la mère en plus, on n'explique encore que 24 % de la variance : il reste beaucoup d'inconnu. (Les frères d'une même famille se ressemblent : ces 481 fils apportent un peu moins d'information que 481 fils sans lien.)
+
+## Les liens directs : la matrice de précision {#sec-precision}
+
+La matrice $\Sigma$ dit qui **ressemble** à qui. Son inverse dit qui est lié **directement** à qui.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#prp-precision}
+## Lire $Q=\Sigma^{-1}$
+
+Soit $X\sim\mathcal N_n(m,\Sigma)$ et $Q=\Sigma^{-1}$, sa **matrice de précision**.
+
+1. Sachant toutes les autres variables, $X_i$ a pour variance $\dfrac1{Q_{ii}}$, et le coefficient de $X_j$ dans sa prévision est $-\dfrac{Q_{ij}}{Q_{ii}}$.
+2. La corrélation partielle de $X_i$ et $X_j$, sachant toutes les autres, est $-\dfrac{Q_{ij}}{\sqrt{Q_{ii}Q_{jj}}}$.
+3. $Q_{ij}=0$ si et seulement si $X_i$ et $X_j$ sont indépendantes **sachant toutes les autres**.
+:::
+
+::: {.proof}
+Prenons $m=0$. *Point 1.* À une constante près, $-2\ln f(x)=Q_{ii}x_i^2+2x_i\sum_{j\ne i}Q_{ij}x_j+\dots=Q_{ii}\left(x_i+\sum_{j\ne i}\frac{Q_{ij}}{Q_{ii}}x_j\right)^2+\dots$, où les points ne contiennent pas $x_i$. On reconnaît la densité normale annoncée. *Point 2.* De même, sachant les autres, $(X_i,X_j)$ est gaussien, et sa matrice de précision est $\begin{pmatrix}Q_{ii}&Q_{ij}\\Q_{ij}&Q_{jj}\end{pmatrix}$. Son inverse est proportionnelle à $\begin{pmatrix}Q_{jj}&-Q_{ij}\\-Q_{ij}&Q_{ii}\end{pmatrix}$, d'où la corrélation. *Point 3.* Une corrélation nulle équivaut ici à l'indépendance.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-chaine6}
+## Une chaîne
+
+Trois valeurs successives d'une série ont pour matrice de covariance $\Sigma=\begin{pmatrix}1&\rho&\rho^2\\\rho&1&\rho\\\rho^2&\rho&1\end{pmatrix}$, avec $0<\rho<1$. Vérifier que $Q=\dfrac1{1-\rho^2}\begin{pmatrix}1&-\rho&0\\-\rho&1+\rho^2&-\rho\\0&-\rho&1\end{pmatrix}$, et interpréter.
+:::
+
+**Résolution.** Première ligne de $\Sigma$ par première colonne de la matrice : $1-\rho^2$ ; par la deuxième : $-\rho+\rho(1+\rho^2)-\rho^3=0$ ; par la troisième : $-\rho^2+\rho^2=0$. Les autres lignes se vérifient de même. $X_1$ et $X_3$ sont corrélées ($\rho^2$), mais $Q_{13}=0$ : si l'on connaît le présent $X_2$, le passé $X_1$ n'apprend plus rien sur l'avenir $X_3$. C'est la propriété de **Markov**, celle du modèle autorégressif des séries temporelles.
+
+::: {#fig-reseau6}
+```{=latex}
+\begin{tikzpicture}[v/.style={circle,draw=encre,line width=.8pt,fill=peche,minimum size=15mm,font=\small},scale=.95]
+\begin{scope}
+\node[font=\sffamily\small\bfseries]at(2,3.95){Corrélations};
+\node[v](a)at(0,2.6){Paris};\node[v](b)at(4,2.6){Francfort};\node[v](c)at(0,0){Londres};\node[v](d)at(4,0){Zurich};
+\draw[bleu,line width=3.7pt](a)--node[above,font=\footnotesize,encre]{0,73}(b);\draw[bleu,line width=3.2pt](a)--node[left,font=\footnotesize,encre]{0,65}(c);\draw[bleu,line width=2.9pt](c)--node[below,font=\footnotesize,encre]{0,58}(d);\draw[bleu,line width=3.5pt](b)--node[right,font=\footnotesize,encre]{0,70}(d);\draw[bleu,line width=3.1pt](a)--node[pos=.27,fill=white,text=encre,inner sep=1.2pt,font=\footnotesize]{0,62}(d);\draw[bleu,line width=3.2pt](b)--node[pos=.27,fill=white,text=encre,inner sep=1.2pt,font=\footnotesize]{0,64}(c);
+\end{scope}
+\begin{scope}[xshift=82mm]
+\node[font=\sffamily\small\bfseries]at(2,3.95){Corrélations partielles};
+\node[v](a)at(0,2.6){Paris};\node[v](b)at(4,2.6){Francfort};\node[v](c)at(0,0){Londres};\node[v](d)at(4,0){Zurich};
+\draw[orange2,line width=3.6pt](a)--node[above,font=\footnotesize,encre]{0,44}(b);\draw[orange2,line width=2.5pt](a)--node[left,font=\footnotesize,encre]{0,31}(c);\draw[orange2,line width=1.5pt](c)--node[below,font=\footnotesize,encre]{0,19}(d);\draw[orange2,line width=3.3pt](b)--node[right,font=\footnotesize,encre]{0,41}(d);\draw[orange2,line width=1pt](a)--node[pos=.27,fill=white,text=encre,inner sep=1.2pt,font=\footnotesize]{0,13}(d);\draw[orange2,line width=1.6pt](b)--node[pos=.27,fill=white,text=encre,inner sep=1.2pt,font=\footnotesize]{0,20}(c);
+\end{scope}
+\end{tikzpicture}
+```
+
+Les quatre bourses du chapitre 4. À gauche, tout est lié à tout. À droite, on retire ce qui passe par les autres : Francfort apparaît comme le centre du réseau.
+:::
+
+## Croire et mesurer {#sec-fusion}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#prp-fusion}
+## Fusionner deux informations
+
+On croit que $\theta$ suit $\mathcal N(m_0,\tau^2)$. On en fait une mesure $X$ qui, sachant $\theta$, suit $\mathcal N(\theta,\sigma^2)$. Alors, sachant $X=x$, $\theta$ suit une loi normale dont
+$$\text{la précision est }\ \frac1{\tau^2}+\frac1{\sigma^2},\qquad\text{l'espérance est }\ m_0+K(x-m_0),\quad K=\frac{\tau^2}{\tau^2+\sigma^2}.$$
+:::
+
+::: {.proof}
+$(\theta,X)$ est gaussien, car $X=\theta+\varepsilon$ avec $\varepsilon$ indépendant de $\theta$. $V(X)=\tau^2+\sigma^2$ et $\mathrm{Cov}(\theta,X)=\tau^2$. Le [théorème @thm-condgauss] donne l'espérance, et la variance $\tau^2-\frac{\tau^4}{\tau^2+\sigma^2}=\frac{\tau^2\sigma^2}{\tau^2+\sigma^2}$, dont l'inverse est $\frac1{\sigma^2}+\frac1{\tau^2}$.
+:::
+
+Les **précisions s'ajoutent**. Le nombre $K$, entre 0 et 1, dit combien on écoute la mesure : beaucoup si l'on savait peu, peu si elle est bruitée.
+
+::: {#exm-fusion}
+## Un test de recrutement
+
+Le niveau réel des candidats suit $\mathcal N(100,15^2)$. Un test mesure ce niveau avec une erreur d'écart-type 10. Un candidat obtient 130. Que penser de son niveau ?
+:::
+
+**Résolution.** $K=\frac{225}{225+100}\approx0{,}69$. Espérance : $100+0{,}69\times30\approx120{,}8$. Variance : $225\times(1-0{,}69)\approx69$, soit un écart-type de $8{,}3$. Un score de 130 annonce un niveau d'environ 121 : c'est encore le retour vers la moyenne. Une partie des 30 points était de la chance.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {.application titre="le gaussien au cœur des modèles d'IA"}
+**La régression ridge.** Si l'on croit a priori que chaque coefficient est proche de 0, selon $\mathcal N(0,\tau^2)$, la meilleure estimation est celle de la régression ridge ([exercice @exr-ridge]). Pénaliser, c'est croire.
+
+**Les processus gaussiens.** On suppose gaussien le vecteur des valeurs d'une fonction en tous points. Le [théorème @thm-condgauss] prévoit alors les valeurs non observées, **avec leur incertitude**.
+
+**Les modèles de diffusion.** Ils ajoutent à une image un bruit gaussien, pas à pas, puis apprennent à le retirer. Les formules de chaque pas sont celles de la [proposition @prp-fusion].
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```python
+import numpy as np
+prix = np.loadtxt("donnees/indices.csv", delimiter=",", skiprows=1)
+r = 100 * np.diff(np.log(prix), axis=0); S = np.cov(r.T)
+Q = np.linalg.inv(S); e = np.sqrt(np.diag(Q))
+print("Correlations partielles (Francfort, Zurich, Paris, Londres)"); print((-Q / np.outer(e, e)).round(2) + 2 * np.eye(4))
+u = r - r.mean(axis=0); d2 = np.einsum("ij,jk,ik->i", u, Q, u)      # les bourses sont-elles gaussiennes ?
+print("Jours tres anormaux (seuil 1 sur 1000) : attendus %.1f, observes %d" % (len(d2) / 1000, (d2 > 18.47).sum()))
+rng = np.random.default_rng(1886)
+niveau = rng.normal(100, 15, 1_000_000); score = niveau + rng.normal(0, 10, niveau.size)
+k = np.abs(score - 130) < 0.5
+print("Test : score 130, niveau moyen %.1f, ecart-type %.1f" % (niveau[k].mean(), niveau[k].std()))
+#> Correlations partielles (Francfort, Zurich, Paris, Londres)
+#> [[1.   0.41 0.44 0.2 ]
+#>  [0.41 1.   0.13 0.19]
+#>  [0.44 0.13 1.   0.31]
+#>  [0.2  0.19 0.31 1.  ]]
+#> Jours tres anormaux (seuil 1 sur 1000) : attendus 1.9, observes 27
+#> Test : score 130, niveau moyen 120.6, ecart-type 8.3
+```
+
+Les bourses ne sont **pas** gaussiennes : on attendait deux jours très anormaux, on en compte 27. Les corrélations partielles gardent un sens, comme liens linéaires ; mais le point 3 de la [proposition @prp-precision] et les probabilités d'ellipses ne s'appliquent plus. Les tailles suivent le modèle ; les marchés, non. Le même calcul, sur deux jeux de données, donne donc deux verdicts : il faut toujours le faire.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Pour... | on... |
+|:--|:--|
+| prouver qu'un vecteur est gaussien | l'écrit $m+AZ$, ou comme transformée linéaire ([théorème @thm-stabilite]) |
+| trouver la loi d'une combinaison | calcule $a^\top m$ et $a^\top\Sigma a$ |
+| prouver l'indépendance | vérifie que le vecteur est gaussien, **puis** que la covariance est nulle ([théorème @thm-nonliees]) |
+| dire si un point est étrange | calcule $d^2$ et le compare au khi-deux ([proposition @prp-ellipse]) |
+| prévoir $Y$ avec $X$ | applique le [théorème @thm-condgauss] |
+| chercher les liens directs | inverse $\Sigma$ ([proposition @prp-precision]) |
+| combiner une croyance et une mesure | ajoute les précisions ([proposition @prp-fusion]) |
+
+: {tbl-colwidths="[36,64]"}
+
+::: {.retenir titre="ce que le gaussien permet, et ce qu'il cache"}
+Il se calcule **entièrement** avec $m$ et $\Sigma$. Tout y est droit, et les extrêmes y sont rares. Avant de l'utiliser, on regarde les **ellipses** et les **queues**.
+:::
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer
+
+::: {#exr-lire6}
+## Lire une matrice
+
+$(X,Y)$ est gaussien, centré, de matrice de covariance $\begin{pmatrix}1&0{,}6\\0{,}6&1\end{pmatrix}$.
+
+1. Donner la loi de $X+Y$ et $P(X+Y>2)$.
+2. Donner la loi de $Y$ sachant $X=1$, et $P(Y>1\mid X=1)$.
+3. Montrer que $Y-0{,}6X$ et $X$ sont indépendantes.
+:::
+
+**Solution.**
+
+1. $\mathcal N(0\,;3{,}2)$ ; $1-\Phi\left(\frac2{1{,}79}\right)\approx1-\Phi(1{,}12)\approx0{,}13$.
+2. $\mathcal N(0{,}6\,;0{,}64)$ ; $1-\Phi(0{,}5)\approx0{,}31$, contre $0{,}16$ sans information.
+3. Le couple $(X,\,Y-0{,}6X)$ est gaussien, et sa covariance est $0{,}6-0{,}6=0$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-scenario}
+## Un scénario de crise
+
+Deux rendements annuels (en %) sont gaussiens, de moyennes 8 et 5, d'écarts-types 10 et 5, et de corrélation $0{,}6$.
+
+1. Donner la loi du rendement d'un portefeuille à parts égales et la probabilité de perdre.
+2. Le second placement perd 5 %. Que devient la loi du premier ?
+:::
+
+**Solution.**
+
+1. Moyenne $6{,}5$ ; variance $\frac{100+25+2\times30}4=46{,}25$, écart-type $6{,}8$. $\Phi(-0{,}96)\approx0{,}17$.
+2. Pente $0{,}6\times\frac{10}5=1{,}2$ ; espérance $8+1{,}2\times(-10)=-4$ ; écart-type $10\sqrt{0{,}64}=8$. C'est ce que les banques appellent un **test de résistance** : on impose un choc, et l'on calcule la suite.
+
+::: {#exr-marche6}
+## Une marche au hasard
+
+$Z_1,Z_2,Z_3$ sont indépendantes, de loi $\mathcal N(0,1)$. On pose $X_1=Z_1$, $X_2=Z_1+Z_2$ et $X_3=Z_1+Z_2+Z_3$.
+
+1. Écrire la matrice de covariance de $(X_1,X_2,X_3)$.
+2. Vérifier que son inverse est $\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}$, et interpréter le zéro.
+3. Donner la loi de $X_2$ sachant $X_1=a$ et $X_3=b$.
+:::
+
+**Solution.**
+
+1. $\Sigma_{ij}=\min(i,j)$ : $\begin{pmatrix}1&1&1\\1&2&2\\1&2&3\end{pmatrix}$.
+2. Le produit donne l'identité. $X_1$ et $X_3$ sont indépendantes sachant $X_2$.
+3. D'après la [proposition @prp-precision] : variance $\frac12$, espérance $\frac{a+b}2$. Entre deux points connus, on prévoit le milieu.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-ellipse6}
+## Le plus loin n'est pas le plus étrange
+
+$(X,Y)$ est gaussien, centré, de matrice de covariance $\begin{pmatrix}5&2\\2&2\end{pmatrix}$.
+
+1. Calculer $d^2$ pour les points $(3,3)$ et $(3,-1)$. Lequel est le plus éloigné de l'origine ? Lequel est le plus étrange ?
+2. Sont-ils dans l'ellipse à 95 % ? Donner les longueurs de ses demi-axes.
+:::
+
+**Solution.**
+
+1. $\Sigma^{-1}=\frac16\begin{pmatrix}2&-2\\-2&5\end{pmatrix}$, donc $d^2=\frac{2x^2-4xy+5y^2}6$ : $\frac{27}6=4{,}5$ et $\frac{35}6\approx5{,}8$. Le premier est plus loin (distance $4{,}2$ contre $3{,}2$), le second plus étrange : il va contre la corrélation.
+2. Oui, tous deux ($d^2<5{,}99$). Demi-axes : $\sqrt{5{,}99\lambda}$, avec $\lambda=6$ et $1$ : $6{,}0$ et $2{,}4$.
+
+::: {#exr-thermometre}
+## Un nouveau thermomètre
+
+La météo annonce 20 degrés, avec un écart-type d'erreur de 2 degrés. Un thermomètre, d'écart-type 1, affiche 23.
+
+1. Donner la loi de la température.
+2. Un second thermomètre, indépendant et identique, affiche 22. Mettre à jour.
+:::
+
+**Solution.**
+
+1. Précisions $0{,}25$ et 1 : total $1{,}25$, variance $0{,}8$. Espérance $\frac{0{,}25\times20+23}{1{,}25}=22{,}4$.
+2. Précision $2{,}25$ ; espérance $\frac{1{,}25\times22{,}4+22}{2{,}25}\approx22{,}2$ ; écart-type $0{,}67$. L'ordre des mesures n'a pas d'importance.
+
+### Interpréter
+
+::: {#exr-radars}
+## Les radars miracles
+
+On installe des radars sur les 50 carrefours qui ont eu le plus d'accidents l'an dernier. L'année suivante, les accidents y baissent de 30 %. Le ministère se félicite.
+
+1. Quelle autre explication le chapitre propose-t-il ?
+2. Le nombre d'accidents d'un carrefour a une corrélation de $0{,}6$ d'une année à l'autre, avec la même moyenne et le même écart-type. Un carrefour était à 3 écarts-types au-dessus de la moyenne. Où l'attend-on **sans** radar ?
+3. Comment mesurer le véritable effet ?
+:::
+
+**Solution.**
+
+1. Le retour vers la moyenne : on a choisi les carrefours dans une mauvaise année.
+2. À $1{,}8$ écart-type : une forte baisse, sans rien faire.
+3. Parmi les carrefours dangereux, on tire au sort ceux qui reçoivent un radar, et l'on compare. Les autres baisseront aussi : la différence est l'effet du radar.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-reseau6}
+## Un réseau de secteurs
+
+On estime la matrice de précision des productions de quatre secteurs : agriculture (1), engrais (2), énergie (3), transport (4). Les seuls coefficients nuls sont $Q_{13}$ et $Q_{14}$.
+
+1. Dessiner le réseau des liens directs.
+2. L'agriculture et l'énergie peuvent-elles être corrélées ?
+3. Un zéro **estimé** est-il exactement nul ? Que faire ?
+:::
+
+**Solution.**
+
+1. 1–2, 2–3, 2–4, 3–4.
+2. Oui, par l'intermédiaire des engrais. Mais, sachant les engrais et le transport, l'énergie n'apprend plus rien sur l'agriculture.
+3. Non : une estimation n'est jamais nulle par hasard. On utilise une pénalité qui pousse les petits coefficients à zéro (le *graphical lasso*).
+
+::: {#exr-cloches}
+## Deux belles cloches
+
+Un analyste écrit : « Les rendements de l'or et du pétrole ont chacun un histogramme en cloche, et leur corrélation est nulle. Ils sont donc indépendants : mon portefeuille est protégé. »
+
+1. Relever les deux erreurs.
+2. Quel scénario le ruinerait ?
+:::
+
+**Solution.**
+
+1. Deux marges normales n'assurent pas un couple gaussien ; et hors du cas gaussien, une corrélation nulle n'assure pas l'indépendance. De plus, une cloche peut avoir des queues épaisses.
+2. Une crise où les deux bougent beaucoup **en même temps**, dans un sens ou dans l'autre, comme $X$ et $SX$ : la corrélation est nulle, mais les grandes pertes arrivent ensemble.
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-sheppard] | Angles | La probabilité d'avoir le même signe |
+| [-@exr-cochran] | Rotation | Moyenne et variance indépendantes |
+| [-@exr-ridge] | Bayes | La pénalité ridge est une croyance |
+| [-@exr-kl] | Entropie | Comparer deux lois normales |
+| [-@exr-deuxdroites] | Régression | Les deux droites et l'ellipse |
+
+: {tbl-colwidths="[14,26,60]"}
+
+::: {#exr-sheppard}
+## La formule de Sheppard
+
+$(X,Y)$ est gaussien, centré, réduit, de corrélation $\rho=\cos\alpha$, avec $0<\alpha<\pi$.
+
+1. Montrer que l'on peut écrire $X=R\cos\Theta$ et $Y=R\cos(\Theta-\alpha)$, avec $\Theta$ uniforme et $R>0$.
+2. En déduire $P(X>0,Y>0)=\frac14+\frac{\arcsin\rho}{2\pi}$.
+3. Avec $\rho=0{,}393$, quelle est la probabilité qu'un père et son fils soient tous deux plus grands que la moyenne de leur génération ?
+:::
+
+**Solution.**
+
+1. $Y=\rho X+\sqrt{1-\rho^2}\,W=X\cos\alpha+W\sin\alpha$, avec $W$ indépendante de $X$. On passe en coordonnées polaires : $X=R\cos\Theta$, $W=R\sin\Theta$.
+2. Il faut $\cos\Theta>0$ et $\cos(\Theta-\alpha)>0$ : deux demi-cercles décalés de $\alpha$, qui ont en commun un angle $\pi-\alpha$. La probabilité est $\frac{\pi-\alpha}{2\pi}$, et $\alpha=\frac\pi2-\arcsin\rho$.
+3. $0{,}25+\frac{0{,}404}{6{,}283}\approx0{,}31$, au lieu de $0{,}25$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-cochran}
+## Moyenne et variance
+
+$X_1,\dots,X_n$ sont indépendantes, de loi $\mathcal N(0,\sigma^2)$. Soit $O$ une matrice orthogonale dont la première ligne est $\frac1{\sqrt n}(1,\dots,1)$, et $U=OX$.
+
+1. Donner la loi de $U$. Que vaut $U_1$ ?
+2. Montrer que $\sum_i(X_i-\bar X)^2=U_2^2+\dots+U_n^2$.
+3. En déduire que $\bar X$ et $\sum(X_i-\bar X)^2$ sont indépendantes, et donner la loi de $\frac1{\sigma^2}\sum(X_i-\bar X)^2$.
+4. Pourquoi divise-t-on par $n-1$ pour estimer une variance ?
+:::
+
+**Solution.**
+
+1. $\mathcal N_n(0,\sigma^2I)$ ; $U_1=\sqrt n\,\bar X$.
+2. $\sum X_i^2=\sum U_i^2$, et $\sum(X_i-\bar X)^2=\sum X_i^2-n\bar X^2$.
+3. L'une ne dépend que de $U_1$, l'autre que des suivantes. Khi-deux à $n-1$ degrés de liberté.
+4. Son espérance est $n-1$ : diviser par $n-1$ donne en moyenne $\sigma^2$. Un degré a servi à estimer la moyenne. C'est le début du **théorème de Cochran**, sur lequel reposent les tests de Student et de Fisher.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ridge}
+## Pénaliser, c'est croire
+
+On observe $y=M\beta+\varepsilon$, où $M$ est une matrice connue, $\varepsilon\sim\mathcal N(0,\sigma^2I)$, et $\beta$ a pour a priori $\mathcal N(0,\tau^2I)$, indépendamment de $\varepsilon$.
+
+1. Écrire, à une constante près, $-2\ln$ de la densité a posteriori de $\beta$.
+2. Montrer que son maximum est $\hat\beta=(M^\top M+\lambda I)^{-1}M^\top y$, et préciser $\lambda$.
+3. Que se passe-t-il si $\tau\to\infty$ ? si $\tau\to0$ ?
+4. Pourquoi l'inverse existe-t-elle toujours ?
+:::
+
+**Solution.**
+
+1. $\frac{\|y-M\beta\|^2}{\sigma^2}+\frac{\|\beta\|^2}{\tau^2}$.
+2. On annule le gradient : $-M^\top(y-M\beta)+\frac{\sigma^2}{\tau^2}\beta=0$, avec $\lambda=\frac{\sigma^2}{\tau^2}$. La loi étant gaussienne, c'est aussi l'espérance a posteriori.
+3. On retrouve les moindres carrés (s'ils sont définis) ; on obtient 0.
+4. $a^\top(M^\top M+\lambda I)a=\|Ma\|^2+\lambda\|a\|^2>0$ pour $a\ne0$, même avec plus de variables que d'observations.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-kl}
+## Une distance entre deux lois
+
+La **divergence de Kullback et Leibler** de $f$ par rapport à $g$ est $K(f,g)=E\left(\ln\frac{f(X)}{g(X)}\right)$, où $X$ a pour densité $f$.
+
+1. Montrer que $K(f,g)\ge0$, avec $\ln t\le t-1$.
+2. Calculer $K$ quand $f$ est la densité de $\mathcal N(m,\sigma^2)$ et $g$ celle de $\mathcal N(0,1)$.
+3. Pour quels $m$ et $\sigma$ est-elle nulle ? Où ce nombre sert-il ?
+:::
+
+**Solution.**
+
+1. $-K=E\left(\ln\frac{g(X)}{f(X)}\right)\le E\left(\frac{g(X)}{f(X)}\right)-1\le0$.
+2. $E\left(-\ln\sigma-\frac{(X-m)^2}{2\sigma^2}+\frac{X^2}2\right)=\frac12\left(m^2+\sigma^2-1-\ln\sigma^2\right)$.
+3. $m=0$ et $\sigma=1$. C'est la pénalité des **auto-encodeurs variationnels** : elle retient le code de chaque image près de la loi $\mathcal N(0,1)$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-deuxdroites}
+## Deux droites pour une ellipse
+
+$(X,Y)$ est gaussien, centré, réduit, de corrélation $\rho>0$.
+
+1. Donner les équations des droites $E(Y\mid X=x)$ et $E(X\mid Y=y)$, puis celle du grand axe des ellipses.
+2. Ranger les trois pentes, dans le plan $(x,y)$.
+3. Vérifier que la droite $E(Y\mid X=x)$ passe par les points de l'ellipse où la tangente est verticale.
+:::
+
+**Solution.**
+
+1. $y=\rho x$ ; $x=\rho y$, soit $y=\frac x\rho$ ; $y=x$.
+2. $\rho<1<\frac1\rho$. L'œil trace le grand axe ; la régression est moins pentue. C'est ce que Galton a vu sur son dessin.
+3. Ellipse : $x^2-2\rho xy+y^2=c$. La tangente est verticale quand la dérivée par rapport à $y$ s'annule : $-2\rho x+2y=0$.
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Un vecteur gaussien est déterminé par son espérance et sa matrice de covariance.
+2. Si $X$ et $Y$ suivent des lois normales, $(X,Y)$ est gaussien.
+3. Si $(X,Y)$ est gaussien et de covariance nulle, $X$ et $Y$ sont indépendantes.
+4. Pour un couple gaussien, la variance de $Y$ sachant $X=x$ dépend de $x$.
+5. Les fils des pères très grands sont, en moyenne, plus grands que leurs pères.
+6. Si $Q_{12}=0$ dans la matrice de précision, $X_1$ et $X_2$ ne sont pas corrélées.
+7. En fusionnant deux informations gaussiennes indépendantes, la précision augmente toujours.
+8. Pour $n=2$, l'ellipse $d^2\le2$ contient $1-e^{-1}$ de la probabilité.
+
+**Corrigé.** 1. Vrai : [théorème @thm-densitegauss]. 2. Faux : $(X,SX)$. 3. Vrai. 4. Faux : $\sigma_Y^2(1-\rho^2)$. 5. Faux : retour vers la moyenne. 6. Faux : indépendantes sachant les autres. 7. Vrai : elles s'ajoutent. 8. Vrai : [proposition @prp-ellipse].
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$(X,Y)$ est gaussien, centré, de matrice de covariance $\begin{pmatrix}1&0{,}5\\0{,}5&1\end{pmatrix}$.
+
+1. Donner la loi de $X-Y$ et calculer $P(X-Y>1)$. (5 points)
+2. Montrer que $X+Y$ et $X-Y$ sont indépendantes. (5 points)
+3. Donner la loi de $Y$ sachant $X=1$, et $P(Y>1\mid X=1)$. (6 points)
+4. Calculer $d^2$ pour le point $(1,-1)$. (4 points)
+
+**Corrigé.** 1. $\mathcal N(0,1)$ ; $0{,}159$. 2. Couple gaussien, et $\mathrm{Cov}=1-1=0$. 3. $\mathcal N(0{,}5\,;0{,}75)$ ; $1-\Phi(0{,}58)\approx0{,}28$. 4. $\frac{1+1+1}{0{,}75}=4$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $(X,Y)$ est gaussien, d'espérance $(70,60)$ et de matrice de covariance $\begin{pmatrix}16&12\\12&25\end{pmatrix}$.
+
+1. Calculer la corrélation et donner la loi de $Y-X$. (2 points)
+2. Donner la loi de $Y$ sachant $X=x$. (3 points)
+3. Calculer $P(Y>65\mid X=74)$. (1 point)
+4. Donner la loi de $X$ sachant $Y=65$. (2 points)
+
+**Exercice 2 (6 points).** Un vecteur gaussien centré a pour matrice de précision $\begin{pmatrix}4&-2&0\\-2&5&-2\\0&-2&4\end{pmatrix}$.
+
+1. Quelles variables sont indépendantes sachant la troisième ? (2 points)
+2. Donner la loi de $X_2$ sachant $X_1=x_1$ et $X_3=x_3$. (2 points)
+3. Calculer la corrélation partielle de $X_1$ et $X_2$ sachant $X_3$. (2 points)
+
+**Exercice 3 (6 points).** On croit que la demande $\theta$ suit $\mathcal N(500,60^2)$. Une enquête, d'erreur d'écart-type 30, donne 560.
+
+1. Donner la loi de $\theta$ après l'enquête. (3 points)
+2. Quel poids l'enquête reçoit-elle ? L'expliquer. (2 points)
+3. Que deviendrait ce poids avec une enquête deux fois moins précise (écart-type 60) ? (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $\frac{12}{4\times5}=0{,}6$ ; $\mathcal N(-10,17)$. 2. $\mathcal N\big(60+0{,}75(x-70),\,16\big)$. 3. Espérance 63 : $1-\Phi(0{,}5)\approx0{,}31$. 4. Espérance $70+0{,}48\times5=72{,}4$ ; variance $16-5{,}76=10{,}24$.
+
+*Exercice 2.* 1. $X_1$ et $X_3$, sachant $X_2$. 2. $\mathcal N\left(\frac25(x_1+x_3),\frac15\right)$. 3. $\frac2{\sqrt{20}}\approx0{,}45$.
+
+*Exercice 3.* 1. $K=\frac{3600}{4500}=0{,}8$ ; espérance 548 ; variance $3600\times0{,}2=720$, écart-type 27. 2. 80 % : l'enquête est deux fois plus précise que l'a priori, en écart-type, donc quatre fois en variance. 3. 50 %.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : suivre le Nil {.unnumbered}
+
+On a mesuré le débit annuel du Nil à Assouan, de 1871 à 1970 [@r_nile]. Chaque mesure $y_t$ mêle le niveau réel $\mu_t$, qui évolue lentement, et un aléa de l'année :
+$$y_t=\mu_t+\varepsilon_t,\qquad\mu_{t+1}=\mu_t+\eta_t,$$
+où tous les $\varepsilon_t\sim\mathcal N(0,\sigma^2)$ et $\eta_t\sim\mathcal N(0,\omega^2)$ sont indépendants. On ne voit que $y_t$ ; on veut $\mu_t$. On prend $\sigma^2=15\,099$ et $\omega^2=1\,469$, estimés sur ces données.
+
+1. Avant de voir $y_t$, on croit que $\mu_t$ suit $\mathcal N(a,P)$. Que croit-on **après** l'avoir vue ?
+2. Que croit-on alors sur $\mu_{t+1}$, avant de voir $y_{t+1}$ ?
+3. Écrire l'algorithme complet : c'est le **filtre de Kalman**, dans son cas le plus simple.
+4. La variance $P$ se stabilise. Montrer que sa limite vérifie $P^2-\omega^2P-\omega^2\sigma^2=0$, et calculer $P$ puis le poids $K$.
+5. Avec $K$ constant, exprimer l'estimation comme une moyenne de tout le passé. Quelle méthode de *Statistique descriptive II* reconnaît-on ?
+6. Commenter la figure et les erreurs de prévision.
+
+::: {#fig-nil}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=60mm,xmin=1869,xmax=1972,ymin=420,ymax=1420,xtick={1870,1890,...,1970},x tick label style={/pgf/number format/1000 sep={}},ytick={500,750,1000,1250},yticklabels={500,750,{1 000},{1 250}},ylabel={débit annuel},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}}]
+\addplot[gris,line width=.5pt,mark=*,mark size=1pt,mark options={bleu}]coordinates{(1871,1120)(1872,1160)(1873,963)(1874,1210)(1875,1160)(1876,1160)(1877,813)(1878,1230)(1879,1370)(1880,1140)(1881,995)(1882,935)(1883,1110)(1884,994)(1885,1020)(1886,960)(1887,1180)(1888,799)(1889,958)(1890,1140)(1891,1100)(1892,1210)(1893,1150)(1894,1250)(1895,1260)(1896,1220)(1897,1030)(1898,1100)(1899,774)(1900,840)(1901,874)(1902,694)(1903,940)(1904,833)(1905,701)(1906,916)(1907,692)(1908,1020)(1909,1050)(1910,969)(1911,831)(1912,726)(1913,456)(1914,824)(1915,702)(1916,1120)(1917,1100)(1918,832)(1919,764)(1920,821)(1921,768)(1922,845)(1923,864)(1924,862)(1925,698)(1926,845)(1927,744)(1928,796)(1929,1040)(1930,759)(1931,781)(1932,865)(1933,845)(1934,944)(1935,984)(1936,897)(1937,822)(1938,1010)(1939,771)(1940,676)(1941,649)(1942,846)(1943,812)(1944,742)(1945,801)(1946,1040)(1947,860)(1948,874)(1949,848)(1950,890)(1951,744)(1952,749)(1953,838)(1954,1050)(1955,918)(1956,986)(1957,797)(1958,923)(1959,975)(1960,815)(1961,1020)(1962,906)(1963,901)(1964,1170)(1965,912)(1966,746)(1967,919)(1968,718)(1969,714)(1970,740)};
+\addplot[orange2,line width=1.7pt]coordinates{(1871,1120)(1872,1141)(1873,1073)(1874,1117)(1875,1130)(1876,1138)(1877,1049)(1878,1098)(1879,1171)(1880,1163)(1881,1118)(1882,1069)(1883,1080)(1884,1057)(1885,1047)(1886,1024)(1887,1066)(1888,994)(1889,985)(1890,1026)(1891,1046)(1892,1090)(1893,1106)(1894,1144)(1895,1175)(1896,1187)(1897,1145)(1898,1133)(1899,1037)(1900,985)(1901,955)(1902,885)(1903,900)(1904,882)(1905,834)(1906,856)(1907,812)(1908,868)(1909,916)(1910,930)(1911,904)(1912,856)(1913,749)(1914,769)(1915,751)(1916,850)(1917,917)(1918,894)(1919,859)(1920,849)(1921,827)(1922,832)(1923,841)(1924,846)(1925,807)(1926,817)(1927,797)(1928,797)(1929,862)(1930,834)(1931,820)(1932,832)(1933,836)(1934,865)(1935,896)(1936,897)(1937,877)(1938,912)(1939,875)(1940,822)(1941,775)(1942,794)(1943,799)(1944,784)(1945,788)(1946,856)(1947,857)(1948,861)(1949,858)(1950,866)(1951,834)(1952,811)(1953,818)(1954,880)(1955,890)(1956,916)(1957,884)(1958,894)(1959,916)(1960,889)(1961,924)(1962,919)(1963,914)(1964,983)(1965,964)(1966,906)(1967,909)(1968,858)(1969,820)(1970,798)};
+\legend{mesures,niveau estimé (filtre)}
+\end{axis}
+\end{tikzpicture}
+```
+
+Le débit du Nil à Assouan (en centaines de millions de mètres cubes). Le filtre n'utilise, à chaque date, que le passé.
+:::
+
+**Corrigé.**
+
+1. D'après la [proposition @prp-fusion] : $\mathcal N\big(a+K(y_t-a),\,P(1-K)\big)$, avec $K=\frac P{P+\sigma^2}$.
+2. On ajoute un aléa indépendant : même espérance, variance $P(1-K)+\omega^2$.
+3. Partir de $a$ et $P$ ; à chaque date, calculer $K$, corriger $a$ par l'**erreur de prévision** $y_t-a$, réduire $P$, puis lui ajouter $\omega^2$. Il suffit de garder deux nombres en mémoire.
+4. $P=\frac{P\sigma^2}{P+\sigma^2}+\omega^2$ : on multiplie par $P+\sigma^2$. $P=\frac{1\,469+\sqrt{1\,469^2+4\times1\,469\times15\,099}}2\approx5\,501$, et $K\approx0{,}27$.
+5. $a_{t+1}=Ky_t+(1-K)a_t=K\big(y_t+(1-K)y_{t-1}+(1-K)^2y_{t-2}+\dots\big)$ : le **lissage exponentiel**. Le filtre en donne la justification, et le bon coefficient.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+y <- read.csv("donnees/nil.csv")$debit; n <- length(y)
+s2 <- 15099; w2 <- 1469
+a <- y[1]; P <- s2 + w2; prevu <- c(NA, a); poids <- NA          # croyance pour la 2e annee
+for (t in 2:n) {
+  K <- P / (P + s2); a <- a + K * (y[t] - a); P <- P * (1 - K) + w2
+  prevu[t + 1] <- a; poids[t] <- K
+}
+round(poids[c(2, 3, 5, 10, 100)], 3)
+i <- 11:n; erreur <- function(p) sqrt(mean((y[i] - p[i])^2))
+round(c(filtre = erreur(prevu), an_dernier = erreur(c(NA, y[-n])),
+        moyenne_passee = erreur(c(NA, cumsum(y)[-n] / seq_len(n - 1)))), 1)
+round(c(avant_1899 = mean(y[1:28]), depuis_1899 = mean(y[29:100])))
+#> [1] 0.523 0.383 0.297 0.268 0.267
+#>         filtre     an_dernier moyenne_passee
+#>          140.6          159.9          173.2
+#>  avant_1899 depuis_1899
+#>        1098         850
+```
+
+6. Le poids part de $0{,}52$, puis se stabilise à $0{,}27$. Le filtre prévoit mieux ($141$) que la valeur de l'an dernier ($160$), trop nerveuse, et que la moyenne du passé ($173$), trop lente. Vers 1898, le niveau chute de $1\,100$ à $850$ environ ; la documentation de ces données signale elle-même cette rupture [@r_nile]. Le filtre met quelques années à la suivre, car son modèle prévoit une évolution **lente**, pas un saut. (Les variances ont été estimées sur toute la série : une vraie prévision ferait un peu moins bien.)
