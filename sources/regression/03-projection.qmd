@@ -1,0 +1,776 @@
+# Géométrie de la projection {#sec-projection}
+
+En 1933, la revue *Econometrica* vient de naître, et une question se pose aux économistes. Deux séries économiques montent avec le temps. On veut savoir ce que l'une doit à l'autre, sans se laisser tromper par la tendance. Deux méthodes sont en usage. La première **enlève** la tendance de chaque série, puis fait la régression sur ce qui reste. La seconde garde les séries telles quelles, et ajoute le **temps** parmi les variables.
+
+Laquelle choisir ? Ragnar Frisch et Frederick Waugh répondent en quinze pages [@frischwaugh1933]. Essayons sur les données de Cobb et Douglas.
+
+| Méthode | travail | capital |
+|:------------------------------------------|:------:|:------:|
+| séries sans leur tendance, puis régression | $0{,}9060063$ | $-0{,}5261518$ |
+| séries brutes, avec l'année en plus | $0{,}9060063$ | $-0{,}5261518$ |
+
+Les deux méthodes donnent **le même nombre**, jusqu'au dernier chiffre. Ce n'est pas une coïncidence, ni une approximation. Il n'y avait pas à choisir.
+
+Pour le voir, il faut cesser de regarder les données comme un nuage de points, et les regarder comme des **flèches**. La production est une flèche dans un espace à 24 dimensions, une par année. La régression est son ombre.
+
+::: {#fig-ombre}
+```{=latex}
+\begin{tikzpicture}[scale=1.05,>={Stealth}]
+\fill[peche](-1.2,-.7)--(6.6,-.7)--(8.4,1.7)--(.6,1.7)--cycle;
+\draw[orange2,line width=.7pt](-1.2,-.7)--(6.6,-.7)--(8.4,1.7)--(.6,1.7)--cycle;
+\coordinate(O)at(1,0);\coordinate(P)at(5.4,.75);\coordinate(Y)at(5.4,4.1);
+\draw[->,encre,line width=.9pt](O)--(3.6,-.25)node[below,font=\small]{$X_1$};\draw[->,encre,line width=.9pt](O)--(2.6,1.3)node[above left,font=\small,xshift=3pt]{$X_2$};
+\draw[->,bleu,line width=1.5pt](O)--(Y)node[midway,above left,font=\small]{$Y$};
+\draw[->,orange2,line width=1.5pt](O)--(P)node[pos=.75,below right,font=\small,xshift=-4pt,yshift=-1pt]{$\hat Y=HY$};
+\draw[->,encre,dashed,line width=1.1pt](P)--(Y)node[midway,right,font=\small]{$e=Y-\hat Y$};
+\draw[encre,line width=.6pt](5.4,1.05)--(5.12,1.0)--(5.12,.7);
+\node[font=\small,orange2,anchor=east]at(8.0,1.4){$\mathcal E$};
+\draw[encre,line width=.6pt](1.75,.13)arc(10:42:.78);\node[font=\small]at(2.0,.42){$\theta$};
+\end{tikzpicture}
+```
+
+La régression vue de l'espace $\mathbb R^n$. Le plan $\mathcal E$ contient toutes les combinaisons des colonnes de $X$. $\hat Y$ est le point du plan le plus proche de $Y$.
+:::
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Projeter}\\le point le plus proche};
+\node[b](s) at (0,0){\textbf{La matrice chapeau}\\elle met le chapeau à $Y$};
+\node[b](r) at (5,0){\textbf{Pythagore}\\$R^2$ est un cosinus};
+\node[b](m) at (5,-2.2){\textbf{Par étapes}\\Frisch, Waugh, Lovell};
+\node[b](p) at (0,-2.2){\textbf{Emboîter}\\ce qu'apporte une variable};
+\node[b](t) at (-5,-2.2){\textbf{Redresser}\\Gram et Schmidt};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un seul dessin, regardé six fois.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {.reperes titre="des nombres aux flèches"}
+**1907.** Udny Yule note les régressions partielles, et montre que l'on peut travailler sur des résidus. La même année, Erhard Schmidt expose la méthode qui porte son nom et celui de Jørgen Gram [@yule1907; @leon2013].
+
+**1933.** Frisch et Waugh règlent la question de la tendance [@frischwaugh1933].
+
+**1963.** Michael Lovell étend leur résultat aux variations saisonnières, et à n'importe quel groupe de variables [@lovell1963].
+
+**1978.** David Hoaglin et Roy Welsch étudient la **matrice chapeau**, dont John Tukey avait trouvé le nom [@hoaglin1978].
+:::
+
+```{=latex}
+\begin{portrait}{l'orfèvre et les abeilles}{RF}{\textbf{Ragnar Frisch}\\1895–1973\\[3pt]Oslo}\tcblower
+```
+
+Ragnar Frisch devait reprendre l'atelier d'orfèvre de son père. Sa mère insiste pour qu'il étudie ; ils choisissent l'économie, parce que c'est le cursus le plus court et le plus facile. Il passe quand même son examen d'orfèvre. Puis il invente le mot **économétrie**, participe à la fondation de la Société d'économétrie, et dirige vingt et un ans sa revue. En 1943, l'occupant l'arrête avec d'autres professeurs d'Oslo ; il reste un an dans des camps. En 1969, il partage avec Jan Tinbergen le premier prix Nobel d'économie. Il parlait de sa passion pour les **abeilles** comme d'une obsession [@nobel_frisch; @wiki_frisch].
+
+**Dans ce chapitre.** Son théorème de 1933, l'un des plus utiles de l'économétrie.
+
+```{=latex}
+\end{portrait}
+```
+
+## Projeter {#sec-projeter}
+
+On travaille dans $\mathbb R^n$, avec le produit scalaire $u\cdot v=u^\top v=\sum u_iv_i$ et la longueur $\|u\|=\sqrt{u^\top u}$. Deux vecteurs sont **orthogonaux** si $u^\top v=0$. Si $u$ et $v$ sont centrés, $\frac{u^\top v}{\|u\|\,\|v\|}$ est leur corrélation : c'est le cosinus de leur angle. **Non corrélé** veut dire **perpendiculaire**.
+
+::: {#thm-projection}
+## Projection orthogonale
+
+Soit $\mathcal E$ un sous-espace de $\mathbb R^n$ et $Y$ un vecteur. Il existe un unique $\hat Y\in\mathcal E$ tel que $Y-\hat Y$ soit orthogonal à **tous** les vecteurs de $\mathcal E$. C'est le point de $\mathcal E$ le plus proche de $Y$ : pour tout $v\in\mathcal E$,
+$$\|Y-v\|^2=\|Y-\hat Y\|^2+\|\hat Y-v\|^2.$$
+:::
+
+::: {.proof}
+*Existence.* Soit $u_1,\dots,u_p$ une base orthonormée de $\mathcal E$. Posons $\hat Y=\sum_j(u_j^\top Y)\,u_j$. Alors $u_k^\top(Y-\hat Y)=u_k^\top Y-u_k^\top Y=0$ pour tout $k$ : la différence est orthogonale à la base, donc à $\mathcal E$.
+
+*Le plus proche.* $Y-v=(Y-\hat Y)+(\hat Y-v)$. Le second terme est dans $\mathcal E$, donc orthogonal au premier : c'est le théorème de Pythagore.
+
+*Unicité.* Si $\hat Y'$ a la même propriété, il est lui aussi le plus proche. L'égalité, avec $v=\hat Y'$, donne $\|\hat Y-\hat Y'\|=0$.
+:::
+
+::: {#exm-moyenne}
+## La moyenne est une projection
+
+Projeter $Y=(1,2,6)$ sur la droite engendrée par $\mathbf 1=(1,1,1)$.
+:::
+
+*Solution.* $\hat Y=m\mathbf 1$, avec $\mathbf 1^\top(Y-m\mathbf 1)=0$, soit $9-3m=0$ et $m=3$. On trouve $\hat Y=(3,3,3)$ : la **moyenne**, répétée. La différence $(-2,-1,3)$ est le vecteur centré, et Pythagore dit $41=27+14$. La décomposition de la variance, vue en descriptive, était déjà cela.
+
+## La matrice chapeau {#sec-chapeau}
+
+Soit $\mathcal E$ l'espace engendré par les colonnes de $X$, c'est-à-dire l'ensemble des vecteurs $Xb$. Chercher les moindres carrés, c'est chercher le point de $\mathcal E$ le plus proche de $Y$. La régression **est** une projection. Les équations normales $X^\top(Y-X\hat\beta)=0$ disent que le résidu est orthogonal à chaque colonne.
+
+::: {#def-chapeau}
+## Matrice chapeau
+
+Sous (H0), on pose
+$$H=X(X^\top X)^{-1}X^\top,\qquad M=I_n-H.$$
+Alors $\hat Y=HY$ et $e=MY$. On appelle $H$ la **matrice chapeau** : elle met le chapeau à $Y$.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#prp-projecteur}
+## Reconnaître un projecteur
+
+1. $H$ est la matrice de la projection orthogonale sur $\mathcal E$. Elle vérifie $H^\top=H$, $H^2=H$, $HX=X$ et $\operatorname{tr}(H)=p$.
+2. $M$ est la projection sur l'espace des vecteurs orthogonaux à $\mathcal E$, de dimension $n-p$. On a $MX=0$ et $HM=0$.
+3. Réciproquement, toute matrice symétrique $P$ telle que $P^2=P$ est la projection orthogonale sur l'ensemble des $Pu$, dont la dimension est $\operatorname{tr}(P)$.
+:::
+
+::: {.proof}
+1. $HY=X\hat\beta$ est la projection de $Y$, pour tout $Y$. La symétrie et $HX=X$ se vérifient sur la formule ; $H^2=H$ : projeter deux fois ne change rien. Et $\operatorname{tr}\big(X(X^\top X)^{-1}X^\top\big)=\operatorname{tr}\big((X^\top X)^{-1}X^\top X\big)=p$.
+
+2. $Y-HY$ est orthogonal à $\mathcal E$, et $Y-MY=HY$ est orthogonal à tout vecteur orthogonal à $\mathcal E$. La trace vaut $n-p$. $HM=H-H^2=0$.
+
+3. $Pu$ est dans l'ensemble annoncé, et $(Pv)^\top(u-Pu)=v^\top(P-P^2)u=0$. C'est donc la projection. Dans une base orthonormée adaptée, $P$ est diagonale, avec des 1 pour les directions conservées et des 0 pour les autres : sa trace compte les 1.
+:::
+
+$H$ ne dépend que de l'**espace** $\mathcal E$, et non des colonnes choisies pour l'engendrer. C'est pourquoi un changement d'unité ou de catégorie de référence ne change ni $\hat Y$, ni les résidus. $\hat\beta$ n'est que l'adresse de $\hat Y$ dans un système de coordonnées.
+
+### Les leviers
+
+La ligne $i$ de $\hat Y=HY$ s'écrit $\hat Y_i=h_{i1}Y_1+\dots+h_{in}Y_n$. Le terme $h_{ii}$ dit combien l'observation $i$ pèse dans sa **propre** prévision.
+
+::: {#prp-levier}
+## Levier
+
+Le nombre $h_{ii}$ est le **levier** de l'observation $i$.
+
+1. $0\le h_{ii}\le1$ ; si le modèle a une constante, $h_{ii}\ge\frac1n$. La somme des leviers est $p$.
+2. Sous (H1) et (H2), $V(\hat Y_i)=\sigma^2h_{ii}$ et $V(e_i)=\sigma^2(1-h_{ii})$.
+3. En régression simple, $h_{ii}=\dfrac1n+\dfrac{(x_i-\bar x)^2}{S_{xx}}$.
+:::
+
+::: {.proof}
+1. $H=H^\top H$ donne $h_{ii}=\sum_jh_{ij}^2\ge h_{ii}^2$, donc $0\le h_{ii}\le1$. Si $\mathbf 1\in\mathcal E$, soit $J$ la projection sur $\mathbf 1$, dont tous les termes valent $\frac1n$. $H-J$ est symétrique, et $(H-J)^2=H-HJ-JH+J=H-J$, car $HJ=J$ : c'est un projecteur, de diagonale positive. La somme est la trace.
+
+2. $\operatorname{Cov}(HY)=H(\sigma^2I_n)H^\top=\sigma^2H$ et $\operatorname{Cov}(MY)=\sigma^2M$.
+
+3. $\frac1{\sqrt n}\mathbf 1$ et $\frac1{\sqrt{S_{xx}}}(x-\bar x\mathbf 1)$ forment une base orthonormée $u_1,u_2$ de $\mathcal E$, et $H=u_1u_1^\top+u_2u_2^\top$.
+:::
+
+Un levier proche de 1 est dangereux : la droite passe presque par le point, quoi qu'il vaille. Son résidu est petit, même si la mesure est fausse. *Pour Cobb et Douglas*, le plus grand levier est celui de 1921, année de crise où l'emploi s'effondre alors que les machines restent : $h=0{,}50$. À elle seule, cette année utilise la moitié d'un coefficient.
+
+## Pythagore, et le vrai sens de $R^2$ {#sec-pythagore}
+
+::: {#thm-cosinus}
+## $R^2$ est le carré d'un cosinus
+
+On suppose que le modèle a une constante. Alors $\bar{\hat Y}=\bar Y$, et
+$$\underbrace{\|Y-\bar Y\mathbf 1\|^2}_{\text{totale}}=\underbrace{\|\hat Y-\bar Y\mathbf 1\|^2}_{\text{expliquée}}+\underbrace{\|e\|^2}_{\text{résiduelle}}.$$
+Le rapport $R^2=\dfrac{\text{expliquée}}{\text{totale}}$ est le carré du cosinus de l'angle entre $Y-\bar Y\mathbf 1$ et $\hat Y-\bar Y\mathbf 1$ : c'est le carré de la **corrélation entre $Y$ et $\hat Y$**.
+:::
+
+::: {.proof}
+$\mathbf 1\in\mathcal E$, donc $\mathbf 1^\top e=0$ : $Y$ et $\hat Y$ ont la même moyenne. Le vecteur $\hat Y-\bar Y\mathbf 1$ est dans $\mathcal E$, donc orthogonal à $e$ : c'est Pythagore dans le triangle rectangle de côtés $Y-\bar Y\mathbf 1$, $\hat Y-\bar Y\mathbf 1$ et $e$. Le cosinus d'un angle aigu est le rapport du côté adjacent à l'hypoténuse.
+:::
+
+$R^2=0{,}96$ correspond à un angle de 12 degrés ; $R^2=0{,}5$, à 45 degrés ; $R^2=0{,}1$, à 72 degrés.
+
+## Projeter par étapes {#sec-fwl}
+
+Voici le théorème qui explique l'égalité du début.
+
+::: {#thm-fwl}
+## Frisch, Waugh et Lovell
+
+On coupe $X=(X_1\;X_2)$ et l'on note $M_1$ la projection sur l'orthogonal des colonnes de $X_1$. Soit $\hat\beta=(\hat\beta_1,\hat\beta_2)$ les coefficients de la régression de $Y$ sur $X$.
+
+1. $\hat\beta_2$ est aussi le vecteur des coefficients de la régression de $M_1Y$ sur $M_1X_2$ :
+$$\hat\beta_2=(X_2^\top M_1X_2)^{-1}X_2^\top M_1Y.$$
+2. Les résidus des deux régressions sont **les mêmes**.
+:::
+
+::: {.proof}
+On a $Y=X_1\hat\beta_1+X_2\hat\beta_2+e$. On applique $M_1$. D'abord $M_1X_1=0$. Ensuite $e$ est orthogonal à $X_1$, donc $M_1e=e$. Il reste
+$$M_1Y=M_1X_2\,\hat\beta_2+e.$$
+De plus, $(M_1X_2)^\top e=X_2^\top M_1e=X_2^\top e=0$. Le vecteur $M_1X_2\hat\beta_2$ est dans l'espace engendré par $M_1X_2$, et le reste $e$ lui est orthogonal : c'est la projection, et $e$ est le résidu. La matrice $X_2^\top M_1X_2$ est inversible : si $M_1X_2u=0$, alors $X_2u$ est combinaison des colonnes de $X_1$, ce que (H0) interdit sauf si $u=0$.
+:::
+
+$M_1X_2$ est ce qui **reste** de $X_2$ quand on a retiré tout ce que $X_1$ explique. Le coefficient de $X_2$, « à autres variables égales », est calculé sur ce reste, et sur lui seul.
+
+Avec $X_1=(\mathbf 1,\text{année})$, le reste est l'écart à la tendance : c'est le résultat de 1933. Avec $X_1=\mathbf 1$, le reste est l'écart à la moyenne : on peut toujours centrer. Avec $X_1$ fait de douze indicatrices de mois, ce sont les séries **corrigées des variations saisonnières** : c'est l'article de Lovell.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-logements3}
+## Les cinq logements, en deux étapes
+
+Retrouver le coefficient de l'âge dans l'[exemple @exm-logements] : $x_1=(1,2,3,4,5)$, $x_2=(2,1,3,5,4)$, $y=(2,3,4,3,8)$.
+:::
+
+*Solution.* **Étape 1.** On régresse l'âge sur la surface : pente $\frac8{10}=0{,}8$. Le reste est
+$$\tilde x_2=(x_2-3)-0{,}8\,(x_1-3)=(0{,}6\,;-1{,}2\,;0\,;1{,}2\,;-0{,}6).$$
+Le logement D est plus vieux que ne le veut sa surface ; le logement B, plus jeune.
+
+**Étape 2.** On régresse le prix sur ce reste. $\|\tilde x_2\|^2=3{,}6$, et $\tilde x_2^\top y=1{,}2-3{,}6+0+3{,}6-4{,}8=-3{,}6$. Le coefficient est $\frac{-3{,}6}{3{,}6}=-1$. C'est bien celui du chapitre 2.
+
+On n'a pas eu besoin d'enlever la surface du prix : comme $\tilde x_2$ est déjà orthogonal à $x_1$, cela ne change pas $\tilde x_2^\top y$.
+
+### Une promesse tenue : le facteur d'inflation
+
+::: {#prp-inflation}
+## Facteur d'inflation de la variance
+
+Dans un modèle avec constante, soit $R_j^2$ le $R^2$ de la régression de la variable $j$ sur toutes les autres variables explicatives, et $S_{jj}=\sum(x_{ij}-\bar x_j)^2$. Alors
+$$V(\hat\beta_j)=\frac{\sigma^2}{S_{jj}\,(1-R_j^2)}.$$
+:::
+
+::: {.proof}
+On prend $X_2=X_j$, une seule colonne, et $X_1$ les autres. Le théorème donne $\hat\beta_j=\frac{\tilde X_j^\top Y}{\|\tilde X_j\|^2}$, où $\tilde X_j=M_1X_j$. Donc $V(\hat\beta_j)=\frac{\sigma^2}{\|\tilde X_j\|^2}$. Et $\|\tilde X_j\|^2$ est la somme des carrés des résidus de la régression de $X_j$ sur les autres : elle vaut $(1-R_j^2)S_{jj}$.
+:::
+
+Un coefficient n'est jamais mesuré avec la variable entière, mais avec son **reste**. *Pour Cobb et Douglas*, une fois ôtés le travail et l'année, il ne reste du capital que $0{,}5$ % de sa variance. C'est sur ce demi-pour-cent que repose le coefficient $-0{,}53$. Le dessin le montre mieux qu'un nombre.
+
+::: {#fig-partielle}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.78\linewidth,height=66mm,xmin=-9,xmax=6,ymin=-9,ymax=15,xtick={-8,-4,0,4},ytick={-5,0,5,10},xlabel={reste du capital (en \%)},ylabel={reste de la production (en \%)},clip=false]
+\addplot[encre,dashed,line width=.5pt]coordinates{(-9,0)(6,0)};
+\addplot[orange2,line width=1.2pt,domain=-8.5:5.5,samples=2]{-.5262*x};
+\addplot[only marks,mark=*,mark size=2pt,bleu]coordinates{(0.51,-0.69)(0.37,-5.17)(-0.16,-0.13)(-0.68,1.22)(-0.34,-2.04)(-0.04,-0.47)(0.24,7.85)(2.07,7.4)(3.05,2.23)(4.5,-6.78)(2.57,0.61)(0.97,-0.65)(-1.38,-6.59)(-3.73,2.64)(-5.64,3.93)(-7.69,-3.44)(-5.67,3.54)(-3.43,5.95)(0.9,-0.69)(3.37,-5.63)(3.62,-6.56)(2.66,-2.3)(4.17,-7.34)(-0.23,13.1)};
+\node[font=\small,anchor=west]at(axis cs:.05,13.2){1922};\node[font=\small,orange2,anchor=south west]at(axis cs:-8.9,5.2){pente $-0{,}53$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Graphique de régression partielle : production et capital, débarrassés du travail et de l'année. La pente de ce nuage est exactement le coefficient du capital. On n'y voit presque rien.
+:::
+
+```{=latex}
+\Needspace{33\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cobb_douglas.csv")
+y <- log(d$production); L <- log(d$travail); K <- log(d$capital)
+annee <- d$annee - 1899
+sans <- function(v) resid(lm(v ~ annee))                # retire la tendance
+rbind(avec_annee   = coef(lm(y ~ L + K + annee))[c("L", "K")],
+      sans_tendance = coef(lm(sans(y) ~ 0 + sans(L) + sans(K))),
+      y_non_corrige = coef(lm(y ~ 0 + sans(L) + sans(K))))
+rK <- resid(lm(K ~ L + annee))                          # ce qui reste du capital
+ry <- resid(lm(y ~ L + annee))
+c(pente_partielle = coef(lm(ry ~ 0 + rK))[[1]], part_restante = var(rK) / var(K),
+  correlation_partielle = cor(rK, ry))
+m <- lm(y ~ L + K)
+h <- setNames(hatvalues(m), d$annee)
+round(c(somme = sum(h), rev(sort(h))[1:3]), 2)
+round(c(R2 = summary(m)$r.squared, cor2 = cor(y, fitted(m))^2,
+        angle = acos(cor(y, fitted(m))) * 180 / pi), 3)
+#>                       L          K
+#> avec_annee    0.9060063 -0.5261518
+#> sans_tendance 0.9060063 -0.5261518
+#> y_non_corrige 0.9060063 -0.5261518
+#>       pente_partielle         part_restante correlation_partielle
+#>          -0.526151795           0.005010068          -0.326006632
+#> somme  1921  1922  1917
+#>  3.00  0.50  0.31  0.20
+#>     R2   cor2  angle
+#>  0.957  0.957 11.908
+```
+
+Les trois premières lignes sont identiques. La troisième montre que l'on peut même laisser $Y$ tel quel : seules les variables **explicatives** ont besoin d'être nettoyées.
+
+## Emboîter {#sec-emboiter}
+
+On a un petit modèle, d'espace $\mathcal E_1$, et un grand, d'espace $\mathcal E_2$ qui contient le premier. Qu'apportent les variables ajoutées ?
+
+::: {#thm-emboite}
+## Modèles emboîtés
+
+Soit $\mathcal E_1\subset\mathcal E_2$, de dimensions $p_1<p_2$, et $H_1$, $H_2$ les projections. Alors $H_1H_2=H_2H_1=H_1$ : projeter en deux temps ou en un seul donne le même point. Et
+$$\|Y-H_1Y\|^2=\|Y-H_2Y\|^2+\|H_2Y-H_1Y\|^2.$$
+$H_2-H_1$ est la projection sur l'espace, de dimension $p_2-p_1$, des vecteurs de $\mathcal E_2$ orthogonaux à $\mathcal E_1$.
+:::
+
+::: {.proof}
+$H_1u\in\mathcal E_1\subset\mathcal E_2$ donc $H_2H_1=H_1$ ; en transposant, $H_1H_2=H_1$. L'égalité est le [théorème @thm-projection] dans $\mathcal E_2$, avec $v=H_1Y$. Enfin $(H_2-H_1)^2=H_2-H_1-H_1+H_1=H_2-H_1$ : c'est un projecteur, de trace $p_2-p_1$.
+:::
+
+La somme des carrés perdue en retirant des variables est la longueur d'un vecteur, qui vit dans un espace de dimension $p_2-p_1$, orthogonal aux résidus du grand modèle. Le chapitre 5 en tirera le **test de Fisher**.
+
+::: {#def-partiel}
+## Corrélation partielle
+
+Le $R^2$ **partiel** des variables ajoutées est la part de ce qui restait inexpliqué qu'elles expliquent : $\dfrac{\|Y-H_1Y\|^2-\|Y-H_2Y\|^2}{\|Y-H_1Y\|^2}$. Pour une seule variable, c'est le carré de la **corrélation partielle**, c'est-à-dire de la corrélation entre les restes de $Y$ et de cette variable.
+:::
+
+## Redresser les colonnes {#sec-gram}
+
+Des colonnes orthogonales rendent tout facile : chaque coefficient se calcule seul. On peut toujours s'y ramener, en appliquant le théorème de Frisch et Waugh à chaque colonne, l'une après l'autre.
+
+::: {#prp-gram}
+## Gram et Schmidt
+
+Soit $X_1,\dots,X_p$ des colonnes indépendantes. On pose $Z_1=X_1$, puis pour $j\ge2$ :
+$$Z_j=X_j-\sum_{k<j}\frac{Z_k^\top X_j}{\|Z_k\|^2}\,Z_k.$$
+Les $Z_j$ sont orthogonaux, non nuls, et $Z_1,\dots,Z_j$ engendrent le même espace que $X_1,\dots,X_j$. De plus :
+
+1. $\hat Y=\sum_j\dfrac{Z_j^\top Y}{\|Z_j\|^2}Z_j$, et $\|\hat Y\|^2=\sum_j\dfrac{(Z_j^\top Y)^2}{\|Z_j\|^2}$ ;
+2. le coefficient de la **dernière** variable dans la régression sur $X$ est $\dfrac{Z_p^\top Y}{\|Z_p\|^2}$.
+:::
+
+::: {.proof}
+$Z_j$ est $X_j$ moins sa projection sur l'espace engendré par $Z_1,\dots,Z_{j-1}$. Il est donc orthogonal à cet espace, et non nul puisque $X_j$ n'en fait pas partie. Les espaces engendrés sont les mêmes par récurrence. Le point 1 est la formule de la projection dans une base orthogonale. Le point 2 est le [théorème @thm-fwl], avec $X_2=X_p$.
+:::
+
+En divisant chaque $Z_j$ par sa longueur, on obtient la décomposition $X=QR$ du chapitre 2.
+
+```{=latex}
+\Needspace{31\baselineskip}
+```
+
+```python
+import csv
+import numpy as np
+with open("donnees/cobb_douglas.csv", encoding="utf-8") as f:
+    d = np.array([[float(v) for v in r.values()] for r in csv.DictReader(f)])
+y = np.log(d[:, 1])
+X = np.column_stack([np.ones(24), d[:, 0] - 1899, np.log(d[:, 2]), np.log(d[:, 3])])
+noms = ["constante", "annee", "travail", "capital"]
+
+def redresser(X):
+    Z = X.copy()
+    for j in range(1, X.shape[1]):
+        for k in range(j):                  # retire l'ombre sur chaque Z deja fait
+            Z[:, j] -= (Z[:, k] @ Z[:, j]) / (Z[:, k] @ Z[:, k]) * Z[:, k]
+    return Z
+
+for ordre in ([0, 1, 2, 3], [0, 3, 2, 1]):
+    Z = redresser(X[:, ordre])
+    carres = (Z.T @ y)**2 / (Z**2).sum(axis=0)
+    total = ((y - y.mean())**2).sum()
+    part = "  ".join("%s %5.1f %%" % (noms[j], 100 * c / total)
+                     for j, c in list(zip(ordre, carres))[1:])
+    print(part, "  dernier coefficient : %7.4f" % (Z[:, -1] @ y / (Z[:, -1] @ Z[:, -1])))
+Z = redresser(X)
+print("produits scalaires nuls :", np.allclose(Z.T @ Z, np.diag((Z**2).sum(axis=0))))
+#> annee  89.0 %  travail   7.2 %  capital   0.4 %   dernier coefficient : -0.5262
+#> capital  89.5 %  travail   6.3 %  annee   0.9 %   dernier coefficient :  0.0469
+#> produits scalaires nuls : True
+```
+
+Dans le premier ordre, l'année explique 89 % de la variance, et le capital presque rien. Dans le second, le capital explique $89{,}5$ %, et l'année presque rien. Le total est le même, à l'arrondi près : l'espace n'a pas changé. Mais la part de chacun dépend de **qui passe le premier**.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {.attention titre="la part de chaque variable"}
+« Quelle part de la variance est due à $x_1$ ? » La question n'a de réponse que si les variables explicatives sont **orthogonales**. Sinon, il y a une part commune, que l'on ne peut attribuer à personne. Un logiciel qui affiche un pourcentage par variable a choisi un ordre, ou une règle de partage. Il faut savoir laquelle.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.application titre="effets fixes, apprentissage en deux temps"}
+**En économétrie.** On suit 10 000 entreprises pendant 20 ans, et l'on met une indicatrice par entreprise. Faut-il inverser une matrice à 10 000 colonnes ? Non : d'après Frisch, Waugh et Lovell, il suffit de retirer à chaque variable la **moyenne de son entreprise**. C'est l'estimateur à **effets fixes**, que l'on verra dans le problème final.
+
+**En intelligence artificielle.** Pour mesurer l'effet d'une variable en présence de centaines d'autres, on prédit par un réseau ou une forêt d'arbres $Y$ d'une part, la variable d'autre part, puis on régresse le premier reste sur le second. C'est le théorème de 1933, avec des machines modernes à la place de $M_1$ : on l'appelle **apprentissage automatique double**.
+:::
+
+```{=latex}
+\Needspace{25\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| En algèbre | En géométrie |
+|:-------------------------------|:------------------------------------|
+| $\hat Y=HY$ | ombre de $Y$ sur l'espace $\mathcal E$ des colonnes |
+| $X^\top e=0$ | le résidu est perpendiculaire à $\mathcal E$ |
+| $H^2=H=H^\top$ | $H$ est une projection |
+| $\operatorname{tr}(H)=p$, $\operatorname{tr}(M)=n-p$ | dimensions : les degrés de liberté |
+| variance totale = expliquée + résiduelle | Pythagore |
+| $R^2$ | carré du cosinus entre $Y$ et $\hat Y$ (centrés) |
+| $\hat\beta_2=(X_2^\top M_1X_2)^{-1}X_2^\top M_1Y$ | on enlève d'abord l'ombre sur $X_1$ |
+| variance multipliée par $\frac1{1-R_j^2}$ | il reste peu de la variable $j$ |
+
+::: {.retenir titre="penser en flèches"}
+**1.** Une variable est un vecteur ; une corrélation, un cosinus. **2.** Régresser, c'est projeter. **3.** « À autres variables égales » veut dire : une fois retirée l'ombre des autres. **4.** Les degrés de liberté sont des dimensions. **5.** Un coefficient se juge sur le **reste** de sa variable : le graphique de régression partielle le montre.
+:::
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer
+
+::: {#exr-projeter}
+## Une ombre à la main
+
+Soit $Y=(1,2,6)$, et $\mathcal E$ engendré par $\mathbf 1=(1,1,1)$ et $x=(-1,0,1)$.
+
+1. Vérifier que $\mathbf 1$ et $x$ sont orthogonaux, et calculer $\hat Y$ et $e$.
+2. Vérifier Pythagore, et calculer $R^2$.
+3. Calculer l'angle entre $Y-\bar Y\mathbf 1$ et $\hat Y-\bar Y\mathbf 1$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbf 1^\top x=0$. $\hat Y=\frac93\mathbf 1+\frac52x=(0{,}5\,;3\,;5{,}5)$ ; $e=(0{,}5\,;-1\,;0{,}5)$, bien orthogonal à $\mathbf 1$ et à $x$.
+2. $\|Y\|^2=41=27+12{,}5+1{,}5$. $R^2=\frac{12{,}5}{14}=0{,}893$.
+3. $\cos\theta=\sqrt{0{,}893}=0{,}945$ : 19 degrés.
+:::
+
+::: {#exr-leviers}
+## Trois leviers
+
+On observe en $x=-1$, $0$ et $1$, avec une constante.
+
+1. Calculer les trois leviers, et vérifier leur somme.
+2. Calculer $H$ en entier.
+3. On remplace le troisième point par $x=10$. Que devient son levier ? Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac13+\frac{x_i^2}2$ : $\frac56$, $\frac13$, $\frac56$. Somme : 2.
+2. $H=\frac16\begin{pmatrix}5&2&-1\\2&2&2\\-1&2&5\end{pmatrix}$.
+3. $\bar x=3$ ; $S_{xx}=16+9+49=74$ ; $h=\frac13+\frac{49}{74}=0{,}995$. La droite passe presque exactement par ce point, quelle que soit sa valeur : on ne pourra jamais savoir s'il est faux.
+:::
+
+::: {#exr-surface}
+## La surface, en deux étapes
+
+Pour les cinq logements, retrouver le coefficient de la **surface** en retirant d'abord l'âge.
+:::
+
+::: {.proof}
+**Corrigé.** La pente de $x_1$ sur $x_2$ est $\frac8{10}$. Le reste est $(x_1-3)-0{,}8(x_2-3)=(-1{,}2\,;0{,}6\,;0\,;-0{,}6\,;1{,}2)$, de carré $3{,}6$. Son produit avec $y$ vaut $-2{,}4+1{,}8+0-1{,}8+9{,}6=7{,}2$. Le coefficient est $\frac{7{,}2}{3{,}6}=2$.
+:::
+
+::: {#exr-partage}
+## Ce qu'apporte une variable
+
+La variance totale d'une variable $Y$ correspond à une somme des carrés de 100. Un premier modèle laisse un résidu de 60 ; en ajoutant $x_3$, il tombe à 45.
+
+1. Calculer les deux $R^2$.
+2. Calculer le $R^2$ partiel de $x_3$, et sa corrélation partielle avec $Y$, en valeur absolue.
+3. Mise seule dans le modèle, $x_3$ donnait $R^2=0{,}40$. Expliquer pourquoi elle n'ajoute que $0{,}15$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}40$ et $0{,}55$.
+2. $\frac{15}{60}=0{,}25$ ; $0{,}5$.
+3. Une partie de ce qu'explique $x_3$ l'était déjà par les autres variables. Son ombre et la leur se recouvrent.
+:::
+
+::: {#exr-redresser}
+## Redresser une parabole
+
+On observe en $x=1,2,3,4$. Les colonnes de $X$ sont $\mathbf 1$, $x$ et $x^2$.
+
+1. Appliquer la méthode de Gram et Schmidt.
+2. Pour $Y=(2,3,5,10)$, calculer le coefficient de $x^2$ sans résoudre de système.
+3. Quelle part de la variance la courbure explique-t-elle, une fois la droite retirée ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $Z_1=\mathbf 1$. $Z_2=(-1{,}5\,;-0{,}5\,;0{,}5\,;1{,}5)$, de carré 5. $x^2=(1,4,9,16)$ a pour moyenne $7{,}5$, et $Z_2^\top x^2=25$ : on retire $5Z_2$. $Z_3=(1,-1,-1,1)$, de carré 4.
+2. $\frac{Z_3^\top Y}4=\frac{2-3-5+10}4=1$.
+3. $\bar Y=5$ ; totale $9+4+0+25=38$. Droite : $\frac{(Z_2^\top Y)^2}5=\frac{13^2}5=33{,}8$. Courbure : $\frac{4^2}4=4$, soit $10{,}5$ % du total et 95 % de ce que la droite laissait ($4{,}2$).
+:::
+
+### Interpréter
+
+::: {#exr-saison}
+## Corrigé des variations saisonnières
+
+Un économiste régresse les ventes de glaces, **corrigées** des variations saisonnières, sur la température **brute**. Un autre fait l'inverse : ventes brutes, température corrigée. La correction consiste à retirer la moyenne de chaque mois.
+
+1. Lequel obtient le même coefficient qu'une régression avec les douze mois en indicatrices ?
+2. Que calcule l'autre ?
+3. Un institut publie des séries corrigées par une autre méthode que celle-ci. Le théorème s'applique-t-il encore ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le second : il suffit de nettoyer la variable **explicative**.
+2. Le numérateur est le même, $x^\top M_1Y$, mais le dénominateur est $\|x\|^2$ centré, trop grand, au lieu de $\|M_1x\|^2$ : le coefficient est trop petit. Il sous-estime l'effet de la température.
+3. Non. Il faut que la correction soit exactement une projection, et la même pour toutes les séries. C'est pourquoi beaucoup d'économètres préfèrent les données brutes, avec des indicatrices.
+:::
+
+::: {#exr-residusy}
+## Un mauvais dessin
+
+Un étudiant trace ses résidus $e$ en fonction de $Y$ et voit une pente montante. Il conclut que son modèle est faux. Son $R^2$ est $0{,}4$.
+
+1. Calculer $e^\top Y$ et montrer que la corrélation entre $e$ et $Y$ vaut $\sqrt{1-R^2}$.
+2. Combien vaut-elle ici ?
+3. Quel dessin devait-il faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^\top Y=e^\top(\hat Y+e)=\|e\|^2$. $e$ est centré, donc la corrélation est $\frac{\|e\|^2}{\|e\|\,\|Y-\bar Y\mathbf 1\|}=\sqrt{1-R^2}$ : c'est le **sinus** de l'angle.
+2. $\sqrt{0{,}6}=0{,}77$. La pente est normale : elle existe toujours.
+3. Les résidus en fonction de $\hat Y$, ou de chaque variable explicative. Là, la corrélation est exactement nulle ; tout ce que l'on voit est une vraie anomalie.
+:::
+
+::: {#exr-lire}
+## Lire un graphique partiel
+
+On observe la [figure @fig-partielle].
+
+1. Pourquoi l'échelle horizontale va-t-elle seulement de $-8$ à $+5$ %, alors que le capital a quadruplé ?
+2. Le point de 1922 est très haut. Que peut-on dire de son effet sur la pente ?
+3. Un journaliste conclut : « Il n'y a aucun lien entre le capital et la production. » Répondre.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On n'y voit que ce qui, dans le capital, ne s'explique ni par l'année ni par le travail. Le quadruplement était presque entièrement une tendance.
+2. Peu d'effet : son abscisse est proche de zéro. Un point très haut au centre soulève la droite, mais ne la fait pas tourner. Son levier **partiel** est faible.
+3. Il n'y a pas de lien **visible une fois la tendance retirée**. Or la tendance contient peut-être l'essentiel de l'effet. Ces données ne permettent pas de trancher.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:-------------------|:-------------------------------|
+| [-@exr-partielle3] | Corrélation partielle | La formule de Yule |
+| [-@exr-somme] | Somme de projections | Quand l'ordre ne compte pas |
+| [-@exr-ponderee] | Changer de produit scalaire | Moindres carrés pondérés |
+| [-@exr-ddl] | Degrés de liberté | Le piège de la régression en deux étapes |
+| [-@exr-pire] | Levier égal à 1 | Une indicatrice pour un seul point |
+
+::: {#exr-partielle3}
+## La formule de Yule
+
+On centre et réduit trois variables, de corrélations $r_{12}$, $r_{13}$ et $r_{23}$.
+
+1. Calculer les restes de $x_1$ et de $x_2$ après régression sur $x_3$, et leurs carrés de longueur (on prend $\|x_j\|=1$).
+2. En déduire la corrélation partielle $r_{12\cdot3}=\dfrac{r_{12}-r_{13}r_{23}}{\sqrt{(1-r_{13}^2)(1-r_{23}^2)}}$.
+3. Application : $r_{12}=0{,}6$ ; $r_{13}=0{,}8$ ; $r_{23}=0{,}75$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $x_1-r_{13}x_3$, de carré $1-r_{13}^2$ ; $x_2-r_{23}x_3$, de carré $1-r_{23}^2$.
+2. Leur produit scalaire est $r_{12}-r_{13}r_{23}-r_{13}r_{23}+r_{13}r_{23}=r_{12}-r_{13}r_{23}$. On divise par les longueurs.
+3. $0{,}6-0{,}8\times0{,}75=0$. À $x_3$ égal, $x_1$ et $x_2$ n'ont plus aucun lien : $x_3$ expliquait toute leur ressemblance.
+:::
+
+::: {#exr-somme}
+## Quand l'ordre ne compte pas
+
+Soit $H_1$ et $H_2$ les projections sur deux espaces $\mathcal E_1$ et $\mathcal E_2$.
+
+1. Montrer que si $\mathcal E_1$ et $\mathcal E_2$ sont orthogonaux, $H_1+H_2$ est la projection sur leur somme.
+2. En déduire que, dans ce cas, le $R^2$ se partage sans ambiguïté entre les deux groupes de variables.
+3. Donner un exemple où $H_1+H_2$ n'est pas une projection.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $H_1H_2=0$ et $H_2H_1=0$, donc $(H_1+H_2)^2=H_1+H_2$ ; la matrice est symétrique, et son image est la somme des deux espaces.
+2. $\|(H_1+H_2)Y\|^2=\|H_1Y\|^2+\|H_2Y\|^2$ (avec des colonnes centrées) : chaque part ne dépend pas de l'autre.
+3. $\mathcal E_1=\mathcal E_2$ : $H_1+H_2=2H_1$, et $(2H_1)^2=4H_1$.
+:::
+
+::: {#exr-ponderee}
+## Changer de règle
+
+Les erreurs ont des variances connues et différentes : $V(\varepsilon_i)=\frac{\sigma^2}{\omega_i}$. Soit $\Omega$ la matrice diagonale des $\omega_i>0$.
+
+1. On multiplie la ligne $i$ du modèle par $\sqrt{\omega_i}$. Montrer que les nouvelles erreurs vérifient (H2).
+2. En déduire l'estimateur $\hat\beta_\omega=(X^\top\Omega X)^{-1}X^\top\Omega Y$.
+3. Montrer que c'est encore une projection orthogonale, pour le produit scalaire $\langle u,v\rangle=u^\top\Omega v$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $V(\sqrt{\omega_i}\,\varepsilon_i)=\omega_i\frac{\sigma^2}{\omega_i}=\sigma^2$.
+2. Moindres carrés avec $\Omega^{1/2}X$ et $\Omega^{1/2}Y$.
+3. Les équations normales $X^\top\Omega(Y-X\hat\beta_\omega)=0$ disent que le résidu est orthogonal aux colonnes de $X$, pour ce produit scalaire. On a changé la règle qui mesure les longueurs et les angles, pas la méthode.
+:::
+
+::: {#exr-ddl}
+## Le piège des deux étapes
+
+On régresse $M_1Y$ sur $M_1X_2$ avec un logiciel. $X_1$ a $p_1$ colonnes, $X_2$ en a $p_2$.
+
+1. Les coefficients et les résidus sont-ils bons ?
+2. Par quel nombre le logiciel divise-t-il $\|e\|^2$ ? Par lequel faudrait-il ?
+3. Calculer l'erreur sur l'erreur-type pour 10 entreprises suivies 20 ans, avec deux variables ; puis pour 1 000 entreprises suivies 3 ans.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui, d'après le [théorème @thm-fwl].
+2. Il voit $n$ lignes et $p_2$ colonnes, et divise par $n-p_2$. Il faut $n-p_1-p_2$ : il ne sait pas que l'on a déjà utilisé $p_1$ directions.
+3. $\sqrt{\frac{198}{188}}=1{,}03$ : 3 % de trop peu, c'est négligeable. $\sqrt{\frac{2\,998}{1\,998}}=1{,}22$ : les erreurs-types sont trop petites de près de 20 %. Un programme sérieux fait la correction.
+:::
+
+::: {#exr-pire}
+## Une indicatrice pour un seul point
+
+On ajoute à $X$ une colonne $d$ qui vaut 1 pour l'observation $k$ et 0 ailleurs.
+
+1. Montrer que le résidu de l'observation $k$ devient nul, et son levier égal à 1.
+2. Montrer que les autres coefficients sont ceux que l'on obtient en **supprimant** l'observation $k$.
+3. Que mesure le coefficient de $d$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $d^\top e=e_k=0$. Et $d\in\mathcal E$, donc $Hd=d$ : la colonne $k$ de $H$ est $d$, et $h_{kk}=1$.
+2. Quel que soit $b$, on peut annuler le terme $k$ de la somme des carrés en choisissant le coefficient de $d$. Il reste à minimiser la somme des **autres** carrés.
+3. L'écart entre $Y_k$ et la valeur que prévoient toutes les autres observations. C'est l'outil idéal pour juger un point suspect, comme la douzième mesure de Forbes : le chapitre 6 l'utilisera.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. $\hat Y$ est le vecteur de $\mathcal E$ le plus proche de $Y$.
+2. $H$ dépend de l'unité choisie pour mesurer les variables.
+3. La somme des leviers est égale à $n$.
+4. Si $R^2=0$, $Y$ centré est orthogonal à $\hat Y$ centré.
+5. Les résidus sont toujours corrélés avec $Y$, sauf si $R^2=1$.
+6. Pour obtenir $\hat\beta_2$, il faut nettoyer $Y$ **et** $X_2$ de l'effet de $X_1$.
+7. Projeter sur $\mathcal E_2$ puis sur $\mathcal E_1\subset\mathcal E_2$ revient à projeter sur $\mathcal E_1$.
+8. On peut toujours dire quelle part de $R^2$ revient à chaque variable.
+
+**Corrigé.** 1. Vrai. 2. Faux : elle ne dépend que de l'espace. 3. Faux : à $p$. 4. Faux, ou sans objet : $\hat Y$ centré est alors nul. 5. Vrai : $\sqrt{1-R^2}$. 6. Faux : $X_2$ suffit. 7. Vrai. 8. Faux : seulement si elles sont orthogonales.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On observe quatre individus. Les colonnes de $X$ sont $\mathbf 1$ et $x=(1,1,3,3)$. $Y=(2,4,7,11)$.
+
+1. Appliquer Gram et Schmidt aux deux colonnes. (4 points)
+2. Calculer $\hat Y$ et $e$ par projection. (6 points)
+3. Calculer $R^2$ et les leviers. (6 points)
+4. On ajoute $z=(0,1,0,1)$. Calculer son coefficient sans refaire toute la régression. (4 points)
+
+**Corrigé.** 1. $Z_1=\mathbf 1$, $Z_2=(-1,-1,1,1)$. 2. $\bar Y=6$ ; $\frac{Z_2^\top Y}4=\frac{12}4=3$ ; $\hat Y=(3,3,9,9)$ ; $e=(-1,1,-2,2)$. 3. Totale : $16+4+1+25=46$ ; $R^2=\frac{36}{46}=0{,}78$ ; leviers $\frac14+\frac14=0{,}5$ pour tous. 4. $z-\bar z=(-0{,}5\,;0{,}5\,;-0{,}5\,;0{,}5)$ est orthogonal à $Z_2$ : le coefficient est $\frac{3}{1}=3$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Cinq observations : $x_1=(-2,-1,0,1,2)$, $x_2=(1,0,0,0,1)$ et $Y=(3,1,2,4,10)$. Le modèle a une constante.
+
+1. Centrer $x_2$, et vérifier que $x_1$ et $x_2$ centré sont orthogonaux. (2 points)
+2. Calculer les coefficients de $x_1$ et $x_2$, puis la constante. (3 points)
+3. Calculer $\hat Y$, $e$ et $R^2$. (2 points)
+4. Quelle part de $R^2$ revient à chaque variable ? Pourquoi a-t-on le droit de répondre ? (1 point)
+
+**Exercice 2 (6 points).** Soit $P$ une matrice symétrique telle que $P^2=P$.
+
+1. Montrer que $I-P$ a les mêmes propriétés. (2 points)
+2. Montrer que ses valeurs propres sont 0 ou 1. (2 points)
+3. Montrer que $\|Pu\|\le\|u\|$ pour tout $u$. Quand y a-t-il égalité ? (2 points)
+
+**Exercice 3 (6 points).** On étudie le salaire $Y$ selon le diplôme $x$, avec le sexe et l'âge comme autres variables.
+
+1. Décrire les deux étapes qui donnent le coefficient du diplôme. (2 points)
+2. Dans l'enquête, 30 % de la variance du diplôme s'explique par le sexe et l'âge. Quel est le facteur d'inflation ? (2 points)
+3. Que verrait-on sur le graphique partiel si une seule personne fixait la pente ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $x_2-0{,}4=(0{,}6\,;-0{,}4\,;-0{,}4\,;-0{,}4\,;0{,}6)$ ; produit avec $x_1$ : $-1{,}2+0{,}4-0{,}4+1{,}2=0$. 2. $\frac{x_1^\top Y}{10}=\frac{17}{10}=1{,}7$ ; $\frac{1{,}8-0{,}4-0{,}8-1{,}6+6}{1{,}2}=\frac5{1{,}2}=4{,}17$ ; constante $4-4{,}17\times0{,}4=2{,}33$. 3. $\hat Y=(3{,}1\,;0{,}63\,;2{,}33\,;4{,}03\,;9{,}9)$ ; $e=(-0{,}1\,;0{,}37\,;-0{,}33\,;-0{,}03\,;0{,}1)$ ; totale 50 ; expliquée $28{,}9+20{,}8=49{,}7$ ; $R^2=0{,}995$. 4. $0{,}578$ et $0{,}417$ ; les deux colonnes centrées sont orthogonales.
+
+*Exercice 2.* 1. $(I-P)^2=I-2P+P=I-P$. 2. $Pu=\lambda u$ donne $\lambda u=P^2u=\lambda^2u$. 3. $\|u\|^2=\|Pu\|^2+\|(I-P)u\|^2$ ; égalité si $Pu=u$, c'est-à-dire si $u$ est déjà dans l'espace.
+
+*Exercice 3.* 1. Régresser le diplôme sur le sexe, l'âge et une constante ; garder les résidus ; régresser le salaire sur ces résidus. 2. $\frac1{0{,}7}=1{,}43$. 3. Un point isolé à droite ou à gauche, loin du nuage, et la droite qui passe tout près de lui.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : pourquoi les entreprises investissent-elles ? {.unnumbered}
+
+Dans sa thèse de 1958, Yehuda Grunfeld suit de grandes entreprises américaines de 1935 à 1954. Pour chacune et chaque année, on connaît l'investissement $I$, la valeur en bourse $F$ et le capital installé $C$, en millions de dollars. On garde 10 entreprises, soit 200 lignes [@kleiber2010].
+
+General Motors investit 608 par an en moyenne ; Diamond Match, 3. Une grande entreprise a un gros capital **et** de gros investissements, simplement parce qu'elle est grande.
+
+1. On régresse $I$ sur $F$ et $C$, avec une constante. Sommes des carrés et des produits, variables centrées (en dizaines de milliers) : $S_{FF}=34\,384$ ; $S_{CC}=1\,804$ ; $S_{FC}=3\,849$ ; $S_{FI}=4\,861$ ; $S_{CI}=861$. Calculer les deux coefficients.
+2. On ajoute une indicatrice **par entreprise**. Montrer, avec le théorème de Frisch, Waugh et Lovell, qu'il suffit de retirer à chaque variable la moyenne de l'entreprise.
+3. Après cette opération, on trouve $S_{FF}=2\,308$ ; $S_{CC}=1\,077$ ; $S_{FC}=593{,}6$ ; $S_{FI}=438{,}2$ ; $S_{CI}=399{,}4$. Calculer les nouveaux coefficients.
+4. Quelle part de la variance de $F$ reste-t-il ? Et de $C$ ? Que mesurent les deux régressions ?
+5. La somme des carrés des résidus passe de $175{,}6$ à $52{,}3$ (dizaines de milliers). Combien de degrés de liberté dans le second modèle ? Calculer $s$.
+6. Peut-on, avec ce modèle, mesurer l'effet du **secteur** d'activité, qui ne change pas avec le temps ?
+
+**Corrigé.**
+
+1. $\Delta=34\,384\times1\,804-3\,849^2=4{,}721\times10^7$. $\hat\beta_F=\frac{1\,804\times4\,861-3\,849\times861}\Delta=0{,}116$ ; $\hat\beta_C=\frac{34\,384\times861-3\,849\times4\,861}\Delta=0{,}231$.
+2. $X_1$ est fait des 10 indicatrices, deux à deux orthogonales. La projection sur leur espace remplace chaque valeur par la moyenne de son entreprise. $M_1$ retire donc cette moyenne. (La constante est la somme des indicatrices : on l'enlève.)
+3. $\Delta=2\,308\times1\,077-593{,}6^2=2{,}133\times10^6$. $\hat\beta_F=\frac{1\,077\times438{,}2-593{,}6\times399{,}4}\Delta=0{,}110$ ; $\hat\beta_C=\frac{2\,308\times399{,}4-593{,}6\times438{,}2}\Delta=0{,}310$.
+4. $F$ : $\frac{2\,308}{34\,384}=6{,}7$ % ; $C$ : $\frac{1\,077}{1\,804}=60$ %. La première régression compare surtout des entreprises **entre elles** ; la seconde compare chaque entreprise à **elle-même**, d'une année à l'autre. La première est exposée à toutes les différences permanentes entre entreprises ; la seconde les élimine, sans qu'on ait à les connaître.
+5. $200-10-2=188$ ; $s=\sqrt{\frac{523\,000}{188}}=52{,}7$ millions.
+6. Non. Une variable constante dans chaque entreprise est une combinaison des indicatrices : son reste est nul, et (H0) est violée. C'est le prix de la méthode.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+g <- read.csv("donnees/grunfeld.csv")
+centrer <- function(v) v - ave(v, g$entreprise)         # retire la moyenne de l'entreprise
+w <- data.frame(I = centrer(g$investissement), F = centrer(g$valeur),
+                C = centrer(g$capital))
+simple <- lm(investissement ~ valeur + capital, g)
+fixes <- lm(investissement ~ valeur + capital + entreprise, g)
+deux_temps <- lm(I ~ 0 + F + C, w)
+moyennes <- aggregate(cbind(investissement, valeur, capital) ~ entreprise, g, mean)
+entre <- lm(investissement ~ valeur + capital, moyennes)
+rbind(simple = coef(simple)[2:3], indicatrices = coef(fixes)[2:3],
+      deux_temps = coef(deux_temps), entre_entreprises = coef(entre)[2:3])
+se <- function(m) coef(summary(m))[, 2]
+rbind(indicatrices = se(fixes)[2:3], deux_temps = se(deux_temps),
+      corrigee = se(deux_temps) * sqrt(198 / 188))
+c(s = summary(fixes)$sigma, reste_F = var(w$F) / var(g$valeur),
+  reste_C = var(w$C) / var(g$capital))
+#>                      valeur    capital
+#> simple            0.1155622 0.23067849
+#> indicatrices      0.1101238 0.31006534
+#> deux_temps        0.1101238 0.31006534
+#> entre_entreprises 0.1346461 0.03203147
+#>                  valeur    capital
+#> indicatrices 0.01185669 0.01735450
+#> deux_temps   0.01155340 0.01691058
+#> corrigee     0.01185669 0.01735450
+#>           s     reste_F     reste_C
+#> 52.76796595  0.06711822  0.59705139
+```
+
+L'ordinateur confirme les calculs. Les dix indicatrices et le calcul en deux temps donnent les mêmes coefficients. Les erreurs-types de la régression en deux temps sont un peu trop petites ; la correction des degrés de liberté les rend exactes ([exercice @exr-ddl]).
+
+La dernière ligne du premier tableau compare les **moyennes** des dix entreprises : le coefficient du capital y tombe à $0{,}03$. La régression simple, $0{,}23$, est un compromis entre cette comparaison-là et la comparaison dans le temps, $0{,}31$. Selon la question posée, on ne regarde pas dans la même direction de l'espace.
+
+Il reste à savoir si l'on aurait pu faire mieux. Parmi toutes les façons d'estimer $\beta$, pourquoi choisir la projection orthogonale ? C'est la question de Gauss et Markov.
