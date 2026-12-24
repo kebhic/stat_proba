@@ -1,0 +1,742 @@
+# Échantillon et statistiques {#sec-echantillon}
+
+On veut connaître le taux d'analphabétisme moyen des 48 wilayas. On n'a le temps d'en visiter que quatre. Que vaudra la réponse ?
+
+Posons la question autrement. Pour une fois, nous connaissons la vérité : le recensement de 2008 donne le taux de chaque wilaya, et leur moyenne est de $23{,}2$ %. Nous pouvons donc faire ce qu'aucun enquêteur ne fait jamais : dresser la liste de **tous** les échantillons possibles. Il y a $\binom{48}4=194\,580$ façons de choisir quatre wilayas. Chacune donne une moyenne.
+
+::: {#fig-tous}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=66mm,xmin=10.5,xmax=37,ymin=0,ymax=.17,xtick={15,20,25,30,35},ytick=\empty,xlabel={moyenne observée (\%)},ylabel={fréquence},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}},clip=false]
+\addplot[gris,line width=1pt,const plot]coordinates{(11,0)(11,0.0104)(13,0.0417)(15,0.0312)(17,0.0312)(19,0.0417)(21,0.0729)(23,0.0938)(25,0.0208)(27,0.0833)(29,0.0417)(31,0.0208)(33,0.0000)(35,0.0104)(37,0)};
+\addplot[bleu,line width=1.2pt,const plot]coordinates{(11,0)(11,0.0000)(12,0.0009)(13,0.0080)(14,0.0106)(15,0.0098)(16,0.0239)(17,0.0399)(18,0.0594)(19,0.0638)(20,0.0638)(21,0.0975)(22,0.0975)(23,0.0993)(24,0.0851)(25,0.1011)(26,0.0656)(27,0.0647)(28,0.0372)(29,0.0381)(30,0.0142)(31,0.0124)(32,0.0027)(33,0.0035)(34,0.0009)(35,0.0000)(36,0.0000)(37,0)};
+\addplot[orange2,line width=1.6pt,const plot]coordinates{(11,0)(11,0.0000)(11.5,0.0000)(12,0.0000)(12.5,0.0000)(13,0.0000)(13.5,0.0002)(14,0.0003)(14.5,0.0006)(15,0.0014)(15.5,0.0032)(16,0.0050)(16.5,0.0080)(17,0.0128)(17.5,0.0198)(18,0.0286)(18.5,0.0386)(19,0.0506)(19.5,0.0652)(20,0.0827)(20.5,0.0956)(21,0.1116)(21.5,0.1243)(22,0.1376)(22.5,0.1411)(23,0.1456)(23.5,0.1426)(24,0.1393)(24.5,0.1254)(25,0.1142)(25.5,0.0981)(26,0.0831)(26.5,0.0647)(27,0.0516)(27.5,0.0370)(28,0.0271)(28.5,0.0178)(29,0.0117)(29.5,0.0070)(30,0.0039)(30.5,0.0021)(31,0.0010)(31.5,0.0005)(32,0.0001)(32.5,0.0000)(33,0.0000)(33.5,0.0000)(34,0.0000)(34.5,0.0000)(35,0.0000)(35.5,0.0000)(36,0.0000)(36.5,0.0000)(37,0)};
+\legend{une wilaya (48),deux wilayas (1 128),quatre wilayas (194 580)}
+\draw[encre,line width=.8pt,densely dashed](axis cs:23.217,0)--(axis cs:23.217,.162)node[above,font=\small]{vraie moyenne};
+\end{axis}
+\end{tikzpicture}
+```
+
+La moyenne de tous les échantillons possibles de une, deux et quatre wilayas.
+:::
+
+Ce dessin contient toute la statistique inférentielle. Une enquête, c'est **un** point tiré au hasard dans l'une de ces courbes. Il peut tomber à 17 comme à 29 ; mais il tombe **souvent près** de la vérité, et d'autant plus que l'échantillon est grand. On ne saura jamais si l'on a eu de la chance. On peut savoir, en revanche, de quelle courbe on a tiré.
+
+Les volumes précédents décrivaient des données, puis calculaient des probabilités. Ici, on renverse la question. On connaît l'échantillon ; on cherche la population.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Tirer}\\population, échantillon};
+\node[b](s) at (0,0){\textbf{La moyenne}\\sa loi, sa précision};
+\node[b](r) at (5,0){\textbf{La variance}\\pourquoi $n-1$};
+\node[b](m) at (5,-2.2){\textbf{Toute la loi}\\répartition empirique};
+\node[b](p) at (0,-2.2){\textbf{Les quantiles}\\médiane, extrêmes};
+\node[b](t) at (-5,-2.2){\textbf{Mal tirer}\\le piège du nombre};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un nombre calculé sur un échantillon est une variable aléatoire.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="une idée longtemps suspecte"}
+**1895.** À Berne, le Norvégien Anders Kiær propose à l'Institut international de statistique de n'interroger qu'une **partie** de la population. L'accueil est froid : pour beaucoup, seul un recensement est sérieux [@brewer2013].
+
+**1906.** L'Anglais Arthur Bowley en donne une justification théorique ; il la met en pratique à Reading en 1912 [@brewer2013].
+
+**1934.** Jerzy Neyman défend, théorie à l'appui, qu'il faut tirer **au hasard**, et non choisir des unités « représentatives » [@brewer2013].
+
+**1950.** L'Inde lance sa grande enquête nationale par sondage : un échantillon de villages pour représenter 360 millions d'habitants [@cam_mahalanobis].
+
+**2018.** Xiao-Li Meng montre par une formule pourquoi un très grand échantillon mal tiré peut valoir moins qu'un tout petit [@meng2018].
+:::
+
+```{=latex}
+\begin{portrait}{compter un pays immense}{PCM}{\textbf{P. C. Mahalanobis}\\1893–1972\\[3pt]Calcutta, Cambridge}\tcblower
+```
+
+Physicien de formation, Mahalanobis attend à Cambridge le bateau qui doit le ramener en Inde. À la bibliothèque, il ouvre la revue *Biometrika*. Il en achète la collection et la lit pendant la traversée : ce sera sa vie. En 1931, il fonde à Calcutta l'Institut indien de statistique [@mactutor_mahalanobis]. En 1937, il dirige une première enquête par sondage sur le jute du Bengale [@jute1937], puis des enquêtes **pilotes**, pour apprendre avant de dépenser. En 1950, il crée l'enquête nationale indienne [@cam_mahalanobis; @nic_mahalanobis].
+
+**Dans ce chapitre.** Sa question : comment connaître un pays sans l'interroger tout entier ? Le problème final compare deux plans d'enquête sur les wilayas.
+
+```{=latex}
+\end{portrait}
+```
+
+## Population et échantillon {#sec-tirer}
+
+### Le vocabulaire
+
+::: {#def-echantillon}
+## Échantillon
+
+La **population** est l'ensemble étudié ; un **paramètre** est un nombre qui la décrit, noté souvent $\theta$ : une moyenne $m$, une variance $\sigma^2$, une proportion $p$.
+
+Un **échantillon** de taille $n$ de loi $P$ est une suite $X_1,\dots,X_n$ de variables aléatoires indépendantes, toutes de loi $P$. Les nombres obtenus $x_1,\dots,x_n$ en sont une **réalisation**.
+:::
+
+On écrit $X_i$ en majuscule **avant** l'enquête, quand le résultat est encore au hasard, et $x_i$ en minuscule **après**. Toute la suite repose sur cette distinction.
+
+::: {#def-statistique}
+## Statistique
+
+Une **statistique** est une fonction $T_n=T(X_1,\dots,X_n)$ de l'échantillon, qui ne dépend d'aucun paramètre inconnu. Sa loi s'appelle sa **loi d'échantillonnage**, et son écart-type, son **erreur-type**. Une statistique que l'on utilise pour approcher un paramètre s'appelle un **estimateur**.
+:::
+
+La moyenne $\bar X_n$, le maximum, la médiane sont des statistiques. $\bar X_n-m$ n'en est pas une si $m$ est inconnu. Les courbes de la @fig-tous sont les lois d'échantillonnage de la moyenne.
+
+### Avec ou sans remise
+
+Quand la population est finie, on tire le plus souvent **sans remise** : on n'interroge pas deux fois la même personne. Les $X_i$ ont alors la même loi, mais ne sont plus indépendantes. Si la population est grande devant l'échantillon, la différence est négligeable. On va la calculer.
+
+Le mot important est **tirer** : chaque unité doit avoir une chance connue d'être choisie. Prendre les personnes qui passent, celles qui répondent ou celles qui se portent volontaires n'est pas tirer.
+
+## La moyenne {#sec-moyenne1}
+
+### Espérance et variance
+
+::: {#thm-moyenne}
+## La moyenne d'un échantillon
+
+Soit $X_1,\dots,X_n$ d'espérance $m$ et de variance $\sigma^2$, et $\bar X_n$ leur moyenne.
+
+1. $E(\bar X_n)=m$.
+2. Si les tirages sont indépendants, $V(\bar X_n)=\dfrac{\sigma^2}n$.
+3. Si l'on tire sans remise dans une population de $N$ unités, $V(\bar X_n)=\dfrac{\sigma^2}n\cdot\dfrac{N-n}{N-1}$.
+:::
+
+::: {.proof}
+*Points 1 et 2.* Linéarité de l'espérance ; les variances s'ajoutent. *Point 3.* Par symétrie, toutes les covariances $\mathrm{Cov}(X_i,X_j)$, $i\ne j$, sont égales à un même nombre $c$. Si l'on tirait toute la population, la somme serait constante, de variance nulle : $N\sigma^2+N(N-1)c=0$, donc $c=-\frac{\sigma^2}{N-1}$. Alors
+$$V(\bar X_n)=\frac{n\sigma^2+n(n-1)c}{n^2}=\frac{\sigma^2}n\left(1-\frac{n-1}{N-1}\right).$$
+:::
+
+Le facteur $\frac{N-n}{N-1}$ vaut presque 1 dès que $N$ est grand : l'échantillon compte, pas la population. Il vaut 0 si $n=N$ : un recensement n'a pas d'erreur d'échantillonnage.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-petite}
+## Quatre villages
+
+Une commune a quatre villages, de 2, 4, 6 et 12 commerces. On en tire deux sans remise. Donner la loi d'échantillonnage de la moyenne, son espérance et sa variance.
+:::
+
+**Résolution.** Les six échantillons sont également probables :
+
+| Échantillon | 2 et 4 | 2 et 6 | 2 et 12 | 4 et 6 | 4 et 12 | 6 et 12 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| Moyenne | 3 | 4 | 7 | 5 | 8 | 9 |
+
+L'espérance est $\frac{3+4+7+5+8+9}6=6$ : la moyenne des quatre villages. La variance est $\frac{9+4+1+1+4+9}6=\frac{14}3$. Par la formule : $\sigma^2=\frac{16+4+0+36}4=14$, et $\frac{14}2\times\frac{4-2}{4-1}=\frac{14}3$. Les deux calculs concordent.
+
+### Les wilayas, sans simulation
+
+Pour le taux d'analphabétisme, $\sigma=5{,}52$. La formule donne une erreur-type de $\frac{5{,}52}{\sqrt4}\sqrt{\frac{44}{47}}\approx2{,}67$ points avec quatre wilayas. Vérifions-la en énumérant les $194\,580$ échantillons.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+x <- read.csv("donnees/wilayas_2008.csv", fileEncoding = "UTF-8")$analphabetisme
+N <- length(x); m <- mean(x); sigma <- sqrt(mean((x - m)^2))
+toutes <- function(n) combn(x, n, mean)          # toutes les moyennes possibles
+resume <- function(n) {
+  t <- toutes(n)
+  c(n = n, echantillons = length(t), moyenne = mean(t),
+    erreur_type = sqrt(mean((t - m)^2)),
+    formule = sigma / sqrt(n) * sqrt((N - n) / (N - 1)),
+    a_moins_de_5 = mean(abs(t - m) <= 5))
+}
+round(t(sapply(1:4, resume)), 3)
+#>      n echantillons moyenne erreur_type formule a_moins_de_5
+#> [1,] 1           48  23.217       5.524   5.524        0.625
+#> [2,] 2         1128  23.217       3.865   3.865        0.800
+#> [3,] 3        17296  23.217       3.121   3.121        0.888
+#> [4,] 4       194580  23.217       2.673   2.673        0.939
+```
+
+La moyenne des moyennes est toujours $23{,}217$ : l'enquête ne se trompe pas **en moyenne**. L'erreur-type diminue. Et la dernière colonne se lit comme une promesse : avec quatre wilayas, on est à moins de 5 points de la vérité dans 94 % des cas.
+
+::: {#prp-loimoyenne}
+## La loi de la moyenne
+
+1. Si l'échantillon est de loi $\mathcal N(m,\sigma^2)$, alors $\bar X_n$ suit exactement $\mathcal N\left(m,\frac{\sigma^2}n\right)$.
+2. Sinon, si $\sigma^2$ est finie et si $n$ est grand, elle suit à peu près cette loi.
+:::
+
+::: {.proof}
+*Point 1.* Une combinaison linéaire de variables normales indépendantes. *Point 2.* Le théorème central limite. Ces deux résultats sont démontrés dans *Probabilités II*.
+:::
+
+## La variance {#sec-variance1}
+
+::: {#def-variance}
+## Variance d'échantillon
+
+$$S_n^2=\frac1{n-1}\sum_{i=1}^n(X_i-\bar X_n)^2.$$
+:::
+
+Pourquoi $n-1$, alors que la variance descriptive divisait par $n$ ?
+
+::: {#prp-variance1}
+## $n-1$ corrige un biais
+
+Pour un échantillon de variance $\sigma^2$, $E(S_n^2)=\sigma^2$.
+:::
+
+::: {.proof}
+On centre en $m$ : $\sum(X_i-\bar X_n)^2=\sum(X_i-m)^2-n(\bar X_n-m)^2$. L'espérance est $n\sigma^2-n\cdot\frac{\sigma^2}n=(n-1)\sigma^2$.
+:::
+
+L'explication est simple. $\bar X_n$ est calculée **sur les données** : elle est plus près d'elles que ne l'est la vraie moyenne $m$. Les écarts sont donc un peu trop petits, et diviser par $n$ les sous-estimerait. Une observation a été « dépensée » pour placer le centre. On dit qu'il reste $n-1$ **degrés de liberté**.
+
+::: {.attention titre="deux écarts-types à ne pas confondre"}
+$S_n$ mesure la dispersion des **individus** : elle se stabilise vers $\sigma$ quand $n$ grandit. $\frac{S_n}{\sqrt n}$ mesure la précision de la **moyenne** : elle tend vers 0. Un article qui écrit « $23\pm2$ » doit dire laquelle des deux il donne. L'une décrit la population, l'autre l'enquête.
+:::
+
+::: {#exm-depenses}
+## Six ménages
+
+Six ménages tirés au sort ont dépensé 12, 15, 9, 20, 14 et 14 milliers de dinars en transports. Estimer la moyenne et l'écart-type de la population, puis l'erreur-type de la moyenne.
+:::
+
+**Résolution.** $\bar x=14$. Les écarts sont $-2,1,-5,6,0,0$, de carrés $4,1,25,36,0,0$ : somme 66. $s^2=\frac{66}5=13{,}2$ et $s\approx3{,}63$. Erreur-type : $\frac{3{,}63}{\sqrt6}\approx1{,}48$. Les ménages diffèrent de 3 600 dinars environ ; la moyenne est connue à 1 500 dinars près.
+
+## Toute la loi : la répartition empirique {#sec-empirique}
+
+Une moyenne résume. Peut-on retrouver la loi **entière** à partir d'un échantillon ?
+
+::: {#def-empirique}
+## Fonction de répartition empirique
+
+$F_n(x)$ est la proportion des observations inférieures ou égales à $x$ :
+$$F_n(x)=\frac1n\sum_{i=1}^n\mathbf 1_{X_i\le x}.$$
+:::
+
+C'est un escalier, qui monte de $\frac1n$ à chaque observation : la courbe des fréquences cumulées de *Statistique descriptive I*. Mais c'est maintenant une fonction **aléatoire**, qui estime la vraie répartition $F$.
+
+::: {#thm-empirique}
+## Elle retrouve la loi
+
+1. Pour $x$ fixé, $nF_n(x)$ suit la loi binomiale de paramètres $n$ et $F(x)$. Donc $E(F_n(x))=F(x)$ et $V(F_n(x))=\frac{F(x)(1-F(x))}n\le\frac1{4n}$.
+2. (Glivenko et Cantelli.) L'écart maximal $D_n=\sup_x|F_n(x)-F(x)|$ tend vers 0 en probabilité.
+3. (Dvoretzky, Kiefer, Wolfowitz, Massart.) Pour tout $n$ et tout $\varepsilon>0$, $P(D_n>\varepsilon)\le2e^{-2n\varepsilon^2}$.
+:::
+
+::: {.proof}
+*Point 1.* On compte des succès indépendants, de probabilité $F(x)$. *Points 2 et 3.* On admet le point 3 [@massart1990], qui entraîne le point 2. L'[exercice @exr-glivenko] donne une démonstration directe du point 2 quand $F$ est continue.
+:::
+
+Le point 3 est remarquable : il ne dépend **pas** de la loi. En prenant $\varepsilon=\sqrt{\frac{\ln40}{2n}}\approx\frac{1{,}36}{\sqrt n}$, on obtient une bande qui contient toute la courbe $F$ dans au moins 95 % des cas. Avec $n=100$, elle a une largeur de $\pm0{,}136$.
+
+::: {#fig-bande}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.82\linewidth,height=64mm,xmin=-3,xmax=3,ymin=0,ymax=1.03,xtick={-3,...,3},ytick={0,.25,.5,.75,1},yticklabels={0,{0,25},{0,50},{0,75},1},xlabel={$x$},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west},at={(.02,.98)},anchor=north west}]
+\addplot[draw=none,fill=bleuclair,forget plot]coordinates{(-3.000,0.215)(-1.911,0.215)(-1.911,0.240)(-1.596,0.240)(-1.596,0.265)(-1.351,0.265)(-1.351,0.290)(-1.321,0.290)(-1.321,0.315)(-1.206,0.315)(-1.206,0.340)(-0.907,0.340)(-0.907,0.365)(-0.728,0.365)(-0.728,0.390)(-0.627,0.390)(-0.627,0.415)(-0.626,0.415)(-0.626,0.440)(-0.605,0.440)(-0.605,0.465)(-0.594,0.465)(-0.594,0.490)(-0.546,0.490)(-0.546,0.515)(-0.534,0.515)(-0.534,0.540)(-0.497,0.540)(-0.497,0.565)(-0.344,0.565)(-0.344,0.590)(-0.283,0.590)(-0.283,0.615)(-0.248,0.615)(-0.248,0.640)(-0.144,0.640)(-0.144,0.665)(-0.115,0.665)(-0.115,0.690)(-0.108,0.690)(-0.108,0.715)(-0.058,0.715)(-0.058,0.740)(-0.022,0.740)(-0.022,0.765)(-0.007,0.765)(-0.007,0.790)(0.094,0.790)(0.094,0.815)(0.147,0.815)(0.147,0.840)(0.191,0.840)(0.191,0.865)(0.496,0.865)(0.496,0.890)(0.613,0.890)(0.613,0.915)(0.658,0.915)(0.658,0.940)(0.724,0.940)(0.724,0.965)(0.742,0.965)(0.742,0.990)(0.766,0.990)(0.766,1.000)(0.824,1.000)(0.824,1.000)(0.887,1.000)(0.887,1.000)(0.949,1.000)(0.949,1.000)(0.999,1.000)(0.999,1.000)(1.046,1.000)(1.046,1.000)(1.619,1.000)(1.619,1.000)(1.775,1.000)(1.775,1.000)(1.820,1.000)(1.820,1.000)(3.000,1.000)(3.000,0.785)(1.820,0.785)(1.820,0.760)(1.775,0.760)(1.775,0.735)(1.619,0.735)(1.619,0.710)(1.046,0.710)(1.046,0.685)(0.999,0.685)(0.999,0.660)(0.949,0.660)(0.949,0.635)(0.887,0.635)(0.887,0.610)(0.824,0.610)(0.824,0.585)(0.766,0.585)(0.766,0.560)(0.742,0.560)(0.742,0.535)(0.724,0.535)(0.724,0.510)(0.658,0.510)(0.658,0.485)(0.613,0.485)(0.613,0.460)(0.496,0.460)(0.496,0.435)(0.191,0.435)(0.191,0.410)(0.147,0.410)(0.147,0.385)(0.094,0.385)(0.094,0.360)(-0.007,0.360)(-0.007,0.335)(-0.022,0.335)(-0.022,0.310)(-0.058,0.310)(-0.058,0.285)(-0.108,0.285)(-0.108,0.260)(-0.115,0.260)(-0.115,0.235)(-0.144,0.235)(-0.144,0.210)(-0.248,0.210)(-0.248,0.185)(-0.283,0.185)(-0.283,0.160)(-0.344,0.160)(-0.344,0.135)(-0.497,0.135)(-0.497,0.110)(-0.534,0.110)(-0.534,0.085)(-0.546,0.085)(-0.546,0.060)(-0.594,0.060)(-0.594,0.035)(-0.605,0.035)(-0.605,0.010)(-0.626,0.010)(-0.626,0.000)(-0.627,0.000)(-0.627,0.000)(-0.728,0.000)(-0.728,0.000)(-0.907,0.000)(-0.907,0.000)(-1.206,0.000)(-1.206,0.000)(-1.321,0.000)(-1.321,0.000)(-1.351,0.000)(-1.351,0.000)(-1.596,0.000)(-1.596,0.000)(-1.911,0.000)(-1.911,0.000)(-3.000,0.000)}--cycle;
+\addplot[bleu,line width=1.3pt,const plot]coordinates{(-3.000,0.000)(-1.911,0.025)(-1.596,0.050)(-1.351,0.075)(-1.321,0.100)(-1.206,0.125)(-0.907,0.150)(-0.728,0.175)(-0.627,0.200)(-0.626,0.225)(-0.605,0.250)(-0.594,0.275)(-0.546,0.300)(-0.534,0.325)(-0.497,0.350)(-0.344,0.375)(-0.283,0.400)(-0.248,0.425)(-0.144,0.450)(-0.115,0.475)(-0.108,0.500)(-0.058,0.525)(-0.022,0.550)(-0.007,0.575)(0.094,0.600)(0.147,0.625)(0.191,0.650)(0.496,0.675)(0.613,0.700)(0.658,0.725)(0.724,0.750)(0.742,0.775)(0.766,0.800)(0.824,0.825)(0.887,0.850)(0.949,0.875)(0.999,0.900)(1.046,0.925)(1.619,0.950)(1.775,0.975)(1.820,1.000)(3.000,1.000)};
+\addplot[orange2,line width=1.5pt]coordinates{(-3.00,0.0013)(-2.90,0.0019)(-2.80,0.0026)(-2.70,0.0035)(-2.60,0.0047)(-2.50,0.0062)(-2.40,0.0082)(-2.30,0.0107)(-2.20,0.0139)(-2.10,0.0179)(-2.00,0.0228)(-1.90,0.0287)(-1.80,0.0359)(-1.70,0.0446)(-1.60,0.0548)(-1.50,0.0668)(-1.40,0.0808)(-1.30,0.0968)(-1.20,0.1151)(-1.10,0.1357)(-1.00,0.1587)(-0.90,0.1841)(-0.80,0.2119)(-0.70,0.2420)(-0.60,0.2743)(-0.50,0.3085)(-0.40,0.3446)(-0.30,0.3821)(-0.20,0.4207)(-0.10,0.4602)(0.00,0.5000)(0.10,0.5398)(0.20,0.5793)(0.30,0.6179)(0.40,0.6554)(0.50,0.6915)(0.60,0.7257)(0.70,0.7580)(0.80,0.7881)(0.90,0.8159)(1.00,0.8413)(1.10,0.8643)(1.20,0.8849)(1.30,0.9032)(1.40,0.9192)(1.50,0.9332)(1.60,0.9452)(1.70,0.9554)(1.80,0.9641)(1.90,0.9713)(2.00,0.9772)(2.10,0.9821)(2.20,0.9861)(2.30,0.9893)(2.40,0.9918)(2.50,0.9938)(2.60,0.9953)(2.70,0.9965)(2.80,0.9974)(2.90,0.9981)(3.00,0.9987)};
+\legend{répartition empirique,vraie répartition}
+\end{axis}
+\end{tikzpicture}
+```
+
+Quarante observations de loi $\mathcal N(0,1)$, et la bande à 95 %. La vraie courbe y tient tout entière.
+:::
+
+## Médiane et extrêmes {#sec-quantiles1}
+
+On range l'échantillon : $X_{(1)}\le X_{(2)}\le\dots\le X_{(n)}$. Ces **statistiques d'ordre** donnent la médiane, les quartiles, le minimum et le maximum.
+
+::: {#prp-ordre1}
+## Loi d'une statistique d'ordre
+
+$P\big(X_{(k)}\le x\big)$ est la probabilité qu'une loi binomiale de paramètres $n$ et $F(x)$ atteigne au moins $k$. En particulier, $P\big(X_{(n)}\le x\big)=F(x)^n$ et $P\big(X_{(1)}>x\big)=(1-F(x))^n$.
+:::
+
+::: {.proof}
+$X_{(k)}\le x$ signifie qu'au moins $k$ observations sont inférieures ou égales à $x$.
+:::
+
+::: {#thm-mediane}
+## La précision d'une médiane
+
+Soit $\mu$ la médiane de la loi, supposée de densité $f$ continue et non nulle en $\mu$. La médiane $M_n$ de l'échantillon vérifie
+$$\sqrt n\,(M_n-\mu)\ \text{ converge en loi vers }\ \mathcal N\left(0,\frac1{4f(\mu)^2}\right).$$
+:::
+
+::: {.proof}
+Soit $x$ réel et $a=\mu+\frac x{\sqrt n}$. À une observation près, $M_n\le a$ signifie $F_n(a)\ge\frac12$. Or $nF_n(a)$ est binomiale de paramètre $p=F(a)=\frac12+\frac{f(\mu)\,x}{\sqrt n}+o\left(\frac1{\sqrt n}\right)$. D'après le théorème central limite (sa démonstration reste valable quand $p$ varie avec $n$ et tend vers $\frac12$),
+$$P\left(F_n(a)\ge\frac12\right)\approx\Phi\left(\frac{\sqrt n\left(p-\frac12\right)}{\sqrt{p(1-p)}}\right)\longrightarrow\Phi\big(2f(\mu)\,x\big),$$
+qui est la répartition de $\mathcal N\left(0,\frac1{4f(\mu)^2}\right)$.
+:::
+
+La médiane est précise quand les observations sont **serrées** autour d'elle.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-duel}
+## Moyenne ou médiane ?
+
+Pour estimer le centre d'une loi symétrique, comparer les deux, d'abord pour la loi $\mathcal N(m,\sigma^2)$, puis pour la loi de Laplace, de densité $\frac1{2b}e^{-|x-m|/b}$.
+:::
+
+**Résolution.** *Loi normale.* $f(m)=\frac1{\sigma\sqrt{2\pi}}$ : la variance de $M_n$ est proche de $\frac{\pi\sigma^2}{2n}\approx1{,}57\,\frac{\sigma^2}n$. La moyenne gagne : la médiane demande 57 % d'observations en plus. *Loi de Laplace.* $\sigma^2=2b^2$ et $f(m)=\frac1{2b}$ : la variance de $M_n$ est proche de $\frac{b^2}n$, contre $\frac{2b^2}n$ pour la moyenne. La **médiane** gagne : elle est deux fois plus précise. Il n'y a pas de meilleur résumé dans l'absolu : tout dépend des queues.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1937)
+n, B = 101, 40_000
+lois = {"normale": rng.normal(size=(B, n)),                    # toutes de variance 1
+        "Laplace": rng.laplace(size=(B, n)) / np.sqrt(2),
+        "Student 3": rng.standard_t(3, size=(B, n)) / np.sqrt(3)}
+print("variance multipliee par n :  moyenne  mediane")
+for nom, x in lois.items():
+    v_moyenne, v_mediane = x.mean(axis=1).var(), np.median(x, axis=1).var()
+    print("%-26s %7.2f  %7.2f" % (nom, n * v_moyenne, n * v_mediane))
+u, k = np.sort(rng.random((B, n)), axis=1), np.arange(1, n + 1)
+D = np.maximum(k / n - u, u - (k - 1) / n).max(axis=1)
+taux = 100 * np.mean(D > 1.358 / np.sqrt(n))
+print("ecart maximal D_n : depasse 1,358/racine(n) dans %.1f %% des cas" % taux)
+#> variance multipliee par n :  moyenne  mediane
+#> normale                       0.99     1.56
+#> Laplace                       0.99     0.58
+#> Student 3                     1.00     0.61
+#> ecart maximal D_n : depasse 1,358/racine(n) dans 4.7 % des cas
+```
+
+La première ligne donne bien $\frac\pi2\approx1{,}57$. Pour la loi de Laplace, on trouve $0{,}58$ et non $0{,}5$ : la limite n'est atteinte que lentement, car la densité a une **pointe** en son centre. Pour la loi de Student à 3 degrés, aux queues épaisses, la médiane gagne aussi ; c'est le cas de bien des séries financières. La dernière ligne vérifie la bande : elle manque la courbe dans moins de 5 % des cas.
+
+## Mal tirer : le piège du grand nombre {#sec-biais1}
+
+### Une identité
+
+Tout ce qui précède suppose un tirage au hasard. Que se passe-t-il quand les gens **se choisissent eux-mêmes** ? Prenons une population de $N$ unités, de valeurs $x_1,\dots,x_N$. Soit $r_i=1$ si l'unité $i$ a répondu, et 0 sinon ; $n$ est le nombre de réponses.
+
+::: {#thm-meng}
+## L'erreur en trois facteurs (Meng)
+
+$$\bar x_{\text{réponses}}-\bar x_{\text{population}}=\rho\ \times\ \sqrt{\frac{N-n}n}\ \times\ \sigma,$$
+où $\rho$ est la corrélation, dans la population, entre $r$ et $x$, et $\sigma$ l'écart-type de $x$.
+:::
+
+::: {.proof}
+La covariance de $r$ et $x$ dans la population est $\frac1N\sum r_ix_i-\frac nN\,\bar x_{\text{pop}}=\frac nN\big(\bar x_{\text{rép}}-\bar x_{\text{pop}}\big)$. L'écart-type de $r$ est $\sqrt{\frac nN\left(1-\frac nN\right)}$. Donc $\bar x_{\text{rép}}-\bar x_{\text{pop}}=\frac Nn\,\rho\,\sigma\sqrt{\frac nN\cdot\frac{N-n}N}=\rho\,\sigma\sqrt{\frac{N-n}n}$.
+:::
+
+Ce n'est pas une approximation : c'est une **égalité**, vraie pour toute enquête [@meng2018]. Les trois facteurs sont la qualité du tirage, la quantité de données et la difficulté du problème. Avec un tirage au hasard, $\rho$ est minuscule, de l'ordre de $\frac1{\sqrt N}$. Avec des volontaires, rien ne l'oblige à l'être.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-digest}
+## Deux millions de bulletins
+
+En 1936, le magazine *Literary Digest* reçut, pour les deux grands candidats, $2{,}27$ millions de réponses, dont $42{,}9$ % pour Roosevelt [@digest1936]. Il obtint en réalité $62{,}5$ % des voix des deux candidats, sur environ 45 millions de votants. Calculer $\rho$, puis la taille d'un échantillon au hasard qui se tromperait autant.
+:::
+
+**Résolution.** L'erreur est $-0{,}196$. $\sigma=\sqrt{0{,}625\times0{,}375}\approx0{,}484$ et $\sqrt{\frac{45-2{,}27}{2{,}27}}\approx4{,}34$. Donc $\rho\approx\frac{-0{,}196}{4{,}34\times0{,}484}\approx-0{,}093$. C'est une corrélation **faible**, que personne n'aurait remarquée. Pour un tirage au hasard de taille $k$, l'erreur typique est $\frac\sigma{\sqrt k}$ ; elle vaut $0{,}196$ si $k=\left(\frac{0{,}484}{0{,}196}\right)^2\approx6$. Plus de deux millions de bulletins n'en savaient pas plus que **six personnes** tirées au sort.
+
+::: {.attention titre="le paradoxe des données massives"}
+Un grand échantillon biaisé a une marge d'erreur **calculée** minuscule, car celle-ci ne regarde que $n$. Il est donc à la fois faux et sûr de lui. Plus il est grand, plus il est certain de sa mauvaise réponse.
+
+Ordre de grandeur : dans une population d'un million, avec $\rho=0{,}05$, il faut environ **700 000** volontaires pour faire aussi bien que 1 000 personnes tirées au hasard ([exercice @exr-volontaires]).
+:::
+
+::: {.application titre="les données d'entraînement sont un échantillon"}
+**En économétrie.** On observe les salaires de ceux qui **travaillent**, les prix des maisons **vendues**, les entreprises qui ont **survécu**. L'échantillon s'est choisi lui-même. James Heckman a reçu le prix Nobel en 2000 pour ses méthodes de correction.
+
+**En intelligence artificielle.** Un modèle apprend sur ce que des gens ont écrit, photographié ou noté. Ceux qui n'écrivent pas n'y sont pas. Ajouter des milliards d'exemples du même type ne corrige rien : c'est $\rho$ qu'il faut réduire, pas $n$ qu'il faut augmenter. Et le **jeu de test** doit être tiré comme les données que le modèle rencontrera vraiment, sinon son score ne prédit rien.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Pour... | on... |
+|:--|:--|
+| décrire une population par un échantillon | tire **au hasard**, puis calcule des statistiques |
+| mesurer la précision d'une moyenne | calcule $\frac s{\sqrt n}$ ([théorème @thm-moyenne]) |
+| tenir compte d'une petite population | multiplie la variance par $\frac{N-n}{N-1}$ |
+| estimer une variance | divise par $n-1$ ([proposition @prp-variance1]) |
+| estimer toute la loi | trace $F_n$, avec la bande $\pm\frac{1{,}36}{\sqrt n}$ ([théorème @thm-empirique]) |
+| étudier un maximum | calcule $F(x)^n$ ([proposition @prp-ordre1]) |
+| mesurer la précision d'une médiane | calcule $\frac1{2f(\mu)\sqrt n}$ ([théorème @thm-mediane]) |
+| juger une enquête volontaire | pense aux trois facteurs ([théorème @thm-meng]) |
+
+: {tbl-colwidths="[40,60]"}
+
+::: {.retenir titre="devant tout chiffre d'enquête"}
+**Qui** pouvait être tiré ? **Comment** a-t-on tiré ? **Qui n'a pas répondu** ? Et seulement ensuite : **combien** étaient-ils ?
+:::
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer
+
+::: {#exr-urne1}
+## Tous les échantillons
+
+Une population contient les valeurs 1, 3, 5 et 7. On tire deux unités sans remise.
+
+1. Donner la loi d'échantillonnage de la moyenne.
+2. Calculer son espérance et sa variance ; vérifier la formule.
+3. Donner la loi du maximum. Son espérance est-elle le maximum de la population ?
+:::
+
+**Solution.**
+
+1. Les moyennes sont 2, 3, 4, 4, 5 et 6, chacune avec la probabilité $\frac16$.
+2. Espérance 4 ; variance $\frac{4+1+0+0+1+4}6=\frac53$. Formule : $\sigma^2=5$, et $\frac52\times\frac23=\frac53$.
+3. 3 (une fois), 5 (deux fois), 7 (trois fois). Espérance $\frac{3+10+21}6\approx5{,}67<7$ : le maximum observé est toujours trop petit, en moyenne.
+
+::: {#exr-precision1}
+## Préparer une enquête
+
+Une grandeur suit $\mathcal N(m,12^2)$.
+
+1. Avec $n=36$, quelle est la probabilité que $\bar X_n$ soit à moins de 3 de $m$ ?
+2. Quel $n$ faut-il pour que cette probabilité soit $0{,}99$ ?
+:::
+
+**Solution.**
+
+1. L'erreur-type est 2 : $2\Phi(1{,}5)-1\approx0{,}866$.
+2. $\frac{3\sqrt n}{12}=2{,}576$ : $n=(10{,}3)^2\approx107$.
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-village}
+## Une petite population
+
+Un village a 400 foyers. On en interroge 100 sur leur consommation d'eau ; l'écart-type est de 30 litres par jour.
+
+1. Calculer l'erreur-type de la moyenne, avec et sans la correction de population finie.
+2. Pour une ville de 400 000 foyers et le même $n$, que deviennent ces nombres ?
+:::
+
+**Solution.**
+
+1. Sans correction : $\frac{30}{\sqrt{100}}=3$. Avec : $3\sqrt{\frac{300}{399}}\approx2{,}60$ litres.
+2. 3 et $2{,}9996$ : la correction disparaît. Cent foyers renseignent presque aussi bien sur la ville que sur le village.
+
+::: {#exr-escalier}
+## Un escalier à la main
+
+On a observé 4, 7, 7, 10 et 12.
+
+1. Donner $F_5(6)$, $F_5(7)$ et $F_5(11)$.
+2. Calculer la moyenne, la médiane et $s^2$.
+3. Quelle est la demi-largeur de la bande à 95 % pour $F$ ? Commenter.
+:::
+
+**Solution.**
+
+1. $0{,}2$ ; $0{,}6$ ; $0{,}8$.
+2. 8 ; 7 ; $\frac{16+1+1+4+16}4=9{,}5$.
+3. $\frac{1{,}36}{\sqrt5}\approx0{,}61$ : la bande couvre presque tout. Cinq observations ne disent presque rien de la **forme** d'une loi.
+
+::: {#exr-crue}
+## La plus grande crue
+
+La hauteur maximale annuelle d'une rivière dépasse 5 mètres avec la probabilité $0{,}02$, indépendamment d'une année à l'autre.
+
+1. Quelle est la probabilité que le maximum de 50 ans dépasse 5 mètres ?
+2. On appelle « crue centennale » un niveau $h$ de probabilité annuelle $0{,}01$. Quelle est la probabilité de l'observer au moins une fois en un siècle ?
+:::
+
+**Solution.**
+
+1. $1-0{,}98^{50}\approx0{,}64$.
+2. $1-0{,}99^{100}\approx0{,}63$. Une crue centennale peut donc très bien ne pas venir en cent ans, ou venir deux fois.
+
+### Interpréter
+
+::: {#exr-avions}
+## Renforcer les avions
+
+Un récit célèbre. Pendant la Seconde Guerre mondiale, on relève les impacts de balles sur les avions qui **rentrent**. Ils sont nombreux sur les ailes et le fuselage, rares sur les moteurs. Un officier propose de blinder les ailes.
+
+1. Quelle est la population ? Quel est l'échantillon ?
+2. Que conclure de la rareté des impacts sur les moteurs ?
+3. Donner un exemple économique du même piège.
+:::
+
+**Solution.**
+
+1. La population : tous les avions touchés. L'échantillon : ceux qui sont revenus.
+2. Les avions touchés au moteur ne sont pas revenus. Il faut blinder les **moteurs**. Le statisticien Abraham Wald étudia ce problème.
+3. Étudier les secrets des entreprises à succès sans regarder celles qui ont fait la même chose, puis faillite.
+
+::: {#exr-moyennes}
+## Précis ou dispersé ?
+
+Un rapport annonce : « Le salaire moyen est de $48\,000\pm600$ dinars. » Un lecteur s'étonne : « Dans mon entreprise, les salaires vont de 25 000 à 120 000 ! »
+
+1. Que mesure probablement le nombre 600 ?
+2. L'enquête portait sur 1 600 salariés. Estimer l'écart-type des salaires.
+3. Réécrire la phrase du rapport.
+:::
+
+**Solution.**
+
+1. L'erreur-type de la moyenne (ou une marge d'erreur).
+2. Si c'est l'erreur-type : $600\times\sqrt{1\,600}=24\,000$ dinars.
+3. « Le salaire moyen est estimé à $48\,000$ dinars, avec une erreur-type de 600 ; l'écart-type des salaires est de $24\,000$. »
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-avis}
+## Quatre étoiles et demie
+
+Un site affiche pour un hôtel une note moyenne de $4{,}5$ sur 5, calculée sur 3 200 avis volontaires. L'hôtel a reçu 80 000 clients.
+
+1. Peut-on calculer une marge d'erreur par $\frac s{\sqrt n}$ ?
+2. L'écart-type des satisfactions est de 1. Si la corrélation entre « laisser un avis » et la satisfaction est de $0{,}05$, de combien la note est-elle décalée ?
+3. Que faudrait-il faire pour connaître la vraie satisfaction ?
+:::
+
+**Solution.**
+
+1. On peut calculer le nombre ($0{,}018$), mais il n'a pas de sens : les avis ne sont pas tirés au hasard.
+2. $0{,}05\times\sqrt{\frac{76\,800}{3\,200}}\times1\approx0{,}24$ : environ quatorze fois plus.
+3. Tirer 200 clients au hasard et insister pour obtenir leur réponse.
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-volontaires] | Identité de Meng | Combien de volontaires valent mille tirages |
+| [-@exr-vars2] | Moment d'ordre 4 | La précision d'une variance |
+| [-@exr-glivenko] | Convergence uniforme | Une preuve de Glivenko et Cantelli |
+| [-@exr-poissons] | Capture et recapture | Compter une population invisible |
+| [-@exr-reservoir] | Flux de données | Tirer au hasard sans connaître $N$ |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-volontaires}
+## Mille tirés au sort
+
+Une population a $N$ unités. On compare $n$ volontaires, avec une corrélation $\rho$ entre la réponse et la valeur, et $k$ unités tirées au hasard, avec $k$ petit devant $N$.
+
+1. Écrire l'égalité des erreurs (carré du biais d'un côté, variance de l'autre) et en déduire $k=\frac{n}{(N-n)\rho^2}$.
+2. Pour $N=10^6$, $\rho=0{,}05$ et $k=1\,000$, calculer $n$.
+3. On garde la même **fraction** de volontaires $\frac nN$ et la même $\rho$ dans un pays dix fois plus grand. Que devient $k$ ? Commenter.
+:::
+
+**Solution.**
+
+1. $\rho^2\frac{N-n}n\sigma^2=\frac{\sigma^2}k$.
+2. $\frac n{N-n}=1\,000\times0{,}0025=2{,}5$ : $n=\frac{2{,}5}{3{,}5}N\approx714\,000$.
+3. $k$ ne change pas, alors que $n$ a été multiplié par dix. Neuf dixièmes des réponses n'ont servi à rien.
+
+::: {#exr-vars2}
+## La précision d'une variance
+
+Soit un échantillon de moments centrés $\sigma^2$ et $\mu_4=E\big((X-m)^4\big)$, et $\hat\sigma_n^2=\frac1n\sum(X_i-\bar X_n)^2$.
+
+1. Montrer que $\sqrt n\,(\hat\sigma_n^2-\sigma^2)$ converge en loi vers $\mathcal N(0,\mu_4-\sigma^4)$.
+2. Que devient cette variance limite pour une loi normale ?
+3. Une série financière a un excès d'aplatissement de 6. Comparer la précision de sa variance estimée au cas normal.
+:::
+
+**Solution.**
+
+1. $\hat\sigma_n^2=\frac1n\sum(X_i-m)^2-(\bar X_n-m)^2$. Le théorème central limite s'applique au premier terme, de variance $\mu_4-\sigma^4$ ; le second, multiplié par $\sqrt n$, tend vers 0.
+2. $\mu_4=3\sigma^4$ : $2\sigma^4$.
+3. $\mu_4=9\sigma^4$ : $8\sigma^4$, soit quatre fois plus. Il faut quatre fois plus de jours pour connaître le risque avec la même précision.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-glivenko}
+## Une grille suffit
+
+On suppose $F$ continue. Soit $K$ un entier, et $x_1<\dots<x_{K-1}$ tels que $F(x_j)=\frac jK$. On pose $\Delta=\max_j|F_n(x_j)-F(x_j)|$.
+
+1. Montrer que, pour $x_j\le x\le x_{j+1}$, $|F_n(x)-F(x)|\le\Delta+\frac1K$.
+2. Montrer que $P(\Delta>\varepsilon)\le\frac K{4n\varepsilon^2}$.
+3. Conclure que $D_n$ tend vers 0 en probabilité.
+:::
+
+**Solution.**
+
+1. $F_n$ et $F$ sont croissantes : $F_n(x)-F(x)\le F_n(x_{j+1})-F(x_j)\le\Delta+F(x_{j+1})-F(x_j)=\Delta+\frac1K$. De même pour l'autre sens. (Aux extrémités, on prend $F=0$ et $F=1$.)
+2. Bienaymé-Tchebychev en chaque point, avec une variance d'au plus $\frac1{4n}$, puis la somme de $K-1$ probabilités.
+3. Pour $\varepsilon>0$, on choisit $K>\frac1\varepsilon$ : $P(D_n>2\varepsilon)\le P(\Delta>\varepsilon)\to0$.
+
+::: {#exr-poissons}
+## Compter les poissons
+
+On pêche 200 poissons d'un lac ; on les marque et on les relâche. Plus tard, on en pêche 150 : 12 sont marqués.
+
+1. Proposer une estimation du nombre $N$ de poissons.
+2. Avec la méthode delta, estimer l'erreur-type de $\hat N=\frac{200}f$, où $f$ est la fréquence des marqués.
+3. Quelles hypothèses fait-on ? Citer un usage économique ou social.
+:::
+
+**Solution.**
+
+1. $\frac{12}{150}\approx\frac{200}N$ : $\hat N=2\,500$.
+2. $f=0{,}08$, d'erreur-type $\sqrt{\frac{0{,}08\times0{,}92}{150}}\approx0{,}0222$. La dérivée est $-\frac{200}{f^2}=-31\,250$ : environ 690 poissons.
+3. Les poissons marqués se mélangent, ne perdent pas leur marque et ne se méfient pas plus que les autres. On estime ainsi une population difficile à recenser, en croisant deux listes incomplètes : sans-abri, travailleurs informels, victimes d'un conflit.
+
+::: {#exr-reservoir}
+## Le réservoir
+
+Des données arrivent une à une, sans que l'on connaisse leur nombre. On veut en garder **une** au hasard, avec une seule case de mémoire. On garde la première ; puis, à l'arrivée de la $k$-ième, on remplace celle que l'on tient avec la probabilité $\frac1k$.
+
+1. Montrer qu'après $N$ arrivées, chacune est dans la case avec la probabilité $\frac1N$.
+2. Comment adapter la méthode pour garder $n$ données ?
+3. Où cet algorithme sert-il ?
+:::
+
+**Solution.**
+
+1. La $k$-ième est choisie avec la probabilité $\frac1k$, puis survit à toutes les suivantes : $\frac1k\cdot\frac k{k+1}\cdot\frac{k+1}{k+2}\cdots\frac{N-1}N=\frac1N$.
+2. On garde les $n$ premières. À l'arrivée de la $k$-ième, avec la probabilité $\frac nk$, elle prend la place de l'une des $n$, tirée au hasard.
+3. Pour échantillonner un flux trop gros pour être stocké : clics, transactions, capteurs.
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. $\bar X_n-m$ est une statistique quand $m$ est inconnu.
+2. $E(\bar X_n)=m$, même si la loi n'est pas normale.
+3. L'erreur-type de la moyenne diminue de moitié quand $n$ double.
+4. La précision d'un sondage dépend surtout de la taille de la population.
+5. $\frac1n\sum(X_i-\bar X_n)^2$ a pour espérance $\sigma^2$.
+6. Pour une loi normale, la médiane est moins précise que la moyenne.
+7. Le maximum de l'échantillon est, en moyenne, égal au maximum de la population.
+8. Un échantillon de volontaires devient fiable s'il est très grand.
+
+**Corrigé.** 1. Faux : elle dépend de $m$. 2. Vrai : linéarité. 3. Faux : divisée par $\sqrt2$. 4. Faux : de la taille de l'échantillon. 5. Faux : $\frac{n-1}n\sigma^2$. 6. Vrai : $\frac\pi2$. 7. Faux : il est trop petit. 8. Faux : [théorème @thm-meng].
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On a relevé la durée de cinq trajets : 20, 24, 27, 29 et 30 minutes.
+
+1. Calculer $\bar x$, la médiane, $s^2$ et l'erreur-type de la moyenne. (8 points)
+2. Donner $F_5(25)$. (2 points)
+3. On suppose la loi normale, avec $\sigma=4$. Combien de trajets faut-il pour une erreur-type de $0{,}5$ minute ? (4 points)
+4. Les trajets ont tous été relevés le vendredi. Que penser du résultat ? (2 points)
+5. Sans remise parmi 20 trajets en tout, corriger l'erreur-type, avec $\sigma=4$ et $n=5$. (4 points)
+
+**Corrigé.** 1. 26 ; 27 ; $\frac{36+4+1+9+16}4=16{,}5$ ; $\sqrt{\frac{16{,}5}5}\approx1{,}82$. 2. $0{,}4$. 3. $n=64$. 4. Il décrit les vendredis, pas la semaine. 5. $\frac4{\sqrt5}\sqrt{\frac{15}{19}}\approx1{,}59$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Une population contient les valeurs 0, 2, 4, 6 et 8. On tire deux unités sans remise.
+
+1. Calculer la moyenne et la variance de la population. (2 points)
+2. Dresser la liste des échantillons et la loi de $\bar X_2$. (3 points)
+3. Vérifier l'espérance et la variance de $\bar X_2$. (2 points)
+4. Quelle est la probabilité que $\bar X_2$ soit à moins de 1 de la vérité ? (1 point)
+
+**Exercice 2 (6 points).** La durée de vie d'une lampe est exponentielle de moyenne 1 000 heures. On en teste 9, indépendantes.
+
+1. Donner l'espérance et l'écart-type de la moyenne. (2 points)
+2. Donner la loi du minimum et son espérance. (2 points)
+3. La médiane de la loi est $1\,000\ln2$. Donner l'écart-type approché de la médiane observée. (2 points)
+
+**Exercice 3 (6 points).** Une mairie de 200 000 habitants reçoit 20 000 réponses à un questionnaire en ligne : 60 % sont favorables à un projet.
+
+1. Quelle marge d'erreur à 95 % un calcul naïf donne-t-il ? (2 points)
+2. La corrélation entre « répondre » et « être favorable » est de $0{,}04$. En prenant $\sigma\approx0{,}49$, de combien le résultat est-il décalé ? (3 points)
+3. Conclure en une phrase. (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. 4 et 8. 2. Dix échantillons : 1, 2, 3, 4, 3, 4, 5, 5, 6, 7. 3. Espérance 4 ; variance $\frac{9+4+1+0+1+0+1+1+4+9}{10}=3$, et $\frac82\times\frac34=3$. 4. $\frac6{10}$.
+
+*Exercice 2.* 1. 1 000 et 333 heures. 2. Exponentielle de moyenne $\frac{1\,000}9\approx111$. 3. $f(\mu)=\frac1{2\,000}$ : $\frac1{2f(\mu)\sqrt9}=333$ heures.
+
+*Exercice 3.* 1. $1{,}96\sqrt{\frac{0{,}6\times0{,}4}{20\,000}}\approx0{,}7$ point. 2. $0{,}04\times\sqrt9\times0{,}49\approx5{,}9$ points. 3. La vraie proportion est plutôt voisine de 54 %, et l'erreur est huit fois plus grande que la marge annoncée.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : douze wilayas, deux plans d'enquête {.unnumbered}
+
+On dispose d'un budget pour visiter 12 wilayas et estimer le taux moyen d'analphabétisme des 48. On compare deux plans : le tirage **simple**, où l'on tire 12 wilayas parmi les 48 ; et le tirage **stratifié**, où l'on tire séparément dans chaque zone.
+
+| Zone | $N_h$ | moyenne $m_h$ | variance $\sigma_h^2$ | $n_h$ |
+|:--|:-:|:-:|:-:|:-:|
+| Nord | 25 | 22,0 | 25,4 | 6 |
+| Hauts-Plateaux | 14 | 27,8 | 14,6 | 4 |
+| Sud | 9 | 19,4 | 18,0 | 2 |
+| Ensemble | 48 | 23,2 | 30,5 | 12 |
+
+1. Calculer l'erreur-type du tirage simple.
+2. Décomposer la variance totale en variance dans les zones et variance entre les zones. Quelle part vient de l'écart entre zones ?
+3. L'estimateur stratifié est $\hat m=\sum_hW_h\bar X_h$, avec $W_h=\frac{N_h}{48}$. Montrer qu'il est sans biais.
+4. Écrire sa variance et la calculer.
+5. On oublie la correction de population finie. À nombre total $n$ fixé, montrer que la meilleure répartition est $n_h$ proportionnel à $W_h\sigma_h$ (Neyman). (Indication : inégalité de Cauchy-Schwarz.)
+6. Une collègue propose de tirer au hasard **une** zone et d'y visiter 12 wilayas, pour réduire les transports. Que lui répondre ?
+
+**Corrigé.**
+
+1. $\sqrt{\frac{30{,}5}{12}\times\frac{36}{47}}\approx1{,}40$ point.
+2. Dans les zones : $\frac{25\times25{,}4+14\times14{,}6+9\times18{,}0}{48}\approx20{,}9$. Entre les zones : $30{,}5-20{,}9=9{,}6$, soit 31 %.
+3. $E(\hat m)=\sum_hW_hm_h=m$ : c'est la moyenne générale.
+4. Les zones sont tirées indépendamment : $V(\hat m)=\sum_hW_h^2\,\frac{\sigma_h^2}{n_h}\cdot\frac{N_h-n_h}{N_h-1}\approx0{,}91+0{,}24+0{,}28=1{,}43$. Erreur-type : $1{,}19$ point. La variance entre les zones a **disparu** : chaque zone est représentée à coup sûr.
+5. On minimise $\sum\frac{a_h^2}{n_h}$, avec $a_h=W_h\sigma_h$. Par Cauchy-Schwarz, $\left(\sum a_h\right)^2\le\sum\frac{a_h^2}{n_h}\cdot\sum n_h$, avec égalité si $\frac{a_h}{n_h}$ est constant. On interroge davantage là où la population est nombreuse **et** variée.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv", fileEncoding = "UTF-8")
+x <- w$analphabetisme; m <- mean(x); zones <- split(x, w$zone)
+n_h <- c("Hauts-Plateaux" = 4, Nord = 6, Sud = 2); W <- sapply(zones, length) / 48
+simple <- function() mean(sample(x, 12))
+moy <- function(z, n) mean(sample(z, n))
+stratifie <- function() sum(W * mapply(moy, zones, n_h[names(zones)]))
+grappe <- function() mean({ z <- sample(zones, 1)[[1]]; sample(z, min(12, length(z))) })
+set.seed(1950)
+resultat <- function(plan) {
+  e <- replicate(20000, plan())
+  c(moyenne = mean(e), erreur = sqrt(mean((e - m)^2)), a_moins_de_2 = mean(abs(e - m) <= 2))
+}
+round(rbind(simple = resultat(simple), stratifie = resultat(stratifie),
+            une_zone = resultat(grappe)), 2)
+#>           moyenne erreur a_moins_de_2
+#> simple      23.22   1.40         0.84
+#> stratifie   23.22   1.20         0.91
+#> une_zone    23.07   3.57         0.25
+```
+
+6. L'erreur-type passe à $3{,}57$ points, plus du double du tirage simple : les wilayas d'une même zone se ressemblent, et l'on ne voit que celle-là. De plus, l'estimateur est légèrement biaisé, car il donne le même poids à trois zones de tailles différentes. Pour que ce plan soit sûr, il faudrait tirer **beaucoup** de zones.
+
+La simulation confirme les deux calculs : $1{,}40$ et $1{,}20$ point (valeur exacte : $1{,}195$). Avec le même budget, le tirage stratifié est à moins de 2 points de la vérité dans 91 % des cas, contre 84 %.
+
+Stratifier, c'est retirer du hasard ce que l'on sait déjà. C'est le plan de presque toutes les grandes enquêtes, et l'idée revient partout : comparer des semblables pour mieux voir le reste.
