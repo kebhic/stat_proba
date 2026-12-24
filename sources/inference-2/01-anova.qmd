@@ -1,0 +1,751 @@
+# Analyse de la variance à un facteur {#sec-anova}
+
+En 1985, l'État du Tennessee veut savoir si les petites classes font mieux apprendre. Il ne se contente pas d'un sondage. Il fait une **expérience** : dans 79 écoles, les enfants de maternelle sont tirés au sort entre trois sortes de classes [@krueger1999; @mosteller1995].
+
+- **Petite** : 13 à 17 élèves.
+- **Ordinaire** : 22 à 25 élèves.
+- **Aide** : 22 à 25 élèves, avec une assistante à plein temps.
+
+::: {#fig-star}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=66mm,xmin=.5,xmax=3.5,ymin=790,ymax=1080,xtick={1,2,3},xticklabels={ordinaire,aide,petite},ytick={800,900,1000},yticklabels={800,900,1 000},ylabel={score moyen de la classe}]
+\addplot[only marks,mark=*,mark size=1.1pt,bleu,opacity=.55]coordinates{(1.81,919)(2.17,878)(1.94,907)(1.9,954)(2.06,885)(2.06,888)(1.79,902)(1.88,998)(2.04,928)(2.07,906)(2.01,911)(2,959)(2.02,939)(2.03,1023)(2.21,950)(2.18,962)(1.78,896)(2.11,896)(2.22,851)(1.88,842)(1.85,879)(1.73,950)(1.79,888)(1.77,937)(1.85,912)(2.16,874)(2.06,932)(2.23,946)(2.03,968)(2.14,888)(1.93,876)(1.93,894)(1.82,930)(1.97,887)(1.86,917)(1.91,880)(2.22,979)(1.83,962)(2.04,1010)(1.84,885)(1.88,857)(2.16,906)(1.82,1074)(2.04,940)(1.95,855)(1.87,848)(1.75,863)(1.78,889)(1.9,901)(2.17,877)(1.85,953)(1.84,938)(2.21,907)(2.28,924)(2.19,884)(2.23,920)(1.98,998)(1.85,937)(1.79,905)(1.88,883)(2.18,820)(1.75,889)(2.17,969)(1.78,936)(2.15,901)(1.89,922)(2.15,945)(2.02,948)(1.92,958)(1.77,943)(2.15,927)(2.15,965)(2.23,884)(2.26,951)(2.01,924)(2.03,810)(1.81,898)(1.81,936)(2.16,950)(2.14,936)(2.16,902)(2.09,905)(1.93,901)(1.72,928)(2.25,982)(2.19,889)(1.84,950)(2,891)(2.08,925)(2.24,909)(1.73,915)(1.87,955)(1.96,910)(2.18,936)(2.21,896)(1.86,927)(1.9,928)(1.89,948)(1.82,968)(2.1,948)(2.15,881)(2.1,902)(1.84,925)(1.12,940)(1.06,899)(0.91,847)(0.74,930)(0.94,892)(0.76,839)(0.9,893)(0.9,970)(0.76,945)(0.8,907)(0.81,908)(1.23,944)(1.11,922)(1.18,899)(1.09,984)(0.84,952)(0.98,924)(1.12,970)(1.18,884)(1.18,836)(0.83,906)(1.06,883)(0.96,887)(1.08,866)(0.96,907)(1.21,939)(0.9,995)(0.9,906)(1,877)(0.91,947)(0.84,948)(1.18,1048)(1.02,881)(0.78,882)(0.78,882)(1.04,903)(1.02,980)(0.99,981)(0.9,917)(1.1,903)(1.2,889)(1.19,960)(0.87,919)(1.06,875)(1.19,816)(1.05,798)(0.83,897)(1.15,884)(0.79,910)(1.22,928)(0.89,908)(1.08,939)(0.87,994)(0.81,1010)(0.78,941)(0.97,922)(0.74,965)(1.26,834)(1,939)(0.92,914)(1.21,945)(1.14,949)(1.15,909)(1.22,1043)(0.82,933)(1.16,920)(1.03,972)(1,856)(0.78,944)(1.05,900)(1.22,893)(0.83,856)(1.02,830)(1.1,889)(1.16,957)(0.83,945)(1.04,890)(0.83,912)(0.89,898)(0.81,975)(0.78,893)(0.86,914)(0.91,930)(1.2,973)(0.79,875)(0.91,947)(0.9,984)(0.98,989)(1.2,966)(0.9,941)(1.03,893)(1.12,936)(0.94,942)(1.18,1006)(1.23,899)(0.95,929)(0.88,930)(1.13,921)(1.2,911)(0.91,919)(1,874)(1.2,957)(0.94,903)(3.13,1010)(3.1,844)(3.19,939)(2.74,936)(3.13,892)(2.99,961)(3.05,895)(2.84,984)(2.74,908)(3.27,893)(2.86,912)(2.79,933)(3.1,991)(3.13,964)(2.9,1025)(3.17,1020)(2.94,958)(3.05,984)(2.91,916)(3.12,892)(3.25,881)(2.77,912)(2.85,882)(2.92,891)(2.9,924)(2.95,877)(3,898)(3.07,916)(3.05,941)(3.22,969)(3.04,943)(2.9,1073)(2.99,931)(3.05,997)(2.76,922)(3.13,920)(3.08,914)(2.76,848)(3.11,911)(2.92,951)(2.9,951)(3.27,886)(3.14,889)(3.11,858)(2.84,847)(2.86,966)(3.08,1002)(3.07,971)(2.86,885)(3.01,860)(2.74,895)(2.98,875)(3.21,910)(3.25,878)(3.14,920)(3.24,904)(3.03,931)(3.07,877)(3.24,957)(3.1,955)(2.75,920)(2.82,902)(3.03,992)(2.83,927)(2.72,1001)(3.12,957)(3.24,899)(3.24,1016)(2.83,974)(2.92,901)(2.77,1005)(2.76,949)(2.83,848)(2.87,921)(2.79,893)(2.72,955)(2.73,930)(2.94,946)(2.81,985)(2.93,905)(2.97,972)(3.28,945)(3.18,1007)(3.1,981)(3.09,865)(3.06,909)(2.78,892)(3.08,914)(2.87,844)(3.05,893)(3.26,890)(3.19,985)(3.09,968)(2.95,1014)(2.78,912)(2.9,927)(3.28,932)(3.13,870)(3.1,915)(3.07,926)(3.17,906)(3.02,976)(3.2,1003)(3.27,895)(3.05,934)(2.75,937)(3.02,889)(3.07,940)(2.81,910)(3.25,914)(2.77,958)(3.17,998)(3.28,966)(3.08,908)(2.86,900)(2.84,910)(3.18,897)(2.87,1015)(3.19,985)(3.02,882)(3.25,911)(3.18,1031)(3.26,920)(3.24,955)(3.14,919)(3,907)(3.22,892)(2.8,915)(2.79,929)(3.24,907)(3.14,992)};
+\addplot[orange2,line width=2.2pt]coordinates{(.68,918.04)(1.32,918.04)};
+\addplot[orange2,line width=2.2pt]coordinates{(1.68,918.36)(2.32,918.36)};
+\addplot[orange2,line width=2.2pt]coordinates{(2.68,931.94)(3.32,931.94)};
+\node[font=\sffamily\footnotesize,text=orange2]at(axis cs:1,1068){918,0};
+\node[font=\sffamily\footnotesize,text=orange2]at(axis cs:2,1068){918,4};
+\node[font=\sffamily\footnotesize,text=orange2]at(axis cs:3,1068){931,9};
+\end{axis}
+\end{tikzpicture}
+```
+
+Expérience STAR, fin de maternelle, lecture et mathématiques ensemble. Chaque point est une classe. Les traits sont les moyennes des 5 786 élèves [@aer].
+:::
+
+Les petites classes ont 14 points de plus. L'aide n'apporte presque rien. Mais regardez les points : d'une classe à l'autre, l'écart est de 200 points ! Que valent alors 14 points ?
+
+Avec deux groupes, on ferait un test de Student. Ici il y en a **trois**. On pourrait faire trois tests : petite contre ordinaire, petite contre aide, aide contre ordinaire. Mais trois tests, c'est trois occasions de se tromper. Il faut **une seule** question d'abord : ces groupes diffèrent-ils ? Ronald Fisher a trouvé comment la poser. Son idée est surprenante : pour comparer des **moyennes**, il compare des **variances**.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Trop de paires}\\pourquoi un seul test ?};
+\node[b](s) at (0,0){\textbf{Partager}\\entre et dans les groupes};
+\node[b](r) at (5,0){\textbf{Le test $F$}\\un rapport de variances};
+\node[b](m) at (5,-2.2){\textbf{Et après ?}\\quels groupes diffèrent};
+\node[b](p) at (0,-2.2){\textbf{Les hypothèses}\\laquelle compte vraiment ?};
+\node[b](t) at (-5,-2.2){\textbf{Les grappes}\\élèves ou classes ?};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Le calcul est simple ; bien compter ses observations l'est moins.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="comparer des moyennes par des variances"}
+**1918.** Ronald Fisher emploie le mot *variance*, et montre que des causes indépendantes additionnent leurs variances [@fisher1918].
+
+**1934.** George Snedecor publie des tables du rapport des deux variances. Il le nomme $F$, en l'honneur de Fisher [@wiki_snedecor].
+
+**1949–1953.** John Tukey, puis Henry Scheffé, répondent à la question suivante : quels groupes diffèrent ? [@tukey1949; @scheffe1953]
+
+**1951.** Bernard Welch adapte le test à des variances inégales [@welch1951].
+
+**1985–1989.** L'expérience STAR suit 11 600 enfants, de la maternelle à la troisième année d'école [@krueger1999].
+:::
+
+```{=latex}
+\begin{portrait}{celui qui donna son nom à F}{GS}{\textbf{George Snedecor}\\1881–1974\\[3pt]Memphis, Ames}\tcblower
+```
+
+George Snedecor enseigne les mathématiques à Ames, dans l'Iowa, au milieu des champs de maïs. Autour de lui, des agronomes comparent des engrais, des semences, des rations. Leurs données sont bonnes, leurs calculs hésitants. Il lit Fisher, lui écrit, et l'invite : l'Anglais vient passer deux étés dans l'Iowa, en 1931 et en 1936. En 1933, Snedecor crée le premier laboratoire de statistique des États-Unis. Son manuel, écrit pour des gens qui ont des données et peu de mathématiques, sera l'un des livres les plus cités de toute la science [@eom_snedecor; @wiki_snedecor].
+
+**Dans ce chapitre.** Sa lettre, $F$ ; et son souci : que le calcul serve à celui qui a planté le maïs.
+
+```{=latex}
+\end{portrait}
+```
+
+## Pourquoi un seul test ? {#sec-paires1}
+
+Avec $k$ groupes, il y a $\frac{k(k-1)}2$ paires. Supposons que **tous les groupes soient identiques**, et testons chaque paire à 5 %. Quelle est la chance de trouver au moins une différence « significative » ?
+
+| Groupes | 2 | 3 | 5 | 10 | 20 |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| paires | 1 | 3 | 10 | 45 | 190 |
+| au moins une fausse alerte | 5 % | 12 % | 29 % | 63 % | 92 % |
+
+: {tbl-colwidths="[40,12,12,12,12,12]"}
+
+Avec dix groupes parfaitement identiques, on annonce une découverte presque deux fois sur trois. Le premier travail est donc de tester **une** hypothèse, qui parle de tous les groupes à la fois.
+
+## Partager la dispersion {#sec-partager}
+
+::: {#def-modele}
+## Le modèle à un facteur
+
+On observe $k$ groupes. Le groupe $i$ a $n_i$ observations $X_{i1},\dots,X_{in_i}$, et $N=\sum n_i$. On suppose
+$$X_{ij}=\mu_i+\varepsilon_{ij},$$
+où les erreurs $\varepsilon_{ij}$ sont **indépendantes**, de loi $\mathcal N(0,\sigma^2)$, avec la **même** variance partout. L'hypothèse testée est $H_0:\mu_1=\dots=\mu_k$.
+:::
+
+On note $\bar X_i$ la moyenne du groupe $i$, et $\bar X=\frac1N\sum_{i,j}X_{ij}$ la moyenne générale.
+
+::: {#prp-partage}
+## La dispersion se partage
+
+$$\underbrace{\sum_{i,j}(X_{ij}-\bar X)^2}_{\mathrm{SCT}}=\underbrace{\sum_in_i(\bar X_i-\bar X)^2}_{\mathrm{SCE}\;:\;\text{entre les groupes}}+\underbrace{\sum_{i,j}(X_{ij}-\bar X_i)^2}_{\mathrm{SCR}\;:\;\text{dans les groupes}}.$$
+:::
+
+::: {.proof}
+On écrit $X_{ij}-\bar X=(X_{ij}-\bar X_i)+(\bar X_i-\bar X)$, et l'on élève au carré. Le double produit est $2\sum_i(\bar X_i-\bar X)\sum_j(X_{ij}-\bar X_i)$. Or, dans chaque groupe, les écarts à la moyenne du groupe ont une somme nulle.
+:::
+
+C'est la décomposition de la variance de *Statistique descriptive II*. Ce que Fisher ajoute, c'est une **règle de comparaison**.
+
+*À la main.* Trois méthodes, quatre élèves chacune.
+
+| Méthode | Notes | Moyenne | Écarts au carré |
+|:-:|:-:|:-:|:-:|
+| A | 8, 10, 12, 10 | 10 | 8 |
+| B | 13, 15, 12, 16 | 14 | 10 |
+| C | 11, 13, 12, 12 | 12 | 2 |
+
+: {tbl-colwidths="[18,34,20,28]"}
+
+La moyenne générale est 12. Dans les groupes : $\mathrm{SCR}=8+10+2=20$. Entre les groupes : $\mathrm{SCE}=4\,(2^2+2^2+0)=32$. Le total direct donne bien $\mathrm{SCT}=52$.
+
+## Le test $F$ {#sec-testf}
+
+Peut-on comparer 32 à 20 ? Non : ces sommes n'ont pas le même nombre de termes libres. On divise par les **degrés de liberté** :
+$$\mathrm{CME}=\frac{\mathrm{SCE}}{k-1},\qquad\mathrm{CMR}=\frac{\mathrm{SCR}}{N-k}.$$
+
+::: {#thm-anova}
+## Le test de Fisher
+
+Dans le modèle à un facteur :
+
+1. $E(\mathrm{CMR})=\sigma^2$, toujours ;
+2. $E(\mathrm{CME})=\sigma^2+\frac1{k-1}\sum n_i(\mu_i-\bar\mu)^2$, où $\bar\mu=\frac1N\sum n_i\mu_i$ ;
+3. sous $H_0$, $F=\mathrm{CME}/\mathrm{CMR}$ suit la loi de Fisher à $k-1$ et $N-k$ degrés de liberté.
+:::
+
+::: {.proof}
+1\. Dans chaque groupe, $E\sum_j(X_{ij}-\bar X_i)^2=(n_i-1)\sigma^2$. On additionne : $E(\mathrm{SCR})=(N-k)\sigma^2$.
+
+2\. $\mathrm{SCE}=\sum n_i\bar X_i^2-N\bar X^2$. Or $E(\bar X_i^2)=\mu_i^2+\frac{\sigma^2}{n_i}$ et $E(\bar X^2)=\bar\mu^2+\frac{\sigma^2}N$. Donc $E(\mathrm{SCE})=\sum n_i\mu_i^2-N\bar\mu^2+(k-1)\sigma^2$, et $\sum n_i\mu_i^2-N\bar\mu^2=\sum n_i(\mu_i-\bar\mu)^2$.
+
+3\. Sous $H_0$, le vecteur des $\frac{X_{ij}-\mu}\sigma$ est formé de normales centrées réduites indépendantes. Sa projection sur les vecteurs constants par groupe (dimension $k$) se découpe en la moyenne générale (dimension 1) et le reste (dimension $k-1$), de carré $\frac{\mathrm{SCE}}{\sigma^2}$. L'orthogonal est de dimension $N-k$, et de carré $\frac{\mathrm{SCR}}{\sigma^2}$. Le théorème de Cochran (*Statistique inférentielle I*, chapitre 2) donne deux khi-deux **indépendants**, à $k-1$ et $N-k$ degrés. Leur rapport, chacun divisé par son degré, est la loi de Fisher.
+:::
+
+Tout est dans les points 1 et 2. Il y a **deux façons** d'estimer $\sigma^2$. La première, dans les groupes, est toujours bonne. La seconde, entre les groupes, n'est bonne que si les groupes sont identiques ; sinon, elle est trop **grande**. Si $F$ est proche de 1, les deux s'accordent. Si $F$ est grand, les groupes diffèrent. On rejette donc pour les **grandes** valeurs seulement.
+
+*À la main, suite.* $\mathrm{CME}=\frac{32}2=16$, $\mathrm{CMR}=\frac{20}9=2{,}22$, $F=7{,}2$. Le seuil à 5 % de la loi de Fisher à 2 et 9 degrés est $4{,}26$ : on rejette ($p=0{,}014$). On présente le tout dans un **tableau d'analyse de la variance**.
+
+| Source | Somme des carrés | Degrés | Carré moyen | $F$ |
+|:--|:-:|:-:|:-:|:-:|
+| entre les groupes | 32 | 2 | 16 | 7,2 |
+| dans les groupes | 20 | 9 | 2,22 | |
+| total | 52 | 11 | | |
+
+: {tbl-colwidths="[30,22,14,20,14]"}
+
+::: {#prp-liens}
+## Deux liens
+
+1. Avec $k=2$ groupes, $F=t^2$, où $t$ est la statistique de Student à variances égales.
+2. L'analyse de la variance est une **régression** sur des indicatrices de groupes, et $R^2=\frac{\mathrm{SCE}}{\mathrm{SCT}}$, noté aussi $\eta^2$, est la part de la dispersion expliquée par le facteur.
+:::
+
+::: {.proof}
+1\. Avec deux groupes, $\bar X_1-\bar X=\frac{n_2}N(\bar X_1-\bar X_2)$ et $\bar X_2-\bar X=-\frac{n_1}N(\bar X_1-\bar X_2)$. Donc $\mathrm{SCE}=\frac{n_1n_2}N(\bar X_1-\bar X_2)^2=\frac{(\bar X_1-\bar X_2)^2}{1/n_1+1/n_2}$, et $\frac{\mathrm{SCE}}{\mathrm{CMR}}=t^2$. 2. Les moindres carrés prédisent, pour chaque observation, la moyenne de son groupe. Les résidus sont donc $X_{ij}-\bar X_i$.
+:::
+
+### L'expérience STAR
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/star.csv")
+d$type <- factor(d$type, levels = c("ordinaire", "aide", "petite"))
+# a la main
+n <- tapply(d$score, d$type, length); m <- tapply(d$score, d$type, mean)
+SCE <- sum(n * (m - mean(d$score))^2); SCR <- sum((d$score - m[d$type])^2)
+k <- 3; N <- nrow(d); F <- (SCE / (k - 1)) / (SCR / (N - k))
+round(rbind(effectif = n, moyenne = m, ecart_type = tapply(d$score, d$type, sd)), 1)
+c(SCE = round(SCE), SCR = round(SCR), F = round(F, 2), eta2 = round(SCE / (SCE + SCR), 4))
+signif(pf(F, k - 1, N - k, lower.tail = FALSE), 2)
+# par la fonction de R
+anova(lm(score ~ type, d))[1:2, 1:4]
+#>            ordinaire   aide petite
+#> effectif      2005.0 2043.0 1738.0
+#> moyenne        918.0  918.4  931.9
+#> ecart_type      73.1   71.3   76.4
+#>         SCE         SCR           F        eta2
+#> 2.29672e+05 3.12324e+07 2.12600e+01 7.30000e-03
+#> [1] 6.3e-10
+#>             Df   Sum Sq Mean Sq F value
+#> type         2   229672  114836  21.263
+#> Residuals 5783 31232400    5401
+```
+
+$F=21{,}3$, et la valeur p est de l'ordre d'un milliardième. Les groupes diffèrent, semble-t-il, sans aucun doute. Mais lisez aussi $\eta^2$ : le type de classe explique $0{,}7$ % de la dispersion des scores. Les deux phrases sont vraies ensemble. **Très sûr** ne veut pas dire **très grand**.
+
+Rapporté à l'écart-type d'un élève, l'effet d'une petite classe est de $\frac{13{,}9}{73{,}5}=0{,}19$. Un enfant moyen passe de la 50^e^ à la 57^e^ place sur 100. Est-ce beaucoup ? C'est une question d'économiste : il faut compter les salaires des maîtres en plus.
+
+## Et après ? {#sec-apres}
+
+Le test $F$ dit : « ils ne sont pas tous égaux ». Il ne dit pas **lesquels**.
+
+::: {#def-contraste}
+## Contraste
+
+Un **contraste** est une combinaison $\psi=\sum c_i\mu_i$ avec $\sum c_i=0$. On l'estime par $\hat\psi=\sum c_i\bar X_i$, dont l'erreur-type est $\sqrt{\mathrm{CMR}\sum\frac{c_i^2}{n_i}}$.
+:::
+
+« Petite contre aide » est le contraste $(0,-1,1)$. « Petite contre les deux grandes » est $(-\frac12,-\frac12,1)$.
+
+**Si la question était posée avant les données**, un seul contraste se teste par Student, à $N-k$ degrés. C'est le meilleur cas : il faut toujours y penser d'avance.
+
+**Si l'on veut comparer toutes les paires**, Tukey règle le seuil sur la **plus grande** différence. Soit $q_{k,\nu}$ le quantile de l'étendue de $k$ normales, divisée par un écart-type estimé avec $\nu$ degrés. Deux groupes de même taille $n$ diffèrent si
+$$|\bar X_i-\bar X_j|>q_{k,N-k}\sqrt{\frac{\mathrm{CMR}}n}.$$
+Avec des tailles inégales, on remplace $\frac1n$ par $\frac12\left(\frac1{n_i}+\frac1{n_j}\right)$ (approximation un peu prudente).
+
+**Si l'on a regardé les données avant de choisir le contraste**, il faut se protéger contre **tous** les contrastes possibles.
+
+::: {#thm-scheffe}
+## Le théorème de Scheffé
+
+Avec probabilité $1-\alpha$, **tous** les contrastes à la fois vérifient
+$$|\hat\psi-\psi|\le\sqrt{(k-1)\,F_{1-\alpha}(k-1,N-k)}\;\sqrt{\mathrm{CMR}\sum\frac{c_i^2}{n_i}}.$$
+:::
+
+::: {.proof}
+Posons $Z_i=\bar X_i-\mu_i$ et $\bar Z=\frac1N\sum n_iZ_i$. Comme $\sum c_i=0$, on a $\hat\psi-\psi=\sum c_iZ_i=\sum\frac{c_i}{\sqrt{n_i}}\cdot\sqrt{n_i}(Z_i-\bar Z)$. L'inégalité de Cauchy et Schwarz donne $(\hat\psi-\psi)^2\le\sum\frac{c_i^2}{n_i}\cdot\sum n_i(Z_i-\bar Z)^2$. La dernière somme ne dépend pas des $c_i$. C'est la SCE d'un modèle où toutes les moyennes seraient nulles. Divisée par $(k-1)\,\mathrm{CMR}$, elle suit la loi de Fisher.
+:::
+
+*À la main, suite.* Pour les trois méthodes, $\sqrt{\frac{2{,}22}4}=0{,}745$ et $q_{3,9}=3{,}95$ : le seuil de Tukey est $2{,}94$. Seules A et B diffèrent (4 points). B et C (2 points), A et C (2 points) ne sont pas séparées. Ce n'est pas une contradiction : on n'a pas prouvé que C est égale aux deux autres.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/star.csv")
+m <- aov(score ~ type, d)
+round(TukeyHSD(m)$type, 2)
+# un contraste decide d'avance : petite contre les deux grandes
+moy <- tapply(d$score, d$type, mean); n <- table(d$type)[names(moy)]
+c1 <- c(aide = -1/2, ordinaire = -1/2, petite = 1)[names(moy)]
+CMR <- deviance(m) / df.residual(m)
+psi <- sum(c1 * moy); es <- sqrt(CMR * sum(c1^2 / n))
+round(c(contraste = psi, erreur_type = es, t = psi / es,
+        seuil_Student = qt(0.975, df.residual(m)),
+        seuil_Scheffe = sqrt(2 * qf(0.95, 2, df.residual(m)))), 2)
+#>                   diff   lwr   upr p adj
+#> ordinaire-aide   -0.31 -5.73  5.10  0.99
+#> petite-aide      13.59  7.96 19.21  0.00
+#> petite-ordinaire 13.90  8.25 19.55  0.00
+#>     contraste   erreur_type             t seuil_Student seuil_Scheffe
+#>         13.74          2.11          6.52          1.96          2.45
+```
+
+La petite classe bat les deux autres, de 14 points. L'aide et la classe ordinaire sont indiscernables. C'est la conclusion classique de STAR. Elle a une portée politique : une assistante coûte cher, et l'expérience ne voit pas ce qu'elle apporte aux scores.
+
+## Quelle hypothèse compte vraiment ? {#sec-hypotheses1}
+
+Le modèle demande trois choses : des erreurs normales, de même variance, indépendantes. Laquelle est dangereuse ? Simulons des groupes **identiques** en moyenne, et comptons les rejets. On voudrait 5 %. On essaie aussi la version de Welch, qui pèse chaque groupe par $\frac{n_i}{S_i^2}$.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1935); B = 20000
+
+def rejets(groupes):
+    """% de rejets a 5 % : test F, puis test de Welch ; une experience par ligne."""
+    n = np.array([g.shape[1] for g in groupes])[:, None]
+    m = np.array([g.mean(1) for g in groupes])
+    v = np.array([g.var(1, ddof=1) for g in groupes]); k, N = len(n), n.sum()
+    g = (n * m).sum(0) / N
+    F = ((n * (m - g)**2).sum(0) / (k - 1)) / (((n - 1) * v).sum(0) / (N - k))
+    w = n / v; W = w.sum(0); mw = (w * m).sum(0) / W
+    L = ((1 - w / W)**2 / (n - 1)).sum(0)
+    Fw = (w * (m - mw)**2).sum(0) / (k - 1) / (1 + 2 * (k - 2) / (k**2 - 1) * L)
+    return (100 * np.mean(stats.f.sf(F, k - 1, N - k) < 0.05),
+            100 * np.mean(stats.f.sf(Fw, k - 1, (k**2 - 1) / (3 * L)) < 0.05))
+
+normal = lambda n, s=1: s * rng.normal(size=(B, n))
+expo = lambda n: rng.exponential(size=(B, n))
+def classes(r):                                  # 5 classes de 10 eleves
+    commun, propre = rng.normal(size=(B, 5, 1)), rng.normal(size=(B, 5, 10))
+    return (np.sqrt(r) * commun + np.sqrt(1 - r) * propre).reshape(B, 50)
+
+print("                                           F   Welch")
+for nom, g in [
+    ("normales, 10 par groupe", [normal(10) for _ in range(3)]),
+    ("exponentielles, 10 par groupe", [expo(10) for _ in range(3)]),
+    ("ecarts-types 1, 1, 3 ; 20, 20, 20", [normal(20), normal(20), normal(20, 3)]),
+    ("ecarts-types 1, 1, 3 ; 30, 30, 10", [normal(30), normal(30), normal(10, 3)]),
+    ("ecarts-types 1, 1, 3 ; 10, 10, 40", [normal(10), normal(10), normal(40, 3)]),
+    ("grappes, correlation 0.05", [classes(0.05) for _ in range(3)]),
+    ("grappes, correlation 0.20", [classes(0.20) for _ in range(3)])]:
+    print("%-36s %7.1f %7.1f" % (nom, *rejets(g)))
+#>                                            F   Welch
+#> normales, 10 par groupe                  4.9     4.8
+#> exponentielles, 10 par groupe            4.4     4.8
+#> ecarts-types 1, 1, 3 ; 20, 20, 20        7.4     5.1
+#> ecarts-types 1, 1, 3 ; 30, 30, 10       23.4     5.1
+#> ecarts-types 1, 1, 3 ; 10, 10, 40        0.2     4.7
+#> grappes, correlation 0.05               12.6    12.4
+#> grappes, correlation 0.20               35.6    35.4
+```
+
+Lisons de haut en bas.
+
+**La normalité** compte peu. Avec des lois exponentielles, très dissymétriques, et dix données par groupe, le test reste honnête.
+
+**L'égalité des variances** compte si les tailles sont inégales. Quand le petit groupe est le plus dispersé, le test $F$ se trompe 23 fois sur 100. Quand c'est le grand, il ne rejette presque plus jamais. Welch corrige les deux cas, sans rien perdre ailleurs. On peut l'utiliser par défaut : dans R, `oneway.test`.
+
+**L'indépendance** compte plus que tout. Avec une corrélation de $0{,}20$ à l'intérieur des classes, on annonce un effet qui n'existe pas une fois sur **trois**. Et Welch n'y peut rien. Même $0{,}05$, une corrélation presque invisible, suffit à fausser le test.
+
+## Élèves ou classes ? {#sec-grappes}
+
+Revenons à STAR. Deux élèves de la même classe ont la même maîtresse, le même bruit, la même épidémie de grippe. Leurs scores se ressemblent. Ce ne sont **pas** 5 786 observations indépendantes.
+
+::: {#prp-grappes}
+## L'effet de grappe
+
+Soit $m$ observations de même variance $\sigma^2$, de corrélation $r$ deux à deux. La variance de leur moyenne est
+$$V(\bar X)=\frac{\sigma^2}m\,\big(1+(m-1)\,r\big).$$
+:::
+
+::: {.proof}
+$V(\bar X)=\frac1{m^2}\left(m\sigma^2+m(m-1)r\sigma^2\right)$.
+:::
+
+Le facteur $D=1+(m-1)r$ est l'**effet de plan**. Avec $m=20$ et $r=0{,}3$, il vaut $6{,}7$ : une classe de 20 élèves n'apporte pas plus que 3 élèves indépendants. Quand un traitement est donné à la classe **entière**, la dispersion qui compte est celle **entre classes**.
+
+La corrélation $r$ s'estime par une analyse de la variance où le facteur est… la classe. Si $\mathrm{CMC}$ est le carré moyen entre classes d'un même type, et $m_0$ la taille d'une classe,
+$$\hat r=\frac{\mathrm{CMC}-\mathrm{CMR}}{\mathrm{CMC}+(m_0-1)\,\mathrm{CMR}}.$$
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/star.csv")
+a <- anova(lm(score ~ type + factor(classe), d))          # classes dans les types
+CMC <- a[2, 3]; CMR <- a[3, 3]; m0 <- mean(table(d$classe))
+r <- (CMC - CMR) / (CMC + (m0 - 1) * CMR)
+round(c(eleves = nrow(d), classes = length(unique(d$classe)), taille = m0,
+        correlation = r, effet_de_plan = 1 + (m0 - 1) * r), 2)
+# l'unite d'observation devient la classe
+cl <- aggregate(score ~ classe + type + ecole, d, mean)
+b1 <- anova(lm(score ~ type, cl)); b2 <- anova(lm(score ~ factor(ecole) + type, cl))
+round(c(F_eleves = anova(lm(score ~ type, d))[1, 4],
+        F_classes = b1[1, 4], p = b1[1, 5],
+        F_classes_par_ecole = b2[2, 4], p = b2[2, 5]), 4)
+#>        eleves       classes        taille   correlation effet_de_plan
+#>       5786.00        337.00         17.17          0.31          5.95
+#>            F_eleves           F_classes                   p F_classes_par_ecole
+#>             21.2631              2.5375              0.0806              6.4078
+#>                   p
+#>              0.0019
+```
+
+Le choc est rude. Avec les élèves, $F=21$. Avec les classes, $F=2{,}5$, et $p=0{,}08$ : on ne rejette plus ! La valeur p d'un milliardième était une illusion, née d'observations comptées vingt fois.
+
+Faut-il donc renoncer ? Non. La dernière ligne donne la solution. Le tirage au sort a été fait **à l'intérieur de chaque école**. Or les écoles sont très différentes : quartiers riches, campagnes pauvres. Si l'on compare les classes **d'une même école**, cette immense dispersion disparaît, et l'effet revient : $F=6{,}4$, $p=0{,}002$. Deux facteurs, donc : le type, et l'école. C'est le sujet du chapitre 2.
+
+::: {.attention titre="l'unité d'observation"}
+Avant tout calcul, une question : **à quoi le traitement a-t-il été appliqué ?** À la classe, au village, à l'hôpital, au jour ? C'est cela qu'il faut compter. Dix élèves par classe ou mille, l'information vient du nombre de **classes**. En économétrie, on parle d'erreurs-types « regroupées ». Brent Moulton a montré que les oublier donne des erreurs-types beaucoup trop petites [@moulton1990].
+
+*Une réserve.* Le fichier public n'identifie pas les classes. Nous les avons **reconstituées** à partir de l'école, du type et du profil de l'enseignant. Il y en a 337 ; quelques-unes réunissent sans doute deux vraies classes, d'autres sont coupées. L'ordre de grandeur est bon, le détail ne l'est pas.
+:::
+
+::: {.application titre="politiques, villages et modèles"}
+**En économétrie.** On compare trois formules de crédit dans 60 villages. Le calcul honnête a 60 observations, pas 3 000. Avec des effectifs très inégaux par région, on prend Welch, ou une régression à erreurs-types robustes : c'est la même idée.
+
+**En intelligence artificielle.** On compare cinq modèles sur 1 000 questions, avec trois lancements chacun. Les 1 000 réponses d'un même lancement partagent le même hasard d'entraînement. Le bon nombre d'observations, pour juger la **méthode**, est le nombre de lancements : trois. C'est très peu, et beaucoup d'articles l'oublient.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Question | Outil | Condition |
+|:--|:--|:--|
+| les groupes diffèrent-ils ? | $F=\frac{\mathrm{CME}}{\mathrm{CMR}}$, à $k-1$ et $N-k$ degrés | variances égales |
+| et si les variances diffèrent ? | test de Welch | par défaut, si les tailles sont inégales |
+| de combien ? | $\eta^2$, écarts en écarts-types | à donner toujours |
+| une question fixée d'avance ? | contraste, Student | vraiment d'avance |
+| toutes les paires ? | Tukey | après ou sans le test $F$ |
+| un contraste suggéré par les données ? | Scheffé | le plus prudent |
+| des groupes d'individus liés ? | analyse par grappe | toujours |
+
+: {tbl-colwidths="[36,38,26]"}
+
+::: {.retenir titre="avant de comparer des moyennes"}
+**1.** Compter les vraies unités. **2.** Dessiner tous les points. **3.** Un seul test d'abord, puis les paires avec Tukey. **4.** Si les tailles et les variances diffèrent, Welch. **5.** Donner la taille de l'effet. **6.** « Non séparés » ne veut pas dire « égaux ».
+:::
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+::: {#exr-trous}
+## Un tableau à trous
+
+Quatre groupes, 24 observations en tout. $\mathrm{SCT}=160$ et $\mathrm{SCE}=60$.
+
+1. Compléter le tableau d'analyse de la variance.
+2. Conclure à 5 %. On donne $F_{0{,}95}(3,20)=3{,}10$.
+3. Quelle part de la dispersion le facteur explique-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\mathrm{SCR}=100$ ; degrés 3 et 20 ; $\mathrm{CME}=20$, $\mathrm{CMR}=5$ ; $F=4$. 2. $4>3{,}10$ : on rejette l'égalité des quatre moyennes. 3. $\frac{60}{160}=37{,}5$ %.
+:::
+
+::: {#exr-agences}
+## Trois agences
+
+Dix journées dans chaque agence. Nombre moyen de dossiers : 20, 23, 26. Écarts-types : 4, 5, 3.
+
+1. Calculer $\mathrm{SCE}$, $\mathrm{SCR}$ et $F$.
+2. Conclure. On donne $F_{0{,}95}(2,27)=3{,}35$.
+3. Quelles agences Tukey sépare-t-il ? On donne $q_{3,27}=3{,}51$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\mathrm{SCE}=10\,(9+0+9)=180$ ; $\mathrm{SCR}=9\,(16+25+9)=450$ ; $F=\frac{90}{16{,}7}=5{,}4$. 2. On rejette. 3. $3{,}51\sqrt{\frac{16{,}7}{10}}=4{,}5$ : seules la première et la troisième (6 dossiers d'écart).
+:::
+
+::: {#exr-tcarre}
+## $F=t^2$, avec des nombres
+
+Groupe 1 : $4, 6, 8$. Groupe 2 : $9, 11, 13$.
+
+1. Calculer $F$.
+2. Calculer le $t$ de Student.
+3. Vérifier. Que perd-on en passant de $t$ à $F$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. Moyennes 6 et 11, générale $8{,}5$ : $\mathrm{SCE}=3\times2\times2{,}5^2=37{,}5$ ; $\mathrm{CMR}=\frac{16}4=4$ ; $F=9{,}375$. 2. $\frac{5}{2\sqrt{2/3}}=3{,}06$. 3. $3{,}06^2=9{,}375$. On perd le **signe** : $F$ ne sait pas quel groupe est devant.
+:::
+
+::: {#exr-contraste1}
+## Une question posée d'avance
+
+On reprend les trois méthodes du cours : moyennes 10, 14, 12, quatre élèves chacune, $\mathrm{CMR}=2{,}22$, 9 degrés.
+
+1. Avant l'étude, on pensait que B battrait la moyenne de A et C. Tester ce contraste. On donne $t_{0{,}975}(9)=2{,}26$.
+2. Même question si l'idée est venue en voyant les notes. On donne $F_{0{,}95}(2,9)=4{,}26$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\hat\psi=14-11=3$ ; erreur-type $\sqrt{2{,}22\times\frac{1+0{,}25+0{,}25}4}=0{,}91$ ; $t=3{,}29>2{,}26$. 2. Le seuil de Scheffé est $\sqrt{2\times4{,}26}=2{,}92$ : on conclut encore, mais avec moins de marge.
+:::
+
+::: {#exr-villages}
+## Quarante villages
+
+Un programme est tiré au sort entre 40 villages. On enquête 25 ménages par village. La corrélation dans un village est $r=0{,}05$.
+
+1. Calculer l'effet de plan et le nombre équivalent de ménages indépendants.
+2. Un collègue trouve $F=5$ avec 1 000 ménages. Donner une valeur corrigée approchée.
+3. Vaut-il mieux 40 villages de 25 ménages, ou 100 villages de 10 ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $1+24\times0{,}05=2{,}2$ ; $\frac{1000}{2{,}2}=455$. 2. $\frac5{2{,}2}=2{,}3$. 3. $D=1+9\times0{,}05=1{,}45$, soit 690 ménages équivalents : la seconde, si les déplacements le permettent.
+:::
+
+### Interpréter {.unnumbered}
+
+::: {#exr-egaux}
+## « Les trois méthodes se valent »
+
+Trois méthodes, cinq élèves chacune. $F=1{,}8$, $p=0{,}21$. Le rapport conclut : « les trois méthodes se valent ».
+
+1. Que dit vraiment le test ?
+2. Que faut-il regarder à la place de la valeur p ?
+3. Que répondre à qui propose de choisir la moins chère ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que ces 15 élèves ne permettent pas de les séparer.
+2. Les intervalles sur les écarts. S'ils vont de $-6$ à $+8$ points, on ne sait presque rien.
+3. C'est une décision raisonnable si l'on assume le risque, mais elle repose sur le prix, pas sur une preuve d'égalité.
+:::
+
+::: {#exr-extremes1}
+## La meilleure et la pire
+
+Un directeur a huit agences. Il compare la meilleure et la pire par un test de Student : $p=0{,}03$.
+
+1. Combien de paires a-t-il comparées sans le dire ?
+2. Si les huit agences sont identiques, la probabilité qu'une paire au moins donne $p<0{,}05$ est de 51 %. Commenter.
+3. Quel calcul faut-il faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{8\times7}2=28$ : choisir les extrêmes, c'est avoir regardé toutes les paires.
+2. Un $p$ de $0{,}03$ entre les extrêmes est banal, même sans aucune différence.
+3. Le test $F$ sur les huit, puis Tukey, dont le seuil est justement réglé sur l'écart entre extrêmes.
+:::
+
+::: {#exr-graines}
+## Quinze mille réponses
+
+On compare trois modèles de langue. Chacun est entraîné cinq fois, et testé sur les 1 000 mêmes questions. L'analyse de la variance sur les 15 000 réponses donne $p=10^{-6}$.
+
+1. Quelles observations ne sont pas indépendantes ?
+2. Combien de degrés de liberté faut-il « dans les groupes » pour comparer les méthodes d'entraînement ?
+3. Que penser de $p=10^{-6}$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les 1 000 réponses d'un même entraînement ; et les réponses des 15 entraînements à une même question.
+2. L'unité est l'entraînement : $15-3=12$.
+3. Rien. Il faut refaire le calcul sur 15 scores moyens. L'effet peut être réel, mais cette valeur p ne le montre pas.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-totaux] | Algèbre | Calculer avec les totaux |
+| [-@exr-unites] | Transformation | Changer d'unité |
+| [-@exr-etahasard] | Espérance | Le hasard explique toujours quelque chose |
+| [-@exr-aleatoire] | Variances | D'où vient $\hat r$ |
+| [-@exr-permuter] | Permutations | Se passer de la loi normale |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-totaux}
+## Avec les totaux
+
+Soit $T_i=\sum_jX_{ij}$ et $T=\sum T_i$.
+
+1. Montrer que $\mathrm{SCE}=\sum\frac{T_i^2}{n_i}-\frac{T^2}N$.
+2. L'appliquer aux trois méthodes du cours.
+3. Pourquoi cette formule était-elle précieuse avant les ordinateurs ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum n_i(\bar X_i-\bar X)^2=\sum n_i\bar X_i^2-N\bar X^2$, et $\bar X_i=\frac{T_i}{n_i}$.
+2. Totaux 40, 56, 48, en tout 144 : $\frac{1600+3136+2304}4-\frac{144^2}{12}=1760-1728=32$.
+3. On additionne une fois, sans calculer tous les écarts, et sans arrondir les moyennes.
+:::
+
+::: {#exr-unites}
+## Changer d'unité
+
+On remplace chaque $X_{ij}$ par $a+bX_{ij}$, avec $b\neq0$.
+
+1. Que deviennent SCE, SCR et $F$ ?
+2. Et si l'on prend le logarithme ?
+3. Quand le logarithme est-il utile ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les sommes sont multipliées par $b^2$ ; $F$ ne change pas.
+2. Tout change : on compare alors des moyennes de logarithmes, c'est-à-dire des moyennes géométriques.
+3. Quand l'écart-type grandit avec la moyenne, comme pour des revenus : il égalise les variances.
+:::
+
+::: {#exr-etahasard}
+## Le hasard explique toujours quelque chose
+
+1. Sous $H_0$, montrer que $E(\mathrm{SCE})=(k-1)\sigma^2$ et $E(\mathrm{SCT})=(N-1)\sigma^2$.
+2. En déduire l'ordre de grandeur de $\eta^2$ quand les groupes sont identiques.
+3. Application : 10 groupes de 3. Commenter un $\eta^2$ de 30 %.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le premier est le point 2 du [théorème @thm-anova] ; le second est la variance d'un seul échantillon de taille $N$.
+2. $\frac{k-1}{N-1}$ (c'est même l'espérance exacte, que l'on admet).
+3. $\frac9{29}=31$ % : c'est ce que donne le hasard pur.
+:::
+
+::: {#exr-aleatoire}
+## D'où vient $\hat r$
+
+$X_{ij}=\mu+A_i+\varepsilon_{ij}$, où l'effet $A_i$ de la classe $i$ est aléatoire, de variance $\tau^2$, et où toutes les classes ont $m$ élèves.
+
+1. Montrer que deux élèves d'une même classe ont une corrélation $r=\frac{\tau^2}{\tau^2+\sigma^2}$.
+2. Montrer que le carré moyen entre classes a pour espérance $\sigma^2+m\tau^2$.
+3. En déduire l'estimateur du cours.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La covariance est $V(A_i)=\tau^2$ ; la variance de chacun est $\tau^2+\sigma^2$.
+2. Les moyennes $\bar X_i$ sont indépendantes, de variance $\tau^2+\frac{\sigma^2}m$. Le carré moyen est $m$ fois leur variance empirique.
+3. $\hat\sigma^2=\mathrm{CMR}$ et $\hat\tau^2=\frac{\mathrm{CMC}-\mathrm{CMR}}m$, que l'on porte dans $r$.
+:::
+
+::: {#exr-permuter}
+## Se passer de la loi normale
+
+On a une statistique $F$ observée. On mélange au hasard les étiquettes des groupes, et l'on recalcule $F$, un grand nombre de fois.
+
+1. Quelle hypothèse ce mélange reproduit-il ?
+2. Comment en tirer une valeur p ?
+3. Dans STAR, que faut-il mélanger : les élèves, ou les classes ? Et à l'intérieur de quoi ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que l'étiquette ne joue aucun rôle : les observations sont échangeables.
+2. C'est la proportion des mélanges où $F$ est au moins aussi grand que celui observé.
+3. Ce que l'expérience a tiré au sort : le type des **classes**, à l'intérieur de chaque **école**.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'analyse de la variance compare des variances de population.
+2. $\mathrm{SCT}=\mathrm{SCE}+\mathrm{SCR}$ est vrai même si les données ne sont pas normales.
+3. Un $F$ très petit est une preuve contre $H_0$.
+4. Si $F$ est significatif, toutes les moyennes sont différentes.
+5. Avec deux groupes, $F$ et Student donnent la même valeur p (bilatérale).
+6. Une valeur p de $10^{-9}$ indique un grand effet.
+7. Doubler le nombre d'élèves par classe double l'information sur l'effet des classes.
+8. Le seuil de Tukey est plus sévère que celui de Student pour une seule paire.
+
+**Corrigé.** 1. Faux : des moyennes, au moyen de deux estimations d'une variance. 2. Vrai : c'est de l'algèbre. 3. Faux : on rejette pour les grandes valeurs. 4. Faux : au moins une diffère. 5. Vrai : $F=t^2$. 6. Faux : elle dépend aussi de $N$. 7. Faux : c'est le nombre de classes qui compte. 8. Vrai.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Cinq variétés de blé, six parcelles chacune. $\mathrm{SCE}=48$ et $\mathrm{SCR}=100$.
+
+1. Dresser le tableau d'analyse de la variance. (6 points)
+2. Conclure à 5 %. On donne $F_{0{,}95}(4,25)=2{,}76$. (4 points)
+3. Calculer le seuil de Tukey, avec $q_{5,25}=4{,}15$. Les moyennes vont de $20{,}0$ à $23{,}5$. (6 points)
+4. Si les parcelles d'une même variété étaient voisines dans le champ, que faudrait-il craindre ? (4 points)
+
+**Corrigé.** 1. Degrés 4 et 25 ; $\mathrm{CME}=12$, $\mathrm{CMR}=4$ ; $F=3$. 2. $3>2{,}76$ : on rejette. 3. $4{,}15\sqrt{\frac46}=3{,}39$ : les deux variétés extrêmes diffèrent ($3{,}5$). 4. La qualité du sol serait confondue avec la variété, et les parcelles ne seraient pas indépendantes. Il fallait tirer les emplacements au sort.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Trois engrais, trois parcelles chacun. A : 12, 14, 16. B : 15, 17, 19. C : 21, 23, 25.
+
+1. Calculer SCE, SCR, puis $F$. Conclure, avec $F_{0{,}95}(2,6)=5{,}14$. (4 points)
+2. Quelles paires Tukey sépare-t-il ? On donne $q_{3,6}=4{,}34$. (2 points)
+3. Calculer $\eta^2$. Le comparer à ce que donne le hasard seul, $\frac{k-1}{N-1}$. (2 points)
+
+**Exercice 2 (6 points).** Dans le modèle à un facteur :
+
+1. Démontrer que $\mathrm{SCT}=\mathrm{SCE}+\mathrm{SCR}$. (3 points)
+2. Expliquer, avec les espérances de CME et de CMR, pourquoi on rejette $H_0$ pour les grandes valeurs de $F$. (3 points)
+
+**Exercice 3 (6 points).** Une réforme est testée dans 20 hôpitaux, 50 patients chacun. La corrélation entre patients d'un même hôpital est $0{,}08$.
+
+1. Calculer l'effet de plan et la taille équivalente. (3 points)
+2. On peut payer 1 000 patients de plus. Vaut-il mieux en prendre 50 de plus dans chaque hôpital, ou ajouter 20 hôpitaux ? Chiffrer. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. Moyennes 14, 17, 23, générale 18 : $\mathrm{SCE}=3\,(16+1+25)=126$, $\mathrm{SCR}=24$, $F=\frac{63}4=15{,}75$ : on rejette. 2. $4{,}34\sqrt{\frac43}=5{,}0$ : C diffère de A (9) et de B (6) ; A et B (3) ne sont pas séparés. 3. $\frac{126}{150}=84$ %, contre $\frac28=25$ %.
+
+*Exercice 2.* [Proposition @prp-partage] et [théorème @thm-anova] : CMR estime toujours $\sigma^2$, CME estime $\sigma^2$ plus un terme positif ou nul. Le rapport ne peut être systématiquement grand que si les moyennes diffèrent.
+
+*Exercice 3.* 1. $1+49\times0{,}08=4{,}92$ ; $\frac{1000}{4{,}92}=203$. 2. 100 patients par hôpital : $D=8{,}92$, soit 224 patients équivalents. 40 hôpitaux de 50 : 407. Il faut des hôpitaux.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : les trois Algéries de l'illettrisme {.unnumbered}
+
+Le recensement de 2008 donne le taux d'analphabétisme de chacune des 48 wilayas. On les range en trois zones.
+
+| Zone | Wilayas | Moyenne | Écart-type |
+|:--|:-:|:-:|:-:|
+| Nord | 25 | 22,0 | 5,1 |
+| Hauts-Plateaux | 14 | 27,8 | 4,0 |
+| Sud | 9 | 19,4 | 4,5 |
+
+: {tbl-colwidths="[34,20,22,24]"}
+
+1. Ces 48 wilayas sont **toute** la population. Que peut donc vouloir dire un test ?
+2. Vérifier que la moyenne générale est proche de $23{,}2$, et calculer SCE.
+3. $\mathrm{SCR}=1003$. Calculer $F$, et conclure. On donne $F_{0{,}95}(2,45)=3{,}20$.
+4. Avec $q_{3,45}=3{,}43$, comparer les paires. Attention aux tailles inégales.
+5. Quelle zone surprend ? Donner une explication possible, et dire ce qu'il faudrait pour la vérifier.
+6. Peut-on dire : « vivre dans les Hauts-Plateaux augmente l'analphabétisme de 6 points » ?
+
+**Corrigé.**
+
+1. On ne généralise pas à d'autres wilayas. On compare à un **partage au hasard** : si l'on distribuait ces 48 taux dans trois zones de tailles 25, 14 et 9, verrait-on souvent de tels écarts ? C'est le test de permutation de l'exercice [-@exr-permuter].
+2. $\frac{25\times22{,}0+14\times27{,}8+9\times19{,}4}{48}=23{,}2$. $\mathrm{SCE}\approx25\times1{,}2^2+14\times4{,}6^2+9\times3{,}8^2\approx462$.
+3. $F=\frac{231}{22{,}3}=10{,}3$ : on rejette nettement l'idée d'un partage sans rapport avec la zone.
+4. Nord et Hauts-Plateaux : $3{,}43\sqrt{22{,}3\times\frac12\left(\frac1{25}+\frac1{14}\right)}=3{,}8<5{,}8$. Hauts-Plateaux et Sud : seuil $4{,}9<8{,}4$. Nord et Sud : seuil $4{,}4>2{,}6$, non séparés.
+5. Le Sud, au taux le plus bas en moyenne. Peut-être une population plus jeune, plus urbaine, venue travailler. Il faudrait comparer à âge et à ville égaux.
+6. Non. Les zones n'ont pas été tirées au sort. L'écart décrit des wilayas ; il ne mesure pas un effet. STAR le pouvait, grâce au tirage au sort ; ici, on ne peut que décrire.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv", fileEncoding = "UTF-8")
+resume <- function(v) c(n = length(v), moyenne = mean(v), ecart_type = sd(v))
+round(sapply(split(w$analphabetisme, w$zone), resume), 1)
+FF <- function(z) anova(lm(w$analphabetisme ~ z))[1, 4]
+F0 <- FF(w$zone); round(F0, 2)
+set.seed(2008); mean(replicate(5000, FF(sample(w$zone))) >= F0)    # permutations
+round(TukeyHSD(aov(analphabetisme ~ zone, w))$zone, 2)
+round(oneway.test(analphabetisme ~ zone, w)$p.value, 5)            # Welch
+#>            Hauts-Plateaux Nord  Sud
+#> n                    14.0 25.0  9.0
+#> moyenne              27.8 22.0 19.4
+#> ecart_type            4.0  5.1  4.5
+#> [1] 10.35
+#> [1] 0
+#>                      diff    lwr   upr p adj
+#> Nord-Hauts-Plateaux -5.81  -9.63 -1.99  0.00
+#> Sud-Hauts-Plateaux  -8.38 -13.27 -3.49  0.00
+#> Sud-Nord            -2.57  -7.02  1.88  0.35
+#> [1] 0.00025
+```
+
+Aucun des 5 000 partages au hasard ne donne un $F$ aussi grand. Les trois calculs, Fisher, permutations et Welch, disent la même chose.
