@@ -1,0 +1,943 @@
+# Fonction de répartition et densité {#sec-densite}
+
+On trace une corde **au hasard** dans un cercle. Quelle est la probabilité qu'elle soit plus longue que le côté du triangle équilatéral inscrit ? En 1889, Joseph Bertrand donne trois réponses [@bertrand1889].
+
+1. On choisit au hasard les **deux extrémités** sur le cercle. Réponse : $\frac13$.
+2. On choisit au hasard la **distance** de la corde au centre. Réponse : $\frac12$.
+3. On choisit au hasard le **milieu** de la corde dans le disque. Réponse : $\frac14$.
+
+::: {#fig-cordes}
+```{=latex}
+\begin{tikzpicture}
+\draw[gris!70,line width=.5pt](-0.94,1.88)--(1.23,1.71);
+\draw[bleu,line width=.9pt](-1.22,-1.71)--(1.89,0.92);
+\draw[gris!70,line width=.5pt](-2.05,-0.47)--(-1.40,1.57);
+\draw[bleu,line width=.9pt](1.96,0.75)--(-2.10,-0.10);
+\draw[bleu,line width=.9pt](2.04,0.49)--(-1.92,0.85);
+\draw[gris!70,line width=.5pt](1.90,0.89)--(1.77,1.13);
+\draw[bleu,line width=.9pt](-1.87,0.96)--(0.98,-1.86);
+\draw[gris!70,line width=.5pt](1.50,1.47)--(0.35,2.07);
+\draw[gris!70,line width=.5pt](-1.46,-1.51)--(1.99,-0.68);
+\draw[gris!70,line width=.5pt](-1.86,-0.98)--(-1.67,1.27);
+\draw[gris!70,line width=.5pt](2.08,-0.31)--(2.01,0.61);
+\draw[bleu,line width=.9pt](1.32,-1.63)--(-0.52,2.04);
+\draw[gris!70,line width=.5pt](1.29,1.65)--(1.55,1.42);
+\draw[bleu,line width=.9pt](-0.75,1.96)--(0.85,-1.92);
+\draw[bleu,line width=.9pt](0.89,1.90)--(-1.83,-1.03);
+\draw[gris!70,line width=.5pt](-1.35,-1.61)--(-1.46,1.51);
+\draw[bleu,line width=.9pt](-2.01,-0.62)--(1.94,0.81);
+\draw[gris!70,line width=.5pt](1.95,0.77)--(0.57,2.02);
+\draw[gris!70,line width=.5pt](-0.89,-1.90)--(-1.89,0.92);
+\draw[gris!70,line width=.5pt](-0.82,1.93)--(-1.80,-1.08);
+\draw[gris!70,line width=.5pt](-2.01,0.61)--(-0.65,2.00);
+\draw[gris!70,line width=.5pt](0.58,-2.02)--(-0.66,-1.99);
+\draw[gris!70,line width=.5pt](0.08,2.10)--(-1.87,-0.95);
+\draw[bleu,line width=.9pt](-2.07,-0.33)--(1.49,-1.48);
+\draw[bleu,line width=.9pt](-0.27,-2.08)--(-0.50,2.04);
+\draw[gris!70,line width=.5pt](2.08,-0.26)--(1.55,1.42);
+\draw[bleu,line width=.9pt](3.33,-0.96)--(7.15,-0.79);
+\draw[bleu,line width=.9pt](5.03,2.09)--(4.74,-2.05);
+\draw[bleu,line width=.9pt](3.33,0.96)--(6.99,-1.10);
+\draw[gris!70,line width=.5pt](3.16,0.50)--(4.36,-1.92);
+\draw[gris!70,line width=.5pt](5.42,2.09)--(3.55,1.30);
+\draw[gris!70,line width=.5pt](3.15,0.44)--(4.83,-2.07);
+\draw[gris!70,line width=.5pt](4.49,1.98)--(3.56,-1.32);
+\draw[gris!70,line width=.5pt](6.47,-1.67)--(7.25,0.47);
+\draw[bleu,line width=.9pt](3.10,0.10)--(6.28,-1.80);
+\draw[bleu,line width=.9pt](3.16,0.51)--(7.16,-0.75);
+\draw[gris!70,line width=.5pt](6.49,-1.66)--(6.63,1.54);
+\draw[gris!70,line width=.5pt](6.00,1.94)--(3.66,1.43);
+\draw[bleu,line width=.9pt](3.11,0.24)--(6.49,-1.65);
+\draw[bleu,line width=.9pt](5.65,2.05)--(4.65,-2.03);
+\draw[bleu,line width=.9pt](6.85,-1.30)--(4.07,1.77);
+\draw[bleu,line width=.9pt](3.13,-0.36)--(7.30,0.12);
+\draw[bleu,line width=.9pt](7.29,0.24)--(3.12,0.30);
+\draw[bleu,line width=.9pt](4.37,-1.93)--(7.16,0.74);
+\draw[bleu,line width=.9pt](5.70,2.04)--(4.38,-1.93);
+\draw[gris!70,line width=.5pt](4.88,-2.08)--(7.23,0.53);
+\draw[gris!70,line width=.5pt](5.42,-2.09)--(7.24,-0.51);
+\draw[bleu,line width=.9pt](5.72,2.03)--(3.67,-1.44);
+\draw[bleu,line width=.9pt](4.46,-1.96)--(7.07,0.96);
+\draw[gris!70,line width=.5pt](6.86,1.28)--(5.88,1.99);
+\draw[bleu,line width=.9pt](7.30,0.13)--(3.19,0.60);
+\draw[bleu,line width=.9pt](4.90,2.08)--(4.52,-1.99);
+\draw[gris!70,line width=.5pt](11.61,1.71)--(8.93,1.50);
+\draw[bleu,line width=.9pt](11.30,1.90)--(9.26,-1.76);
+\draw[gris!70,line width=.5pt](8.56,1.01)--(9.91,-2.04);
+\draw[gris!70,line width=.5pt](9.23,-1.74)--(10.07,-2.07);
+\draw[gris!70,line width=.5pt](8.30,0.07)--(10.27,-2.10);
+\draw[gris!70,line width=.5pt](12.43,-0.55)--(11.63,1.70);
+\draw[gris!70,line width=.5pt](10.12,-2.08)--(11.43,-1.83);
+\draw[gris!70,line width=.5pt](10.27,-2.10)--(11.69,-1.66);
+\draw[gris!70,line width=.5pt](10.31,2.10)--(8.37,-0.54);
+\draw[bleu,line width=.9pt](8.47,0.82)--(11.44,-1.83);
+\draw[bleu,line width=.9pt](11.71,-1.64)--(10.04,2.07);
+\draw[bleu,line width=.9pt](12.49,-0.16)--(9.31,1.80);
+\draw[gris!70,line width=.5pt](12.11,-1.22)--(11.01,2.01);
+\draw[bleu,line width=.9pt](12.13,-1.19)--(8.71,1.25);
+\draw[bleu,line width=.9pt](11.47,1.81)--(8.46,-0.80);
+\draw[bleu,line width=.9pt](9.16,-1.70)--(12.11,1.22);
+\draw[gris!70,line width=.5pt](12.43,0.55)--(10.33,2.10);
+\draw[gris!70,line width=.5pt](11.28,1.91)--(8.31,-0.18);
+\draw[gris!70,line width=.5pt](12.48,-0.32)--(10.14,2.08);
+\draw[gris!70,line width=.5pt](12.30,-0.90)--(12.37,0.73);
+\draw[gris!70,line width=.5pt](9.13,1.67)--(8.82,-1.38);
+\draw[bleu,line width=.9pt](12.10,-1.24)--(9.69,1.98);
+\draw[gris!70,line width=.5pt](11.98,1.38)--(8.59,1.07);
+\draw[gris!70,line width=.5pt](12.15,1.16)--(10.67,2.08);
+\draw[bleu,line width=.9pt](10.07,-2.07)--(11.33,1.88);
+\draw[gris!70,line width=.5pt](12.47,0.34)--(10.17,2.09);
+
+\foreach \o/\t/\p in {0/deux extrémités/{1/3},5.2/distance au centre/{1/2},10.4/milieu dans le disque/{1/4}}{
+\draw[encre,line width=1pt](\o,0)circle(2.1);
+\draw[orange2,line width=.9pt]({\o+2.1*cos(90)},{2.1*sin(90)})--({\o+2.1*cos(210)},{2.1*sin(210)})--({\o+2.1*cos(330)},{2.1*sin(330)})--cycle;
+\node[font=\small]at(\o,-2.6){\t : $\p$};}
+\end{tikzpicture}
+```
+
+Vingt-six cordes par méthode. En bleu, celles qui dépassent le côté du triangle orange. Les trois dessins n'ont pas la même densité.
+:::
+
+Les trois calculs sont justes. Ce qui manque, c'est la question. Avec un dé, « au hasard » a un sens naturel : six cas égaux. Avec une corde, il y a une infinité de cas, et aucune façon évidente de les rendre égaux. Il faut dire **quelle loi** on emploie.
+
+*Probabilités I* additionnait les probabilités de points séparés. Ici, chaque point a une probabilité nulle. Ce chapitre construit l'outil qui remplace la somme : la **densité**. À la fin, chacune des trois méthodes de Bertrand aura sa propre courbe, et le paradoxe aura disparu.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Répartition}\\$F(x)=P(X\le x)$};
+\node[b](s) at (0,0){\textbf{Densité}\\une aire, une probabilité};
+\node[b](r) at (5,0){\textbf{Espérance}\\une intégrale};
+\node[b](m) at (5,-2.2){\textbf{Quantiles}\\simuler toute loi};
+\node[b](p) at (0,-2.2){\textbf{Transformer}\\$Y=g(X)$};
+\node[b](t) at (-5,-2.2){\textbf{Données}\\de l'histogramme à $f$};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. La fonction de répartition existe toujours ; la densité, pas toujours.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {.reperes titre="quand le hasard devient continu"}
+**1733.** Buffon présente à l'Académie des sciences un mémoire sur le jeu du franc-carreau : on jette une pièce sur un carrelage. Le calcul intégral entre dans les probabilités [@mactutor_buffon].
+
+**1757.** Thomas Simpson étudie les erreurs de mesure avec une loi continue, en triangle. L'actuaire Hilary Seal y voit d'abord la première loi continue [@seal1954], puis se corrige : les jeux de Buffon et un article de Daniel Bernoulli, de 1734, la précèdent [@seal1956].
+
+**1889.** Joseph Bertrand publie son paradoxe [@bertrand1889]. En 1973, Edwin Jaynes propose de le résoudre par un argument de symétrie, et trouve $\frac12$ [@jaynes1973]. Le débat n'est pas clos.
+:::
+
+```{=latex}
+\begin{portrait}{le naturaliste qui jetait des aiguilles}{GB}{\textbf{Buffon}\\1707–1788\\[3pt]Montbard, Paris}\tcblower
+```
+
+Georges-Louis Leclerc, comte de Buffon, est célèbre pour son *Histoire naturelle*. Il commence pourtant par les mathématiques : c'est son mémoire sur le franc-carreau qui le fait entrer à l'Académie des sciences, en 1734. Il dirige ensuite le Jardin du Roi, à Paris, de 1739 à sa mort. En 1777, il décrit le problème de l'aiguille jetée sur un parquet, dont la réponse contient le nombre $\pi$ [@mactutor_buffon].
+
+**Dans ce chapitre.** Ses deux jeux sont dans les exercices. Ils ouvrent les probabilités géométriques, où une probabilité est un rapport d'aires.
+
+```{=latex}
+\end{portrait}
+```
+
+## La fonction de répartition {#sec-repartition1}
+
+### Sortir des ensembles dénombrables
+
+Choisir un nombre au hasard entre 0 et 1, c'est vouloir que chaque **intervalle** ait une probabilité égale à sa longueur. Un point est contenu dans des intervalles aussi courts que l'on veut : sa probabilité est nulle. On ne peut donc pas définir la loi point par point.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {.lecture titre="ce que l'on admet"}
+Sur un ensemble non dénombrable, on ne peut pas donner une probabilité à **toutes** les parties sans contradiction. On la donne aux intervalles, et à tout ce que l'on construit avec eux par des opérations dénombrables. Les axiomes de *Probabilités I* restent les mêmes. On admet qu'il existe un espace $(\Omega,P)$ portant une variable $U$ telle que $P(a\le U\le b)=b-a$ pour $0\le a\le b\le1$. *Probabilités III* le démontrera.
+:::
+
+::: {#def-vareelle}
+## Variable aléatoire réelle, fonction de répartition
+
+Une **variable aléatoire réelle** est une fonction $X:\Omega\to\mathbb R$ pour laquelle $P(X\le x)$ a un sens pour tout réel $x$. Sa **fonction de répartition** est
+$$F(x)=P(X\le x),\qquad x\in\mathbb R.$$
+:::
+
+::: {#thm-repartition1}
+## Tout est dans $F$
+
+1. $F$ est croissante, continue à droite, tend vers 0 en $-\infty$ et vers 1 en $+\infty$.
+2. Pour $a<b$, $P(a<X\le b)=F(b)-F(a)$.
+3. $P(X=x)=F(x)-F(x^-)$, où $F(x^-)$ est la limite à gauche. Donc $P(X=x)=0$ si et seulement si $F$ est continue en $x$.
+:::
+
+::: {.proof}
+Les points 1 et 2 se démontrent comme pour les variables discrètes. *Point 3.* Les événements $\{x-\frac1n<X\le x\}$ décroissent vers $\{X=x\}$. Par continuité de la probabilité, $P(X=x)=\lim\left(F(x)-F(x-\frac1n)\right)$.
+:::
+
+Une variable discrète a une fonction de répartition en **escalier** : elle ne monte que par sauts. Nous allons étudier le cas opposé, où elle monte sans aucun saut.
+
+## La densité {#sec-densites}
+
+### La définition
+
+::: {#def-densite}
+## Variable à densité
+
+Une **densité** est une fonction $f:\mathbb R\to[0,+\infty[$, continue sauf en un nombre fini de points, telle que $\int_{-\infty}^{+\infty}f(t)\,dt=1$. La variable $X$ **a pour densité** $f$ si, pour tout réel $x$,
+$$F(x)=\int_{-\infty}^xf(t)\,dt.$$
+:::
+
+::: {#prp-densite}
+## Premières conséquences
+
+Si $X$ a pour densité $f$ :
+
+1. $P(X=x)=0$ pour tout $x$ ;
+2. $P(a\le X\le b)=P(a<X<b)=\int_a^bf(t)\,dt$ ;
+3. $F'(x)=f(x)$ en tout point où $f$ est continue.
+:::
+
+::: {.proof}
+*Point 1.* Une intégrale est une fonction continue de sa borne : $F$ est continue. *Point 2.* $F(b)-F(a)$, et les bornes ne pèsent rien. *Point 3.* C'est le théorème fondamental de l'analyse.
+:::
+
+Une probabilité est donc une **aire** sous la courbe.
+
+::: {#fig-aire}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.5\linewidth,height=52mm,xmin=-.4,xmax=4.8,ymin=0,ymax=.62,xtick={0,1,2,3,4},ytick={0,.25,.5},yticklabels={0,{0,25},{0,5}},title={\sffamily\small\bfseries Densité $f(x)=x/8$}]
+\addplot[draw=none,fill=peche]coordinates{(1,0)(1,.125)(3,.375)(3,0)}\closedcycle;
+\addplot[orange2,line width=1.4pt]coordinates{(0,0)(4,.5)};\addplot[orange2,line width=1.4pt]coordinates{(4,0)(4.8,0)};\addplot[orange2,line width=1.4pt]coordinates{(-.4,0)(0,0)};
+\node[font=\small]at(axis cs:2.15,.12){aire $=\frac12$};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=.5\linewidth,height=52mm,xmin=-.4,xmax=4.8,ymin=0,ymax=1.08,xtick={0,1,2,3,4},ytick={0,.5,1},yticklabels={0,{0,5},1},title={\sffamily\small\bfseries Répartition $F(x)=x^2/16$}]
+\addplot[bleu,line width=1.4pt,domain=0:4]{x^2/16};\addplot[bleu,line width=1.4pt]coordinates{(4,1)(4.8,1)};
+\draw[encre,line width=.6pt,densely dashed](axis cs:1,0)--(axis cs:1,.0625)--(axis cs:-.4,.0625)(axis cs:3,0)--(axis cs:3,.5625)--(axis cs:-.4,.5625);
+\end{axis}
+\end{tikzpicture}
+```
+
+La même probabilité $P(1\le X\le3)=\frac12$, lue comme une aire à gauche et comme une différence de hauteurs à droite.
+:::
+
+::: {.attention titre="une densité n'est pas une probabilité"}
+$f(x)$ peut dépasser 1 : la variable uniforme sur $[0\,;0{,}1]$ a pour densité 10. C'est $f(x)\,h$ qui ressemble à une probabilité, celle de tomber dans un petit intervalle de longueur $h$ autour de $x$. La densité a une **unité** : si $X$ est en jours, $f$ est en « par jour ».
+
+On peut aussi changer $f$ en un point sans rien changer à la loi. Deux densités de la même variable ne diffèrent qu'en des points sans importance.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-dossier}
+## La durée d'un dossier
+
+La durée de traitement d'un dossier, en jours, a pour densité $f(x)=cx$ sur $[0,4]$ et 0 ailleurs. Trouver $c$, puis $F$. Calculer $P(1\le X\le3)$ et la probabilité de dépasser 3 jours sachant que l'on a déjà attendu 2 jours.
+:::
+
+**Résolution.** $\int_0^4cx\,dx=8c=1$, donc $c=\frac18$. Pour $0\le x\le4$, $F(x)=\int_0^x\frac t8\,dt=\frac{x^2}{16}$. $P(1\le X\le3)=\frac9{16}-\frac1{16}=\frac12$. Enfin
+$$P(X>3\mid X>2)=\frac{1-\frac9{16}}{1-\frac4{16}}=\frac7{12}\approx0{,}58.$$
+
+### Reconnaître une loi à densité
+
+::: {#prp-critere}
+## Un critère
+
+Si $F$ est continue sur $\mathbb R$ et dérivable, de dérivée continue, sauf en un nombre fini de points, alors $X$ a pour densité $F'$ (à laquelle on donne la valeur 0 aux points exclus).
+:::
+
+::: {.proof}
+Entre deux points exclus, $F(b)-F(a)=\int_a^bF'(t)\,dt$. La continuité de $F$ permet de recoller les morceaux, puis de faire tendre $a$ vers $-\infty$. $F'\ge0$, car $F$ est croissante.
+:::
+
+C'est la méthode à retenir : **on calcule $F$, puis on dérive.**
+
+### Entre les deux : les lois mixtes
+
+Une variable n'est pas toujours discrète ou à densité. La consommation d'alcool, les heures travaillées, le montant remboursé par une assurance ont une masse en 0 et sont continues ailleurs.
+
+::: {#exm-franchise}
+## Une franchise
+
+En un an, un assuré n'a pas de sinistre avec la probabilité $0{,}9$. Sinon, le dommage $X$ est uniforme entre 0 et 1 000 euros. Le contrat rembourse $R=\max(X-200\,;0)$ (exemple construit). Décrire la loi de $R$.
+:::
+
+**Résolution.** $P(R=0)=0{,}9+0{,}1\times\frac{200}{1\,000}=0{,}92$ : un saut. Pour $0<r<800$, $P(R\le r)=0{,}92+0{,}1\times\frac r{1\,000}$ : une pente. La loi de $R$ n'est ni discrète, ni à densité. Sa fonction de répartition, elle, la décrit entièrement. En économétrie, le modèle **Tobit** est fait pour de telles variables.
+
+## Espérance et variance {#sec-moments}
+
+### La somme devient une intégrale
+
+::: {#def-esperance1}
+## Espérance, variance
+
+Soit $X$ de densité $f$. Si $\int|x|f(x)\,dx<\infty$, son **espérance** est
+$$E(X)=\int_{-\infty}^{+\infty}x\,f(x)\,dx.$$
+Si $X^2$ a aussi une espérance, la **variance** est $V(X)=E\left((X-E(X))^2\right)$.
+:::
+
+::: {#prp-transfert}
+## Règles de calcul
+
+1. **Transfert** : $E(g(X))=\int g(x)f(x)\,dx$, si cette intégrale converge absolument.
+2. **Linéarité** : $E(aX+b)=a\,E(X)+b$, et $V(aX+b)=a^2V(X)$.
+3. $V(X)=E(X^2)-E(X)^2$.
+:::
+
+::: {.proof}
+*Point 1* pour $g$ croissante, de dérivée strictement positive et d'inverse $h$ : $Y=g(X)$ a pour répartition $F(h(y))$, donc pour densité $f(h(y))\,h'(y)$, et $\int y\,f(h(y))\,h'(y)\,dy=\int g(x)f(x)\,dx$ en posant $y=g(x)$. Le cas général est admis. *Points 2 et 3* : l'intégrale est linéaire.
+:::
+
+::: {#prp-queue1}
+## Intégrer la queue
+
+Si $X\ge0$, alors $E(X)=\displaystyle\int_0^{+\infty}P(X>x)\,dx$. Cette formule vaut pour **toute** variable positive, à densité ou non, et les deux membres peuvent être infinis.
+:::
+
+::: {.proof}
+Pour une densité, $P(X>x)=\int_x^\infty f(t)\,dt$. On intègre en $x$ sur la région $0<x<t$, et l'on échange l'ordre, ce qui est permis pour une fonction positive : $\int_0^\infty\left(\int_0^tdx\right)f(t)\,dt=\int_0^\infty t\,f(t)\,dt$. Le cas général est admis.
+:::
+
+::: {#exm-moments}
+## Les deux exemples, suite
+
+Calculer l'espérance et la variance de la durée du dossier, puis le remboursement moyen de l'assurance.
+:::
+
+**Résolution.** *Dossier.* $E(X)=\int_0^4\frac{x^2}8\,dx=\frac{64}{24}=\frac83\approx2{,}67$ jours. $E(X^2)=\int_0^4\frac{x^3}8\,dx=8$, donc $V(X)=8-\frac{64}9=\frac89$.
+
+*Assurance.* Pour $0\le r<800$, $P(R>r)=0{,}08-\frac{0{,}1\,r}{1\,000}$. On intègre la queue : $E(R)=0{,}08\times800-\frac{0{,}1}{1\,000}\times\frac{800^2}2=64-32=32$ euros. Sans franchise, ce serait $0{,}1\times500=50$. Une franchise de 200 euros baisse le coût de 36 %, sans que l'on ait eu besoin d'une densité.
+
+### Quand la moyenne n'existe pas
+
+::: {#exm-pareto}
+## Une loi de Pareto
+
+Soit $\alpha>0$ et $f(x)=\frac\alpha{x^{\alpha+1}}$ pour $x\ge1$, 0 ailleurs. Pour quels $\alpha$ l'espérance existe-t-elle ? Et la variance ?
+:::
+
+**Résolution.** $P(X>x)=x^{-\alpha}$. $E(X)=\int_1^\infty\alpha x^{-\alpha}\,dx=\frac\alpha{\alpha-1}$ si $\alpha>1$, et l'intégrale diverge sinon. De même, $E(X^2)$ n'est fini que si $\alpha>2$. Pour $\alpha=1{,}5$, la moyenne vaut 3 et la variance est infinie. Les hauts revenus, les tailles de villes et les pertes extrêmes suivent souvent de telles lois. Une moyenne calculée sur un échantillon y est très instable, et un écart-type n'y décrit rien.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+f <- function(x) x / 8
+c(aire = integrate(f, 0, 4)$value, P13 = integrate(f, 1, 3)$value)
+m <- integrate(function(x) x * f(x), 0, 4)$value
+v <- integrate(function(x) x^2 * f(x), 0, 4)$value - m^2
+round(c(esperance = m, variance = v), 4)
+# le remboursement, par la queue puis par simulation
+integrate(function(r) 0.08 - 0.1 * r / 1000, 0, 800)$value
+set.seed(1733)
+x <- ifelse(runif(1e6) < 0.9, 0, runif(1e6, 0, 1000))
+r <- pmax(x - 200, 0)
+round(c(moyenne = mean(r), masse_en_0 = mean(r == 0)), 2)
+#> aire  P13
+#>  1.0  0.5
+#> esperance  variance
+#>    2.6667    0.8889
+#> [1] 32
+#>    moyenne masse_en_0
+#>      31.86       0.92
+```
+
+## Quantiles et simulation {#sec-quantiles1}
+
+::: {#def-quantile1}
+## Fonction quantile
+
+Pour $0<u<1$, $Q(u)=\min\{x:F(x)\ge u\}$. La **médiane** est $Q(\frac12)$. Si $F$ est continue et strictement croissante là où elle est comprise entre 0 et 1, $Q$ est son inverse.
+:::
+
+::: {#thm-inversion1}
+## Inversion et uniformisation
+
+Soit $U$ uniforme sur $]0,1[$.
+
+1. Pour toute fonction de répartition $F$, la variable $Q(U)$ a pour fonction de répartition $F$.
+2. Si $F$ est **continue** et si $X$ a pour fonction de répartition $F$, alors $F(X)$ est uniforme sur $[0,1]$.
+:::
+
+::: {.proof}
+Par définition de $Q$ et par continuité à droite de $F$, on a l'équivalence $Q(u)\le x\iff u\le F(x)$. *Point 1.* $P(Q(U)\le x)=P(U\le F(x))=F(x)$. *Point 2.* Pour $0<u<1$, $F(X)<u\iff X<Q(u)$, donc $P(F(X)<u)=P(X<Q(u))=F(Q(u))$, car $F$ est continue. Et $F(Q(u))=u$ par continuité. La fonction de répartition de $F(X)$ s'en déduit : c'est celle de la loi uniforme.
+:::
+
+Le premier point dit qu'**un seul générateur suffit** : avec des nombres uniformes, on fabrique toutes les lois. Le second est la clé de beaucoup de tests : une probabilité critique (*p-value*) est uniforme quand l'hypothèse est vraie et que la loi est continue.
+
+::: {#exm-simuler1}
+## Fabriquer des durées et des revenus
+
+Trouver $Q$ pour la durée du dossier, puis pour la loi de Pareto. Donner les médianes. Que donnent les nombres uniformes $0{,}09$ et $0{,}81$ pour les dossiers ?
+:::
+
+**Résolution.** *Dossier.* $\frac{x^2}{16}=u$ donne $Q(u)=4\sqrt u$. Médiane : $2\sqrt2\approx2{,}83$ jours. Les nombres $0{,}09$ et $0{,}81$ donnent $1{,}2$ et $3{,}6$ jours. *Pareto.* $1-x^{-\alpha}=u$ donne $Q(u)=(1-u)^{-1/\alpha}$. Pour $\alpha=1{,}5$, la médiane est $2^{2/3}\approx1{,}59$, loin de la moyenne 3.
+
+::: {.application titre="une prévision bien calibrée"}
+Un modèle annonce chaque jour une **loi** pour la demande du lendemain, de répartition $F_t$. Quand la demande $x_t$ est connue, on calcule $u_t=F_t(x_t)$. Si les lois annoncées sont justes, les $u_t$ sont uniformes. S'ils s'accumulent près de 0 et de 1, le modèle est trop sûr de lui. Les banques contrôlent ainsi leurs modèles de risque, et les prévisionnistes du temps leurs probabilités.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1889)
+u = rng.random(1_000_000)
+dossier, pareto = 4 * np.sqrt(u), (1 - u)**(-1 / 1.5)
+print("dossier : moyenne %.3f  mediane %.3f" % (dossier.mean(), np.median(dossier)))
+print("pareto  : mediane %.3f" % np.median(pareto))
+print("cinq moyennes de 1000 revenus :", rng.permutation(pareto)[:5000].reshape(5, 1000).mean(axis=1).round(2))
+def dixiemes(v): return np.histogram(v, bins=10, range=(0, 1))[0] / len(v)
+print("F(X), loi juste        ", dixiemes(dossier**2 / 16).round(2))
+serre = np.clip((dossier - 2) / 1.5, 0, 1)        # le modele croit la duree uniforme sur [2 ; 3,5]
+print("F(X), modele trop sur  ", dixiemes(serre).round(2))
+#> dossier : moyenne 2.666  mediane 2.828
+#> pareto  : mediane 1.587
+#> cinq moyennes de 1000 revenus : [2.93 2.59 3.27 2.59 2.67]
+#> F(X), loi juste         [0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1]
+#> F(X), modele trop sur   [0.29 0.04 0.04 0.05 0.05 0.05 0.06 0.06 0.06 0.3 ]
+```
+
+Les cinq moyennes de 1 000 revenus tournent autour de 3, mais avec de grands écarts : c'est l'effet d'une variance infinie. Les deux dernières lignes montrent le contrôle de calibration.
+
+## Transformer une variable {#sec-transformer}
+
+### La formule
+
+::: {#thm-changement}
+## Changement de variable
+
+Soit $X$ de densité $f$, nulle hors d'un intervalle ouvert $I$. Soit $g$ une fonction de $I$ sur un intervalle $J$, dérivable, de dérivée continue qui ne s'annule pas, et soit $h:J\to I$ son inverse. Alors $Y=g(X)$ a pour densité
+$$f_Y(y)=f(h(y))\,|h'(y)|\quad\text{pour }y\in J,\qquad f_Y(y)=0\text{ ailleurs.}$$
+:::
+
+::: {.proof}
+Si $g$ est croissante, $P(Y\le y)=P(X\le h(y))=F(h(y))$. On dérive : $f(h(y))\,h'(y)$, avec $h'>0$. Si $g$ est décroissante, $P(Y\le y)=P(X\ge h(y))=1-F(h(y))$, de dérivée $-f(h(y))\,h'(y)$, avec $h'<0$.
+:::
+
+Le facteur $|h'(y)|$ mesure l'**étirement** des longueurs. Là où $g$ écarte les points, la densité baisse ; là où elle les serre, elle monte. En particulier, $aX+b$ a pour densité $\frac1{|a|}f\left(\frac{y-b}a\right)$.
+
+::: {.attention titre="si la fonction n'est pas monotone"}
+On n'applique pas la formule : on revient à $F$. Pour $Y=X^2$ et $y>0$, $P(Y\le y)=P(-\sqrt y\le X\le\sqrt y)=F(\sqrt y)-F(-\sqrt y)$, et l'on dérive :
+$$f_Y(y)=\frac{f(\sqrt y)+f(-\sqrt y)}{2\sqrt y}.$$
+:::
+
+### Bertrand, enfin
+
+::: {#exm-bertrand}
+## Trois lois pour une corde
+
+Le cercle a pour rayon 1 ; le côté du triangle inscrit vaut $\sqrt3$. Trouver la loi de la longueur $L$ de la corde pour chaque méthode, puis $P(L>\sqrt3)$.
+:::
+
+**Résolution.** Une corde à la distance $d$ du centre a pour longueur $L=2\sqrt{1-d^2}$. On calcule $F(\ell)$ pour $0\le\ell\le2$, puis on dérive.
+
+*Méthode 1.* Soit $\Theta$ l'angle au centre, entre 0 et $\pi$. Si les deux extrémités sont uniformes et indépendantes sur le cercle, $\Theta$ est uniforme sur $[0,\pi]$, et $L=2\sin\frac\Theta2$. Donc $F_1(\ell)=\frac2\pi\arcsin\frac\ell2$.
+
+*Méthode 2.* $d$ est uniforme sur $[0,1]$. $L\le\ell$ équivaut à $d\ge\sqrt{1-\frac{\ell^2}4}$, donc $F_2(\ell)=1-\sqrt{1-\frac{\ell^2}4}$.
+
+*Méthode 3.* La probabilité que le milieu soit à une distance inférieure à $r$ est un rapport d'aires, $r^2$. Donc $F_3(\ell)=1-\left(1-\frac{\ell^2}4\right)=\frac{\ell^2}4$.
+
+| Méthode | Densité de $L$ sur $]0,2[$ | $P(L>\sqrt3)=1-F(\sqrt3)$ | $E(L)$ |
+|:--|:-:|:-:|:-:|
+| 1. deux extrémités | $\frac2{\pi\sqrt{4-\ell^2}}$ | $1-\frac2\pi\times\frac\pi3=\frac13$ | $\frac4\pi\approx1{,}27$ |
+| 2. distance | $\frac\ell{2\sqrt{4-\ell^2}}$ | $\sqrt{1-\frac34}=\frac12$ | $\frac\pi2\approx1{,}57$ |
+| 3. milieu | $\frac\ell2$ | $1-\frac34=\frac14$ | $\frac43\approx1{,}33$ |
+
+: {tbl-colwidths="[24,27,31,18]"}
+
+::: {#fig-troislois}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=68mm,xmin=0,xmax=2.08,ymin=0,ymax=1.9,xtick={0,.5,1,1.5,2},xticklabels={0,{0,5},1,{1,5},2},ytick={0,.5,1,1.5},yticklabels={0,{0,5},1,{1,5}},xlabel={longueur de la corde},legend style={draw=none,fill=none,font=\sffamily\footnotesize,at={(.03,1)},anchor=north west,cells={anchor=west}},samples=160]
+\addplot[bleu,line width=1.3pt,domain=0:1.985]{2/(pi*sqrt(4-x^2))};
+\addplot[orange2,line width=1.3pt,domain=0:1.945]{x/(2*sqrt(4-x^2))};
+\addplot[gris,line width=1.3pt,densely dashed,domain=0:2]{x/2};
+\legend{deux extrémités,distance au centre,milieu dans le disque}
+\draw[encre,line width=.6pt](axis cs:1.732,0)--(axis cs:1.732,1.75);\node[font=\small,anchor=south]at(axis cs:1.732,1.74){$\sqrt3$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Une question, trois lois. La probabilité cherchée est l'aire à droite de $\sqrt3$.
+:::
+
+Le paradoxe tient en une phrase : si $d$ est uniforme, $d^2$ ne l'est pas. « Uniforme » n'a de sens que pour une variable **donnée**. Cette remarque dépasse la géométrie. Dire « je ne sais rien de ce paramètre, donc je le suppose uniforme » est un choix : ne rien savoir de l'écart-type $\sigma$ n'est pas la même chose que ne rien savoir de la variance $\sigma^2$. La statistique bayésienne rencontre ce problème chaque jour.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+set.seed(1889); n <- 1e6
+angle <- abs(runif(n, 0, 2 * pi) - runif(n, 0, 2 * pi))
+L1 <- 2 * sin(angle / 2)                         # deux extremites
+L2 <- 2 * sqrt(1 - runif(n)^2)                   # distance uniforme
+x <- runif(n, -1, 1); y <- runif(n, -1, 1)
+d2 <- (x^2 + y^2)[x^2 + y^2 <= 1]                # milieu uniforme dans le disque
+L3 <- 2 * sqrt(1 - d2)
+round(rbind(simule = sapply(list(L1, L2, L3), function(l) mean(l > sqrt(3))), exact = c(1/3, 1/2, 1/4)), 3)
+round(rbind(simule = sapply(list(L1, L2, L3), mean), exact = c(4 / pi, pi / 2, 4 / 3)), 3)
+#>         [,1]  [,2] [,3]
+#> simule 0.333 0.501 0.25
+#> exact  0.333 0.500 0.25
+#>         [,1]  [,2]  [,3]
+#> simule 1.273 1.571 1.334
+#> exact  1.273 1.571 1.333
+```
+
+## D'un histogramme à une densité {#sec-histogramme}
+
+Dans la réalité, personne ne donne $f$. On observe $n$ valeurs $x_1,\dots,x_n$. La loi des grands nombres fait le lien.
+
+::: {#prp-histogramme}
+## Ce qu'estime un histogramme
+
+Soit $X_1,\dots,X_n$ indépendantes, de densité $f$, et $]a,a+h]$ une classe. La hauteur de l'histogramme en densité, $\hat f=\frac{N}{nh}$, où $N$ est l'effectif de la classe, vérifie
+$$E(\hat f)=\frac1h\int_a^{a+h}f(t)\,dt,\qquad V(\hat f)\le\frac1{nh}\,E(\hat f).$$
+Pour $h$ fixé, elle converge en probabilité vers la hauteur **moyenne** de $f$ sur la classe.
+:::
+
+::: {.proof}
+$N$ suit une loi binomiale de paramètres $n$ et $p=\int_a^{a+h}f$. Donc $E(\hat f)=\frac p h$ et $V(\hat f)=\frac{p(1-p)}{nh^2}\le\frac1{nh}\times\frac ph$. On applique l'inégalité de Bienaymé-Tchebychev.
+:::
+
+Deux erreurs s'opposent. Une classe **large** remplace la courbe par sa moyenne et efface les détails : c'est le **biais**. Une classe **étroite** contient peu d'observations et tremble : c'est la **variance**. Le choix de $h$ est un compromis, le premier d'une longue série en apprentissage statistique.
+
+::: {#exm-geyser}
+## Attendre un geyser
+
+Au parc de Yellowstone, le geyser *Old Faithful* jaillit plusieurs fois par jour. On a relevé 272 attentes, en minutes, jusqu'à l'éruption suivante [@r_faithful]. Estimer la densité entre 75 et 80 minutes. Une seule durée typique suffit-elle ?
+:::
+
+**Résolution.** 54 attentes sont dans $]75,80]$ : $\hat f=\frac{54}{272\times5}\approx0{,}040$ par minute. L'histogramme a **deux** bosses, l'une vers 55 minutes, l'autre vers 80. La moyenne, 71 minutes, tombe dans le creux : c'est une durée que l'on attend rarement. Une densité dit ce qu'une moyenne cache.
+
+::: {#fig-geyser}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=62mm,xmin=38,xmax=102,ymin=0,ymax=.046,xtick={40,50,...,100},ytick={0,.02,.04},yticklabels={0,{0,02},{0,04}},scaled y ticks=false,xlabel={attente (minutes)},ylabel={densité (par minute)}]
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:40,0)rectangle(axis cs:45,0.00294);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:45,0)rectangle(axis cs:50,0.01618);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:50,0)rectangle(axis cs:55,0.02426);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:55,0)rectangle(axis cs:60,0.01765);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:60,0)rectangle(axis cs:65,0.01029);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:65,0)rectangle(axis cs:70,0.00735);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:70,0)rectangle(axis cs:75,0.01985);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:75,0)rectangle(axis cs:80,0.03971);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:80,0)rectangle(axis cs:85,0.04044);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:85,0)rectangle(axis cs:90,0.01691);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:90,0)rectangle(axis cs:95,0.00368);
+\draw[fill=peche,draw=orange2,line width=.5pt](axis cs:95,0)rectangle(axis cs:100,0.00074);
+
+\addplot[bleu,line width=1.4pt]coordinates{(38.0,0.00014)(38.5,0.00022)(39.0,0.00034)(39.5,0.00051)(40.0,0.00075)(40.5,0.00108)(41.0,0.00150)(41.5,0.00204)(42.0,0.00271)(42.5,0.00351)(43.0,0.00443)(43.5,0.00547)(44.0,0.00659)(44.5,0.00776)(45.0,0.00896)(45.5,0.01014)(46.0,0.01129)(46.5,0.01238)(47.0,0.01341)(47.5,0.01438)(48.0,0.01530)(48.5,0.01617)(49.0,0.01702)(49.5,0.01784)(50.0,0.01864)(50.5,0.01940)(51.0,0.02010)(51.5,0.02071)(52.0,0.02121)(52.5,0.02156)(53.0,0.02174)(53.5,0.02172)(54.0,0.02153)(54.5,0.02116)(55.0,0.02066)(55.5,0.02008)(56.0,0.01945)(56.5,0.01882)(57.0,0.01821)(57.5,0.01763)(58.0,0.01708)(58.5,0.01655)(59.0,0.01603)(59.5,0.01549)(60.0,0.01494)(60.5,0.01437)(61.0,0.01380)(61.5,0.01324)(62.0,0.01270)(62.5,0.01217)(63.0,0.01167)(63.5,0.01117)(64.0,0.01068)(64.5,0.01021)(65.0,0.00976)(65.5,0.00936)(66.0,0.00904)(66.5,0.00883)(67.0,0.00877)(67.5,0.00887)(68.0,0.00916)(68.5,0.00964)(69.0,0.01030)(69.5,0.01113)(70.0,0.01213)(70.5,0.01329)(71.0,0.01459)(71.5,0.01604)(72.0,0.01764)(72.5,0.01938)(73.0,0.02126)(73.5,0.02325)(74.0,0.02534)(74.5,0.02747)(75.0,0.02959)(75.5,0.03165)(76.0,0.03357)(76.5,0.03531)(77.0,0.03682)(77.5,0.03808)(78.0,0.03909)(78.5,0.03984)(79.0,0.04037)(79.5,0.04070)(80.0,0.04082)(80.5,0.04075)(81.0,0.04046)(81.5,0.03993)(82.0,0.03911)(82.5,0.03799)(83.0,0.03655)(83.5,0.03483)(84.0,0.03285)(84.5,0.03071)(85.0,0.02847)(85.5,0.02624)(86.0,0.02408)(86.5,0.02206)(87.0,0.02021)(87.5,0.01853)(88.0,0.01703)(88.5,0.01566)(89.0,0.01438)(89.5,0.01318)(90.0,0.01201)(90.5,0.01087)(91.0,0.00977)(91.5,0.00869)(92.0,0.00767)(92.5,0.00671)(93.0,0.00582)(93.5,0.00500)(94.0,0.00427)(94.5,0.00362)(95.0,0.00304)(95.5,0.00253)(96.0,0.00208)(96.5,0.00169)(97.0,0.00135)(97.5,0.00106)(98.0,0.00082)(98.5,0.00062)(99.0,0.00045)(99.5,0.00032)(100.0,0.00023)(100.5,0.00015)(101.0,0.00010)(101.5,0.00006)(102.0,0.00004)};
+\draw[encre,line width=.7pt,densely dashed](axis cs:70.9,0)--(axis cs:70.9,.043);\node[font=\small,anchor=south east]at(axis cs:70.5,.0395){moyenne};
+\end{axis}
+\end{tikzpicture}
+```
+
+Histogramme en densité des 272 attentes, et une estimation lissée, dite « à noyau ». L'aire totale des barres vaut 1.
+:::
+
+Avec un bon modèle de la durée de l'éruption précédente, on prévoit bien mieux : c'est une loi **conditionnelle**, l'objet du chapitre 5.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+g <- read.csv("donnees/geyser.csv")$attente
+h <- hist(g, breaks = seq(40, 100, 5), plot = FALSE)
+round(setNames(h$density, paste0("]", head(h$breaks, -1), ";", tail(h$breaks, -1), "]")), 4)
+sum(h$density * 5)
+c(moyenne = round(mean(g), 1), mediane = median(g), part_65_75 = round(mean(g > 65 & g <= 75), 2))
+noyau <- density(g, bw = 2.5)
+bosses <- which(diff(sign(diff(noyau$y))) == -2) + 1
+round(noyau$x[bosses], 1)
+#>  ]40;45]  ]45;50]  ]50;55]  ]55;60]  ]60;65]  ]65;70]  ]70;75]  ]75;80]
+#>   0.0029   0.0162   0.0243   0.0176   0.0103   0.0074   0.0199   0.0397
+#>  ]80;85]  ]85;90]  ]90;95] ]95;100]
+#>   0.0404   0.0169   0.0037   0.0007
+#> [1] 1
+#>    moyenne    mediane part_65_75
+#>      70.90      76.00       0.14
+#> [1] 53.2 80.1
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Pour... | on... |
+|:--|:--|
+| vérifier qu'une fonction est une densité | vérifie qu'elle est positive et d'intégrale 1 |
+| trouver une constante | écrit que l'intégrale vaut 1 |
+| calculer une probabilité | intègre $f$, ou fait $F(b)-F(a)$ ([proposition @prp-densite]) |
+| trouver une densité | calcule d'abord $F$, puis dérive ([proposition @prp-critere]) |
+| calculer une espérance | intègre $xf(x)$, ou la queue $P(X>x)$ si $X\ge0$ ([proposition @prp-queue1]) |
+| s'assurer que l'espérance existe | vérifie que $\int\lvert x\rvert f(x)\,dx$ converge |
+| traiter une loi mixte | travaille avec $F$, et sépare les masses |
+| trouver la médiane | résout $F(x)=\frac12$ |
+| simuler une loi | calcule $Q(U)$ ([théorème @thm-inversion1]) |
+| trouver la loi de $g(X)$ | utilise la formule si $g$ est monotone ([théorème @thm-changement]), sinon passe par $F$ |
+
+: {tbl-colwidths="[36,64]"}
+
+::: {.retenir titre="trois phrases"}
+Une densité est une hauteur, une probabilité est une **aire**. En cas de doute, on revient à la **fonction de répartition**. Et « au hasard » ne veut rien dire tant que l'on n'a pas donné la **loi**.
+:::
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer
+
+::: {#exr-parabole1}
+## Une parabole
+
+Soit $f(x)=c(1-x^2)$ sur $[-1,1]$, et 0 ailleurs.
+
+1. Trouver $c$, puis $F$.
+2. Calculer $P(|X|\le\frac12)$.
+3. Calculer $E(X)$ et $V(X)$.
+:::
+
+**Solution.**
+
+1. $c\left(2-\frac23\right)=1$ : $c=\frac34$. Pour $|x|\le1$, $F(x)=\frac{2+3x-x^3}4$.
+2. $2\times\frac34\left(\frac12-\frac1{24}\right)=\frac{11}{16}\approx0{,}69$.
+3. $E(X)=0$ par symétrie. $V(X)=\frac34\left(\frac23-\frac25\right)=\frac15$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-reconnaitre}
+## Densité ou non ?
+
+Dire si chaque fonction, nulle hors de l'intervalle donné, est une densité.
+
+1. $2x$ sur $[0,1]$.
+2. $\frac1x$ sur $]0,1]$.
+3. $x+\frac12$ sur $[-1,1]$.
+4. $\frac1{2\sqrt x}$ sur $]0,1]$.
+:::
+
+**Solution.**
+
+1. Oui.
+2. Non : l'intégrale diverge.
+3. Non : elle est négative près de $-1$, bien que son intégrale soit 1.
+4. Oui : $\int_0^1\frac{dx}{2\sqrt x}=1$. Une densité peut tendre vers l'infini.
+
+::: {#exr-morceaux}
+## Deux morceaux
+
+Soit $F(x)=0$ pour $x<0$, $F(x)=\frac{x^2}2$ pour $0\le x\le1$, et $F(x)=1-\frac1{2x^2}$ pour $x>1$.
+
+1. Montrer que $X$ a une densité, et la donner.
+2. Calculer la médiane et $E(X)$.
+3. La variance existe-t-elle ?
+:::
+
+**Solution.**
+
+1. $F$ est continue : en 1, les deux formules donnent $\frac12$. On dérive : $f(x)=x$ sur $]0,1[$ et $f(x)=\frac1{x^3}$ pour $x>1$.
+2. Médiane 1. $E(X)=\int_0^1x^2\,dx+\int_1^\infty\frac{dx}{x^2}=\frac13+1=\frac43$.
+3. Non : $\int_1^\infty x^2\times\frac1{x^3}\,dx$ diverge.
+
+::: {#exr-uniforme}
+## Trois transformations
+
+Soit $U$ uniforme sur $]0,1[$. Trouver la densité de :
+
+1. $U^2$ ;
+2. $\frac1U$ ;
+3. $-\ln U$.
+:::
+
+**Solution.**
+
+1. $h(y)=\sqrt y$ : $\frac1{2\sqrt y}$ sur $]0,1[$.
+2. $h(y)=\frac1y$ : $\frac1{y^2}$ pour $y>1$. C'est la loi de Pareto avec $\alpha=1$ : l'espérance est infinie.
+3. $h(y)=e^{-y}$ : $e^{-y}$ pour $y>0$. C'est la loi **exponentielle**, du chapitre 2.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-franccarreau}
+## Le franc-carreau de Buffon
+
+On jette une pièce de diamètre $d$ sur un carrelage de carreaux carrés de côté $a>d$. Le centre de la pièce est uniforme dans un carreau. On gagne si la pièce ne touche aucun joint.
+
+1. Calculer la probabilité de gagner.
+2. Pour quel rapport $\frac da$ le jeu est-il équitable ?
+:::
+
+**Solution.**
+
+1. Le centre doit être à plus de $\frac d2$ des quatre côtés : il est dans un carré de côté $a-d$. Rapport d'aires : $\left(1-\frac da\right)^2$.
+2. $\left(1-\frac da\right)^2=\frac12$ donne $\frac da=1-\frac1{\sqrt2}\approx0{,}293$.
+
+### Interpréter
+
+::: {#exr-quelleloi}
+## Discrète, à densité, ou mixte ?
+
+1. Le nombre d'enfants d'un ménage.
+2. Le temps exact entre deux appels à un standard.
+3. Les heures supplémentaires d'un salarié pris au hasard, dans le mois.
+4. Le salaire mensuel, dans un pays où un salaire minimum est imposé et souvent appliqué.
+:::
+
+**Solution.**
+
+1. Discrète.
+2. À densité.
+3. Mixte : une masse en 0, puis une partie presque continue.
+4. Mixte : une masse au salaire minimum. Ajuster une densité lisse sur ces données cacherait l'essentiel.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-pareto1}
+## Les plus riches
+
+Les revenus suivent la loi de Pareto de l'[exemple @exm-pareto], avec $\alpha=1{,}5$ ; le revenu minimal est l'unité.
+
+1. Quelle part de la population gagne plus de 4 ?
+2. Quelle part du revenu total reçoit-elle ?
+3. On coupe au-dessus de 4 et l'on regarde les revenus divisés par 4. Quelle est leur loi ?
+:::
+
+**Solution.**
+
+1. $4^{-1{,}5}=\frac18=12{,}5$ %.
+2. $\int_4^\infty1{,}5\,x^{-1{,}5}\,dx=3\times4^{-0{,}5}=1{,}5$, sur une moyenne de 3 : la moitié du revenu total.
+3. $P\left(\frac X4>y\mid X>4\right)=\frac{(4y)^{-\alpha}}{4^{-\alpha}}=y^{-\alpha}$ : la même loi. Les riches sont inégaux entre eux exactement comme toute la population.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-calibration}
+## Lire une calibration
+
+Un service prévoit chaque jour une loi pour la demande. L'histogramme des $u_t=F_t(x_t)$ montre selon les cas :
+
+1. une cuvette (beaucoup de valeurs près de 0 et de 1) ;
+2. une bosse au milieu ;
+3. une pente, avec beaucoup de valeurs près de 1.
+
+Interpréter chaque dessin.
+:::
+
+**Solution.**
+
+1. La demande tombe trop souvent dans les extrêmes : les lois annoncées sont trop étroites. Le modèle est trop sûr de lui.
+2. L'inverse : les lois sont trop larges.
+3. La demande dépasse souvent ce qui était prévu : le modèle a un biais vers le bas.
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-benford1] | Changement d'échelle | Pourquoi le premier chiffre est souvent 1 |
+| [-@exr-phare] | Tangente | Une loi symétrique sans moyenne |
+| [-@exr-aiguille] | Moyenne sur un angle | Trouver $\pi$ avec une aiguille |
+| [-@exr-stock1] | Quantile | Le stock qui rend le profit maximal |
+| [-@exr-entropie1] | Jensen | La loi uniforme est la plus « ignorante » |
+
+: {tbl-colwidths="[14,30,56]"}
+
+::: {#exr-benford1}
+## Le premier chiffre, expliqué
+
+Soit $M$ de densité $f(x)=\frac1{x\ln10}$ sur $[1,10[$.
+
+1. Vérifier que c'est une densité, et que $\log_{10}M$ est uniforme sur $[0,1[$.
+2. Calculer la probabilité que le premier chiffre de $M$ soit $d$.
+3. On change d'unité : on multiplie $M$ par 2, puis on divise par 10 si le résultat dépasse 10. Montrer que la loi ne change pas.
+:::
+
+**Solution.**
+
+1. $\frac1{\ln10}\int_1^{10}\frac{dx}x=1$. $P(\log_{10}M\le y)=P(M\le10^y)=\frac{\ln10^y}{\ln10}=y$.
+2. $P(d\le M<d+1)=\log_{10}\left(1+\frac1d\right)$ : la loi de Benford, soit 30 % pour $d=1$.
+3. Le logarithme devient $\log_{10}M+\log_{10}2$, diminué de 1 s'il atteint 1 : c'est une rotation sur un cercle de longueur 1, qui conserve la loi uniforme. Une loi du premier chiffre qui ne dépendrait pas de l'unité de mesure doit avoir cette propriété.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-phare}
+## Le phare
+
+Un phare est à 1 kilomètre d'une côte droite. Il envoie un éclair dans une direction au hasard vers la côte : l'angle $\Theta$ avec la perpendiculaire est uniforme sur $]-\frac\pi2,\frac\pi2[$. Soit $X=\tan\Theta$ l'abscisse du point éclairé.
+
+1. Trouver la densité de $X$.
+2. Montrer que $X$ n'a pas d'espérance.
+3. Donner la médiane et les quartiles.
+:::
+
+**Solution.**
+
+1. $h(x)=\arctan x$, $h'(x)=\frac1{1+x^2}$ : $f(x)=\frac1{\pi(1+x^2)}$. C'est la loi de **Cauchy**.
+2. $\int_0^A\frac{x}{\pi(1+x^2)}\,dx=\frac{\ln(1+A^2)}{2\pi}\to\infty$ : $\int|x|f$ diverge. La symétrie ne suffit pas pour dire que la moyenne est 0.
+3. $F(x)=\frac12+\frac{\arctan x}\pi$ : médiane 0, quartiles $-1$ et 1. Quand la moyenne n'existe pas, les quantiles restent.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-aiguille}
+## L'aiguille de Buffon
+
+Un parquet a des lames de largeur 1. On jette une aiguille de longueur $\ell\le1$. L'angle $\Theta$ avec les lames est uniforme sur $[0,\pi]$.
+
+1. Pour un angle $\theta$ fixé, quelle est la hauteur de l'aiguille perpendiculairement aux lames ? En déduire la probabilité qu'elle coupe un joint.
+2. En faisant la moyenne sur $\Theta$, montrer que la probabilité est $\frac{2\ell}\pi$.
+3. Combien de lancers pour connaître $\pi$ à $0{,}01$ près, en ordre de grandeur, avec $\ell=1$ ?
+:::
+
+**Solution.**
+
+1. $\ell\sin\theta\le1$. La position du bas de l'aiguille dans sa lame est uniforme sur $[0,1]$ : elle coupe un joint avec la probabilité $\ell\sin\theta$.
+2. $\frac1\pi\int_0^\pi\ell\sin\theta\,d\theta=\frac{2\ell}\pi$.
+3. Soit $\hat p$ la fréquence observée ; $\hat\pi=\frac2{\hat p}$. Autour de $p=\frac2\pi\approx0{,}637$, une erreur $\varepsilon$ sur $p$ donne une erreur $\frac{2\varepsilon}{p^2}\approx4{,}9\,\varepsilon$ sur $\pi$. L'écart-type de $\hat p$ est $\frac{0{,}48}{\sqrt n}$ ; on veut $\frac{4{,}9\times0{,}48}{\sqrt n}\approx0{,}01$, soit environ $56\,000$ lancers, et quatre fois plus pour être presque sûr.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-stock1}
+## Le bon stock, version continue
+
+La demande $X\ge0$ a une densité $f$ strictement positive sur un intervalle. On achète $q$ unités au coût $c$, on vend au prix $p>c$, et les invendus sont perdus.
+
+1. Montrer que $E(\min(X,q))=\int_0^q(1-F(x))\,dx$.
+2. En déduire le stock $q^\star$ qui rend maximal le profit moyen $p\,E(\min(X,q))-cq$.
+3. Application : $X$ uniforme entre 0 et 100, $p=5$, $c=2$.
+:::
+
+**Solution.**
+
+1. C'est la [proposition @prp-queue1] pour $\min(X,q)$ : sa queue est $1-F(x)$ pour $x<q$, et 0 ensuite.
+2. La dérivée est $p(1-F(q))-c$, décroissante en $q$. Elle s'annule pour $F(q^\star)=1-\frac cp$ : $q^\star$ est un **quantile**.
+3. $F(q)=0{,}6$ : $q^\star=60$, et non la demande moyenne, 50. La marge est forte, il faut stocker plus que la moyenne.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-entropie1}
+## La loi la plus ignorante
+
+L'**entropie** d'une densité $f$ strictement positive sur $[0,1]$ est $H(f)=-\int_0^1f(x)\ln f(x)\,dx$, quand cette intégrale converge.
+
+1. Calculer $H$ pour la loi uniforme.
+2. Montrer que $H(f)\le0$, avec égalité pour la loi uniforme.
+3. Que devient l'entropie de $Y=aX$, pour $a>0$ ? Quel lien avec Bertrand ?
+:::
+
+**Solution.**
+
+1. $0$.
+2. $H(f)=E\left(\ln\frac1{f(X)}\right)\le\ln E\left(\frac1{f(X)}\right)=\ln\int_0^1dx=0$, par l'inégalité de Jensen pour le logarithme, qui est concave.
+3. $f_Y(y)=\frac1af\left(\frac ya\right)$, donc $H(f_Y)=H(f)+\ln a$. L'entropie d'une densité dépend de l'**unité** choisie, et la loi « la plus ignorante » dépend de la variable. Bertrand l'avait vu sans le mot.
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Une densité est toujours inférieure ou égale à 1.
+2. Si $X$ a une densité, $P(X=3)=0$.
+3. Toute variable aléatoire est discrète ou à densité.
+4. Si $X$ a une densité, $P(X<2)=P(X\le2)$.
+5. Une variable à densité a toujours une espérance.
+6. Si $U$ est uniforme sur $[0,1]$, $U^2$ l'est aussi.
+7. Si $X$ a une densité $f$ paire et une espérance, $E(X)=0$.
+8. $F(X)$ est uniforme quand $F$, la répartition de $X$, est continue.
+
+**Corrigé.** 1. Faux : uniforme sur $[0\,;0{,}1]$. 2. Vrai : [proposition @prp-densite]. 3. Faux : lois mixtes. 4. Vrai : un point ne pèse rien. 5. Faux : Cauchy, ou Pareto avec $\alpha\le1$. 6. Faux : densité $\frac1{2\sqrt y}$. 7. Vrai : $xf(x)$ est impaire. 8. Vrai : [théorème @thm-inversion1].
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Soit $f(x)=cx^2$ sur $[0,1]$, et 0 ailleurs.
+
+1. Trouver $c$ et $F$. (5 points)
+2. Calculer $E(X)$ et $V(X)$. (6 points)
+3. Calculer la médiane et $P(X>0{,}5)$. (4 points)
+4. Trouver la loi de $Y=X^3$. (5 points)
+
+**Corrigé.** 1. $c=3$, $F(x)=x^3$. 2. $\frac34$ ; $\frac35-\frac9{16}=\frac3{80}$. 3. $0{,}5^{1/3}\approx0{,}794$ ; $\frac78$. 4. $Y=F(X)$ : uniforme sur $[0,1]$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Soit $f(x)=c(2-x)$ sur $[0,2]$, et 0 ailleurs.
+
+1. Trouver $c$ et $F$. (3 points)
+2. Calculer $E(X)$ et $V(X)$. (3 points)
+3. Calculer la médiane, et la comparer à la moyenne. (2 points)
+
+**Exercice 2 (6 points).** Soit $F$ une fonction de répartition continue et strictement croissante de $\mathbb R$ sur $]0,1[$, et $U$ uniforme sur $]0,1[$.
+
+1. Démontrer que $F^{-1}(U)$ a pour fonction de répartition $F$. (2 points)
+2. Démontrer que, si $X$ a pour fonction de répartition $F$, $F(X)$ est uniforme. (2 points)
+3. Donner une formule pour simuler $F(x)=\dfrac1{1+e^{-x}}$. (2 points)
+
+**Exercice 3 (6 points).** Un dommage $X$ est uniforme sur $[0,10]$, en milliers d'euros. L'assurance paie $Y=\min(X,6)$.
+
+1. Tracer la fonction de répartition de $Y$. Sa loi est-elle à densité ? (3 points)
+2. Calculer $E(Y)$. (2 points)
+3. Quelle part du dommage moyen reste à l'assuré ? (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $c=\frac12$ ; $F(x)=x-\frac{x^2}4$ sur $[0,2]$. 2. $E(X)=\frac12\left(4-\frac83\right)=\frac23$ ; $E(X^2)=\frac12\left(\frac{16}3-4\right)=\frac23$ ; $V(X)=\frac29$. 3. $x^2-4x+2=0$ donne $2-\sqrt2\approx0{,}586$, inférieure à la moyenne : la loi est étalée vers la droite.
+
+*Exercice 2.* 1 et 2. Voir le [théorème @thm-inversion1]. 3. $u=\frac1{1+e^{-x}}$ donne $x=\ln\frac u{1-u}$ : on calcule $\ln\frac U{1-U}$. C'est la loi **logistique**, celle du modèle logit.
+
+*Exercice 3.* 1. $F(y)=\frac y{10}$ pour $0\le y<6$, puis 1 : un saut de $0{,}4$ en 6, donc pas de densité. 2. $\int_0^6\left(1-\frac y{10}\right)dy=6-1{,}8=4{,}2$ milliers d'euros. 3. $\frac{5-4{,}2}5=16$ %.
+
+### Problème : vendre aux enchères {.unnumbered}
+
+Un objet est mis aux enchères. Chaque acheteur $i=1,\dots,n$, avec $n\ge2$, lui donne une valeur $X_i$ connue de lui seul. Les $X_i$ sont indépendantes et uniformes sur $[0,1]$. Soit $M$ la plus grande valeur et $S$ la deuxième.
+
+1. Trouver la fonction de répartition, la densité et l'espérance de $M$.
+2. Montrer que $P(S\le x)=nx^{n-1}-(n-1)x^n$ pour $0\le x\le1$. En déduire $E(S)$.
+3. **Enchère au second prix.** Chacun remet une offre sous pli ; la plus haute gagne, et paie la **deuxième** offre. Montrer que l'on n'a jamais intérêt à offrir autre chose que sa vraie valeur. Quelle est la recette moyenne du vendeur ?
+4. **Enchère au premier prix.** Le gagnant paie sa propre offre. On suppose que tous les autres offrent $\frac{n-1}nX_j$. Montrer qu'un acheteur de valeur $x$ a intérêt à offrir $\frac{n-1}nx$. Quelle est la recette moyenne ?
+5. Comparer les deux recettes. Laquelle est la plus variable ?
+
+**Corrigé.**
+
+1. $P(M\le x)=x^n$ ; densité $nx^{n-1}$ ; $E(M)=\frac n{n+1}$.
+2. $S\le x$ si toutes les valeurs sont au plus $x$, ou si toutes sauf une le sont : $x^n+nx^{n-1}(1-x)$. On intègre la queue : $E(S)=1-\int_0^1\left(nx^{n-1}-(n-1)x^n\right)dx=1-1+\frac{n-1}{n+1}=\frac{n-1}{n+1}$.
+3. Soit $B$ la plus haute offre des autres. Si $B<x$, offrir $x$ fait gagner $x-B>0$, et toute autre offre gagnante rapporte la même chose. Si $B>x$, gagner ferait perdre de l'argent. Offrir $x$ est donc toujours au moins aussi bon. Le vendeur reçoit $S$ : $\frac{n-1}{n+1}$ en moyenne.
+4. Une offre $b\le\frac{n-1}n$ gagne si toutes les autres valeurs sont sous $\frac{nb}{n-1}$, avec la probabilité $\left(\frac{nb}{n-1}\right)^{n-1}$. Le gain moyen est proportionnel à $(x-b)\,b^{n-1}$, dont la dérivée $b^{n-2}\left((n-1)x-nb\right)$ s'annule en $b=\frac{n-1}nx$, où l'on a un maximum. Offrir plus de $\frac{n-1}n$ est inutile : on gagne déjà à coup sûr. La recette est $\frac{n-1}nM$, de moyenne $\frac{n-1}n\times\frac n{n+1}=\frac{n-1}{n+1}$.
+5. Les moyennes sont **égales** : c'est un cas du théorème d'équivalence des revenus. Mais $V(S)=\frac{2(n-1)}{(n+1)^2(n+2)}$, et $V\left(\frac{n-1}nM\right)=\frac{(n-1)^2}{n(n+1)^2(n+2)}$ : le rapport est $\frac{2n}{n-1}>2$. Un vendeur prudent préfère le premier prix. Deux règles, deux comportements, une même recette moyenne : une intégrale l'a montré.
+
+```python
+import numpy as np
+rng = np.random.default_rng(1961)
+print(" n   second prix (ecart-type)   premier prix (ecart-type)   (n-1)/(n+1)")
+for n in (2, 5, 10):
+    x = np.sort(rng.random((400_000, n)), axis=1)
+    second, premier = x[:, -2], (n - 1) / n * x[:, -1]
+    print(f"{n:>2}   {second.mean():.3f} ({second.std():.3f})              {premier.mean():.3f} ({premier.std():.3f})               {(n - 1) / (n + 1):.3f}")
+#>  n   second prix (ecart-type)   premier prix (ecart-type)   (n-1)/(n+1)
+#>  2   0.333 (0.236)              0.333 (0.118)               0.333
+#>  5   0.667 (0.178)              0.667 (0.113)               0.667
+#> 10   0.818 (0.111)              0.818 (0.075)               0.818
+```
