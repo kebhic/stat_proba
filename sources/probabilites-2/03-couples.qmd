@@ -1,0 +1,865 @@
+# Couples et vecteurs aléatoires {#sec-couples}
+
+Au chapitre précédent, le geyser *Old Faithful* nous a résisté. Ses attentes forment deux bosses, et aucune loi usuelle ne convient. Il manquait une information.
+
+Avant chaque attente, il y a eu une éruption, et l'on a noté sa **durée** [@r_faithful]. Traçons les deux nombres ensemble.
+
+::: {#fig-nuage3}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.49\linewidth,height=66mm,xmin=1.3,xmax=5.4,ymin=40,ymax=99,xtick={2,3,4,5},ytick={40,60,80},title={\sffamily\small\bfseries Les 272 éruptions},xlabel={durée de l'éruption (minutes)},ylabel={attente suivante (minutes)}]
+\addplot[only marks,mark=*,mark size=1.1pt,bleu,opacity=.6]coordinates{(3.6,79)(1.8,54)(3.333,74)(2.283,62)(4.533,85)(2.883,55)(4.7,88)(3.6,85)(1.95,51)(4.35,85)(1.833,54)(3.917,84)(4.2,78)(1.75,47)(4.7,83)(2.167,52)(1.75,62)(4.8,84)(1.6,52)(4.25,79)(1.8,51)(1.75,47)(3.45,78)(3.067,69)(4.533,74)(3.6,83)(1.967,55)(4.083,76)(3.85,78)(4.433,79)(4.3,73)(4.467,77)(3.367,66)(4.033,80)(3.833,74)(2.017,52)(1.867,48)(4.833,80)(1.833,59)(4.783,90)(4.35,80)(1.883,58)(4.567,84)(1.75,58)(4.533,73)(3.317,83)(3.833,64)(2.1,53)(4.633,82)(2,59)(4.8,75)(4.716,90)(1.833,54)(4.833,80)(1.733,54)(4.883,83)(3.717,71)(1.667,64)(4.567,77)(4.317,81)(2.233,59)(4.5,84)(1.75,48)(4.8,82)(1.817,60)(4.4,92)(4.167,78)(4.7,78)(2.067,65)(4.7,73)(4.033,82)(1.967,56)(4.5,79)(4,71)(1.983,62)(5.067,76)(2.017,60)(4.567,78)(3.883,76)(3.6,83)(4.133,75)(4.333,82)(4.1,70)(2.633,65)(4.067,73)(4.933,88)(3.95,76)(4.517,80)(2.167,48)(4,86)(2.2,60)(4.333,90)(1.867,50)(4.817,78)(1.833,63)(4.3,72)(4.667,84)(3.75,75)(1.867,51)(4.9,82)(2.483,62)(4.367,88)(2.1,49)(4.5,83)(4.05,81)(1.867,47)(4.7,84)(1.783,52)(4.85,86)(3.683,81)(4.733,75)(2.3,59)(4.9,89)(4.417,79)(1.7,59)(4.633,81)(2.317,50)(4.6,85)(1.817,59)(4.417,87)(2.617,53)(4.067,69)(4.25,77)(1.967,56)(4.6,88)(3.767,81)(1.917,45)(4.5,82)(2.267,55)(4.65,90)(1.867,45)(4.167,83)(2.8,56)(4.333,89)(1.833,46)(4.383,82)(1.883,51)(4.933,86)(2.033,53)(3.733,79)(4.233,81)(2.233,60)(4.533,82)(4.817,77)(4.333,76)(1.983,59)(4.633,80)(2.017,49)(5.1,96)(1.8,53)(5.033,77)(4,77)(2.4,65)(4.6,81)(3.567,71)(4,70)(4.5,81)(4.083,93)(1.8,53)(3.967,89)(2.2,45)(4.15,86)(2,58)(3.833,78)(3.5,66)(4.583,76)(2.367,63)(5,88)(1.933,52)(4.617,93)(1.917,49)(2.083,57)(4.583,77)(3.333,68)(4.167,81)(4.333,81)(4.5,73)(2.417,50)(4,85)(4.167,74)(1.883,55)(4.583,77)(4.25,83)(3.767,83)(2.033,51)(4.433,78)(4.083,84)(1.833,46)(4.417,83)(2.183,55)(4.8,81)(1.833,57)(4.8,76)(4.1,84)(3.966,77)(4.233,81)(3.5,87)(4.366,77)(2.25,51)(4.667,78)(2.1,60)(4.35,82)(4.133,91)(1.867,53)(4.6,78)(1.783,46)(4.367,77)(3.85,84)(1.933,49)(4.5,83)(2.383,71)(4.7,80)(1.867,49)(3.833,75)(3.417,64)(4.233,76)(2.4,53)(4.8,94)(2,55)(4.15,76)(1.867,50)(4.267,82)(1.75,54)(4.483,75)(4,78)(4.117,79)(4.083,78)(4.267,78)(3.917,70)(4.55,79)(4.083,70)(2.417,54)(4.183,86)(2.217,50)(4.45,90)(1.883,54)(1.85,54)(4.283,77)(3.95,79)(2.333,64)(4.15,75)(2.35,47)(4.933,86)(2.9,63)(4.583,85)(3.833,82)(2.083,57)(4.367,82)(2.133,67)(4.35,74)(2.2,54)(4.45,83)(3.567,73)(4.5,73)(4.15,88)(3.817,80)(3.917,71)(4.45,83)(2,56)(4.283,79)(4.767,78)(4.533,84)(1.85,58)(4.25,83)(1.983,43)(2.25,60)(4.75,75)(4.117,81)(2.15,46)(4.417,90)(1.817,46)(4.467,74)};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(15mm,0)$)},width=.49\linewidth,height=66mm,xmin=1.3,xmax=5.4,ymin=40,ymax=99,xtick={2,3,4,5},ytick={40,60,80},title={\sffamily\small\bfseries Les mêmes, attentes mélangées},xlabel={durée de l'éruption (minutes)}]
+\addplot[only marks,mark=*,mark size=1.1pt,orange2,opacity=.7]coordinates{(3.6,57)(1.8,58)(3.333,82)(2.283,77)(4.533,70)(2.883,69)(4.7,66)(3.6,65)(1.95,75)(4.35,59)(1.833,73)(3.917,56)(4.2,52)(1.75,55)(4.7,53)(2.167,80)(1.75,48)(4.8,49)(1.6,78)(4.25,79)(1.8,56)(1.75,76)(3.45,50)(3.067,59)(4.533,82)(3.6,83)(1.967,60)(4.083,77)(3.85,77)(4.433,54)(4.3,83)(4.467,78)(3.367,83)(4.033,86)(3.833,73)(2.017,71)(1.867,84)(4.833,51)(1.833,90)(4.783,78)(4.35,59)(1.883,88)(4.567,85)(1.75,74)(4.533,46)(3.317,88)(3.833,58)(2.1,50)(4.633,47)(2,53)(4.8,78)(4.716,78)(1.833,88)(4.833,78)(1.733,75)(4.883,80)(3.717,77)(1.667,55)(4.567,78)(4.317,58)(2.233,54)(4.5,55)(1.75,80)(4.8,76)(1.817,74)(4.4,79)(4.167,76)(4.7,84)(2.067,89)(4.7,82)(4.033,84)(1.967,84)(4.5,78)(4,49)(1.983,89)(5.067,65)(2.017,74)(4.567,53)(3.883,69)(3.6,57)(4.133,88)(4.333,78)(4.1,60)(2.633,75)(4.067,48)(4.933,47)(3.95,74)(4.517,82)(2.167,56)(4,93)(2.2,46)(4.333,79)(1.867,80)(4.817,83)(1.833,81)(4.3,45)(4.667,80)(3.75,46)(1.867,59)(4.9,82)(2.483,92)(4.367,53)(2.1,84)(4.5,52)(4.05,81)(1.867,84)(4.7,68)(1.783,85)(4.85,79)(3.683,50)(4.733,86)(2.3,80)(4.9,77)(4.417,70)(1.7,45)(4.633,55)(2.317,77)(4.6,55)(1.817,77)(4.417,81)(2.617,81)(4.067,87)(4.25,70)(1.967,51)(4.6,52)(3.767,90)(1.917,59)(4.5,78)(2.267,60)(4.65,50)(1.867,83)(4.167,78)(2.8,62)(4.333,79)(1.833,62)(4.383,60)(1.883,62)(4.933,82)(2.033,51)(3.733,66)(4.233,77)(2.233,78)(4.533,54)(4.817,83)(4.333,76)(1.983,86)(4.633,86)(2.017,77)(5.1,82)(1.8,53)(5.033,73)(4,71)(2.4,75)(4.6,71)(3.567,64)(4,90)(4.5,90)(4.083,58)(1.8,57)(3.967,87)(2.2,79)(4.15,84)(2,63)(3.833,77)(3.5,94)(4.583,85)(2.367,73)(5,79)(1.933,83)(4.617,74)(1.917,88)(2.083,76)(4.583,77)(3.333,52)(4.167,81)(4.333,89)(4.5,73)(2.417,91)(4,85)(4.167,65)(1.883,76)(4.583,83)(4.25,73)(3.767,62)(2.033,78)(4.433,51)(4.083,54)(1.833,79)(4.417,82)(2.183,47)(4.8,49)(1.833,81)(4.8,54)(4.1,76)(3.966,55)(4.233,63)(3.5,86)(4.366,81)(2.25,90)(4.667,76)(2.1,64)(4.35,73)(4.133,75)(1.867,71)(4.6,50)(1.783,49)(4.367,85)(3.85,53)(1.933,70)(4.5,81)(2.383,81)(4.7,59)(1.867,74)(3.833,88)(3.417,60)(4.233,72)(2.4,54)(4.8,46)(2,79)(4.15,56)(1.867,75)(4.267,59)(1.75,83)(4.483,51)(4,82)(4.117,83)(4.083,81)(4.267,63)(3.917,86)(4.55,90)(4.083,64)(2.417,82)(4.183,46)(2.217,54)(4.45,52)(1.883,82)(1.85,83)(4.283,54)(3.95,85)(2.333,79)(4.15,84)(2.35,83)(4.933,75)(2.9,77)(4.583,81)(3.833,60)(2.083,78)(4.367,81)(2.133,84)(4.35,43)(2.2,47)(4.45,80)(3.567,53)(4.5,96)(4.15,48)(3.817,83)(3.917,45)(4.45,71)(2,75)(4.283,93)(4.767,51)(4.533,80)(1.85,82)(4.25,81)(1.983,83)(2.25,76)(4.75,64)(4.117,78)(2.15,54)(4.417,84)(1.817,49)(4.467,67)};
+\end{axis}
+\end{tikzpicture}
+```
+
+À gauche, les vraies données. À droite, on a redistribué les attentes au hasard. Les durées sont les mêmes, les attentes aussi ; seul leur **lien** a disparu.
+:::
+
+Le mystère se dissipe : après une éruption courte, l'attente est courte ; après une longue, elle est longue. Le garde du parc peut donc annoncer la prochaine éruption bien mieux qu'avec la seule liste des attentes.
+
+Les deux dessins ont exactement les mêmes histogrammes, en largeur comme en hauteur. **Connaître chaque variable séparément ne suffit donc pas.** Il faut une loi pour le **couple**. C'est l'objet de ce chapitre, et le point de départ de toute l'économétrie, qui n'étudie que des variables liées.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Densité jointe}\\une surface};
+\node[b](s) at (0,0){\textbf{Lois marginales}\\oublier une variable};
+\node[b](r) at (5,0){\textbf{Indépendance}\\un produit};
+\node[b](m) at (5,-2.2){\textbf{Somme}\\la convolution};
+\node[b](p) at (0,-2.2){\textbf{Changement}\\le jacobien};
+\node[b](t) at (-5,-2.2){\textbf{Copule}\\le lien tout seul};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. On passe des courbes aux surfaces, et des longueurs aux aires.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="du plan des erreurs aux modèles de crédit"}
+**1841.** Carl Jacobi étudie les « déterminants fonctionnels », que Cauchy avait déjà rencontrés en 1815. Ils mesurent comment une transformation change les volumes [@mactutor_jacobi].
+
+**1850.** John Herschel cherche la loi des écarts quand on vise un point du plan. Deux hypothèses lui suffisent : aucune direction privilégiée, et des écarts indépendants dans deux directions perpendiculaires. En 1860, James Clerk Maxwell reprend l'idée pour les vitesses des molécules d'un gaz [@gyenis2017].
+
+**1958.** George Box et Mervin Muller fabriquent des nombres normaux avec deux nombres uniformes, un cosinus et un sinus [@boxmuller1958].
+
+**1959.** Abe Sklar répond en trois pages à une question de Maurice Fréchet : comment séparer les marges et le lien ? Il nomme ce lien une **copule** [@geenens2024].
+:::
+
+```{=latex}
+\begin{portrait}{l’homme des déterminants}{CJ}{\textbf{C. G. J. Jacobi}\\1804–1851\\[3pt]Potsdam, Königsberg, Berlin}\tcblower
+```
+
+Fils d'un banquier, Jacobi entre à l'université de Berlin à seize ans. À Königsberg, il devient l'un des grands maîtres des fonctions elliptiques, en concurrence avec le jeune Abel. Une faillite lui fait perdre l'héritage de son père. En 1848, un discours politique mécontente à la fois les royalistes et les républicains, et lui coûte une partie de son traitement. Il meurt de la variole à 46 ans [@mactutor_jacobi].
+
+**Dans ce chapitre.** Le déterminant qui porte son nom, le **jacobien**. Il dit de combien une petite surface grandit quand on change de variables ([théorème @thm-jacobien]).
+
+```{=latex}
+\end{portrait}
+```
+
+## La loi d'un couple {#sec-jointe}
+
+### Une surface au lieu d'une courbe
+
+::: {#def-jointe}
+## Densité jointe
+
+Le couple $(X,Y)$ a pour **densité jointe** $f\ge0$ si, pour toute région $D$ du plan,
+$$P\big((X,Y)\in D\big)=\iint_Df(x,y)\,dx\,dy.$$
+En particulier, $\iint f=1$. Sa **fonction de répartition** est $F(x,y)=P(X\le x,Y\le y)$, et $f=\dfrac{\partial^2F}{\partial x\,\partial y}$ aux points où $f$ est continue.
+:::
+
+« Région » désigne ici toute partie du plan que l'on sait découper en morceaux dont on calcule l'aire. Le volume III précisera ce mot.
+
+La probabilité est un **volume** sous une surface. De même, $n$ variables forment un **vecteur aléatoire** $(X_1,\dots,X_n)$, de densité $f(x_1,\dots,x_n)$ ; tout ce qui suit s'étend à $n$ variables.
+
+::: {#prp-transfert2}
+## Espérance d'une fonction du couple
+
+$E\big(g(X,Y)\big)=\iint g(x,y)f(x,y)\,dx\,dy$, si $\iint|g|f$ est finie.
+:::
+
+On admet ce résultat ; c'est la formule de transfert du chapitre 1, avec une intégrale de plus.
+
+### Oublier une variable
+
+::: {#thm-marginales}
+## Lois marginales
+
+Si $(X,Y)$ a pour densité $f$, alors $X$ a pour densité
+$$f_X(x)=\int_{-\infty}^{+\infty}f(x,y)\,dy,$$
+et $Y$ a pour densité $f_Y(y)=\int f(x,y)\,dx$.
+:::
+
+::: {.proof}
+$P(X\le a)=P\big((X,Y)\in\,]-\infty,a]\times\mathbb R\big)=\int_{-\infty}^a\left(\int f(x,y)\,dy\right)dx$. La fonction entre parenthèses est donc une densité de $X$.
+:::
+
+On **additionne le long de la variable que l'on oublie**, comme on additionne les lignes d'un tableau à double entrée.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exm-somme3}
+## Une première densité jointe
+
+Soit $f(x,y)=x+y$ sur le carré $[0,1]^2$, et 0 ailleurs.
+
+1. Vérifier que c'est une densité.
+2. Trouver la loi de $X$ et son espérance.
+3. Calculer $P(X+Y\le1)$.
+:::
+
+**Résolution.** *1.* $\int_0^1\int_0^1(x+y)\,dy\,dx=\int_0^1\left(x+\frac12\right)dx=1$. *2.* $f_X(x)=x+\frac12$ sur $[0,1]$, et $E(X)=\int_0^1\left(x^2+\frac x2\right)dx=\frac13+\frac14=\frac7{12}$. *3.* Pour $x$ fixé, $y$ va de 0 à $1-x$ :
+$$\int_0^1\left(x(1-x)+\frac{(1-x)^2}2\right)dx=\frac16+\frac16=\frac13.$$
+
+::: {.attention titre="deux densités ne font pas toujours une densité jointe"}
+Si $X$ est uniforme sur $[0,1]$ et $Y=X$, chacune a une densité. Pourtant le couple reste sur une **droite**, dont l'aire est nulle : aucune fonction $f$ ne peut donner $\iint_Df=1$ sur cette droite. Le couple n'a pas de densité jointe.
+
+En économétrie, c'est la **colinéarité parfaite** : une variable qui s'exprime exactement avec les autres n'apporte rien, et le calcul s'arrête.
+:::
+
+## L'indépendance {#sec-independance3}
+
+### Un produit
+
+::: {#def-independance3}
+## Variables indépendantes
+
+$X$ et $Y$ sont **indépendantes** si, pour tous les intervalles $I$ et $J$, $P(X\in I,Y\in J)=P(X\in I)\,P(Y\in J)$.
+:::
+
+::: {#thm-factorisation}
+## Reconnaître l'indépendance
+
+Soit $(X,Y)$ de densité $f$. Les deux variables sont indépendantes si et seulement si $f(x,y)=g(x)\,h(y)$ pour deux fonctions positives $g$ et $h$ (sauf peut-être sur un ensemble d'aire nulle).
+:::
+
+::: {.proof}
+Si $X$ et $Y$ sont indépendantes, $P(X\in I,Y\in J)=\int_If_X\int_Jf_Y=\iint_{I\times J}f_X(x)f_Y(y)\,dx\,dy$ : le produit $f_Xf_Y$ est une densité du couple, car les rectangles déterminent la loi (admis). Réciproquement, si $f=gh$, soit $a=\int g$ et $b=\int h$ ; alors $ab=1$, $f_X=b\,g$ et $f_Y=a\,h$. Donc $f=f_Xf_Y$, et l'intégrale sur un rectangle est un produit.
+:::
+
+Alors $E\big(g(X)h(Y)\big)=E\big(g(X)\big)E\big(h(Y)\big)$ quand ces espérances existent, et $V(X+Y)=V(X)+V(Y)$.
+
+::: {.attention titre="regarder d'abord le domaine"}
+Soit $f(x,y)=2$ sur le triangle $0<y<x<1$. La formule est constante ; on croit voir un produit. Mais $X$ et $Y$ sont **liées**, puisque $Y<X$. Le produit doit être vrai **partout**, zéros compris : $f\left(\frac14,\frac34\right)=0$, alors que $f_X\left(\frac14\right)=\frac12$ et $f_Y\left(\frac34\right)=\frac12$ ne sont pas nuls. Un domaine qui n'est pas un rectangle interdit l'indépendance.
+:::
+
+### Un rendez-vous
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exm-rendezvous}
+## Se rencontrer sans heure précise
+
+Deux amis arrivent au hasard entre midi et une heure, indépendamment. Chacun attend un quart d'heure, puis s'en va. Quelle est la probabilité qu'ils se rencontrent ?
+:::
+
+**Résolution.** En heures, $(X,Y)$ est uniforme sur le carré $[0,1]^2$ : la probabilité est une **aire**. Ils se manquent si $|X-Y|>\frac14$, c'est-à-dire dans deux triangles de côté $\frac34$. Donc
+$$P(\text{rencontre})=1-\left(\frac34\right)^2=\frac7{16}\approx0{,}44.$$
+
+::: {#fig-rendezvous}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=62mm,height=62mm,xmin=0,xmax=1,ymin=0,ymax=1,xtick={0,.25,.5,.75,1},ytick={0,.25,.5,.75,1},xticklabels={12 h,,12 h 30,,13 h},yticklabels={12 h,,12 h 30,,13 h},title={\sffamily\small\bfseries Le rendez-vous},xlabel={arrivée du premier},ylabel={arrivée du second}]
+\draw[fill=peche,draw=orange2,line width=.8pt](axis cs:0,0)--(axis cs:.25,0)--(axis cs:1,.75)--(axis cs:1,1)--(axis cs:.75,1)--(axis cs:0,.25)--cycle;
+\node[font=\small]at(axis cs:.5,.5){rencontre};\node[font=\small]at(axis cs:.77,.2){manqué};\node[font=\small]at(axis cs:.23,.8){manqué};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=80mm,height=62mm,xmin=0,xmax=3,ymin=0,ymax=1.15,xtick={0,1,2,3},ytick={0,.5,1},yticklabels={0,{0,5},1},title={\sffamily\small\bfseries Additionner des uniformes},xlabel={valeur de la somme},legend style={draw=none,fill=none,font=\sffamily\footnotesize,cells={anchor=west}}]
+\addplot[gris,line width=1.2pt,densely dashed]coordinates{(0,1)(1,1)(1,0)};
+\addplot[bleu,line width=1.3pt]coordinates{(0,0)(1,1)(2,0)};
+\addplot[orange2,line width=1.4pt,domain=0:3,samples=121]{x<1 ? x^2/2 : (x<2 ? (-2*x^2+6*x-3)/2 : (3-x)^2/2)};
+\legend{une,deux,trois}
+\end{axis}
+\end{tikzpicture}
+```
+
+À gauche, une probabilité devient une aire. À droite, la densité de la somme de une, deux et trois variables uniformes : la cloche se dessine déjà.
+:::
+
+### Le geyser au tableau
+
+::: {#exm-geyser3}
+## Mesurer un lien par un tableau
+
+On appelle « longue » une éruption d'au moins 3 minutes, et « longue » une attente d'au moins 68 minutes. Les deux variables sont-elles indépendantes ?
+
+| | Attente courte | Attente longue | Total |
+|:--|:-:|:-:|:-:|
+| Éruption courte | 96 | 1 | 97 |
+| Éruption longue | 4 | 171 | 175 |
+| Total | 100 | 172 | 272 |
+:::
+
+**Résolution.** $P(\text{éruption longue})\approx\frac{175}{272}\approx0{,}643$ et $P(\text{attente longue})\approx\frac{172}{272}\approx0{,}632$. Si les deux étaient indépendantes, la case commune vaudrait $0{,}643\times0{,}632\approx0{,}407$. On observe $\frac{171}{272}\approx0{,}629$. L'écart est énorme. Pour en juger sans formule, on peut **mélanger** les attentes, comme dans la @fig-nuage3, et recommencer dix mille fois : le hasard seul fait-il aussi bien ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+g <- read.csv("donnees/geyser.csv")
+longue <- g$duree >= 3; attente_longue <- g$attente >= 68
+table(longue, attente_longue)
+round(c(observe = mean(longue & attente_longue), produit = mean(longue) * mean(attente_longue)), 3)
+set.seed(1959)
+melange <- replicate(10000, mean(longue & sample(attente_longue)))
+round(c(moyenne = mean(melange), minimum = min(melange), maximum = max(melange)), 3)
+# moyenne et ecart-type de l'attente : toutes, apres une courte, apres une longue
+sapply(list(toutes = g$attente, courte = g$attente[!longue], longue = g$attente[longue]),
+       function(x) round(c(moyenne = mean(x), ecart_type = sd(x)), 1))
+#>        attente_longue
+#> longue  FALSE TRUE
+#>   FALSE    96    1
+#>   TRUE      4  171
+#> observe produit
+#>   0.629   0.407
+#> moyenne minimum maximum
+#>   0.407   0.353   0.460
+#>            toutes courte longue
+#> moyenne      70.9   54.5     80
+#> ecart_type   13.6    5.8      6
+```
+
+En dix mille mélanges, on n'approche jamais de $0{,}629$. Le lien est réel. Et savoir si l'éruption a été courte ou longue divise l'écart-type par plus de deux : de $13{,}6$ minutes à environ 6. C'est tout l'intérêt d'une variable **explicative**, et le sujet du chapitre 5.
+
+## Additionner {#sec-convolution}
+
+### La formule de convolution
+
+::: {#thm-convolution}
+## Densité d'une somme
+
+Si $X$ et $Y$ sont indépendantes, de densités $f_X$ et $f_Y$, alors $S=X+Y$ a pour densité
+$$f_S(s)=\int_{-\infty}^{+\infty}f_X(x)\,f_Y(s-x)\,dx.$$
+:::
+
+::: {.proof}
+$P(S\le t)=\int f_X(x)\left(\int_{-\infty}^{t-x}f_Y(y)\,dy\right)dx$. On pose $y=s-x$ : c'est $\int f_X(x)\int_{-\infty}^tf_Y(s-x)\,ds\,dx$. On échange les deux intégrales, ce qui est permis car tout est positif :
+$$P(S\le t)=\int_{-\infty}^t\left(\int f_X(x)f_Y(s-x)\,dx\right)ds.$$
+:::
+
+L'idée est simple : pour obtenir $s$, il faut $x$ d'un côté et $s-x$ de l'autre, et l'on parcourt toutes les façons.
+
+::: {#exm-uniformes3}
+## Deux uniformes
+
+$X$ et $Y$ sont indépendantes et uniformes sur $[0,1]$. Trouver la densité de $S=X+Y$, puis $P(S>1{,}5)$.
+:::
+
+**Résolution.** $f_X(x)f_Y(s-x)$ vaut 1 si $0\le x\le1$ et $s-1\le x\le s$, et 0 sinon. L'intégrale est la longueur de cet intervalle : $s$ si $0\le s\le1$, et $2-s$ si $1\le s\le2$. C'est un **triangle** (@fig-rendezvous). Une somme de deux dés donne le même dessin. Et $P(S>1{,}5)=\frac{0{,}5^2}2=\frac18$.
+
+### Les familles stables
+
+::: {#prp-stables}
+## Additionner sans changer de famille
+
+Soit $X$ et $Y$ indépendantes.
+
+1. Si $X$ et $Y$ suivent des lois gamma de formes $a$ et $b$ et de **même** taux $\lambda$, alors $X+Y$ suit la loi gamma de forme $a+b$ et de taux $\lambda$.
+2. Si $X$ suit $\mathcal N(m,\sigma^2)$ et $Y$ suit $\mathcal N(m',\tau^2)$, alors $X+Y$ suit $\mathcal N(m+m',\sigma^2+\tau^2)$.
+:::
+
+::: {.proof}
+*Point 1.* La convolution vaut, pour $s>0$, $\frac{\lambda^{a+b}}{\Gamma(a)\Gamma(b)}e^{-\lambda s}\int_0^sx^{a-1}(s-x)^{b-1}dx$. On pose $x=su$ : l'intégrale est $s^{a+b-1}$ multiplié par une constante. La densité est donc proportionnelle à $s^{a+b-1}e^{-\lambda s}$, et son intégrale vaut 1 : c'est la loi gamma annoncée. *Point 2.* Voir la [proposition @prp-rotation].
+:::
+
+Les **variances** s'ajoutent, pas les écarts-types. Et la famille reste la même, ce qui est rare : la somme de deux uniformes n'est pas uniforme, la somme de deux log-normales n'est pas log-normale.
+
+```{=latex}
+\Needspace{8\baselineskip}
+```
+
+::: {#exm-chantier}
+## La durée d'un chantier
+
+Les fondations durent $X$ jours, de loi $\mathcal N(20,3^2)$ ; les murs durent $Y$ jours, de loi $\mathcal N(30,4^2)$, indépendamment. Le contrat prévoit 58 jours. Quel est le risque de retard ?
+:::
+
+**Résolution.** $X+Y$ suit $\mathcal N(50,3^2+4^2)=\mathcal N(50,5^2)$. Le risque est $1-\Phi\left(\frac{58-50}5\right)=1-\Phi(1{,}6)\approx0{,}055$. Un chef de chantier pressé additionne les écarts-types : $1-\Phi\left(\frac87\right)\approx0{,}13$. Il surestime le risque, car les deux retards ne tombent pas toujours ensemble. Si la **même** pluie retarde les deux étapes, l'indépendance est fausse, et c'est lui qui se rapproche de la vérité.
+
+## Changer de variables {#sec-jacobien}
+
+### Le jacobien
+
+Au chapitre 1, une transformation étirait l'axe, et l'on divisait par $|\varphi'|$. Dans le plan, elle déforme les **surfaces**. Un petit rectangle devient à peu près un parallélogramme, dont l'aire est donnée par un déterminant.
+
+::: {#thm-jacobien}
+## Changement de variables
+
+Soit $(X,Y)$ de densité $f$ sur un ouvert $A$, et $T:A\to B$ une bijection dont l'inverse $T^{-1}(u,v)=\big(x(u,v),y(u,v)\big)$ est de classe $C^1$. On note
+$$J(u,v)=\det\begin{pmatrix}\dfrac{\partial x}{\partial u}&\dfrac{\partial x}{\partial v}\\[14pt]\dfrac{\partial y}{\partial u}&\dfrac{\partial y}{\partial v}\end{pmatrix},$$
+que l'on suppose non nul. Alors $(U,V)=T(X,Y)$ a pour densité, sur $B$, $f\big(x(u,v),y(u,v)\big)\,|J(u,v)|$.
+:::
+
+::: {.proof}
+Pour une région $D$ de $B$,
+$$P\big((U,V)\in D\big)=P\big((X,Y)\in T^{-1}(D)\big)=\iint_{T^{-1}(D)}f(x,y)\,dx\,dy.$$
+ Le théorème de changement de variables des intégrales doubles (cours d'analyse) transforme cette intégrale en $\iint_Df\big(x(u,v),y(u,v)\big)|J(u,v)|\,du\,dv$.
+:::
+
+La recette tient en trois gestes : **exprimer les anciennes variables avec les nouvelles**, calculer le déterminant, remplacer. Il ne faut pas oublier le nouveau domaine.
+
+### Les coordonnées polaires
+
+Avec $x=r\cos\theta$ et $y=r\sin\theta$ :
+$$J=\det\begin{pmatrix}\cos\theta&-r\sin\theta\\\sin\theta&r\cos\theta\end{pmatrix}=r.$$
+La case polaire de côtés $dr$ et $d\theta$ a bien pour aire $r\,dr\,d\theta$ : plus on est loin du centre, plus elle est grande. L'intégrale de Gauss du chapitre 2 est donc justifiée.
+
+::: {#fig-polaire}
+```{=latex}
+\begin{tikzpicture}[>={Stealth}]
+\begin{scope}
+\foreach \t in {0,15,...,90}{\draw[gris,line width=.3pt](0,0)--(\t:4.3);}
+\foreach \r in {1,2,3,4}{\draw[gris,line width=.3pt](\r,0)arc(0:90:\r);}
+\fill[peche,draw=orange2,line width=.8pt](30:3)arc(30:45:3)--(45:4)arc(45:30:4)--cycle;
+\fill[bleuclair,draw=bleu,line width=.8pt](30:1)arc(30:45:1)--(45:2)arc(45:30:2)--cycle;
+\draw[->,encre](0,0)--(4.6,0)node[right]{$x$};\draw[->,encre](0,0)--(0,4.6)node[above]{$y$};
+\node[font=\small,align=left,anchor=west]at(5,3.1){deux cases de mêmes côtés $dr$ et $d\theta$ :\\[2pt]la case orange est loin du centre,\\son aire $r\,dr\,d\theta$ est plus grande};
+\node[font=\small,align=left,anchor=west]at(5,1.2){un grand rayon est donc \textbf{favorisé},\\même si la densité diminue};
+\end{scope}
+\end{tikzpicture}
+```
+
+Le jacobien des coordonnées polaires est le rayon.
+:::
+
+::: {#prp-boxmuller}
+## Deux normales vues du centre
+
+Soit $X$ et $Y$ indépendantes, de loi $\mathcal N(0,1)$, et $(R,\Theta)$ les coordonnées polaires de $(X,Y)$. Alors $R$ et $\Theta$ sont indépendantes, $\Theta$ est uniforme sur $[0,2\pi[$, et $P(R>r)=e^{-r^2/2}$.
+
+Inversement, si $U_1$ et $U_2$ sont indépendantes et uniformes sur $]0,1[$, les variables
+$$\sqrt{-2\ln U_1}\,\cos(2\pi U_2)\quad\text{et}\quad\sqrt{-2\ln U_1}\,\sin(2\pi U_2)$$
+sont indépendantes et de loi $\mathcal N(0,1)$ (**méthode de Box et Muller**).
+:::
+
+::: {.proof}
+La densité de $(X,Y)$ est $\frac1{2\pi}e^{-(x^2+y^2)/2}$. Celle de $(R,\Theta)$ est donc $\frac1{2\pi}\times re^{-r^2/2}$ : un produit. Et $\int_r^\infty te^{-t^2/2}dt=e^{-r^2/2}$. Inversement, $P\left(\sqrt{-2\ln U_1}>r\right)=P\left(U_1<e^{-r^2/2}\right)=e^{-r^2/2}$ : le rayon a la bonne loi, l'angle aussi, et ils sont indépendants.
+:::
+
+::: {#exm-boxmuller}
+## Un tirage à la main
+
+On a tiré $U_1=0{,}1353$ et $U_2=0{,}125$. Quels nombres normaux obtient-on ?
+:::
+
+**Résolution.** $-2\ln0{,}1353\approx4$, donc $R\approx2$. L'angle est $2\pi\times0{,}125=\frac\pi4$. On obtient $2\cos\frac\pi4\approx1{,}41$ et $2\sin\frac\pi4\approx1{,}41$.
+
+### Tourner sans rien changer
+
+::: {#prp-rotation}
+## La loi normale résiste aux rotations
+
+Soit $X$ et $Y$ indépendantes, de loi $\mathcal N(0,1)$, et $\alpha$ un angle. Alors $U=X\cos\alpha+Y\sin\alpha$ et $V=-X\sin\alpha+Y\cos\alpha$ sont encore indépendantes et de loi $\mathcal N(0,1)$.
+:::
+
+::: {.proof}
+La rotation conserve les distances, donc $x^2+y^2=u^2+v^2$, et les aires, donc $|J|=1$. La densité de $(U,V)$ est $\frac1{2\pi}e^{-(u^2+v^2)/2}$ : un produit de deux densités normales.
+
+*Conséquence pour les sommes.* Soit $s=\sqrt{\sigma^2+\tau^2}$, et $\alpha$ tel que $\cos\alpha=\frac\sigma s$ et $\sin\alpha=\frac\tau s$. Alors $\sigma X+\tau Y=sU$ suit $\mathcal N(0,\sigma^2+\tau^2)$. On ajoute les moyennes : c'est le point 2 de la [proposition @prp-stables].
+:::
+
+La réciproque est étonnante. Elle dit pourquoi la loi normale s'impose dans le plan.
+
+::: {#thm-herschel}
+## Herschel et Maxwell
+
+Soit $X$ et $Y$ indépendantes, de densités continues et strictement positives. Si la densité du couple ne dépend que de la distance à l'origine, alors $X$ et $Y$ suivent la même loi $\mathcal N(0,\sigma^2)$.
+:::
+
+::: {.proof}
+On a $f_X(x)f_Y(y)=h(x^2+y^2)$. Avec $y=0$, puis $x=0$ : $f_X(x)=\frac{h(x^2)}{f_Y(0)}$ et $f_Y(y)=\frac{h(y^2)}{f_X(0)}$. On reporte, avec $f_X(0)f_Y(0)=h(0)$ : $h(a)\,h(b)=h(0)\,h(a+b)$ pour $a,b\ge0$. La fonction $\frac h{h(0)}$ transforme donc les sommes en produits ; comme dans le [théorème @thm-memoire], $h(a)=h(0)e^{-ca}$. Donc $f_X$ est proportionnelle à $e^{-cx^2}$. Son intégrale est finie, donc $c>0$ : c'est la loi normale de variance $\frac1{2c}$. Même calcul pour $f_Y$.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1958)
+n = 1_000_000
+u1, u2 = 1 - rng.random(n), rng.random(n)            # 1 - U evite ln(0)
+r, angle = np.sqrt(-2 * np.log(u1)), 2 * np.pi * u2
+x, y = r * np.cos(angle), r * np.sin(angle)
+print("moyennes %.3f %.3f   variances %.3f %.3f" % (x.mean(), y.mean(), x.var(), y.var()))
+print("P(X > 1,96) = %.4f   P(R > 2) = %.4f   exp(-2) = %.4f" % ((x > 1.96).mean(), (r > 2).mean(), np.exp(-2)))
+print("independance : P(X>1, Y>1) = %.4f   produit = %.4f" % (((x > 1) & (y > 1)).mean(), (x > 1).mean() * (y > 1).mean()))
+s = 20 + 3 * x + 30 + 4 * y                          # le chantier
+print("chantier : ecart-type %.3f   P(S > 58) = %.4f" % (s.std(), (s > 58).mean()))
+#> moyennes 0.001 -0.001   variances 1.001 1.000
+#> P(X > 1,96) = 0.0251   P(R > 2) = 0.1356   exp(-2) = 0.1353
+#> independance : P(X>1, Y>1) = 0.0253   produit = 0.0252
+#> chantier : ecart-type 5.002   P(S > 58) = 0.0551
+```
+
+## Le lien tout seul : les copules {#sec-copules}
+
+### Mettre les marges à l'écart
+
+Le geyser mélangé a les bonnes marges et le mauvais lien. Peut-on décrire le lien **seul** ? On sait que $F_X(X)$ est uniforme quand $F_X$ est continue (chapitre 1). En remplaçant chaque variable par son rang, on efface les marges ; ce qui reste est le lien.
+
+::: {#def-copule}
+## Copule
+
+Une **copule** est la fonction de répartition $C(u,v)=P(U\le u,V\le v)$ d'un couple dont les deux marges sont uniformes sur $[0,1]$.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#thm-sklar}
+## Sklar
+
+Soit $(X,Y)$ de répartition $F$ et de marges continues $F_X$ et $F_Y$. Il existe une seule copule $C$ telle que, pour tous $x$ et $y$,
+$$F(x,y)=C\big(F_X(x),F_Y(y)\big).$$
+Inversement, cette formule associe à toute copule et à toutes marges la loi d'un couple.
+:::
+
+::: {.proof}
+Soit $U=F_X(X)$ et $V=F_Y(Y)$, uniformes, et $C$ la répartition de $(U,V)$. Les événements $\{X\le x\}$ et $\{U\le F_X(x)\}$ ne diffèrent que sur un palier de $F_X$, de probabilité nulle. Donc $F(x,y)=P\big(U\le F_X(x),V\le F_Y(y)\big)=C\big(F_X(x),F_Y(y)\big)$. Comme $F_X$ et $F_Y$ prennent toutes les valeurs entre 0 et 1, $C$ est unique. Inversement, si $(U,V)$ a pour répartition $C$, le couple $\big(Q_X(U),Q_Y(V)\big)$ convient, où $Q_X$ et $Q_Y$ sont les fonctions quantiles.
+:::
+
+L'indépendance correspond à $C(u,v)=uv$.
+
+### Tomber ensemble
+
+::: {#exm-clayton3}
+## Deux emprunteurs
+
+Deux entreprises ont chacune 5 % de risque de faire défaut dans l'année. On compare deux copules : l'indépendance, et la copule **de Clayton** $C(u,v)=\left(u^{-2}+v^{-2}-1\right)^{-1/2}$. Quelle est la probabilité d'un double défaut ?
+:::
+
+**Résolution.** Il y a défaut quand $U\le0{,}05$. Avec l'indépendance : $0{,}05^2=0{,}0025$. Avec Clayton : $(400+400-1)^{-1/2}=\frac1{\sqrt{799}}\approx0{,}035$, soit **quatorze fois plus**. Les marges sont les mêmes ; seul le lien a changé. Cette copule lie surtout les **mauvaises** nouvelles : quand l'une tombe, l'autre tombe souvent aussi.
+
+::: {#fig-clayton}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=64mm,height=64mm,xmin=0,xmax=1,ymin=0,ymax=1,xtick={0,.5,1},ytick={0,.5,1},xticklabels={0,{0,5},1},yticklabels={0,{0,5},1},title={\sffamily\small\bfseries Indépendance},xlabel={rang de la première},ylabel={rang de la seconde}]
+\addplot[only marks,mark=*,mark size=.9pt,bleu,opacity=.65]coordinates{(0.594,0.940)(0.583,0.257)(0.862,0.760)(0.880,0.701)(0.007,0.576)(0.586,0.010)(0.781,0.907)(0.603,0.552)(0.362,0.640)(0.693,0.108)(0.510,0.094)(0.188,0.258)(0.447,0.298)(0.106,0.134)(0.024,0.547)(0.738,0.369)(0.428,0.446)(0.531,0.336)(0.478,0.113)(0.123,0.825)(0.368,0.125)(0.671,0.414)(0.516,0.003)(0.700,0.188)(0.878,0.308)(0.772,0.517)(0.243,0.919)(0.295,0.922)(0.763,0.248)(0.723,0.952)(0.360,0.573)(0.006,0.341)(0.564,0.465)(0.413,0.968)(0.243,0.168)(0.874,0.692)(0.098,0.070)(0.612,0.291)(0.815,0.792)(0.044,0.926)(0.046,0.121)(0.040,0.231)(0.561,0.012)(0.850,0.433)(0.261,0.906)(0.468,0.850)(0.469,0.291)(0.193,0.052)(0.442,0.878)(0.450,0.980)(0.243,0.140)(0.235,0.344)(0.484,0.468)(0.033,0.835)(0.346,0.904)(0.511,0.315)(0.079,0.667)(0.816,0.178)(0.297,0.456)(0.803,0.753)(0.542,0.278)(0.628,0.103)(0.898,0.005)(0.174,0.433)(0.074,0.095)(0.582,0.893)(0.272,0.736)(0.726,0.546)(0.881,0.388)(0.450,0.196)(0.888,0.267)(0.208,0.158)(0.515,0.051)(0.129,0.221)(0.674,0.880)(0.896,0.742)(0.622,0.721)(0.086,0.578)(0.497,0.028)(0.883,0.008)(0.967,0.058)(0.545,0.359)(0.974,0.557)(0.847,0.172)(0.766,0.403)(0.394,0.829)(0.558,0.933)(0.702,0.010)(0.010,0.844)(0.659,0.121)(0.280,0.249)(0.948,0.724)(0.304,0.179)(0.649,0.507)(0.410,0.104)(0.462,0.815)(0.781,0.373)(0.164,0.406)(0.582,0.560)(0.259,0.647)(0.399,0.725)(0.418,0.532)(0.371,0.851)(0.394,0.374)(0.466,0.651)(0.702,0.983)(0.693,0.207)(0.252,0.113)(0.481,0.478)(0.191,0.518)(0.597,0.567)(0.030,0.222)(0.263,0.380)(0.476,0.446)(0.947,0.229)(0.375,0.293)(0.513,0.581)(0.091,0.151)(0.848,0.295)(0.342,0.253)(0.698,0.944)(0.567,0.072)(0.366,0.193)(0.066,0.329)(0.381,0.071)(0.526,0.054)(0.208,0.623)(0.651,0.432)(0.993,0.339)(0.326,0.299)(0.797,0.473)(0.039,0.263)(0.726,0.996)(0.583,0.428)(0.754,0.559)(0.996,0.294)(0.344,0.770)(0.096,0.986)(0.476,0.786)(0.758,0.888)(0.324,0.534)(0.367,0.353)(0.434,0.563)(0.070,0.013)(0.605,0.283)(0.502,0.184)(0.158,0.609)(0.955,0.409)(0.562,0.693)(0.655,0.226)(0.842,0.973)(0.391,0.811)(0.072,0.578)(0.819,0.842)(0.163,0.580)(0.120,0.573)(0.981,0.298)(0.799,0.427)(0.209,0.444)(0.249,0.359)(0.159,0.498)(0.924,0.880)(0.401,0.826)(0.022,0.088)(0.694,0.114)(0.245,0.433)(0.699,0.988)(0.302,0.074)(0.857,0.783)(0.819,0.617)(0.763,0.622)(0.907,0.794)(0.940,0.185)(0.625,0.344)(0.605,0.043)(0.653,0.699)(0.999,0.386)(0.007,0.759)(0.843,0.046)(0.165,0.850)(0.482,0.797)(0.532,0.698)(0.838,0.156)(0.207,0.764)(0.799,0.429)(0.618,0.925)(0.822,0.895)(0.280,0.431)(0.287,0.511)(0.909,0.564)(0.208,0.388)(0.464,0.955)(0.600,0.296)(0.468,0.470)(0.268,0.027)(0.950,0.068)(0.792,0.154)(0.956,0.806)(0.752,0.537)(0.486,0.922)(0.013,0.383)(0.826,0.252)(0.541,0.071)(0.801,0.996)(0.834,0.891)(0.914,0.124)(0.459,0.609)(0.373,0.603)(0.952,0.582)(0.665,0.254)(0.102,0.548)(0.056,0.377)(0.299,0.452)(0.446,0.471)(0.169,0.293)(0.387,0.222)(0.594,0.387)(0.315,0.474)(0.032,0.853)(0.012,0.073)(0.046,0.526)(0.360,0.234)(0.794,0.137)(0.837,0.660)(0.072,0.154)(0.619,0.458)(0.533,0.653)(0.609,0.330)(0.711,0.683)(0.716,0.944)(0.002,0.882)(0.814,0.392)(0.227,0.266)(0.498,0.392)(0.710,0.731)(0.480,0.349)(0.107,0.256)(0.004,0.846)(0.092,0.440)(0.031,0.570)(0.303,0.262)(0.313,0.487)(0.600,0.833)(0.924,0.382)(0.100,0.770)(0.349,0.642)(0.886,0.456)(0.809,0.666)(0.304,0.106)(0.790,0.873)(0.927,0.952)(0.228,0.660)(0.556,0.723)(0.594,0.140)(0.922,0.579)(0.493,0.128)(0.794,0.762)(0.295,0.762)(0.930,0.126)(0.010,0.364)(0.143,0.656)(0.828,0.234)(0.018,0.462)(0.393,0.039)(0.090,0.846)(0.255,0.959)(0.845,0.486)(0.738,0.100)(0.831,0.341)(0.703,0.703)(0.891,0.152)(0.286,0.637)(0.122,0.632)(0.982,0.757)(0.774,0.762)(0.647,0.735)(0.066,0.850)(0.363,0.784)(0.242,0.633)(0.322,0.128)(0.148,0.878)(0.733,0.635)(0.419,0.956)(0.502,0.806)(0.675,0.066)(0.180,0.302)(0.367,0.430)(0.866,0.148)(0.556,0.322)(0.063,0.846)(0.393,0.992)(0.255,0.883)(0.655,0.713)(0.774,0.326)(0.678,0.520)(0.586,0.445)(0.803,0.541)(0.959,0.958)(0.510,0.325)(0.228,0.913)(0.829,0.199)(0.440,0.022)(0.069,0.120)(0.952,0.741)(0.696,0.497)(0.800,0.890)(0.741,0.347)(0.944,0.709)(0.230,0.770)(0.074,0.537)(0.568,0.275)(0.463,0.298)(0.020,0.536)(0.809,0.342)(0.361,0.305)(0.981,0.886)(0.447,0.796)(0.199,0.763)(0.675,0.402)(0.095,0.126)(0.665,0.187)(0.152,0.903)(0.733,0.360)(0.069,0.803)(0.419,0.452)(0.181,0.355)(0.385,0.209)(0.037,0.740)(0.070,0.569)(0.957,0.302)(0.898,0.119)(0.763,0.740)(0.652,0.585)(0.056,0.405)(0.900,0.133)(0.436,0.639)(0.702,0.301)(0.438,0.943)(0.650,0.325)(0.775,0.960)(0.025,0.658)(0.271,0.344)(0.838,0.068)(0.772,0.894)(0.719,0.710)(0.759,0.903)(0.418,0.879)(0.367,0.432)(0.141,0.523)(0.878,0.696)(0.018,0.160)(0.695,0.905)(0.867,0.962)(0.052,0.515)(0.491,0.784)(0.933,0.097)(0.942,0.261)(0.315,0.960)(0.274,0.163)(0.584,0.777)(0.681,0.031)(0.484,0.538)(0.687,0.861)(0.385,0.089)(0.714,0.046)(0.420,0.264)(0.417,0.927)(0.341,0.150)(0.595,0.380)(0.986,0.217)(0.884,0.451)(0.670,0.035)(0.545,0.519)(0.466,0.468)(0.521,0.070)(0.651,0.653)(0.990,0.379)(0.136,0.243)(0.561,0.392)(0.747,0.363)(0.191,0.112)(0.925,0.959)(0.782,0.008)(0.760,0.337)(0.671,0.379)(0.640,0.309)(0.814,0.095)(0.957,0.281)(0.061,0.389)(0.279,0.751)(0.096,0.871)(0.727,0.057)(0.415,0.583)(0.797,0.695)(0.191,0.465)(0.554,0.278)(0.145,0.392)(0.631,0.442)(0.741,0.992)(0.076,0.954)(0.968,0.724)(0.698,0.300)(0.536,0.411)(0.278,0.907)(0.887,0.513)(0.440,0.673)(0.712,0.012)(0.609,0.685)(0.755,0.948)(0.494,0.426)(0.901,0.078)(0.813,0.924)(0.939,0.205)(0.413,0.983)(0.190,0.854)(0.853,0.177)(0.850,0.381)(0.206,0.200)(0.761,0.662)(0.608,0.165)(0.211,0.232)(0.670,0.370)(0.619,0.364)(0.281,0.345)(0.718,0.025)(0.253,0.398)(0.624,0.064)(0.165,0.139)(0.113,0.187)(0.570,0.365)(0.467,0.594)(0.500,0.803)(0.042,0.061)(0.692,0.605)(0.822,0.292)(0.731,0.555)(0.818,0.876)(0.083,0.348)(0.415,0.645)(0.329,0.907)(0.268,0.801)(0.456,0.176)(0.769,0.664)(0.361,0.291)(0.608,0.032)(0.570,0.633)(0.456,0.213)(0.540,0.009)(0.366,0.420)(0.865,0.354)(0.915,0.801)(0.297,0.663)(0.875,0.816)(0.412,0.292)(0.457,0.749)(0.258,0.727)(0.001,0.901)(0.297,0.915)(0.416,0.648)(0.728,0.020)(0.003,0.286)(0.348,0.140)(0.559,0.316)(0.048,0.242)(0.382,0.488)(0.605,0.211)(0.205,0.352)(0.945,0.741)(0.057,0.233)(0.555,0.925)(0.778,0.712)(0.979,0.705)(0.781,0.785)(0.715,0.257)(0.640,0.268)(0.965,0.715)(0.402,0.513)(0.266,0.260)(0.277,0.977)(0.949,0.801)(0.075,0.753)(0.023,0.662)(0.777,0.626)(0.788,0.650)(0.081,0.668)(0.634,0.267)(0.482,0.833)(0.702,0.866)(0.001,0.473)(0.493,0.300)(0.401,0.595)(0.644,0.390)(0.144,0.437)(0.025,0.501)(0.492,0.436)(0.001,0.258)(0.240,0.682)(0.352,0.368)(0.924,0.404)(0.277,0.192)};
+\end{axis}
+\begin{axis}[sobre,at={($(a.south east)+(17mm,0)$)},width=64mm,height=64mm,xmin=0,xmax=1,ymin=0,ymax=1,xtick={0,.5,1},ytick={0,.5,1},xticklabels={0,{0,5},1},yticklabels={0,{0,5},1},title={\sffamily\small\bfseries Clayton},xlabel={rang de la première}]
+\addplot[only marks,mark=*,mark size=.9pt,orange2,opacity=.75]coordinates{(0.359,0.963)(0.180,0.132)(0.150,0.202)(0.009,0.006)(0.092,0.132)(0.284,0.622)(0.090,0.706)(0.859,0.803)(0.198,0.168)(0.737,0.271)(0.287,0.220)(0.997,0.957)(0.783,0.470)(0.075,0.164)(0.825,0.787)(0.825,0.651)(0.168,0.410)(0.169,0.096)(0.989,0.932)(0.199,0.468)(0.003,0.006)(0.502,0.472)(0.479,0.927)(0.287,0.639)(0.276,0.266)(0.489,0.371)(0.539,0.757)(0.540,0.215)(0.960,0.936)(0.363,0.078)(0.017,0.005)(0.468,0.448)(0.523,0.589)(0.771,0.638)(0.452,0.518)(0.718,0.941)(0.011,0.006)(0.635,0.654)(0.960,0.848)(0.161,0.087)(0.076,0.049)(0.767,0.953)(0.328,0.493)(0.104,0.345)(0.371,0.543)(0.420,0.786)(0.232,0.566)(0.620,0.940)(0.587,0.564)(0.497,0.557)(0.269,0.651)(0.311,0.259)(0.729,0.581)(0.745,0.671)(0.636,0.870)(0.258,0.290)(0.869,0.686)(0.144,0.252)(0.837,0.888)(0.078,0.069)(0.926,0.742)(0.030,0.035)(0.011,0.059)(0.189,0.188)(0.001,0.001)(0.719,0.885)(0.539,0.417)(0.039,0.045)(0.971,0.942)(0.866,0.683)(0.328,0.935)(0.081,0.442)(0.056,0.087)(0.297,0.380)(0.053,0.063)(0.931,0.380)(0.867,0.563)(0.774,0.694)(0.633,0.785)(0.305,0.416)(0.169,0.404)(0.531,0.649)(0.474,0.481)(0.122,0.348)(0.570,0.861)(0.334,0.209)(0.512,0.475)(0.051,0.019)(0.282,0.481)(0.338,0.218)(0.600,0.434)(0.324,0.331)(0.187,0.121)(0.635,0.470)(0.370,0.124)(0.700,0.867)(0.790,0.624)(0.817,0.558)(0.473,0.683)(0.874,0.967)(0.147,0.842)(0.178,0.089)(0.404,0.350)(0.289,0.321)(0.355,0.176)(0.310,0.777)(0.819,0.706)(0.544,0.462)(0.535,0.558)(0.371,0.349)(0.863,0.725)(0.738,0.333)(0.555,0.533)(0.791,0.786)(0.439,0.408)(0.520,0.221)(0.141,0.125)(0.949,0.692)(0.162,0.047)(0.828,0.521)(0.878,0.548)(0.301,0.420)(0.062,0.173)(0.525,0.453)(0.379,0.499)(0.122,0.275)(0.290,0.312)(0.751,0.503)(0.908,0.653)(0.115,0.105)(0.475,0.822)(0.520,0.620)(0.527,0.302)(0.714,0.733)(0.007,0.019)(0.663,0.531)(0.442,0.774)(0.947,0.873)(0.179,0.040)(0.544,0.988)(0.396,0.782)(0.316,0.232)(0.962,0.974)(0.599,0.735)(0.795,0.456)(0.857,0.592)(0.398,0.218)(0.058,0.098)(0.415,0.268)(0.565,0.912)(0.086,0.025)(0.788,0.983)(0.337,0.264)(0.269,0.027)(0.370,0.429)(0.991,0.599)(0.550,0.614)(0.514,0.965)(0.929,0.274)(0.417,0.671)(0.386,0.517)(0.268,0.776)(0.150,0.223)(0.493,0.392)(0.379,0.276)(0.575,0.601)(0.816,0.804)(0.754,0.742)(0.247,0.855)(0.599,0.908)(0.786,0.801)(0.377,0.304)(0.289,0.363)(0.617,0.417)(0.521,0.964)(0.483,0.781)(0.832,0.587)(0.146,0.218)(0.176,0.327)(0.890,0.594)(0.894,0.871)(0.096,0.057)(0.156,0.267)(0.930,0.505)(0.721,0.968)(0.004,0.003)(0.197,0.735)(0.384,0.616)(0.696,0.852)(0.033,0.114)(0.039,0.044)(0.259,0.255)(0.647,0.437)(0.653,0.699)(0.508,0.762)(0.017,0.015)(0.036,0.063)(0.168,0.241)(0.497,0.806)(0.448,0.411)(0.305,0.528)(0.361,0.430)(0.746,0.976)(0.696,0.917)(0.333,0.104)(0.278,0.228)(0.472,0.395)(0.599,0.146)(0.308,0.486)(0.324,0.104)(0.564,0.834)(0.306,0.975)(0.316,0.119)(0.201,0.152)(0.301,0.674)(0.945,0.273)(0.718,0.484)(0.314,0.684)(0.938,0.671)(0.853,0.664)(0.682,0.834)(0.637,0.515)(0.420,0.351)(0.557,0.475)(0.658,0.332)(0.351,0.160)(0.818,0.562)(0.264,0.427)(0.589,0.413)(0.179,0.252)(0.396,0.868)(0.083,0.060)(0.838,0.706)(0.494,0.417)(0.912,0.725)(0.721,0.935)(0.698,0.747)(0.101,0.088)(0.767,0.774)(0.026,0.009)(0.159,0.484)(0.891,0.375)(0.152,0.115)(0.214,0.108)(0.624,0.406)(0.961,0.786)(0.822,0.587)(0.357,0.301)(0.341,0.303)(0.143,0.226)(0.101,0.147)(0.976,0.936)(0.089,0.042)(0.919,0.809)(0.759,0.879)(0.225,0.754)(0.446,0.213)(0.220,0.753)(0.885,0.879)(0.655,0.797)(0.968,0.772)(0.554,0.067)(0.487,0.491)(0.765,0.947)(0.353,0.574)(0.109,0.214)(0.655,0.702)(0.688,0.606)(0.113,0.070)(0.231,0.832)(0.370,0.444)(0.653,0.886)(0.633,0.453)(0.778,0.448)(0.976,0.675)(0.282,0.751)(0.383,0.441)(0.869,0.609)(0.269,0.437)(0.100,0.123)(0.086,0.220)(0.877,0.779)(0.089,0.061)(0.075,0.019)(0.955,0.626)(0.022,0.039)(0.527,0.746)(0.030,0.027)(0.785,0.335)(0.091,0.563)(0.309,0.246)(0.206,0.198)(0.457,0.231)(0.569,0.476)(0.747,0.637)(0.074,0.062)(0.510,0.747)(0.968,0.313)(0.840,0.727)(0.157,0.848)(0.890,0.550)(0.587,0.988)(0.426,0.685)(0.316,0.346)(0.700,0.626)(0.909,0.993)(0.431,0.583)(0.057,0.050)(0.613,0.921)(0.693,0.376)(0.992,0.882)(0.532,0.496)(0.087,0.092)(0.757,0.752)(0.783,0.776)(0.418,0.502)(0.861,0.985)(0.217,0.671)(0.605,0.970)(0.148,0.238)(0.839,0.994)(0.414,0.235)(0.303,0.362)(0.314,0.677)(0.426,0.187)(0.135,0.185)(0.888,0.832)(0.148,0.138)(0.833,0.867)(0.763,0.719)(0.051,0.155)(0.803,0.572)(0.710,0.721)(0.692,0.829)(0.037,0.021)(0.804,0.384)(0.342,0.965)(0.193,0.254)(0.518,0.549)(0.634,0.281)(0.659,0.572)(0.909,0.484)(0.425,0.276)(0.240,0.408)(0.857,0.702)(0.417,0.642)(0.288,0.213)(0.487,0.499)(0.067,0.062)(0.032,0.022)(0.191,0.889)(0.455,0.798)(0.979,0.483)(0.369,0.302)(0.367,0.169)(0.507,0.997)(0.588,0.803)(0.691,0.124)(0.286,0.329)(0.334,0.647)(0.855,0.686)(0.007,0.004)(0.966,0.662)(0.873,0.587)(0.237,0.251)(0.629,0.872)(0.270,0.783)(0.155,0.329)(0.759,0.335)(0.045,0.132)(0.460,0.608)(0.034,0.065)(0.702,0.957)(0.749,0.612)(0.686,0.655)(0.948,0.834)(0.679,0.965)(0.775,0.441)(0.825,0.745)(0.917,0.686)(0.125,0.116)(0.020,0.047)(0.129,0.106)(0.303,0.285)(0.148,0.063)(0.328,0.338)(0.748,0.385)(0.578,0.599)(0.272,0.153)(0.482,0.075)(0.095,0.059)(0.275,0.220)(0.964,0.875)(0.946,0.881)(0.861,0.817)(0.904,0.982)(0.924,0.681)(0.014,0.014)(0.390,0.471)(0.607,0.662)(0.151,0.352)(0.519,0.306)(0.398,0.463)(0.118,0.055)(0.361,0.747)(0.810,0.923)(0.048,0.018)(0.720,0.701)(0.833,0.769)(0.729,0.972)(0.277,0.212)(0.888,0.798)(0.664,0.612)(0.439,0.178)(0.335,0.660)(0.765,0.662)(0.926,0.846)(0.411,0.391)(0.245,0.916)(0.717,0.610)(0.563,0.299)(0.129,0.367)(0.782,0.709)(0.220,0.217)(0.518,0.377)(0.924,0.985)(0.596,0.235)(0.398,0.517)(0.775,0.986)(0.836,0.519)(0.935,0.857)(0.819,0.587)(0.317,0.413)(0.831,0.690)(0.855,0.676)(0.992,0.761)(0.579,0.574)(0.270,0.426)(0.359,0.266)(0.932,0.828)(0.222,0.161)(0.398,0.361)(0.096,0.167)(0.815,0.580)(0.333,0.507)(0.735,0.452)(0.784,0.686)(0.243,0.173)(0.482,0.660)(0.066,0.170)(0.589,0.705)(0.398,0.382)(0.440,0.270)(0.026,0.084)(0.846,0.909)(0.032,0.464)(0.864,0.647)(0.693,0.443)(0.717,0.406)(0.880,0.854)(0.130,0.488)(0.993,0.942)(0.910,0.816)(0.562,0.596)(0.307,0.372)(0.773,0.917)(0.730,0.757)(0.706,0.271)(0.083,0.035)(0.846,0.627)(0.365,0.285)(0.342,0.379)(0.190,0.249)(0.211,0.389)(0.361,0.607)(0.767,0.770)(0.814,0.374)(0.602,0.410)(0.567,0.634)(0.048,0.087)(0.873,0.580)(0.759,0.767)(0.892,0.822)(0.716,0.626)(0.217,0.309)(0.710,0.922)(0.944,0.876)(0.017,0.022)(0.273,0.372)(0.716,0.838)(0.535,0.833)(0.827,0.268)(0.540,0.477)(0.093,0.250)(0.658,0.390)(0.193,0.080)(0.155,0.469)(0.601,0.804)(0.767,0.960)(0.412,0.109)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Cinq cents couples simulés dans chaque cas. À droite, les points se serrent dans le coin des mauvais jours.
+:::
+
+::: {.application titre="crédits, modèles génératifs et espaces de grande dimension"}
+**En finance.** En 2000, David Li propose d'évaluer les défauts d'un groupe de crédits avec la copule de deux variables normales [@li2000]. La méthode, simple, se répand. Mais cette copule n'attache presque pas les événements **extrêmes** entre eux : elle sous-estime les défauts en chaîne. La crise de 2008 l'a rappelé, parmi d'autres causes. Le défaut n'était pas dans le théorème, mais dans le choix de la copule.
+
+**En intelligence artificielle.** Certains modèles génératifs transforment un bruit normal $Z$ en une image $X=T^{-1}(Z)$, avec une bijection $T$ apprise. Le [théorème @thm-jacobien] donne la densité exacte : $\ln f_X(x)=\ln f_Z\big(T(x)\big)+\ln|\det T'(x)|$. On entraîne le réseau en maximisant cette somme ; tout l'art est de choisir des $T$ dont le déterminant se calcule vite.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+set.seed(1959)
+n <- 1e6
+w <- rgamma(n, 1/2)                                # Clayton de parametre 2
+u <- (1 + rexp(n) / w)^(-1/2); v <- (1 + rexp(n) / w)^(-1/2)
+round(c(marge_u = mean(u <= 0.05), marge_v = mean(v <= 0.05),
+        double = mean(u <= 0.05 & v <= 0.05), exact = 799^(-1/2), independance = 0.05^2), 4)
+# les deux coins : tomber ensemble, monter ensemble
+round(c(bas = mean(u <= 0.05 & v <= 0.05), haut = mean(u >= 0.95 & v >= 0.95)), 4)
+# le geyser, vu par ses rangs
+g <- read.csv("donnees/geyser.csv"); rang <- function(x) rank(x) / length(x)
+round(c(bas = mean(rang(g$duree) <= 0.35 & rang(g$attente) <= 0.35), independance = 0.35^2), 3)
+#>      marge_u      marge_v       double        exact independance
+#>       0.0503       0.0505       0.0357       0.0354       0.0025
+#>    bas   haut
+#> 0.0357 0.0069
+#>          bas independance
+#>        0.331        0.122
+```
+
+La recette de simulation est démontrée dans l'[exercice @exr-clayton].
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Pour... | on... |
+|:--|:--|
+| calculer une probabilité sur un couple | dessine la région, puis intègre $f$ ([définition @def-jointe]) |
+| trouver la loi d'une seule variable | intègre sur l'autre ([théorème @thm-marginales]) |
+| prouver l'indépendance | écrit $f(x,y)=g(x)h(y)$, domaine compris ([théorème @thm-factorisation]) |
+| réfuter l'indépendance | trouve un rectangle où le produit est faux |
+| traiter un couple uniforme | compare des aires ([exemple @exm-rendezvous]) |
+| trouver la loi d'une somme | fait une convolution ([théorème @thm-convolution]) |
+| additionner des normales, des gammas | ajoute les paramètres ([proposition @prp-stables]) |
+| trouver la loi d'un nouveau couple | calcule le jacobien ([théorème @thm-jacobien]) |
+| simuler des normales | utilise Box et Muller ([proposition @prp-boxmuller]) |
+| décrire le lien sans les marges | cherche la copule ([théorème @thm-sklar]) |
+
+: {tbl-colwidths="[40,60]"}
+
+::: {.retenir titre="trois questions devant un couple"}
+**Domaine** : où le couple peut-il se trouver ? **Marges** : que fait chaque variable seule ? **Lien** : le produit des marges redonne-t-il la densité jointe ?
+:::
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer
+
+::: {#exr-jointe3}
+## Un produit bien caché
+
+Soit $f(x,y)=c\,x^2y$ sur $[0,1]^2$, et 0 ailleurs.
+
+1. Trouver $c$ et les lois marginales.
+2. $X$ et $Y$ sont-elles indépendantes ?
+3. Calculer $P(Y<X)$ et $E(XY)$.
+:::
+
+**Solution.**
+
+1. $\int_0^1x^2dx\int_0^1y\,dy=\frac16$ : $c=6$. $f_X(x)=3x^2$ et $f_Y(y)=2y$.
+2. Oui : un produit, sur un carré.
+3. $\int_0^13x^2\left(\int_0^x2y\,dy\right)dx=\int_0^13x^4dx=\frac35$. $E(XY)=E(X)E(Y)=\frac34\times\frac23=\frac12$.
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-triangle3}
+## Sur un triangle
+
+Soit $f(x,y)=8xy$ si $0<y<x<1$, et 0 ailleurs.
+
+1. Trouver les lois marginales.
+2. Les variables sont-elles indépendantes ?
+3. Calculer $E(X)$, $E(Y)$ et $P\left(X<\frac12\right)$.
+:::
+
+**Solution.**
+
+1. $f_X(x)=\int_0^x8xy\,dy=4x^3$ ; $f_Y(y)=\int_y^18xy\,dx=4y(1-y^2)$.
+2. Non : le domaine est un triangle. $f\left(\frac14,\frac34\right)=0\ne f_X\left(\frac14\right)f_Y\left(\frac34\right)$.
+3. $E(X)=\frac45$ ; $E(Y)=4\left(\frac13-\frac15\right)=\frac8{15}$ ; $P\left(X<\frac12\right)=\frac1{16}$.
+
+::: {#exr-attente3}
+## Attendre, puis être servi
+
+L'attente $X$ à un guichet est exponentielle de moyenne 1 minute ; le service $Y$ est exponentiel de moyenne 2 minutes, indépendamment.
+
+1. Trouver la densité de la durée totale $S$.
+2. Calculer $E(S)$ et $P(S>4)$.
+3. Pourquoi la [proposition @prp-stables] ne s'applique-t-elle pas ?
+:::
+
+**Solution.**
+
+1. $f_S(s)=\int_0^se^{-x}\,\frac12e^{-(s-x)/2}\,dx=\frac12e^{-s/2}\int_0^se^{-x/2}dx=e^{-s/2}-e^{-s}$.
+2. $E(S)=1+2=3$. $P(S>4)=2e^{-2}-e^{-4}\approx0{,}252$.
+3. Les taux sont différents : 1 et $\frac12$.
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-placements}
+## Deux placements
+
+Les rendements annuels de deux placements sont indépendants, de lois $\mathcal N(6,3^2)$ et $\mathcal N(4,4^2)$, en pourcentage.
+
+1. Quelle est la probabilité que le second batte le premier ?
+2. On place moitié-moitié. Quelle est la loi du rendement ? Le risque de perdre ?
+3. Comparer au risque de perdre de chaque placement seul.
+:::
+
+**Solution.**
+
+1. $X-Y$ suit $\mathcal N(2,5^2)$ : $P(X-Y<0)=\Phi(-0{,}4)\approx0{,}345$.
+2. $\frac{X+Y}2$ suit $\mathcal N(5,2{,}5^2)$ : $\Phi(-2)\approx0{,}023$.
+3. $\Phi(-2)\approx0{,}023$ pour le premier, $\Phi(-1)\approx0{,}159$ pour le second. Ajouter un placement plus risqué n'a pas augmenté le risque de perte : c'est la **diversification**. Elle repose sur l'indépendance.
+
+::: {#exr-patience}
+## Des patiences inégales
+
+Dans l'[exemple @exm-rendezvous], la première personne attend 10 minutes et la seconde 20 minutes.
+
+1. Traduire la rencontre par deux inégalités.
+2. Calculer sa probabilité.
+:::
+
+**Solution.**
+
+1. En heures : $Y-X\le\frac16$ si la première arrive avant, et $X-Y\le\frac13$ sinon.
+2. On retire deux triangles, de côtés $\frac56$ et $\frac23$ : $1-\frac{25}{72}-\frac29=\frac{31}{72}\approx0{,}43$.
+
+### Interpréter
+
+::: {#exr-marges}
+## Deux histogrammes ne font pas une étude
+
+Un rapport sur l'emploi présente deux histogrammes : l'âge des salariés, et leur salaire. Il conclut : « Les salariés de plus de 50 ans sont les mieux payés. »
+
+1. Le rapport permet-il cette conclusion ?
+2. Quel dessin fallait-il montrer ?
+3. L'institut n'a gardé que les deux listes, triées séparément. Peut-on retrouver le lien ?
+:::
+
+**Solution.**
+
+1. Non. Il ne montre que les marges.
+2. Le nuage de points, ou le salaire médian par classe d'âge.
+3. Non : trier chaque colonne séparément détruit les couples. C'est même pire que de les mélanger : on crée un lien parfait et faux. Cette erreur arrive souvent dans un tableur.
+
+::: {#exr-garantie}
+## Assurer un double défaut
+
+Une garantie verse 1 000 000 de dinars si deux entreprises font défaut la même année. Chacune a 5 % de risque. L'assureur suppose l'indépendance.
+
+1. Quel est le versement moyen ?
+2. Sur les données passées, les doubles défauts arrivent dans $1{,}5$ % des cas. Recalculer.
+3. Entre quelles limites le versement moyen peut-il se trouver, si l'on ne connaît que les marges ?
+:::
+
+**Solution.**
+
+1. $0{,}0025\times10^6=2\,500$ dinars.
+2. $15\,000$ dinars : six fois plus.
+3. Entre 0 (elles ne tombent jamais ensemble) et $50\,000$ (elles tombent toujours ensemble), d'après l'[exercice @exr-frechet]. Les marges laissent presque tout ignorer du prix.
+
+::: {#exr-disque}
+## Uniforme sur un disque
+
+$(X,Y)$ est uniforme sur le disque de centre 0 et de rayon 1. Un étudiant écrit : « La densité est constante, donc $X$ et $Y$ sont uniformes et indépendantes. »
+
+1. Donner la densité jointe et la loi de $X$.
+2. Calculer $P(X>0{,}8\text{ et }Y>0{,}8)$. Conclure.
+3. Corriger la phrase.
+:::
+
+**Solution.**
+
+1. $f=\frac1\pi$ sur le disque ; $f_X(x)=\frac2\pi\sqrt{1-x^2}$ sur $[-1,1]$ : la loi n'est pas uniforme.
+2. $0{,}8^2+0{,}8^2>1$ : la probabilité est nulle, alors que chacune ne l'est pas. Les variables sont liées.
+3. Un couple uniforme a des marges uniformes et indépendantes sur un **rectangle** aux côtés parallèles aux axes.
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-frechet] | Bornes de Fréchet | Jusqu'où un lien peut aller |
+| [-@exr-clayton] | Simulation d'une copule | Un choc commun crée la dépendance |
+| [-@exr-quotient] | Jacobien | Le rapport de deux normales |
+| [-@exr-partage] | Jacobien | Un partage indépendant du total |
+| [-@exr-tir] | Coordonnées polaires | Tirer au hasard dans un disque |
+
+: {tbl-colwidths="[14,32,54]"}
+
+::: {#exr-frechet}
+## Les bornes de Fréchet
+
+Soit $C$ une copule.
+
+1. Montrer que $C(u,v)\le\min(u,v)$.
+2. Montrer que $C(u,v)\ge\max(u+v-1,0)$.
+3. Vérifier que ces bornes sont atteintes par les couples $(U,U)$ et $(U,1-U)$.
+:::
+
+**Solution.**
+
+1. $\{U\le u,V\le v\}$ est contenu dans $\{U\le u\}$ et dans $\{V\le v\}$.
+2. $P(A\cap B)=P(A)+P(B)-P(A\cup B)\ge u+v-1$.
+3. $P(U\le u,U\le v)=\min(u,v)$. $P(U\le u,1-U\le v)=P(1-v\le U\le u)=\max(u+v-1,0)$.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-clayton}
+## Un choc commun
+
+Soit $W$ de loi gamma de forme $\frac12$ et de taux 1, et $E_1,E_2$ exponentielles de paramètre 1, les trois étant indépendantes. On pose $U=\left(1+\frac{E_1}W\right)^{-1/2}$ et $V=\left(1+\frac{E_2}W\right)^{-1/2}$.
+
+1. Montrer que $U\le u$ équivaut à $E_1\ge W(u^{-2}-1)$.
+2. Montrer que $E\left(e^{-sW}\right)=(1+s)^{-1/2}$ pour $s\ge0$.
+3. En déduire que $(U,V)$ suit la copule de Clayton de l'[exemple @exm-clayton3].
+4. Que représente $W$ pour les deux entreprises ?
+:::
+
+**Solution.**
+
+1. $U\le u$ signifie $1+\frac{E_1}W\ge u^{-2}$.
+2. $\int_0^\infty e^{-sw}\frac{w^{-1/2}e^{-w}}{\Gamma(1/2)}dw=(1+s)^{-1/2}$, en posant $t=(1+s)w$.
+3. Pour $W=w$ fixé, les deux événements sont indépendants, de probabilité $e^{-w(u^{-2}-1)}$ et $e^{-w(v^{-2}-1)}$. On intègre sur $w$ : $E\left(e^{-W(u^{-2}+v^{-2}-2)}\right)=\left(u^{-2}+v^{-2}-1\right)^{-1/2}$. Avec $v=1$, on trouve $u$ : les marges sont uniformes.
+4. L'état commun de l'économie. Quand $W$ est petit, $U$ et $V$ sont petits : les deux entreprises frôlent le défaut **en même temps**. Quand il est grand, $U$ et $V$ sont proches de 1, et tout va bien. Un seul facteur caché suffit à créer la dépendance.
+
+::: {#exr-quotient}
+## Le rapport de deux normales
+
+Soit $X$ et $Y$ indépendantes, de loi $\mathcal N(0,1)$. On pose $Q=\frac XY$ et $V=Y$.
+
+1. Exprimer $x$ et $y$ avec $q$ et $v$. Calculer le jacobien.
+2. En déduire la densité de $(Q,V)$, puis celle de $Q$.
+3. Que vaut $E(Q)$ ? Que penser d'un indicateur défini comme un rapport dont le dénominateur peut être proche de 0 ?
+:::
+
+**Solution.**
+
+1. $x=qv$ et $y=v$ : $J=v$. (Le cas $Y=0$ a une probabilité nulle.)
+2. $\frac{|v|}{2\pi}e^{-v^2(1+q^2)/2}$. On intègre : $f_Q(q)=\frac2{2\pi}\times\frac1{1+q^2}=\frac1{\pi(1+q^2)}$. C'est la loi de Cauchy, rencontrée avec le phare du chapitre 1.
+3. $E(Q)$ n'existe pas. Un taux de croissance calculé sur une base presque nulle peut prendre n'importe quelle valeur ; sa moyenne n'a pas de sens.
+
+::: {#exr-partage}
+## Le total et le partage
+
+$X$ et $Y$ sont indépendantes, de lois gamma de formes $a$ et $b$ et de taux 1. On pose $S=X+Y$ et $B=\frac X{X+Y}$.
+
+1. Exprimer $X$ et $Y$ avec $S$ et $B$ ; calculer le jacobien.
+2. Montrer que $S$ et $B$ sont indépendantes, et reconnaître leurs lois.
+3. Deux clients arrivent l'un après l'autre selon un modèle de Poisson. Le second arrive à l'instant $S$. Quelle est la loi de la part de temps écoulée quand arrive le premier ?
+:::
+
+**Solution.**
+
+1. $x=bs$ et $y=(1-b)s$ : $J=\det\begin{pmatrix}s&b\\-s&1-b\end{pmatrix}=s$, dans l'ordre $(b,s)$.
+2. On remplace : $\frac1{\Gamma(a)\Gamma(b)}\,s^{a+b-1}e^{-s}\times\beta^{a-1}(1-\beta)^{b-1}$, où $\beta$ est la valeur de $B$. C'est un produit, sur un rectangle. $S$ suit la loi gamma de forme $a+b$, et $B$ la loi bêta de paramètres $a$ et $b$. On obtient au passage la constante de la loi bêta.
+3. $a=b=1$ : la loi uniforme. Sachant quand le second arrive, le premier a pu arriver n'importe quand avant.
+
+::: {#exr-tir}
+## Un point au hasard dans un disque
+
+On veut un point uniforme dans le disque de rayon 1. Un programmeur tire $R$ et $\Theta$ uniformes et indépendants, sur $[0,1]$ et $[0,2\pi[$.
+
+1. Quelle est la densité de $(X,Y)$ ainsi obtenue ? Que voit-on à l'écran ?
+2. Trouver la vraie loi de $R$ et corriger le programme.
+3. Quelle est la distance moyenne au centre ?
+:::
+
+**Solution.**
+
+1. La densité de $(R,\Theta)$ est $\frac1{2\pi}$ ; on divise par le jacobien $r$ : $\frac1{2\pi\sqrt{x^2+y^2}}$. Les points s'entassent au centre.
+2. $P(R\le r)=\frac{\pi r^2}\pi=r^2$. Il faut $R=\sqrt U$.
+3. $\int_0^1r\times2r\,dr=\frac23$.
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Les lois marginales déterminent la loi du couple.
+2. La loi du couple détermine les lois marginales.
+3. Si $f(x,y)=4xy$ sur $[0,1]^2$, $X$ et $Y$ sont indépendantes.
+4. Si $f$ est constante sur un triangle, $X$ et $Y$ sont indépendantes.
+5. La somme de deux uniformes indépendantes est uniforme.
+6. Si $X$ et $Y$ sont indépendantes, de loi $\mathcal N(0,1)$, $X-Y$ suit $\mathcal N(0,2)$.
+7. Le jacobien des coordonnées polaires est $r$.
+8. La copule de deux variables indépendantes est $C(u,v)=u+v$.
+
+**Corrigé.** 1. Faux : @fig-nuage3. 2. Vrai : on intègre. 3. Vrai : produit sur un carré. 4. Faux : le domaine les lie. 5. Faux : un triangle. 6. Vrai : les variances s'ajoutent. 7. Vrai. 8. Faux : $uv$.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Soit $f(x,y)=4xy$ sur $[0,1]^2$, et 0 ailleurs.
+
+1. Vérifier que $f$ est une densité et trouver les lois marginales. (6 points)
+2. Les variables sont-elles indépendantes ? Calculer $E(XY)$. (5 points)
+3. Calculer $P(Y<X)$ sans calcul d'intégrale. (3 points)
+4. Calculer $P(X+Y\le1)$. (6 points)
+
+**Corrigé.** 1. $4\times\frac12\times\frac12=1$ ; $f_X(x)=2x$ et $f_Y(y)=2y$. 2. Oui ; $\frac23\times\frac23=\frac49$. 3. $\frac12$ : les deux variables jouent le même rôle. 4. $\int_0^12x(1-x)^2dx=\frac16$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $(X,Y)$ a pour densité $f(x,y)=k\,e^{-2x-y}$ pour $x>0$ et $y>0$.
+
+1. Trouver $k$ et reconnaître les lois marginales. Sont-elles indépendantes ? (3 points)
+2. Calculer $P(X<Y)$. (2 points)
+3. Trouver la densité de $X+Y$, puis $P(X+Y>1)$. (3 points)
+
+**Exercice 2 (6 points).** $(X,Y)$ est uniforme sur le triangle $x>0$, $y>0$, $x+y<1$.
+
+1. Donner la densité jointe et la loi de $X$. (2 points)
+2. Les variables sont-elles indépendantes ? (2 points)
+3. Trouver la loi de $S=X+Y$. (2 points)
+
+**Exercice 3 (6 points).** $X$ et $Y$ sont indépendantes, de loi $\mathcal N(0,1)$. On pose $U=\frac{X+Y}{\sqrt2}$ et $V=\frac{X-Y}{\sqrt2}$.
+
+1. Trouver la densité de $(U,V)$ et conclure. (3 points)
+2. Calculer $P(X+Y>2)$. (2 points)
+3. Calculer $P(X^2+Y^2>4)$. (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $k=2$ ; exponentielles de paramètres 2 et 1 ; indépendantes. 2. $\frac23$. 3. $2\left(e^{-s}-e^{-2s}\right)$ ; $2e^{-1}-e^{-2}\approx0{,}600$.
+
+*Exercice 2.* 1. $f=2$ ; $f_X(x)=2(1-x)$ sur $[0,1]$. 2. Non : $P\left(X>\frac12,Y>\frac12\right)=0$. 3. $P(S\le s)=2\times\frac{s^2}2=s^2$ : densité $2s$ sur $[0,1]$.
+
+*Exercice 3.* 1. $x^2+y^2=u^2+v^2$ et $|J|=1$ : $\frac1{2\pi}e^{-(u^2+v^2)/2}$. $U$ et $V$ sont indépendantes, de loi $\mathcal N(0,1)$. 2. $P(U>\sqrt2)\approx0{,}079$. 3. $e^{-2}\approx0{,}135$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : où sont passés les points ? {.unnumbered}
+
+Une image, un texte ou un client sont décrits par des centaines de nombres : ce sont des points d'un espace de grande dimension $n$. Notre intuition vient du plan, et elle trompe. Soit $Z_1,\dots,Z_n$ indépendantes, de loi $\mathcal N(0,1)$, et $R=\sqrt{Z_1^2+\dots+Z_n^2}$ la distance du point à l'origine.
+
+1. Montrer que $R^2$ suit la loi gamma de forme $\frac n2$ et de taux $\frac12$. Donner $E(R^2)$ et $V(R^2)$.
+2. Avec l'inégalité de Bienaymé-Tchebychev, majorer $P\left(\left|\frac{R^2}n-1\right|>0{,}2\right)$ pour $n=1\,000$. Où sont les points ?
+3. La densité du vecteur est maximale à l'origine. N'est-ce pas contradictoire ?
+4. Une sphère de rayon $r$ a pour surface $S_nr^{n-1}$. En calculant la densité de $R$ de deux façons, montrer que $S_n=\frac{2\pi^{n/2}}{\Gamma(n/2)}$, puis que la boule de rayon 1 a pour volume $V_n=\frac{S_n}n$. Vérifier pour $n=2$ et $n=3$.
+5. Quelle part du cube $[-1,1]^n$ la boule occupe-t-elle pour $n=2$, $3$ et $10$ ?
+6. Soit $Z$ et $Z'$ deux points indépendants. Montrer que leur distance au carré, divisée par $2n$, est proche de 1. Quelle conséquence pour une méthode qui cherche les « plus proches voisins » ?
+
+**Corrigé.**
+
+1. $Z_i^2$ suit la loi gamma de forme $\frac12$ et de taux $\frac12$ ([proposition @prp-gamma]) ; on additionne les formes. $E(R^2)=n$ et $V(R^2)=\frac{n/2}{1/4}=2n$.
+2. $V\left(\frac{R^2}n\right)=\frac2n$, donc la probabilité est au plus $\frac2{1\,000\times0{,}04}=0{,}05$. Les points sont presque tous **près de la sphère** de rayon $\sqrt n\approx31{,}6$.
+3. Non. La densité est forte au centre, mais le centre a un volume infime. La probabilité est une densité **multipliée** par un volume : c'est le jacobien $r^{n-1}$ qui l'emporte.
+4. En intégrant sur la sphère : $(2\pi)^{-n/2}e^{-r^2/2}S_nr^{n-1}$. Par la question 1 et le changement de variable $r=\sqrt t$ : $\frac{2r}{2^{n/2}\Gamma(n/2)}r^{n-2}e^{-r^2/2}$. On égale. Volume : $\int_0^1S_nr^{n-1}dr=\frac{S_n}n$. Pour $n=2$ : $\pi$. Pour $n=3$ : $\Gamma\left(\frac32\right)=\frac{\sqrt\pi}2$, donc $V_3=\frac{4\pi}3$.
+5. $\frac{V_n}{2^n}$ : $0{,}785$, $0{,}524$ et $0{,}0025$. En dimension 10, le cube est presque tout entier dans ses coins.
+6. $\frac{Z_i-Z_i'}{\sqrt2}$ suit $\mathcal N(0,1)$ : on retrouve la question 2. Tous les points sont à peu près à la **même** distance les uns des autres ; le plus proche voisin n'est guère plus proche que le plus lointain. On parle de **fléau de la dimension**. Les méthodes d'apprentissage réussissent parce que les vraies données ne remplissent pas l'espace : elles restent près de surfaces de dimension plus faible.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+set.seed(1850)
+dimension <- c(2, 10, 100, 1000)
+etude <- sapply(dimension, function(n) {
+  z <- matrix(rnorm(500 * n), 500)                 # 500 points en dimension n
+  r <- sqrt(rowSums(z^2)); d <- as.matrix(dist(z)); diag(d) <- NA
+  proche <- apply(d, 1, min, na.rm = TRUE); loin <- apply(d, 1, max, na.rm = TRUE)
+  c(rayon_moyen = mean(r), racine_n = sqrt(n), ecart_type = sd(r), proche_sur_loin = mean(proche / loin),
+    boule_sur_cube = pi^(n / 2) / gamma(n / 2 + 1) / 2^n)
+})
+colnames(etude) <- paste0("n=", dimension); signif(etude, 3)
+#>                    n=2    n=10    n=100 n=1000
+#> rayon_moyen     1.2500 3.08000 9.90e+00 31.600
+#> racine_n        1.4100 3.16000 1.00e+01 31.600
+#> ecart_type      0.6730 0.70700 7.20e-01  0.719
+#> proche_sur_loin 0.0225 0.28200 6.86e-01  0.888
+#> boule_sur_cube  0.7850 0.00249 1.87e-70  0.000
+```
+
+L'écart-type du rayon ne grandit pas : il reste près de $0{,}7$, alors que le rayon passe de 1 à 32. En grande dimension, le hasard devient une **coquille**.
