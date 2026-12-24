@@ -1,0 +1,817 @@
+# Indices de prix {#sec-indices}
+
+À Alger, le kilo de viande de mouton valait en moyenne 501 dinars en 2001, et 2 500 dinars en novembre 2025 [@ons_nov2025]. Il a été multiplié par cinq. Sur presque la même période, le logement et ses charges n'ont même pas doublé.
+
+Alors, de combien « les prix » ont-ils augmenté ? L'Office national des statistiques (ONS) range les dépenses des ménages en huit groupes. Voici le niveau de chacun à Alger en septembre 2026, si l'on pose 100 pour l'année 2001.
+
+::: {#fig-groupes}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.68\linewidth,height=72mm,xmin=90,xmax=690,ymin=.4,ymax=8.6,xtick={100,200,300,400,500,600},ytick={1,...,8},yticklabels={Logement et charges,Éducation et loisirs,Meubles,Transports,Santé et hygiène,Habillement,Alimentation,Divers},xlabel={indice en septembre 2026 (2001 = 100)},tick label style={font=\sffamily\footnotesize}]
+\draw[orange2,line width=1.2pt](axis cs:310.04,.4)--(axis cs:310.04,8.6);
+\addplot[only marks,mark=*,mark size=3pt,bleu]coordinates{(178.64,1)(215.71,2)(228.42,3)(231.18,4)(252.98,5)(300.95,6)(331.37,7)(634.59,8)};
+\node[font=\small,orange2,anchor=west]at(axis cs:318,2){indice général : 310};
+\end{axis}
+\end{tikzpicture}
+```
+
+Huit groupes, huit réponses, de 179 à 635. L'indice général les résume en un seul nombre [@ons_sept2026].
+:::
+
+La réponse officielle est $310$ : les prix ont été multipliés par $3{,}1$. Ce nombre n'est la hausse d'aucun produit. C'est une **moyenne pondérée** de hausses. Tout dépend donc des poids, c'est-à-dire du **panier**. Ce chapitre montre comment on le choisit, ce que ce choix change, et comment passer d'un salaire en dinars à un pouvoir d'achat.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un prix}\\indice, base 100};
+\node[b](s) at (0,0){\textbf{Un panier}\\Laspeyres, Paasche};
+\node[b](r) at (5,0){\textbf{Fisher}\\le juste milieu};
+\node[b](m) at (5,-2.2){\textbf{Contributions}\\qui fait l'inflation ?};
+\node[b](p) at (0,-2.2){\textbf{Bases}\\changer, enchaîner};
+\node[b](t) at (-5,-2.2){\textbf{Réel et nominal}\\le pouvoir d'achat};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre : d'un seul prix au pouvoir d'achat.
+:::
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {.reperes titre="un siècle pour choisir un panier"}
+**1823.** Joseph Lowe étudie en Angleterre l'idée d'un panier fixe, dont on suit le coût d'année en année [@ilo_ipc].
+
+**1871.** Étienne Laspeyres garde le panier de l'année de départ. En **1874**, Hermann Paasche prend celui de l'année d'arrivée [@ilo_ipc]. Les deux formules figuraient déjà en 1871 dans un article de Moritz Wilhelm Drobisch, qui les avait rejetées [@auer2010].
+
+**1922.** Irving Fisher compare un grand nombre de formules dans *The Making of Index Numbers*. Celle qu'il nomme « idéale » porte aujourd'hui son nom [@fisher1922].
+:::
+
+```{=latex}
+\begin{portrait}{l’homme qui mesurait les prix}{IF}{\textbf{Irving Fisher}\\1867–1947\\[3pt]Yale}\tcblower
+```
+
+Irving Fisher reçoit à Yale le premier doctorat d'économie de l'université, préparé sous la direction d'un physicien et d'un sociologue. Il fonde un institut qui publie des indices de prix chaque semaine, de 1923 à 1936. James Tobin l'a appelé le plus grand expert de tous les temps en la matière [@carleton_fisher; @econlib_fisher]. Quelques jours avant le krach de 1929, il juge pourtant que les cours de la bourse ont atteint un plateau durable. Il a aussi défendu l'eugénisme, une idéologie aujourd'hui condamnée [@wiki_fisher].
+
+**Dans ce chapitre.** On lui doit un indice, une façon de juger les indices par des tests, et la distinction entre taux d'intérêt nominal et réel.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un seul prix {#sec-elementaire}
+
+::: {#def-indice}
+## Indice élémentaire
+
+Une grandeur vaut $p_0>0$ à la date 0 et $p_1$ à la date 1. Son **indice** à la date 1, **base 100** à la date 0, est
+$$I_{1/0}=100\times\frac{p_1}{p_0}.$$
+Le **taux de variation** est $\frac{p_1-p_0}{p_0}=\frac{I_{1/0}}{100}-1$.
+:::
+
+Pour le mouton, $100\times\frac{2\,500}{501{,}33}\approx499$. Le prix est multiplié par $4{,}99$, soit une hausse de 399 %.
+
+::: {#prp-elementaire}
+## Deux règles
+
+1. **Réversibilité.** $\dfrac{I_{0/1}}{100}=\dfrac1{I_{1/0}/100}$.
+2. **Enchaînement.** $\dfrac{I_{2/0}}{100}=\dfrac{I_{2/1}}{100}\times\dfrac{I_{1/0}}{100}$.
+:::
+
+::: {.proof}
+$\frac{p_0}{p_1}$ est l'inverse de $\frac{p_1}{p_0}$, et $\frac{p_2}{p_0}=\frac{p_2}{p_1}\times\frac{p_1}{p_0}$.
+:::
+
+::: {.attention titre="les pour cent ne s'ajoutent pas"}
+Une hausse de 25 % suivie d'une baisse de 25 % ne ramène pas au départ : $1{,}25\times0{,}75=0{,}9375$. Les taux successifs se **multiplient** sous la forme $1+t$. Et la moyenne de taux successifs est une moyenne **géométrique** (*Statistique descriptive I*, chapitre 3).
+
+Un écart entre deux indices se donne en **points**. De $281{,}67$ à $310{,}04$, l'indice gagne $28{,}37$ points, mais les prix montent de $10{,}07$ %.
+:::
+
+## Un panier {#sec-panier}
+
+### Quelles quantités garder ?
+
+Un ménage achète plusieurs biens. Pour le bien $i$, les prix sont $p_{i0}$ et $p_{i1}$, les quantités $q_{i0}$ et $q_{i1}$. Sa dépense change parce que les prix changent **et** parce que les quantités changent. Pour isoler les prix, on garde les quantités fixes. Lesquelles ?
+
+::: {#def-lpf}
+## Laspeyres, Paasche, Fisher
+
+Les indices de prix de Laspeyres, de Paasche et de Fisher sont, en rapports (à multiplier par 100) :
+$$L=\frac{\sum_ip_{i1}q_{i0}}{\sum_ip_{i0}q_{i0}},\qquad P=\frac{\sum_ip_{i1}q_{i1}}{\sum_ip_{i0}q_{i1}},\qquad F=\sqrt{L\,P}.$$
+:::
+
+$L$ répond à : « combien coûte aujourd'hui le panier **d'hier** ? » $P$ répond à : « combien aurait coûté hier le panier **d'aujourd'hui** ? » $F$ est leur moyenne géométrique.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exm-panier}
+## Trois biens
+
+Un ménage consomme trois biens (exemple construit, prix en dinars). Calculer $L$, $P$ et $F$.
+
+| Bien | $p_0$ | $q_0$ | $p_1$ | $q_1$ |
+|:--|:-:|:-:|:-:|:-:|
+| pain | 10 | 100 | 12 | 110 |
+| viande | 500 | 4 | 900 | 3 |
+| bus | 20 | 50 | 25 | 52 |
+:::
+
+**Résolution.** On calcule quatre dépenses.
+
+| Bien | $p_0q_0$ | $p_1q_0$ | $p_0q_1$ | $p_1q_1$ |
+|:--|:-:|:-:|:-:|:-:|
+| pain | 1 000 | 1 200 | 1 100 | 1 320 |
+| viande | 2 000 | 3 600 | 1 500 | 2 700 |
+| bus | 1 000 | 1 250 | 1 040 | 1 300 |
+| **somme** | **4 000** | **6 050** | **3 640** | **5 320** |
+
+$L=\frac{6\,050}{4\,000}=1{,}5125$, $P=\frac{5\,320}{3\,640}\approx1{,}4615$ et $F=\sqrt{1{,}5125\times1{,}4615}\approx1{,}4868$. En base 100 : $151{,}3$, $146{,}2$ et $148{,}7$. La viande a le plus augmenté, et le ménage en achète moins. Le panier d'hier, qui en contient plus, a donc renchéri davantage.
+
+### Des moyennes de hausses
+
+Un institut ne connaît pas les quantités de chaque ménage. Il connaît les **parts de budget**. Cela suffit.
+
+::: {#thm-moyennes}
+## Laspeyres et Paasche sont des moyennes
+
+Soit $w_{i0}=\frac{p_{i0}q_{i0}}{\sum_jp_{j0}q_{j0}}$ la part du bien $i$ dans la dépense de la date 0, et $w_{i1}$ sa part à la date 1. Alors
+$$L=\sum_iw_{i0}\,\frac{p_{i1}}{p_{i0}},\qquad P=\frac1{\displaystyle\sum_iw_{i1}\,\frac{p_{i0}}{p_{i1}}}.$$
+$L$ est la moyenne **arithmétique** des rapports de prix, pondérée par les parts de départ. $P$ est leur moyenne **harmonique**, pondérée par les parts d'arrivée.
+:::
+
+::: {.proof}
+$p_{i1}q_{i0}=p_{i0}q_{i0}\times\frac{p_{i1}}{p_{i0}}$ : on divise par $\sum p_{j0}q_{j0}$. De même, $p_{i0}q_{i1}=p_{i1}q_{i1}\times\frac{p_{i0}}{p_{i1}}$, d'où $\frac1P=\sum_iw_{i1}\frac{p_{i0}}{p_{i1}}$.
+:::
+
+Dans l'exemple, les parts de départ sont $0{,}25\,;0{,}5\,;0{,}25$ et les hausses $1{,}2\,;1{,}8\,;1{,}25$. On retrouve $L=0{,}25\times1{,}2+0{,}5\times1{,}8+0{,}25\times1{,}25=1{,}5125$.
+
+### L'indice de l'ONS, refait à la main
+
+L'ONS calcule son indice comme une moyenne arithmétique pondérée d'indices élémentaires [@ons_note2024]. L'année de base des poids est 2000, et la référence 100 est l'année 2001 [@ons_sept2026].
+
+::: {#exm-ons}
+## Septembre 2026
+
+Retrouver l'indice général d'Alger à partir des huit groupes.
+
+| Groupe | Poids | Oct. 2020 | Sept. 2025 | Sept. 2026 |
+|:--|:-:|:-:|:-:|:-:|
+| Alimentation et boissons non alcoolisées | 430,9 | 219,46 | 292,79 | 331,37 |
+| Habillement et chaussures | 74,5 | 221,77 | 291,91 | 300,95 |
+| Logement et charges | 92,9 | 164,53 | 176,05 | 178,64 |
+| Meubles et ameublement | 49,6 | 172,54 | 220,70 | 228,42 |
+| Santé et hygiène corporelle | 62,0 | 187,91 | 250,43 | 252,98 |
+| Transports et communication | 158,5 | 220,20 | 229,65 | 231,18 |
+| Éducation, culture, loisirs | 45,2 | 173,98 | 216,92 | 215,71 |
+| Divers | 86,4 | 306,47 | 517,69 | 634,59 |
+| **Ensemble (publié)** | **1 000** | **215,83** | **281,67** | **310,04** |
+
+: {tbl-colwidths="[44,12,14,15,15]"}
+:::
+
+**Résolution.** On multiplie chaque indice par son poids, et l'on divise par 1 000 : $0{,}4309\times331{,}37+0{,}0745\times300{,}95+\dots+0{,}0864\times634{,}59=310{,}04$. C'est exactement le nombre publié. Les deux autres colonnes redonnent aussi le leur [@ons_sept2025; @ba_oct2020].
+
+::: {.lecture titre="un indice « de type Laspeyres »"}
+Au sens strict, Laspeyres demande que les poids et la référence 100 portent sur la même date. Ici, les poids viennent de 2000 et la référence est 2001. L'écart est faible. Presque tous les instituts font de même, car il faut du temps pour dépouiller une enquête de consommation.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/ipc_alger.csv", fileEncoding = "UTF-8")
+dates <- c("sept2016", "oct2020", "sept2025", "sept2026")
+w <- d$poids / 1000
+ensemble <- colSums(w * d[dates])
+round(ensemble, 2)
+round(100 * (ensemble["sept2026"] / ensemble["sept2025"] - 1), 2)
+data.frame(poids = d$poids, part_2026 = round(1000 * w * d$sept2026 / ensemble["sept2026"], 1),
+           row.names = substr(d$groupe, 1, 12))
+#> sept2016  oct2020 sept2025 sept2026
+#>   186.37   215.83   281.67   310.04
+#> sept2026
+#>    10.07
+#>              poids part_2026
+#> Alimentation 430.9     460.5
+#> Habillement   74.5      72.3
+#> Logement et   92.9      53.5
+#> Meubles et a  49.6      36.5
+#> Santé et hyg  62.0      50.6
+#> Transports e 158.5     118.2
+#> Éducation cu  45.2      31.4
+#> Divers        86.4     176.8
+```
+
+La colonne `part_2026` donne les poids si le ménage achetait **toujours** les quantités de départ, aux prix de 2026. Le groupe Divers passe de 86 à 177 pour mille. Avec un panier fixe, ce qui augmente le plus pèse de plus en plus.
+
+## Laspeyres ou Paasche ? {#sec-comparer}
+
+### Pourquoi l'un dépasse l'autre
+
+Le lien est une **covariance**, celle du chapitre 2, pondérée par les parts de budget.
+
+::: {#thm-bortkiewicz}
+## L'écart entre les deux indices
+
+Soit $x_i=\frac{p_{i1}}{p_{i0}}$ les rapports de prix et $y_i=\frac{q_{i1}}{q_{i0}}$ les rapports de quantités. Soit $s_{xy}$ leur covariance, pondérée par les parts $w_{i0}$, et $L_Q=\sum_iw_{i0}y_i$. Alors
+$$P-L=\frac{s_{xy}}{L_Q}.$$
+Si les quantités reculent là où les prix montent le plus ($s_{xy}<0$), alors $P<L$.
+:::
+
+::: {.proof}
+La moyenne pondérée des $x_i$ est $L$, celle des $y_i$ est $L_Q=\frac{\sum p_{i0}q_{i1}}{\sum p_{i0}q_{i0}}$. Celle des produits est $\sum_iw_{i0}x_iy_i=\frac{\sum p_{i1}q_{i1}}{\sum p_{i0}q_{i0}}=P\,L_Q$. Donc $s_{xy}=P\,L_Q-L\,L_Q=L_Q(P-L)$.
+:::
+
+::: {#exm-ecart}
+## Les trois biens
+
+Vérifier la formule sur l'[exemple @exm-panier].
+:::
+
+**Résolution.** $x=(1{,}2\,;1{,}8\,;1{,}25)$, $y=(1{,}1\,;0{,}75\,;1{,}04)$, poids $(0{,}25\,;0{,}5\,;0{,}25)$. $L_Q=0{,}275+0{,}375+0{,}26=0{,}91$. Moyenne des produits : $0{,}25\times1{,}32+0{,}5\times1{,}35+0{,}25\times1{,}3=1{,}33$. $s_{xy}=1{,}33-1{,}5125\times0{,}91\approx-0{,}0464$. $\frac{-0{,}0464}{0{,}91}\approx-0{,}051$, et $P-L=1{,}4615-1{,}5125=-0{,}051$.
+
+Les consommateurs remplacent ce qui devient cher par ce qui l'est moins. C'est l'effet de **substitution**. Laspeyres l'ignore : il a tendance à **surestimer** la hausse du coût de la vie. Paasche a le défaut contraire.
+
+### Le verdict des tests
+
+Irving Fisher propose de juger une formule comme on juge un instrument : par des épreuves simples. On note $I_{1/0}$ un indice de prix en rapport, et $Q_{1/0}$ l'indice de quantités obtenu en échangeant les rôles des prix et des quantités.
+
+::: {#thm-fisher}
+## Deux tests
+
+1. **Réversibilité dans le temps** : $I_{1/0}\times I_{0/1}=1$.
+2. **Réversibilité des facteurs** : $I_{1/0}\times Q_{1/0}=V$, où $V=\frac{\sum p_{i1}q_{i1}}{\sum p_{i0}q_{i0}}$ est le rapport des dépenses.
+
+L'indice de Fisher vérifie les deux. Laspeyres et Paasche ne vérifient en général ni l'un ni l'autre. Mais on a toujours $L_{1/0}\times P_{0/1}=1$, et $L\times P_Q=P\times L_Q=V$.
+:::
+
+::: {.proof}
+On note $(ab)=\sum_ip_{ia}q_{ib}$. Alors $L_{1/0}=\frac{(10)}{(00)}$, $P_{1/0}=\frac{(11)}{(01)}$, et, en échangeant les dates, $P_{0/1}=\frac{(00)}{(10)}$ et $L_{0/1}=\frac{(01)}{(11)}$. Donc $L_{1/0}P_{0/1}=1$ et $P_{1/0}L_{0/1}=1$ ; le produit des deux donne $F_{1/0}^2F_{0/1}^2=1$. Pour les quantités, $L_Q=\frac{(01)}{(00)}$ et $P_Q=\frac{(11)}{(10)}$. Donc $L\,P_Q=\frac{(11)}{(00)}=V$ et $P\,L_Q=V$ ; le produit donne $(F\,F_Q)^2=V^2$.
+:::
+
+Dans l'exemple : $L\times P_Q=1{,}5125\times\frac{5\,320}{6\,050}=1{,}33=\frac{5\,320}{4\,000}$. La dépense a augmenté de 33 %, alors que les prix ont monté de près de 50 % : les quantités ont baissé.
+
+| | Laspeyres | Paasche | Fisher |
+|:--|:--|:--|:--|
+| Panier | celui du départ | celui de l'arrivée | les deux |
+| Données à recueillir | une enquête, puis les prix | une enquête à chaque date | une enquête à chaque date |
+| Substitution | ignorée | prise en compte à l'excès | compromis |
+| Se lit comme... | le coût d'un panier | le coût d'un panier | une moyenne |
+| Usage courant | indices des prix à la consommation | déflateurs de la comptabilité nationale | comparaisons, études |
+
+: {tbl-colwidths="[21,27,28,24]"}
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```python
+import numpy as np
+p0, q0 = np.array([10, 500, 20.]), np.array([100, 4, 50.])
+p1, q1 = np.array([12, 900, 25.]), np.array([110, 3, 52.])
+def indices(p0, q0, p1, q1):
+    L, P = (p1 @ q0) / (p0 @ q0), (p1 @ q1) / (p0 @ q1)
+    return L, P, np.sqrt(L * P)
+prix, retour, quantites = indices(p0, q0, p1, q1), indices(p1, q1, p0, q0), indices(q0, p0, q1, p1)
+V = (p1 @ q1) / (p0 @ q0)
+for nom, i, r, q in zip(("Laspeyres", "Paasche", "Fisher"), prix, retour, quantites):
+    print(f"{nom:<10} prix {i:.4f}   aller x retour {i * r:.4f}   prix x quantites {i * q:.4f}   (V = {V:.2f})")
+w, x, y = p0 * q0 / (p0 @ q0), p1 / p0, q1 / q0
+cov = w @ (x * y) - (w @ x) * (w @ y)
+print(f"P - L = {prix[1] - prix[0]:.4f}   covariance / L_Q = {cov / (w @ y):.4f}")
+#> Laspeyres  prix 1.5125   aller x retour 1.0349   prix x quantites 1.3764   (V = 1.33)
+#> Paasche    prix 1.4615   aller x retour 0.9663   prix x quantites 1.2852   (V = 1.33)
+#> Fisher     prix 1.4868   aller x retour 1.0000   prix x quantites 1.3300   (V = 1.33)
+#> P - L = -0.0510   covariance / L_Q = -0.0510
+```
+
+## Qui fait l'inflation ? {#sec-contributions}
+
+### Trois taux, tous justes
+
+Pour septembre 2026, l'ONS donne trois variations de l'indice général d'Alger [@ons_sept2026].
+
+| Comparaison | Taux | Question |
+|:--|:-:|:--|
+| septembre 2026 avec août 2026 | 0,91 % | que se passe-t-il en ce moment ? |
+| septembre 2026 avec septembre 2025 (**glissement annuel**) | 10,07 % | où en est-on, un an plus tard ? |
+| neuf premiers mois de 2026 avec neuf premiers mois de 2025 | 6,34 % | combien l'année a-t-elle coûté en plus ? |
+
+: {tbl-colwidths="[50,12,38]"}
+
+Les trois sont exacts. Un journal qui écrit « l'inflation est de 6 % » et un autre « de 10 % » peuvent avoir raison tous les deux. On demande toujours : **quelle période, comparée à quelle autre ?**
+
+### Les contributions
+
+::: {#prp-contribution}
+## Contribution à la hausse
+
+Pour un indice $I=\sum_iw_iI_i$, la **contribution** du groupe $i$ à la variation entre les dates $s$ et $t$ est
+$$c_i=\frac{w_i\,(I_{i,t}-I_{i,s})}{I_s}.$$
+La somme des contributions est le taux de variation de l'indice général.
+:::
+
+::: {.proof}
+$\sum_iw_i(I_{i,t}-I_{i,s})=I_t-I_s$ ; on divise par $I_s$.
+:::
+
+::: {#exm-divers}
+## Un petit poids, un grand effet
+
+Calculer la contribution de l'alimentation et celle du groupe Divers à la hausse de $10{,}07$ % entre septembre 2025 et septembre 2026.
+:::
+
+**Résolution.** Alimentation : $\frac{0{,}4309\times(331{,}37-292{,}79)}{281{,}67}\approx5{,}90$ points. Divers : $\frac{0{,}0864\times(634{,}59-517{,}69)}{281{,}67}\approx3{,}59$ points. À eux deux, $9{,}49$ points sur $10{,}07$. Le groupe Divers ne pèse que 9 % du panier et fait plus du tiers de la hausse.
+
+::: {#fig-contributions}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.72\linewidth,height=70mm,xbar,bar width=7pt,xmin=-.3,xmax=6.8,ymin=.4,ymax=8.6,xtick={0,2,4,6},ytick={1,...,8},yticklabels={Éducation et loisirs,Santé et hygiène,Transports,Logement et charges,Meubles,Habillement,Divers,Alimentation},xlabel={contribution (points de pourcentage)},tick label style={font=\sffamily\footnotesize},nodes near coords,every node near coord/.append style={anchor=west,xshift=2pt,font=\sffamily\footnotesize,encre,/pgf/number format/.cd,use comma,fixed,fixed zerofill,precision=2}]
+\addplot[fill=orange2,draw=none]coordinates{(-.02,1)(.06,2)(.09,3)(.09,4)(.14,5)(.24,6)(3.59,7)(5.90,8)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Alger, de septembre 2025 à septembre 2026. Les huit contributions s'ajoutent et donnent $10{,}07$ %, aux arrondis près.
+:::
+
+::: {.lecture titre="et l'inflation que je ressens ?"}
+Le panier de l'ONS est celui d'un ménage **moyen**, qui n'existe pas. Un ménage qui consacre 60 % de son budget de base à l'alimentation aurait connu, sur la même année, une hausse de $11{,}0$ %. Avec 25 %, elle serait de $9{,}0$ %. De plus, on remarque davantage les prix que l'on paie chaque jour que ceux que l'on paie une fois par an. Le problème de fin de chapitre fait ce calcul.
+:::
+
+## Changer de base, enchaîner {#sec-bases}
+
+### La règle de trois
+
+::: {#prp-base}
+## Changer de base
+
+Une série d'indices $I_t$ est en base 100 à la date 0. En base 100 à la date $s$, elle devient $I'_t=100\times\dfrac{I_t}{I_s}$. Les taux de variation ne changent pas.
+:::
+
+::: {.proof}
+$\frac{I'_t}{I'_u}=\frac{I_t}{I_u}$ pour toutes les dates $t$ et $u$.
+:::
+
+Si l'on prend octobre 2020 comme base, l'indice de septembre 2026 est $100\times\frac{310{,}04}{215{,}83}\approx143{,}7$. En six ans environ, les prix ont augmenté de 44 %.
+
+On peut ainsi **raccorder** deux séries de bases différentes, si elles ont au moins une date commune : on multiplie l'une des deux par le rapport des valeurs à cette date.
+
+### Vieillir ou enchaîner
+
+Un panier de 2000 ne contient ni téléphone intelligent, ni abonnement à Internet. Plus il vieillit, moins il ressemble à ce que l'on achète. Deux remèdes existent : refaire l'enquête tous les cinq ou dix ans, ou changer les poids **chaque année** et multiplier les indices.
+
+::: {#def-chaine}
+## Indice chaîné
+
+L'**indice chaîné** entre 0 et $T$ est le produit $I_{1/0}\times I_{2/1}\times\dots\times I_{T/T-1}$, où chaque maillon utilise des poids récents.
+:::
+
+Un indice à panier fixe compare deux dates **directement**. Un indice chaîné suit le **chemin**. Le résultat peut donc dépendre du chemin : si des prix montent puis reviennent à leur départ, l'indice chaîné peut ne pas revenir à 100 ([exercice @exr-derive]).
+
+::: {.attention titre="quatre limites d'un indice des prix"}
+**Substitution.** Le panier fixe ignore que l'on change ses achats.
+
+**Produits nouveaux.** Ils entrent tard, souvent après la baisse rapide de leurs premiers prix.
+
+**Qualité.** Un ordinateur au même prix, mais deux fois plus puissant, n'est pas le même produit.
+
+**Moyenne.** L'indice ne décrit ni les plus pauvres, ni les plus riches, ni une région précise. L'ONS publie d'ailleurs un indice d'Alger et un indice national.
+:::
+
+::: {.application titre="des prix récoltés par des programmes"}
+Des instituts relèvent aujourd'hui des prix sur les sites marchands et dans les données des caisses. Des modèles d'apprentissage classent les produits dans les bonnes rubriques d'après leur nom. Et pour corriger la qualité, on utilise le chapitre 3 : on régresse le logarithme du prix sur les caractéristiques (mémoire, taille, marque) et sur la date. Le coefficient de la date est la hausse de prix **à qualité égale**. C'est l'indice **hédonique**.
+:::
+
+## Du nominal au réel {#sec-reel}
+
+::: {#def-reel}
+## Valeur réelle
+
+Soit $V_t$ une valeur **nominale**, en dinars courants, et $I_t$ l'indice des prix, base 100 à la date 0. La **valeur réelle**, en dinars de la date 0, est $\dfrac{V_t}{I_t/100}$.
+:::
+
+::: {#prp-tauxreel}
+## Taux réel
+
+Si la valeur nominale augmente au taux $g$ et les prix au taux $\pi$, la valeur réelle augmente au taux
+$$\rho=\frac{1+g}{1+\pi}-1.$$
+Pour de petits taux, $\rho\approx g-\pi$.
+:::
+
+::: {.proof}
+$\frac{V_1/I_1}{V_0/I_0}=\frac{V_1/V_0}{I_1/I_0}$. De plus, $\rho=\frac{g-\pi}{1+\pi}$, proche de $g-\pi$ si $\pi$ est petit.
+:::
+
+La même formule relie taux d'intérêt nominal et réel : c'est l'**équation de Fisher**.
+
+::: {#exm-snmg}
+## Le salaire minimum
+
+Le salaire national minimum garanti (SNMG) est de 18 000 dinars par mois à partir de 2012, de 20 000 à partir de juin 2020 et de 24 000 à partir de janvier 2026 [@elwatan_snmg]. L'indice d'Alger vaut $186{,}37$ en septembre 2016 [@ons_sept2016], $215{,}83$ en octobre 2020, $281{,}67$ en septembre 2025 et $310{,}04$ en septembre 2026. Calculer le SNMG en dinars de 2001. Quand son pouvoir d'achat a-t-il augmenté ?
+:::
+
+**Résolution.**
+
+| Date | SNMG nominal | Indice | SNMG réel (dinars de 2001) |
+|:--|:-:|:-:|:-:|
+| septembre 2016 | 18 000 | 186,37 | 9 658 |
+| octobre 2020 | 20 000 | 215,83 | 9 267 |
+| septembre 2025 | 20 000 | 281,67 | 7 101 |
+| septembre 2026 | 24 000 | 310,04 | 7 741 |
+
+De 2016 à 2020, le salaire monte de 11 %, mais les prix de 16 % : le pouvoir d'achat recule malgré la hausse. De 2020 à 2025, le salaire ne bouge pas et perd 23 % de sa valeur réelle. En 2026, la hausse nominale de 20 % donne $\frac{1{,}2}{1{,}1007}-1\approx9{,}0$ % en termes réels par rapport à septembre 2025. Mais, d'octobre 2020 à septembre 2026, le bilan reste de $\frac{7\,741}{9\,267}-1\approx-16{,}5$ %.
+
+::: {#fig-snmg}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=62mm,ybar,bar width=20pt,xmin=.4,xmax=4.6,ymin=0,ymax=29000,xtick={1,2,3,4},xticklabels={sept. 2016,oct. 2020,sept. 2025,sept. 2026},ytick={0,10000,20000},yticklabels={0,{10 000},{20 000}},ylabel={dinars par mois},scaled y ticks=false,nodes near coords,every node near coord/.append style={font=\sffamily\footnotesize,encre,/pgf/number format/.cd,1000 sep={\,},fixed,precision=0},legend style={draw=none,fill=none,font=\sffamily\footnotesize,at={(.02,1.02)},anchor=north west,legend columns=2}]
+\addplot[fill=peche,draw=orange2]coordinates{(1,18000)(2,20000)(3,20000)(4,24000)};
+\addplot[fill=bleu,draw=bleu]coordinates{(1,9658)(2,9267)(3,7101)(4,7741)};
+\legend{nominal,réel (dinars de 2001)}
+\end{axis}
+\end{tikzpicture}
+```
+
+Le SNMG, en dinars courants et en dinars de 2001. Les prix sont ceux d'Alger.
+:::
+
+::: {.attention titre="ce que ce calcul ne dit pas"}
+Il utilise le panier moyen d'Alger, et non celui d'un ménage au salaire minimum. Il ignore les impôts, les primes, les prix subventionnés et les transferts. Il mesure le pouvoir d'achat d'un **montant légal**, et non le niveau de vie d'une personne.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+snmg <- c(sept2016 = 18000, oct2020 = 20000, sept2025 = 20000, sept2026 = 24000)
+indice <- c(186.37, 215.83, 281.67, 310.04)
+round(rbind(reel_2001 = snmg / indice * 100, dinars_2026 = snmg * 310.04 / indice))
+round(100 * (snmg[4] / snmg[2] / (indice[4] / indice[2]) - 1), 1)
+#>             sept2016 oct2020 sept2025 sept2026
+#> reel_2001       9658    9267     7101     7741
+#> dinars_2026    29944   28730    22014    24000
+#> sept2026
+#>    -16.5
+```
+
+La ligne `dinars_2026` exprime les mêmes montants en dinars de septembre 2026. Pour garder le pouvoir d'achat d'octobre 2020, il faudrait 28 730 dinars. Le choix de l'année de référence change les nombres, jamais les comparaisons.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Pour... | on... |
+|:--|:--|
+| suivre un seul prix | calcule $100\,p_1/p_0$ ([définition @def-indice]) |
+| cumuler des taux successifs | multiplie les $1+t$ ([proposition @prp-elementaire]) |
+| mesurer le coût d'un panier fixe | calcule Laspeyres, une moyenne pondérée des hausses ([théorème @thm-moyennes]) |
+| utiliser le panier d'arrivée | calcule Paasche, une moyenne harmonique ([théorème @thm-moyennes]) |
+| traiter les deux dates de la même façon | calcule Fisher, $\sqrt{LP}$ ([théorème @thm-fisher]) |
+| dire quel groupe fait la hausse | calcule les contributions ([proposition @prp-contribution]) |
+| changer d'année de référence | divise toute la série par l'indice de la nouvelle base ([proposition @prp-base]) |
+| mesurer un pouvoir d'achat | divise par l'indice des prix ([définition @def-reel]) |
+| obtenir un taux réel | calcule $\frac{1+g}{1+\pi}-1$ ([proposition @prp-tauxreel]) |
+
+: {tbl-colwidths="[40,60]"}
+
+::: {.retenir titre="trois questions devant un indice"}
+**Quel panier ?** Des poids de quelle année, de quels ménages. **Quelle base ?** 100 à quelle date. **Quelle comparaison ?** Un mois, un an, ou une moyenne d'année.
+:::
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer
+
+::: {#exr-inflation}
+## Quatre années d'inflation
+
+En Algérie, l'inflation annuelle moyenne a été d'environ $7{,}2$ % en 2021, $9{,}3$ % en 2022, $9{,}3$ % en 2023 et $4{,}0$ % en 2024 [@algerieauj_fmi].
+
+1. De combien les prix ont-ils augmenté entre 2020 et 2024 ?
+2. Calculer le taux annuel moyen.
+3. Pourquoi ne peut-on pas additionner les quatre taux ?
+:::
+
+**Solution.**
+
+1. $1{,}072\times1{,}093\times1{,}093\times1{,}040\approx1{,}332$ : une hausse de $33{,}2$ %.
+2. $1{,}332^{1/4}-1\approx7{,}4$ % : c'est une moyenne géométrique.
+3. La somme, $29{,}8$ %, oublie que chaque hausse s'applique à des prix déjà augmentés.
+
+::: {#exr-lpf}
+## Deux biens
+
+Prix $p_0=(20\,;50)$ et $p_1=(30\,;55)$ ; quantités $q_0=(30\,;8)$ et $q_1=(22\,;10)$ (exemple construit).
+
+1. Calculer $L$, $P$ et $F$.
+2. Vérifier que $L\times P_Q=V$.
+3. Pourquoi $P<L$ ?
+:::
+
+**Solution.**
+
+1. $(00)=1\,000$, $(10)=1\,340$, $(01)=940$, $(11)=1\,210$. $L=1{,}34$, $P\approx1{,}287$, $F\approx1{,}313$.
+2. $P_Q=\frac{1\,210}{1\,340}$ ; $L\,P_Q=\frac{1\,210}{1\,000}=1{,}21=V$.
+3. Le premier bien a le plus augmenté (50 % contre 10 %), et sa quantité a baissé : la covariance est négative.
+
+::: {#exr-parts}
+## Avec des parts de budget
+
+Un ménage consacre 45 % de son budget à la nourriture, 30 % au logement et 25 % au reste. Les prix montent de 12 %, 2 % et 6 % (exemple construit).
+
+1. Calculer l'indice de Laspeyres.
+2. Calculer les trois contributions.
+3. Un voisin a pour parts 20 %, 50 % et 30 %. Comparer.
+:::
+
+**Solution.**
+
+1. $0{,}45\times112+0{,}30\times102+0{,}25\times106=107{,}5$.
+2. $5{,}4\,;0{,}6\,;1{,}5$ points, de somme $7{,}5$.
+3. $2{,}4+1{,}0+1{,}8=5{,}2$ %. Dans la même ville et le même mois, leurs inflations diffèrent de $2{,}3$ points.
+
+::: {#exr-raccord}
+## Raccorder deux séries
+
+Une série en base 2010 donne 100 en 2010, 118 en 2013 et 125 en 2015. Une série en base 2015 donne 100 en 2015 et 121 en 2019 (exemple construit).
+
+1. Exprimer 2019 en base 2010.
+2. Exprimer 2013 en base 2015.
+3. Calculer le taux annuel moyen de 2010 à 2019.
+:::
+
+**Solution.**
+
+1. $121\times\frac{125}{100}=151{,}25$.
+2. $118\times\frac{100}{125}=94{,}4$.
+3. $1{,}5125^{1/9}-1\approx4{,}7$ %.
+
+### Interpréter
+
+::: {#exr-desinflation}
+## Trois mots proches
+
+L'inflation passe de 9 % à 4 %, puis à $-1$ % (exemple construit). Vrai ou faux ?
+
+1. « Quand l'inflation passe de 9 % à 4 %, les prix baissent. »
+2. « La deuxième année, on parle de désinflation. »
+3. « La troisième année, on parle de déflation. »
+4. « À la fin, les prix sont plus bas qu'au début. »
+:::
+
+**Solution.** On suppose que ces taux portent sur trois années successives.
+
+1. Faux : ils montent encore, moins vite.
+2. Vrai : la désinflation est une baisse du **taux**.
+3. Vrai : la déflation est une baisse du **niveau** des prix. Les économistes réservent souvent ce mot à une baisse durable.
+4. Faux : $1{,}09\times1{,}04\times0{,}99\approx1{,}122$.
+
+::: {#exr-epargne}
+## L'épargne qui fond
+
+Un livret rapporte 4 % par an, et l'inflation est de $9{,}3$ % (exemple construit).
+
+1. Calculer le taux réel exact, puis approché.
+2. De combien baisse le pouvoir d'achat de l'argent gardé à la maison ?
+3. Un étudiant répond $9{,}3$ % à la question 2. Où est l'erreur ?
+:::
+
+**Solution.**
+
+1. $\frac{1{,}04}{1{,}093}-1\approx-4{,}8$ % ; approché : $-5{,}3$ %.
+2. $1-\frac1{1{,}093}\approx8{,}5$ %.
+3. Si les prix sont multipliés par $1{,}093$, le pouvoir d'achat est **divisé** par $1{,}093$. Avec une inflation de 100 %, on perdrait la moitié, et non la totalité.
+
+::: {#exr-moyen}
+## Le prix moyen qui ment
+
+Un marché vend de la viande locale à 2 000 dinars le kilo et de la viande importée à 1 000. En janvier, on vend 10 kilos de chaque. En juin, aux mêmes prix, on vend 5 kilos de locale et 15 d'importée (exemple construit).
+
+1. Calculer le prix moyen du kilo vendu en janvier et en juin.
+2. Calculer les indices de Laspeyres et de Paasche.
+3. Conclure.
+:::
+
+**Solution.**
+
+1. 1 500, puis $\frac{10\,000+15\,000}{20}=1\,250$ : une « baisse » de 17 %.
+2. $L=P=1$ : aucun prix n'a changé.
+3. Le prix moyen mélange les prix et la composition des ventes. C'est le paradoxe de Simpson du chapitre 1. Voilà pourquoi on fixe un panier.
+
+::: {#exr-snmg2}
+## Indexer un salaire
+
+Un salaire est de 40 000 dinars en octobre 2020. On utilise les indices d'Alger du chapitre.
+
+1. Quel salaire donnerait le même pouvoir d'achat en septembre 2026 ?
+2. L'employé gagne 52 000 dinars en septembre 2026. Calculer sa variation réelle.
+3. On indexe chaque année le salaire sur l'inflation **de l'année passée**. Le pouvoir d'achat est-il protégé en cours d'année ?
+:::
+
+**Solution.**
+
+1. $40\,000\times\frac{310{,}04}{215{,}83}\approx57\,460$ dinars.
+2. $\frac{1{,}30}{1{,}4365}-1\approx-9{,}5$ %.
+3. Non : entre deux révisions, les prix avancent et le salaire réel baisse. La perte est d'autant plus forte que l'inflation accélère.
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Notion | Ce que l'on gagne |
+|:--|:--|:--|
+| [-@exr-derive] | Chaînage | Un indice qui ne revient pas à 100 |
+| [-@exr-carli] | Indices élémentaires | Pourquoi préférer la moyenne géométrique |
+| [-@exr-vie] | Théorie du consommateur | Laspeyres majore le coût de la vie |
+| [-@exr-deflateur] | Comptabilité nationale | Croissance nominale et réelle |
+| [-@exr-poidsmobiles] | Pondérations | Les poids qui bougent sans enquête |
+
+: {tbl-colwidths="[14,32,54]"}
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-derive}
+## La dérive d'un indice chaîné
+
+Deux biens, trois dates. Prix : $(1,1)$, $(2,1)$, $(1,1)$. Quantités : $(10,10)$, $(5,20)$, $(10,10)$.
+
+1. Calculer l'indice de Laspeyres direct entre les dates 0 et 2.
+2. Calculer l'indice de Laspeyres chaîné.
+3. Même question avec Paasche, puis avec Fisher.
+:::
+
+**Solution.**
+
+1. 1 : les prix sont revenus au départ.
+2. $L_{1/0}=\frac{30}{20}=1{,}5$ et $L_{2/1}=\frac{25}{30}$. Le produit est $1{,}25$ : l'indice annonce 25 % de hausse alors que rien n'a changé.
+3. Paasche : $\frac{30}{25}\times\frac{20}{30}=0{,}8$. Fisher : $\sqrt{1{,}25\times0{,}8}=1$. C'est vrai ici car la date 2 est identique à la date 0 : $F_{2/1}=F_{0/1}=\frac1{F_{1/0}}$.
+
+::: {#exr-carli}
+## Avant les poids
+
+Pour un même produit, on relève $n$ prix dans $n$ boutiques, sans poids. Soit $x_i=\frac{p_{i1}}{p_{i0}}$. Carli propose la moyenne arithmétique $C$ des $x_i$ ; Jevons, leur moyenne géométrique $J$.
+
+1. Montrer que $J_{1/0}\times J_{0/1}=1$.
+2. Montrer que $C_{1/0}\times C_{0/1}\ge1$, et dire quand il y a égalité.
+3. Application : un prix passe de 100 à 200, l'autre de 200 à 100.
+:::
+
+**Solution.**
+
+1. La moyenne géométrique des inverses est l'inverse de la moyenne géométrique.
+2. $C_{0/1}$ est la moyenne des $\frac1{x_i}$, soit $\frac1H$, où $H$ est la moyenne harmonique des $x_i$. Or $C_{1/0}\ge H$. Égalité si et seulement si tous les $x_i$ sont égaux.
+3. $C=\frac{2+0{,}5}2=1{,}25$ dans les deux sens ; $J=1$. L'indice de Carli voit une hausse à l'aller **et** au retour : il est biaisé vers le haut.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vie}
+## Le vrai coût de la vie
+
+À la date 0, un consommateur choisit le panier $q_0$ aux prix $p_0$. Aux prix $p_1$, soit $D$ la dépense **minimale** qui lui donne la même satisfaction que $q_0$. L'indice du coût de la vie est $K=\frac D{\sum p_{i0}q_{i0}}$.
+
+1. Montrer que $D\le\sum p_{i1}q_{i0}$.
+2. En déduire que $K\le L$.
+3. On augmente un salaire exactement comme l'indice de Laspeyres. Que devient la satisfaction du consommateur ?
+:::
+
+**Solution.**
+
+1. Le panier $q_0$ donne, par définition, la même satisfaction ; il coûte $\sum p_{i1}q_{i0}$. Le minimum ne peut pas dépasser ce coût.
+2. On divise par $\sum p_{i0}q_{i0}$, qui est bien la dépense minimale à la date 0, si le consommateur choisit au mieux.
+3. Il peut toujours acheter $q_0$, et peut-être mieux : elle ne baisse pas. Ce raisonnement suppose des goûts et une qualité inchangés.
+
+::: {#exr-deflateur}
+## Le déflateur
+
+Le PIB nominal d'un pays augmente de 12 %. Le **déflateur**, indice de Paasche des prix de la production, augmente de 8 % (exemple construit).
+
+1. Calculer la croissance réelle.
+2. Montrer que, si le déflateur est un indice de Paasche, l'indice de volume obtenu est un indice de Laspeyres des quantités.
+3. Dans un pays pétrolier, pourquoi le déflateur du PIB et l'indice des prix à la consommation peuvent-ils beaucoup différer ?
+:::
+
+**Solution.**
+
+1. $\frac{1{,}12}{1{,}08}-1\approx3{,}7$ %.
+2. $\frac VP=L_Q$, d'après le [théorème @thm-fisher].
+3. Le déflateur contient le prix du pétrole exporté, que les ménages n'achètent pas ; l'indice à la consommation contient des biens importés, qui ne sont pas dans le PIB.
+
+::: {#exr-poidsmobiles}
+## Des poids qui bougent seuls
+
+Un indice à panier fixe vaut $I_t=\sum_iw_iI_{i,t}$. On pose $w_i(s)=\frac{w_iI_{i,s}}{I_s}$.
+
+1. Montrer que $\sum_iw_i(s)=1$ et que $\frac{I_t}{I_s}=\sum_iw_i(s)\frac{I_{i,t}}{I_{i,s}}$.
+2. Calculer $w_i(s)$ pour l'alimentation et le groupe Divers d'Alger en septembre 2025.
+3. En déduire une autre lecture des contributions.
+:::
+
+**Solution.**
+
+1. $\sum_iw_iI_{i,s}=I_s$. Et $w_i(s)\frac{I_{i,t}}{I_{i,s}}=\frac{w_iI_{i,t}}{I_s}$, de somme $\frac{I_t}{I_s}$.
+2. $\frac{0{,}4309\times292{,}79}{281{,}67}\approx44{,}8$ % et $\frac{0{,}0864\times517{,}69}{281{,}67}\approx15{,}9$ %.
+3. La contribution est le poids **actualisé** fois le taux du groupe : pour Divers, $15{,}9$ % $\times\,22{,}58$ % $\approx3{,}59$ points.
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une ligne. (2,5 points par question.)
+
+1. Une hausse de 10 % suivie d'une baisse de 10 % ramène au prix de départ.
+2. L'indice de Laspeyres est une moyenne arithmétique des hausses de prix.
+3. Si l'indice passe de 200 à 210, les prix ont augmenté de 10 %.
+4. Si toutes les hausses de prix sont égales, Laspeyres et Paasche sont égaux.
+5. L'indice de Fisher est toujours compris entre Laspeyres et Paasche.
+6. Changer la base d'une série change les taux de variation.
+7. Si l'inflation baisse, les prix baissent.
+8. Si mon salaire et les prix augmentent de 5 %, mon pouvoir d'achat ne change pas.
+
+**Corrigé.** 1. Faux : $1{,}1\times0{,}9=0{,}99$. 2. Vrai, pondérée par les parts de départ. 3. Faux : 10 points, soit 5 %. 4. Vrai : toute moyenne de nombres égaux est ce nombre. 5. Vrai : c'est leur moyenne géométrique. 6. Faux : [proposition @prp-base]. 7. Faux : ils montent moins vite. 8. Vrai : $\frac{1{,}05}{1{,}05}=1$.
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On donne $p_0=(5\,;10)$, $q_0=(20\,;10)$, $p_1=(8\,;12)$ et $q_1=(15\,;12)$.
+
+1. Calculer les quatre dépenses. (4 points)
+2. Calculer $L$, $P$ et $F$. (8 points)
+3. Retrouver $L$ à partir des parts de budget. (4 points)
+4. De combien la dépense a-t-elle augmenté ? En déduire l'indice de quantités de Paasche. (4 points)
+
+**Corrigé.** 1. $(00)=200$, $(10)=280$, $(01)=195$, $(11)=264$. 2. $L=1{,}40$, $P\approx1{,}354$, $F\approx1{,}377$. 3. Parts $0{,}5$ et $0{,}5$ ; hausses $1{,}6$ et $1{,}2$ ; moyenne $1{,}40$. 4. $V=1{,}32$ : 32 % ; $P_Q=\frac V L\approx0{,}943$.
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** On donne $p_0=(20\,;50\,;100)$, $q_0=(50\,;20\,;10)$, $p_1=(30\,;60\,;110)$ et $q_1=(40\,;22\,;11)$.
+
+1. Calculer $L$, $P$ et $F$. (4 points)
+2. Calculer la contribution de chaque bien à la hausse mesurée par Laspeyres. (2 points)
+3. Expliquer, sans calcul nouveau, pourquoi $P<L$. (2 points)
+
+**Exercice 2 (6 points).**
+
+1. Démontrer que $L_{1/0}\times P_{0/1}=1$. (2 points)
+2. En déduire que l'indice de Fisher est réversible dans le temps. (2 points)
+3. Démontrer que $F\times F_Q=V$. (2 points)
+
+**Exercice 3 (6 points).** Un salaire passe de 30 000 à 36 000 dinars pendant que l'indice des prix passe de 140 à 175.
+
+1. Calculer les deux salaires réels et la variation réelle. (3 points)
+2. Quel salaire aurait maintenu le pouvoir d'achat ? (1 point)
+3. L'employeur annonce « 20 % d'augmentation ». Répondre en trois lignes. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $(00)=3\,000$, $(10)=3\,800$, $(01)=3\,000$, $(11)=3\,730$. $L\approx1{,}267$, $P\approx1{,}243$, $F\approx1{,}255$. 2. Parts égales à $\frac13$ : $\frac{50}3\approx16{,}7$, $\frac{20}3\approx6{,}7$ et $\frac{10}3\approx3{,}3$ points, de somme $26{,}7$. 3. Le premier bien a le plus augmenté et c'est le seul dont la quantité baisse : la covariance entre hausses de prix et de quantités est négative.
+
+*Exercice 2.* Voir le [théorème @thm-fisher].
+
+*Exercice 3.* 1. $\frac{30\,000}{1{,}40}\approx21\,429$ et $\frac{36\,000}{1{,}75}\approx20\,571$ : $-4{,}0$ %. 2. $30\,000\times\frac{175}{140}=37\,500$. 3. C'est exact en dinars courants. Mais les prix ont augmenté de 25 %. Le salarié achète donc 4 % de moins qu'avant.
+
+### Problème : quelle inflation, et pour qui ? {.unnumbered}
+
+On utilise les données d'Alger de l'[exemple @exm-ons], entre septembre 2025 et septembre 2026.
+
+1. Un ménage a des poids de base $v_i$, de somme 1. Montrer que son inflation est $\pi=\sum_iv_i(s)\,\pi_i$, où $\pi_i$ est la hausse du groupe $i$ et $v_i(s)=\frac{v_iI_{i,s}}{\sum_jv_jI_{j,s}}$.
+2. L'alimentation a un poids de base $a$, et les sept autres groupes se partagent $1-a$ dans les proportions officielles. Hors alimentation, l'indice passe de $273{,}25$ à $293{,}89$. Écrire l'inflation $\pi(a)$. La calculer pour $a=0{,}60$ et $a=0{,}25$.
+3. La fonction $\pi(a)$ est-elle croissante ? Que faudrait-il pour qu'elle soit constante ?
+4. Deux ménages dépensent 20 000 et 80 000 dinars par mois, avec 60 % et 25 % de nourriture. Calculer la part de la nourriture dans la dépense **totale**, puis la moyenne simple des deux parts. Laquelle ressemble aux poids officiels ? Quel ménage pèse le plus dans un indice national ?
+5. Un parlement veut indexer les pensions les plus basses. Quel indice lui conseiller ?
+
+**Corrigé.**
+
+1. C'est l'[exercice @exr-poidsmobiles], avec $v_i$ au lieu de $w_i$ : $1+\pi=\sum_iv_i(s)(1+\pi_i)$, et $\sum_iv_i(s)=1$.
+2. $1+\pi(a)=\dfrac{331{,}37\,a+293{,}89\,(1-a)}{292{,}79\,a+273{,}25\,(1-a)}$. $\pi(0{,}60)=\frac{316{,}38}{284{,}97}-1\approx11{,}0$ % ; $\pi(0{,}25)=\frac{303{,}26}{278{,}14}-1\approx9{,}0$ %.
+3. Oui : augmenter $a$ augmente le poids actualisé de l'alimentation, dont la hausse ($13{,}2$ %) dépasse celle du reste ($7{,}6$ %). Elle serait constante si les deux hausses étaient égales. Une année où l'alimentation baisse, l'ordre des ménages se renverse.
+4. $\frac{12\,000+20\,000}{100\,000}=32$ % ; moyenne simple $42{,}5$ %. Les poids officiels viennent de la dépense totale : c'est la première. Le ménage aisé y compte quatre fois plus que l'autre. On parle d'indice **ploutocratique**, par opposition à un indice **démocratique**, où chaque ménage compte pour un.
+5. Un indice calculé avec le panier des retraités modestes, à publier à côté de l'indice général, et non à sa place.
+
+```r
+d <- read.csv("donnees/ipc_alger.csv", fileEncoding = "UTF-8")
+w <- d$poids / 1000
+inflation <- function(a, s, t) {
+  v <- c(a, w[-1] * (1 - a) / sum(w[-1]))
+  100 * (sum(v * d[[t]]) / sum(v * d[[s]]) - 1)
+}
+parts <- c(0.25, 0.4309, 0.60)
+tableau <- rbind(sept2025_sept2026 = sapply(parts, inflation, "sept2025", "sept2026"),
+                 oct2020_sept2025  = sapply(parts, inflation, "oct2020", "sept2025"))
+colnames(tableau) <- paste0("alim_", 100 * parts, "%")
+round(tableau, 2)
+#>                   alim_25% alim_43.09% alim_60%
+#> sept2025_sept2026     9.03       10.07    11.02
+#> oct2020_sept2025     29.57       30.51    31.38
+```
+
+L'indice officiel est la colonne du milieu. Il n'est ni faux, ni celui de tout le monde.
