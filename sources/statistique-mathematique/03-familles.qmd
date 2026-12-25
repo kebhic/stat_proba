@@ -1,0 +1,865 @@
+# Familles exponentielles {#sec-familles}
+
+Au XIX^e^ siècle, un astronome suisse, Rudolf Wolf, lance un dé. Il recommence 20 000 fois, et note tout [données reprises dans @rau1998, d'après Edwin Jaynes].
+
+| Face | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| Nombre de fois | 3 246 | 3 449 | 2 897 | 2 841 | 3 635 | 3 932 |
+
+Avec un dé parfait, on attendrait 3 333 fois chaque face, à une centaine près. Le 6 sort bien trop souvent, le 3 et le 4 bien trop peu. Le dé est faussé. Mais **comment** ?
+
+On pourrait répondre par six proportions. C'est exact, et cela n'explique rien. Jaynes regarde le dé en physicien. Chaque point est un creux : la face 6 en a perdu plus de matière que la face 1. Le centre de gravité est décalé, et cela agit en proportion du **nombre de points**. Ensuite, il est difficile de tailler un cube parfait : une dimension peut être un peu trop longue. Si c'est celle qui sépare le 3 du 4, ces deux faces sortent **moins**.
+
+Deux défauts, deux nombres à mesurer : la moyenne des points, et la part des 3 et des 4. Existe-t-il un modèle qui utilise ces deux nombres, et rien d'autre ?
+
+::: {#fig-wolf}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=66mm,xmin=.5,xmax=6.5,ymin=.13,ymax=.21,xtick={1,...,6},ytick={.14,.16,.18,.20},xlabel={face},ylabel={proportion}]
+\addplot[encre,line width=.8pt,densely dashed]coordinates{(.6,.16667)(6.4,.16667)};
+\addplot[gray,line width=1.2pt,mark=o,mark size=2pt]coordinates{(1,0.15294)(2,0.15818)(3,0.16361)(4,0.16922)(5,0.17502)(6,0.18103)};
+\addplot[orange2,line width=1.5pt,mark=square*,mark size=2pt]coordinates{(1,0.16433)(2,0.16963)(3,0.14117)(4,0.14573)(5,0.18656)(6,0.19258)};
+\addplot[only marks,mark=*,mark size=2.8pt,encre]coordinates{(1,.1623)(2,.17245)(3,.14485)(4,.14205)(5,.18175)(6,.1966)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le dé de Wolf, 20 000 lancers. Points noirs : les proportions observées. Tirets : un dé parfait. Gris : le modèle qui ne connaît que la moyenne des points. Orange : le modèle qui connaît aussi la part des 3 et des 4.
+:::
+
+La courbe orange suit les points. Elle n'a que deux paramètres. Et elle n'est pas choisie au hasard : dès que l'on décide **quels nombres comptent**, la forme suit. C'est une **famille exponentielle**.
+
+Les lois normale, de Poisson, binomiale, gamma sont de cette espèce. La régression logistique et le *softmax* des réseaux de neurones aussi. *Modèles linéaires généralisés* en utilisait une version à un paramètre. Voici la théorie complète.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une forme commune}\\$e^{\eta'T(x)-A(\eta)}$};
+\node[b](s) at (0,0){\textbf{La fonction $A$}\\elle contient les moments};
+\node[b](r) at (5,0){\textbf{Estimer}\\égaler deux moyennes};
+\node[b](m) at (5,-2.2){\textbf{Pythagore}\\décomposer un écart};
+\node[b](p) at (0,-2.2){\textbf{Entropie maximale}\\ne rien ajouter};
+\node[b](t) at (-5,-2.2){\textbf{Bayes, softmax}\\deux usages};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule fonction, $A$, fait presque tout le travail.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="de la physique à l'intelligence artificielle"}
+**1935-1936.** Darmois, Koopman et Pitman découvrent que les modèles qui se résument bien ont tous la même forme [@koopman1936; @pitman1936].
+
+**1940.** Edwards Deming et Frederick Stephan ajustent un tableau à de nouveaux totaux, lignes puis colonnes [@demingstephan1940].
+
+**1948.** Claude Shannon mesure l'incertitude d'une loi : l'**entropie** [@shannon1948].
+
+**1957.** Edwin Jaynes choisit la loi d'entropie maximale. Il retrouve ainsi les lois de la physique statistique [@jaynes1957].
+
+**1975.** Imre Csiszár donne à ces calculs une géométrie, avec un théorème de Pythagore [@csiszar1975].
+
+**1979.** Persi Diaconis et Donald Ylvisaker étudient les lois a priori qui vont avec [@diaconisylvisaker1979].
+
+**2008.** Martin Wainwright et Michael Jordan en font le langage commun des modèles graphiques et de l'apprentissage [@wainwrightjordan2008].
+:::
+
+```{=latex}
+\begin{portrait}{le refus encadré}{EJ}{\textbf{Edwin Jaynes}\\1922–1998\\[3pt]Iowa, Princeton,\\Saint-Louis}\tcblower
+```
+
+Edwin Jaynes naît dans l'Iowa. Son père, chirurgien, meurt très tôt. Il laisse une grande bibliothèque et un piano ; le fils songe à devenir concertiste. Il choisit la physique, travaille aux radars pendant la guerre, puis soutient sa thèse avec Eugene Wigner. En 1957, il affirme que la physique statistique est un cas d'inférence : on raisonne avec une information incomplète. Un rapporteur critique l'article, qui paraît quand même. Jaynes encadre le rapport, et le garde au mur de son bureau plus de quarante ans [@bretthorst_jaynes].
+
+**Dans ce chapitre.** Son principe d'entropie maximale, et son analyse du dé de Wolf.
+
+```{=latex}
+\end{portrait}
+```
+
+## Une forme commune {#sec-forme3}
+
+::: {#def-famille3}
+## Famille exponentielle
+
+Une famille de lois est **exponentielle** si sa densité, ou sa probabilité, s'écrit
+$$p_\eta(x)=h(x)\,\exp\big(\eta'T(x)-A(\eta)\big).$$
+$T(x)\in\mathbb R^k$ est la **statistique naturelle**, $\eta\in\mathbb R^k$ le **paramètre naturel**, et $h(x)\ge0$ une fonction sans paramètre.
+:::
+
+Le rôle de $A(\eta)$ est de donner un total de 1 :
+$$A(\eta)=\ln\sum_xh(x)\,e^{\eta'T(x)}\qquad\text{(une intégrale si $x$ est continu).}$$
+L'ensemble des $\eta$ où $A(\eta)$ est finie s'appelle l'**espace naturel**. Le paramètre et les données ne se rencontrent qu'en un seul endroit, le produit $\eta'T(x)$.
+
+*À la main, trois lois.*
+
+- **Bernoulli.** $p^x(1-p)^{1-x}=\exp\left(x\ln\frac p{1-p}+\ln(1-p)\right)$. Donc $T=x$, $\eta=\ln\frac p{1-p}$, le logit, et $A(\eta)=\ln(1+e^\eta)$.
+- **Poisson.** $\frac{e^{-\lambda}\lambda^x}{x!}=\frac1{x!}\exp(x\ln\lambda-\lambda)$. Donc $T=x$, $\eta=\ln\lambda$, $A(\eta)=e^\eta$.
+- **Gamma**, de densité $\frac{b^a}{\Gamma(a)}x^{a-1}e^{-bx}$. Donc $T=(\ln x,\,x)$ et $\eta=(a-1,\,-b)$.
+
+| Loi | $T(x)$ | $\eta$ | $A(\eta)$ |
+|:--|:-:|:-:|:--|
+| Bernoulli $(p)$ | $x$ | $\ln\frac p{1-p}$ | $\ln(1+e^\eta)$ |
+| Poisson $(\lambda)$ | $x$ | $\ln\lambda$ | $e^\eta$ |
+| exponentielle $(\lambda)$ | $x$ | $-\lambda$ | $-\ln(-\eta)$ |
+| normale $(\mu,1)$ | $x$ | $\mu$ | $\eta^2/2$ |
+| normale $(\mu,\sigma^2)$ | $x,\ x^2$ | $\frac\mu{\sigma^2},\ -\frac1{2\sigma^2}$ | $-\frac{\eta_1^2}{4\eta_2}-\frac12\ln(-2\eta_2)$ |
+| gamma $(a,b)$ | $\ln x,\ x$ | $a-1,\ -b$ | $\ln\Gamma(\eta_1+1)-(\eta_1+1)\ln(-\eta_2)$ |
+
+: {tbl-colwidths="[23,14,22,41]"}
+
+Le dé de Wolf entre dans ce cadre, avec $h=1$ et $T(x)=(x,\ \mathbf 1_{x\in\{3,4\}})$ :
+$$p_\eta(x)=\exp\big(\eta_1x+\eta_2\mathbf 1_{x\in\{3,4\}}-A(\eta)\big).$$
+Si $\eta=(0,0)$, le dé est parfait.
+
+::: {#prp-somme3}
+## Les échantillons
+
+Si $X_1,\dots,X_n$ sont indépendantes, de loi $p_\eta$, leur loi jointe est encore une famille exponentielle, de même $\eta$, de statistique $\sum T(X_i)$ et de fonction $nA(\eta)$. La somme $\sum T(X_i)$ est donc exhaustive.
+:::
+
+::: {.proof}
+Le produit des densités est $\prod h(x_i)\cdot\exp\big(\eta'\sum T(x_i)-nA(\eta)\big)$. On conclut par le [théorème @thm-factorisation].
+:::
+
+**Ce qui n'en est pas.** La loi uniforme sur $[0,\theta]$ : l'ensemble des valeurs possibles dépend de $\theta$, alors que $h(x)$ ne le peut pas. La loi de Cauchy, celle de Student : leur densité n'a pas la bonne forme. Les mélanges de lois non plus, en général.
+
+## Une fonction qui contient tout {#sec-cumulants3}
+
+::: {#thm-moments3}
+## Dériver, c'est calculer des moyennes
+
+À l'intérieur de l'espace naturel,
+$$\nabla A(\eta)=\mathbb E_\eta\big(T(X)\big),\qquad\nabla^2A(\eta)=\mathrm{Cov}_\eta\big(T(X)\big).$$
+La fonction $A$ est donc **convexe**.
+:::
+
+::: {.proof}
+On écrit $e^{A(\eta)}=\sum h(x)e^{\eta'T(x)}$. On admet que l'on peut dériver sous la somme ou l'intégrale. Une dérivation par rapport à $\eta_j$ donne $\partial_jA\;e^{A}=\sum T_jh\,e^{\eta'T}$, soit $\partial_jA=\mathbb E(T_j)$. Une seconde, par rapport à $\eta_l$, donne $(\partial_{jl}A+\partial_jA\,\partial_lA)\,e^A=\sum T_jT_l\,h\,e^{\eta'T}$, soit $\partial_{jl}A=\mathbb E(T_jT_l)-\mathbb E(T_j)\mathbb E(T_l)$. Une matrice de covariance est positive : $A$ est convexe.
+:::
+
+*À la main.* Poisson : $A=e^\eta$, donc $A'=A''=e^\eta=\lambda$. La moyenne et la variance sont égales, sans aucune somme à calculer. Bernoulli : $A'=\frac{e^\eta}{1+e^\eta}=p$, et $A''=p(1-p)$. Loi exponentielle : $A=-\ln(-\eta)$, donc $A'=-\frac1\eta=\frac1\lambda$ et $A''=\frac1{\eta^2}=\frac1{\lambda^2}$.
+
+Remarquez $A'(\eta)=\frac{e^\eta}{1+e^\eta}$ : c'est la **fonction logistique** des neurones. Elle n'a pas été inventée pour eux. C'est la dérivée de $A$ pour la loi de Bernoulli.
+
+Chaque loi a ainsi deux adresses : le paramètre naturel $\eta$, et la **moyenne** $\mu=\nabla A(\eta)$. Si aucune combinaison des composantes de $T$ n'est constante, $\nabla^2A$ est inversible, et l'on passe de l'une à l'autre sans ambiguïté.
+
+::: {.attention titre="redondance et identifiabilité"}
+Pour un dé, prenons six statistiques, une par face. Leur somme vaut toujours 1. Ajouter une constante à tous les $\eta_j$ ne change alors rien à la loi : $\eta$ n'est pas identifiable ([chapitre @sec-modeles]). On fixe l'un des $\eta_j$ à 0, ou l'on accepte la redondance. C'est ce que fait un réseau avec son *softmax*.
+:::
+
+## Estimer : égaler deux moyennes {#sec-estimer3}
+
+::: {#thm-mv3}
+## Le maximum de vraisemblance
+
+On suppose l'espace naturel ouvert et $\nabla^2A$ inversible. Soit $\bar T=\frac1n\sum T(x_i)$. L'estimateur du maximum de vraisemblance $\hat\eta$, s'il existe, est **unique**. C'est la solution de
+$$\mathbb E_{\hat\eta}(T)=\bar T.$$
+:::
+
+::: {.proof}
+La log-vraisemblance est, à une constante près, $n\big(\eta'\bar T-A(\eta)\big)$. Son gradient est $n\big(\bar T-\nabla A(\eta)\big)$, et sa matrice des dérivées secondes $-n\nabla^2A(\eta)$, définie négative. La fonction est strictement concave : elle a au plus un maximum, et il se trouve là où le gradient s'annule. On conclut avec $\nabla A=\mathbb E(T)$.
+:::
+
+La règle est d'une grande simplicité : **choisir la loi dont les moyennes théoriques sont les moyennes observées.** Pas de faux sommet, pas de mauvais point de départ. C'est aussi pourquoi les algorithmes de *Modèles linéaires généralisés* étaient si sûrs.
+
+*À la main.* Un appareil donne 1, 2 ou 3. La moyenne observée est $2{,}2$. On prend $T(x)=x$. Posons $u=e^\eta$. Les probabilités sont proportionnelles à $1,\ u,\ u^2$, et il faut
+$$\frac{1+2u+3u^2}{1+u+u^2}=2{,}2,\qquad\text{soit}\qquad0{,}8u^2-0{,}2u-1{,}2=0.$$
+Donc $u=1{,}356$, et les probabilités sont $0{,}238$, $0{,}323$, $0{,}438$. La moyenne est bien $0{,}238+2\times0{,}323+3\times0{,}438=2{,}2$.
+
+Avec plus de statistiques, on utilise la méthode de Newton. À chaque pas, on corrige $\eta$ par $\big[\nabla^2A(\eta)\big]^{-1}\big(\bar T-\nabla A(\eta)\big)$. Et la précision vient en prime : pour $n$ grand, $\hat\eta$ est à peu près normal, de covariance $\frac1n\big[\nabla^2A(\eta)\big]^{-1}$ (le chapitre 5 le démontrera).
+
+::: {.attention titre="quand il n'existe pas"}
+Dix clients sur dix renouvellent leur contrat. $\bar T=1$, mais $\mathbb E_\eta(X)=\frac{e^\eta}{1+e^\eta}$ est toujours inférieur à 1. L'estimateur s'enfuit vers $+\infty$. En général, il existe si et seulement si $\bar T$ est à l'**intérieur** de l'ensemble convexe des moyennes possibles. *(Admis, voir @barndorffnielsen1978.)* C'est la séparation parfaite de la régression logistique.
+:::
+
+## Un théorème de Pythagore {#sec-pythagore3}
+
+La divergence de Kullback, $K(f,g)=\sum f\ln\frac fg$, mesure l'écart entre deux lois ([définition @def-kl]). Ce n'est pas une distance : elle n'est pas symétrique. Dans une famille exponentielle, elle se comporte pourtant comme un **carré** de distance.
+
+::: {#thm-pythagore3}
+## Pythagore
+
+Soit $f$ une loi quelconque, par exemple les proportions observées. Soit $\hat p$ la loi de la famille qui a les mêmes moyennes : $\mathbb E_{\hat p}(T)=\mathbb E_f(T)$. Alors, pour toute loi $q$ de la famille,
+$$K(f,q)=K(f,\hat p)+K(\hat p,q),$$
+si ces quantités sont finies.
+:::
+
+::: {.proof}
+On a $K(f,q)-K(f,\hat p)=\mathbb E_f\left(\ln\frac{\hat p}q\right)$. Comme $\hat p$ et $q$ sont dans la famille, $\ln\frac{\hat p(x)}{q(x)}=(\hat\eta-\eta_q)'T(x)-A(\hat\eta)+A(\eta_q)$. Cette fonction ne dépend de $x$ que par $T(x)$. Or $T$ a la même moyenne sous $f$ et sous $\hat p$. On peut donc remplacer $\mathbb E_f$ par $\mathbb E_{\hat p}$ : on obtient $K(\hat p,q)$.
+:::
+
+::: {#fig-pyth}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},font=\small]
+\draw[orange2,line width=1.4pt](-4.6,-.7)..controls(-2,.25)and(1.4,.15)..(5,-.6);
+\draw[bleu,line width=1.1pt,densely dashed](.35,-.95)--(.35,2.9);
+\fill[encre](.35,2.25)circle(2pt)node[right=2pt]{$f$ : les données};
+\fill[orange2](.35,.05)circle(2.4pt);\node[below right] at (.35,.02){$\hat p$};
+\fill[encre](-3.4,-.26)circle(2pt);\node at (-3.1,-.95){$q$ : le dé parfait};
+\draw[encre,line width=.7pt](.35,2.25)--(-3.4,-.26);
+\node[anchor=east]at(-1.75,1.25){$K(f,q)$};
+\node[anchor=west,bleu]at(.4,1.2){$K(f,\hat p)$};
+\node[orange2!80!black]at(-1.2,-.42){$K(\hat p,q)$};
+\node[anchor=west]at(3.1,-.95){la famille};
+\node[anchor=west,bleu]at(.45,2.75){toutes les lois de mêmes moyennes};
+\end{tikzpicture}
+```
+
+Les lois qui ont les mêmes moyennes que les données (en tirets) rencontrent la famille (en orange) « à angle droit », en $\hat p$.
+:::
+
+On lit deux résultats sur ce dessin. Dans la famille, $\hat p$ est la loi la plus **proche** des données : c'est le maximum de vraisemblance. Et, parmi toutes les lois de mêmes moyennes, $\hat p$ est la plus proche de $q$ : nous y revenons à la section suivante.
+
+En statistique, $2n\,K(f,\hat p)$ est la **déviance**. Pour le dé de Wolf, le dé parfait a une déviance de 270,8. Le modèle à deux nombres la coupe en deux morceaux :
+$$\underbrace{270{,}8}_{\text{données – dé parfait}}=\underbrace{9{,}4}_{\text{données – modèle}}+\underbrace{261{,}4}_{\text{modèle – dé parfait}}.$$
+Deux paramètres expliquent 97 % de l'écart. Le programme fait ce calcul, avec Newton écrit en trois lignes.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+N <- c(3246, 3449, 2897, 2841, 3635, 3932); n <- sum(N); f <- N / n; face <- 1:6
+K <- function(f, g) sum(f * log(f / g))
+newton <- function(T) {                       # T : une ligne par face
+  eta <- rep(0, ncol(T)); cible <- colSums(T * f)
+  for (pas in 1:20) {
+    p <- exp(drop(T %*% eta)); p <- p / sum(p)
+    moyenne <- colSums(T * p)
+    V <- crossprod(T * sqrt(p)) - moyenne %o% moyenne      # derivee seconde de A
+    eta <- eta + solve(V, cible - moyenne)
+  }
+  list(eta = eta, erreur = sqrt(diag(solve(V)) / n), p = p)
+}
+points <- face; milieu <- as.numeric(face %in% 3:4); parfait <- rep(1/6, 6)
+m <- list(points = newton(cbind(points)), milieu = newton(cbind(milieu)),
+          les_deux = newton(cbind(points, milieu)))
+t(sapply(m, function(z) { d <- 2 * n * K(f, z$p); ddl <- 5 - length(z$eta)
+  round(c(deviance = d, ddl = ddl, valeur_p = pchisq(d, ddl, lower.tail = FALSE)), 3) }))
+round(with(m$les_deux, rbind(eta, erreur)), 4)
+rbind(observe = N, modele = round(n * m$les_deux$p))
+# Pythagore : les deux nombres doivent etre egaux
+p <- m$les_deux$p
+round(2 * n * c(direct = K(f, parfait), somme = K(f, p) + K(p, parfait)), 3)
+#>          deviance ddl valeur_p
+#> points    204.485   4    0.000
+#> milieu     71.711   4    0.000
+#> les_deux    9.380   3    0.025
+#>        points  milieu
+#> eta    0.0317 -0.2153
+#> erreur 0.0040  0.0156
+#>         [,1] [,2] [,3] [,4] [,5] [,6]
+#> observe 3246 3449 2897 2841 3635 3932
+#> modele  3287 3393 2823 2915 3731 3852
+#>  direct   somme
+#> 270.769 270.769
+```
+
+Chaque point de plus multiplie la chance d'une face par $e^{0{,}0317}=1{,}03$. Être un 3 ou un 4 la multiplie par $e^{-0{,}215}=0{,}81$. Ces deux effets sont minuscules, mais 20 000 lancers les voient très bien : ils valent 8 et 14 fois leur erreur type.
+
+Le modèle est-il parfait ? Non : la valeur-p est de 0,025. Il reste peut-être un troisième petit défaut. Mais les modèles à un seul nombre, eux, sont écrasés.
+
+## Ne rien ajouter : l'entropie maximale {#sec-entropie3}
+
+Voici le problème que Jaynes posait à ses étudiants. Un dé a une moyenne de $4{,}5$ au lieu de $3{,}5$. On ne sait **rien d'autre**. Quelle probabilité donner à chaque face ?
+
+Une infinité de lois ont cette moyenne. Par exemple, une moitié de 3 et une moitié de 6. Mais ce serait affirmer que le 4 ne sort jamais, et rien ne le dit. Jaynes propose de choisir la loi **la plus incertaine** parmi celles qui respectent l'information.
+
+::: {#def-entropie3}
+## Entropie
+
+L'entropie d'une loi sur un ensemble fini est $H(p)=-\sum_xp(x)\ln p(x)$, avec $0\ln0=0$. Elle est maximale, égale à $\ln m$, pour la loi uniforme sur $m$ valeurs.
+:::
+
+::: {#thm-maxent3}
+## Entropie maximale
+
+Parmi toutes les lois sur un ensemble fini qui vérifient $\mathbb E(T)=\tau$, s'il existe une loi de la famille exponentielle $\hat p(x)=e^{\hat\eta'T(x)-A(\hat\eta)}$ qui la vérifie, elle a la plus grande entropie, et elle est la seule.
+:::
+
+::: {.proof}
+Soit $q$ la loi uniforme sur les $m$ valeurs : c'est la loi $\eta=0$ de la famille. Pour toute loi $f$, $K(f,q)=\sum f\ln f+\ln m=\ln m-H(f)$. Si $\mathbb E_f(T)=\tau$, le théorème de Pythagore donne $K(f,q)=K(f,\hat p)+K(\hat p,q)$, c'est-à-dire
+$$H(f)=H(\hat p)-K(f,\hat p)\le H(\hat p),$$
+avec égalité seulement si $f=\hat p$.
+:::
+
+Pour le dé de moyenne $4{,}5$, on résout $\sum xe^{\eta x}/\sum e^{\eta x}=4{,}5$. On trouve $e^\eta=1{,}449$, et les probabilités
+$$0{,}054\qquad0{,}079\qquad0{,}114\qquad0{,}165\qquad0{,}240\qquad0{,}347.$$
+
+Le même raisonnement, avec des densités, retrouve des lois connues. *(Admis.)*
+
+| Ce que l'on sait | Loi d'entropie maximale |
+|:--|:--|
+| des bornes $[a,b]$ | uniforme |
+| une valeur positive, sa moyenne | exponentielle |
+| la moyenne et la variance | normale |
+| une valeur positive, sa moyenne et celle de $\ln x$ | gamma |
+| une valeur positive, moyenne et variance de $\ln x$ | log-normale |
+
+: {tbl-colwidths="[58,42]"}
+
+Choisir une famille exponentielle, c'est choisir **quelles moyennes comptent**, sans rien de plus.
+
+::: {.attention titre="l'ignorance n'est pas une preuve"}
+Pour le dé de Wolf, la moyenne est 3,598. Si l'on ne connaissait qu'elle, l'entropie maximale annoncerait que le 4 sort **plus** souvent que le 1. C'est faux : il sort beaucoup moins. Le principe est prudent avec l'information **donnée** ; il ne sait pas ce qui manque. Et, pour des variables continues, le résultat dépend de l'échelle choisie, $x$ ou $\ln x$.
+:::
+
+### Salaires : quelles moyennes garder ?
+
+Revenons aux 534 salaires du [chapitre @sec-exhaustivite]. Trois choix de $T$ donnent trois familles : $x$ seul (exponentielle), $(\ln x,x)$ (gamma), $(\ln x,\ln^2x)$ (log-normale).
+
+*À la main, la loi gamma.* Les moyennes observées sont $\bar x=9{,}024$ et $\overline{\ln x}=2{,}0592$. On sait que $\mathbb E(X)=\frac ab$ et $\mathbb E(\ln X)=\psi(a)-\ln b$, où $\psi$ est la dérivée de $\ln\Gamma$. En éliminant $b$, il reste une équation en $a$ :
+$$\ln a-\psi(a)=\ln\bar x-\overline{\ln x}=2{,}1999-2{,}0592=0{,}1407.$$
+Une approximation connue, avec $s=0{,}1407$, donne
+$$a\approx\frac{3-s+\sqrt{(s-3)^2+24s}}{12s}=3{,}706.$$
+Quelques pas de Newton donnent $a=3{,}712$ et $b=\frac a{\bar x}=0{,}411$.
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+
+```python
+import csv, numpy as np
+from scipy import stats
+from scipy.special import digamma, polygamma
+with open("donnees/salaires.csv") as f:
+    x = np.array([float(r["salaire"]) for r in csv.DictReader(f)])
+l = np.log(x); s = np.log(x.mean()) - l.mean()
+# loi gamma : egaler les moyennes de ln x et de x
+a = (3 - s + np.sqrt((s - 3) ** 2 + 24 * s)) / (12 * s)
+print("depart :", round(a, 4))
+for _ in range(5):
+    a -= (np.log(a) - digamma(a) - s) / (1 / a - polygamma(1, a))
+b = a / x.mean()
+print("gamma  : a =", round(a, 4), " b =", round(b, 4))
+print("moyennes du modele :", round(a / b, 4), round(digamma(a) - np.log(b), 4),
+      "  observees :", round(x.mean(), 4), round(l.mean(), 4))
+lois = {"exponentielle": stats.expon(scale=x.mean()),
+        "gamma        ": stats.gamma(a, scale=1 / b),
+        "log-normale  ": stats.lognorm(l.std(), scale=np.exp(l.mean()))}
+print("               log-vrais.  P(X>5)  P(X>20)")
+for nom, loi in lois.items():
+    print(nom, f"{loi.logpdf(x).sum():11.1f} {loi.sf(5):8.3f} {loi.sf(20):8.3f}")
+print("observe       ", " " * 10, f"{(x > 5).mean():8.3f} {(x > 20).mean():8.3f}")
+#> depart : 3.7064
+#> gamma  : a = 3.7119  b = 0.4113
+#> moyennes du modele : 9.0241 2.0592   observees : 9.0241 2.0592
+#>                log-vrais.  P(X>5)  P(X>20)
+#> exponentielle     -1708.7    0.575    0.109
+#> gamma             -1531.0    0.804    0.027
+#> log-normale       -1515.5    0.803    0.038
+#> observe                      0.766    0.045
+```
+
+Les moyennes du modèle gamma sont bien celles des données : c'est la définition même de l'ajustement. La loi log-normale a pourtant une vraisemblance nettement plus forte, avec le même nombre de paramètres. Pour ces salaires, les moyennes utiles sont celles du **logarithme** et de son carré. Mais elle prévoit encore un peu trop peu de salaires supérieurs à 20 dollars.
+
+## Deux propriétés de plus {#sec-proprietes3}
+
+::: {#thm-complet3}
+## Complétude
+
+Si l'ensemble des $\eta$ contient un ouvert de $\mathbb R^k$, la statistique $\sum T(X_i)$ est exhaustive et **complète**. *(Admis.)*
+:::
+
+L'idée : si $\sum_t\varphi(t)\,g(t)\,e^{\eta't}=0$ pour tout $\eta$ d'un ouvert, une transformée de Laplace est nulle, donc $\varphi=0$. Nous l'avions vu à la main pour la loi binomiale. Conséquence immédiate, par le [théorème @thm-lehmannscheffe] : dans une telle famille, **tout estimateur sans biais fonction de $\sum T(X_i)$ est le meilleur**. La moyenne et la variance $s^2$ d'un échantillon normal, par exemple.
+
+La condition sur l'ouvert compte. Le modèle $\mathcal N(\theta,\theta^2)$ a deux statistiques, mais un seul paramètre : $\eta$ parcourt une **courbe** dans le plan. On parle de famille **courbe** [@efron1975]. Le résumé n'est plus complet (voir l'[exercice @exr-courbe3]).
+
+::: {#thm-conjuguee3}
+## Des lois a priori sur mesure
+
+Prenons pour $\eta$ une loi a priori de densité proportionnelle à $\exp\big(\nu'\eta-\kappa A(\eta)\big)$. Alors la loi a posteriori a la même forme, avec
+$$\nu\to\nu+\sum T(x_i),\qquad\kappa\to\kappa+n.$$
+:::
+
+::: {.proof}
+On multiplie par la vraisemblance, proportionnelle à $\exp\big(\eta'\sum T(x_i)-nA(\eta)\big)$. Les exposants s'ajoutent.
+:::
+
+On dit que ces lois sont **conjuguées**. Leur lecture est parlante : l'a priori équivaut à $\kappa$ observations imaginaires, de total $\nu$. Et la moyenne a posteriori de $\mu=\nabla A(\eta)$ est, dans les cas réguliers [@diaconisylvisaker1979],
+$$\mathbb E(\mu\mid x)=\frac{\nu+\sum T(x_i)}{\kappa+n}.$$
+
+*À la main.* Un site reçoit des commandes selon une loi de Poisson. On croit à 2 commandes par jour, et cette croyance vaut 5 jours d'observation : $\kappa=5$, $\nu=10$. On observe 35 commandes en 10 jours. La moyenne a posteriori est $\frac{10+35}{5+10}=3$. Les données disaient $3{,}5$ ; l'a priori a retenu l'estimation.
+
+::: {.application titre="une même forme, trois métiers"}
+**En intelligence artificielle.** La dernière couche d'un classifieur reçoit $m$ scores $\eta_1,\dots,\eta_m$, et donne $p_k=e^{\eta_k}/\sum_je^{\eta_j}$. C'est la famille exponentielle de l'indicatrice de la classe, et $A(\eta)=\ln\sum e^{\eta_j}$. Le gradient de la perte d'entropie croisée est donc $\nabla A(\eta)-T(y)$, soit **« ce que le modèle prévoit, moins ce qui est arrivé »**. La fonction est convexe dans les scores. Elle ne l'est plus dans les poids des couches profondes.
+
+**En finance.** On part d'un scénario historique $q$, et l'on veut que le rendement moyen soit $r$. On prend $q(x)e^{\eta x-A(\eta)}$ : la loi la plus proche de $q$ qui a la bonne moyenne. Les actuaires parlent de transformée d'Esscher.
+
+**En Algérie.** Un tableau entrées-sorties coûte cher à établir. Entre deux tableaux, on connaît seulement les nouveaux totaux des lignes et des colonnes. La méthode **RAS** ajuste l'ancien tableau. C'est exactement une minimisation de $K$ : le problème de fin de chapitre le montre.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Question | Réponse |
+|:--|:--|
+| est-ce une famille exponentielle ? | écrire $h(x)\,e^{\eta'T(x)-A(\eta)}$ ; support fixe |
+| moyenne et covariance de $T$ | $\nabla A(\eta)$ et $\nabla^2A(\eta)$ |
+| maximum de vraisemblance | résoudre $\mathbb E_\eta(T)=\bar T$, par Newton |
+| erreurs types de $\hat\eta$ | racines de la diagonale de $\frac1n[\nabla^2A]^{-1}$ |
+| ajouter une statistique : utile ? | baisse de $2nK(f,\hat p)$, comparée à un $\chi^2$ |
+| ne connaître que des moyennes | entropie maximale |
+| partir d'une loi $q$, imposer des moyennes | $q(x)\,e^{\eta'T(x)-A(\eta)}$ |
+| loi a priori commode | conjuguée : $\nu+\sum T$, $\kappa+n$ |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="choisir T, le reste suit"}
+**1.** Une famille exponentielle est déterminée par les nombres que l'on décide de regarder. **2.** Dériver $A$ donne les moyennes, puis les covariances. **3.** Estimer, c'est égaler moyennes théoriques et moyennes observées. **4.** La solution est unique, si elle existe. **5.** À moyennes fixées, c'est la loi qui en dit le moins. **6.** Un mauvais $T$ donne un mauvais modèle : regarder les données avant de choisir.
+:::
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+::: {#exr-forme3}
+## Mettre en forme
+
+Donner $T$, $\eta$ et $A(\eta)$, ou dire que c'est impossible.
+
+1. Loi géométrique : $\mathbb P(X=k)=p(1-p)^{k-1}$, $k\ge1$.
+2. Loi de Pareto, de densité $\alpha x^{-\alpha-1}$, $x\ge1$.
+3. Loi uniforme sur $[0,\theta]$.
+4. Loi binomiale $\mathcal B(N,p)$, avec $N$ connu.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $T=k$, $\eta=\ln(1-p)<0$, $A=\ln\frac{1-p}p=\eta-\ln(1-e^\eta)$. 2. $T=\ln x$, $\eta=-\alpha$, $h=\frac1x$, $A=-\ln(-\eta)$. 3. Impossible : le support dépend de $\theta$. 4. $T=x$, $\eta=\ln\frac p{1-p}$, $h=\binom Nx$, $A=N\ln(1+e^\eta)$.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-geometrique3}
+## Deux dérivées
+
+On reprend la loi géométrique, avec $A(\eta)=\eta-\ln(1-e^\eta)$.
+
+1. Calculer la moyenne et la variance de $X$ en dérivant.
+2. Les exprimer avec $p$.
+3. On observe en moyenne 4 essais avant le succès, celui-ci compris. Estimer $p$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $A'=1+\frac{e^\eta}{1-e^\eta}=\frac1{1-e^\eta}$ et $A''=\frac{e^\eta}{(1-e^\eta)^2}$.
+2. Comme $e^\eta=1-p$ : moyenne $\frac1p$, variance $\frac{1-p}{p^2}$.
+3. $\frac1p=4$, donc $\hat p=0{,}25$.
+
+Aucune série n'a été calculée.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-notes3}
+## Trois notes
+
+Des clients donnent 1, 2 ou 3 étoiles. La moyenne publiée est $2{,}5$. Rien d'autre n'est publié.
+
+1. Écrire l'équation d'entropie maximale, avec $u=e^\eta$. La résoudre.
+2. En déduire les trois probabilités.
+3. En réalité, 25 % des clients ont mis 1, et 75 % ont mis 3. Est-ce compatible ? Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1+2u+3u^2=2{,}5(1+u+u^2)$, soit $u^2-u-3=0$ et $u=\frac{1+\sqrt{13}}2=2{,}303$.
+2. Proportionnelles à $1$, $2{,}303$, $5{,}303$ : $0{,}116$, $0{,}268$, $0{,}616$.
+3. Oui : $0{,}25+3\times0{,}75=2{,}5$. Les avis sont très partagés, ce que la moyenne cache.
+
+L'entropie maximale suppose l'absence d'information, pas l'absence de surprise.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-klpoisson3}
+## Entre deux lois de Poisson
+
+1. Montrer que, dans une famille exponentielle, $K(p_1,p_2)=A(\eta_2)-A(\eta_1)-(\eta_2-\eta_1)'\mu_1$, où $\mu_1=\nabla A(\eta_1)$.
+2. L'appliquer aux lois de Poisson de moyennes 2 et 3, dans les deux sens.
+3. Interpréter la formule par un dessin de $A$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln\frac{p_1}{p_2}=(\eta_1-\eta_2)'T-A(\eta_1)+A(\eta_2)$ ; on prend la moyenne sous $p_1$.
+2. $3-2-2\ln1{,}5=0{,}189$, et $2-3+3\ln1{,}5=0{,}216$.
+3. C'est l'écart entre $A$ et sa **tangente** en $\eta_1$, mesuré en $\eta_2$. Il est positif car $A$ est convexe.
+
+On parle de divergence de Bregman.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-scenario3}
+## Repondérer des scénarios
+
+Une banque a trois scénarios de rendement : $-10\,\%$, $0$, $+10\,\%$, de probabilités $0{,}25$, $0{,}5$, $0{,}25$. Elle veut une moyenne de $2\,\%$, en changeant le moins possible les probabilités, au sens de $K$.
+
+1. Donner la forme de la nouvelle loi, avec $u=e^{0{,}1\eta}$.
+2. Montrer que la condition s'écrit $\frac{u-1}{u+1}=0{,}2$. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Proportionnelle à $\frac{0{,}25}u,\ 0{,}5,\ 0{,}25u$.
+2. La moyenne vaut $0{,}1\,\frac{0{,}25(u-1/u)}{0{,}25/u+0{,}5+0{,}25u}=0{,}1\,\frac{u^2-1}{(u+1)^2}=0{,}1\,\frac{u-1}{u+1}$. Donc $u=1{,}5$. Les poids $0{,}1667$, $0{,}5$, $0{,}375$, divisés par leur somme, donnent $0{,}16$, $0{,}48$, $0{,}36$.
+
+Vérification : $0{,}1\times(0{,}36-0{,}16)=0{,}02$.
+:::
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-temperature3}
+## « Baissez la température »
+
+Un modèle de langage donne à trois mots les scores 2, 1 et 0. On divise les scores par une **température** $\tau$ avant le *softmax*. Voici les probabilités.
+
+| $\tau$ | mot 1 | mot 2 | mot 3 |
+|:-:|:-:|:-:|:-:|
+| 0,5 | 0,867 | 0,117 | 0,016 |
+| 1 | 0,665 | 0,245 | 0,090 |
+| 2 | 0,506 | 0,307 | 0,186 |
+
+1. Que devient la loi quand $\tau\to0$ ? Quand $\tau\to\infty$ ?
+2. Comment varie l'entropie ? Quel lien avec la physique ?
+3. « À basse température, le modèle dit la vérité. » Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Toute la probabilité va au mot 1 ; puis la loi devient uniforme.
+2. Elle augmente avec $\tau$, de 0 à $\ln3$. C'est la loi de Boltzmann : les scores jouent le rôle d'énergies, au signe près.
+3. Non. À basse température, le modèle répète son mot préféré. S'il se trompe, il se trompe toujours de la même façon.
+
+La température règle la variété, pas l'exactitude.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tousoui3}
+## « 40 clients sur 40 »
+
+Quarante clients sur quarante ont renouvelé. Un logiciel estime le logit à $26{,}6$, avec une erreur type de $56\,000$, et déclare l'effet « non significatif ».
+
+1. D'où viennent ces nombres ?
+2. Que peut-on dire de la probabilité $p$ de renouveler ?
+3. Que donne un a priori qui vaut deux clients imaginaires, un oui et un non ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'estimateur n'existe pas : $\bar T=1$ est au bord. Le logiciel s'est arrêté en chemin vers l'infini. Ces nombres n'ont aucun sens.
+2. $p^{40}\ge0{,}05$ donne $p\ge0{,}928$ : c'est un intervalle à 95 %, d'un seul côté.
+3. $\frac{40+1}{40+2}=0{,}976$.
+
+« Non significatif » était la pire conclusion possible : les données sont, au contraire, très parlantes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-verite3}
+## « La loi la plus probable est la loi normale »
+
+Un analyste connaît la moyenne et l'écart type des rendements d'une action. Il écrit : « d'après le principe d'entropie maximale, les rendements sont normaux ».
+
+1. Qu'est-ce qui est exact dans la phrase ?
+2. Il dispose de 2 000 rendements quotidiens. Que devrait-il faire ?
+3. Quel est le risque ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Si l'on ne sait **que** la moyenne et la variance, la loi normale est celle qui ajoute le moins d'information.
+2. Regarder les données. Elles contiennent bien plus que deux nombres, en particulier sur les queues.
+3. Sous-estimer les krachs. Les rendements ont des queues épaisses (*Séries temporelles I*).
+
+Le principe sert quand l'information manque, pas quand on refuse de la lire.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-courbe3] | Famille courbe | Un paramètre, deux statistiques |
+| [-@exr-ising3] | Paramètre naturel | L'interaction est un rapport de cotes |
+| [-@exr-carre3] | Complétude | Le meilleur estimateur de $\mu^2$ |
+| [-@exr-em3] | Statistique naturelle | L'algorithme EM en deux phrases |
+| [-@exr-convexe3] | Inégalité de Hölder | La convexité sans dériver |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-courbe3}
+## Une famille courbe
+
+$X_1,\dots,X_n\sim\mathcal N(\theta,\theta^2)$, avec $\theta>0$. On note $\bar x$ la moyenne et $m_2=\frac1n\sum x_i^2$.
+
+1. Donner $T$ et $\eta(\theta)$. Quelle courbe décrit $\eta$ ?
+2. Montrer que $\hat\theta=\frac{-\bar x+\sqrt{\bar x^2+4m_2}}2$.
+3. Montrer que $\frac{2n}{n+1}\bar x^2-m_2$ est de moyenne nulle pour tout $\theta$. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $T=(x,x^2)$, $\eta=\left(\frac1\theta,-\frac1{2\theta^2}\right)$ : la parabole $\eta_2=-\frac{\eta_1^2}2$.
+2. $\ell=-n\ln\theta-\frac{nm_2}{2\theta^2}+\frac{n\bar x}\theta$ ; $\ell'=0$ donne $\theta^2+\bar x\theta-m_2=0$, dont on prend la racine positive.
+3. $\mathbb E(\bar x^2)=\theta^2\frac{n+1}n$ et $\mathbb E(m_2)=2\theta^2$. Une fonction non nulle du résumé a une moyenne nulle : il n'est pas complet.
+
+Il y a donc plusieurs estimateurs sans biais de $\theta$ fondés sur le résumé, et le théorème de Lehmann et Scheffé ne s'applique pas.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-ising3}
+## Deux variables qui se parlent
+
+$X$ et $Y$ valent 0 ou 1. On pose $p(x,y)=\exp(ax+by+cxy-A)$.
+
+1. Exprimer $c$ à l'aide des quatre probabilités.
+2. Que signifie $c=0$ ?
+3. Sur 100 ménages : 40 n'ont ni voiture ni climatisation, 10 ont seulement la voiture, 20 seulement la climatisation, 30 les deux (nombres construits). Estimer $c$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $c=\ln\frac{p(1,1)\,p(0,0)}{p(1,0)\,p(0,1)}$ : le logarithme du rapport des cotes.
+2. $p(x,y)$ est un produit : indépendance.
+3. Le modèle a autant de paramètres que le tableau : $\hat c=\ln\frac{30\times40}{10\times20}=\ln6=1{,}79$.
+
+Avec beaucoup de variables et une interaction par paire, c'est le modèle d'Ising des physiciens, et la machine de Boltzmann de l'apprentissage. Le calcul de $A$ devient alors très difficile.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-carre3}
+## Estimer un carré
+
+$X_1,\dots,X_n\sim\mathcal N(\mu,\sigma^2)$, les deux paramètres inconnus. On veut estimer $\mu^2$.
+
+1. Quel est le biais de $\bar X^2$ ?
+2. Proposer un estimateur sans biais. Pourquoi est-ce le meilleur ?
+3. A-t-il un défaut ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbb E(\bar X^2)=\mu^2+\frac{\sigma^2}n$ : le biais est $\frac{\sigma^2}n$.
+2. $\bar X^2-\frac{s^2}n$. C'est une fonction de $(\sum X_i,\sum X_i^2)$, exhaustive et complète car $\eta$ parcourt un ouvert.
+3. Il peut être négatif, quand $\bar X$ est proche de 0.
+
+Encore une fois, « le meilleur sans biais » ne veut pas dire « raisonnable ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-em3}
+## Des étiquettes perdues
+
+Une donnée vient de $\mathcal N(\mu_1,1)$ avec la probabilité $\pi$, de $\mathcal N(\mu_0,1)$ sinon. Soit $z_i=1$ dans le premier cas.
+
+1. Si l'on voyait les $z_i$, quelles seraient les statistiques naturelles, et les estimateurs ?
+2. On ne voit pas les $z_i$. Calculer $w_i=\mathbb P(z_i=1\mid x_i)$ pour des paramètres donnés.
+3. Décrire un algorithme.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum z_i$, $\sum z_ix_i$, $\sum(1-z_i)x_i$ ; on estime $\pi$ par la part des $z_i=1$, et chaque moyenne sur son groupe.
+2. $w_i=\frac{\pi e^{-(x_i-\mu_1)^2/2}}{\pi e^{-(x_i-\mu_1)^2/2}+(1-\pi)e^{-(x_i-\mu_0)^2/2}}$.
+3. Remplacer $z_i$ par $w_i$ dans les statistiques, estimer, recalculer les $w_i$, et recommencer.
+
+C'est l'algorithme EM. Le mélange n'est pas une famille exponentielle, et la solution peut dépendre du point de départ.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-convexe3}
+## La convexité sans dériver
+
+L'inégalité de Hölder dit que $\mathbb E(U^\alpha V^{1-\alpha})\le\mathbb E(U)^\alpha\,\mathbb E(V)^{1-\alpha}$, pour $U,V\ge0$ et $0<\alpha<1$. Elle vaut aussi pour des sommes et des intégrales.
+
+1. L'appliquer à $e^{\eta_1'T}$ et $e^{\eta_2'T}$, avec les poids $h(x)$.
+2. En déduire que $A$ est convexe et que l'espace naturel est un ensemble convexe.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum h\,e^{(\alpha\eta_1+(1-\alpha)\eta_2)'T}\le\left(\sum h\,e^{\eta_1'T}\right)^\alpha\left(\sum h\,e^{\eta_2'T}\right)^{1-\alpha}$.
+2. On prend les logarithmes : $A(\alpha\eta_1+(1-\alpha)\eta_2)\le\alpha A(\eta_1)+(1-\alpha)A(\eta_2)$. Si le membre de droite est fini, celui de gauche l'est aussi.
+
+Cette preuve marche même là où $A$ n'est pas dérivable.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La loi de Poisson est une famille exponentielle.
+2. La loi uniforme sur $[0,\theta]$ en est une.
+3. $A''(\eta)$ peut être négative.
+4. Le maximum de vraisemblance égale les moyennes théoriques et observées de $T$.
+5. Il existe toujours.
+6. À moyenne et variance fixées, la loi normale a la plus grande entropie.
+7. L'entropie maximale découvre les informations qui manquent.
+8. La loi de Student est une famille exponentielle.
+
+**Corrigé.** 1. Vrai : $T=x$, $\eta=\ln\lambda$. 2. Faux : le support bouge. 3. Faux : c'est une variance. 4. Vrai. 5. Faux : que des succès, par exemple. 6. Vrai. 7. Faux : elle évite d'en inventer. 8. Faux : pas de résumé de taille fixe.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une part $X\in\,]0,1]$ a la densité $\theta x^{\theta-1}$, avec $\theta>0$.
+
+1. L'écrire comme une famille exponentielle, avec $\eta=\theta$. (6 points)
+2. En déduire $\mathbb E(\ln X)$ et $\mathrm{Var}(\ln X)$. (6 points)
+3. Huit observations donnent $\sum\ln x_i=-4$. Estimer $\theta$, avec son erreur type. (8 points)
+
+**Corrigé.** 1. $\frac1x\exp(\theta\ln x+\ln\theta)$ : $h=\frac1x$, $T=\ln x$, $A=-\ln\theta$. 2. $A'=-\frac1\theta$, $A''=\frac1{\theta^2}$. 3. $-\frac1\theta=-0{,}5$, donc $\hat\theta=2$ ; erreur type $\frac{\hat\theta}{\sqrt n}=0{,}71$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que $\nabla A(\eta)=\mathbb E_\eta(T)$ et que $A$ est convexe. (4 points)
+2. Démontrer que le maximum de vraisemblance, s'il existe, est unique et égale deux moyennes. (4 points)
+
+**Exercice 2 (6 points).** Une enquête note 0, 1 ou 2. La moyenne est $1{,}4$.
+
+1. Trouver la loi d'entropie maximale. (4 points)
+2. Les parts observées sont $0{,}30$, $0$ et $0{,}70$. Que conclure ? (2 points)
+
+**Exercice 3 (6 points).** Un tableau croise l'activité et le diplôme : $\begin{pmatrix}30&10\\20&40\end{pmatrix}$. On veut que toutes les lignes et toutes les colonnes aient un total de 50, en restant le plus proche possible du tableau, au sens de $K$.
+
+1. Montrer que la solution a la forme $a_ib_jq_{ij}$, et garde le rapport des cotes. (3 points)
+2. La calculer. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-moments3] et [théorème @thm-mv3].
+
+*Exercice 2.* 1. $\frac{u+2u^2}{1+u+u^2}=1{,}4$ donne $0{,}6u^2-0{,}4u-1{,}4=0$, $u=1{,}897$, et les parts $0{,}154$, $0{,}292$, $0{,}554$. 2. La moyenne est la même, mais l'opinion est coupée en deux. Une seule moyenne ne suffisait pas : il faut ajouter une statistique, la part des 1.
+
+*Exercice 3.* 1. Les statistiques sont les indicatrices des lignes et des colonnes, et $h=q$. Donc $p_{ij}=q_{ij}e^{\alpha_i+\beta_j-A}$. Dans le rapport $\frac{p_{11}p_{22}}{p_{12}p_{21}}$, les facteurs se simplifient : il reste 6. 2. Le tableau est $\begin{pmatrix}x&50-x\\50-x&x\end{pmatrix}$ avec $\frac{x}{50-x}=\sqrt6=2{,}449$, soit $x=35{,}5$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : mettre à jour un tableau entrées-sorties {.unnumbered}
+
+Un pays a établi, il y a dix ans, ce tableau d'échanges entre branches (nombres construits, en milliards). Une ligne vend, une colonne achète.
+
+| | Agriculture | Industrie | Services | Total |
+|:--|:-:|:-:|:-:|:-:|
+| Agriculture | 20 | 40 | 10 | 70 |
+| Industrie | 15 | 120 | 45 | 180 |
+| Services | 5 | 40 | 55 | 100 |
+| Total | 40 | 200 | 110 | 350 |
+
+: {tbl-colwidths="[28,18,18,18,18]"}
+
+Aujourd'hui, on ne connaît que les totaux. Lignes : 80, 230, 140. Colonnes : 45, 255, 150.
+
+1. Combien de cases sont inconnues ? Combien d'équations a-t-on ? Que dirait le [chapitre @sec-modeles] ?
+2. On choisit le tableau $p$ le plus proche de l'ancien, $q$, au sens de $K(p,q)$. Montrer que $p_{ij}=a_i\,q_{ij}\,b_j$.
+3. La méthode RAS corrige les lignes, puis les colonnes, et recommence. Faire à la main la première correction de la ligne « Agriculture ».
+4. Le programme donne le tableau final. Vérifier un total. Que devient le rapport $\frac{p_{11}p_{22}}{p_{12}p_{21}}$ ?
+5. On aurait pu répartir selon les seuls totaux, $\frac{L_iC_j}{450}$. Quelle information aurait-on perdue ?
+6. Si une case valait 0, que vaudrait-elle après RAS ? Est-ce toujours souhaitable ?
+7. Que suppose la méthode sur l'économie ? Rédiger un avertissement de deux phrases.
+
+**Corrigé.**
+
+1. Neuf inconnues. Six totaux, mais cinq équations indépendantes, car les deux sommes sont égales. Le tableau n'est **pas identifiable** : RAS est une convention raisonnable, pas une mesure.
+2. Les totaux sont les moyennes des indicatrices de lignes et de colonnes. La loi la plus proche de $q$ est $q_{ij}e^{\alpha_i+\beta_j-A}$.
+3. On multiplie par $\frac{80}{70}$ : $22{,}9$ ; $45{,}7$ ; $11{,}4$.
+4. Ligne 1 : $21{,}27+46{,}67+12{,}07=80$. Le rapport reste égal à $\frac{20\times120}{40\times15}=4$.
+5. Les liens entre branches. L'agriculture achète beaucoup à elle-même : 21 selon RAS, et seulement 8 selon les totaux.
+6. Elle reste à 0. C'est sage si l'échange est impossible, mais une branche nouvelle ne peut pas apparaître.
+7. « Ce tableau est estimé. Il suppose que les habitudes d'achat ont changé d'un même facteur sur chaque ligne et sur chaque colonne ; une enquête sur les principales cases reste nécessaire. »
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+q <- matrix(c(20, 40, 10,  15, 120, 45,  5, 40, 55), 3, byrow = TRUE)
+branches <- c("agri", "indus", "serv"); dimnames(q) <- list(branches, branches)
+L <- c(80, 230, 140); C <- c(45, 255, 150)
+ras <- function(p, tours = 200) {
+  for (k in seq_len(tours)) {
+    p <- p * (L / rowSums(p))                 # les lignes
+    p <- t(t(p) * (C / colSums(p)))           # les colonnes
+  }
+  p
+}
+p <- ras(q); round(p, 2)
+cotes <- function(m) m[1, 1] * m[2, 2] / (m[1, 2] * m[2, 1])
+c(ancien = cotes(q), nouveau = cotes(p))
+K <- function(f, g) { f <- f / sum(f); g <- g / sum(g); sum(f * log(f / g)) }
+totaux <- outer(L, C) / sum(L)
+round(c(ecart_ras = K(p, q), ecart_totaux_seuls = K(totaux, q)), 4)
+#>        agri  indus  serv
+#> agri  21.27  46.67 12.07
+#> indus 17.45 153.14 59.41
+#> serv   6.29  55.19 78.52
+#>  ancien nouveau
+#>       4       4
+#>          ecart_ras ecart_totaux_seuls
+#>             0.0030             0.0754
+```
