@@ -1,0 +1,829 @@
+# Données répétées et hiérarchiques {#sec-repetees}
+
+États-Unis, 1982. On fait passer un test de mathématiques à 7 185 élèves, dans 160 lycées [@raudenbushbryk1986 ; données de @nlme_r]. La note moyenne est de $12{,}75$, l'écart type de $6{,}88$. Quelle est la marge d'erreur de cette moyenne ?
+
+La formule apprise en première année répond : $\frac{6{,}88}{\sqrt{7\,185}}=0{,}08$. Avec autant d'élèves, tout est très précis.
+
+C'est faux. L'erreur type est de $0{,}24$ : **trois fois** plus. Les 7 185 élèves n'apportent pas plus d'information que 830 élèves tirés chacun dans un lycée différent. Où sont passés les autres ? Ils se **ressemblent**. Deux élèves d'un même lycée ont le même quartier, les mêmes professeurs, souvent le même milieu. Le second répète un peu ce que disait le premier.
+
+Et ce n'est pas tout. Demandons si le milieu social compte.
+
+::: {#fig-pentes1}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.88\linewidth,height=72mm,xmin=-1.75,xmax=1.4,ymin=3.5,ymax=20.5,xtick={-1,0,1},ytick={5,10,15,20},xlabel={milieu social (indice)},ylabel={note de mathématiques}]
+\addplot[only marks,mark=*,mark size=1.2pt,encre!55]coordinates{(-0.43,9.72)(0.12,13.51)(-0.43,7.64)(-0.02,11.21)(-0.01,9.73)(0.68,16.84)(-0.47,7.66)(-0.71,7.02)(0.25,14.42)(0.68,18.11)(0.00,12.91)(0.33,12.08)(0.44,16.52)(-0.33,10.15)(-0.06,13.40)(-0.96,6.62)(0.06,11.08)(-0.70,12.35)(-0.05,10.89)(-0.34,11.84)(0.11,13.87)(-0.80,7.98)(-0.30,9.55)(-0.04,12.61)(-0.47,9.15)(0.03,13.21)(0.61,14.28)(0.33,11.47)(-0.59,9.19)(-0.65,9.52)(-0.42,10.37)(0.13,11.95)(-0.23,12.04)(-0.09,10.94)(-0.05,13.24)(0.15,11.86)(0.07,11.47)(0.10,13.47)(-0.22,13.87)(-1.05,5.81)(0.12,14.60)(-0.18,13.16)(-1.19,4.32)(0.17,13.15)(-0.68,7.27)(0.18,12.14)(0.16,13.69)(0.65,16.78)(0.09,15.57)(-0.44,8.55)(-0.30,14.18)(-0.52,10.11)(-0.22,12.80)(-0.19,11.86)(-0.35,9.48)(-0.68,7.09)(-0.19,12.91)(-0.05,11.70)(-0.10,9.29)(0.35,15.10)(-0.49,5.98)(0.01,11.85)(-0.09,12.54)(0.08,12.68)(-0.16,9.79)(0.03,11.34)(0.26,15.72)(-0.47,10.56)(-0.52,8.34)(0.46,14.85)(-0.17,11.70)(0.14,12.74)(0.09,11.71)(-0.11,14.38)(0.03,4.55)(-0.20,12.52)(0.41,13.53)(0.10,10.88)(0.16,12.88)(-0.34,9.47)(-0.76,4.24)(-0.34,12.06)(-0.35,10.38)(-0.29,10.99)(-0.40,8.55)(0.25,14.67)(-0.59,10.28)(-0.40,11.18)(0.13,10.36)(0.05,11.09)};
+\addplot[only marks,mark=*,mark size=1.2pt,encre!55]coordinates{(0.53,16.26)(0.35,13.18)(0.71,19.72)(0.56,18.11)(-0.67,10.50)(0.16,14.23)(0.51,15.98)(0.42,15.40)(-0.76,9.30)(-0.63,11.14)(0.23,13.99)(0.33,17.05)(-0.14,14.91)(0.44,13.40)(0.56,16.48)(0.65,18.45)(0.23,14.40)(0.35,16.96)(0.15,19.72)(0.66,16.39)(0.45,13.28)(-0.13,10.41)(0.12,15.35)(0.41,14.66)(0.23,10.33)(0.15,16.06)(0.37,14.65)(0.40,14.32)(0.03,12.72)(-0.09,14.62)(-0.37,9.41)(-0.49,12.86)(-0.11,13.41)(-0.05,8.35)(-0.60,9.06)(0.36,12.31)(0.36,13.79)(-0.06,10.41)(0.82,15.41)(0.42,15.42)(0.02,14.27)(0.42,13.78)(0.03,14.28)(-0.32,11.14)(-0.28,13.78)(0.31,15.66)(0.75,18.46)(-0.52,11.99)(0.53,14.54)(-0.03,13.81)(-0.29,8.07)(0.30,14.64)(-0.45,11.17)(-0.09,14.17)(0.24,15.07)(0.19,18.42)(0.52,14.08)(0.31,14.85)(0.31,16.45)(-0.18,16.23)(-0.14,16.53)(-0.71,7.34)(0.52,15.30)(0.63,14.70)(0.74,16.83)(0.49,19.09)(0.21,13.54)(0.35,15.27)(-0.14,13.57)(0.62,14.86)};
+\begin{scope}[gray,line width=.8pt]
+\draw(axis cs:-1.46,5.53)--(axis cs:-0.47,7.70);\draw(axis cs:-1.18,5.99)--(axis cs:-0.17,8.19);\draw(axis cs:-1.01,9.03)--(axis cs:-0.03,11.18);\draw(axis cs:-1.01,7.29)--(axis cs:0.14,9.80);\draw(axis cs:-0.95,9.06)--(axis cs:0.25,11.69);\draw(axis cs:-0.80,9.87)--(axis cs:0.22,12.11);\draw(axis cs:-0.74,11.69)--(axis cs:0.37,14.13);\draw(axis cs:-0.93,12.58)--(axis cs:0.71,16.18);\draw(axis cs:-0.70,9.01)--(axis cs:0.57,11.81);\draw(axis cs:-0.57,8.50)--(axis cs:0.55,10.95);\draw(axis cs:-0.63,9.89)--(axis cs:0.69,12.79);\draw(axis cs:-0.46,9.64)--(axis cs:0.67,12.12);\draw(axis cs:-0.39,14.88)--(axis cs:0.68,17.24);\draw(axis cs:-0.34,12.34)--(axis cs:0.76,14.74);\draw(axis cs:-0.24,13.47)--(axis cs:0.83,15.81);\draw(axis cs:-0.22,15.73)--(axis cs:0.91,18.20);\draw(axis cs:-0.14,12.33)--(axis cs:0.95,14.73);\draw(axis cs:-0.03,17.95)--(axis cs:1.01,20.23);\draw(axis cs:0.15,13.26)--(axis cs:1.08,15.29);\draw(axis cs:0.38,16.04)--(axis cs:1.10,17.62);
+\end{scope}
+\addplot[bleu,line width=1.7pt,domain=-1.25:.9,samples=2]{12.747+5.717*x};
+\end{axis}
+\end{tikzpicture}
+```
+
+Chaque point est un lycée : milieu moyen et note moyenne. La droite bleue compare les **lycées** entre eux. Les traits gris montrent la pente entre les élèves d'un **même** lycée, pour vingt d'entre eux.
+:::
+
+Un point d'indice de plus, c'est $5{,}7$ points de note si l'on compare des lycées, et $2{,}2$ si l'on compare des élèves d'un même lycée. Une régression ordinaire sur les 7 185 élèves donne $3{,}2$ : ni l'un, ni l'autre. Laquelle est la bonne ? Cela dépend de la question. Mais, pour la poser, il faut savoir que **l'une existe**.
+
+Ce chapitre apprend à voir la structure des données, à la mesurer, et à ne pas se tromper de marge d'erreur.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Trois formes}\\groupes, mesures, panels};
+\node[b](s) at (0,0){\textbf{La ressemblance}\\corrélation intra-classe};
+\node[b](r) at (5,0){\textbf{Mesurer}\\dans et entre les groupes};
+\node[b](m) at (5,-2.2){\textbf{Deux pentes}\\pour une variable};
+\node[b](p) at (0,-2.2){\textbf{Corriger}\\erreurs par grappes};
+\node[b](t) at (-5,-2.2){\textbf{Ne pas tricher}\\apprendre, puis tester};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Avant tout calcul, une question : quelles lignes du fichier se ressemblent ?
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="des frères aux lycées"}
+**1861.** L'astronome George Airy remarque que les erreurs d'une même nuit se ressemblent. C'est l'un des tout premiers effets aléatoires [@airy1861].
+
+**1925.** Ronald Fisher mesure la ressemblance de deux frères par la corrélation **intra-classe** [@fisher1925methods].
+
+**1947.** Churchill Eisenhart distingue les effets fixes et les effets aléatoires [@eisenhart1947].
+
+**1950.** William Robinson montre que la corrélation entre des régions peut avoir le signe contraire de celle entre les individus [@robinson1950].
+
+**1965.** Leslie Kish donne un nom à la perte de précision : l'**effet de plan** [@kish1965].
+
+**1986.** Kung-Yee Liang et Scott Zeger calculent des erreurs types valables sans connaître la forme de la ressemblance [@liangzeger1986]. En 1990, Brent Moulton avertit les économistes [@moulton1990].
+
+**2004.** Marianne Bertrand, Esther Duflo et Sendhil Mullainathan montrent que beaucoup d'études publiées sur des panels ignoraient encore le problème [@bertrandduflo2004].
+:::
+
+```{=latex}
+\begin{portrait}{de la guerre d'Espagne aux sondages}{LK}{\textbf{Leslie Kish}\\1910–2000\\[3pt]Poprad, New York,\\Ann Arbor}\tcblower
+```
+
+Leslie Kish naît en Autriche-Hongrie, dans une ville aujourd'hui slovaque. Il émigre à New York à 15 ans. Son père meurt l'année suivante : il travaille le jour et étudie le soir. En 1937, à un an de son diplôme, il part combattre en Espagne avec les Brigades internationales. À son retour, il devient statisticien, au bureau du recensement puis au ministère de l'Agriculture. En 1948, les grands sondages annoncent la large victoire de Dewey. Avec ses collègues du Michigan, Kish a tiré au sort moins de 1 000 ménages, dans les règles : Truman y est devant. C'est Truman qui gagne. À Ann Arbor, il forme des statisticiens venus de plus de cent pays [@umich_kish; @sage_kish].
+
+**Dans ce chapitre.** Son effet de plan : combien vaut vraiment un échantillon ?
+
+```{=latex}
+\end{portrait}
+```
+
+## Trois formes, une idée {#sec-formes1}
+
+| Forme | Le groupe | L'observation | Exemple |
+|:--|:--|:--|:--|
+| hiérarchique | école, village, entreprise | élève, ménage, salarié | enquête par quartiers |
+| mesures répétées | personne, animal, machine | une mesure | tension prise cinq fois |
+| panel | personne, entreprise, pays | une date | comptes de 200 firmes, 10 ans |
+
+: {tbl-colwidths="[19,28,25,28]"}
+
+On écrit $y_{ij}$ : l'observation $j$ du groupe $i$. Dans un panel, l'indice $j$ est une date, et l'on préfère $y_{it}$. Il y a $J$ groupes, de tailles $n_1,\dots,n_J$, et $N=\sum n_i$ observations. Les données sont **équilibrées** si toutes les tailles sont égales ; on note alors $m$ cette taille.
+
+L'idée commune : **deux observations d'un même groupe se ressemblent plus que deux observations prises au hasard**. Et les groupes, eux, sont indépendants.
+
+Il y a parfois plusieurs étages : élèves dans des classes, dans des écoles, dans des wilayas. Et parfois deux groupements qui se croisent, comme des étudiants et des professeurs. Nous commençons par un seul étage.
+
+::: {.attention titre="comptez les groupes, pas les lignes"}
+Un fichier de 100 000 relevés de température, pris dans 4 villes, contient 4 villes. Si la question porte sur les villes, on a **quatre** observations. La première chose à écrire en haut d'une analyse est donc : combien de groupes, combien d'observations par groupe ?
+:::
+
+## Mesurer la ressemblance {#sec-icc1}
+
+::: {#def-modele1}
+## Modèle à deux étages
+
+$$y_{ij}=\mu+u_i+e_{ij},\qquad u_i\sim(0,\tau^2),\quad e_{ij}\sim(0,\sigma^2),$$
+où tous les $u_i$ et les $e_{ij}$ sont indépendants. $u_i$ est l'**effet du groupe**, partagé par tous ses membres ; $e_{ij}$ est propre à l'observation.
+:::
+
+::: {#prp-icc1}
+## Corrélation intra-classe
+
+Dans ce modèle, $\mathrm{Var}(y_{ij})=\tau^2+\sigma^2$, et deux observations d'un même groupe ont la corrélation
+$$\rho=\frac{\tau^2}{\tau^2+\sigma^2}.$$
+:::
+
+::: {.proof}
+Pour $j\ne k$, $\mathrm{Cov}(\mu+u_i+e_{ij},\ \mu+u_i+e_{ik})=\mathrm{Var}(u_i)=\tau^2$ : seul $u_i$ est commun.
+:::
+
+$\rho$ se lit de deux façons : c'est la corrélation entre deux camarades, et c'est la **part de la variance** qui vient des groupes. À 0, le groupe ne compte pas. À 1, tous les membres d'un groupe sont identiques.
+
+::: {#thm-deff1}
+## L'effet de plan
+
+Avec $J$ groupes de taille $m$, la moyenne générale vérifie
+$$\mathrm{Var}(\bar y)=\frac{\tau^2}J+\frac{\sigma^2}{Jm}=\frac{\tau^2+\sigma^2}{Jm}\,\Big(1+(m-1)\rho\Big).$$
+:::
+
+::: {.proof}
+$\bar y=\mu+\bar u+\bar e$, où $\bar u$ est une moyenne de $J$ termes et $\bar e$ de $Jm$ termes. Pour la seconde forme, on met $\frac{\tau^2+\sigma^2}{Jm}$ en facteur : il reste $m\rho+(1-\rho)=1+(m-1)\rho$.
+:::
+
+Le facteur $D=1+(m-1)\rho$ est l'**effet de plan**. Tout se passe comme si l'on n'avait que $\frac ND$ observations indépendantes.
+
+*À la main.* Dans les lycées, $\rho=0{,}17$ et $m\approx45$. Donc $D=1+44\times0{,}174=8{,}6$, et $\frac{7\,185}{8{,}6}\approx830$. Une corrélation de $0{,}17$ paraît faible ; multipliée par 44 camarades, elle est écrasante.
+
+Regardez la première forme : le terme $\frac{\tau^2}J$ ne contient pas $m$. **Interroger plus d'élèves dans les mêmes lycées ne le réduit jamais.** Il faut plus de lycées.
+
+::: {.attention titre="la ressemblance peut aussi aider"}
+On mesure la même personne avant et après un traitement. La différence a pour variance $2(\tau^2+\sigma^2)(1-\rho)$ : plus les deux mesures se ressemblent, plus la **différence** est précise. La corrélation est une ennemie pour une moyenne, et une amie pour une comparaison à l'intérieur du groupe. Le chapitre 2 repose entièrement là-dessus.
+:::
+
+## Dans les groupes, entre les groupes {#sec-variance1}
+
+Pour estimer $\tau^2$ et $\sigma^2$, on coupe la variation en deux, comme en analyse de la variance :
+$$\underbrace{\sum_{i,j}(y_{ij}-\bar y)^2}_{\text{totale}}=\underbrace{\sum_in_i(\bar y_i-\bar y)^2}_{\text{entre les groupes : }S_E}+\underbrace{\sum_{i,j}(y_{ij}-\bar y_i)^2}_{\text{dans les groupes : }S_D}.$$
+
+::: {#thm-anova1}
+## Estimer les deux variances
+
+Dans le cas équilibré, les carrés moyens $M_E=\frac{S_E}{J-1}$ et $M_D=\frac{S_D}{J(m-1)}$ vérifient
+$$\mathbb E(M_D)=\sigma^2,\qquad\mathbb E(M_E)=\sigma^2+m\,\tau^2.$$
+On estime donc $\hat\sigma^2=M_D$ et $\hat\tau^2=\frac{M_E-M_D}m$.
+:::
+
+::: {.proof}
+*Dans.* $y_{ij}-\bar y_i=e_{ij}-\bar e_i$ : l'effet du groupe disparaît. Dans chaque groupe, la somme des carrés a pour moyenne $(m-1)\sigma^2$. *Entre.* Les moyennes $\bar y_i=\mu+u_i+\bar e_i$ sont indépendantes, de variance $\tau^2+\frac{\sigma^2}m$. Donc $\frac{1}{J-1}\sum(\bar y_i-\bar y)^2$ a pour moyenne $\tau^2+\frac{\sigma^2}m$. On multiplie par $m$.
+:::
+
+Si les tailles diffèrent, on remplace $m$ par $n_0=\frac1{J-1}\left(N-\frac{\sum n_i^2}N\right)$. Et si $M_E<M_D$, l'estimation de $\tau^2$ est négative : on la met à 0.
+
+*À la main.* Trois machines, deux pièces chacune : $(10,12)$, $(7,7)$, $(14,16)$. Les moyennes sont 11, 7 et 15 ; la moyenne générale, 11. $S_E=2\,(0+16+16)=64$ et $M_E=32$. $S_D=2+0+2=4$ et $M_D=\frac43=1{,}33$. Donc $\hat\tau^2=\frac{32-1{,}33}2=15{,}3$ et $\hat\rho=\frac{15{,}3}{16{,}7}=0{,}92$. Tout vient des machines.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/ecoles.csv"); y <- d$maths; e <- factor(d$ecole)
+n <- as.numeric(table(e)); J <- length(n); N <- sum(n); m <- tapply(y, e, mean)
+c(ecoles = J, eleves = N, plus_petite = min(n), plus_grande = max(n))
+ME <- sum(n * (m - mean(y))^2) / (J - 1); MD <- sum((y - m[e])^2) / (N - J)
+n0 <- (N - sum(n^2) / N) / (J - 1); tau2 <- (ME - MD) / n0; rho <- tau2 / (tau2 + MD)
+round(c(ME = ME, MD = MD, taille = n0, tau2 = tau2, sigma2 = MD, rho = rho), 3)
+plan <- 1 + (n0 - 1) * rho
+round(c(effet_de_plan = plan, eleves_utiles = N / plan), 1)
+# erreur type de la moyenne : formule habituelle, puis en tenant compte des ecoles
+round(c(habituelle = sd(y) / sqrt(N),
+        par_ecoles = sqrt(sum((n * (m - mean(y)))^2)) / N), 3)
+#>      ecoles      eleves plus_petite plus_grande
+#>         160        7185          14          67
+#>      ME      MD  taille    tau2  sigma2     rho
+#> 408.220  39.142  44.887   8.222  39.142   0.174
+#> effet_de_plan eleves_utiles
+#>           8.6         833.6
+#> habituelle par_ecoles
+#>      0.081      0.239
+```
+
+## Deux pentes pour une variable {#sec-pentes1}
+
+Ajoutons une variable $x_{ij}$, comme le milieu social. On peut la couper en deux : $x_{ij}=\bar x_i+(x_{ij}-\bar x_i)$. La première partie compare les groupes, la seconde les membres d'un même groupe.
+
+::: {#def-pentes1}
+## Pente dans, pente entre
+
+La pente **dans** les groupes, $b_D$, est celle de la régression de $y_{ij}-\bar y_i$ sur $x_{ij}-\bar x_i$. La pente **entre** les groupes, $b_E$, est celle de $\bar y_i$ sur $\bar x_i$, chaque groupe étant pondéré par sa taille.
+:::
+
+::: {#thm-melange1}
+## La régression ordinaire mélange
+
+La pente des moindres carrés ordinaires, tous groupes confondus, est
+$$b=\lambda\,b_E+(1-\lambda)\,b_D,\qquad\lambda=\frac{\sum_in_i(\bar x_i-\bar x)^2}{\sum_{i,j}(x_{ij}-\bar x)^2}.$$
+:::
+
+::: {.proof}
+La pente ordinaire est $\frac{S_{xy}}{S_{xx}}$. Comme pour la variance, chaque somme se coupe en une partie « entre » et une partie « dans », sans terme croisé : $S_{xy}=E_{xy}+D_{xy}$ et $S_{xx}=E_{xx}+D_{xx}$. Or $E_{xy}=b_EE_{xx}$ et $D_{xy}=b_DD_{xx}$. Il reste à poser $\lambda=\frac{E_{xx}}{S_{xx}}$.
+:::
+
+*À la main.* Trois quartiers, trois ménages chacun. $x$ est le revenu, $y$ la dépense.
+
+| Quartier | $x$ | $y$ | $\bar x_i$ | $\bar y_i$ |
+|:-:|:-:|:-:|:-:|:-:|
+| A | 1, 2, 3 | 6, 5, 4 | 2 | 5 |
+| B | 4, 5, 6 | 9, 8, 7 | 5 | 8 |
+| C | 7, 8, 9 | 12, 11, 10 | 8 | 11 |
+
+Dans chaque quartier, la pente est $-1$. Entre les quartiers, elle est $+1$. On a $D_{xx}=6$ et $E_{xx}=54$, donc $\lambda=0{,}9$ et $b=0{,}9-0{,}1=0{,}8$. Une seule régression annoncerait une pente de $0{,}8$, alors que **personne**, à quartier fixé, ne dépense plus quand son revenu monte.
+
+Déduire le comportement des individus d'une corrélation entre régions est l'**erreur écologique** de Robinson. Aux États-Unis, en 1930, les États qui avaient le plus d'immigrés avaient **moins** d'illettrés ; pourtant, les immigrés étaient plus souvent illettrés que les autres. Ils s'installaient dans les États les plus instruits.
+
+Dans les lycées, les deux pentes ont le même signe, mais $b_E=5{,}7$ et $b_D=2{,}2$. La différence, $3{,}5$, est l'**effet de contexte** : à milieu égal, fréquenter des camarades plus favorisés va avec une meilleure note. Attention au mot « effet ». Les familles choisissent les écoles ; la différence mêle l'influence des camarades et ce qui distingue ces familles.
+
+## Corriger les marges {#sec-grappes1}
+
+On revient à la régression $y=X\beta+\varepsilon$, avec des erreurs qui se ressemblent dans chaque groupe. Si les erreurs restent centrées à $X$ donné, les moindres carrés sont toujours sans biais. C'est leur **erreur type** qui est fausse.
+
+::: {#thm-grappes1}
+## Erreurs types par grappes
+
+Soit $X_i$ et $\varepsilon_i$ les lignes du groupe $i$. Si les groupes sont indépendants, de covariances $\Omega_i$ quelconques,
+$$\mathrm{Cov}(\hat\beta)=(X'X)^{-1}\Big(\sum_iX_i'\,\Omega_i\,X_i\Big)(X'X)^{-1}.$$
+On l'estime en remplaçant $\Omega_i$ par $\hat\varepsilon_i\hat\varepsilon_i'$. L'estimateur est convergent quand le **nombre de groupes** tend vers l'infini, sous des conditions de régularité *(admis)*.
+:::
+
+::: {.proof}
+$\hat\beta-\beta=(X'X)^{-1}X'\varepsilon=(X'X)^{-1}\sum_iX_i'\varepsilon_i$. Les termes de la somme sont indépendants et centrés : leurs covariances, $X_i'\Omega_iX_i$, s'ajoutent.
+:::
+
+C'est le sandwich de White, où l'on a remplacé « chaque observation » par « chaque groupe ». On ne suppose rien sur la forme de la ressemblance.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#prp-moulton1}
+## Le facteur de Moulton
+
+Avec des groupes de taille $m$, une seule variable centrée $x$, et une corrélation intra-classe $\rho$ des erreurs, la vraie variance de la pente est celle de la formule habituelle, multipliée par
+$$1+(m-1)\,\rho_x\,\rho,$$
+où $\rho_x=\frac{\sum_i\sum_{j\ne k}x_{ij}x_{ik}}{(m-1)\sum x_{ij}^2}$ est la corrélation intra-classe de $x$.
+:::
+
+::: {.proof}
+$\mathrm{Var}(\sum x_{ij}\varepsilon_{ij})=s^2\sum_i\big(\sum_jx_{ij}^2+\rho\sum_{j\ne k}x_{ij}x_{ik}\big)=s^2\sum x_{ij}^2\,\big(1+(m-1)\rho_x\rho\big)$, où $s^2$ est la variance d'une erreur. On divise par $\big(\sum x_{ij}^2\big)^2$.
+:::
+
+Tout dépend donc de la variable. Si elle varie surtout **dans** les groupes, $\rho_x$ est proche de 0 : pas de correction. Si elle est la même pour tout le groupe (école publique ou privée, loi d'un État, prime versée à un village), $\rho_x=1$ : la correction est maximale. C'est justement le cas des politiques publiques.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/ecoles.csv"); e <- factor(d$ecole)
+d$milieu_ecole <- ave(d$milieu, e); d$milieu_ecart <- d$milieu - d$milieu_ecole
+grappes <- function(m, g) {                       # erreurs types par grappes
+  X <- model.matrix(m); A <- solve(crossprod(X)); S <- rowsum(X * resid(m), g)
+  J <- nrow(S); N <- nrow(X); k <- ncol(X)
+  sqrt(diag(A %*% crossprod(S) %*% A) * J / (J - 1) * (N - 1) / (N - k))
+}
+montrer <- function(f) { m <- lm(f, d); u <- summary(m)$coef[, 2]; v <- grappes(m, e)
+  round(cbind(estimation = coef(m), habituelle = u, grappes = v, rapport = v / u)[-1, ], 3)
+}
+montrer(maths ~ milieu_ecart + milieu_ecole)   # les deux pentes
+montrer(maths ~ milieu + minorite + fille + privee)
+#>              estimation habituelle grappes rapport
+#> milieu_ecart      2.191      0.112   0.130   1.154
+#> milieu_ecole      5.717      0.180   0.328   1.826
+#>          estimation habituelle grappes rapport
+#> milieu        2.364      0.099   0.129   1.300
+#> minorite     -3.112      0.170   0.268   1.575
+#> fille        -1.422      0.146   0.205   1.406
+#> privee        2.255      0.149   0.273   1.830
+```
+
+Lisez la dernière colonne. L'écart à la moyenne du lycée varie dans les groupes : son erreur type change peu. Le milieu moyen et le statut du lycée (public ou privé) sont communs au groupe : leur erreur type est multipliée par $1{,}8$. Aucune conclusion ne bascule ici, car les effets sont grands. Ce n'est pas toujours le cas.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+# une fausse reforme : on tire au sort des ecoles "traitees", et l'on teste son effet
+d <- read.csv("donnees/ecoles.csv"); e <- factor(d$ecole)
+grappes <- function(m, g) {                       # erreurs types par grappes
+  X <- model.matrix(m); A <- solve(crossprod(X)); S <- rowsum(X * resid(m), g)
+  J <- nrow(S); N <- nrow(X); k <- ncol(X)
+  sqrt(diag(A %*% crossprod(S) %*% A) * J / (J - 1) * (N - 1) / (N - k))
+}
+set.seed(1); ecoles <- levels(e)
+essai <- function(choix) {
+  z <- d[d$ecole %in% choix, ]; tr <- sample(choix, length(choix) / 2)
+  z$traite <- as.numeric(z$ecole %in% tr); m <- lm(maths ~ traite, z)
+  t <- coef(m)[2] / c(summary(m)$coef[2, 2], grappes(m, factor(z$ecole))[2])
+  abs(t) > 1.96
+}
+faux <- function(J, B = 1000) rowMeans(replicate(B, essai(sample(ecoles, J))))
+r <- 100 * rbind("160 ecoles" = faux(160), "40 ecoles" = faux(40), "8 ecoles" = faux(8))
+colnames(r) <- c("habituelle", "grappes"); round(r, 1)   # % de fausses decouvertes
+#>            habituelle grappes
+#> 160 ecoles       53.6     6.2
+#> 40 ecoles        51.8     5.9
+#> 8 ecoles         51.4    13.3
+```
+
+Ce tableau est le plus important du chapitre. La réforme n'existe pas : elle est tirée au sort après coup. Un bon test se tromperait 5 fois sur 100. La formule habituelle « découvre » un effet **plus d'une fois sur deux**. Les grappes corrigent presque tout, sauf avec huit écoles (13 % d'erreurs) : le sandwich a besoin de nombreux groupes. Avec moins de 30 ou 40, on utilise une loi de Student à $J-1$ degrés de liberté, un bootstrap par grappes, ou l'on travaille directement sur les moyennes des groupes [@cameronmiller2015].
+
+## Ne pas tricher sans le savoir {#sec-fuite1}
+
+En apprentissage, on coupe les données en deux : une partie pour apprendre, une pour tester. Le partage se fait souvent au hasard, **ligne par ligne**. Si les lignes viennent par groupes, c'est une faute grave.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+patients, visites, mesures = 100, 20, 10
+# chaque patient a une "signature" ; la maladie est tiree a pile ou face, sans aucun lien
+signature = rng.normal(size=(patients, mesures))
+malade = rng.integers(0, 2, patients)
+X = np.repeat(signature, visites, 0) + rng.normal(0, 0.5, (patients * visites, mesures))
+y = np.repeat(malade, visites); qui = np.repeat(np.arange(patients), visites)
+
+def precision(test):                               # classer comme le plus proche voisin
+    A, B = X[~test], X[test]
+    d2 = (B ** 2).sum(1)[:, None] - 2 * B @ A.T + (A ** 2).sum(1)
+    return (y[~test][d2.argmin(1)] == y[test]).mean()
+
+lignes, personnes = [], []
+for _ in range(20):
+    lignes.append(precision(rng.random(len(y)) < 0.2))
+    personnes.append(precision(np.isin(qui, rng.choice(patients, 20, replace=False))))
+print("Reussite, lignes tirees au hasard :", round(100 * np.mean(lignes), 1), "%")
+print("Reussite, patients jamais vus     :", round(100 * np.mean(personnes), 1), "%")
+#> Reussite, lignes tirees au hasard : 94.1 %
+#> Reussite, patients jamais vus     : 49.8 %
+```
+
+Les mesures n'ont **aucun** lien avec la maladie. Pourtant, avec un partage par lignes, la réussite dépasse 90 %. Le modèle n'a pas appris la maladie : il a appris à **reconnaître les patients**. Sur des patients nouveaux, il ne vaut pas mieux que pile ou face. L'erreur est fréquente dans la recherche médicale [@saeb2017]. La règle est simple : couper par groupe, selon l'usage prévu.
+
+::: {.application titre="qui se ressemble ?"}
+**En intelligence artificielle.** Les images d'une même vidéo, les phrases d'un même auteur, les clics d'un même utilisateur sont des grappes. Un score annoncé sur des lignes mélangées ne dit rien du score sur un utilisateur nouveau.
+
+**En économétrie.** Une loi votée par un État touche tous ses habitants, pendant plusieurs années. Il faut grouper par État, et non par État et par année : deux années d'un même État se ressemblent aussi.
+
+**En Algérie.** Les grandes enquêtes auprès des ménages tirent d'abord des districts, puis des ménages voisins : c'est bien moins cher. Mais une analyse qui ignore les districts annonce des écarts entre wilayas qui n'existent peut-être pas. Demandez toujours la variable « district » avec le fichier.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Question | Réponse |
+|:--|:--|
+| deux membres d'un groupe se ressemblent-ils ? | $\hat\rho=\frac{\hat\tau^2}{\hat\tau^2+\hat\sigma^2}$ |
+| estimer les deux variances | $M_D$, et $\frac{M_E-M_D}{n_0}$ |
+| combien vaut l'échantillon ? | $\frac N{1+(m-1)\rho}$ |
+| comparer des groupes | pente entre, $b_E$ |
+| comparer des membres d'un même groupe | pente dans, $b_D$ |
+| marge d'erreur d'une régression | sandwich par grappes, si $J$ est grand |
+| peu de groupes | moyennes de groupes, Student à $J-1$ degrés |
+| évaluer un algorithme | garder des **groupes** entiers pour le test |
+
+: {tbl-colwidths="[44,56]"}
+
+::: {.retenir titre="avant la première régression"}
+**1.** Chercher les groupes ; compter les groupes, pas les lignes. **2.** Une petite ressemblance, dans de grands groupes, coûte très cher. **3.** Plus de groupes vaut mieux que de plus grands groupes. **4.** Une variable a deux pentes : dire laquelle on veut. **5.** Une variable commune au groupe demande des grappes. **6.** Tester un algorithme sur des groupes jamais vus.
+:::
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+::: {#exr-villages}
+## Une enquête dans 30 villages
+
+On interroge 20 ménages dans chacun de 30 villages. La corrélation intra-village du revenu est $0{,}05$.
+
+1. Calculer l'effet de plan et le nombre de ménages « utiles ».
+2. L'écart type des revenus est de 30 000 dinars. Donner l'erreur type de la moyenne.
+3. Avec le même nombre de ménages, que donneraient 60 villages de 10 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $D=1+19\times0{,}05=1{,}95$ ; $\frac{600}{1{,}95}=308$.
+2. $\frac{30\,000}{\sqrt{308}}=1\,710$ dinars, et non $1\,225$.
+3. $D=1{,}45$ : 414 ménages utiles, et une erreur type de $1\,475$.
+
+Le même budget d'interviews, mieux réparti ; mais il faut se déplacer dans deux fois plus de villages.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-machines}
+## Des boutiques
+
+Quatre boutiques, trois jours de ventes chacune : $(4,5,6)$, $(9,10,11)$, $(5,5,5)$, $(8,8,11)$.
+
+1. Calculer les moyennes, $S_E$ et $S_D$.
+2. En déduire $\hat\sigma^2$, $\hat\tau^2$ et $\hat\rho$.
+3. Quelle est l'erreur type de la moyenne générale ? La comparer à la formule habituelle.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyennes 5, 10, 5, 9 ; moyenne générale $7{,}25$. $S_E=3\,(5{,}06+7{,}56+5{,}06+3{,}06)=62{,}25$. $S_D=2+2+0+6=10$.
+2. $M_E=20{,}75$, $M_D=\frac{10}8=1{,}25$. $\hat\tau^2=\frac{19{,}5}3=6{,}5$ et $\hat\rho=\frac{6{,}5}{7{,}75}=0{,}84$.
+3. $\sqrt{\frac{M_E}{12}}=1{,}31$. La formule habituelle donne $\sqrt{\frac{72{,}25/11}{12}}=0{,}74$.
+
+Douze jours de ventes, mais seulement quatre boutiques.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-avantapres}
+## Avant, après
+
+Un score a un écart type de 10 et une corrélation de $0{,}7$ entre deux mesures d'une même personne.
+
+1. On mesure 25 personnes avant et après une formation. Quelle est l'erreur type du changement moyen ?
+2. On mesure 25 personnes non formées et 25 autres, formées. Quelle est l'erreur type de la différence ?
+3. Combien de personnes faudrait-il, dans le second plan, pour égaler le premier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{2\times100\times0{,}3}{25}}=1{,}55$.
+2. $\sqrt{\frac{100}{25}+\frac{100}{25}}=2{,}83$.
+3. La variance est $2{,}4$ au lieu de 8 : il en faut $\frac8{2{,}4}=3{,}3$ fois plus, soit 83 par groupe.
+
+Mais le premier plan suppose que rien d'autre n'a changé entre les deux mesures.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regions}
+## Une prime régionale
+
+Une prime est versée dans 25 régions sur 50. On observe 100 salariés par région. La régression habituelle donne un effet de $2{,}4$, avec une erreur type de $0{,}8$. La corrélation intra-région des erreurs est $0{,}02$.
+
+1. Calculer le facteur de Moulton.
+2. Corriger l'erreur type et le rapport $t$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La prime est la même dans toute la région : $\rho_x\approx1$. Le facteur est $1+99\times0{,}02=2{,}98$.
+2. $0{,}8\times\sqrt{2{,}98}=1{,}38$ ; $t=1{,}74$ au lieu de 3.
+3. L'effet n'est plus significatif à 5 %.
+
+Une corrélation de $0{,}02$, invisible à l'œil, a suffi pour changer la conclusion.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxpentes}
+## Retrouver la pente ordinaire
+
+Dans les lycées, $b_E=5{,}717$, $b_D=2{,}191$, et la pente ordinaire est $3{,}184$.
+
+1. En déduire $\lambda$.
+2. Que signifie ce nombre ?
+3. Que vaudrait la pente ordinaire si les élèves étaient répartis au hasard entre les lycées, avec les mêmes pentes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\lambda=\frac{3{,}184-2{,}191}{5{,}717-2{,}191}=0{,}28$.
+2. 28 % de la variation du milieu social est **entre** les lycées : ils sont assez séparés socialement.
+3. $\lambda$ serait presque nul, et la pente proche de $2{,}2$.
+
+La pente ordinaire dépend donc de la ségrégation, et pas seulement de l'effet du milieu.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-lignes}
+## « Deux millions de lignes »
+
+Une start-up mesure chaque seconde l'activité de 24 employés pendant une journée. « Avec 2 millions de lignes, nos résultats sont certains : la musique augmente la productivité de $0{,}4\,\%$, $p<0{,}0001$. » Douze employés avaient de la musique.
+
+1. Combien y a-t-il d'observations, pour cette question ?
+2. D'où vient la valeur-p ?
+3. Comment refaire l'analyse ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Vingt-quatre.
+2. Du calcul qui traite les secondes comme indépendantes. Une seconde ressemble à la précédente.
+3. Une moyenne par employé, puis un test de Student sur 12 contre 12. Ou, mieux, faire travailler chacun avec et sans musique, dans un ordre tiré au sort.
+
+Mesurer plus souvent n'est pas mesurer plus de monde.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ecologique}
+## « Les wilayas plus instruites lisent moins le journal »
+
+Un chercheur corrèle, entre les wilayas, la part de diplômés et les ventes de journaux papier. Il trouve $-0{,}4$ et conclut : « les diplômés lisent moins le journal ».
+
+1. Quel est le nom de cette erreur ?
+2. Proposer une explication où les diplômés lisent **plus**.
+3. Quelles données faudrait-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'erreur écologique.
+2. Les wilayas instruites sont urbaines et mieux connectées : toute la population, diplômée ou non, y lit en ligne. Dans chaque wilaya, les diplômés peuvent lire davantage le papier.
+3. Des personnes : diplôme, lecture, wilaya. On comparerait à l'intérieur de chaque wilaya.
+
+La corrélation entre wilayas n'est pas fausse. Elle répond à une autre question.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-reussite}
+## « 97 % de réussite »
+
+Un modèle détecte la dépression à partir de la voix. Les auteurs ont 60 personnes et 3 000 extraits. Ils tirent au hasard 20 % des extraits pour le test, et annoncent 97 % de réussite.
+
+1. Que peut avoir appris le modèle ?
+2. Comment le vérifier avec les mêmes données ?
+3. Combien de personnes dans le test, si l'on coupe par personne ? Quelle précision attendre du score ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. À reconnaître les voix : chaque personne du test est aussi dans l'apprentissage.
+2. Laisser de côté des **personnes** entières, à tour de rôle.
+3. Une douzaine. Avec 12 personnes, l'erreur type d'un taux de réussite est d'environ 13 points : même le bon protocole ne dira pas grand-chose.
+
+Le vrai problème de l'étude est son nombre de personnes, pas son algorithme.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-negative] | Variance d'une somme | La ressemblance négative a une limite |
+| [-@exr-inegales] | Variance d'une moyenne | Des groupes de tailles inégales |
+| [-@exr-juges] | Fiabilité | Combien de correcteurs ? |
+| [-@exr-trois] | Trois étages | Élèves, classes, écoles |
+| [-@exr-moyennes] | Moindres carrés | Travailler sur les moyennes de groupes |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-negative}
+## Une corrélation négative ?
+
+Les $m$ membres d'un groupe ont tous la même variance $s^2$ et la même corrélation $\rho$ deux à deux.
+
+1. Calculer la variance de leur somme. En déduire une borne inférieure pour $\rho$.
+2. Donner un exemple où $\rho<0$.
+3. Le modèle à deux étages peut-il décrire ce cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $ms^2\big(1+(m-1)\rho\big)\ge0$, donc $\rho\ge-\frac1{m-1}$.
+2. Des petits d'une même portée qui se disputent la nourriture ; des associés qui se partagent un gain fixe.
+3. Non : $\rho=\frac{\tau^2}{\tau^2+\sigma^2}\ge0$. Une estimation nettement négative de $\tau^2$ signale un autre modèle.
+
+Dans ce cas, la moyenne du groupe est **plus** précise que si les membres étaient indépendants.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-inegales}
+## Des groupes inégaux
+
+Les groupes ont les tailles $n_1,\dots,n_J$.
+
+1. Montrer que $\mathrm{Var}(\bar y)=\frac1{N^2}\left(\tau^2\sum n_i^2+N\sigma^2\right)$.
+2. L'écrire $\frac{\tau^2+\sigma^2}N\big(1+(m^*-1)\rho\big)$. Que vaut $m^*$ ?
+3. Comparer : 10 groupes de 20 ; et 9 groupes de 10 avec un groupe de 110. Prendre $\rho=0{,}1$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\bar y=\mu+\frac1N\sum n_iu_i+\bar e$.
+2. $m^*=\frac{\sum n_i^2}N$.
+3. $m^*=20$ et $D=2{,}9$ ; $m^*=\frac{900+12\,100}{200}=65$ et $D=7{,}4$.
+
+Un seul très gros groupe peut ruiner un échantillon.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-juges}
+## Combien de correcteurs ?
+
+Une copie a une valeur vraie $u$, de variance $\tau^2$. Chaque correcteur ajoute une erreur de variance $\sigma^2$.
+
+1. Quelle part de la variance de la moyenne de $m$ correcteurs vient de la copie ? L'exprimer avec $\rho$.
+2. Deux correcteurs ont une corrélation de $0{,}5$. Combien en faut-il pour une fiabilité de $0{,}9$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\tau^2}{\tau^2+\sigma^2/m}=\frac{m\rho}{1+(m-1)\rho}$.
+2. $\frac{0{,}5\,m}{0{,}5+0{,}5\,m}=0{,}9$ donne $m=9$.
+
+C'est la formule de Spearman et Brown, bien connue des concepteurs d'examens. Avec un seul correcteur, la moitié de l'écart entre deux copies est du bruit.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trois}
+## Trois étages
+
+$y=\mu+v_{\text{école}}+u_{\text{classe}}+e_{\text{élève}}$, de variances 5, 3 et 32.
+
+1. Quelle est la corrélation de deux élèves de la même classe ? De la même école, mais de deux classes ?
+2. On tire 40 écoles, 2 classes par école, 25 élèves par classe. Calculer la variance de la moyenne.
+3. Que gagne-t-on à doubler le nombre d'élèves ? D'écoles ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{5+3}{40}=0{,}20$ ; $\frac5{40}=0{,}125$.
+2. $\frac5{40}+\frac3{80}+\frac{32}{2\,000}=0{,}125+0{,}0375+0{,}016=0{,}1785$.
+3. $0{,}1705$, soit 4 % de moins ; $0{,}089$, soit la moitié.
+
+L'étage le plus haut commande la précision.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moyennes}
+## Faut-il garder les individus ?
+
+Une variable $x_i$ est la même pour tous les membres du groupe $i$. Les groupes ont la même taille $m$.
+
+1. Montrer que la régression sur les $N$ individus et celle sur les $J$ moyennes donnent la même pente.
+2. Pourquoi l'erreur type de la seconde est-elle honnête ?
+3. Que perd-on à travailler sur les moyennes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_{i,j}(x_i-\bar x)y_{ij}=m\sum_i(x_i-\bar x)\bar y_i$, et de même pour $S_{xx}$ : le facteur $m$ s'élimine.
+2. Les moyennes sont indépendantes, de même variance $\tau^2+\frac{\sigma^2}m$ : les hypothèses de la formule usuelle sont vraies.
+3. Rien pour cette pente. Mais on ne peut plus étudier les variables qui changent dans le groupe.
+
+Quand on hésite, la régression sur les moyennes est la méthode la plus sûre et la plus simple.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Ignorer les groupes biaise toujours la moyenne.
+2. $\rho$ est la part de la variance due aux groupes.
+3. Interroger plus de membres par groupe finit par rendre la moyenne parfaitement précise.
+4. La régression ordinaire donne la pente dans les groupes.
+5. Les erreurs types par grappes demandent beaucoup de groupes.
+6. Une variable qui ne varie que dans les groupes demande la plus forte correction.
+7. Une estimation de $\tau^2$ peut être négative.
+8. On peut tester un algorithme sur d'autres visites des mêmes patients pour savoir s'il marchera sur de nouveaux patients.
+
+**Corrigé.** 1. Faux : elle fausse sa marge. 2. Vrai. 3. Faux : il reste $\frac{\tau^2}J$. 4. Faux : un mélange. 5. Vrai. 6. Faux : c'est une variable commune au groupe. 7. Vrai. 8. Faux : il peut avoir appris à reconnaître les patients.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On mesure la glycémie de 5 patients, 4 fois chacun. On trouve $S_E=80$ et $S_D=30$.
+
+1. Calculer $M_E$, $M_D$, puis $\hat\tau^2$, $\hat\sigma^2$ et $\hat\rho$. (8 points)
+2. Donner l'erreur type de la moyenne générale. (6 points)
+3. Pour une nouvelle étude à 20 mesures, vaut-il mieux 20 patients une fois, ou 10 patients deux fois ? Calculer les deux variances. (6 points)
+
+**Corrigé.** 1. $M_E=20$, $M_D=2$ ; $\hat\sigma^2=2$, $\hat\tau^2=4{,}5$, $\hat\rho=0{,}69$. 2. $\sqrt{\frac{20}{20}}=1$. 3. $\frac{6{,}5}{20}=0{,}325$, contre $\frac{4{,}5}{10}+\frac2{20}=0{,}55$ : vingt patients.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la formule de l'effet de plan. (4 points)
+2. Démontrer que la pente ordinaire est une moyenne de $b_E$ et $b_D$. (4 points)
+
+**Exercice 2 (6 points).** Un programme de repas scolaires est essayé dans 20 écoles sur 40, tirées au sort. On pèse 50 élèves par école. L'écart type des poids est de 6 kg, et $\rho=0{,}10$.
+
+1. Quelle est l'erreur type de la différence entre les deux groupes d'écoles ? (3 points)
+2. Quel écart peut-on espérer détecter avec une puissance de 80 %, soit $2{,}8$ erreurs types ? Que donnerait la formule qui ignore les écoles ? (3 points)
+
+**Exercice 3 (6 points).** On a deux entreprises, observées trois ans. Pour la première, $x=(1,2,3)$ et $y=(4,5,6)$ ; pour la seconde, $x=(5,6,7)$ et $y=(2,3,4)$.
+
+1. Calculer les pentes dans, entre, et ordinaire. (4 points)
+2. $x$ est la dépense de publicité, $y$ le bénéfice. Quelle pente intéresse le directeur d'une des entreprises ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-deff1] et [théorème @thm-melange1].
+
+*Exercice 2.* 1. $D=1+49\times0{,}1=5{,}9$. Chaque groupe a 1 000 élèves, soit 169 utiles. Erreur type : $6\sqrt{\frac2{169}}=0{,}65$ kg. 2. $1{,}8$ kg. En ignorant les écoles : $6\sqrt{\frac2{1\,000}}=0{,}27$, et $0{,}75$ kg : un faux espoir.
+
+*Exercice 3.* 1. $b_D=1$. Moyennes $(2,5)$ et $(6,3)$ : $b_E=-0{,}5$. $D_{xx}=4$, $E_{xx}=3\,(4+4)=24$, $\lambda=\frac67$ ; pente ordinaire $\frac{-12+4}{28}=-0{,}29$. 2. La pente dans : quand **son** entreprise dépense plus, le bénéfice monte. La comparaison des deux entreprises reflète aussi tout ce qui les distingue.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : combien d'écoles, combien d'élèves ? {.unnumbered}
+
+Un ministère prépare une évaluation nationale en mathématiques. Il s'appuie sur l'étude des 160 lycées : $\tau^2=8{,}2$ et $\sigma^2=39{,}1$. Visiter une école coûte $c_1$ ; faire passer le test à un élève coûte $c_2$. Le budget est $B$.
+
+1. Écrire la variance de la moyenne nationale, pour $J$ écoles de $m$ élèves, et le coût du plan.
+2. Montrer que, à budget fixé, la variance est proportionnelle à $\left(\tau^2+\frac{\sigma^2}m\right)(c_1+c_2m)$.
+3. En déduire le meilleur nombre d'élèves par école :
+$$m^*=\sqrt{\frac{c_1}{c_2}\cdot\frac{\sigma^2}{\tau^2}}=\sqrt{\frac{c_1}{c_2}\cdot\frac{1-\rho}\rho}.$$
+4. Une visite coûte 20 000 dinars, un test 200 dinars. Calculer $m^*$.
+5. Avec un budget de 5 millions de dinars, combien d'écoles ? Quelle erreur type ?
+6. L'administration préfère « des classes entières, 40 élèves, c'est plus simple ». Que perd-on ?
+7. Un conseiller propose 10 écoles de 400 élèves, « pour avoir 4 000 élèves ». Que répondre ?
+8. Le ministère veut aussi comparer les écoles entre elles. Le plan change-t-il ?
+
+**Corrigé.**
+
+1. $\mathrm{Var}=\frac{\tau^2}J+\frac{\sigma^2}{Jm}$ ; coût $J(c_1+c_2m)=B$.
+2. On remplace $J$ par $\frac B{c_1+c_2m}$.
+3. On développe : $\tau^2c_1+\sigma^2c_2+\tau^2c_2m+\frac{\sigma^2c_1}m$. La dérivée s'annule quand $\tau^2c_2=\frac{\sigma^2c_1}{m^2}$.
+4. $\sqrt{100\times\frac{39{,}1}{8{,}2}}=21{,}8$ : 22 élèves.
+5. Une école coûte $24\,400$ dinars : 204 écoles. Erreur type $0{,}22$.
+6. Presque rien : 178 écoles et une erreur type de $0{,}23$. Le minimum est plat. On peut choisir la simplicité.
+7. L'erreur type serait de $0{,}91$, quatre fois plus grande, pour un budget de un million seulement ; avec cinq millions, 50 écoles de 400 donnent encore $0{,}41$. Le nombre d'élèves impressionne ; le nombre d'écoles informe.
+8. Oui. Pour noter **chaque** école, il faut beaucoup d'élèves par école. Avec 22 élèves, l'erreur type d'une école est $\sqrt{\frac{39{,}1}{22}}=1{,}33$, presque la moitié de l'écart type entre écoles, $2{,}87$. Un plan répond à une question.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+tau2 <- 8.22; sigma2 <- 39.14; c1 <- 20000; c2 <- 200
+plan <- function(m, B) { J <- floor(B / (c1 + c2 * m))
+  c(eleves_par_ecole = m, ecoles = J, eleves = J * m,
+    erreur_type = sqrt(tau2 / J + sigma2 / (J * m))) }
+round(sqrt(c1 / c2 * sigma2 / tau2), 1)
+round(t(sapply(c(5, 10, 22, 40, 100, 400), plan, B = 5e6)), 3)
+round(sqrt(tau2 / 10 + sigma2 / 4000), 2)                  # 10 ecoles de 400
+# verification sur les vraies donnees : 40 ecoles de 14 eleves, ou 10 ecoles de 56 au plus
+d <- read.csv("donnees/ecoles.csv"); parts <- split(d$maths, d$ecole)
+moyenne <- function(p, m) mean(sample(p, min(m, length(p))))
+tirer <- function(J, m) mean(sapply(sample(parts, J), moyenne, m = m))
+set.seed(2)
+round(c("40 x 14" = sd(replicate(4000, tirer(40, 14))),
+        "10 x 56" = sd(replicate(4000, tirer(10, 56)))), 2)
+#> [1] 21.8
+#>      eleves_par_ecole ecoles eleves erreur_type
+#> [1,]                5    238   1190       0.260
+#> [2,]               10    227   2270       0.231
+#> [3,]               22    204   4488       0.221
+#> [4,]               40    178   7120       0.227
+#> [5,]              100    125  12500       0.262
+#> [6,]              400     50  20000       0.408
+#> [1] 0.91
+#> 40 x 14 10 x 56
+#>    0.47    0.97
+```
