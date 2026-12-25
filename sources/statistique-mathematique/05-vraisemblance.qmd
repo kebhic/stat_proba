@@ -1,0 +1,837 @@
+# Maximum de vraisemblance {#sec-vraisemblance5}
+
+Voici 4 002 journées de la Bourse de New York, de janvier 1990 à novembre 2005 [@stockwatson_nyse]. Le rendement moyen est de $0{,}03\,\%$ par jour, l'écart type de $0{,}90\,\%$. Combien de fois la Bourse a-t-elle perdu plus de 3 % en un jour ?
+
+Avec une loi normale, le calcul est vite fait : on attend **1,5** jour en seize ans. Il y en a eu **19**. Pour une chute de plus de 4 %, la loi normale annonce un jour tous les mille ans. Il y en a eu quatre.
+
+Changeons de modèle. Une loi de Student a des queues plus épaisses, réglées par un nombre $\nu$. Mais comment estimer $\nu$, avec la position et l'échelle ? La méthode des moments est fragile : elle demande des puissances quatrièmes, que ces queues rendent instables. Il n'y a pas de formule. Il faut une **méthode générale**.
+
+C'est la force du maximum de vraisemblance. On écrit la densité, on cherche le sommet, et l'on obtient trois choses d'un coup : les estimations, leurs erreurs types, et des tests. Ici : $\hat\nu=3{,}71$, avec une erreur type de $0{,}25$. Et le modèle annonce 20,6 jours sous $-3\,\%$.
+
+::: {#fig-queues}
+```{=latex}
+\begin{tikzpicture}
+\begin{semilogyaxis}[sobre,width=.9\linewidth,height=68mm,xmin=-7.3,xmax=6,ymin=.3,ymax=2000,xtick={-6,-4,-2,0,2,4},ytick={1,10,100,1000},yticklabels={1,10,100,1 000},xlabel={rendement d'une journée (\%)},ylabel={nombre de jours}]
+\addplot[gray,line width=1.2pt]coordinates{(-3.5,0.3842)(-3.4,0.5920)(-3.3,0.9011)(-3.2,1.3546)(-3.1,2.0112)(-3.0,2.9492)(-2.9,4.2713)(-2.8,6.1097)(-2.7,8.6315)(-2.6,12.0437)(-2.5,16.5973)(-2.4,22.5903)(-2.3,30.3677)(-2.2,40.3188)(-2.1,52.8700)(-2.0,68.4727)(-1.9,87.5853)(-1.8,110.6499)(-1.7,138.0630)(-1.6,170.1411)(-1.5,207.0844)(-1.4,248.9381)(-1.3,295.5572)(-1.2,346.5754)(-1.1,401.3839)(-1.0,459.1220)(-0.9,518.6834)(-0.8,578.7389)(-0.7,637.7771)(-0.6,694.1626)(-0.5,746.2074)(-0.4,792.2530)(-0.3,830.7576)(-0.2,860.3808)(-0.1,880.0617)(0.0,889.0815)(0.1,887.1071)(0.2,874.2116)(0.3,850.8698)(0.4,817.9291)(0.5,776.5586)(0.6,728.1801)(0.7,674.3874)(0.8,616.8593)(0.9,557.2740)(1.0,497.2302)(1.1,438.1796)(1.2,381.3756)(1.3,327.8383)(1.4,278.3380)(1.5,233.3949)(1.6,193.2930)(1.7,158.1055)(1.8,127.7274)(1.9,101.9124)(2.0,80.3111)(2.1,62.5073)(2.2,48.0498)(2.3,36.4803)(2.4,27.3547)(2.5,20.2587)(2.6,14.8182)(2.7,10.7050)(2.8,7.6381)(2.9,5.3825)(3.0,3.7462)(3.1,2.5752)(3.2,1.7484)(3.3,1.1724)(3.4,0.7764)(3.5,0.5078)(3.6,0.3281)};
+\addplot[orange2,line width=1.5pt]coordinates{(-7.0,0.2840)(-6.9,0.3032)(-6.8,0.3239)(-6.7,0.3464)(-6.6,0.3708)(-6.5,0.3973)(-6.4,0.4261)(-6.3,0.4575)(-6.2,0.4917)(-6.1,0.5290)(-6.0,0.5698)(-5.9,0.6144)(-5.8,0.6633)(-5.7,0.7170)(-5.6,0.7760)(-5.5,0.8409)(-5.4,0.9124)(-5.3,0.9914)(-5.2,1.0787)(-5.1,1.1755)(-5.0,1.2828)(-4.9,1.4022)(-4.8,1.5351)(-4.7,1.6833)(-4.6,1.8491)(-4.5,2.0349)(-4.4,2.2434)(-4.3,2.4780)(-4.2,2.7425)(-4.1,3.0415)(-4.0,3.3802)(-3.9,3.7650)(-3.8,4.2031)(-3.7,4.7033)(-3.6,5.2759)(-3.5,5.9333)(-3.4,6.6903)(-3.3,7.5646)(-3.2,8.5775)(-3.1,9.7547)(-3.0,11.1275)(-2.9,12.7336)(-2.8,14.6195)(-2.7,16.8416)(-2.6,19.4695)(-2.5,22.5887)(-2.4,26.3048)(-2.3,30.7488)(-2.2,36.0830)(-2.1,42.5091)(-2.0,50.2782)(-1.9,59.7026)(-1.8,71.1700)(-1.7,85.1609)(-1.6,102.2669)(-1.5,123.2107)(-1.4,148.8639)(-1.3,180.2573)(-1.2,218.5769)(-1.1,265.1290)(-1.0,321.2577)(-0.9,388.1856)(-0.8,466.7527)(-0.7,557.0319)(-0.6,657.8323)(-0.5,766.1620)(-0.4,876.8078)(-0.3,982.2811)(-0.2,1073.3944)(-0.1,1140.5967)(0.0,1175.8854)(0.1,1174.7325)(0.2,1137.2896)(0.3,1068.3458)(0.4,976.0595)(0.5,870.0106)(0.6,759.3128)(0.7,651.3225)(0.8,551.1085)(0.9,461.5366)(1.0,383.7034)(1.1,317.4750)(1.2,261.9780)(1.3,215.9756)(1.4,178.1225)(1.5,147.1179)(1.6,121.7850)(1.7,101.1028)(1.8,84.2095)(1.9,70.3911)(2.0,59.0632)(2.1,49.7520)(2.2,42.0745)(2.3,35.7228)(2.4,30.4492)(2.5,26.0547)(2.6,22.3791)(2.7,19.2932)(2.8,16.6928)(2.9,14.4934)(3.0,12.6264)(3.1,11.0360)(3.2,9.6764)(3.3,8.5102)(3.4,7.5066)(3.5,6.6402)(3.6,5.8898)(3.7,5.2381)(3.8,4.6703)(3.9,4.1742)(4.0,3.7397)(4.1,3.3580)(4.2,3.0219)(4.3,2.7252)(4.4,2.4626)(4.5,2.2297)(4.6,2.0227)(4.7,1.8383)(4.8,1.6737)(4.9,1.5264)(5.0,1.3944)(5.1,1.2758)(5.2,1.1692)(5.3,1.0731)(5.4,0.9863)(5.5,0.9078)};
+\addplot[only marks,mark=*,mark size=2pt,encre]coordinates{(-6.75,1)(-6.25,1)(-5.25,1)(-4.75,1)(-3.75,5)(-3.25,10)(-2.75,18)(-2.25,40)(-1.75,106)(-1.25,220)(-0.75,463)(-0.25,1012)(0.25,1134)(0.75,556)(1.25,269)(1.75,93)(2.25,39)(2.75,12)(3.25,13)(3.75,2)(4.25,3)(4.75,1)(5.25,2)};
+\end{semilogyaxis}
+\end{tikzpicture}
+```
+
+Les 4 002 journées, par tranches d'un demi-point (points noirs). L'axe vertical est logarithmique. En gris, la loi normale ; en orange, la loi de Student. Toutes deux sont ajustées par maximum de vraisemblance.
+:::
+
+*Statistique inférentielle I* a utilisé ces propriétés sans les démontrer. Nous allons les prouver. Et, surtout, nous verrons **quand elles sont fausses**. Car l'erreur type de $0{,}25$ annoncée plus haut est, elle aussi, trop belle.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Convergence}\\aller vers la vérité};
+\node[b](s) at (0,0){\textbf{Loi normale}\\atteindre la borne};
+\node[b](r) at (5,0){\textbf{Trois tests}\\hauteur, distance, pente};
+\node[b](m) at (5,-2.2){\textbf{Modèle faux}\\le sandwich};
+\node[b](p) at (0,-2.2){\textbf{Trop de paramètres}\\Neyman et Scott};
+\node[b](t) at (-5,-2.2){\textbf{Pas de sommet}\\et autres accidents};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. En haut, ce qui marche ; en bas, ce qui casse.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="un siècle de vraisemblance"}
+**1922.** Ronald Fisher donne son nom à la méthode, et affirme qu'elle est la meilleure [@fisher1922].
+
+**1938.** Samuel Wilks trouve la loi du rapport de vraisemblance [@wilks1938].
+
+**1948.** Jerzy Neyman et Elizabeth Scott montrent un cas simple où la méthode se trompe, même avec une infinité de données [@neymanscott1948].
+
+**1949.** Abraham Wald donne une preuve générale de la convergence [@wald1949].
+
+**1967 et 1982.** Peter Huber, puis Halbert White, étudient ce qui se passe quand le modèle est faux [@huber1967; @white1982].
+
+**1980.** Gary Chamberlain résout le problème de Neyman et Scott pour les choix répétés [@chamberlain1980].
+
+**2019.** Pragya Sur et Emmanuel Candès décrivent la vraisemblance quand il y a presque autant de paramètres que de données [@surcandes2019].
+:::
+
+```{=latex}
+\begin{portrait}{trompettiste et économètre}{HW}{\textbf{Halbert White}\\1950–2012\\[3pt]Kansas City, Princeton,\\San Diego}\tcblower
+```
+
+Halbert White joue de la trompette depuis l'âge de 8 ans. À Princeton, il veut étudier la physique, n'y comprend rien, dit-il, et passe à l'économie. Il se croit spécialiste du travail ; toutes les revues refusent ses articles sur ce sujet. Il apprend seul la théorie de la mesure. En 1980, il publie dans *Econometrica* les erreurs types qui portent son nom, et que tous les logiciels calculent aujourd'hui. Il écrit ensuite sur les réseaux de neurones, et ne cesse jamais de jouer du jazz [@ucsd_white; @paw_white].
+
+**Dans ce chapitre.** Sa question de 1982 : que vaut une estimation, si le modèle est faux ?
+
+```{=latex}
+\end{portrait}
+```
+
+## Aller vers la vérité {#sec-convergence5}
+
+On observe $X_1,\dots,X_n$, indépendantes, de densité $p_{\theta_0}$. On note
+$$M_n(\theta)=\frac1n\sum_{i=1}^n\ln p_\theta(X_i),\qquad M(\theta)=\mathbb E_{\theta_0}\big(\ln p_\theta(X)\big).$$
+L'estimateur $\hat\theta$ maximise $M_n$. Pour chaque $\theta$, la loi des grands nombres dit que $M_n(\theta)\to M(\theta)$. Et $M$ a son sommet au bon endroit :
+$$M(\theta_0)-M(\theta)=K(p_{\theta_0},p_\theta)\ge0,$$
+avec égalité seulement si $p_\theta=p_{\theta_0}$. Le sommet de $M_n$ doit donc aller vers le sommet de $M$. Il manque un mot pour que ce soit une preuve : la convergence doit être **uniforme**.
+
+::: {#thm-convergence5}
+## Convergence
+
+On suppose que : $\Theta$ est compact ; $\theta_0$ est identifiable ; $\theta\mapsto\ln p_\theta(x)$ est continue ; et $\mathbb E_{\theta_0}\big(\sup_\theta|\ln p_\theta(X)|\big)<\infty$. Alors $\hat\theta\to\theta_0$ en probabilité.
+:::
+
+::: {.proof}
+Ces hypothèses donnent une loi des grands nombres uniforme : $\sup_\theta|M_n(\theta)-M(\theta)|\to0$ en probabilité, et $M$ est continue *(admis)*. Soit $\varepsilon>0$. Sur l'ensemble compact des $\theta$ à distance au moins $\varepsilon$ de $\theta_0$, $M$ atteint son maximum. Par identifiabilité, il est inférieur à $M(\theta_0)$ : il existe $\delta>0$ avec $M(\theta)\le M(\theta_0)-\delta$ sur cet ensemble. Quand $\sup|M_n-M|<\frac\delta2$, on a, pour ces $\theta$,
+$$M_n(\theta)<M(\theta)+\tfrac\delta2\le M(\theta_0)-\tfrac\delta2<M_n(\theta_0).$$
+Le maximum de $M_n$ ne peut donc pas s'y trouver : $\hat\theta$ est à distance inférieure à $\varepsilon$ de $\theta_0$.
+:::
+
+Chaque hypothèse compte. Sans identifiabilité, il y a plusieurs sommets de même hauteur. Sans la borne sur le supremum, un pic étroit peut surgir n'importe où. Nous verrons les deux accidents.
+
+## Atteindre la borne {#sec-normalite5}
+
+::: {#thm-normalite5}
+## Normalité asymptotique
+
+On ajoute : $\theta_0$ est à l'intérieur de $\Theta$ ; le modèle est régulier, deux fois dérivable, avec des dérivées secondes dominées ; et $\mathcal I_1(\theta_0)$ est inversible. Alors
+$$\sqrt n\,(\hat\theta-\theta_0)\ \longrightarrow\ \mathcal N\big(0,\ \mathcal I_1(\theta_0)^{-1}\big)\quad\text{en loi.}$$
+:::
+
+::: {.proof}
+Au sommet, le score est nul. On développe autour de $\theta_0$ :
+$$0=\nabla M_n(\hat\theta)=\nabla M_n(\theta_0)+H_n\,(\hat\theta-\theta_0),$$
+où $H_n$ est la matrice des dérivées secondes, prise entre $\theta_0$ et $\hat\theta$. Donc
+$$\sqrt n\,(\hat\theta-\theta_0)=-H_n^{-1}\,\sqrt n\,\nabla M_n(\theta_0).$$
+*Le second facteur* : $\nabla M_n(\theta_0)$ est la moyenne de $n$ scores indépendants, centrés, de covariance $\mathcal I_1$. Par le théorème central limite, $\sqrt n\,\nabla M_n(\theta_0)\to\mathcal N(0,\mathcal I_1)$. *Le premier* : comme $\hat\theta\to\theta_0$, la loi des grands nombres donne $H_n\to-\mathcal I_1$. Le produit tend vers $\mathcal I_1^{-1}\,\mathcal N(0,\mathcal I_1)=\mathcal N(0,\mathcal I_1^{-1})$.
+:::
+
+Toute la statistique appliquée tient dans cette preuve : une moyenne de scores, divisée par une courbure. Et la covariance limite est la borne de Cramér-Rao. Pour $n$ grand, la méthode fait aussi bien que possible.
+
+On estime $\mathcal I_1^{-1}/n$ par l'inverse de la courbure **observée** au sommet : $\big[-\nabla^2\ell(\hat\theta)\big]^{-1}$, où $\ell=nM_n$. C'est ce que tout logiciel appelle « erreurs types ».
+
+::: {#prp-delta5}
+## Méthode delta
+
+Si $g$ est dérivable en $\theta_0$, de gradient non nul, alors $g(\hat\theta)$ est à peu près normal, de moyenne $g(\theta_0)$ et de variance $\nabla g'\,\mathrm{Cov}(\hat\theta)\,\nabla g$.
+:::
+
+::: {.proof}
+$g(\hat\theta)\approx g(\theta_0)+\nabla g(\theta_0)'(\hat\theta-\theta_0)$ : une fonction affine d'un vecteur normal.
+:::
+
+*À la main.* Cent durées suivent une loi exponentielle, de moyenne observée $2{,}5$ ans. On a $\ell=n\ln\lambda-\lambda\sum x_i$, donc $\hat\lambda=\frac1{\bar x}=0{,}4$. La courbure est $\frac n{\lambda^2}$ : l'erreur type est $\frac{\hat\lambda}{\sqrt n}=0{,}04$. Quelle est la probabilité de durer plus de 5 ans ? $g(\lambda)=e^{-5\lambda}$ donne $0{,}135$. Son erreur type est $5\,e^{-5\hat\lambda}\times0{,}04=0{,}027$.
+
+## Trois façons de tester {#sec-tests5}
+
+On veut tester $\theta=\theta_0$. La log-vraisemblance est une colline, de sommet $\hat\theta$. On peut mesurer trois choses.
+
+- Le **rapport de vraisemblance** : de combien descend-on ? $\ \Lambda=2\big(\ell(\hat\theta)-\ell(\theta_0)\big)$.
+- **Wald** : à quelle distance est-on du sommet ? $\ W=(\hat\theta-\theta_0)'\,\mathcal I_n(\hat\theta)\,(\hat\theta-\theta_0)$.
+- **Le score** : quelle est la pente en $\theta_0$ ? $\ S=s_n(\theta_0)'\,\mathcal I_n(\theta_0)^{-1}\,s_n(\theta_0)$.
+
+Ici, $\mathcal I_n=n\,\mathcal I_1$ et $s_n=\nabla\ell$.
+
+::: {#thm-troistests5}
+## Wilks, Wald, Rao
+
+Sous les hypothèses du [théorème @thm-normalite5], si $\theta=\theta_0$, les trois statistiques tendent vers la même loi $\chi^2_k$, où $k$ est la dimension de $\theta$. Leurs différences tendent vers 0.
+:::
+
+::: {.proof}
+Posons $Z_n=\sqrt n(\hat\theta-\theta_0)$, qui tend vers $Z\sim\mathcal N(0,\mathcal I_1^{-1})$. Alors $W\approx Z_n'\mathcal I_1Z_n$, qui tend vers $Z'\mathcal I_1Z$, de loi $\chi^2_k$. On développe $\ell$ autour de son **sommet** : le premier ordre est nul, et $\Lambda\approx-(\hat\theta-\theta_0)'\nabla^2\ell\,(\hat\theta-\theta_0)\approx Z_n'\mathcal I_1Z_n$. Enfin, la preuve précédente donne $\frac1{\sqrt n}s_n(\theta_0)\approx\mathcal I_1Z_n$, donc $S\approx Z_n'\mathcal I_1\mathcal I_1^{-1}\mathcal I_1Z_n$.
+:::
+
+Pour tester $r$ contraintes seulement, on compare deux sommets, avec et sans contraintes. La loi limite est $\chi^2_r$ *(admis, théorème de Wilks)*.
+
+*À la main.* Cinquante jours, $2{,}5$ pannes par jour en moyenne, loi de Poisson. On teste $\lambda=2$.
+$$\Lambda=2n\left(\bar x\ln\frac{\bar x}{\lambda_0}-\bar x+\lambda_0\right)=5{,}79,\qquad W=\frac{n(\bar x-\lambda_0)^2}{\bar x}=5,\qquad S=\frac{n(\bar x-\lambda_0)^2}{\lambda_0}=6{,}25.$$
+Le seuil à 5 % est $3{,}84$ : les trois rejettent. Les trois nombres diffèrent, car $n=50$ n'est pas l'infini.
+
+::: {.attention titre="au bord, la loi change"}
+Si la valeur testée est au **bord** de $\Theta$, comme une variance nulle, l'estimateur ne peut s'écarter que d'un côté. Dans le cas simple d'un seul paramètre, $\Lambda$ vaut 0 une fois sur deux, et suit un $\chi^2_1$ sinon [@selfliang1987]. La valeur-p est alors divisée par deux. C'est le cas ici : la loi normale est la loi de Student avec $\frac1\nu=0$.
+:::
+
+### La Bourse, en trois paramètres
+
+La densité est $\frac1\sigma\,t_\nu\!\left(\frac{x-\mu}\sigma\right)$. On maximise sur $(\mu,\ln\sigma,\ln\nu)$ : les logarithmes évitent les valeurs interdites. La méthode delta ramène ensuite à $\sigma$ et $\nu$.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+r <- read.csv("donnees/nyse.csv")$rendement; n <- length(r)
+moins_l <- function(p) -sum(dt((r - p[1]) / exp(p[2]), exp(p[3]), log = TRUE) - p[2])
+o <- optim(c(mean(r), log(sd(r)), log(5)), moins_l, method = "BFGS", hessian = TRUE)
+estim <- c(mu = o$par[1], sigma = exp(o$par[2]), nu = exp(o$par[3]))
+erreur <- sqrt(diag(solve(o$hessian))) * c(1, estim[2], estim[3])     # methode delta
+round(rbind(estimation = estim, erreur_type = erreur), 4)
+# la loi normale, et la comparaison des deux sommets
+m <- mean(r); s <- sqrt(mean((r - m)^2)); l_normale <- sum(dnorm(r, m, s, log = TRUE))
+round(c(normale = l_normale, student = -o$value, rapport = 2 * (-o$value - l_normale)), 1)
+# nombre de jours sous un seuil : observe, puis prevu par les deux modeles
+t(sapply(c(-2, -3, -4), function(q) round(c(seuil = q, observe = sum(r < q),
+  normale = n * pnorm((q - m) / s),
+  student = n * pt((q - estim[[1]]) / estim[[2]], estim[[3]])), 2)))
+# vraisemblance profilee de nu : pour chaque nu, le meilleur (mu, sigma)
+profil <- function(nu) -optim(c(m, log(s)), function(p) moins_l(c(p, log(nu))))$value
+g <- c(3, 3.4, 3.71, 4, 5, 8, 30)
+round(setNames(2 * (-o$value - sapply(g, profil)), g), 1)
+#>                 mu  sigma     nu
+#> estimation  0.0469 0.6330 3.7101
+#> erreur_type 0.0119 0.0135 0.2484
+#> normale student rapport
+#> -5244.8 -4985.7   518.2
+#>      seuil observe normale student
+#> [1,]    -2      77   47.08   71.04
+#> [2,]    -3      19    1.45   20.64
+#> [3,]    -4       4    0.01    7.92
+#>     3   3.4  3.71     4     5     8    30
+#>  11.2   1.8   0.0   1.2  17.0  87.5 322.3
+```
+
+Le rapport de vraisemblance est énorme : 518. La loi normale est balayée. La dernière ligne donne la **vraisemblance profilée** : la chute de $2\ell$ pour chaque $\nu$. Les valeurs dont la chute est inférieure à $3{,}84$ forment un intervalle à 95 % : de $3{,}3$ à $4{,}2$.
+
+Le modèle n'est pas parfait. Il annonce 8 jours sous $-4\,\%$, et il y en a eu 4.
+
+## Quand le modèle est faux {#sec-faux5}
+
+Aucun modèle n'est vrai. Que calcule alors le maximum de vraisemblance ? Les données viennent d'une loi $f$, qui n'est pas dans la famille. La preuve de convergence reste valable, avec un autre sommet : $\hat\theta$ tend vers $\theta^*$, la valeur qui rend $K(f,p_\theta)$ **le plus petit possible**. C'est la loi du modèle la plus proche de la vérité.
+
+::: {#thm-sandwich5}
+## Le sandwich de Huber et White
+
+Sous des conditions de régularité semblables, avec
+$$A=-\mathbb E_f\big(\nabla^2\ln p_{\theta^*}(X)\big),\qquad B=\mathrm{Cov}_f\big(\nabla\ln p_{\theta^*}(X)\big),$$
+on a $\sqrt n\,(\hat\theta-\theta^*)\to\mathcal N\big(0,\ A^{-1}BA^{-1}\big)$.
+:::
+
+::: {.proof}
+On reprend la preuve du [théorème @thm-normalite5]. La courbure tend vers $-A$, et la somme des scores, centrés en $\theta^*$, a pour covariance $B$. Si le modèle est juste, $A=B=\mathcal I_1$, et l'on retrouve $\mathcal I_1^{-1}$.
+:::
+
+*À la main : la volatilité.* Ajustons la loi normale à la Bourse. La variance $v$ a pour courbure $A=\frac1{2v^2}$. Mais la covariance du score est $B=\frac{\mathrm{Var}((X-\mu)^2)}{4v^4}=\frac{\kappa-1}{4v^2}$, où $\kappa$ est le coefficient d'aplatissement, égal à 3 pour une loi normale. Donc
+$$\mathrm{Var}(\hat v)\approx\frac{A^{-1}BA^{-1}}n=\frac{(\kappa-1)\,v^2}n\qquad\text{au lieu de}\qquad\frac{2v^2}n.$$
+Les données donnent $\hat\kappa=7{,}18$. Le rapport des variances est $\frac{6{,}18}2=3{,}09$ : l'erreur type du logiciel est trop petite d'un facteur $1{,}76$.
+
+L'estimation de $v$, elle, reste bonne : la loi normale la plus proche de $f$ a la bonne moyenne et la bonne variance. Un modèle faux peut donner une réponse juste, **avec une marge d'erreur fausse**.
+
+### Et si les jours se ressemblent ?
+
+Il reste une hypothèse : l'indépendance. Or les jours agités se suivent (*Séries temporelles I*). Le sandwich ci-dessus ne corrige pas cela. Une solution simple est le **bootstrap par blocs** : on retire au hasard des tranches de 50 jours consécutifs, on les met bout à bout, et l'on recommence.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+r <- read.csv("donnees/nyse.csv")$rendement; n <- length(r)
+s <- sqrt(mean((r - mean(r))^2)); kappa <- mean((r - mean(r))^4) / s^4
+round(c(ecart_type = s, aplatissement = kappa), 3)
+# les carres des rendements ne sont pas independants d'un jour a l'autre
+round(acf(r^2, plot = FALSE)$acf[2:6], 2)
+# trois erreurs types pour le meme ecart type
+set.seed(1); L <- 50; k <- ceiling(n / L)
+blocs <- replicate(2000, { debut <- sample(n - L + 1, k, replace = TRUE)
+  sd(r[outer(0:(L - 1), debut, "+")][1:n]) })
+round(c(modele_normal = s / sqrt(2 * n), sandwich = s * sqrt((kappa - 1) / (4 * n)),
+        blocs = sd(blocs)), 4)
+# le nu de Student, par blocs lui aussi
+nu <- function(x) exp(optim(c(0, -0.4, 1.3), function(p)
+  -sum(dt((x - p[1]) / exp(p[2]), exp(p[3]), log = TRUE) - p[2]), method = "BFGS")$par[3])
+tirages <- replicate(200, { debut <- sample(n - L + 1, k, replace = TRUE)
+  nu(r[outer(0:(L - 1), debut, "+")][1:n]) })
+round(c(nu = nu(r), erreur_par_blocs = sd(tirages)), 2)
+#>    ecart_type aplatissement
+#>         0.897         7.183
+#> [1] 0.19 0.20 0.20 0.14 0.20
+#> modele_normal      sandwich         blocs
+#>        0.0100        0.0176        0.0465
+#>               nu erreur_par_blocs
+#>             3.71             0.40
+```
+
+L'erreur type passe de $0{,}010$ à $0{,}018$, puis à $0{,}046$. Presque **cinq fois** la première. Trois hypothèses, trois réponses ; la dernière est la plus honnête. De même, celle de $\hat\nu$ passe de $0{,}25$ à $0{,}40$ : l'intervalle annoncé plus haut était trop étroit.
+
+::: {.attention titre="le sandwich ne guérit pas tout"}
+Le sandwich corrige la **marge**, pas la **cible**. Si $\theta^*$ n'est pas ce que l'on cherche, une erreur type robuste entoure soigneusement une mauvaise réponse. De plus, il suppose ici que $\kappa$ existe. Or une loi de Student avec $\nu\le4$ a un moment d'ordre 4 infini : pour des données pareilles, $\hat\kappa=7{,}18$ dépend de quelques journées de panique.
+:::
+
+## Trop de paramètres {#sec-neymanscott5}
+
+Voici l'accident de 1948. Un laboratoire mesure **deux fois** chaque objet. Les objets diffèrent, l'appareil est le même :
+$$Y_{i1},Y_{i2}\sim\mathcal N(\alpha_i,\sigma^2),\qquad i=1,\dots,n.$$
+On veut la précision $\sigma^2$ de l'appareil. Il y a $2n$ données et $n+1$ paramètres.
+
+::: {#thm-neymanscott5}
+## Neyman et Scott
+
+Avec $T$ mesures par objet, l'estimateur du maximum de vraisemblance vérifie
+$$\hat\sigma^2\longrightarrow\frac{T-1}T\,\sigma^2\qquad\text{quand }n\to\infty.$$
+Avec $T=2$, il tend vers la **moitié** de la vérité.
+:::
+
+::: {.proof}
+Pour $\sigma$ fixé, le meilleur $\alpha_i$ est la moyenne $\bar Y_i$. On reporte, on maximise en $\sigma^2$, et l'on trouve $\hat\sigma^2=\frac1{nT}\sum_i\sum_t(Y_{it}-\bar Y_i)^2$. Pour chaque objet, la somme intérieure a pour moyenne $(T-1)\sigma^2$. La loi des grands nombres, sur les objets, donne $\frac{(T-1)\sigma^2}T$.
+:::
+
+*À la main*, trois objets : $(10,12)$, $(7,7)$, $(5,9)$. Pour une paire, la somme des carrés est $\frac{d^2}2$, avec $d$ la différence. Donc $\hat\sigma^2=\frac1{3\times2}\left(\frac42+0+\frac{16}2\right)=1{,}67$. La bonne réponse divise par $n(T-1)=3$ : $3{,}33$.
+
+Pourquoi le théorème de convergence ne s'applique-t-il pas ? Parce que le nombre de paramètres **grandit avec $n$**. Chaque $\alpha_i$ n'est vu que par deux données ; son erreur ne disparaît jamais, et elle contamine $\sigma^2$. On parle de paramètres **incidents**.
+
+Le remède : trouver une partie des données dont la loi **ne contient pas** les $\alpha_i$. Ici, les différences : $Y_{i1}-Y_{i2}\sim\mathcal N(0,2\sigma^2)$. Leur vraisemblance donne $\frac1{2n}\sum d_i^2$, qui converge vers $\sigma^2$.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+# 100 000 objets mesures deux fois, sigma = 1
+n = 100_000
+Y = rng.normal(0, 5, n)[:, None] + rng.normal(0, 1, (n, 2))
+d = Y[:, 0] - Y[:, 1]
+print("sigma2 : vraisemblance", round(((Y - Y.mean(1, keepdims=True)) ** 2).mean(), 3),
+      "  par les differences", round((d ** 2).mean() / 2, 3))
+#> sigma2 : vraisemblance 0.499   par les differences 0.997
+```
+
+Cent mille objets, et l'erreur est toujours de moitié.
+
+Ce n'est pas une curiosité. En économétrie, suivre 10 000 ménages pendant deux ans, avec un effet propre à chacun, est exactement cette situation. Le problème de fin de chapitre montre qu'un logit y donne le **double** du bon effet.
+
+### Le même mal, en grande dimension
+
+En apprentissage, il y a parfois 5 données par paramètre. Le maximum de vraisemblance existe, le logiciel ne se plaint pas. Regardons.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+# un logit avec beaucoup de variables ; un quart ont un vrai effet de +10 ou -10
+def logit(X, y):
+    b = np.zeros(X.shape[1])
+    for _ in range(30):
+        p = 1 / (1 + np.exp(-X @ b)); H = (X * (p * (1 - p))[:, None]).T @ X
+        b = b + np.linalg.solve(H, X.T @ (y - p))
+    return b, np.sqrt(np.diag(np.linalg.inv(H)))
+
+n = 2000
+print("variables   effet moyen (vrai : 10)   dispersion reelle   erreur type annoncee")
+for k in (8, 80, 400):
+    b0 = np.zeros(k); b0[: k // 8] = 1; b0[k // 8: k // 4] = -1
+    b0 *= 10 * np.sqrt(400 / k)                  # meme signal total dans les trois cas
+    X = rng.normal(0, 1 / np.sqrt(n), (n, k))
+    y = (rng.random(n) < 1 / (1 + np.exp(-X @ b0))).astype(float)
+    b, e = logit(X, y); u = b0 != 0
+    ratio = 10 * (b[u] @ b0[u]) / (b0[u] @ b0[u])
+    print(f"{k:9d} {ratio:25.1f} {(b - ratio / 10 * b0).std():19.1f} {e.mean():22.1f}")
+#> variables   effet moyen (vrai : 10)   dispersion reelle   erreur type annoncee
+#>         8                       9.6                 1.6                    2.9
+#>        80                      10.3                 2.7                    2.8
+#>       400                      14.4                 4.7                    3.8
+```
+
+Avec 8 variables, tout va bien. Avec 400 variables pour 2 000 données, les effets sont exagérés de 44 %, et leur dispersion dépasse ce que le logiciel annonce. Le modèle est pourtant **juste**. C'est le nombre de paramètres qui trompe. Sur et Candès calculent la correction. En pratique, on ajoute une pénalité, comme la ridge.
+
+## Pas de sommet, et autres accidents {#sec-accidents5}
+
+::: {#prp-pic5}
+## Un sommet infini
+
+Soit le mélange $\frac12\mathcal N(0,1)+\frac12\mathcal N(\mu,\sigma^2)$, avec $\mu$ et $\sigma>0$ inconnus. Pour tout échantillon, la vraisemblance n'est **pas bornée**.
+:::
+
+::: {.proof}
+Prenons $\mu=x_1$, et faisons tendre $\sigma$ vers 0. La densité en $x_1$ est au moins $\frac1{2\sigma\sqrt{2\pi}}$, qui tend vers l'infini. Pour les autres données, elle est au moins $\frac12\varphi(x_j)>0$. Le produit tend vers l'infini.
+:::
+
+Le maximum « global » est donc absurde : un groupe d'une seule personne. On cherche un sommet local raisonnable, ou l'on interdit les très petits $\sigma$.
+
+| Accident | Exemple | Que faire |
+|:--|:--|:--|
+| pas identifiable | poids d'un réseau | poser une question identifiable |
+| paramètres incidents | effets individuels, $T$ petit | différences, vraisemblance conditionnelle |
+| vraisemblance infinie | mélanges | borner $\sigma$, pénaliser |
+| pas de maximum | séparation parfaite d'un logit | pénaliser, ou a priori |
+| support mobile | loi uniforme | loi limite non normale |
+| paramètre au bord | variance nulle | loi du test modifiée |
+| plusieurs sommets | loi de Cauchy | plusieurs points de départ |
+
+: {tbl-colwidths="[25,36,39]"}
+
+::: {.application titre="la méthode qui entraîne les machines"}
+**En intelligence artificielle.** Entraîner un modèle de langage, c'est maximiser une vraisemblance : l'entropie croisée est $-M_n(\theta)$. D'après la section sur les modèles faux, il apprend la loi la plus proche de son **corpus**. Pas de la vérité. Quant aux erreurs types, elles n'ont pas de sens sur ses poids : ils ne sont pas identifiables, et l'information n'est pas inversible.
+
+**En économétrie.** Donnez toujours des erreurs types robustes, adaptées à la dépendance : par blocs dans le temps, par grappes entre les groupes. Et, avec des panels courts, méfiez-vous des modèles non linéaires à effets individuels.
+
+**En Algérie.** Le prix du pétrole a des queues épaisses, comme la Bourse. Un budget bâti sur la loi normale sous-estime la chance d'une chute brutale. Un ajustement de Student prend trois lignes de code ; sa marge d'erreur demande plus de soin.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Question | Réponse |
+|:--|:--|
+| estimer | maximiser $\ell(\theta)$, avec plusieurs départs |
+| erreurs types, modèle juste | $\big[-\nabla^2\ell(\hat\theta)\big]^{-1}$ |
+| modèle douteux | sandwich $A^{-1}BA^{-1}/n$ |
+| données liées | blocs ou grappes |
+| fonction $g(\theta)$ | méthode delta |
+| tester $r$ contraintes | $2(\ell_1-\ell_0)$ comparé à $\chi^2_r$ |
+| intervalle pour un paramètre | vraisemblance profilée, chute de $3{,}84$ |
+| autant de paramètres que d'individus | éliminer les effets, puis maximiser |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="avant de croire le logiciel"}
+**1.** Le sommet va vers la vérité si le modèle est juste, et vers le modèle le plus proche sinon. **2.** La courbure donne l'erreur type, si le modèle est juste. **3.** Sinon, prendre le sandwich. **4.** Compter les paramètres : s'ils grandissent avec les données, se méfier. **5.** Vérifier que l'on est à un vrai sommet, loin d'un bord. **6.** « Convergence atteinte » parle de l'algorithme, pas de la vérité.
+:::
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+::: {#exr-durees5}
+## Deux intervalles
+
+On reprend les cent durées exponentielles : $\hat\lambda=0{,}4$, erreur type $0{,}04$.
+
+1. Donner un intervalle à 95 % pour $\lambda$.
+2. En déduire un intervalle pour $g=e^{-5\lambda}$, de deux façons : par la méthode delta, et en transformant les bornes.
+3. Comparer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}4\pm1{,}96\times0{,}04$ : de $0{,}322$ à $0{,}478$.
+2. Delta : $0{,}135\pm1{,}96\times0{,}027$, de $0{,}082$ à $0{,}188$. Bornes transformées : de $e^{-2{,}392}=0{,}091$ à $e^{-1{,}608}=0{,}200$.
+3. Le second n'est pas symétrique, et ne peut jamais sortir de $[0,1]$.
+
+Quand c'est possible, on transforme les bornes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rayleigh5}
+## Une loi à maximiser
+
+Des vitesses de vent ont la densité $\frac x\theta\,e^{-x^2/(2\theta)}$, $x>0$. On a $n=50$ et $\sum x_i^2=400$.
+
+1. Trouver $\hat\theta$ et son erreur type, sachant que $\mathbb E(X^2)=2\theta$.
+2. Tester $\theta=3$ par le rapport de vraisemblance.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ell=-n\ln\theta-\frac{\sum x_i^2}{2\theta}+\dots$, donc $\hat\theta=\frac{\sum x_i^2}{2n}=4$. L'information est $-\frac n{\theta^2}+\frac{2n\theta}{\theta^3}=\frac n{\theta^2}$ : erreur type $\frac4{\sqrt{50}}=0{,}57$.
+2. $\Lambda=2n\left(\frac{\hat\theta}{\theta_0}-1-\ln\frac{\hat\theta}{\theta_0}\right)=100\,(0{,}3333-0{,}2877)=4{,}57>3{,}84$ : on rejette.
+
+Le test de Wald donne $\left(\frac{4-3}{0{,}566}\right)^2=3{,}1$, et ne rejette pas. Avec 50 données, les deux peuvent se contredire ; on préfère en général $\Lambda$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poisson5}
+## Des pannes trop variables
+
+On ajuste une loi de Poisson à 50 comptages, de moyenne $2{,}5$. Leur variance observée est $7{,}5$.
+
+1. Quelle erreur type donne le modèle ?
+2. Calculer $A$, $B$, et l'erreur type en sandwich.
+3. Le test de $\lambda=2$ change-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{2{,}5}{50}}=0{,}224$.
+2. Le score est $\frac x\lambda-1$. Donc $A=\frac1\lambda$ et $B=\frac{\mathrm{Var}(X)}{\lambda^2}$ : la variance est $\frac{\mathrm{Var}(X)}n$, et l'erreur type $\sqrt{\frac{7{,}5}{50}}=0{,}387$.
+3. Oui : $\frac{0{,}5}{0{,}387}=1{,}29$. On ne rejette plus.
+
+Le sandwich retrouve ici une formule connue : l'erreur type d'une moyenne.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pic5}
+## Le sommet des salaires
+
+Dans *Régression linéaire*, le logarithme du salaire dépend de l'expérience $x$ par $0{,}03494\,x-0{,}000536\,x^2$. La covariance des deux coefficients est $\begin{pmatrix}3{,}19\times10^{-5}&-6{,}70\times10^{-7}\\-6{,}70\times10^{-7}&1{,}55\times10^{-8}\end{pmatrix}$.
+
+1. À quelle expérience le salaire est-il le plus élevé ?
+2. Calculer le gradient de $g(b_1,b_2)=-\frac{b_1}{2b_2}$.
+3. En déduire l'erreur type et un intervalle à 95 %.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}03494}{2\times0{,}000536}=32{,}6$ ans.
+2. $\left(-\frac1{2b_2},\ \frac{b_1}{2b_2^2}\right)=(932\,;\,60\,750)$.
+3. $\nabla g'V\nabla g\approx9{,}1$ : erreur type de 3 ans, et un intervalle de 27 à 38 ans.
+
+Le sommet d'une parabole est toujours connu avec moins de précision qu'on ne le croit.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bord5}
+## Une variance nulle ?
+
+On teste si des écoles diffèrent : la variance entre écoles est $\tau^2\ge0$, et l'on teste $\tau^2=0$. On trouve $\Lambda=2{,}71$.
+
+1. Quelle valeur-p donne la loi $\chi^2_1$ ?
+2. Et la loi correcte, au bord ?
+3. Que risque-t-on si l'on oublie cette correction ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}10$.
+2. La moitié : $0{,}05$.
+3. Manquer des différences réelles : le test est trop prudent.
+
+L'erreur va ici dans le sens de la prudence, mais elle fait conclure à tort que « les écoles se valent ».
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-converge5}
+## « L'algorithme a convergé »
+
+Un étudiant sépare 500 clients en deux groupes, par un mélange de deux lois normales. Le logiciel affiche : « convergence atteinte, log-vraisemblance 1 840 ; groupe 2 : moyenne 17,43, écart type 0,0000001, 1 client ».
+
+1. Que s'est-il passé ?
+2. D'autres départs donnent des log-vraisemblances proches de $-1\,200$, avec des groupes de 300 et 200 clients. Lequel garder ?
+3. Que répondre à : « mais l'autre est plus vraisemblable » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'algorithme a trouvé un pic infini, sur un seul client ([proposition @prp-pic5]).
+2. La solution à 300 et 200 clients, si plusieurs départs y mènent.
+3. La vraisemblance n'est pas bornée : comparer des hauteurs n'a de sens que loin de ces pics.
+
+On impose en pratique un écart type minimal.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-log5}
+## « Le modèle en logarithmes est bien meilleur »
+
+Une analyste ajuste une loi normale aux 534 salaires : $\ell=-1\,631$. Puis une loi normale au **logarithme** des salaires : $\ell=-416$. Elle conclut : « le second modèle est 1 215 points au-dessus ».
+
+1. Pourquoi la comparaison est-elle fausse ?
+2. La densité de $X$ est $\frac1x$ fois celle de $\ln X$. Sachant que $\sum\ln x_i=1\,100$, corriger.
+3. Que conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les deux densités ne portent pas sur la même variable. En changeant d'unité, on changerait aussi le résultat.
+2. $-416-1\,100=-1\,516$.
+3. Le modèle log-normal reste meilleur, de 115 points et non de 1 215.
+
+On ne compare des vraisemblances que pour les **mêmes** données, dans la même unité.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nu5}
+## « $\nu=3{,}71$, donc la variance suffit »
+
+Un gérant lit que la loi de Student ajustée à la Bourse a $\nu=3{,}71$, avec un intervalle de $3{,}3$ à $4{,}2$.
+
+1. La variance de cette loi existe-t-elle ? Et le moment d'ordre 4 ?
+2. Un collègue propose de suivre chaque mois l'aplatissement $\hat\kappa$ comme indicateur de risque. Commenter.
+3. L'intervalle est-il fiable ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La variance existe, car $\nu>2$. Le moment d'ordre 4 est infini si $\nu\le4$ : c'est le cas de la valeur estimée, et de presque tout l'intervalle.
+2. $\hat\kappa$ n'estime alors rien de fini. Il saute à chaque krach et grandit avec la taille de l'échantillon.
+3. Non : il suppose des jours indépendants. Par blocs, l'erreur type est nettement plus grande.
+
+Mieux vaut suivre une probabilité de perte, estimée directement.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-uniforme5] | Loi limite | Plus vite que la loi normale |
+| [-@exr-em5] | Divergence de Kullback | Pourquoi l'algorithme EM monte toujours |
+| [-@exr-cauchy5] | Points critiques | Deux sommets pour deux données |
+| [-@exr-unpas5] | Newton | Un seul pas suffit |
+| [-@exr-conditionnelle5] | Vraisemblance conditionnelle | Comparer deux taux sans les connaître |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-uniforme5}
+## Une limite qui n'est pas normale
+
+$X_1,\dots,X_n$ sont uniformes sur $[0,\theta]$, et $M$ est leur maximum.
+
+1. Montrer que $M$ est l'estimateur du maximum de vraisemblance.
+2. Calculer $\mathbb P\big(n(\theta-M)>t\big)$, et sa limite.
+3. Quelle hypothèse du [théorème @thm-normalite5] manque-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\theta^{-n}$ décroît : on prend le plus petit $\theta$ permis, $M$.
+2. $\mathbb P\left(M<\theta-\frac tn\right)=\left(1-\frac t{n\theta}\right)^n\to e^{-t/\theta}$ : une loi exponentielle.
+3. La régularité : le support dépend de $\theta$.
+
+L'erreur est en $\frac1n$ et non en $\frac1{\sqrt n}$. L'accident est ici une bonne nouvelle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-em5}
+## EM ne descend jamais
+
+On observe $x$, et l'on ne voit pas $z$. On note $q(z)=p_{\theta_0}(z\mid x)$, pour la valeur actuelle $\theta_0$, et $Q(\theta)=\mathbb E_q\big(\ln p_\theta(x,z)\big)$.
+
+1. Montrer que $\ln p_\theta(x)=Q(\theta)-\mathbb E_q\big(\ln p_\theta(z\mid x)\big)$.
+2. En déduire $\ln p_\theta(x)-\ln p_{\theta_0}(x)=Q(\theta)-Q(\theta_0)+K\big(q,\,p_\theta(\cdot\mid x)\big)$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln p_\theta(x)=\ln p_\theta(x,z)-\ln p_\theta(z\mid x)$ ; on prend la moyenne sous $q$.
+2. On soustrait l'égalité en $\theta_0$ ; les deux derniers termes forment la divergence.
+3. $K\ge0$ : si $\theta$ augmente $Q$, la vraisemblance augmente au moins d'autant.
+
+EM monte toujours. Rien ne dit qu'il monte sur la bonne colline [@dempster1977].
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cauchy5}
+## Deux sommets
+
+Deux observations, $-a$ et $a$, viennent d'une loi de Cauchy centrée en $\theta$.
+
+1. Écrire la vraisemblance en posant $u=\theta^2$.
+2. Pour $a=0{,}5$, où est le maximum ? Et pour $a=3$ ?
+3. Que calcule Newton, s'il part de 0, pour $a=3$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On minimise $\big(1+(\theta-a)^2\big)\big(1+(\theta+a)^2\big)=(1+a^2+u)^2-4a^2u$, dont la dérivée en $u$ s'annule en $u=a^2-1$.
+2. Si $a\le1$, le minimum est en $u=0$ : $\hat\theta=0$. Si $a=3$ : $\hat\theta=\pm\sqrt8=\pm2{,}83$, deux sommets égaux.
+3. Il reste en 0, où la dérivée est nulle. C'est un **creux** entre deux collines.
+
+Un point où la pente est nulle n'est pas toujours un sommet : on regarde la courbure.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-unpas5}
+## Un seul pas
+
+Soit $\tilde\theta$ un estimateur simple, avec $\sqrt n(\tilde\theta-\theta_0)$ borné en probabilité. On fait **un** pas de Newton : $\theta^{(1)}=\tilde\theta-H_n^{-1}\nabla M_n(\tilde\theta)$.
+
+1. Développer $\nabla M_n(\tilde\theta)$ autour de $\theta_0$, et montrer que $\sqrt n(\theta^{(1)}-\theta_0)\approx-H_n^{-1}\sqrt n\,\nabla M_n(\theta_0)$.
+2. Conclure.
+3. L'appliquer à la loi de Cauchy.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\nabla M_n(\tilde\theta)\approx\nabla M_n(\theta_0)+H_n(\tilde\theta-\theta_0)$ : le terme en $\tilde\theta-\theta_0$ s'élimine.
+2. C'est la même limite que $\hat\theta$ : un pas suffit pour atteindre la borne.
+3. On part de la médiane, d'efficacité 81 %, et l'on fait un pas : l'efficacité passe à 100 %, sans risque de tomber sur le mauvais sommet.
+
+Un bon départ vaut mieux que beaucoup d'itérations.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-conditionnelle5}
+## Conditionner pour éliminer
+
+Dans chaque ville $i$, les accidents avant et après un feu rouge suivent $Y_{i1}\sim\mathcal P(\alpha_i)$ et $Y_{i2}\sim\mathcal P(\alpha_i\rho)$, indépendants.
+
+1. Quelle est la loi de $Y_{i2}$ sachant $Y_{i1}+Y_{i2}=m_i$ ?
+2. En déduire l'estimateur conditionnel de $\rho$.
+3. Trois villes : $(8,4)$, $(20,11)$, $(2,3)$. Estimer $\rho$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Binomiale, de paramètres $m_i$ et $\frac\rho{1+\rho}$ : $\alpha_i$ a disparu.
+2. $\frac{\hat\rho}{1+\hat\rho}=\frac{\sum y_{i2}}{\sum m_i}$, soit $\hat\rho=\frac{\sum y_{i2}}{\sum y_{i1}}$.
+3. $\frac{18}{30}=0{,}6$ : 40 % d'accidents en moins.
+
+La somme est exhaustive pour $\alpha_i$ : c'est pourquoi conditionner l'élimine. Pour la loi de Poisson, la vraisemblance ordinaire donne d'ailleurs la même réponse ; c'est une exception.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le maximum de vraisemblance est toujours sans biais.
+2. Si le modèle est faux, $\hat\theta$ ne converge vers rien.
+3. L'erreur type usuelle vient de la courbure au sommet.
+4. Le sandwich corrige un estimateur biaisé.
+5. Avec deux mesures par objet, plus d'objets finit par corriger $\hat\sigma^2$.
+6. Une vraisemblance peut être infinie.
+7. On peut comparer la vraisemblance de $y$ et celle de $\ln y$.
+8. Rapport de vraisemblance, Wald et score donnent toujours le même nombre.
+
+**Corrigé.** 1. Faux : $\hat\sigma^2$, ou le maximum d'une loi uniforme. 2. Faux : vers le modèle le plus proche. 3. Vrai. 4. Faux : il corrige la marge. 5. Faux : la limite est $\sigma^2/2$. 6. Vrai : un mélange. 7. Faux, sans le facteur $\frac1y$. 8. Faux : seulement à la limite.
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On compte les essais avant un succès : $\mathbb P(X=k)=p(1-p)^{k-1}$. On a $n=80$ et $\sum x_i=200$.
+
+1. Trouver $\hat p$. (5 points)
+2. Calculer l'information et l'erreur type. (8 points)
+3. Donner l'erreur type du nombre moyen d'essais, $\frac1p$, par la méthode delta. (7 points)
+
+**Corrigé.** 1. $\ell=n\ln p+(\sum x_i-n)\ln(1-p)$, donc $\hat p=\frac n{\sum x_i}=0{,}4$. 2. $\mathcal I_n=\frac n{p^2(1-p)}=833$ : erreur type $0{,}035$. 3. $\frac{0{,}0346}{0{,}4^2}=0{,}22$, autour de $2{,}5$ essais.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Énoncer et démontrer la convergence du maximum de vraisemblance. On admettra la loi uniforme des grands nombres. (4 points)
+2. Démontrer sa normalité asymptotique. (4 points)
+
+**Exercice 2 (6 points).** On mesure $T=5$ fois la tension de chacun de $n$ patients, de moyennes toutes différentes et de même variance $\sigma^2$.
+
+1. Vers quoi tend $\hat\sigma^2$ ? De combien se trompe-t-on ? (3 points)
+2. Proposer une correction, et la justifier. (3 points)
+
+**Exercice 3 (6 points).** On ajuste une loi exponentielle de moyenne $m$ à 400 durées. On trouve $\bar x=10$. En réalité, l'écart type des durées est 4.
+
+1. Quelle erreur type donne le modèle ? (2 points)
+2. Calculer le sandwich. (3 points)
+3. L'erreur du modèle va-t-elle dans le sens habituel ? (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-convergence5] et [théorème @thm-normalite5].
+
+*Exercice 2.* 1. Vers $\frac45\sigma^2$ : 20 % trop petit. 2. Multiplier par $\frac T{T-1}=\frac54$. La somme des carrés autour des moyennes a pour moyenne $n(T-1)\sigma^2$.
+
+*Exercice 3.* 1. $\frac{10}{\sqrt{400}}=0{,}5$. 2. Le score est $\frac{x-m}{m^2}$ ; $A=\frac1{m^2}$, $B=\frac{16}{m^4}$, et l'erreur type est $\sqrt{\frac{16}{400}}=0{,}2$. 3. Non : le modèle est ici trop pessimiste, car les durées varient moins que ne le dit la loi exponentielle.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : dix mille ménages, deux années {.unnumbered}
+
+Un organisme suit $n$ ménages pendant deux ans. $Y_{it}=1$ si le ménage $i$ a épargné l'année $t$. Une aide est versée la seconde année : $x_{i1}=0$, et $x_{i2}=1$ pour les ménages aidés, 0 pour les autres. Le modèle est
+$$\mathbb P(Y_{it}=1)=F(\alpha_i+\beta x_{it}),\qquad F(u)=\frac1{1+e^{-u}},$$
+où $\alpha_i$ est le caractère du ménage, plus ou moins économe.
+
+1. Combien de paramètres y a-t-il ? À quel accident penser ?
+2. Un ménage a la même réponse les deux années. Montrer que son meilleur $\alpha_i$ est infini, et qu'il n'apprend rien sur $\beta$.
+3. Un ménage aidé change de réponse. Pour $\beta$ fixé, montrer que $\hat\alpha_i=-\frac\beta2$. En déduire que sa contribution est $F\left(\frac\beta2\right)^2$ s'il se met à épargner, et $F\left(-\frac\beta2\right)^2$ s'il cesse.
+4. Parmi les ménages aidés, $n_{01}$ se mettent à épargner et $n_{10}$ cessent. Montrer que $\hat\beta=2\ln\frac{n_{01}}{n_{10}}$.
+5. Calculer $\mathbb P(Y_{i1}=0,\,Y_{i2}=1\mid Y_{i1}+Y_{i2}=1)$ pour un ménage aidé. En déduire l'estimateur **conditionnel** $\tilde\beta=\ln\frac{n_{01}}{n_{10}}$.
+6. Lequel converge vers $\beta$ ? Que fait l'autre ? Vérifier avec le programme.
+7. Que se passe-t-il si, au lieu de $\alpha_i$, on met une seule constante pour tous ?
+
+**Corrigé.**
+
+1. $n+1$ paramètres pour $2n$ données : ce sont des paramètres incidents.
+2. Si $Y=(1,1)$, la vraisemblance augmente toujours avec $\alpha_i$, et tend vers 1 quel que soit $\beta$.
+3. Pour $Y=(0,1)$, on maximise $F(-\alpha)\,F(\alpha+\beta)$ : par symétrie, $-\alpha=\alpha+\beta$.
+4. On maximise $2n_{01}\ln F\left(\frac\beta2\right)+2n_{10}\ln F\left(-\frac\beta2\right)$. C'est la vraisemblance d'une proportion : $F\left(\frac{\hat\beta}2\right)=\frac{n_{01}}{n_{01}+n_{10}}$, donc $\frac{\hat\beta}2=\ln\frac{n_{01}}{n_{10}}$.
+5. $\frac{F(-\alpha)F(\alpha+\beta)}{F(-\alpha)F(\alpha+\beta)+F(\alpha)F(-\alpha-\beta)}=\frac{e^{\alpha+\beta}}{e^{\alpha+\beta}+e^\alpha}=F(\beta)$. Le caractère $\alpha_i$ a disparu.
+6. Le conditionnel converge vers $\beta$. Le maximum de vraisemblance ordinaire converge vers $2\beta$ : **le double**, même avec tous les ménages du pays.
+7. On trouve un effet trop faible, même si l'aide est tirée au sort. Mélanger des ménages différents aplatit la courbe du logit.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+set.seed(8); F <- plogis; beta <- 0.8
+essai <- function(n) {
+  alpha <- rnorm(n, 0, 2); aide <- rep(0:1, length.out = n)
+  y1 <- rbinom(n, 1, F(alpha)); y2 <- rbinom(n, 1, F(alpha + beta * aide))
+  n01 <- sum(aide == 1 & y1 == 0 & y2 == 1); n10 <- sum(aide == 1 & y1 == 1 & y2 == 0)
+  une_constante <- glm(c(y1, y2) ~ c(0 * aide, aide), family = binomial)
+  c(ordinaire = 2 * log(n01 / n10), conditionnel = log(n01 / n10),
+    erreur_type = sqrt(1 / n01 + 1 / n10), une_constante = coef(une_constante)[[2]])
+}
+tailles <- c(1000, 10000, 1000000)
+round(cbind(menages = tailles, t(sapply(tailles, essai))), 3)
+#>      menages ordinaire conditionnel erreur_type une_constante
+#> [1,]   1e+03     1.405        0.703       0.170         0.421
+#> [2,]   1e+04     1.520        0.760       0.055         0.484
+#> [3,]   1e+06     1.597        0.798       0.005         0.489
+```
