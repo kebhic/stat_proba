@@ -1,0 +1,709 @@
+# Famille exponentielle et fonction de lien {#sec-famille}
+
+En 1988, une enquête interroge 4 361 femmes du Botswana : leur âge, leurs années d'études, et le nombre de leurs enfants en vie [@wooldridge_r]. La question est ancienne, et capitale pour un pays en développement : **l'école réduit-elle le nombre d'enfants ?**
+
+On connaît l'outil : une régression. On explique le nombre d'enfants par les études, l'âge, son carré, et la vie en ville. Tout est très significatif. Puis on regarde ce que le modèle prévoit pour une femme de 15 ans qui poursuit des études longues : **moins un enfant**.
+
+::: {#fig-botswana}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=17mm},sobre,width=.5\linewidth,height=62mm]
+\nextgroupplot[xmin=14,xmax=50,ymin=-1.4,ymax=5.2,xtick={15,25,35,45},ytick={-1,0,1,2,3,4,5},xlabel={âge},ylabel={enfants}]
+\addplot[encre,line width=.6pt,domain=14:50,samples=2]{0};
+\addplot[bleu,line width=1.4pt]coordinates{(15,-0.955)(16,-0.701)(17,-0.453)(18,-0.210)(19,0.028)(20,0.259)(21,0.486)(22,0.707)(23,0.922)(24,1.132)(25,1.337)(26,1.536)(27,1.730)(28,1.918)(29,2.101)(30,2.278)(31,2.450)(32,2.617)(33,2.778)(34,2.933)(35,3.083)(36,3.228)(37,3.367)(38,3.500)(39,3.629)(40,3.751)(41,3.869)(42,3.981)(43,4.087)(44,4.188)(45,4.283)(46,4.373)(47,4.458)(48,4.537)(49,4.611)};
+\addplot[orange2,line width=1.6pt]coordinates{(15,0.191)(16,0.239)(17,0.297)(18,0.366)(19,0.447)(20,0.541)(21,0.649)(22,0.772)(23,0.910)(24,1.063)(25,1.230)(26,1.411)(27,1.605)(28,1.809)(29,2.021)(30,2.237)(31,2.455)(32,2.671)(33,2.879)(34,3.076)(35,3.258)(36,3.420)(37,3.558)(38,3.669)(39,3.749)(40,3.798)(41,3.813)(42,3.794)(43,3.742)(44,3.658)(45,3.544)(46,3.404)(47,3.240)(48,3.056)(49,2.858)};
+\addplot[only marks,mark=*,mark size=2pt,encre]coordinates{(18.9,.23)(22.3,.60)(27.1,1.49)(31.8,2.05)(36.9,3.09)(42.9,2.83)};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=east]at(axis cs:42.5,4.6){droite};
+\node[font=\sffamily\footnotesize,text=orange2,anchor=west]at(axis cs:35,1.75){modèle du chapitre};
+\nextgroupplot[xmin=0,xmax=8,ymin=0,ymax=8,xtick={0,2,4,6,8},ytick={0,2,4,6,8},xlabel={moyenne du groupe d'âge},ylabel={variance}]
+\addplot[bleu,line width=1pt,domain=0:8,samples=2]{x};
+\addplot[only marks,mark=*,mark size=2pt,orange2]coordinates{(.241,.224)(1.093,.797)(2.283,1.802)(3.389,3.004)(4.486,4.383)(4.739,6.666)(5.082,7.445)};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+À gauche, femmes ayant au moins 12 ans d'études : moyennes observées par âge (points noirs), régression linéaire et modèle de ce chapitre. À droite, variance du nombre d'enfants dans chaque classe d'âge ; la droite est « variance = moyenne ».
+:::
+
+Pour 409 femmes de l'enquête, presque une sur dix, la régression prévoit un nombre **négatif** d'enfants. Et ce n'est pas son seul défaut. Regardez à droite. Chez les plus jeunes, la variance est de $0{,}2$ ; chez les plus âgées, de $7{,}4$ : trente fois plus. La régression linéaire suppose qu'elle est partout la même. Les erreurs-types qu'elle affiche d'ordinaire ne sont donc pas fiables.
+
+Deux hypothèses sont fausses à la fois : la forme de la moyenne, et la forme du hasard. Il ne faut pas jeter la régression ; il faut **changer ces deux pièces**, et garder le reste.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une famille de lois}\\normale, 0 ou 1, Poisson};
+\node[b](s) at (0,0){\textbf{Moyenne et variance}\\lues dans une fonction};
+\node[b](r) at (5,0){\textbf{Le lien}\\de la droite à la moyenne};
+\node[b](m) at (5,-2.2){\textbf{Estimer}\\une seule équation};
+\node[b](p) at (0,-2.2){\textbf{Lire}\\points, \%, cotes};
+\node[b](t) at (-5,-2.2){\textbf{Se tromper de loi}\\ce qui reste vrai};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule théorie pour des modèles que l'on enseignait séparément.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="réunir ce qui était séparé"}
+**1935.** Chester Bliss étudie des insectes et des poisons : c'est le modèle **probit**.
+
+**1944.** Joseph Berkson propose une courbe plus commode, le **logit**. La querelle entre les deux camps durera vingt ans.
+
+**1972.** John Nelder et Robert Wedderburn montrent que la régression, le probit, le logit et le modèle de Poisson sont **un seul** modèle, avec un seul algorithme [@nelder1972].
+
+**1974.** Le logiciel GLIM met cette idée entre toutes les mains.
+
+**1984.** Christian Gouriéroux, Alain Monfort et Alain Trognon montrent que ces modèles donnent souvent une bonne réponse, même quand leur loi est **fausse** [@gourieroux1984].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui comptait les oiseaux}{JN}{\textbf{John Nelder}\\1924–2010\\[3pt]Dulverton, Cambridge, Rothamsted}\tcblower
+```
+
+John Nelder grandit au bord des landes d'Exmoor, et observe les oiseaux toute sa vie. Pendant la guerre, il est navigateur dans l'aviation. Il travaille ensuite sur des légumes, dans une station de recherche, puis succède à Frank Yates à Rothamsted. En 1962, il met ses deux passions ensemble. Des ornithologues doutent de dizaines d'oiseaux rares, tous signalés dans la même petite région d'Angleterre. Nelder analyse les chiffres, et aide à révéler la fraude. Excellent pianiste, il joue Mozart chez lui, et chante des chansons comiques [@blundells_nelder; @bailey_nelder].
+
+**Dans ce chapitre.** Son modèle, et l'habitude de penser en trois pièces.
+
+```{=latex}
+\end{portrait}
+```
+
+## Une famille de lois {#sec-lois1}
+
+Les lois normale, de Bernoulli et de Poisson n'ont pas l'air parentes. Écrivons leurs logarithmes.
+
+- Poisson de moyenne $\mu$ : $\ln f(y)=y\ln\mu-\mu-\ln y!$
+- Bernoulli de moyenne $\mu$ : $\ln f(y)=y\ln\frac\mu{1-\mu}+\ln(1-\mu)$
+- Normale de moyenne $\mu$ : $\ln f(y)=\frac{y\mu-\mu^2/2}{\sigma^2}-\frac{y^2}{2\sigma^2}-\ln(\sigma\sqrt{2\pi})$
+
+Le motif est le même : $y$ **fois** un paramètre, **moins** une fonction de ce paramètre, plus un reste qui ne dépend pas de la moyenne.
+
+::: {#def-famille}
+## Famille exponentielle
+
+Une loi appartient à la famille exponentielle si sa densité (ou sa probabilité) s'écrit
+$$f(y)=\exp\left(\frac{y\,\theta-b(\theta)}\varphi+c(y,\varphi)\right).$$
+$\theta$ est le paramètre **naturel**, $\varphi>0$ la **dispersion**.
+:::
+
+::: {#thm-moments}
+## Tout est dans $b$
+
+Si $b$ est deux fois dérivable,
+$$\mathbb E(Y)=b'(\theta)=\mu,\qquad\mathrm{Var}(Y)=\varphi\,b''(\theta).$$
+Écrite en fonction de $\mu$, $b''(\theta)$ s'appelle la **fonction de variance** $V(\mu)$.
+:::
+
+::: {.proof}
+La somme des probabilités vaut 1 pour tout $\theta$ : $\int f\,dy=1$. On dérive par rapport à $\theta$, en admettant que l'on peut dériver sous l'intégrale :
+$$0=\int\frac{y-b'(\theta)}\varphi f\,dy=\frac{\mathbb E(Y)-b'(\theta)}\varphi.$$
+On dérive encore :
+$$0=\int\left[\frac{(y-b'(\theta))^2}{\varphi^2}-\frac{b''(\theta)}\varphi\right]f\,dy=\frac{\mathrm{Var}(Y)}{\varphi^2}-\frac{b''(\theta)}\varphi.$$
+Pour une loi discrète, l'intégrale est une somme.
+:::
+
+*À la main*, pour la loi de Poisson : $\theta=\ln\mu$, donc $\mu=e^\theta$ ; $b(\theta)=e^\theta$ et $\varphi=1$. On dérive : $b'=e^\theta=\mu$, $b''=e^\theta=\mu$. **La variance est égale à la moyenne.** Voilà la droite de la figure de droite.
+
+| Loi | $\theta$ | $b(\theta)$ | $\varphi$ | $V(\mu)$ |
+|:--|:-:|:-:|:-:|:-:|
+| normale | $\mu$ | $\theta^2/2$ | $\sigma^2$ | $1$ |
+| Bernoulli | $\ln\frac\mu{1-\mu}$ | $\ln(1+e^\theta)$ | $1$ | $\mu(1-\mu)$ |
+| Poisson | $\ln\mu$ | $e^\theta$ | $1$ | $\mu$ |
+| gamma | $-1/\mu$ | $-\ln(-\theta)$ | $1/k$ | $\mu^2$ |
+
+: {tbl-colwidths="[20,22,22,16,20]"}
+
+La colonne de droite est la plus utile. Choisir une loi, c'est surtout dire **comment la variance dépend de la moyenne**.
+
+## Trois pièces {#sec-pieces}
+
+::: {#def-glm}
+## Modèle linéaire généralisé
+
+1. **Le hasard** : les $Y_i$ sont indépendants, d'une même loi de la famille exponentielle, de moyennes $\mu_i$.
+2. **La droite** : $\eta_i=x_i'\beta$, le prédicteur linéaire.
+3. **Le lien** : une fonction $g$ strictement monotone et dérivable, avec $g(\mu_i)=\eta_i$.
+
+Le lien est **canonique** si $g(\mu)=\theta$.
+:::
+
+La régression linéaire est le cas « loi normale, lien identité ». Pour les enfants du Botswana, on prend la loi de Poisson et le lien logarithme :
+$$\ln\mu=\beta_0+\beta_1\,\text{études}+\dots\qquad\text{donc}\qquad\mu=e^{\beta_0+\beta_1\,\text{études}+\dots}>0.$$
+Une moyenne négative est devenue impossible.
+
+| Réponse | Loi | Lien habituel | Chapitre |
+|:--|:--|:--|:-:|
+| oui ou non | Bernoulli | logit $\ln\frac\mu{1-\mu}$, ou probit | 3, 4 |
+| un choix parmi plusieurs | multinomiale | logit multinomial | 4 |
+| un nombre de fois | Poisson | $\ln\mu$ | 5 |
+| une durée, un coût | gamma | $\ln\mu$ | 1 (exercices) |
+| une grandeur quelconque | normale | identité | *Régression linéaire* |
+
+: {tbl-colwidths="[28,20,36,16]"}
+
+### Lire un coefficient
+
+Tout dépend du lien. Quand $x$ augmente d'une unité, le reste étant égal :
+
+- lien **identité** : la moyenne augmente de $\beta$ ;
+- lien **logarithme** : la moyenne est **multipliée** par $e^\beta$, soit à peu près $100\beta\ \%$ si $\beta$ est petit ;
+- lien **logit** : la **cote** $\frac\mu{1-\mu}$ est multipliée par $e^\beta$.
+
+::: {.attention titre="le lien n'est pas une transformation des données"}
+Écrire $\ln\mathbb E(Y)=x'\beta$ n'est **pas** la même chose que régresser $\ln Y$ sur $x$. La seconde méthode modélise $\mathbb E(\ln Y)$, et elle échoue dès que $Y=0$. Au Botswana, 1 132 femmes n'ont pas d'enfant : $\ln0$ n'existe pas.
+:::
+
+## Estimer {#sec-estimer1}
+
+On maximise la vraisemblance. Et là, un petit miracle se produit.
+
+::: {#thm-score}
+## L'équation du lien canonique
+
+Avec le lien canonique, l'estimateur du maximum de vraisemblance vérifie
+$$\sum_{i=1}^n(y_i-\hat\mu_i)\,x_i=0,\qquad\text{soit}\qquad X'(y-\hat\mu)=0.$$
+De plus, la log-vraisemblance est une fonction **concave** de $\beta$ : tout point qui annule cette équation est un maximum.
+:::
+
+::: {.proof}
+$\theta_i=x_i'\beta$, donc $\ell(\beta)=\sum_i\frac{y_ix_i'\beta-b(x_i'\beta)}\varphi+\text{constante}$. On dérive : $\nabla\ell=\frac1\varphi\sum_i(y_i-b'(\theta_i))\,x_i$, et $b'(\theta_i)=\mu_i$. On dérive encore : la matrice des dérivées secondes est $-\frac1\varphi\sum_ib''(\theta_i)\,x_ix_i'$. Or $b''(\theta_i)=V(\mu_i)>0$ : cette matrice est négative.
+:::
+
+C'est l'équation normale de la régression linéaire, mot pour mot : *les résidus sont orthogonaux aux variables*. Une seule chose a changé : $\hat\mu$ n'est plus une fonction linéaire de $\hat\beta$. Il n'y a donc pas de formule, sauf cas simples. Le chapitre 2 donne l'algorithme.
+
+Une conséquence : s'il y a une constante, $\sum y_i=\sum\hat\mu_i$. Le modèle retrouve exactement le nombre total d'enfants. Avec une variable de groupe, il le retrouve **dans chaque groupe**.
+
+::: {#prp-deuxgroupes1}
+## Deux groupes, tout à la main
+
+Loi de Poisson, lien logarithme, $x=0$ ou $1$. Soit $S_0$, $S_1$ les totaux des deux groupes et $\bar y_0$, $\bar y_1$ leurs moyennes. Alors
+$$\hat\beta_0=\ln\bar y_0,\qquad\hat\beta_1=\ln\frac{\bar y_1}{\bar y_0},\qquad\text{erreur-type de }\hat\beta_1\approx\sqrt{\frac1{S_0}+\frac1{S_1}}.$$
+:::
+
+::: {.proof}
+L'équation du théorème dit que $\hat\mu$ est égal à la moyenne dans chaque groupe : $e^{\hat\beta_0}=\bar y_0$ et $e^{\hat\beta_0+\hat\beta_1}=\bar y_1$. Pour l'erreur-type, la méthode delta donne $\mathrm{Var}(\ln\bar y)\approx\frac{\mathrm{Var}(\bar y)}{\mu^2}=\frac{\mu/n}{\mu^2}=\frac1{n\mu}$, estimé par $\frac1S$. Les deux groupes sont indépendants.
+:::
+
+*À la main.* Les femmes de 40 ans et plus ont presque fini d'avoir leurs enfants.
+
+| Études | Femmes | Enfants (total) | Moyenne |
+|:--|:-:|:-:|:-:|
+| moins de 7 ans | 392 | 2 016 | 5,14 |
+| 7 ans et plus | 100 | 391 | 3,91 |
+
+: {tbl-colwidths="[34,20,26,20]"}
+
+$\hat\beta_1=\ln\frac{3{,}91}{5{,}14}=-0{,}274$ ; erreur-type $\sqrt{\frac1{2016}+\frac1{391}}=0{,}055$ ; $z=-5{,}0$. Le rapport des moyennes est $e^{-0{,}274}=0{,}76$, avec un intervalle à 95 % de $e^{-0{,}274\pm1{,}96\times0{,}055}=[0{,}68\,;0{,}85]$. Les femmes qui ont terminé l'école primaire ont **24 % d'enfants en moins**.
+
+### Toute l'enquête
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/botswana.csv")
+# 1. le calcul fait a la main
+a <- subset(d, age >= 40); a$sept <- as.numeric(a$etudes >= 7)
+round(summary(glm(enfants ~ sept, family = poisson, data = a))$coef, 3)
+# 2. toutes les femmes : la droite, puis Poisson
+droite <- lm(enfants ~ etudes + ville + age + I(age^2), data = d)
+poisson1 <- glm(enfants ~ etudes + ville + age + I(age^2), family = poisson, data = d)
+round(rbind(droite = coef(droite), Poisson = coef(poisson1)), 4)
+round(summary(poisson1)$coef[2:3, ], 4)
+c(prevus_negatifs = sum(fitted(droite) < 0), enfants = sum(d$enfants),
+  prevus_Poisson = sum(fitted(poisson1)))
+# 3. enfants prevus a la campagne, pour 0 ou 12 ans d'etudes
+f <- data.frame(age = rep(c(18, 25, 35, 45), 2), etudes = rep(c(0, 12), each = 4),
+                ville = 0)
+noms <- list(c("0 an", "12 ans"), paste(c(18, 25, 35, 45), "ans"))
+tableau <- function(m) matrix(predict(m, f, type = "response"), 2, byrow = TRUE,
+                              dimnames = noms)
+round(tableau(droite), 2); round(tableau(poisson1), 2)
+#>             Estimate Std. Error z value Pr(>|z|)
+#> (Intercept)    1.638      0.022  73.528        0
+#> sept          -0.274      0.055  -4.960        0
+#>         (Intercept)  etudes   ville    age I(age^2)
+#> droite      -4.1313 -0.0834 -0.2483 0.3383  -0.0027
+#> Poisson     -5.6504 -0.0301 -0.0993 0.3643  -0.0044
+#>        Estimate Std. Error  z value Pr(>|z|)
+#> etudes  -0.0301     0.0026 -11.4307        0
+#> ville   -0.0993     0.0210  -4.7315        0
+#> prevus_negatifs         enfants  prevus_Poisson
+#>             409            9890            9890
+#>        18 ans 25 ans 35 ans 45 ans
+#> 0 an     1.07   2.62   4.37   5.57
+#> 12 ans   0.07   1.62   3.37   4.57
+#>        18 ans 25 ans 35 ans 45 ans
+#> 0 an     0.59   1.97   5.22   5.67
+#> 12 ans   0.41   1.37   3.63   3.95
+```
+
+Le coefficient des études est $-0{,}030$ : chaque année d'école va avec **3 % d'enfants en moins**, à âge et lieu égaux. Douze années : $e^{-0{,}36}=0{,}70$, soit 30 % de moins.
+
+Comparez les deux derniers tableaux. Pour la droite, douze ans d'études enlèvent **un enfant**, à 18 ans comme à 45 ans. À 18 ans, quand la moyenne est d'un demi-enfant, cela n'a pas de sens. Pour le modèle de Poisson, elles en enlèvent 30 %, à tout âge : $0{,}2$ enfant à 18 ans, $1{,}7$ à 45 ans.
+
+Soyons justes avec la droite. Ses prévisions ne sont pas plus mauvaises **en moyenne** : l'erreur quadratique est presque la même ($2{,}11$ et $2{,}13$). Elle se trompe aux bords, et sur l'incertitude. Et rien, ici, n'a été tiré au sort : les femmes qui ont étudié diffèrent aussi par leur famille, leur village, leur revenu.
+
+## Et si la loi est fausse ? {#sec-loifausse}
+
+La loi de Poisson n'est jamais exactement vraie. Chez les femmes de plus de 40 ans, la variance dépasse la moyenne. Faut-il tout jeter ?
+
+::: {#thm-pseudo}
+## Le pseudo-maximum de vraisemblance
+
+Supposons que la **moyenne** est bien décrite : $\mathbb E(Y_i)=g^{-1}(x_i'\beta)$. Alors l'estimateur calculé avec une loi de la famille exponentielle est convergent, même si la vraie loi est une autre. Seules les **erreurs-types** sont à corriger. *(Admis dans le cas général.)*
+:::
+
+::: {.proof}
+*(Idée, pour le lien canonique.)* L'estimateur annule $\frac1n\sum(y_i-\mu_i(\beta))\,x_i$. À la vraie valeur de $\beta$, chaque terme a une espérance nulle, dès que $\mathbb E(y_i)=\mu_i$. On n'a utilisé ni la variance, ni la loi. La concavité garantit que cette solution est la seule.
+:::
+
+C'est un résultat précieux pour l'économiste : il peut utiliser « Poisson » sans croire à Poisson, et même pour une réponse qui n'est pas un nombre entier : un revenu, un commerce entre deux pays. Il faut seulement que la moyenne soit bien modélisée. Le chapitre 5 corrigera les erreurs-types.
+
+Prendre le logarithme de $Y$ n'offre pas cette garantie.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1972); n, B = 500, 2000
+
+def poisson(X, y):
+    """Maximum de vraisemblance de Poisson, lien logarithme (algorithme : chapitre 2)."""
+    b = np.zeros(X.shape[1]); b[0] = np.log(y.mean())
+    for _ in range(25):
+        mu = np.exp(X @ b)
+        b = b + np.linalg.solve((X * mu[:, None]).T @ X, X.T @ (y - mu))
+    return b
+
+def moyenne(dispersion):
+    """Y = exp(1 + x) * U ; E(U) = 1 et Var(ln U) = dispersion(x). Vraie pente : 1."""
+    r = []
+    for _ in range(B):
+        x = rng.uniform(size=n); s2 = dispersion(x)
+        y = np.exp(1 + x) * np.exp(np.sqrt(s2) * rng.normal(size=n) - s2 / 2)
+        X = np.column_stack([np.ones(n), x])
+        r.append([np.linalg.lstsq(X, np.log(y), rcond=None)[0][1], poisson(X, y)[1]])
+    return np.mean(r, axis=0)
+
+print("pente moyenne (vraie valeur : 1)     regression de ln y     Poisson")
+for nom, f in [("dispersion constante", lambda x: 0 * x + 0.5),
+               ("dispersion qui augmente avec x", lambda x: 0.2 + 0.6 * x),
+               ("dispersion qui diminue avec x", lambda x: 0.8 - 0.6 * x)]:
+    print("%-32s %18.2f %18.2f" % (nom, *moyenne(f)))
+#> pente moyenne (vraie valeur : 1)     regression de ln y     Poisson
+#> dispersion constante                           1.00               1.00
+#> dispersion qui augmente avec x                 0.70               1.00
+#> dispersion qui diminue avec x                  1.30               1.00
+```
+
+Quand la dispersion change avec $x$, la régression du logarithme se trompe de 30 %, et aucune quantité de données ne la corrige. Le modèle de Poisson, avec une loi fausse, trouve la bonne pente. C'est l'argument de Santos Silva et Tenreyro sur le commerce mondial : les élasticités publiées pendant des décennies étaient biaisées [@santossilva2006].
+
+::: {.application titre="les zéros, le commerce et les neurones"}
+**En économétrie.** Pour garder les zéros, on écrit souvent $\ln(1+Y)$. C'est une fausse bonne idée. Au Botswana, le coefficient des études vaut $-0{,}021$ avec $\ln(Y+1)$, et $-0{,}045$ avec $\ln(Y+0{,}01)$. Le résultat dépend de la constante, donc de l'**unité** de mesure : on peut lui faire dire ce que l'on veut [@chenroth2024]. Le lien logarithme n'a pas ce défaut.
+
+**En intelligence artificielle.** La dernière couche d'un réseau est un modèle linéaire généralisé. La fonction d'activation est l'**inverse du lien** : sigmoïde pour oui ou non, exponentielle pour un nombre. La fonction de perte est l'opposé de la log-vraisemblance : l'erreur quadratique pour la loi normale, l'entropie croisée pour Bernoulli. Et le [théorème @thm-score] explique pourquoi le gradient est toujours si simple : (prévu − observé) × entrée.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Question | Réponse |
+|:--|:--|
+| quelle loi ? | celle dont $V(\mu)$ ressemble aux données |
+| quel lien ? | celui qui garde $\mu$ dans son domaine, et se lit bien |
+| moyenne et variance | $b'(\theta)$ et $\varphi\,b''(\theta)$ |
+| estimer (lien canonique) | $X'(y-\hat\mu)=0$ |
+| lien log : lire $\beta$ | moyenne multipliée par $e^\beta$ |
+| lien logit : lire $\beta$ | cote multipliée par $e^\beta$ |
+| réponse positive avec des zéros | Poisson et lien log, pas $\ln(1+y)$ |
+| loi douteuse, moyenne juste | garder $\hat\beta$, corriger les erreurs-types |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="avant d'écrire glm"}
+**1.** Quelles valeurs la réponse peut-elle prendre ? **2.** Tracer la variance contre la moyenne. **3.** L'effet est-il une addition ou une multiplication ? **4.** Ne pas confondre $\ln\mathbb E(Y)$ et $\mathbb E(\ln Y)$. **5.** Traduire $e^\beta$ en français. **6.** Regarder les prévisions, surtout aux bords.
+:::
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+::: {#exr-choisir1}
+## Loi et lien
+
+Proposer une loi et un lien pour chaque réponse.
+
+1. Un client rembourse, ou non.
+2. Le nombre d'accidents par an sur une route.
+3. Le montant d'un dégât d'eau, toujours positif, d'autant plus variable qu'il est grand.
+4. Une température moyenne.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Bernoulli, logit. 2. Poisson, logarithme. 3. Gamma, logarithme. 4. Normale, identité.
+:::
+
+::: {#exr-deuxusines}
+## Deux usines
+
+Usine A : 20 semaines, 40 pannes. Usine B : 30 semaines, 90 pannes.
+
+1. Estimer $\beta_0$ et $\beta_1$ (Poisson, lien logarithme, $x=1$ pour B).
+2. Donner l'erreur-type de $\hat\beta_1$ et tester $\beta_1=0$.
+3. Donner un intervalle à 95 % pour le rapport des moyennes.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\ln2=0{,}69$ ; $\ln\frac32=0{,}405$. 2. $\sqrt{\frac1{40}+\frac1{90}}=0{,}190$ ; $z=2{,}13$ : on rejette à 5 %. 3. $e^{0{,}405\pm0{,}372}=[1{,}03\,;2{,}18]$.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-traduire}
+## Traduire des coefficients
+
+Un modèle de Poisson (lien logarithme) donne : études $-0{,}030$ ; ville $-0{,}099$.
+
+1. Traduire chaque coefficient en pourcentage.
+2. Quel est le rapport entre une citadine ayant 10 ans d'études et une rurale sans études, de même âge ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $e^{-0{,}030}=0{,}970$ : 3 % de moins par an ; $e^{-0{,}099}=0{,}906$ : 9,4 % de moins en ville. 2. $e^{-0{,}30-0{,}099}=0{,}67$ : un tiers de moins.
+:::
+
+::: {#exr-cotes1}
+## Trois sur dix, six sur dix
+
+3 clients sur 10 achètent sans publicité, 6 sur 10 avec.
+
+1. Calculer les deux cotes, puis leurs logarithmes.
+2. Donner $\hat\beta_1$ dans un modèle logit, et le traduire.
+3. La probabilité a-t-elle été multipliée par $e^{\hat\beta_1}$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac37=0{,}43$ et $\frac64=1{,}5$ ; $-0{,}85$ et $0{,}41$. 2. $1{,}25$ : la cote est multipliée par $3{,}5$. 3. Non : la probabilité est multipliée par 2. Une cote n'est pas une probabilité.
+:::
+
+::: {#exr-expo1}
+## La loi exponentielle
+
+$f(y)=\frac1\mu e^{-y/\mu}$ pour $y>0$.
+
+1. L'écrire sous la forme de la famille exponentielle.
+2. En déduire $\mathbb E(Y)$ et $\mathrm{Var}(Y)$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\ln f=-\frac y\mu-\ln\mu$ : $\theta=-\frac1\mu$, $b(\theta)=\ln\mu=-\ln(-\theta)$, $\varphi=1$. 2. $b'(\theta)=-\frac1\theta=\mu$ ; $b''(\theta)=\frac1{\theta^2}=\mu^2$.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-cent20}
+## Une probabilité de 120 %
+
+Un analyste explique « le client rembourse » (0 ou 1) par une régression linéaire. Pour quelques clients, il prévoit $1{,}2$ ou $-0{,}1$. Il remplace $1{,}2$ par 1 et $-0{,}1$ par 0.
+
+1. Que penser de cette réparation ?
+2. Quelle hypothèse de la régression linéaire est sûrement fausse, même sans prévision absurde ?
+3. Que perd-on, et que garde-t-on, en passant au logit ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle annonce des certitudes absolues : aucun client n'est sûr à 100 %.
+2. La variance constante : elle vaut $\mu(1-\mu)$, et dépend de $x$.
+3. On garde le prédicteur linéaire. On perd la lecture directe en points de pourcentage ; il faut la recalculer (chapitre 3).
+
+Le chapitre 3 reprend cet exemple en détail.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-unites}
+## Des dinars ou des milliers de dinars ?
+
+Une étude régresse $\ln(1+\text{revenu})$ sur une formation. Avec le revenu en dinars, l'effet est de $0{,}90$. Avec le revenu en milliers de dinars, il est de $0{,}25$. Beaucoup de revenus sont nuls.
+
+1. Pourquoi le résultat change-t-il ?
+2. Lequel est « le bon » ?
+3. Que proposer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Passer de 0 à un revenu de 20 000 compte pour $\ln20\,001=9{,}9$ en dinars, et $\ln21=3{,}0$ en milliers. L'unité fixe le poids donné à « trouver un emploi ».
+2. Aucun des deux : ce ne sont pas des pourcentages.
+3. Un modèle de Poisson à lien logarithme : le rapport des moyennes ne dépend pas de l'unité. Et, à part, l'effet sur la probabilité d'avoir un revenu.
+:::
+
+::: {#exr-causale}
+## « Une année d'école évite 3 % des naissances »
+
+Un ministre lit le résultat du Botswana, et calcule combien de naissances éviterait une année d'école obligatoire de plus.
+
+1. Quelle hypothèse fait-il ?
+2. Citer deux raisons d'en douter.
+3. Le modèle de Poisson règle-t-il ce problème ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que le lien observé est un **effet**.
+2. Les familles qui envoient leurs filles à l'école diffèrent des autres. Et une grossesse précoce peut interrompre les études : la cause peut aller dans l'autre sens.
+3. Non. Un meilleur modèle de la moyenne n'est pas une expérience.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-varvers] | Intégration | De la variance à la loi |
+| [-@exr-suffisant] | Factorisation | Ce que les données ont à dire |
+| [-@exr-gravite] | Espérance | Combien se trompe le logarithme ? |
+| [-@exr-gamma1] | Variance | Un écart-type proportionnel à la moyenne |
+| [-@exr-sature] | Score | Quand le lien ne compte plus |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-varvers}
+## De la variance à la loi
+
+Dans une famille exponentielle avec $\varphi=1$, on sait que $V(\mu)=\mu$.
+
+1. Montrer que $\frac{d\mu}{d\theta}=V(\mu)$.
+2. En déduire $\mu(\theta)$, puis $b(\theta)$, avec $\mu=1$ pour $\theta=0$.
+3. Quelle loi reconnaît-on ? Même question pour $V(\mu)=\mu(1-\mu)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mu=b'(\theta)$, donc $\frac{d\mu}{d\theta}=b''(\theta)=V(\mu)$.
+2. $\mu'=\mu$ : $\mu=e^\theta$ et $b=e^\theta$, à une constante près.
+3. Poisson. Et $\mu'=\mu(1-\mu)$ donne $\mu=\frac{e^\theta}{1+e^\theta}$ : Bernoulli. Dans cette famille, la fonction de variance **détermine** la loi.
+:::
+
+::: {#exr-suffisant}
+## Ce que les données ont à dire
+
+Lien canonique, $\varphi=1$.
+
+1. Montrer que la vraisemblance ne dépend des $y_i$ que par le vecteur $X'y$, à un facteur près qui ne contient pas $\beta$.
+2. Pour un modèle de Poisson à deux groupes, que contient $X'y$ ?
+3. Commenter, pour l'enquête du Botswana.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ell(\beta)=\beta'X'y-\sum b(x_i'\beta)+\sum c(y_i)$.
+2. Le total général, et le total du second groupe.
+3. Deux nombres, 2 407 et 391, résument les réponses de 492 femmes, **si** le modèle est vrai. Le détail sert à vérifier le modèle.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-gravite}
+## Combien se trompe le logarithme ?
+
+$Y=e^{\beta_0+\beta_1x}U$, avec $\ln U\sim\mathcal N\left(-\frac{s^2(x)}2,\ s^2(x)\right)$.
+
+1. Vérifier que $\mathbb E(U)=1$.
+2. Calculer $\mathbb E(\ln Y)$ quand $s^2(x)=a+cx$.
+3. Quelle pente estime la régression de $\ln Y$ ? Comparer au programme du cours.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbb E(e^Z)=e^{m+s^2/2}=e^0=1$.
+2. $\beta_0-\frac a2+\left(\beta_1-\frac c2\right)x$.
+3. $\beta_1-\frac c2$. Avec $c=0{,}6$ : $0{,}7$ ; avec $c=-0{,}6$ : $1{,}3$. C'est ce que trouve la simulation.
+:::
+
+::: {#exr-gamma1}
+## Un écart-type proportionnel à la moyenne
+
+Pour la loi gamma, $\mathrm{Var}(Y)=\frac{\mu^2}k$.
+
+1. Montrer que le coefficient de variation est constant.
+2. Donner un exemple économique où cela paraît raisonnable.
+3. Par la méthode delta, calculer la variance de $\ln Y$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\sigma}\mu=\frac1{\sqrt k}$.
+2. Les salaires, les loyers, les coûts : l'erreur est en pourcentage.
+3. $\frac{\mathrm{Var}(Y)}{\mu^2}=\frac1k$ : constante. Dans ce cas, régresser $\ln Y$ donne la même pente que le modèle gamma à lien logarithme ; seule la constante diffère.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-sature}
+## Quand le lien ne compte plus
+
+On explique $Y$ par une seule variable de groupe, à $k$ modalités, avec une constante.
+
+1. Montrer que $\hat\mu$ est la moyenne de chaque groupe, quel que soit le lien.
+2. Les coefficients dépendent-ils du lien ?
+3. Et si l'on ajoute une variable continue ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il y a $k$ paramètres pour $k$ moyennes : on peut maximiser la vraisemblance groupe par groupe, et chaque maximum est la moyenne du groupe.
+2. Oui : ce sont des différences, des rapports ou des rapports de cotes. Mais ils décrivent les **mêmes** prévisions.
+3. Le lien compte : il impose une forme entre les points.
+
+C'est la clé du problème qui clôt ce chapitre.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un modèle linéaire généralisé suppose que la réponse est normale.
+2. Pour la loi de Poisson, la variance est égale à la moyenne.
+3. Le lien logarithme revient à remplacer $y$ par $\ln y$.
+4. Avec un lien logarithme, $\beta=0{,}7$ double à peu près la moyenne.
+5. Avec le lien canonique et une constante, la somme des résidus est nulle.
+6. Si la loi est fausse, $\hat\beta$ est toujours inutilisable.
+7. La régression linéaire est un modèle linéaire généralisé.
+8. Le lien doit être choisi pour que la variance soit constante.
+
+**Corrigé.** 1. Faux. 2. Vrai. 3. Faux : il porte sur la moyenne. 4. Vrai : $e^{0{,}7}=2{,}01$. 5. Vrai. 6. Faux : il reste convergent si la moyenne est juste. 7. Vrai. 8. Faux : c'est la loi qui décrit la variance ; le lien décrit la moyenne.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+La loi géométrique : $\mathbb P(Y=y)=(1-q)\,q^y$, pour $y=0,1,2,\dots$, avec $0<q<1$.
+
+1. L'écrire sous la forme de la famille exponentielle, avec $\varphi=1$. (7 points)
+2. En déduire la moyenne et la variance. (7 points)
+3. Exprimer la variance en fonction de la moyenne. En quoi cette loi diffère-t-elle de celle de Poisson ? (6 points)
+
+**Corrigé.** 1. $y\ln q+\ln(1-q)$ : $\theta=\ln q$, $b(\theta)=-\ln(1-e^\theta)$. 2. $b'=\frac{e^\theta}{1-e^\theta}=\frac q{1-q}$ ; $b''=\frac{e^\theta}{(1-e^\theta)^2}=\frac q{(1-q)^2}$. 3. $\mu+\mu^2$ : elle est toujours **plus** dispersée que la loi de Poisson.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Soit une loi $f(y)=\exp\left(\frac{y\theta-b(\theta)}\varphi+c(y,\varphi)\right)$.
+
+1. Démontrer que $\mathbb E(Y)=b'(\theta)$ et $\mathrm{Var}(Y)=\varphi b''(\theta)$. (5 points)
+2. Appliquer à la loi de Bernoulli. (3 points)
+
+**Exercice 2 (6 points).** Deux agences reçoivent des réclamations. Agence 1 : 50 jours, 100 réclamations. Agence 2 : 40 jours, 120 réclamations.
+
+1. Estimer le modèle de Poisson à lien logarithme. (3 points)
+2. Tester l'égalité des deux moyennes, et donner un intervalle pour leur rapport. (3 points)
+
+**Exercice 3 (6 points).** On étudie le commerce entre 150 pays. 20 % des couples de pays n'échangent rien.
+
+1. Un collègue supprime les zéros et régresse $\ln Y$. Donner deux reproches. (3 points)
+2. Pourquoi peut-on utiliser un modèle de Poisson, alors que des dollars ne sont pas des comptages ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. [Théorème @thm-moments]. 2. $b=\ln(1+e^\theta)$ ; $b'=\frac{e^\theta}{1+e^\theta}=\mu$ ; $b''=\mu(1-\mu)$.
+
+*Exercice 2.* 1. Moyennes 2 et 3 : $\hat\beta_0=0{,}69$, $\hat\beta_1=0{,}405$. 2. $\sqrt{\frac1{100}+\frac1{120}}=0{,}135$ ; $z=3{,}0$ : on rejette. $e^{0{,}405\pm0{,}265}=[1{,}15\,;1{,}96]$.
+
+*Exercice 3.* 1. Il perd un cinquième des données, et pas au hasard : les petits pays éloignés. Et la pente est biaisée si la dispersion change avec les variables. 2. L'équation $X'(y-\hat\mu)=0$ ne demande qu'une moyenne bien décrite. Il faut seulement corriger les erreurs-types.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : l'école agit-elle moins chez les jeunes ? {.unnumbered}
+
+On compare, au Botswana, les jeunes femmes (moins de 25 ans) et celles de 40 ans et plus. Nombre moyen d'enfants, et effectifs :
+
+| | Moins de 7 ans d'études | 7 ans et plus |
+|:--|:-:|:-:|
+| moins de 25 ans | 0,89 (493) | 0,59 (1 401) |
+| 40 ans et plus | 5,14 (392) | 3,91 (100) |
+
+: {tbl-colwidths="[32,36,32]"}
+
+1. Calculer l'effet des études en **différence**, puis en **rapport**, dans chaque groupe d'âge.
+2. Une régression linéaire avec interaction donne une interaction de $0{,}93$ enfant ($t=5{,}4$). Une étudiante conclut : « l'école agit moins chez les jeunes ». Expliquer d'où vient ce nombre.
+3. Un modèle de Poisson à lien logarithme donne une interaction de $-0{,}14$ (erreur-type $0{,}08$). Quelle conclusion en tirer ?
+4. Les deux modèles prévoient-ils des moyennes différentes ? Pourquoi arrivent-ils à deux récits opposés ?
+5. Quel récit choisir pour un article ? Pour une prévision du nombre d'écoliers ?
+6. Les deux groupes d'âge sont nés à vingt ans d'écart. Quelle précaution prendre avant de dire « quand on vieillit » ?
+
+**Corrigé.**
+
+1. Différences : $-0{,}30$ et $-1{,}23$. Rapports : $0{,}66$ et $0{,}76$.
+2. $-0{,}30-(-1{,}23)=0{,}93$. Chez les jeunes, il y a moins d'enfants à éviter.
+3. $\ln\frac{0{,}66}{0{,}76}=-0{,}14$, $z=-1{,}75$, $p=0{,}08$. En proportion, l'école agit au moins autant chez les jeunes, et peut-être davantage.
+4. Non : quatre paramètres pour quatre moyennes, les prévisions sont **identiques** ([exercice @exr-sature]). Seule l'échelle change : addition ou multiplication.
+5. Les deux sont vrais. Pour comprendre un comportement, le rapport est plus parlant. Pour compter les écoliers, il faut la différence. Un bon article donne les quatre moyennes.
+6. Ce sont des générations différentes, observées la même année. Les femmes âgées n'ont pas eu la même école, ni la même contraception. On ne suit personne dans le temps.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+d <- subset(read.csv("donnees/botswana.csv"), age < 25 | age >= 40)
+d$ecole <- as.numeric(d$etudes >= 7); d$jeune <- as.numeric(d$age < 25)
+m <- tapply(d$enfants, list(jeune = d$jeune, ecole = d$ecole), mean); round(m, 2)
+round(cbind(difference = m[, 2] - m[, 1], rapport = m[, 2] / m[, 1]), 2)
+a <- lm(enfants ~ ecole * jeune, d); b <- glm(enfants ~ ecole * jeune, poisson, d)
+round(rbind(droite = summary(a)$coef[4, ], Poisson = summary(b)$coef[4, ]), 3)
+c(memes_previsions = max(abs(fitted(a) - fitted(b))) < 1e-6)
+#>      ecole
+#> jeune    0    1
+#>     0 5.14 3.91
+#>     1 0.89 0.59
+#>   difference rapport
+#> 0      -1.23    0.76
+#> 1      -0.30    0.66
+#>         Estimate Std. Error t value Pr(>|t|)
+#> droite     0.929      0.172   5.403     0.00
+#> Poisson   -0.142      0.081  -1.753     0.08
+#> memes_previsions
+#>             TRUE
+```
