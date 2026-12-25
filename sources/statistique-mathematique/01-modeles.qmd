@@ -1,0 +1,760 @@
+# Modèles statistiques et identifiabilité {#sec-modeles}
+
+New York, hiver 1991-1992, marché au poisson de Fulton. Chaque nuit, un marchand vend du merlan. Une économiste note, pendant des mois, le prix moyen et la quantité vendue [@graddy2006 ; données de @wooldridge_r]. Elle a 97 jours, et une question simple : **si le prix monte de 1 %, de combien baisse la demande ?**
+
+On trace le nuage, en logarithmes. On ajuste une droite. Sa pente est de $-0{,}49$, très significative. Voilà donc l'élasticité de la demande ?
+
+Non. En 1927, Elmer Working posa la question qui gêne : pourquoi cette droite serait-elle la demande, et non l'**offre** [@working1927] ? Chaque point du nuage est un jour de marché. C'est la rencontre d'une courbe d'offre et d'une courbe de demande, et les deux bougent. La droite n'est ni l'une ni l'autre.
+
+::: {#fig-marche}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=18mm},sobre,width=.5\linewidth,height=64mm]
+\nextgroupplot[xmin=-1.3,xmax=.65,ymin=5.6,ymax=9.6,xtick={-1,-.5,0,.5},ytick={6,7,8,9},xlabel={ln prix},ylabel={ln quantité}]
+\addplot[only marks,mark=*,mark size=1.1pt,encre!70]coordinates{(-0.36,8.31)(0.01,8.15)(0.33,7.74)(0.57,7.53)(-0.19,8.84)(-0.12,8.63)(-0.23,8.51)(-0.08,7.69)(-0.36,9.14)(0.40,8.82)(0.46,7.56)(0.38,7.81)(0.28,9.08)(0.21,8.45)(-0.07,8.89)(-0.17,8.24)(0.24,7.62)(0.16,7.97)(0.11,7.09)(0.08,5.14)(0.22,7.00)(-0.06,7.82)(-0.47,8.72)(-0.76,8.82)(-0.74,7.93)(-0.72,7.48)(-0.55,7.65)(-0.62,8.46)(-0.54,7.88)(-0.43,8.83)(-0.97,6.98)(-0.36,6.67)(0.39,8.14)(0.35,8.68)(0.33,8.15)(0.48,6.99)(0.22,8.40)(-0.02,8.71)(-0.57,9.18)(-0.85,8.97)(-1.24,7.60)(-0.88,8.03)(-0.80,8.62)(-0.64,7.71)(-0.81,7.33)(-0.22,7.54)(0.19,7.26)(0.24,7.82)(0.11,8.00)(0.06,7.44)(-0.26,8.87)(-0.25,8.83)(-0.51,8.47)(-0.83,9.17)(-0.48,8.89)(-0.23,7.96)(-0.31,8.70)(-0.37,7.64)(-0.47,8.42)(-0.58,8.71)(-0.04,7.13)(0.11,7.94)(-0.52,8.41)(-0.08,7.16)(-0.29,7.51)(-0.44,7.82)(-0.49,9.07)(-0.21,7.53)(0.16,7.04)(0.17,6.96)(-0.21,8.36)(-0.45,9.06)(-0.60,9.15)(-0.39,8.30)(-0.44,6.77)(-0.62,9.30)(-0.37,8.05)(-0.40,8.41)(-0.33,8.42)(-0.38,7.38)(-0.28,5.91)(-0.32,8.88)(-0.24,8.64)(-0.29,8.68)(-0.11,7.99)(-0.15,8.67)(-0.52,9.29)(-0.46,8.03)(-0.56,7.83)(-0.79,8.39)(-0.90,8.85)(-1.16,8.79)(-0.85,8.15)(-0.10,7.11)(0.21,7.13)(0.22,8.29)(0.55,8.24)};
+\addplot[gray,line width=1.2pt,domain=-1.25:.6,samples=2]{8.086-.493*(x+.246)};
+\addplot[bleu,line width=1.5pt,domain=-1.25:.6,samples=2]{8.086-.851*(x+.246)};
+\addplot[orange2,line width=1.2pt,densely dashed,domain=-.72:.3,samples=2]{8.086-2.5*(x+.246)};
+\nextgroupplot[xmin=0,xmax=7.6,ymin=0,ymax=7,xtick={0,2,4,6},ytick={0,2,4,6},xlabel={élasticité de la demande $\beta$},ylabel={élasticité de l'offre $\delta$}]
+\addplot[orange2,line width=1.6pt,domain=.925:7.24,samples=90]{(.58471-.080755*x)/(-.080755+.163678*x)};
+\addplot[gray,line width=.8pt,densely dashed]coordinates{(.493,0)(.493,7)};
+\addplot[only marks,mark=*,mark size=1.8pt,orange2]coordinates{(2.5,1.168)};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:2.7,3.4){toutes les réponses};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:2.7,2.8){possibles};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+Le marché de Fulton. À gauche : 97 jours, la droite des moindres carrés (gris), et deux demandes possibles. À droite : tous les couples (demande, offre) qui expliquent **exactement** aussi bien le nuage. Le point correspond à la droite en tirets.
+:::
+
+Regardez à droite. Chaque point de la courbe est un couple d'élasticités qui produit exactement le même nuage. Une demande de $0{,}6$ convient ; une demande de 6 aussi. Et ce n'est pas un manque de données. **Avec un million de jours, la courbe serait la même.**
+
+Il y a donc deux sortes d'ignorance. L'une vient du hasard : elle fond quand $n$ grandit. L'autre vient de la question elle-même : elle ne fond jamais. Avant d'estimer, il faut savoir laquelle on affronte. C'est l'objet de ce chapitre.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un modèle}\\une famille de lois};
+\node[b](s) at (0,0){\textbf{Identifiable ?}\\une loi, un paramètre};
+\node[b](r) at (5,0){\textbf{Offre et demande}\\le cas célèbre};
+\node[b](m) at (5,-2.2){\textbf{Un instrument}\\ce qui sépare};
+\node[b](p) at (0,-2.2){\textbf{Un critère}\\l'information de Fisher};
+\node[b](t) at (-5,-2.2){\textbf{Entre deux}\\savoir en partie};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Avant « comment estimer ? », la question « peut-on savoir ? ».
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="une question d'économistes"}
+**1922.** Ronald Fisher définit le rôle d'un modèle : une population hypothétique, décrite par quelques paramètres.
+
+**1927.** Elmer Working montre que prix et quantités ne révèlent, seuls, ni l'offre ni la demande [@working1927].
+
+**1928.** Philip Wright trouve la solution, dans l'annexe d'un livre sur les huiles : une variable qui déplace l'offre sans toucher la demande [@stocktrebbi2003].
+
+**1949.** Tjalling Koopmans donne au problème son nom et sa théorie : l'**identification** [@koopmans1949].
+
+**1971.** Thomas Rothenberg le relie à l'information de Fisher [@rothenberg1971].
+
+**1989.** Charles Manski propose de dire ce que l'on sait, même si ce n'est qu'un intervalle [@manski1989].
+:::
+
+```{=latex}
+\begin{portrait}{des électrons aux cargos}{TK}{\textbf{Tjalling Koopmans}\\1910–1985\\[3pt]Pays-Bas, Chicago, Yale}\tcblower
+```
+
+Tjalling Koopmans, fils d'instituteurs, joue du violon et aime les échecs. Il commence par la physique : un théorème de mécanique quantique porte son nom. Puis Jan Tinbergen l'attire vers l'économie. En 1940, il fuit l'invasion et gagne l'Amérique. À Washington, il doit choisir les routes des cargos alliés au moindre coût. Il en tire une théorie qui lui vaut le prix Nobel, en 1975. Ce jour-là, il regrette que George Dantzig, l'autre père de cette théorie, n'ait pas été choisi [@mactutor_koopmans; @informs_koopmans].
+
+**Dans ce chapitre.** Sa question de 1949 : quand un modèle économique peut-il être connu ?
+
+```{=latex}
+\end{portrait}
+```
+
+## Un modèle est une famille de lois {#sec-famille1}
+
+::: {#def-modele}
+## Modèle statistique
+
+Un **modèle statistique** est un ensemble de lois possibles pour les données :
+$$\mathcal P=\{P_\theta\ ;\ \theta\in\Theta\}.$$
+$\theta$ est le **paramètre**, $\Theta$ l'ensemble des paramètres. Le modèle est **paramétrique** si $\Theta$ est une partie de $\mathbb R^k$, **non paramétrique** sinon.
+:::
+
+Les probabilités partent d'une loi connue, et calculent ce qui va arriver. La statistique fait le chemin inverse : elle voit ce qui est arrivé, et cherche quelle loi, dans la famille, a pu le produire.
+
+| Situation | Données | Paramètre $\theta$ |
+|:--|:--|:--|
+| sondage | $Y\sim\mathcal B(n,p)$ | $p\in[0,1]$ |
+| durées de chômage | loi exponentielle | $\lambda>0$ |
+| régression | $Y\sim\mathcal N(X\beta,\sigma^2I)$ | $(\beta,\sigma^2)$ |
+| revenus, sans hypothèse de forme | loi de densité $f$ | la fonction $f$ elle-même |
+| probit | $\mathbb P(Y=1\mid x)=\Phi(x'\beta/\sigma)$ | $(\beta,\sigma)$ |
+
+: {tbl-colwidths="[36,36,28]"}
+
+On s'intéresse rarement à tout $\theta$. On veut une fonction $g(\theta)$ : une élasticité, une moyenne, un écart. Le reste est un paramètre de **nuisance**.
+
+::: {.attention titre="un modèle est une hypothèse, pas une photographie"}
+Choisir $\mathcal P$, c'est exclure toutes les autres lois. Si la vraie loi n'est pas dans la famille, le modèle est **mal spécifié**. Il peut rester utile. Mais $\theta$ change alors de sens : il désigne la loi de la famille la plus **proche** de la vérité ([section @sec-critere1]).
+:::
+
+## Une loi, un paramètre {#sec-ident}
+
+::: {#def-identifiable}
+## Identifiabilité
+
+Le paramètre $\theta$ est **identifiable** si deux valeurs différentes donnent deux lois différentes :
+$$P_{\theta_1}=P_{\theta_2}\ \Longrightarrow\ \theta_1=\theta_2.$$
+Une fonction $g(\theta)$ est identifiable si $P_{\theta_1}=P_{\theta_2}$ entraîne $g(\theta_1)=g(\theta_2)$.
+:::
+
+Dit simplement : si l'on connaissait **parfaitement** la loi des données, connaîtrait-on $\theta$ ?
+
+*À la main*, trois cas.
+
+- $Y\sim\mathcal N(a+b,1)$. Les couples $(1,2)$ et $(0,3)$ donnent la même loi. $(a,b)$ n'est pas identifiable ; $a+b$ l'est.
+- Le probit avec $(\beta,\sigma)$. Les couples $(1,2)$ et $(2,4)$ donnent les mêmes probabilités. Seul $\frac\beta\sigma$ est identifiable. On **fixe** $\sigma=1$ : c'est une convention, pas une découverte.
+- Une régression où l'on met à la fois une constante, « homme » et « femme ». Leur somme est liée : c'est le piège des indicatrices de *Régression linéaire*.
+
+::: {#thm-impossible}
+## Ce que nul ne peut estimer
+
+Si $g(\theta)$ n'est pas identifiable, aucun estimateur, même avec une infinité de données de ce modèle, ne converge vers $g(\theta)$ pour tout $\theta$.
+:::
+
+::: {.proof}
+Il existe $\theta_1$ et $\theta_2$ avec $P_{\theta_1}=P_{\theta_2}$ et $g(\theta_1)\ne g(\theta_2)$. Un estimateur $T_n$ est une fonction des données : sa loi est donc la même sous $\theta_1$ et sous $\theta_2$. S'il convergeait vers $g(\theta_1)$ sous le premier, il convergerait vers $g(\theta_1)$ sous le second. Une limite est unique : il ne peut pas converger aussi vers $g(\theta_2)$.
+:::
+
+C'est l'une des preuves les plus courtes du livre, et l'une des plus importantes. Aucun ordinateur, aucun algorithme, aucun volume de données ne la contourne.
+
+## L'offre et la demande {#sec-offre}
+
+Notons $p$ le logarithme du prix et $q$ celui de la quantité, en écarts à leurs moyennes. Chaque jour,
+$$\text{demande : }\ q=-\beta p+u,\qquad\text{offre : }\ q=\delta p+v.$$
+$u$ est l'humeur des acheteurs, $v$ la pêche de la nuit. On ne voit ni l'un ni l'autre. On suppose $u$ et $v$ indépendants, normaux, de moyenne nulle.
+
+::: {#thm-offredemande}
+## Deux courbes, une équation
+
+Dans ce modèle, la loi de $(p,q)$ ne donne qu'**une** relation entre $\beta$ et $\delta$ :
+$$s_{qq}+(\beta-\delta)\,s_{pq}-\beta\delta\,s_{pp}=0,$$
+où $s_{pp}$, $s_{pq}$, $s_{qq}$ sont les variances et la covariance de $p$ et $q$. Ni $\beta$ ni $\delta$ n'est identifiable.
+:::
+
+::: {.proof}
+$(p,q)$ est un vecteur normal centré : sa loi est entièrement décrite par trois nombres, $s_{pp}$, $s_{pq}$ et $s_{qq}$. Il y a quatre paramètres : $\beta$, $\delta$, $\mathrm{Var}(u)$, $\mathrm{Var}(v)$. Comme $u=q+\beta p$ et $v=q-\delta p$, l'indépendance donne $\mathrm{Cov}(q+\beta p,\,q-\delta p)=0$ : c'est la relation annoncée. Réciproquement, tout couple $(\beta,\delta)$ qui la vérifie convient : on prend $\mathrm{Var}(u)=\mathrm{Var}(q+\beta p)$ et $\mathrm{Var}(v)=\mathrm{Var}(q-\delta p)$, et l'on retrouve les trois mêmes nombres.
+:::
+
+*À la main*, à Fulton : $s_{pp}=0{,}1637$, $s_{pq}=-0{,}0808$, $s_{qq}=0{,}5847$. Pour chaque demande $\beta$, il existe une offre
+$$\delta=\frac{s_{qq}+\beta s_{pq}}{s_{pq}+\beta s_{pp}}.$$
+Avec $\beta=1$ : $\delta=\frac{0{,}5039}{0{,}0829}=6{,}1$. Avec $\beta=2$ : $1{,}7$. Avec $\beta=5$ : $0{,}25$. Tout cela décrit le même nuage.
+
+La relation dit pourtant quelque chose. Une offre croît avec le prix : $\delta\ge0$. Il faut alors
+$$-\frac{s_{pq}}{s_{pp}}<\beta\le-\frac{s_{qq}}{s_{pq}},\qquad\text{soit}\qquad0{,}49<\beta\le7{,}24.$$
+La borne de gauche est la pente des moindres carrés. Sous ces hypothèses, la droite grise **sous-estime** donc toujours l'élasticité de la demande.
+
+### Ce qui sépare les deux courbes
+
+Il faut une information venue d'ailleurs. En mer, il y a des tempêtes. Une forte houle empêche de pêcher : elle déplace l'**offre**. Elle ne change pas l'appétit des New-Yorkais. Quand l'offre bouge et que la demande reste en place, les points glissent **le long de la demande**, et la dessinent.
+
+::: {#thm-instrument}
+## Un instrument identifie
+
+Soit $z$ une variable observée telle que $\mathrm{Cov}(z,u)=0$ et $\mathrm{Cov}(z,p)\ne0$. Alors $\beta$ est identifiable :
+$$\beta=-\frac{\mathrm{Cov}(z,q)}{\mathrm{Cov}(z,p)}.$$
+:::
+
+::: {.proof}
+$\mathrm{Cov}(z,q)=-\beta\,\mathrm{Cov}(z,p)+\mathrm{Cov}(z,u)=-\beta\,\mathrm{Cov}(z,p)$. Le membre de droite de la formule ne dépend que de la loi des données observées.
+:::
+
+*À la main.* On coupe les 97 jours selon la hauteur des vagues des deux jours précédents.
+
+| Mer | Jours | ln prix moyen | ln quantité moyenne |
+|:--|:-:|:-:|:-:|
+| calme (moins de 4,5 pieds) | 39 | −0,445 | 8,281 |
+| agitée | 58 | −0,112 | 7,954 |
+| **différence** | | **+0,333** | **−0,327** |
+
+: {tbl-colwidths="[36,16,24,24]"}
+
+La mer agitée fait monter le prix d'environ 40 % ($e^{0{,}333}=1{,}40$) et baisser les ventes de 28 % ($e^{-0{,}327}=0{,}72$). $\hat\beta=\frac{0{,}327}{0{,}333}=0{,}98$. Avec la hauteur exacte des vagues : $0{,}85$. L'élasticité est presque le double de ce que disait la droite.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/marche_poisson.csv")
+p <- log(d$prix); q <- log(d$quantite); z <- d$vagues
+S <- cov(cbind(p, q)); round(S, 4)
+# 1. Toutes les paires (demande, offre) qui donnent exactement ces trois nombres
+beta <- c(0.6, 1, 2, 3, 5, 7)
+delta <- (S[2, 2] + beta * S[1, 2]) / (S[1, 2] + beta * S[1, 1])
+round(rbind(demande = beta, offre = delta,
+            var_u = S[2, 2] + 2 * beta * S[1, 2] + beta^2 * S[1, 1],
+            var_v = S[2, 2] - 2 * delta * S[1, 2] + delta^2 * S[1, 1]), 2)
+round(c(borne_basse = -S[1, 2] / S[1, 1], borne_haute = -S[2, 2] / S[1, 2]), 2)
+# 2. L'instrument : deux groupes, puis la hauteur des vagues
+m <- z >= 4.5
+w <- diff(tapply(q, m, mean)) / diff(tapply(p, m, mean))
+round(c(deux_groupes = -w[[1]], vagues = -cov(z, q) / cov(z, p)), 2)
+# 3. Les valeurs de beta que les donnees ne rejettent pas (vagues sans effet sur la demande)
+b <- seq(-1, 4, 0.01)
+valeur_p <- sapply(b, function(b) summary(lm(q + b * p ~ z))$coef[2, 4])
+round(range(b[valeur_p > 0.05]), 2)
+#>         p       q
+#> p  0.1637 -0.0808
+#> q -0.0808  0.5847
+#>           [,1] [,2] [,3] [,4] [,5] [,6]
+#> demande   0.60 1.00 2.00 3.00 5.00 7.00
+#> offre    30.73 6.08 1.72 0.83 0.25 0.02
+#> var_u     0.55 0.59 0.92 1.57 3.87 7.47
+#> var_v   160.10 7.61 1.34 0.83 0.63 0.59
+#> borne_basse borne_haute
+#>        0.49        7.24
+#> deux_groupes       vagues
+#>         0.98         0.85
+#> [1] 0.07 1.79
+```
+
+Il reste de l'incertitude : l'intervalle va de $0{,}07$ à $1{,}79$. Mais c'est maintenant celle du **hasard**. Elle fondra avec plus de jours. L'autre a disparu, grâce à une hypothèse que l'on peut discuter : la houle n'agit pas sur la demande.
+
+::: {.attention titre="l'identification se paie en hypothèses"}
+Aucune donnée ne prouve que $\mathrm{Cov}(z,u)=0$. Si, les jours de tempête, les clients restent chez eux, l'hypothèse est fausse. D'autres vont plus loin. La quantité pêchée est connue avant l'ouverture : l'offre du jour est peut-être fixe, et le modèle à deux courbes discutable [@graddykennedy2006]. Un résultat est toujours « à condition que ». Le bon chercheur écrit la condition.
+:::
+
+## Un critère : l'information {#sec-critere1}
+
+Peut-on vérifier l'identifiabilité par un calcul ? Deux outils répondent.
+
+::: {#def-kl}
+## Divergence de Kullback
+
+Pour deux densités $f$ et $g$, $K(f,g)=\mathbb E_f\left[\ln\frac{f(Y)}{g(Y)}\right]$.
+:::
+
+::: {#prp-kl}
+## Une distance à la vérité
+
+$K(f,g)\ge0$, avec égalité seulement si $f=g$. Le vrai paramètre $\theta_0$ minimise donc $K(P_{\theta_0},P_\theta)$. Il est le **seul** minimum si et seulement si $\theta_0$ est identifiable.
+:::
+
+::: {.proof}
+L'inégalité est celle de Jensen, démontrée dans *Statistique inférentielle I* (chapitre 4). $K(P_{\theta_0},P_\theta)=0$ équivaut à $P_\theta=P_{\theta_0}$ ; cette égalité entraîne $\theta=\theta_0$ exactement quand $\theta_0$ est identifiable.
+:::
+
+Si le modèle est faux, le minimum existe encore : c'est le « meilleur » $\theta$, la loi de la famille la plus proche. C'est lui que le maximum de vraisemblance cherche.
+
+On regarde maintenant la **courbure** en ce minimum. Un fond plat signale un problème.
+
+::: {#thm-rothenberg}
+## Le critère de Rothenberg
+
+Dans un modèle régulier, soit $\mathcal I(\theta)$ la matrice d'information de Fisher, de rang constant autour de $\theta_0$. Alors $\theta_0$ est **localement** identifiable si et seulement si $\mathcal I(\theta_0)$ est inversible.
+:::
+
+::: {.proof}
+*(Idée.)* Près de $\theta_0$, $K(P_{\theta_0},P_{\theta_0+h})\approx\frac12h'\mathcal I(\theta_0)h$. Si $\mathcal I(\theta_0)$ est inversible, c'est strictement positif pour tout petit $h\ne0$ : aucune loi voisine n'est la même. Si $\mathcal I$ n'est pas inversible autour de $\theta_0$, il existe en chaque point une direction $h(\theta)$ où le score est nul. En suivant ces directions, on trace une courbe le long de laquelle la vraisemblance ne change pas : tous ses points ont la même loi.
+:::
+
+« Localement » veut dire : dans un voisinage. $Y\sim\mathcal N(\theta^2,1)$ est localement identifiable en $\theta=2$, mais $-2$ donne la même loi.
+
+*À la main.* Pour $\mathcal N(a+b,1)$, le score est $(y-a-b)$ pour $a$ comme pour $b$. Donc $\mathcal I=\begin{pmatrix}1&1\\1&1\end{pmatrix}$, de déterminant nul. La direction plate est $(1,-1)$ : augmenter $a$ et diminuer $b$ d'autant ne change rien.
+
+::: {#prp-lineaire}
+## Le cas de la régression
+
+Dans $Y\sim\mathcal N(X\beta,\sigma^2I)$, $\beta$ est identifiable si et seulement si les colonnes de $X$ sont linéairement indépendantes.
+:::
+
+::: {.proof}
+La loi dépend de $\beta$ par $X\beta$. $X\beta_1=X\beta_2$ équivaut à $X(\beta_1-\beta_2)=0$, qui entraîne $\beta_1=\beta_2$ exactement quand le noyau de $X$ est nul. On retrouve $\mathcal I=\frac{X'X}{\sigma^2}$ inversible.
+:::
+
+## Savoir en partie {#sec-partielle}
+
+Entre « tout savoir » et « ne rien savoir », il y a un troisième état. À Fulton, sans instrument, on savait déjà que $\beta$ est entre $0{,}49$ et $7{,}24$.
+
+::: {#def-ensemble}
+## Ensemble identifié
+
+C'est l'ensemble des valeurs de $g(\theta)$ compatibles avec la loi des données. Un point : identification complète. Un ensemble plus petit que tout le possible : identification **partielle**.
+:::
+
+Le cas le plus fréquent est celui des **non-réponses**.
+
+::: {#prp-manski}
+## Les bornes de Manski
+
+On veut $\mathbb P(Y=1)$. Une part $r$ des personnes répond ; parmi elles, une part $p_1$ dit oui. Sans hypothèse sur ceux qui ne répondent pas,
+$$r\,p_1\ \le\ \mathbb P(Y=1)\ \le\ r\,p_1+(1-r).$$
+Ces bornes ne peuvent pas être améliorées.
+:::
+
+::: {.proof}
+$\mathbb P(Y=1)=r\,p_1+(1-r)\,p_0$, où $p_0$ est la part de oui chez les muets. Les données ne disent rien de $p_0$, qui peut prendre toute valeur entre 0 et 1.
+:::
+
+*À la main* (enquête construite). On appelle 1 000 jeunes ; 700 répondent ; 210 disent chercher un emploi. Parmi les réponses : 30 %, avec une marge d'erreur de $3{,}4$ points. Mais l'ensemble identifié va de **21 % à 51 %**. Et si l'on appelait un million de jeunes, avec le même taux de réponse ? La marge d'erreur deviendrait minuscule. L'intervalle de 21 à 51 % ne bougerait pas.
+
+Pour passer de l'intervalle au point, il faut une hypothèse : « les muets ressemblent aux autres ». Elle est peut-être fausse. Au moins, on l'a écrite.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1949)
+
+# 1. Un marche simule : demande beta = 1, offre delta = 1. Plus de donnees aide-t-il ?
+print("     n     moindres carres    instrument   (vraie elasticite : 1)")
+for n in (100, 10_000, 1_000_000):
+    u, v, z = rng.normal(size=(3, n))            # acheteurs, peche, houle
+    p = (u - v + z) / 2; q = -p + u              # equilibre : -p + u = p + v - z
+    S = np.cov([p, q, z])
+    print("%8d %14.3f %14.3f" % (n, -S[0, 1] / S[0, 0], -S[1, 2] / S[0, 2]))
+
+# 2. Un petit reseau de neurones : des poids differents, la meme fonction
+def reseau(w, x):
+    a, b, c = w[:3], w[3:6], w[6:9]              # 3 neurones : poids, biais, sorties
+    return np.tanh(np.outer(x, a) + b) @ c
+w = rng.normal(size=9); x = np.linspace(-3, 3, 200)
+echange = w[[2, 0, 1, 5, 3, 4, 8, 6, 7]]         # on renumerote les neurones
+signe = w * np.array([-1, 1, 1, -1, 1, 1, -1, 1, 1])     # tanh(-t) = -tanh(t)
+for nom, autre in [("neurones echanges", echange), ("signes changes", signe)]:
+    print("%-18s ecart des poids : %.2f   memes previsions :"
+          % (nom, np.abs(w - autre).max()), np.allclose(reseau(w, x), reseau(autre, x)))
+
+# 3. Le critere : valeurs propres de l'information (bruit normal)
+def information(w):
+    J = np.column_stack([(reseau(w + 1e-5 * e, x) - reseau(w - 1e-5 * e, x)) / 2e-5
+                         for e in np.eye(9)])
+    return np.abs(np.linalg.eigvalsh(J.T @ J))
+jumeaux = w.copy(); jumeaux[1], jumeaux[4] = w[0], w[3]  # deux neurones identiques
+print("plus petites valeurs propres, reseau ordinaire :", information(w)[:3].round(6))
+print("plus petites valeurs propres, neurones jumeaux :", information(jumeaux)[:3].round(6))
+#>      n     moindres carres    instrument   (vraie elasticite : 1)
+#>      100          0.452          1.082
+#>    10000          0.327          0.997
+#>  1000000          0.332          0.998
+#> neurones echanges  ecart des poids : 1.35   memes previsions : True
+#> signes changes     ecart des poids : 1.94   memes previsions : True
+#> plus petites valeurs propres, reseau ordinaire : [9.000e-06 1.057e-03 4.213e-03]
+#> plus petites valeurs propres, neurones jumeaux : [0. 0. 0.]
+```
+
+La première partie montre les deux ignorances. Les moindres carrés deviennent de plus en plus **précis**, autour d'une valeur fausse. L'instrument va vers 1.
+
+::: {.application titre="des poids sans identité"}
+**En intelligence artificielle.** Les poids d'un réseau ne sont **pas** identifiables. Renuméroter les neurones, changer deux signes : la fonction reste la même. Avec $m$ neurones cachés, il y a au moins $2^m\,m!$ copies de chaque solution. Pour $m=100$, c'est plus que le nombre d'atomes de l'univers. Interpréter **un** poids n'a donc pas de sens ; interpréter une **prévision** en a un. C'est la même distinction que celle entre $(a,b)$ et $a+b$.
+
+**En économétrie.** Une bonne partie du métier consiste à trouver l'équivalent de la houle : une variable, une règle, un hasard, qui déplace une chose et pas l'autre. *Inférence causale* y sera consacré. Dans un séminaire, la première question est : « quelle est votre identification ? »
+
+**En Algérie.** Le prix de la pomme de terre et les quantités vendues montent et baissent ensemble. Pour connaître la demande, cherchez ce qui déplace l'offre seule : le gel dans les régions de production, une maladie des plants, l'ouverture d'un stock. Et pour toute enquête, publiez le taux de réponse : sans lui, personne ne peut calculer les bornes.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Question | Réponse |
+|:--|:--|
+| $\theta$ est-il identifiable ? | $P_{\theta_1}=P_{\theta_2}$ entraîne-t-il $\theta_1=\theta_2$ ? |
+| prouver que non | exhiber deux paramètres, une seule loi |
+| prouver que oui | écrire $\theta$ en fonction de la loi (moyenne, covariances…) |
+| critère de calcul | $\mathcal I(\theta)$ inversible (localement) |
+| régression | colonnes de $X$ indépendantes |
+| prix et quantités | un instrument : $-\mathrm{Cov}(z,q)/\mathrm{Cov}(z,p)$ |
+| non-réponses | bornes $r\,p_1$ et $r\,p_1+1-r$ |
+| paramètre non identifiable | une convention, une hypothèse, ou une autre question |
+
+: {tbl-colwidths="[40,60]"}
+
+::: {.retenir titre="avant d'estimer"}
+**1.** Si je connaissais parfaitement la loi des données, saurais-je répondre ? **2.** Sinon, plus de données ne servira à rien. **3.** Chercher ce qui **est** identifiable : une somme, un rapport, une prévision. **4.** Écrire l'hypothèse qui identifie, et la défendre. **5.** Donner des bornes quand on ne peut pas donner un point.
+:::
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+::: {#exr-quatremodeles}
+## Quatre modèles
+
+Le paramètre est-il identifiable ? Sinon, que peut-on identifier ?
+
+1. $Y\sim\mathcal B(\theta^2)$ (loi de Bernoulli), $\theta\in[-1,1]$.
+2. $Y$ uniforme sur $[0,\theta]$, $\theta>0$.
+3. $Y\sim\mathcal N(\alpha\beta,1)$, $\alpha,\beta\in\mathbb R$.
+4. $Y$ de loi de Poisson de moyenne $e^\theta$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Non : $\pm\theta$ ; $|\theta|$ l'est. 2. Oui : $\theta=2\,\mathbb E(Y)$. 3. Non ; le produit $\alpha\beta$ l'est. 4. Oui : $\theta=\ln\mathbb E(Y)$.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-gel}
+## Le gel et les pommes de terre
+
+Données construites. Les semaines sans gel : ln prix $1{,}00$, ln quantité $5{,}00$. Après un gel : $1{,}20$ et $4{,}90$.
+
+1. Estimer l'élasticité de la demande.
+2. Quelle hypothèse fait-on ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{0{,}10}{0{,}20}=0{,}5$. 2. Le gel ne change pas la demande : les ménages n'achètent ni plus ni moins, à prix égal, parce qu'il a gelé.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-bornes1}
+## Des bornes
+
+On interroge 500 entreprises ; 400 répondent ; 120 d'entre elles ont embauché.
+
+1. Donner l'ensemble identifié pour la part d'entreprises qui embauchent.
+2. On sait, par un autre fichier, que les entreprises muettes embauchent **au plus** autant que les autres. Resserrer.
+:::
+
+::: {.proof}
+**Corrigé.** 1. De $\frac{120}{500}=24\ \%$ à $\frac{220}{500}=44\ \%$. 2. $p_0\le0{,}30$ : de 24 % à 30 %. Une hypothèse faible a retiré les deux tiers de l'intervalle.
+:::
+
+::: {#exr-singuliere}
+## Une information singulière
+
+Dans $Y=\theta_1+\theta_2x+\varepsilon$, avec $\varepsilon\sim\mathcal N(0,1)$, toutes les observations ont $x=2$.
+
+1. Calculer $X'X$ et son déterminant, pour $n$ observations.
+2. Quelle est la direction plate ? Quelle combinaison est identifiable ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $n\begin{pmatrix}1&2\\2&4\end{pmatrix}$, déterminant nul. 2. $(2,-1)$ ; $\theta_1+2\theta_2$ est identifiable : c'est la moyenne de $Y$ en $x=2$.
+:::
+
+::: {#exr-klbern}
+## Une divergence
+
+1. Calculer $K$ entre deux pièces de probabilités $0{,}5$ (la vraie) et $0{,}6$.
+2. Combien de lancers faut-il pour que le logarithme du rapport de vraisemblance atteigne 3, en moyenne ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $0{,}5\ln\frac{0{,}5}{0{,}6}+0{,}5\ln\frac{0{,}5}{0{,}4}=0{,}0204$. 2. $\frac3{0{,}0204}=147$ lancers. L'identifiabilité est certaine ; la **distinguer** demande du travail.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-million}
+## « Nous avons un million d'observations »
+
+Un cabinet estime la demande d'un produit par une régression de la quantité sur le prix. À une critique, il répond : « avec un million de transactions, le biais est négligeable ».
+
+1. Que répondre ?
+2. Que mesure sa régression ?
+3. Quel type d'information lui faudrait-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le nombre de données réduit la variance, pas le défaut d'identification. Il connaît très précisément une mauvaise réponse.
+2. Un mélange de l'offre et de la demande, et de la façon dont l'entreprise fixe ses prix.
+3. Une cause de variation des prix étrangère à la demande : une taxe, une panne, ou des prix tirés au sort.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids1}
+## « Le neurone 17 détecte la fraude »
+
+Une équipe entraîne deux fois le même réseau. Les prévisions sont presque identiques, les poids n'ont rien à voir.
+
+1. Y a-t-il une erreur ?
+2. Que penser de la phrase du titre ?
+3. Que peut-on interpréter ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : les poids ne sont pas identifiables.
+2. Le numéro n'a aucun sens : dans l'autre réseau, ce rôle est tenu par un autre neurone, ou par plusieurs.
+3. Ce qui ne change pas d'un entraînement à l'autre : les prévisions, l'effet d'une variable sur elles.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sondage1}
+## Deux sondages
+
+Le sondage A interroge 100 000 personnes, avec 10 % de réponses. Le sondage B en interroge 1 000, avec 90 % de réponses. Tous deux trouvent 40 % de oui parmi les réponses.
+
+1. Calculer l'ensemble identifié de chacun.
+2. Lequel préférer ?
+3. Que devrait-on publier avec tout sondage ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. A : de 4 % à 94 %. B : de 36 % à 46 %.
+2. B, sans hésiter, sauf si l'on est sûr que les muets ressemblent aux autres.
+3. Le taux de réponse, et ce que l'on sait de ceux qui n'ont pas répondu.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-melange1] | Moments | Une observation ne suffit pas, deux si |
+| [-@exr-ma1] | Autocovariances | Deux séries jumelles |
+| [-@exr-frisch] | Covariances | Une erreur de mesure, deux bornes |
+| [-@exr-rotation] | Loi normale | Tourner des facteurs invisibles |
+| [-@exr-exclusion] | Sensibilité | Et si la houle agissait un peu ? |
+
+: {tbl-colwidths="[14,28,58]"}
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-melange1}
+## Deux sortes de clients
+
+Une part $\pi$ de clients achète avec la probabilité $a$, les autres avec la probabilité $b<a$.
+
+1. On voit **un** achat ou non par client. Le triplet $(\pi,a,b)$ est-il identifiable ?
+2. On voit **trois** visites par client, indépendantes sachant le type. Combien de nombres la loi observée donne-t-elle ? Est-ce suffisant ?
+3. Qu'a-t-on appris sur la collecte des données ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : la loi de Bernoulli ne donne qu'un nombre, $\pi a+(1-\pi)b$.
+2. Le nombre d'achats prend 4 valeurs, donc 3 nombres libres, pour 3 inconnues. Ils équivalent aux moments $\mathbb E(P)$, $\mathbb E(P^2)$, $\mathbb E(P^3)$, où $P$ vaut $a$ ou $b$ ; ces trois moments déterminent $(\pi,a,b)$ si $0<\pi<1$. *(Admis.)*
+3. Suivre les mêmes personnes peut identifier ce qu'aucun grand échantillon ne montre.
+:::
+
+::: {#exr-ma1}
+## Deux séries jumelles
+
+$Y_t=\varepsilon_t+\theta\varepsilon_{t-1}$, avec $\varepsilon_t\sim\mathcal N(0,\sigma^2)$ indépendants.
+
+1. Calculer la variance et la première autocovariance.
+2. Montrer que $(\theta,\sigma^2)$ et $\left(\frac1\theta,\theta^2\sigma^2\right)$ donnent la même loi.
+3. Quelle convention adopte-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sigma^2(1+\theta^2)$ et $\sigma^2\theta$ ; les autres sont nulles.
+2. $\theta^2\sigma^2\left(1+\frac1{\theta^2}\right)=\sigma^2(1+\theta^2)$ et $\theta^2\sigma^2\cdot\frac1\theta=\sigma^2\theta$. Une loi normale centrée est décrite par ses covariances.
+3. $|\theta|<1$ : c'est l'inversibilité de *Séries temporelles I*.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-frisch}
+## Une erreur de mesure, deux bornes
+
+$y=\beta x^*+u$ avec $\beta>0$, mais on observe $x=x^*+e$. Tout est centré, normal, et $x^*$, $u$, $e$ sont indépendants.
+
+1. Calculer $s_{xy}$, $s_{xx}$ et $s_{yy}$. Compter les inconnues.
+2. Montrer que $\frac{s_{xy}}{s_{xx}}\le\beta\le\frac{s_{yy}}{s_{xy}}$.
+3. Interpréter les deux bornes.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $s_{xy}=\beta\sigma_*^2$ ; $s_{xx}=\sigma_*^2+\sigma_e^2$ ; $s_{yy}=\beta^2\sigma_*^2+\sigma_u^2$ : trois équations, quatre inconnues.
+2. $\frac{s_{xy}}{s_{xx}}=\beta\frac{\sigma_*^2}{\sigma_*^2+\sigma_e^2}\le\beta$, et $\frac{s_{yy}}{s_{xy}}=\beta+\frac{\sigma_u^2}{\beta\sigma_*^2}\ge\beta$.
+3. La pente de $y$ sur $x$, et l'inverse de la pente de $x$ sur $y$. Ragnar Frisch l'avait vu dès 1934.
+:::
+
+::: {#exr-rotation}
+## Tourner des facteurs invisibles
+
+$Y=\Lambda F+\varepsilon$, où $F\sim\mathcal N(0,I_2)$ est invisible et $\varepsilon\sim\mathcal N(0,\Psi)$ indépendant.
+
+1. Quelle est la loi de $Y$ ?
+2. Montrer que $\Lambda$ et $\Lambda R$ donnent la même loi, pour toute rotation $R$.
+3. Que penser d'un article qui « découvre » un facteur « confiance » et un facteur « revenu » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathcal N(0,\Lambda\Lambda'+\Psi)$.
+2. $\Lambda RR'\Lambda'=\Lambda\Lambda'$.
+3. Les noms viennent d'une rotation choisie, pas des données. Seul l'espace engendré est identifiable. Si les facteurs ne sont **pas** normaux, en revanche, la rotation peut l'être.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-exclusion}
+## Et si la houle agissait un peu ?
+
+On suppose que la demande est $q=-\beta p+\gamma z+u$, avec $\gamma$ petit et inconnu.
+
+1. Montrer que $\beta=-\frac{\mathrm{Cov}(z,q)}{\mathrm{Cov}(z,p)}+\gamma\,\frac{\mathrm{Var}(z)}{\mathrm{Cov}(z,p)}$.
+2. À Fulton, $\frac{\mathrm{Var}(z)}{\mathrm{Cov}(z,p)}=9{,}3$. Calculer $\beta$ pour $\gamma=-0{,}02$ et $\gamma=+0{,}02$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathrm{Cov}(z,q)=-\beta\,\mathrm{Cov}(z,p)+\gamma\,\mathrm{Var}(z)$ ; on isole $\beta$.
+2. $0{,}85-0{,}19=0{,}66$ et $0{,}85+0{,}19=1{,}04$.
+3. Un effet direct de 2 % par pied de vague déplace la réponse de $0{,}19$. Le résultat est moyennement fragile.
+
+Cela se dit, et cela se chiffre.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un modèle statistique est une famille de lois.
+2. Si $\theta$ n'est pas identifiable, aucune fonction de $\theta$ ne l'est.
+3. Un très grand échantillon rend tout paramètre identifiable.
+4. Dans $\mathcal N(\theta^2,1)$, $\theta$ est identifiable si l'on sait que $\theta\ge0$.
+5. La régression de la quantité sur le prix donne la demande.
+6. Un instrument doit agir sur le prix, et pas directement sur la demande.
+7. Les données peuvent prouver qu'un instrument est valable.
+8. Les poids d'un réseau de neurones sont identifiables.
+
+**Corrigé.** 1. Vrai. 2. Faux : $a+b$ dans $\mathcal N(a+b,1)$. 3. Faux : même loi, même impossibilité. 4. Vrai : $\theta=\sqrt{\mathbb E(Y)}$. 5. Faux : un mélange de l'offre et de la demande. 6. Vrai. 7. Faux : $\mathrm{Cov}(z,u)=0$ porte sur $u$, que l'on ne voit pas. 8. Faux.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$Y\sim\mathcal N(\alpha+\beta,\ \alpha^2)$, avec $\alpha>0$ et $\beta\in\mathbb R$.
+
+1. $(\alpha,\beta)$ est-il identifiable ? Le prouver. (8 points)
+2. Et si l'on permet $\alpha\in\mathbb R$, $\alpha\ne0$ ? Donner deux couples de même loi. (6 points)
+3. Et si la variance est 1 au lieu de $\alpha^2$ ? (6 points)
+
+**Corrigé.** 1. Oui : $\alpha=\sqrt{\mathrm{Var}(Y)}$, puis $\beta=\mathbb E(Y)-\alpha$. 2. Non : $(1,2)$ et $(-1,4)$ donnent tous deux $\mathcal N(3,1)$. 3. Non : seule la somme l'est.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Définir l'identifiabilité. Démontrer qu'une fonction non identifiable n'a pas d'estimateur convergent. (4 points)
+2. Démontrer que, dans une régression normale, $\beta$ est identifiable si et seulement si les colonnes de $X$ sont indépendantes. (4 points)
+
+**Exercice 2 (6 points).** Une enquête obtient 60 % de réponses. Parmi elles, 50 % déclarent un revenu supérieur au salaire minimum.
+
+1. Donner l'ensemble identifié pour la population. (2 points)
+2. On double le budget. Vaut-il mieux doubler le nombre d'appels, ou porter le taux de réponse à 80 % ? Calculer. (4 points)
+
+**Exercice 3 (6 points).** On observe $s_{pp}=1$, $s_{pq}=-0{,}5$, $s_{qq}=2$ sur un marché, avec des chocs indépendants.
+
+1. Quelle offre correspond à une demande d'élasticité 1 ? 2 ? (3 points)
+2. Entre quelles bornes se trouve l'élasticité de la demande, si l'offre est croissante ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-impossible] et [proposition @prp-lineaire].
+
+*Exercice 2.* 1. De 30 % à 70 %. 2. Doubler les appels laisse l'intervalle intact : 40 points de large. Avec 80 % de réponses, il n'en a plus que 20. La seconde dépense est la bonne.
+
+*Exercice 3.* 1. $\delta=\frac{2-0{,}5\beta}{-0{,}5+\beta}$ : 3 pour $\beta=1$, $0{,}67$ pour $\beta=2$. 2. $0{,}5<\beta\le4$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : deux houles valent mieux qu'une ? {.unnumbered}
+
+Le fichier de Fulton contient deux mesures de la mer : la hauteur des vagues des deux derniers jours, et celle d'il y a trois et quatre jours. Il indique aussi le jour de la semaine. Voici les estimations de l'élasticité de la demande :
+
+| Instrument | Sans les jours | Avec les jours de la semaine |
+|:--|:-:|:-:|
+| vagues récentes | 0,85 | 0,84 |
+| vagues plus anciennes | 0,90 | 0,76 |
+
+: {tbl-colwidths="[36,32,32]"}
+
+1. Pourquoi une mer agitée il y a quatre jours peut-elle changer le prix d'aujourd'hui ?
+2. Avec deux instruments, combien d'équations a-t-on pour $\beta$ ? Que doivent faire les deux réponses si le modèle est juste ?
+3. Les deux réponses sont proches. Cela **prouve**-t-il que la houle n'agit pas sur la demande ?
+4. Pourquoi ajouter les jours de la semaine ? Que devient l'estimation ?
+5. Une collègue remarque : « le marchand sait, avant l'ouverture, combien de poisson il a ». En quoi cela trouble-t-il le modèle à deux courbes ?
+6. Rédiger la conclusion d'un article, en trois phrases honnêtes.
+
+**Corrigé.**
+
+1. Le poisson pêché alors est encore en stock, ou manque encore.
+2. Deux équations pour une inconnue : le modèle est **suridentifié**. Les deux réponses doivent estimer le même nombre.
+3. Non. Les deux houles pourraient agir sur la demande de la même façon : les deux réponses seraient fausses ensemble. L'accord est rassurant, pas probant. Un désaccord, lui, aurait condamné le modèle.
+4. La demande change selon le jour (le lundi, le vendredi), et le temps qu'il fait aussi, par hasard, dans un petit échantillon. L'estimation change peu.
+5. Si la quantité est fixée d'avance, l'offre du jour est verticale : c'est le prix qui s'ajuste. Mais le marchand peut garder du poisson pour le lendemain. La vérité est entre les deux.
+6. « Une hausse de prix de 1 % réduit les ventes d'environ 0,8 à 0,9 %. L'incertitude est grande : de presque 0 à 1,8. Ce résultat suppose que la mer agitée ne change pas l'envie d'acheter du poisson. »
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/marche_poisson.csv"); p <- log(d$prix); q <- log(d$quantite)
+jours <- as.matrix(d[c("lundi", "mardi", "mercredi", "jeudi")])
+net <- function(v, avec) if (avec) resid(lm(v ~ jours)) else v - mean(v)
+iv <- function(z, avec) -cov(net(z, avec), net(q, avec)) / cov(net(z, avec), net(p, avec))
+r <- sapply(c(sans_jours = FALSE, avec_jours = TRUE), function(a)
+  c(recentes = iv(d$vagues, a), anciennes = iv(d$vagues_avant, a)))
+round(r, 2)
+# les deux instruments ensemble : doubles moindres carres, puis test de l'accord
+Z <- cbind(d$vagues, d$vagues_avant); prevu <- fitted(lm(p ~ Z))
+b <- -coef(lm(q ~ prevu))[[2]]; u <- (q + b * p) - mean(q + b * p)
+n_r2 <- length(p) * summary(lm(u ~ Z))$r.squared
+round(c(elasticite = b, accord = n_r2, valeur_p = pchisq(n_r2, 1, lower.tail = FALSE)), 2)
+#>           sans_jours avec_jours
+#> recentes        0.85       0.84
+#> anciennes       0.90       0.76
+#> elasticite     accord   valeur_p
+#>       0.87       0.01       0.93
+```
