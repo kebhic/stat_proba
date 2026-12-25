@@ -1,0 +1,790 @@
+# Modèles mixtes généralisés {#sec-generalises}
+
+Deux médicaments contre une mycose de l'ongle. 294 patients, sept visites en un an. À chaque visite, une seule question : l'ongle est-il encore décollé, oui ou non [@debacker1998 ; données de @bates2015] ? Au début, 37 % répondent oui. À la fin, 8 %.
+
+De combien le risque baisse-t-il **chaque mois** ? Deux statisticiens répondent, chacun avec une bonne méthode, sur les mêmes données. Le premier : la cote du oui est multipliée par $0{,}84$ chaque mois. Le second : par $0{,}68$. Baisse de 16 %, ou de 32 % ?
+
+Dans tous les chapitres précédents, deux méthodes correctes donnaient à peu près le même nombre. Ici, l'écart est du simple au double, et **les deux ont raison**.
+
+::: {#fig-ongles7}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.82\linewidth,height=70mm,xmin=-.3,xmax=13,ymin=-.02,ymax=1.02,xtick={0,3,6,9,12},ytick={0,.5,1},yticklabels={0,{0,5},1},xlabel={mois},ylabel={probabilité d'un ongle décollé}]
+\foreach \c in {-3,0,3,5,7}{\edef\z{\noexpand\addplot[gray,line width=.8pt,domain=0:12.3,samples=60]{1/(1+exp(1.618+.391*x-(\c)))};}\z}
+\addplot[bleu,line width=2pt,smooth]coordinates{(0,.356)(1,.323)(2,.292)(3,.262)(6,.183)(9,.121)(12,.075)};
+\addplot[only marks,mark=*,mark size=2.2pt,orangef]coordinates{(0,.370)(1,.348)(2,.319)(3,.220)(6,.108)(9,.085)(12,.105)};
+\node[font=\small,gray,anchor=west]at(axis cs:10.3,.98){cinq patients};
+\node[font=\small,bleu,anchor=west]at(axis cs:.5,.43){la moyenne de tous};
+\end{axis}
+\end{tikzpicture}
+```
+
+Premier médicament. Courbes grises : la probabilité prévue pour cinq patients, du moins atteint au plus atteint. Courbe bleue : la moyenne sur tous les patients. Points orange : les proportions observées, à la date prévue des visites.
+:::
+
+Regardez les courbes grises. Quand l'une d'elles traverse le milieu, elle descend vite. Mais elles ne le font pas en même temps : chaque patient a son moment. Leur moyenne, en bleu, descend doucement. **La pente de la moyenne n'est pas la moyenne des pentes.**
+
+Avec une droite, ces deux pentes seraient égales. Avec une courbe en S, elles ne le sont plus. C'est le sujet de ce dernier chapitre.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le modèle}\\une loi, un lien, un tirage};
+\node[b](s) at (0,0){\textbf{Deux effets}\\pour un, pour tous};
+\node[b](r) at (5,0){\textbf{L'intégrale}\\sans formule};
+\node[b](m) at (5,-2.2){\textbf{Les comptages}\\trop dispersés};
+\node[b](p) at (0,-2.2){\textbf{Sans loi pour $c_i$}\\ceux qui changent};
+\node[b](t) at (-5,-2.2){\textbf{Choisir}\\selon qui pose la question};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Le médecin et le ministre ne posent pas la même question.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="de la réponse normale au oui ou non"}
+**1980.** Gary Chamberlain élimine les effets individuels d'un modèle logit, sans supposer leur loi [@chamberlain1980].
+
+**1981.** James Heckman demande : un chômeur le reste-t-il parce qu'il l'a été, ou parce qu'il est ce qu'il est [@heckman1981] ?
+
+**1984.** Robert Stiratelli, Nan Laird et James Ware ajoutent un effet aléatoire aux réponses oui ou non [@stiratelli1984]. Jerry Hausman, Bronwyn Hall et Zvi Griliches font de même pour les brevets [@hausman1984patents].
+
+**1988.** Scott Zeger, Kung-Yee Liang et Paul Albert distinguent l'effet « pour un sujet » et l'effet « dans la population » [@zeger1988].
+
+**1993.** Norman Breslow et David Clayton proposent un calcul approché utilisable partout [@breslowclayton1993].
+
+**1995.** José Pinheiro et Douglas Bates calculent l'intégrale avec peu de points, bien placés [@pinheirobates1995].
+
+**2001.** Emmanuel Lesaffre et Bart Spiessens montrent, sur ces mêmes ongles, que des logiciels réputés donnaient des réponses différentes [@lesaffrespiessens2001].
+:::
+
+```{=latex}
+\begin{portrait}{l'alpiniste des petits malades}{NB}{\textbf{Norman Breslow}\\1941–2015\\[3pt]Minneapolis, Stanford,\\Seattle, Lyon}\tcblower
+```
+
+Norman Breslow est le fils d'un grand médecin de santé publique. Il gravit le Cervin à 16 ans. À Stanford, il est le premier étudiant dirigé en thèse par Bradley Efron. Jeune professeur à Seattle, il se voit confier un cancer du rein de l'enfant. Il dirigera les données de cette étude pendant quarante ans ; peu à peu, les enfants vivent plus longtemps, avec des traitements plus légers. À Lyon, au Centre international de recherche sur le cancer, il écrit avec Nicholas Day les deux livres de référence sur les études cas-témoins. Parmi ses étudiants : Kung-Yee Liang, que nous suivons depuis le chapitre 1 [@fredhutch_breslow; @amstat_breslow].
+
+**Dans ce chapitre.** L'article de 1993 avec David Clayton, qui a fait entrer ces modèles dans la pratique.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le modèle {#sec-modele7}
+
+::: {#def-glmm7}
+## Modèle linéaire généralisé mixte
+
+Sachant l'effet $b_i$ de l'individu $i$, les $y_{ij}$ sont indépendants, d'une loi de la famille exponentielle (Bernoulli, Poisson…), et leur moyenne $m_{ij}$ vérifie
+$$g(m_{ij})=x_{ij}'\beta+z_{ij}'b_i,\qquad b_i\sim\mathcal N(0,G).$$
+$g$ est le **lien** : logarithme de la cote pour un oui ou non, logarithme pour un comptage.
+:::
+
+Tout est connu : la loi et le lien du volume *Modèles linéaires généralisés*, l'effet aléatoire des chapitres 3 à 5. C'est leur rencontre qui est nouvelle.
+
+Pour les ongles, $\Lambda(u)=\frac1{1+e^{-u}}$ et
+$$P(y_{ij}=1\mid b_i)=\Lambda\big(\beta_0+\beta_1\,\text{nouveau}_i+\beta_2\,\text{mois}_{ij}+\beta_3\,\text{nouveau}_i\times\text{mois}_{ij}+b_i\big).$$
+$\beta_2$ se lit : pour **un patient donné**, un mois de plus change le logarithme de la cote de $\beta_2$.
+
+Sur l'échelle du logit, un oui ou non se comporte comme une variable cachée dont le bruit a pour variance $\frac{\pi^2}3=3{,}29$. La corrélation intra-individu de cette variable cachée est donc $\rho=\frac{\tau^2}{\tau^2+3{,}29}$.
+
+## Deux effets {#sec-deux7}
+
+Le modèle parle d'un individu. La population, elle, mélange tous les $b_i$ :
+$$P(y_{ij}=1)=\int\Lambda(x_{ij}'\beta+b)\,\varphi_\tau(b)\,db,$$
+où $\varphi_\tau$ est la densité normale d'écart type $\tau$. Que devient la pente ?
+
+::: {#thm-population7}
+## De l'individu à la population
+
+Avec $\eta=x'\beta$ et $b\sim\mathcal N(0,\tau^2)$ :
+
+1. **lien identité** : $\mathbb E(y)=\eta$. Les pentes sont les mêmes.
+2. **lien logarithme** : $\mathbb E(y)=e^{\eta+\tau^2/2}$. Les pentes sont les mêmes ; seule la constante change.
+3. **lien probit** : $P(y=1)=\Phi\left(\frac\eta{\sqrt{1+\tau^2}}\right)$. Toutes les pentes sont **réduites** du même facteur.
+4. **lien logit** : pas de formule exacte, mais $P(y=1)\approx\Lambda\left(\frac\eta{\sqrt{1+0{,}346\,\tau^2}}\right)$ *(admis)*.
+:::
+
+::: {.proof}
+1 et 2 : $\mathbb E(b)=0$ et $\mathbb E(e^b)=e^{\tau^2/2}$. 3 : $P(y=1\mid b)=\Phi(\eta+b)=P(\varepsilon\le\eta+b)$, où $\varepsilon$ est normale centrée réduite et indépendante de $b$. Donc $P(y=1)=P(\varepsilon-b\le\eta)$, et $\varepsilon-b$ est normale, de variance $1+\tau^2$.
+:::
+
+*À la main.* Pour les ongles, on trouvera $\hat\beta_2=-0{,}391$ et $\hat\tau=4{,}0$. Le facteur est $\frac1{\sqrt{1+0{,}346\times16}}=0{,}39$, et $-0{,}391\times0{,}39=-0{,}15$. La régression logistique ordinaire, qui ignore les patients, donne $-0{,}17$. Le mystère du début est résolu : $e^{-0{,}39}=0{,}68$ et $e^{-0{,}17}=0{,}84$.
+
+::: {.attention titre="ce n'est pas un biais"}
+La pente de la régression ordinaire n'est pas « fausse ». Elle estime l'effet **dans la population**, comme la GEE du chapitre 6. L'autre estime l'effet **pour un sujet**. L'erreur serait de comparer l'une à l'autre, dans deux articles, et de conclure que les patients diffèrent. L'écart existe même dans une expérience parfaite, sans aucune variable oubliée.
+:::
+
+Qui veut quoi ? Le **médecin** a un patient devant lui : l'effet pour un sujet. Le **ministre** veut savoir combien de malades resteront : l'effet dans la population. Avec un modèle mixte, on peut toujours passer du premier au second, en intégrant. L'inverse demande le modèle.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy.special import expit, logit
+z, w = np.polynomial.hermite_e.hermegauss(200); w = w / w.sum()   # loi normale
+population = lambda eta, tau: np.sum(w * expit(eta + tau * z))
+print("tau   pente dans la population si beta = 1 : exacte (autour de 0,5)   approchee")
+for tau in (0.5, 1, 2, 4):
+    exacte = (logit(population(0.5, tau)) - logit(population(-0.5, tau)))
+    print(f"{tau:3.1f}   {exacte:.2f}   {1 / np.sqrt(1 + 0.346 * tau ** 2):.2f}")
+b0, b2, tau = -1.618, -0.391, 4.007                        # ongles, premier medicament
+print("mois   patient median   moyenne des patients")
+for t in (0, 3, 6, 12):
+    eta = b0 + b2 * t
+    print(f"{t:4d}       {expit(eta):.3f}             {population(eta, tau):.3f}")
+#> tau   pente dans la population si beta = 1 : exacte (autour de 0,5)   approchee
+#> 0.5   0.95   0.96
+#> 1.0   0.83   0.86
+#> 2.0   0.61   0.65
+#> 4.0   0.36   0.39
+#> mois   patient median   moyenne des patients
+#>    0       0.165             0.356
+#>    3       0.058             0.262
+#>    6       0.019             0.183
+#>   12       0.002             0.075
+```
+
+Le second tableau évite une faute fréquente. Au début, le patient **médian** ($b=0$) a 17 % de chances d'avoir un ongle décollé. Mais la proportion dans la population est de 36 %. Pour prédire une proportion, il ne faut **pas** mettre l'effet aléatoire à zéro : il faut faire la moyenne.
+
+## Une intégrale sans formule {#sec-integrale7}
+
+La vraisemblance d'un individu est
+$$L_i(\beta,\tau)=\int\prod_jP(y_{ij}\mid b)\,\varphi_\tau(b)\,db.$$
+Avec une loi normale, on savait la calculer. Ici, non. Trois méthodes.
+
+**La quadrature.** On remplace l'intégrale par une somme pondérée, $\sum_kw_k\,f(\tau z_k)$, avec des points $z_k$ et des poids $w_k$ choisis une fois pour toutes : ceux de Gauss et Hermite. C'est très précis si $f$ est lisse et si les points tombent là où $f$ est grande.
+
+**La quadrature adaptative.** Pour chaque individu, on cherche d'abord où $f$ est grande, puis l'on y place les points. Dix points y valent cent points fixes.
+
+**L'approximation de Laplace.** C'est le cas d'un seul point.
+
+::: {#prp-laplace7}
+## Laplace
+
+Soit $h$ une fonction lisse, avec un maximum en $\hat u$ et $h''(\hat u)<0$. Alors
+$$\int e^{h(u)}du\approx e^{h(\hat u)}\sqrt{\frac{2\pi}{-h''(\hat u)}},$$
+avec égalité si $h$ est un polynôme de degré 2.
+:::
+
+::: {.proof}
+Près du maximum, $h(u)\approx h(\hat u)+\frac12h''(\hat u)(u-\hat u)^2$. L'intégrale de l'exponentielle est celle d'une loi normale de variance $\frac{-1}{h''(\hat u)}$.
+:::
+
+Elle est bonne si chaque individu a beaucoup d'observations. Avec sept oui ou non, et un $\tau$ de 4, elle l'est moins.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/ongles.csv"); y <- d$grave; id <- d$patient; J <- max(id)
+X <- cbind(cste = 1, nouveau = d$nouveau, mois = d$mois, nouv_mois = d$nouveau * d$mois)
+par_patient <- function(v) rowsum(v, id)[, 1]
+points <- function(n) {                              # Gauss-Hermite pour la loi normale
+  if (n == 1) return(list(z = 0, w = 1))
+  M <- matrix(0, n, n); i <- 1:(n - 1); M[cbind(i, i + 1)] <- M[cbind(i + 1, i)] <- sqrt(i)
+  e <- eigen(M); list(z = e$values, w = e$vectors[1, ]^2) }
+moins_l <- function(p, q, adapter) {
+  eta <- drop(X %*% p[1:4]); tau <- exp(p[5]); u <- rep(0, J); s <- rep(1, J)
+  if (adapter) {                                     # ou la fonction est-elle grande ?
+    for (k in 1:60) { m <- plogis(eta + tau * u[id])
+      pas <- (tau * par_patient(y - m) - u) / (tau^2 * par_patient(m * (1 - m)) + 1)
+      u <- u + pmax(pmin(pas, 2), -2); if (max(abs(pas)) < 1e-9) break }
+    m <- plogis(eta + tau * u[id]); s <- 1 / sqrt(tau^2 * par_patient(m * (1 - m)) + 1) }
+  L <- sapply(seq_along(q$z), function(k) { v <- u + s * q$z[k]; e <- eta + tau * v[id]
+    par_patient(y * e - log1p(exp(e))) - v^2 / 2 + q$z[k]^2 / 2 + log(s) + log(q$w[k]) })
+  L <- as.matrix(L); M <- apply(L, 1, max); -sum(M + log(rowSums(exp(L - M)))) }
+g <- glm(y ~ X - 1, family = binomial)               # sans effet aleatoire
+essai <- function(n, adapter) { q <- points(n)
+  o <- nlminb(c(1.8 * coef(g), log(3)), moins_l, q = q, adapter = adapter)
+  c(o$par[1:4], tau = exp(o$par[[5]]), log_vrais = -o$objective) }
+r <- rbind("5 points fixes" = essai(5, FALSE), "10 points fixes" = essai(10, FALSE),
+           "50 points fixes" = essai(50, FALSE), "Laplace" = essai(1, TRUE),
+           "5 points adaptes" = essai(5, TRUE), "10 points adaptes" = essai(10, TRUE),
+           "20 points adaptes" = essai(20, TRUE))
+colnames(r)[1:4] <- colnames(X); round(r, 2)
+h <- optimHess(c(r[7, 1:4], log(r[7, 5])), moins_l, q = points(20), adapter = TRUE)
+e <- sqrt(diag(solve(h)))[1:4]
+# effet dans la population : regression ordinaire, grappes par patient
+A <- vcov(g); S <- rowsum(X * (y - fitted(g)), id)
+v <- sqrt(diag(A %*% crossprod(S) %*% A) * J / (J - 1))
+t <- rbind(un_patient = r[7, 1:4], erreur_type = e, population = coef(g), par_grappes = v,
+           deduit_du_mixte = r[7, 1:4] / sqrt(1 + 0.346 * r[7, 5]^2)); round(t, 3)
+#>                    cste nouveau  mois nouv_mois  tau log_vrais
+#> 5 points fixes    -2.47    0.16 -0.37     -0.10 3.08   -630.65
+#> 10 points fixes   -0.98    0.45 -0.36     -0.12 4.54   -628.49
+#> 50 points fixes   -1.63   -0.15 -0.39     -0.14 4.02   -625.36
+#> Laplace           -1.47   -0.25 -0.39     -0.13 3.73   -629.88
+#> 5 points adaptes  -1.46   -0.13 -0.38     -0.13 3.69   -630.03
+#> 10 points adaptes -1.60   -0.22 -0.40     -0.14 4.11   -625.43
+#> 20 points adaptes -1.62   -0.15 -0.39     -0.14 4.00   -625.38
+#>                   cste nouveau   mois nouv_mois
+#> un_patient      -1.617  -0.152 -0.391    -0.137
+#> erreur_type      0.429   0.552  0.044     0.068
+#> population      -0.557  -0.001 -0.170    -0.067
+#> par_grappes      0.171   0.251  0.029     0.052
+#> deduit_du_mixte -0.633  -0.060 -0.153    -0.054
+```
+
+Le tableau est un avertissement. Avec cinq ou dix points fixes, $\hat\tau$ varie de $3{,}1$ à $4{,}5$, et l'effet du nouveau médicament au départ **change de signe** d'une ligne à l'autre. Tout programme affiche pourtant un résultat, sans rien dire. La règle : augmentez le nombre de points jusqu'à ce que les réponses ne bougent plus. Ici, vingt points adaptés donnent la même chose que cinquante points fixes.
+
+Et le médicament ? Pour un patient donné, le nouveau accélère la guérison : $-0{,}14$ de plus par mois, avec une erreur type de $0{,}07$. C'est à la limite de la significativité. Dans la population, l'écart est de $-0{,}07$, avec une erreur type de $0{,}05$.
+
+## Les comptages {#sec-comptages7}
+
+Des accidents par usine, des brevets par entreprise, des visites chez le médecin. La loi de Poisson impose une variance égale à la moyenne. Les données ont presque toujours une variance plus grande. L'effet aléatoire l'explique.
+
+::: {#prp-poisson7}
+## Poisson mixte
+
+$y_{ij}\mid b_i\sim\mathcal P(m\,e^{b_i})$, avec $b_i\sim\mathcal N(0,\tau^2)$. On pose $\mu=m\,e^{\tau^2/2}$ et $\kappa=e^{\tau^2}-1$. Alors
+$$\mathbb E(y_{ij})=\mu,\qquad\mathrm{Var}(y_{ij})=\mu+\kappa\,\mu^2,\qquad\mathrm{Cov}(y_{ij},y_{ik})=\kappa\,\mu^2.$$
+:::
+
+::: {.proof}
+$\mathbb E(e^{b})=e^{\tau^2/2}$ et $\mathbb E(e^{2b})=e^{2\tau^2}$, donc $\mathrm{Var}(m\,e^b)=m^2(e^{2\tau^2}-e^{\tau^2})=\mu^2(e^{\tau^2}-1)$. La variance totale est la moyenne de la variance conditionnelle, $\mu$, plus la variance de la moyenne conditionnelle. Deux comptages du même individu ne partagent que la seconde.
+:::
+
+Et, d'après le [théorème @thm-population7], la pente est la même pour un individu et pour la population. Les comptages sont donc plus simples que les oui ou non : on peut utiliser une régression de Poisson ordinaire, avec des grappes par individu, et lire le même effet.
+
+*À la main.* $\mu=4$ visites et $\tau^2=0{,}5$ : $\kappa=0{,}65$, et la variance vaut $4+0{,}65\times16=14{,}4$ au lieu de 4.
+
+Si $e^{b_i}$ suit une loi gamma au lieu d'une loi log-normale, on retrouve la loi **binomiale négative**, avec la même forme de variance.
+
+## Sans loi pour l'effet {#sec-conditionnel7}
+
+L'effet aléatoire suppose deux choses : $b_i$ est normal, et il n'est lié à aucune variable. C'est le **pari** du chapitre 3. Peut-on faire des effets fixes individuels ?
+
+Pas en ajoutant une indicatrice par personne. Dans un modèle linéaire, cela marche. Dans un logit, l'erreur sur chaque $c_i$ passe dans $\hat\beta$ : avec deux dates, l'estimation est **deux fois** trop grande, même avec un million de personnes (*Statistique mathématique*, chapitre 5). La solution de Chamberlain : raisonner **sachant le nombre de oui** de chacun.
+
+::: {#thm-conditionnel7}
+## Le logit conditionnel
+
+$P(y_{it}=1)=\Lambda(x_{it}'\beta+c_i)$, indépendants sachant $c_i$. Alors, sachant $s_i=\sum_ty_{it}$, la probabilité de la suite observée ne dépend plus de $c_i$ :
+$$P(y_{i1},\dots,y_{iT}\mid s_i)=\frac{\exp\big(\sum_ty_{it}\,x_{it}'\beta\big)}{\sum_{d\,:\,\sum d_t=s_i}\exp\big(\sum_td_t\,x_{it}'\beta\big)}.$$
+:::
+
+::: {.proof}
+La probabilité d'une suite $d$ est $\prod_t\frac{\exp\left(d_t(x_{it}'\beta+c_i)\right)}{1+\exp(x_{it}'\beta+c_i)}$. Le dénominateur est commun à toutes les suites. Au numérateur, $c_i$ apparaît par $e^{c_is_i}$, commun à toutes celles de même somme. Tout s'élimine dans le rapport.
+:::
+
+Ceux qui répondent toujours oui, ou toujours non, n'apportent rien : une seule suite est possible. Comme au chapitre 2, seuls comptent **ceux qui changent**. Pour les comptages, il y a mieux : l'effet fixe individuel s'élimine de même, et la régression de Poisson avec indicatrices donne ici la bonne réponse.
+
+## Celui qui dure {#sec-etat7}
+
+Dans les salaires du chapitre 2, 94 % des syndiqués le sont encore l'année suivante, contre 3 % des non-syndiqués. Deux explications :
+
+- **l'hétérogénéité** : certains sont faits pour l'être, d'autres non ; le passé ne fait que les révéler ;
+- **la dépendance d'état** : être syndiqué cette année **cause** le fait de l'être l'an prochain.
+
+Heckman a montré pourquoi la distinction compte. Pour le chômage, dans le premier cas, une aide d'un an ne sert à rien après sa fin. Dans le second, elle change la suite de la vie. Les deux mécanismes donnent des tableaux de transition identiques. Il faut un modèle qui contienne les deux, et des hypothèses sur la première année observée.
+
+::: {.application titre="un, ou tous ?"}
+**En intelligence artificielle.** Pour comparer des modèles de langue sur des questions réussies ou ratées, on utilise le modèle de Rasch : $\Lambda(\text{capacité}_i-\text{difficulté}_j)$. C'est un modèle mixte généralisé à deux effets croisés. Il compare équitablement deux modèles testés sur des questions différentes, et donne une marge d'erreur qui tient compte du tirage des questions.
+
+**En économétrie.** Dites toujours si votre rapport de cotes est « pour un individu » ou « dans la population ». Le plus sûr est de publier des **probabilités** moyennes, avec et sans la mesure étudiée : tout le monde les comprend, et les deux méthodes s'y accordent.
+
+**En Algérie.** L'accès au crédit d'une micro-entreprise, l'abandon scolaire, la création d'un emploi : des oui ou non, dans des wilayas, suivis plusieurs années. Une constante aléatoire par wilaya, des probabilités moyennes par groupe, et la question clé : décide-t-on pour une personne ou pour une politique ?
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| | GEE, ou ordinaire + grappes | Modèle mixte | Logit conditionnel |
+|:--|:-:|:-:|:-:|
+| effet estimé | population | un sujet | un sujet |
+| loi de l'effet | aucune | normale | aucune |
+| lien entre $c_i$ et $x$ | non | non, sauf moyennes | permis |
+| variable constante | oui | oui | non |
+| prédire un individu | non | oui | non |
+| départs dépendant du passé observé | non | oui | non |
+| calcul | facile | à surveiller | facile |
+
+: {tbl-colwidths="[31,26,22,21]"}
+
+::: {.retenir titre="avant de lire un rapport de cotes"}
+**1.** Pour un sujet ou dans la population ? **2.** L'écart grandit avec $\tau$. **3.** Lien logarithme : même pente. **4.** Ne pas mettre l'effet à zéro pour prédire une proportion. **5.** Augmenter les points jusqu'à stabilité. **6.** Pas d'indicatrices individuelles dans un logit : raisonner sur ceux qui changent.
+:::
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+::: {#exr-attenuation7}
+## Du sujet à la population
+
+Dans un modèle logit mixte, $\beta=1{,}2$ et $\tau=2$.
+
+1. Calculer la pente approchée dans la population.
+2. Donner les deux rapports de cotes.
+3. Mêmes questions pour un probit, avec $\beta=0{,}7$ et $\tau=1$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{1{,}2}{\sqrt{1+0{,}346\times4}}=\frac{1{,}2}{1{,}54}=0{,}78$.
+2. $e^{1{,}2}=3{,}3$ et $e^{0{,}78}=2{,}2$.
+3. $\frac{0{,}7}{\sqrt2}=0{,}49$. Pas de rapport de cotes : le probit ne parle pas en cotes.
+
+Deux articles honnêtes peuvent donc annoncer $3{,}3$ et $2{,}2$ pour le même traitement.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-visites7}
+## Des visites chez le médecin
+
+Poisson mixte : $\ln m=1$ et $\tau^2=0{,}4$.
+
+1. Calculer le nombre de visites du patient médian, puis la moyenne dans la population.
+2. Calculer la variance dans la population.
+3. Un gestionnaire prévoit les visites avec $b=0$. De combien se trompe-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^1=2{,}72$ ; $e^{1{,}2}=3{,}32$.
+2. $\kappa=e^{0{,}4}-1=0{,}49$ ; $3{,}32+0{,}49\times11{,}0=8{,}7$.
+3. De 18 % en moins.
+
+Les gros consommateurs pèsent sur la moyenne, pas sur la médiane.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-paires7}
+## Deux dates
+
+200 ménages, deux dates. Une subvention arrive à la date 2 pour tous ($x=0$, puis 1). On observe s'ils ont une connexion : 98 jamais, 60 toujours, 30 passent de non à oui, 12 de oui à non.
+
+1. Quels ménages comptent dans le logit conditionnel ?
+2. Montrer que $\hat\beta=\ln\frac{30}{12}$. Calculer son erreur type, $\sqrt{\frac1{30}+\frac1{12}}$.
+3. Conclure. Quelle autre explication reste possible ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les 42 qui changent.
+2. Sachant qu'il y a un seul oui, il est à la date 2 avec la probabilité $\Lambda(\beta)$, estimée par $\frac{30}{42}$. $\hat\beta=0{,}92$, erreur type $0{,}34$.
+3. $t=2{,}7$ : la cote est multipliée par $2{,}5$. Mais tous sont traités la même année : le progrès général des réseaux suffirait. Il faut un groupe témoin.
+
+Le meilleur modèle ne remplace pas un témoin.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxpoints7}
+## Une quadrature à la main
+
+Avec deux points, Gauss et Hermite donnent $z=\pm1$ et des poids $\frac12$. Un individu répond $(1,1,0)$ ; $\eta=0$ et $\tau=1$. On donne $\Lambda(1)=0{,}731$.
+
+1. Calculer la vraisemblance approchée.
+2. La comparer à celle du modèle sans effet aléatoire.
+3. Mêmes questions pour $(1,1,1)$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac12(0{,}731^2\times0{,}269+0{,}269^2\times0{,}731)=\frac12(0{,}144+0{,}053)=0{,}098$.
+2. $0{,}125$ : plus grande.
+3. $\frac12(0{,}391+0{,}019)=0{,}205$, contre $0{,}125$ : plus petite.
+
+Les suites toutes pareilles plaident pour un effet individuel ; les suites mélangées, contre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-latente7}
+## La ressemblance cachée
+
+1. Calculer la corrélation de la variable cachée pour $\tau=1$ et pour $\tau=4$.
+2. Dans une enquête, cette corrélation est de $0{,}10$ entre voisins. Que vaut $\tau$ ?
+3. Quel est alors le facteur entre l'effet pour un sujet et dans la population ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1{4{,}29}=0{,}23$ ; $\frac{16}{19{,}29}=0{,}83$.
+2. $\tau^2=\frac{0{,}1}{0{,}9}\times3{,}29=0{,}37$ ; $\tau=0{,}60$.
+3. $\sqrt{1+0{,}346\times0{,}37}=1{,}06$ : 6 % d'écart.
+
+Pour des voisins ou des élèves, la distinction est petite. Pour une même personne revue sept fois, elle est énorme.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-deuxarticles7}
+## Deux articles qui se contredisent
+
+Deux équipes étudient le même vaccin. L'une annonce un rapport de cotes de $0{,}30$ (modèle mixte par personne), l'autre de $0{,}50$ (GEE). Un journaliste écrit : « les scientifiques ne sont pas d'accord ».
+
+1. Le sont-ils ?
+2. Quelle information demander à la première équipe pour le vérifier ?
+3. Que donner au journaliste ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Peut-être tout à fait d'accord : $\ln0{,}30=-1{,}20$ et $\ln0{,}50=-0{,}69$ ; le rapport est $1{,}74$.
+2. $\hat\tau$. Un rapport de $1{,}74$ correspond à $\tau\approx2{,}4$.
+3. Deux proportions : combien de malades sur 1 000, avec et sans vaccin.
+
+Une cote est un outil de calcul, pas un outil de communication.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-converge7}
+## « Le modèle a convergé »
+
+Un étudiant ajuste un logit mixte avec cinq effets aléatoires et l'approximation de Laplace. Chaque groupe a trois observations. « Le logiciel n'a signalé aucune erreur. »
+
+1. Pourquoi l'approximation est-elle douteuse ici ?
+2. Quelles vérifications demander ?
+3. Et si l'on ne peut pas augmenter le nombre de points ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Trois oui ou non ne donnent pas une vraisemblance en forme de cloche : Laplace demande des groupes bien fournis.
+2. Plus de points de quadrature, d'autres points de départ, un modèle plus simple ; et une simulation avec des paramètres connus.
+3. Avec cinq effets, la quadrature exige trop de points. On réduit le modèle, ou l'on passe à une méthode par simulation, bayésienne par exemple.
+
+L'absence de message n'est pas une preuve.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prevision7}
+## La prévision du ministre
+
+Un modèle mixte par école prédit l'abandon scolaire. Un conseiller calcule $\Lambda(\hat\beta_0)=5\,\%$ et annonce 5 000 abandons pour 100 000 élèves. On en compte 7 500.
+
+1. Où est l'erreur ?
+2. Dans quel sens va-t-elle quand la probabilité est petite ? Quand elle est de $0{,}5$ ?
+3. Comment faire la bonne prévision ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 5 % est le taux de l'école médiane, pas la moyenne des écoles.
+2. Trop bas : la courbe en S est convexe en bas, et les écoles difficiles tirent la moyenne vers le haut. À $0{,}5$, la symétrie annule l'erreur.
+3. Faire la moyenne de $\Lambda(\hat\beta_0+b)$ sur la loi de $b$, ou sur les écoles réelles avec leurs effets prédits.
+
+Une moyenne de probabilités n'est pas la probabilité d'une moyenne.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-melangecotes7] | Calcul direct | L'écart existe sans aucun biais |
+| [-@exr-gamma7] | Loi mélange | Retrouver la binomiale négative |
+| [-@exr-etat7] | Probabilités conditionnelles | Le passé prédit sans causer |
+| [-@exr-poissonfixe7] | Loi conditionnelle | Poisson et effets fixes |
+| [-@exr-courbure7] | Développement limité | Pourquoi la moyenne s'aplatit |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-melangecotes7}
+## Deux moitiés
+
+La population a deux moitiés, $b=-2$ et $b=+2$. Un traitement tiré au sort ajoute $\beta=1$. On donne $\Lambda(-2)=0{,}119$, $\Lambda(2)=0{,}881$, $\Lambda(-1)=0{,}269$ et $\Lambda(3)=0{,}953$.
+
+1. Calculer la proportion de oui dans la population, sans et avec traitement.
+2. En déduire le logarithme du rapport de cotes dans la population.
+3. Le traitement est tiré au sort : d'où vient l'écart avec 1 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}500$ et $0{,}611$.
+2. $\ln\frac{0{,}611}{0{,}389}=0{,}45$.
+3. De la forme de la cote seule. On dit que le rapport de cotes n'est pas **collapsible** : même sans biais, il change quand on mélange des groupes.
+
+Les différences de probabilités, elles, se moyennent : $\frac{0{,}150+0{,}072}2=0{,}111$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gamma7}
+## La binomiale négative
+
+$y\mid g\sim\mathcal P(\mu g)$, où $g$ suit une loi gamma de moyenne 1 et de variance $\kappa$.
+
+1. Calculer la moyenne et la variance de $y$.
+2. Montrer que $P(y=0)=(1+\kappa\mu)^{-1/\kappa}$.
+3. Comparer à la loi de Poisson, pour $\mu=4$ et $\kappa=0{,}65$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mu$ et $\mu+\kappa\mu^2$.
+2. $\mathbb E(e^{-\mu g})$ est la transformée de Laplace d'une loi gamma de forme $\frac1\kappa$ et d'échelle $\kappa$.
+3. $3{,}6^{-1{,}54}=0{,}14$, contre $e^{-4}=0{,}018$.
+
+Beaucoup de zéros ne prouvent donc pas une loi spéciale : un effet individuel suffit.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-etat7}
+## Le passé qui ne cause rien
+
+La moitié des personnes a chaque année une probabilité $0{,}9$ d'être au chômage, l'autre moitié $0{,}1$. Pour chacune, les années sont **indépendantes**.
+
+1. Calculer la probabilité d'être au chômage en année 2, sachant qu'on l'était en année 1.
+2. Et sachant qu'on ne l'était pas ?
+3. Une aide supprime le chômage d'une personne en année 1. Que devient son année 2 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}5\,(0{,}81+0{,}01)}{0{,}5}=0{,}82$.
+2. $\frac{0{,}5\,(0{,}09+0{,}09)}{0{,}5}=0{,}18$.
+3. Rien : les années sont indépendantes pour elle.
+
+Un tableau de transition spectaculaire, et aucun effet du passé.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poissonfixe7}
+## Poisson, sans dommage
+
+$y_{it}\sim\mathcal P(e^{c_i+x_{it}'\beta})$, indépendants.
+
+1. Quelle est la loi de $(y_{i1},\dots,y_{iT})$ sachant la somme $s_i$ ?
+2. Dépend-elle de $c_i$ ?
+3. Montrer que maximiser la vraisemblance en $c_i$ redonne la même fonction de $\beta$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Multinomiale, de probabilités $p_{it}=\frac{e^{x_{it}'\beta}}{\sum_re^{x_{ir}'\beta}}$.
+2. Non.
+3. $e^{\hat c_i}=\frac{s_i}{\sum_re^{x_{ir}'\beta}}$ ; on reporte, et il reste $\sum_ty_{it}\ln p_{it}$, à une constante près.
+
+Pour Poisson, les indicatrices individuelles ne coûtent aucun biais. C'est une exception heureuse.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-courbure7}
+## Pourquoi la moyenne s'aplatit
+
+1. Montrer, pour $\tau$ petit, que $\mathbb E\,\Lambda(\eta+b)\approx\Lambda(\eta)+\frac{\tau^2}2\Lambda''(\eta)$.
+2. Avec $\Lambda'=\Lambda(1-\Lambda)$, calculer $\Lambda''$ et donner son signe.
+3. En déduire l'effet sur la courbe moyenne.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Développement de Taylor à l'ordre 2, avec $\mathbb E(b)=0$ et $\mathbb E(b^2)=\tau^2$.
+2. $\Lambda''=\Lambda(1-\Lambda)(1-2\Lambda)$ : positif si $\Lambda<\frac12$, négatif sinon.
+3. Les petites probabilités montent, les grandes descendent : la courbe se rapproche de $\frac12$ partout, donc s'aplatit.
+
+C'est l'inégalité de Jensen, des deux côtés.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Avec un lien identité, l'effet pour un sujet et l'effet dans la population coïncident.
+2. Avec un lien logit, l'effet dans la population est plus grand.
+3. L'écart entre les deux prouve qu'une variable a été oubliée.
+4. Pour prédire une proportion, on met l'effet aléatoire à zéro.
+5. L'approximation de Laplace est une quadrature adaptative à un point.
+6. Dans un logit à deux dates, on peut mettre une indicatrice par individu.
+7. Un effet aléatoire rend la variance d'un comptage plus grande que sa moyenne.
+8. Un fort lien avec l'état passé prouve une dépendance d'état.
+
+**Corrigé.** 1. Vrai. 2. Faux : plus petit en valeur absolue. 3. Faux : il existe même après un tirage au sort. 4. Faux : on fait la moyenne. 5. Vrai. 6. Faux : l'estimation double. 7. Vrai. 8. Faux : l'hétérogénéité suffit.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On suit la réussite d'élèves à des exercices. Logit mixte par élève : $\hat\beta=0{,}8$ pour une aide en ligne, $\hat\tau=1{,}5$.
+
+1. Interpréter $e^{0{,}8}$ en une phrase exacte. (6 points)
+2. Calculer l'effet approché dans la population, et le rapport de cotes. (6 points)
+3. Sans aide, l'élève médian réussit une fois sur deux. Quelle est la réussite moyenne dans la population, sans aide puis avec aide (approchée) ? (8 points)
+
+**Corrigé.** 1. Pour un même élève, l'aide multiplie la cote de la réussite par $2{,}2$. 2. $\frac{0{,}8}{\sqrt{1+0{,}346\times2{,}25}}=\frac{0{,}8}{1{,}33}=0{,}60$ ; $1{,}8$. 3. $0{,}50$ par symétrie ; $\Lambda(0{,}60)=0{,}65$. L'élève médian, lui, passe à $\Lambda(0{,}8)=0{,}69$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la formule du probit dans la population. (4 points)
+2. Démontrer que le logit conditionnel élimine $c_i$. (4 points)
+
+**Exercice 2 (6 points).** Des accidents dans 60 ateliers, 12 mois. Moyenne $2$ par mois, variance $5$.
+
+1. Estimer $\kappa$, puis $\tau^2$, dans un modèle de Poisson mixte. (3 points)
+2. Quelle est la corrélation entre deux mois d'un même atelier ? Pourquoi est-ce important pour comparer deux politiques de sécurité, chacune appliquée à 30 ateliers ? (3 points)
+
+**Exercice 3 (6 points).** Pour chaque question, dire quel effet et quelle méthode. (2 points par question)
+
+1. Combien de cas une campagne nationale de vaccination évitera-t-elle ?
+2. Quelles chances a **cette** patiente de guérir avant six mois ?
+3. Perdre son emploi augmente-t-il le risque de quitter ses études ? On suit chaque étudiant cinq semestres.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-population7] et [théorème @thm-conditionnel7].
+
+*Exercice 2.* 1. $2+4\kappa=5$ : $\kappa=0{,}75$ ; $\tau^2=\ln1{,}75=0{,}56$. 2. $\frac{\kappa\mu^2}{\mu+\kappa\mu^2}=\frac35=0{,}6$. La politique est commune à l'atelier : on a 60 ateliers et non 720 mois. Grappes par atelier.
+
+*Exercice 3.* 1. Population : GEE, ou modèle mixte intégré. 2. Un sujet : modèle mixte, avec l'effet prédit de cette patiente. 3. Un sujet qui change : logit conditionnel, ou modèle mixte avec les moyennes de Mundlak.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : qui est syndiqué ? {.unnumbered}
+
+On reprend les 595 salariés du chapitre 2, sept années. Cette fois, la réponse est « syndiqué, oui ou non ». Les variables : ouvrier ou non, marié ou non, année.
+
+1. Compter combien d'années chacun est syndiqué. Décrire la forme de cette distribution.
+2. Une loi normale pour $c_i$ est-elle crédible ?
+3. Estimer l'effet du métier d'ouvrier dans la population, avec des grappes par personne.
+4. Estimer le même effet par le logit conditionnel. Qui compte dans ce calcul ?
+5. Comparer les deux nombres et leurs erreurs types. Que peut-on conclure ?
+6. Calculer le tableau de transition d'une année à l'autre. Que prouve-t-il ?
+7. Faut-il préférer l'une des deux méthodes ? Rédiger une phrase pour chacune.
+
+**Corrigé.**
+
+1. 57 % ne le sont jamais, 29 % toujours. Seuls 14 % changent. C'est une distribution en U.
+2. Peu : deux blocs opposés, presque vides au milieu. Un modèle mixte à loi normale répondrait par un $\tau$ énorme, et son calcul serait instable.
+3. $1{,}69$, erreur type $0{,}17$ : la cote est multipliée par $5{,}4$.
+4. $2{,}22$, erreur type $0{,}46$ : par $9{,}2$. Seulement 86 personnes, celles qui changent de statut syndical ; et, parmi elles, l'effet du métier vient des 29 qui ont aussi changé de métier.
+5. Les deux sont nets et positifs. Le second est plus grand : c'est un effet pour un sujet, et l'on attend qu'il le soit. Il est aussi trois fois moins précis. On ne peut pas dire si un biais de sélection s'y ajoute.
+6. 94 % des syndiqués le restent, 3 % des autres le deviennent. Il ne prouve rien sur la cause : l'hétérogénéité du début suffit à l'expliquer.
+7. *Dans cette population, la cote d'être syndiqué est cinq fois plus grande chez les ouvriers que chez les autres.* *Quand une même personne devient ouvrière, sa cote d'être syndiquée est multipliée par neuf environ, avec un intervalle très large, de 4 à 23.*
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+p <- read.csv("donnees/salaires_panel.csv"); p <- p[order(p$id, p$annee), ]
+y <- p$syndicat; id <- p$id; J <- 595
+X <- cbind(cste = 1, ouvrier = p$ouvrier, marie = p$marie, annee = p$annee - 1979)
+s <- tapply(y, id, sum); round(100 * table(s) / J)             # nombre d'annees syndiquees
+# effet dans la population
+g <- glm(y ~ X - 1, family = binomial); A <- vcov(g); S <- rowsum(X * (y - fitted(g)), id)
+v <- sqrt(diag(A %*% crossprod(S) %*% A) * J / (J - 1))
+r <- cbind(population = coef(g), grappes = v); rownames(r) <- colnames(X); round(r, 2)
+# logit conditionnel : toutes les suites de sept oui ou non
+suites <- as.matrix(expand.grid(rep(list(0:1), 7))); Xc <- X[, -1]
+change <- names(s)[s > 0 & s < 7]; lignes <- split(seq_along(y), id)[change]
+moins_l <- function(b) -sum(sapply(lignes, function(i) { e <- drop(Xc[i, ] %*% b)
+  D <- suites[rowSums(suites) == sum(y[i]), , drop = FALSE]
+  sum(y[i] * e) - log(sum(exp(D %*% e))) }))
+o <- nlminb(rep(0, 3), moins_l); H <- optimHess(o$par, moins_l)
+r <- cbind(conditionnel = o$par, erreur_type = sqrt(diag(solve(H))))
+rownames(r) <- colnames(Xc); round(r, 2)
+metier <- tapply(p$ouvrier, id, function(z) length(unique(z)) > 1)
+c(changent_de_statut = length(change), et_de_metier = sum(metier[change]))
+hier <- ave(y, id, FUN = function(z) c(NA, z[-7]))
+round(100 * tapply(y, c("non syndique hier", "syndique hier")[hier + 1], mean), 1)
+#> s
+#>  0  1  2  3  4  5  6  7
+#> 57  3  3  2  2  2  4 29
+#>         population grappes
+#> cste         -2.02    0.25
+#> ouvrier       1.69    0.17
+#> marie         0.60    0.23
+#> annee         0.02    0.01
+#>         conditionnel erreur_type
+#> ouvrier         2.22        0.46
+#> marie           0.32        0.77
+#> annee           0.08        0.05
+#> changent_de_statut       et_de_metier
+#>                 86                 29
+#> non syndique hier     syndique hier
+#>               3.3              94.4
+```
+
+```{=latex}
+\clearpage
+```
+
+## Le chemin parcouru {.unnumbered}
+
+Ce livre est parti d'une remarque simple : **deux observations d'un même groupe se ressemblent**. Il en a tiré sept leçons.
+
+1. La ressemblance a un prix. Comptez les groupes, pas les lignes.
+2. Elle a une utilité. En suivant chacun, on efface ce que l'on ne voit pas de lui.
+3. Tout effacer coûte cher. Effacer en partie demande un pari ; Mundlak permet de le tester.
+4. Les variances se mesurent avec les groupes. S'ils sont peu nombreux, il faut payer sa dette.
+5. Pour noter un individu, croyez-le à proportion de ce que vous savez de lui.
+6. La ressemblance s'use avec le temps. Une donnée de plus n'est pas toujours une information de plus.
+7. Dès que la réponse n'est plus une droite, il faut dire **pour qui** l'on parle : un seul, ou tous.
+
+Un même fil relie les sept chapitres : la distinction entre ce qui se passe **dans** un groupe et ce qui se passe **entre** les groupes. Beaucoup de fausses découvertes viennent de l'avoir oubliée. La question à poser devant tout fichier de données, avant le premier calcul, tient en une ligne : *qui ressemble à qui, et pourquoi ?*
+
+Pour aller plus loin, la bibliothèque prévoit un volume sur les données de durée et un autre sur l'inférence causale.
