@@ -1,0 +1,854 @@
+# Information de Fisher et borne de Cramér-Rao {#sec-information4}
+
+Vous avez quatre objets, une balance à deux plateaux, et le temps de faire **quatre pesées**. Chaque pesée se trompe d'un gramme environ. Comment faire ?
+
+La réponse naturelle : peser chaque objet, une fois. Chaque poids est alors connu à 1 gramme près.
+
+En 1944, Harold Hotelling, économiste et statisticien, propose autre chose [@hotelling1944]. À chaque pesée, on met les **quatre** objets sur la balance, les uns à gauche, les autres à droite. Un signe $+$ veut dire « à gauche », un signe $-$ « à droite ».
+
+| Pesée | $a$ | $b$ | $c$ | $d$ | Résultat (en g) |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | $+$ | $+$ | $+$ | $+$ | $170{,}4$ |
+| 2 | $+$ | $-$ | $+$ | $-$ | $-30{,}6$ |
+| 3 | $+$ | $+$ | $-$ | $-$ | $-59{,}2$ |
+| 4 | $+$ | $-$ | $-$ | $+$ | $0{,}8$ |
+
+Pour trouver $a$, on ajoute les quatre résultats et l'on divise par 4 : les autres objets s'éliminent. Pour $b$, on prend $\frac{y_1-y_2+y_3-y_4}4$, et ainsi de suite. On trouve $20{,}35$ ; $35{,}25$ ; $49{,}55$ ; $65{,}25$ (nombres construits).
+
+**Chaque objet a été pesé quatre fois.** L'erreur n'est plus de 1 gramme, mais de $\frac1{\sqrt4}=0{,}5$ gramme. Même balance, même temps, même nombre de pesées.
+
+::: {#fig-pesees}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=20mm},sobre,width=60mm,height=60mm,xmin=-3.2,xmax=3.2,ymin=-3.2,ymax=3.2,xtick={-2,0,2},ytick={-2,0,2},xlabel={erreur sur $a$ (g)},ylabel={erreur sur $b$ (g)}]
+\nextgroupplot
+\addplot[only marks,mark=*,mark size=.9pt,encre!65]coordinates{(0.22,-0.54)(0.89,0.60)(1.64,0.69)(-1.28,-0.21)(1.90,1.78)(0.57,0.02)(0.38,-0.05)(0.03,0.17)(1.17,-0.04)(-0.10,-0.28)(1.54,0.17)(1.31,1.29)(0.59,-0.28)(1.26,0.91)(-0.93,1.24)(0.15,1.05)(-0.75,-1.48)(0.86,-0.40)(-0.23,0.93)(-0.47,-0.64)(1.34,0.18)(1.29,-1.69)(-0.82,-0.86)(0.10,-0.38)(0.72,-1.80)(-0.66,-0.62)(-0.08,0.44)(1.97,-0.60)(-0.55,0.70)(-0.16,1.35)(-1.07,1.06)(-1.31,2.06)(0.13,-0.23)(-0.40,0.89)(0.53,-0.17)(0.16,-0.49)(-0.96,0.18)(0.72,-0.37)(0.24,-0.67)(-0.80,-0.05)(1.29,-0.21)(-0.57,-1.47)(-1.03,-1.31)(-0.84,-1.13)(0.37,-0.20)(-1.28,-0.80)(0.16,0.61)(0.69,-0.05)(2.33,-0.58)(0.97,-0.28)(0.68,-0.12)(-0.36,-0.11)(0.04,-1.73)(1.56,0.78)(-1.10,-1.73)(0.43,0.74)(0.87,0.31)(-0.11,0.42)(-0.80,-0.60)(1.72,-0.72)(-0.13,-1.00)(1.87,-0.34)(0.97,0.99)(-0.94,0.35)(-0.59,-2.38)(1.08,0.67)(-0.96,-1.98)(-0.58,0.97)(0.55,-0.08)(-1.68,1.21)(1.00,0.72)(-0.84,0.62)(-0.72,-0.45)(-1.20,0.39)(-0.52,0.91)(0.88,-0.82)(1.54,1.37)(-0.48,0.55)(-0.86,-0.71)(-2.10,1.10)(0.34,0.49)(-0.93,-1.43)(0.98,-1.55)(0.02,-0.77)(-0.23,-0.27)(1.80,-0.48)(-0.59,-2.26)(1.68,0.07)(-0.44,0.63)(-0.80,-1.13)(-1.03,0.07)(0.38,-1.62)(1.90,-0.72)(0.38,0.44)(0.26,-0.18)(-0.69,-0.00)(0.57,-1.21)(-0.35,-0.65)(-0.89,1.48)(-1.20,1.75)(1.21,-1.55)(-0.30,1.04)(-0.77,1.52)(-2.42,0.56)(1.11,0.17)(-0.23,-0.23)(-0.25,2.07)(1.58,-1.04)(-0.01,-1.33)(0.15,-0.79)(-0.29,0.67)(-0.14,0.22)(1.12,-1.44)(0.63,-0.50)(1.13,-0.10)(-1.11,0.66)(-0.04,0.63)(-0.94,-0.36)(-0.05,-0.35)(-0.36,0.40)(-0.98,-0.02)(-0.88,0.49)(-0.83,1.17)(0.06,0.16)(0.47,0.55)(0.40,-0.92)(-0.68,-1.94)(0.12,1.27)(-1.10,0.44)(0.62,0.02)(-1.24,-0.50)(1.32,0.79)(0.49,2.37)(-0.28,0.20)(0.81,-0.12)(1.01,0.52)(-0.23,-0.17)(-2.48,-0.60)(0.03,1.23)(-0.70,-1.50)(-0.23,-0.01)(-1.48,-1.85)(-0.85,1.26)(-1.35,0.32)(0.12,0.65)(0.68,2.52)(0.30,-0.66)(0.06,-1.19)(-0.42,-0.75)(-0.13,-1.02)};
+\addplot[gray,line width=1.2pt,domain=0:360,samples=90]({2.45*cos(x)},{2.45*sin(x)});
+\nextgroupplot
+\addplot[only marks,mark=*,mark size=.9pt,encre!65]coordinates{(-1.42,0.76)(0.72,0.25)(-0.38,0.12)(-0.16,0.05)(-0.11,0.14)(-0.15,0.44)(0.19,-1.14)(-0.27,0.17)(-0.30,-0.63)(0.38,0.42)(0.08,0.52)(-0.33,-0.48)(-0.10,0.35)(-0.50,-0.50)(-0.18,0.53)(0.54,0.62)(0.43,-0.41)(-0.18,0.56)(0.06,-0.22)(-0.72,-0.19)(0.30,0.12)(-0.87,0.03)(-0.54,-0.05)(0.23,0.55)(0.45,-0.50)(-0.36,0.21)(0.22,0.04)(0.28,-0.27)(0.06,0.50)(0.54,-0.23)(0.48,0.45)(-0.62,-0.15)(-0.83,0.02)(-1.02,0.06)(0.16,-0.32)(0.47,-0.14)(0.62,-0.53)(0.94,-0.58)(0.21,-0.83)(0.09,-0.07)(1.18,0.61)(0.20,0.32)(-0.44,-0.66)(0.09,-0.71)(-0.75,-0.54)(0.07,0.13)(0.60,-0.84)(0.12,-0.56)(-0.43,-0.17)(-0.03,-0.08)(-0.59,0.23)(-0.12,0.41)(-0.37,-1.10)(0.50,0.58)(0.38,0.79)(0.18,-0.27)(-0.14,-0.03)(0.03,-0.29)(-0.01,0.45)(-0.26,0.11)(-0.29,-0.61)(0.09,0.07)(-0.12,-0.28)(0.02,-0.96)(-0.01,0.33)(0.66,1.59)(-0.93,-0.67)(1.15,0.13)(0.43,0.18)(-0.57,0.15)(-0.35,0.59)(0.76,0.21)(0.78,0.81)(0.09,-0.17)(-0.64,0.03)(-0.57,-0.03)(-0.37,0.54)(0.74,-1.27)(-0.41,0.16)(-0.49,-0.19)(-0.02,0.39)(0.21,0.33)(-0.37,0.01)(-0.30,0.70)(-0.32,-0.44)(-0.60,0.18)(-0.35,-0.21)(0.51,0.21)(0.66,0.52)(-0.33,-0.83)(-0.75,0.16)(-0.95,-0.30)(-0.18,-0.51)(-0.22,0.43)(0.04,-0.33)(-0.05,0.24)(-0.42,0.21)(-0.32,0.29)(-0.05,-0.09)(-0.23,-0.29)(-0.82,-0.41)(-0.84,0.21)(-0.17,-0.03)(-0.14,0.26)(-0.65,0.85)(-0.25,-0.15)(-0.33,0.14)(-0.86,-0.24)(-0.07,-0.20)(0.78,0.43)(0.17,-0.63)(0.24,0.44)(-0.27,0.10)(0.20,0.07)(-0.30,0.35)(-0.08,0.29)(0.58,-1.15)(0.41,0.36)(0.05,0.82)(-0.27,-0.23)(-0.62,0.02)(0.00,-0.50)(0.36,0.30)(-0.03,0.35)(0.41,-1.16)(-0.44,0.32)(0.75,-0.75)(1.35,-0.01)(-0.12,-0.45)(0.23,-0.20)(0.58,-0.44)(0.28,0.47)(-0.48,0.25)(-0.63,0.07)(0.15,-0.15)(-0.43,-0.46)(1.11,0.17)(0.14,-0.55)(-0.43,-0.44)(-0.45,0.66)(0.26,0.24)(0.08,-0.12)(-0.40,0.91)(0.41,0.36)(-0.09,0.34)(0.26,-0.04)(0.56,0.34)(-0.62,-0.28)(0.38,-0.91)(-0.14,-0.18)};
+\addplot[orange2,line width=1.4pt,domain=0:360,samples=90]({1.225*cos(x)},{1.225*sin(x)});
+\end{groupplot}
+\end{tikzpicture}
+```
+
+150 répétitions simulées de l'expérience. À gauche : un objet à la fois. À droite : tous les objets ensemble. Les cercles contiennent 95 % des erreurs.
+:::
+
+Deux questions viennent aussitôt. Peut-on faire **encore mieux**, avec quatre pesées ? Et comment trouver le bon plan **avant** de peser ?
+
+Une même quantité répond aux deux : l'**information de Fisher**. *Statistique inférentielle I* l'a présentée pour un seul paramètre. Ici, il y en a plusieurs, et tout devient plus intéressant : les paramètres se gênent entre eux.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La matrice}\\score et information};
+\node[b](s) at (0,0){\textbf{La borne}\\nul ne fait mieux};
+\node[b](r) at (5,0){\textbf{Les autres paramètres}\\le prix de l'ignorance};
+\node[b](m) at (5,-2.2){\textbf{Résumer, arrondir}\\ce que l'on perd};
+\node[b](p) at (0,-2.2){\textbf{Choisir l'expérience}\\avant les données};
+\node[b](t) at (-5,-2.2){\textbf{Une géométrie}\\gradient naturel};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. L'information se calcule avant d'avoir les données.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="mesurer l'information"}
+**1925.** Ronald Fisher définit l'information contenue dans un échantillon, et montre qu'un résumé peut en perdre [@fisher1925].
+
+**1935.** Frank Yates remarque que peser plusieurs objets ensemble est plus précis [@yates1935]. Hotelling améliore son plan en 1944.
+
+**1943-1946.** Maurice Fréchet, C. R. Rao et Harald Cramér trouvent, chacun de son côté, la même borne [@frechet1943; @rao1945; @cramer1946].
+
+**1953.** Herman Chernoff cherche le meilleur plan quand il dépend du paramètre inconnu [@chernoff1953].
+
+**1960.** Jack Kiefer et Jacob Wolfowitz donnent un critère pour reconnaître un plan optimal [@kieferwolfowitz1960].
+
+**1998.** Shun-ichi Amari utilise l'information comme une géométrie, pour entraîner des réseaux [@amari1998].
+:::
+
+```{=latex}
+\begin{portrait}{du journalisme au pétrole}{HH}{\textbf{Harold Hotelling}\\1895–1973\\[3pt]Seattle, Columbia,\\Chapel Hill}\tcblower
+```
+
+Harold Hotelling étudie le journalisme. Un professeur de mathématiques, Eric Temple Bell, repère son talent. Après une thèse de topologie, il va passer six mois auprès de Fisher, en 1929. Il enseigne ensuite à New York : l'économie d'un côté, la statistique de l'autre. En 1931, il explique à quel rythme extraire une ressource épuisable, comme le pétrole ; l'article reste la référence de l'économie des ressources [@hotelling1931]. On lui doit aussi l'analyse en composantes principales. Parmi ceux qu'il a formés : Kenneth Arrow et Milton Friedman [@arrowlehmann_hotelling; @ncpedia_hotelling].
+
+**Dans ce chapitre.** Ses pesées de 1944 : l'information ne coûte pas toujours plus cher.
+
+```{=latex}
+\end{portrait}
+```
+
+## La matrice d'information {#sec-matrice4}
+
+On suppose le modèle **régulier** : l'ensemble des valeurs possibles ne dépend pas de $\theta$, la densité $p_\theta(x)$ est dérivable, et l'on peut dériver sous les sommes et les intégrales. Le paramètre $\theta$ a $k$ composantes.
+
+::: {#def-information4}
+## Score et information
+
+Le **score** est le vecteur des dérivées $s_\theta(x)=\nabla_\theta\ln p_\theta(x)$. L'**information de Fisher** est sa matrice de covariance :
+$$\mathcal I(\theta)=\mathrm{Cov}_\theta\big(s_\theta(X)\big).$$
+:::
+
+::: {#prp-information4}
+## Trois propriétés
+
+1. Le score est de moyenne nulle : $\mathbb E_\theta(s_\theta)=0$.
+2. $\mathcal I(\theta)=-\mathbb E_\theta\big(\nabla^2\ln p_\theta(X)\big)$ : la courbure moyenne de la log-vraisemblance.
+3. Pour des observations indépendantes, les informations **s'ajoutent**. Pour $n$ observations de même loi : $n\,\mathcal I_1(\theta)$.
+:::
+
+::: {.proof}
+1\. On dérive $\int p_\theta=1$ : $0=\int\nabla p_\theta=\int(\nabla\ln p_\theta)\,p_\theta=\mathbb E(s_\theta)$. 2. On dérive encore : $0=\int(\nabla^2\ln p_\theta)\,p_\theta+\int s_\theta s_\theta'\,p_\theta$. Le second terme est $\mathcal I(\theta)$. 3. Le score d'un échantillon est la somme de scores indépendants : leurs covariances s'ajoutent.
+:::
+
+*À la main, la loi normale* $\mathcal N(\mu,\sigma^2)$, avec $v=\sigma^2$. On a $\ln p=-\frac12\ln v-\frac{(x-\mu)^2}{2v}$ à une constante près. Les dérivées secondes sont $-\frac1v$, $-\frac{x-\mu}{v^2}$ et $\frac1{2v^2}-\frac{(x-\mu)^2}{v^3}$. Leurs moyennes, au signe près :
+$$\mathcal I_1(\mu,v)=\begin{pmatrix}\dfrac1v&0\\[2mm]0&\dfrac1{2v^2}\end{pmatrix}.$$
+
+*À la main, la régression* $y\sim\mathcal N(X\beta,\sigma^2I)$, avec $\sigma$ connu. Le score est $\frac1{\sigma^2}X'(y-X\beta)$, et $\mathcal I(\beta)=\frac1{\sigma^2}X'X$. Remarquez que $y$ n'y figure pas. **On connaît l'information avant de faire l'expérience.**
+
+Dans une famille exponentielle, $\mathcal I(\eta)=\nabla^2A(\eta)$ : c'est la covariance de $T$ du chapitre précédent.
+
+## La borne {#sec-borne4}
+
+Pour deux matrices symétriques, on écrit $M\succeq N$ si $M-N$ est positive, c'est-à-dire si $c'Mc\ge c'Nc$ pour tout vecteur $c$.
+
+::: {#thm-cramerrao4}
+## Cramér-Rao, à plusieurs paramètres
+
+Dans un modèle régulier, avec $\mathcal I(\theta)$ inversible, soit $T$ un estimateur sans biais de $\theta$, de variance finie. Alors
+$$\mathrm{Cov}_\theta(T)\succeq\mathcal I(\theta)^{-1}.$$
+Pour une fonction $g(\theta)$ à valeurs réelles, tout estimateur sans biais $U$ vérifie
+$$\mathrm{Var}_\theta(U)\ge\nabla g(\theta)'\,\mathcal I(\theta)^{-1}\,\nabla g(\theta).$$
+:::
+
+::: {.proof}
+On dérive $\mathbb E_\theta(U)=g(\theta)$ sous l'intégrale : $\nabla g=\int U\,s_\theta\,p_\theta=\mathbb E(Us_\theta)=\mathrm{Cov}(U,s_\theta)$, car le score est de moyenne nulle. Prenons $c=\mathcal I^{-1}\nabla g$. La variance de $U-c's_\theta$ est positive :
+$$0\le\mathrm{Var}(U)-2c'\,\nabla g+c'\mathcal Ic=\mathrm{Var}(U)-\nabla g'\,\mathcal I^{-1}\,\nabla g.$$
+C'est la seconde inégalité. La première s'en déduit en prenant $U=c'T$ et $g(\theta)=c'\theta$, pour tout vecteur $c$.
+:::
+
+L'égalité demande que $U$ soit une fonction affine du score. Cela n'arrive, pour tout $\theta$ à la fois, que dans les familles exponentielles, et pour les moyennes de $T$ *(admis)*.
+
+**Retour aux pesées.** Chaque pesée est une ligne de $X$, faite de $+1$, de $-1$ ou de 0. Avec la matrice de Hotelling, $X'X=4I$ : la covariance des estimateurs est $\frac{\sigma^2}4I$.
+
+::: {#thm-pesees4}
+## On ne peut pas mieux peser
+
+Avec $n$ pesées d'erreurs normales indépendantes, de variance $\sigma^2$, et des coefficients entre $-1$ et $1$, tout estimateur sans biais d'un poids a une variance d'au moins $\frac{\sigma^2}n$.
+:::
+
+::: {.proof}
+L'information est $\mathcal I=\frac1{\sigma^2}X'X$. Son terme $(j,j)$ est $\frac1{\sigma^2}\sum_ix_{ij}^2\le\frac n{\sigma^2}$. Pour une matrice définie positive, $(\mathcal I^{-1})_{jj}\ge\frac1{\mathcal I_{jj}}$ : c'est l'inégalité de Cauchy-Schwarz, $1=(e_j'e_j)^2\le(e_j'\mathcal Ie_j)(e_j'\mathcal I^{-1}e_j)$. Donc la borne vaut au moins $\frac{\sigma^2}n$.
+:::
+
+La borne est atteinte quand tous les coefficients valent $\pm1$ et que les colonnes sont orthogonales. La réponse à la première question est donc : **non, personne ne fera mieux**, quelle que soit son astuce.
+
+::: {.attention titre="trois façons de passer sous la borne"}
+**1. Accepter un biais.** La borne ne parle que des estimateurs sans biais. L'estimateur de Stein, la régression ridge et tout l'apprentissage moderne passent dessous. **2. Sortir du cadre régulier.** Pour la loi uniforme sur $[0,\theta]$, le maximum a une variance en $\frac1{n^2}$. **3. Se tromper de borne.** Avec un $\sigma$ mal estimé ou des données liées entre elles, on calcule une limite qui n'est pas la bonne.
+:::
+
+La borne n'est pas toujours atteinte. Pour la variance d'un échantillon normal, elle vaut $\frac{2\sigma^4}n$. Or $\mathrm{Var}(s^2)=\frac{2\sigma^4}{n-1}$, un peu plus. Et $s^2$ est pourtant le meilleur estimateur sans biais, par le [théorème @thm-lehmannscheffe]. Quand les deux outils sont disponibles, c'est la complétude qui a le dernier mot. Le rapport entre la borne et la variance s'appelle l'**efficacité**.
+
+## Le prix de l'ignorance {#sec-nuisance4}
+
+Séparons le paramètre en deux : $\theta_1$ nous intéresse, et $\theta_2$ est une **nuisance**. Découpons l'information de même.
+
+::: {#prp-nuisance4}
+## Avec et sans les autres
+
+Si $\theta_2$ est connu, la borne pour $\theta_1$ est $\mathcal I_{11}^{-1}$. S'il est inconnu, elle devient
+$$\big(\mathcal I_{11}-\mathcal I_{12}\,\mathcal I_{22}^{-1}\,\mathcal I_{21}\big)^{-1}\succeq\mathcal I_{11}^{-1}.$$
+Il n'y a égalité que si $\mathcal I_{12}=0$ : on dit que les paramètres sont **orthogonaux**.
+:::
+
+::: {.proof}
+C'est le bloc $(1,1)$ de l'inverse d'une matrice par blocs. La matrice retranchée est positive : l'information diminue, donc son inverse augmente.
+:::
+
+*À la main.* Soit $\mathcal I=\begin{pmatrix}4&2\\2&3\end{pmatrix}$. Si $\theta_2$ est connu, la borne est $\frac14=0{,}25$. Sinon, elle est $\frac1{4-2\times2/3}=\frac38=0{,}375$ : 50 % de variance en plus. C'est le **prix de l'ignorance** de $\theta_2$.
+
+Pour la loi normale, $\mu$ et $\sigma^2$ sont orthogonaux. Ne pas connaître $\sigma^2$ ne coûte rien pour estimer $\mu$, du moins sur la borne.
+
+Pour la régression, la formule est celle de Frisch et Waugh. L'information sur un coefficient est $\frac1{\sigma^2}$ fois la somme des carrés de la variable, **après avoir ôté** ce que les autres variables expliquent. Le programme vérifie les pesées, puis applique la formule aux 534 salaires du [chapitre @sec-exhaustivite].
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+# 1. Les quatre pesees : 20 000 experiences simulees, erreur de 1 g
+H <- cbind(a = 1, b = c(1, -1, 1, -1), c = c(1, 1, -1, -1), d = c(1, -1, -1, 1))
+crossprod(H)
+solve(H, c(170.4, -30.6, -59.2, 0.8))
+set.seed(1); poids <- c(20, 35, 50, 65)
+separe <- replicate(20000, poids + rnorm(4))
+ensemble <- replicate(20000, solve(H, H %*% poids + rnorm(4)))
+round(rbind(separe = apply(separe, 1, sd), ensemble = apply(ensemble, 1, sd)), 3)
+# 2. Les salaires : l'erreur type du rendement des etudes, selon ce que l'on ignore
+d <- read.csv("donnees/salaires.csv")
+X <- cbind(constante = 1, etudes = d$etudes, exper = d$experience, exper2 = d$experience^2)
+s2 <- summary(lm(log(salaire) ~ X - 1, data = d))$sigma^2
+info <- crossprod(X) / s2
+erreur <- function(j, V) sqrt(solve(V)[j, j])
+round(c(tout_connu = 1 / sqrt(info[2, 2]),
+        constante_inconnue = erreur(2, info[1:2, 1:2]),
+        tout_inconnu = erreur(2, info)), 5)
+propre <- resid(lm(etudes ~ experience + I(experience^2), data = d))
+round(c(par_frisch_waugh = sqrt(s2 / sum(propre^2))), 5)
+#>   a b c d
+#> a 4 0 0 0
+#> b 0 4 0 0
+#> c 0 0 4 0
+#> d 0 0 0 4
+#>     a     b     c     d
+#> 20.35 35.25 49.55 65.25
+#>              a     b     c     d
+#> separe   1.006 1.002 1.003 1.001
+#> ensemble 0.501 0.503 0.503 0.503
+#>         tout_connu constante_inconnue       tout_inconnu
+#>            0.00151            0.00765            0.00832
+#> par_frisch_waugh
+#>          0.00832
+```
+
+Si l'on connaissait déjà tout le reste, l'erreur type serait de 0,0015. Ignorer la constante la multiplie par cinq. Ignorer en plus l'effet de l'expérience ajoute 9 %, car les plus diplômés ont en général moins d'expérience.
+
+::: {.attention titre="ignorer n'est pas négliger"}
+Le tableau suppose que l'on **connaît** les autres paramètres. Les mettre à zéro sans les connaître donne aussi une petite erreur type, mais autour d'une valeur fausse. C'est le biais de variable omise de *Régression linéaire*. Le prix de l'ignorance se paie d'une façon ou d'une autre : en variance, ou en biais.
+:::
+
+## Résumer, c'est perdre {#sec-perte4}
+
+::: {#thm-perte4}
+## L'information ne se crée pas
+
+Soit $T=T(X)$ une statistique. Alors $\mathcal I_T(\theta)\preceq\mathcal I_X(\theta)$. L'égalité a lieu, pour tout $\theta$, si et seulement si $T$ est exhaustive.
+:::
+
+::: {.proof}
+Nous admettons que le score de $T$ est la moyenne de celui de $X$ : $s_T=\mathbb E_\theta(s_X\mid T)$. La formule de la variance totale donne alors
+$$\mathcal I_X=\mathrm{Cov}(s_X)=\mathrm{Cov}\big(\mathbb E(s_X\mid T)\big)+\mathbb E\big(\mathrm{Cov}(s_X\mid T)\big)\succeq\mathcal I_T.$$
+Il y a égalité si $s_X$ est une fonction de $T$, pour tout $\theta$. En intégrant en $\theta$, $\ln p_\theta(x)$ est alors la somme d'une fonction de $(T,\theta)$ et d'une fonction de $x$ : c'est la factorisation.
+:::
+
+Aucun traitement, aucun algorithme, aucun réseau de neurones appliqué aux données ne peut **ajouter** de l'information sur $\theta$. Il peut seulement la conserver, ou la rendre plus lisible.
+
+*À la main : couper en deux.* Des revenus (en logarithme) suivent $\mathcal N(\theta,1)$. On ne note que « au-dessus » ou « au-dessous » de 0. C'est une loi de Bernoulli, de paramètre $p=\Phi(\theta)$. Son information sur $\theta$ est $\frac{\varphi(\theta)^2}{p(1-p)}$. En $\theta=0$ :
+$$\frac{\varphi(0)^2}{1/4}=4\times\frac1{2\pi}=\frac2\pi\approx0{,}64,$$
+contre 1 pour la donnée complète. **On jette 36 % de l'information.** Mille personnes en deux classes ne valent pas plus que 637 revenus exacts.
+
+Avec plus de classes, la perte diminue vite.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+```r
+# information sur la position d'une loi normale, avec k classes de meme effectif
+part <- function(k) { q <- qnorm((0:k) / k); k * sum(diff(dnorm(q))^2) }
+classes <- c(2, 3, 4, 5, 10, 20)
+round(setNames(sapply(classes, part), classes), 3)
+# verification par simulation : 1000 personnes, 2 classes, position 0
+set.seed(2)
+z <- replicate(20000, { x <- rnorm(1000); c(exact = mean(x), deux = qnorm(mean(x > 0))) })
+round(c(rapport_des_variances = var(z["exact", ]) / var(z["deux", ])), 3)
+#>     2     3     4     5    10    20
+#> 0.637 0.793 0.861 0.897 0.959 0.983
+#> rapport_des_variances
+#>                 0.632
+```
+
+Cinq classes gardent 90 % de l'information, dix classes 96 % [voir aussi @cox1957]. Une question d'enquête en cinq tranches de revenu est donc un bon compromis : les gens répondent plus volontiers, et l'on perd peu. Couper en deux une variable **déjà mesurée**, en revanche, est un gaspillage.
+
+## Choisir l'expérience {#sec-plans4}
+
+L'information se calcule avant les données. On peut donc comparer des **plans** sur le papier, et choisir le meilleur. Mais comment comparer deux matrices ? Tout dépend de la question.
+
+| Critère | On rend petit… | Usage |
+|:--|:--|:--|
+| D-optimal | $\det\mathcal I^{-1}$ | connaître tous les paramètres ensemble |
+| A-optimal | la trace de $\mathcal I^{-1}$ | la somme des variances |
+| c-optimal | $c'\mathcal I^{-1}c$ | une seule quantité, comme un effet |
+
+: {tbl-colwidths="[20,32,48]"}
+
+### Quels prix essayer ?
+
+Une entreprise veut connaître la demande d'un nouveau service. Elle montre un prix $x$ à chaque client et note s'il achète. Le modèle est logistique : $\mathbb P(\text{achat})=\frac1{1+e^{-(\beta_0+\beta_1x)}}$. Elle peut interroger 1 000 clients. **Quels prix montrer ?**
+
+L'information d'un client est $p(1-p)\begin{pmatrix}1&x\\x&x^2\end{pmatrix}$. Il y a là un conflit. Le facteur $p(1-p)$ est le plus grand au prix où un client sur deux achète. Mais, pour voir une **pente**, il faut des prix éloignés. Et des prix trop éloignés n'apprennent rien : à 50 dinars tout le monde achète, à 2 000 personne.
+
+*À la main.* Essayons deux prix, placés de part et d'autre, là où $\beta_0+\beta_1x=\pm c$. Le déterminant de l'information est proportionnel à $\big[p(1-p)\,c\big]^2$, avec $p=\frac1{1+e^{-c}}$. En dérivant, on trouve $c\,(2p-1)=1$, soit $c=1{,}543$ et $p=0{,}824$. Le plan D-optimal montre donc deux prix : celui que **82 %** des clients acceptent, et celui que **18 %** acceptent. *(On admet qu'aucun autre plan, même avec plus de prix, ne fait mieux.)*
+
+::: {#fig-plan}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.82\linewidth,height=56mm,xmin=0,xmax=5,ymin=0,ymax=1.08,xtick={0,1,2,3,4,5},ytick={0,.25,.5,.75,1},xlabel={écart $c$ des deux prix au prix médian (en logits)},ylabel={efficacité du plan}]
+\addplot[orange2,line width=1.6pt,domain=.01:5,samples=140]{x*exp(-x)/(1+exp(-x))^2/.22387};
+\addplot[encre,line width=.7pt,densely dashed]coordinates{(1.543,0)(1.543,1)};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:1.62,.1){82 \% et 18 \% d'acheteurs};
+\end{axis}
+\end{tikzpicture}
+```
+
+Efficacité d'un plan à deux prix symétriques. Des prix trop proches ou trop éloignés gaspillent les clients interrogés.
+:::
+
+Prenons des valeurs (construites) : un prix médian de 500 dinars, et $\beta_1=-0{,}01$ par dinar. Le plan optimal montre 346 et 654 dinars. Comparons quatre plans, sur le papier, puis par simulation.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+b = np.array([5.0, -0.01])                      # prix median 500, pente -0,01
+plans = {"serre   (480 500 520)": [480, 500, 520], "optimal (346 654)    ": [346, 654],
+         "extreme (100 900)    ": [100, 900],
+         "etale   (5 prix)     ": [200, 350, 500, 650, 800]}
+
+def information(prix, n=1000):
+    X = np.column_stack([np.ones(len(prix)), prix]); p = 1 / (1 + np.exp(-X @ b))
+    return (X * (p * (1 - p))[:, None]).T @ X * n / len(prix)
+
+def estimer(X, k, m):                           # logit par Newton, donnees groupees
+    a = np.zeros(2); c = X[:, 1].mean(); Z = X - [0, c]
+    for _ in range(25):
+        p = 1 / (1 + np.exp(-Z @ a))
+        a = a + np.linalg.solve((Z * (m * p * (1 - p))[:, None]).T @ Z, Z.T @ (k - m * p))
+    return a[1], c - a[0] / a[1]                # pente, prix median
+
+rng = np.random.default_rng(5)
+grad = np.array([-1 / b[1], b[0] / b[1] ** 2])  # gradient du prix median
+print("plan                   pente (%)      prix median (DA)")
+print("                      borne   simul.   borne   simul.")
+for nom, prix in plans.items():
+    V = np.linalg.inv(information(prix))
+    X = np.column_stack([np.ones(len(prix)), prix])
+    m = np.full(len(prix), 1000 // len(prix))
+    p = 1 / (1 + np.exp(-X @ b))
+    s = np.array([estimer(X, rng.binomial(m, p), m) for _ in range(2000)])
+    q = np.percentile(s, [15.87, 84.13], axis=0); e = (q[1] - q[0]) / 2
+    print(nom, f"{100 * np.sqrt(V[1, 1]) / .01:6.1f} {100 * e[0] / .01:8.1f}"
+          f" {np.sqrt(grad @ V @ grad):8.1f} {e[1]:8.1f}")
+#> plan                   pente (%)      prix median (DA)
+#>                       borne   simul.   borne   simul.
+#> serre   (480 500 520)   38.9     39.1      6.3      6.9
+#> optimal (346 654)        5.4      5.4      8.3      8.6
+#> extreme (100 900)        5.9      6.2     23.8     23.4
+#> etale   (5 prix)         5.8      5.7      8.8      8.7
+```
+
+La simulation suit la borne. (L'erreur simulée est la demi-largeur de l'intervalle central à 68 %, plus robuste que l'écart type.) Et la leçon est riche.
+
+- Le plan **serré** connaît très bien le prix médian, et presque rien de la pente. Or c'est la pente qui dit l'effet d'une hausse de prix.
+- Le plan **extrême** voit la pente, mais ignore le prix médian.
+- Le plan **étalé** est presque aussi bon que l'optimal. Et lui seul permet de voir si la courbe est bien logistique.
+
+::: {.attention titre="le serpent se mord la queue"}
+Pour trouver les meilleurs prix, il faut connaître $\beta$, c'est-à-dire ce que l'on cherche. On parle de plan **localement** optimal. En pratique, on avance par étapes : un petit essai, une première estimation, un plan, puis le gros des données. Et l'on garde toujours quelques points au milieu : un plan à deux points est optimal **si** le modèle est vrai, et incapable de montrer qu'il est faux.
+:::
+
+## Une géométrie {#sec-geometrie4}
+
+::: {#prp-geometrie4}
+## Changer de paramètre, mesurer une distance
+
+1. Si $\theta=\theta(\psi)$, de matrice jacobienne $J$, alors $\mathcal I(\psi)=J'\,\mathcal I(\theta)\,J$.
+2. Pour un petit déplacement $\delta$ : $K(p_\theta,p_{\theta+\delta})\approx\frac12\,\delta'\,\mathcal I(\theta)\,\delta$.
+:::
+
+::: {.proof}
+1\. Par dérivation composée, le score en $\psi$ est $J's_\theta$ ; on prend la covariance. 2. On développe $\ln p_{\theta+\delta}$ au second ordre et l'on prend la moyenne sous $p_\theta$ : le terme du premier ordre est nul, car le score est centré, et la courbure moyenne est $-\mathcal I(\theta)$.
+:::
+
+L'information est donc une **règle graduée** : elle dit à quelle distance se trouvent deux lois voisines. Passer de $p=0{,}50$ à $0{,}51$ est un petit pas. Passer de $0{,}98$ à $0{,}99$ en est un grand : l'information $\frac1{p(1-p)}$ y est douze fois plus forte.
+
+La descente de gradient ordinaire ignore cette règle. Elle mesure les pas dans les unités des paramètres, qui sont arbitraires. Le **gradient naturel** la corrige :
+$$\theta\leftarrow\theta-\rho\;\mathcal I(\theta)^{-1}\,\nabla L(\theta).$$
+Par la première propriété, la direction suivie, à l'échelle des petits pas, ne dépend plus du choix des paramètres. Dans les modèles linéaires généralisés, avec $\rho=1$, c'est exactement la méthode du score de Fisher, celle de `glm`.
+
+::: {.application titre="de la balance au réseau de neurones"}
+**En intelligence artificielle.** Le gradient naturel [@amari1998] accélère l'apprentissage, mais $\mathcal I$ est immense : un million de poids donne une matrice de mille milliards de cases. On utilise donc des approximations, par blocs ou par la diagonale. L'information sert aussi à ne pas **oublier** : quand un réseau apprend une nouvelle tâche, on freine les poids qui portaient beaucoup d'information sur l'ancienne [@kirkpatrick2017].
+
+**En économétrie.** Une régression dont l'erreur type est trop grande n'a pas toujours besoin de plus de données. Elle a souvent besoin de données **mieux placées** : plus de variation dans la variable d'intérêt, une fois ôté l'effet des autres.
+
+**En Algérie.** Avant une enquête sur le prix acceptable de l'eau ou du gaz, calculez l'information du questionnaire. Cinq prix étalés, attribués au hasard, valent bien mieux que la question « êtes-vous prêt à payer 10 % de plus ? » posée à tous.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Question | Réponse |
+|:--|:--|
+| information d'une observation | $\mathrm{Cov}(s_\theta)=-\mathbb E(\nabla^2\ln p_\theta)$ |
+| de $n$ observations indépendantes | la somme |
+| meilleure variance possible, sans biais | $\nabla g'\,\mathcal I^{-1}\,\nabla g$ |
+| un paramètre parmi d'autres | $(\mathcal I_{11}-\mathcal I_{12}\mathcal I_{22}^{-1}\mathcal I_{21})^{-1}$ |
+| ce que perd un résumé $T$ | $\mathcal I_X-\mathcal I_T$ ; rien si $T$ est exhaustive |
+| comparer deux plans | $\det$, trace, ou variance de la quantité utile |
+| changer de paramètre | $J'\mathcal IJ$ |
+| modèle non régulier | la borne ne s'applique pas |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="avant de collecter"}
+**1.** L'information se calcule sans les données. **2.** Son inverse est la meilleure précision possible, sans biais. **3.** Chaque paramètre inconnu a un prix, sauf s'il est orthogonal. **4.** Aucun traitement n'ajoute d'information. **5.** Le bon plan dépend de la question posée. **6.** Garder de quoi vérifier le modèle, même si le plan « optimal » s'en passe.
+:::
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+::: {#exr-poisson4}
+## Poisson, sous trois formes
+
+On a $n$ observations de loi de Poisson de paramètre $\lambda$.
+
+1. Calculer $\mathcal I(\lambda)$, puis l'information sur $\eta=\ln\lambda$.
+2. Donner la borne pour estimer $e^{-\lambda}$, la probabilité de n'avoir aucun événement.
+3. Le meilleur estimateur sans biais de $e^{-\lambda}$ a la variance $e^{-2\lambda}(e^{\lambda/n}-1)$. La borne est-elle atteinte ? Calculer pour $\lambda=1$ et $n=10$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln p=x\ln\lambda-\lambda+\dots$, de dérivée seconde $-\frac x{\lambda^2}$ : $\mathcal I(\lambda)=\frac n\lambda$. Avec $\lambda=e^\eta$ et $J=\lambda$ : $\mathcal I(\eta)=n\lambda$.
+2. $g'(\lambda)^2/\mathcal I(\lambda)=\frac{\lambda e^{-2\lambda}}n$.
+3. Non, car $e^{\lambda/n}-1>\frac\lambda n$. On trouve $0{,}01353$ pour la borne et $0{,}01423$ pour la variance.
+
+L'efficacité est de 95 % : la borne est une bonne indication, pas une promesse.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-matrice4}
+## Une matrice
+
+$\mathcal I=\begin{pmatrix}4&2\\2&3\end{pmatrix}$ pour $(\theta_1,\theta_2)$.
+
+1. Calculer $\mathcal I^{-1}$.
+2. Donner la borne pour $\theta_1$, pour $\theta_2$, et pour $\theta_1-\theta_2$.
+3. On répète l'expérience 25 fois. Que deviennent les bornes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac18\begin{pmatrix}3&-2\\-2&4\end{pmatrix}$.
+2. $0{,}375$ ; $0{,}5$ ; et $\frac{3+4+4}8=1{,}375$, car la covariance est négative.
+3. Elles sont divisées par 25 ; les erreurs types, par 5.
+
+La différence de deux paramètres est ici bien plus difficile à estimer que chacun d'eux.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-zero4}
+## Zéro, ou plus
+
+Un capteur bon marché indique seulement si le nombre d'événements, de loi de Poisson de paramètre $\lambda$, est nul ou non.
+
+1. Quelle est l'information du capteur sur $\lambda$ ?
+2. Quelle part de l'information complète garde-t-il ? Calculer pour $\lambda=0{,}1$ ; 1 ; 3.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $p=e^{-\lambda}$, donc $\frac{(p')^2}{p(1-p)}=\frac{e^{-\lambda}}{1-e^{-\lambda}}=\frac1{e^\lambda-1}$.
+2. On divise par $\frac1\lambda$ : $\frac\lambda{e^\lambda-1}$, soit $0{,}95$ ; $0{,}58$ ; $0{,}16$.
+3. Le capteur suffit pour des événements rares, et devient aveugle quand ils sont fréquents.
+
+Mieux vaut alors le relever plus souvent : on réduit $\lambda$ par relevé.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ressort4}
+## Une balance à un seul plateau
+
+On a trois objets et trois pesées, d'erreur $\sigma$, sur une balance à **un** plateau.
+
+1. On pèse chaque objet seul. Quelle est la variance ?
+2. On pèse $a+b$, $a+c$, $b+c$. Estimer $a$. Quelle est la variance ?
+3. Et avec deux plateaux, pourrait-on faire mieux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sigma^2$.
+2. $\hat a=\frac{y_1+y_2-y_3}2$, de variance $\frac34\sigma^2$ : 25 % de moins.
+3. La borne est $\frac{\sigma^2}3$. Elle demanderait trois colonnes de $\pm1$ orthogonales, de longueur 3. C'est impossible : la somme de trois $\pm1$ est impaire.
+
+La borne du [théorème @thm-pesees4] n'est donc pas toujours atteinte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-allocation4}
+## Partager un budget
+
+On compare deux groupes de moyennes inconnues. Les écarts types sont $\sigma_1=1$ et $\sigma_2=3$. On peut interroger 400 personnes.
+
+1. Écrire la variance de la différence des moyennes.
+2. Montrer que le meilleur partage est proportionnel aux écarts types.
+3. Comparer à un partage égal.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\sigma_1^2}{n_1}+\frac{\sigma_2^2}{n_2}$.
+2. Avec $n_2=n-n_1$, la dérivée s'annule quand $\frac{\sigma_1^2}{n_1^2}=\frac{\sigma_2^2}{n_2^2}$. Donc $n_1=100$ et $n_2=300$.
+3. $\frac1{100}+\frac9{300}=0{,}040$, contre $\frac{10}{200}=0{,}050$. Le partage égal demanderait 500 personnes pour la même précision.
+
+On interroge davantage là où l'incertitude est forte.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-ridge4}
+## « Notre modèle bat Cramér-Rao »
+
+Une équipe annonce : « sur nos simulations, la variance de notre estimateur est 30 % sous la borne de Cramér-Rao. C'est une percée ». L'estimateur est une régression ridge.
+
+1. Est-ce une erreur de calcul ?
+2. Est-ce une percée ?
+3. Que faut-il comparer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pas forcément : la ridge est biaisée, et la borne ne la concerne pas.
+2. Non. L'estimateur constant $\hat\theta=0$ a une variance nulle !
+3. L'erreur quadratique complète, biais compris, pour plusieurs valeurs de $\theta$. Il existe aussi une borne pour les estimateurs biaisés (voir l'[exercice @exr-biais4]).
+
+Une variance seule ne se juge pas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mediane4}
+## « Pour simplifier, nous avons coupé à la médiane »
+
+Une étude a mesuré l'âge exact de 1 000 clients. Pour « simplifier l'analyse », elle les classe en « jeunes » et « âgés ».
+
+1. Quelle part de l'information reste-t-il, au mieux, sur un effet linéaire de l'âge, si l'âge est à peu près normal ?
+2. Combien de clients a-t-on payés pour rien ?
+3. Que perd-on d'autre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Environ $\frac2\pi=64\,\%$ : c'est le carré de la corrélation entre un âge normal et l'indicatrice de sa moitié haute.
+2. Environ 360.
+3. La forme de l'effet. Un client de 39 ans et un autre de 41 ans deviennent opposés ; un client de 41 ans et un autre de 80 ans deviennent identiques.
+
+Des classes servent à présenter des résultats, pas à les calculer.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prixactuel4}
+## « Nous avons dix ans de ventes »
+
+Un opérateur a dix ans de données. Son prix n'a varié que de 2 %. Un consultant propose d'en tirer l'élasticité de la demande « grâce au volume des données ».
+
+1. Que dit l'information de Fisher ?
+2. Diviser l'erreur type par 10 : combien de données de même nature ? Combien d'écart de prix ?
+3. Quel autre problème reste-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle est proportionnelle à $\sum(x_i-\bar x)^2$ : presque nulle si le prix ne bouge pas.
+2. Cent fois plus de données, soit mille ans ; ou des écarts de prix dix fois plus grands, soit 20 %.
+3. Un prix qui change au gré du marché n'est pas un prix tiré au hasard. L'élasticité n'est peut-être pas identifiable ([chapitre @sec-modeles]).
+
+Une petite expérience bien placée vaut mieux que dix ans d'habitudes.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-biais4] | Borne avec biais | Rétrécir peut être gagnant |
+| [-@exr-jeffreys4] | Changement de paramètre | Une loi a priori qui ne dépend pas de l'écriture |
+| [-@exr-cauchy4] | Efficacité | La médiane et la loi de Cauchy |
+| [-@exr-grappes4] | Données corrélées | Mille élèves, dix informations |
+| [-@exr-melange4] | Information manquante | Ce que coûte une étiquette perdue |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-biais4}
+## Rétrécir
+
+$T$ a pour moyenne $\theta+b(\theta)$, dans un modèle régulier à un paramètre.
+
+1. Montrer que $\mathrm{Var}(T)\ge\frac{(1+b'(\theta))^2}{\mathcal I(\theta)}$.
+2. $X\sim\mathcal N(\theta,1)$ et $T=cX$. Vérifier que la borne est atteinte.
+3. Calculer l'erreur quadratique de $T$. Pour quels $\theta$ bat-elle celle de $X$, si $c=0{,}5$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On applique la borne à $g(\theta)=\theta+b(\theta)$.
+2. $b=(c-1)\theta$, donc $1+b'=c$ : la borne vaut $c^2=\mathrm{Var}(cX)$.
+3. $c^2+(1-c)^2\theta^2=0{,}25+0{,}25\,\theta^2<1$ si $|\theta|<\sqrt3$.
+
+Rétrécir est gagnant quand la vérité est proche de zéro, perdant sinon.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jeffreys4}
+## La loi de Jeffreys
+
+Harold Jeffreys propose la loi a priori de densité proportionnelle à $\sqrt{\mathcal I(\theta)}$.
+
+1. Montrer que, si l'on change de paramètre, la règle donne la même loi.
+2. La calculer pour une loi de Bernoulli de paramètre $p$.
+3. Quelle est alors la moyenne a posteriori après $s$ succès sur $n$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\mathcal I(\psi)}=\sqrt{\mathcal I(\theta)}\,\left|\frac{d\theta}{d\psi}\right|$ : c'est la formule du changement de variable pour une densité.
+2. $\mathcal I=\frac1{p(1-p)}$ : loi bêta $\left(\frac12,\frac12\right)$.
+3. $\frac{s+1/2}{n+1}$.
+
+La loi uniforme, elle, n'est uniforme que pour une écriture : uniforme en $p$, elle ne l'est pas en logit.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-cauchy4}
+## La médiane face à la borne
+
+Des observations suivent la loi de Cauchy centrée en $\theta$. On admet que $\mathcal I_1=\frac12$, et que la variance de la médiane est environ $\frac{\pi^2}{4n}$ pour $n$ grand.
+
+1. Donner la borne et l'efficacité de la médiane.
+2. Et la moyenne ?
+3. Pour la loi normale, la variance de la médiane est environ $\frac{\pi\sigma^2}{2n}$. Comparer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Borne $\frac2n$ ; efficacité $\frac{2}{\pi^2/4}=\frac8{\pi^2}=0{,}81$.
+2. Sa loi est encore la loi de Cauchy de départ : elle n'apprend rien, même avec un million de données.
+3. L'efficacité est $\frac2\pi=0{,}64$, le même nombre que pour une coupure en deux.
+
+La médiane ne regarde en effet que des signes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-grappes4}
+## Mille élèves
+
+On interroge $m$ élèves d'une même école. Leurs notes ont la même moyenne $\mu$, la variance 1, et une corrélation $\rho>0$ deux à deux. Elles forment un vecteur normal de covariance $R$ connue.
+
+1. L'information sur $\mu$ est $\mathbf 1'R^{-1}\mathbf 1$. Montrer qu'elle vaut $\frac m{1+(m-1)\rho}$.
+2. Que devient-elle quand $m\to\infty$ ? Calculer pour $\rho=0{,}1$ et $m=1\,000$.
+3. Vaut-il mieux une école de 1 000 élèves, ou 50 écoles de 20 élèves ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $R\mathbf 1=(1+(m-1)\rho)\mathbf 1$, donc $R^{-1}\mathbf 1=\frac{\mathbf 1}{1+(m-1)\rho}$.
+2. Elle tend vers $\frac1\rho=10$. Pour 1 000 élèves : $9{,}9$.
+3. $50\times\frac{20}{1+1{,}9}=345$. C'est 35 fois plus d'information, pour le même nombre d'élèves.
+
+Le nombre de lignes d'un fichier n'est pas le nombre d'informations.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-melange4}
+## Une étiquette perdue
+
+Une donnée vient de $\mathcal N(\mu,1)$ ou de $\mathcal N(-\mu,1)$, avec une chance sur deux. $Z=\pm1$ dit laquelle.
+
+1. Si l'on voit $(X,Z)$, quelle est l'information sur $\mu$ ?
+2. On ne voit que $X$. Montrer que le score est $x\tanh(\mu x)-\mu$.
+3. Que vaut l'information en $\mu=0$ ? Quand la perte est-elle négligeable ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $ZX\sim\mathcal N(\mu,1)$ : l'information est 1.
+2. La densité est proportionnelle à $e^{-(x^2+\mu^2)/2}\cosh(\mu x)$.
+3. Zéro : au voisinage de 0, les deux groupes se confondent. Si $\mu$ est grand, le signe de $x$ révèle $Z$, et l'information tend vers 1.
+
+C'est pourquoi classer sans étiquettes est difficile quand les groupes se touchent.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'information d'une régression se calcule sans connaître $y$, si $\sigma$ est connu.
+2. Aucun estimateur ne peut avoir une variance inférieure à la borne de Cramér-Rao.
+3. Le meilleur estimateur sans biais atteint toujours la borne.
+4. Ignorer un paramètre de nuisance ne peut pas diminuer la borne.
+5. Un réseau de neurones peut ajouter de l'information aux données.
+6. Couper une variable normale en deux classes de même effectif fait perdre environ 36 % de l'information.
+7. Un plan à deux points permet de vérifier que la relation est linéaire.
+8. Mille observations très corrélées peuvent en valoir dix.
+
+**Corrigé.** 1. Vrai : $X'X/\sigma^2$. 2. Faux : un estimateur biaisé le peut. 3. Faux : $s^2$. 4. Vrai. 5. Faux : [théorème @thm-perte4]. 6. Vrai. 7. Faux : par deux points passe toujours une droite. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Des durées suivent la loi exponentielle de **moyenne** $m$, de densité $\frac1me^{-x/m}$. On en observe $n$.
+
+1. Calculer $\mathcal I(m)$. (6 points)
+2. La moyenne $\bar X$ est-elle efficace ? (5 points)
+3. On note seulement si chaque durée dépasse 1 an. Quelle est l'information par observation, pour $m=1$ ? Quelle part en garde-t-on ? (9 points)
+
+**Corrigé.** 1. $\ln p=-\ln m-\frac xm$, donc $\mathcal I=\frac n{m^2}$. 2. $\mathrm{Var}(\bar X)=\frac{m^2}n$ : oui. 3. $p=e^{-1/m}$, $p'=\frac{e^{-1/m}}{m^2}$. En $m=1$ : $\frac{(p')^2}{p(1-p)}=\frac{e^{-1}}{1-e^{-1}}=0{,}58$, contre 1 : on garde 58 %.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que le score est de moyenne nulle et que $\mathcal I=-\mathbb E(\nabla^2\ln p_\theta)$. (4 points)
+2. Énoncer et démontrer l'inégalité de Cramér-Rao pour une fonction $g(\theta)$ réelle. (4 points)
+
+**Exercice 2 (6 points).** Une régression $y=\alpha+\beta x+\varepsilon$, avec $\sigma=2$, utilise les valeurs $x=1,2,3,4$.
+
+1. Écrire la matrice d'information de $(\alpha,\beta)$, et donner la borne pour $\beta$. (3 points)
+2. Avec quatre observations et $x\in[1,4]$, quel est le meilleur plan pour $\beta$ ? Combien gagne-t-on ? Que perd-on ? (3 points)
+
+**Exercice 3 (6 points).** On veut estimer $p$, la part de fraudeurs. Personne n'avouera. Chacun lance une pièce en secret : pile, il répond « oui » ; face, il répond la vérité.
+
+1. Quelle est la probabilité d'un « oui » ? (2 points)
+2. Calculer l'information sur $p$ d'une réponse, en $p=0{,}1$. La comparer à celle d'un aveu sincère. (4 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Proposition @prp-information4] et [théorème @thm-cramerrao4].
+
+*Exercice 2.* 1. $\frac14\begin{pmatrix}4&10\\10&30\end{pmatrix}$. La borne est $\frac{\sigma^2}{\sum(x-\bar x)^2}=\frac45=0{,}8$. 2. Deux observations en 1, deux en 4 : $\sum(x-\bar x)^2=9$ et la variance devient $\frac49=0{,}44$, soit 44 % de moins. On ne peut plus voir si la relation est courbe.
+
+*Exercice 3.* 1. $q=\frac12+\frac p2$. 2. $\frac{(1/2)^2}{q(1-q)}=\frac{0{,}25}{0{,}55\times0{,}45}=1{,}01$, contre $\frac1{0{,}1\times0{,}9}=11{,}1$. Le secret divise l'information par 11 : il faut onze fois plus de personnes. Mais elles disent la vérité.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : refaire l'enquête sur les salaires {.unnumbered}
+
+Dans le fichier des 534 salaires, les études vont de 2 à 18 ans. Leur moyenne est de 13,0 ans, et $\sum(x_i-\bar x)^2=3\,646$. L'écart type des erreurs est de $0{,}4885$ dans la régression de $\ln(\text{salaire})$ sur les études seules.
+
+Imaginez que l'on refasse l'enquête, en **choisissant** le niveau d'études des personnes interrogées. Trois plans, de 534 personnes chacun :
+
+| Plan | Qui interroge-t-on ? |
+|:--|:--|
+| A | un échantillon au hasard, comme le vrai |
+| B | une moitié à 8 ans d'études, une moitié à 18 ans |
+| C | un tiers à 8, un tiers à 13, un tiers à 18 ans |
+
+: {tbl-colwidths="[16,84]"}
+
+1. Calculer l'erreur type du rendement dans le plan A.
+2. Même question pour B et C.
+3. Combien de personnes le plan B demanderait-il pour la précision du plan A ?
+4. Quel plan recommander ? Pourquoi pas B ?
+5. Choisir selon les **études** ne fausse pas la régression. Et si l'on choisissait selon le **salaire**, en prenant les très pauvres et les très riches ?
+6. Le plan C donne-t-il le salaire moyen du pays ?
+7. Rédiger, en trois phrases, la recommandation à l'office.
+
+**Corrigé.**
+
+1. $\frac{0{,}4885}{\sqrt{3\,646}}=0{,}0081$.
+2. B : $\sum(x-\bar x)^2=534\times25=13\,350$, erreur type $0{,}0042$. C : $\frac23\times13\,350=8\,900$, erreur type $0{,}0052$.
+3. Il faut $25n=3\,646$, soit 146 personnes : 3,7 fois moins.
+4. C. Il est un peu moins précis, mais le groupe du milieu permet de vérifier que la relation est droite.
+5. Tout serait faussé. Le hasard des erreurs fait partie du salaire : le choisir, c'est choisir les erreurs. Le programme trouve une pente de $0{,}130$ au lieu de $0{,}077$ si l'on ne garde que le quart le plus pauvre et le quart le plus riche.
+6. Non : les groupes n'ont pas leur poids réel. Il faudrait repondérer.
+7. « Interrogez autant de personnes à 8, à 13 et à 18 ans d'études, tirées au hasard dans chaque groupe. L'erreur type du rendement baissera d'un tiers, à budget égal. Conservez la taille réelle de chaque groupe, pour les moyennes nationales. »
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv"); d$y <- log(d$salaire); s <- 0.4885
+plans <- list(A = d$etudes, B = rep(c(8, 18), 267), C = rep(c(8, 13, 18), 178))
+t(sapply(plans, function(x) { S <- sum((x - mean(x))^2)
+  round(c(somme_carres = S, erreur_type = s / sqrt(S)), 4) }))
+# le plan C, simule 5000 fois avec la droite du vrai fichier
+set.seed(3); x <- plans$C; b <- coef(lm(y ~ etudes, data = d))
+pentes <- replicate(5000, cov(x, b[1] + b[2] * x + rnorm(534, 0, s)) / var(x))
+round(c(moyenne = mean(pentes), ecart_type = sd(pentes)), 4)
+# choisir selon le salaire : les deux quarts extremes
+q <- quantile(d$y, c(0.25, 0.75)); garde <- d$y <= q[1] | d$y >= q[2]
+round(c(fichier = b[[2]], extremes = coef(lm(y ~ etudes, data = d[garde, ]))[[2]]), 4)
+#>   somme_carres erreur_type
+#> A     3645.813      0.0081
+#> B    13350.000      0.0042
+#> C     8900.000      0.0052
+#>    moyenne ecart_type
+#>     0.0769     0.0051
+#>  fichier extremes
+#>   0.0768   0.1304
+```
