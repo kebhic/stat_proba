@@ -132,7 +132,7 @@ Il **croît** avec $x$. Accuser quand le rapport est grand, c'est accuser quand 
 
 ```r
 f <- read.csv("donnees/federalist.csv")
-tapply(f$mots, f$auteur, length)
+sort(tapply(f$mots, f$auteur, length))
 taux <- function(a) sum(f$upon[f$auteur == a]) / sum(f$mots[f$auteur == a])
 l0 <- taux("Madison"); l1 <- taux("Hamilton")
 round(1000 * c(Madison = l0, Hamilton = l1), 3)
@@ -143,8 +143,8 @@ print(data.frame(numero = d$numero, mots = d$mots, upon = d$upon,
 # la meme regle, appliquee aux articles dont on connait l'auteur
 connus <- f[f$auteur %in% c("Hamilton", "Madison"), ]
 table(vrai = connus$auteur, dit = ifelse(score(connus) > 0, "Hamilton", "Madison"))
-#> conteste Hamilton      Jay les deux  Madison
-#>       12       51        5        3       14
+#> les deux      Jay conteste  Madison Hamilton
+#>        3        5       12       14       51
 #>  Madison Hamilton
 #>    0.180    3.308
 #>  numero mots upon score

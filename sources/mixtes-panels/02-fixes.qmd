@@ -1,0 +1,858 @@
+# Effets fixes {#sec-fixes}
+
+Aux États-Unis, chaque État fixe sa taxe sur la bière. Une taxe plus forte fait-elle moins de morts sur la route ? On a les 48 États continentaux, de 1982 à 1988 [@aer_fatalities ; voir @ruhm1996].
+
+Comparons les États. Ceux qui taxent le plus la bière ont **plus** de morts : un dollar de taxe par caisse va avec $0{,}36$ mort de plus pour 10 000 habitants, quand la moyenne est de $2{,}04$. La taxe tuerait ?
+
+Personne ne le croit. Un État n'est pas une taxe. Les États du Sud taxent souvent plus la bière ; ils sont aussi plus ruraux, avec de longues routes et des hôpitaux lointains. On compare la Géorgie à New York, et tout les sépare.
+
+Alors, changeons de comparaison. Au lieu d'opposer deux États, suivons **chaque État**. Quand sa taxe change, que devient sa mortalité ?
+
+::: {#fig-routes2}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.5\linewidth,height=60mm,xmin=0,xmax=2.35,ymin=0,ymax=4.6,xtick={0,1,2},ytick={0,1,2,3,4},xlabel={taxe en 1988 (dollars)},ylabel={morts pour 10 000 habitants},title={\small Comparer les États}]
+\addplot[only marks,mark=*,mark size=1.3pt,encre!65]coordinates{(1.50,2.49)(0.35,2.71)(0.52,2.55)(0.09,1.90)(0.17,1.51)(0.22,1.50)(0.14,2.42)(1.04,2.50)(2.19,2.61)(0.32,2.56)(0.15,1.58)(0.25,1.98)(0.48,1.97)(0.39,1.94)(0.17,2.25)(0.70,2.10)(0.76,2.12)(0.19,1.69)(0.23,1.23)(0.44,1.84)(0.32,1.42)(0.92,2.76)(0.28,2.15)(0.32,2.46)(0.50,1.63)(0.19,2.71)(0.65,1.53)(0.07,1.36)(0.39,3.23)(0.12,1.26)(1.16,2.42)(0.35,1.56)(0.35,1.62)(0.87,1.96)(0.18,2.45)(0.23,1.61)(0.14,1.26)(1.66,2.98)(0.59,2.06)(0.27,2.59)(0.42,2.01)(0.77,1.76)(0.57,2.32)(0.61,1.78)(0.19,1.67)(0.38,2.45)(0.14,1.66)(0.04,3.24)};
+\addplot[orangef,line width=1.6pt,domain=.03:2.25,samples=2]{1.859+.4388*x};
+\end{axis}
+\begin{axis}[sobre,at={(a.outer east)},anchor=outer west,width=.5\linewidth,height=60mm,xmin=-.6,xmax=.5,ymin=-1.5,ymax=1.1,xtick={-.5,0,.5},xticklabels={{$-0{,}5$},0,{$0{,}5$}},ytick={-1,0,1},xlabel={variation de la taxe, 1982--1988},ylabel={variation des morts},title={\small Suivre chaque État}]
+\addplot[only marks,mark=*,mark size=1.3pt,encre!65]coordinates{(-0.04,0.37)(0.13,0.21)(-0.13,0.16)(-0.02,0.04)(-0.04,-0.67)(-0.01,-0.15)(-0.03,0.39)(-0.03,-0.04)(-0.53,0.43)(-0.08,-0.06)(-0.04,0.14)(-0.06,0.23)(0.11,0.31)(-0.09,-0.13)(-0.04,0.02)(-0.17,-0.39)(-0.05,0.65)(-0.05,0.19)(-0.06,0.08)(-0.11,0.32)(-0.03,0.04)(-0.22,-0.09)(-0.07,0.34)(-0.02,-0.70)(0.12,-0.01)(0.03,-0.48)(0.17,-0.29)(-0.02,-0.07)(0.15,-0.99)(-0.00,0.03)(-0.28,0.26)(-0.08,-0.64)(-0.08,0.13)(0.01,-1.31)(-0.04,0.51)(-0.06,0.08)(-0.03,0.16)(-0.40,0.72)(-0.12,-0.07)(-0.07,0.32)(-0.01,-0.73)(0.41,-0.14)(-0.14,0.26)(-0.15,0.18)(-0.04,-0.07)(-0.09,0.16)(-0.03,0.04)(-0.01,-0.71)};
+\addplot[bleu,line width=1.6pt,domain=-.54:.43,samples=2]{-.072-1.041*x};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les mêmes 48 États. À gauche, les niveaux de 1988 : la droite monte. À droite, les variations entre 1982 et 1988 : la droite descend.
+:::
+
+Le signe s'est retourné. Sans aucune variable nouvelle : on a seulement cessé de comparer des États différents.
+
+Cette idée est la plus utilisée de l'économétrie appliquée. On l'appelle **effets fixes**. Ce chapitre explique pourquoi elle marche, comment la calculer, et surtout ce qu'elle ne règle pas. Car le résultat de droite est moins solide qu'il n'en a l'air.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{L'invisible}\\ce qui ne change pas};
+\node[b](s) at (0,0){\textbf{L'effacer}\\écart à la moyenne};
+\node[b](r) at (5,0){\textbf{Où est l'information ?}\\le poids de chacun};
+\node[b](m) at (5,-2.2){\textbf{Deux voies}\\individus et dates};
+\node[b](p) at (0,-2.2){\textbf{Les pièges}\\mesure, passé, calendrier};
+\node[b](t) at (-5,-2.2){\textbf{Décider}\\croire, ou non, au résultat};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule opération, la soustraction, et beaucoup de précautions.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="des fermes aux politiques publiques"}
+**1933.** Ragnar Frisch et Frederick Waugh montrent qu'inclure une variable, ou l'enlever d'abord de toutes les autres, donne la même pente [@frischwaugh1933].
+
+**1961.** Yair Mundlak étudie des fermes. Le talent du fermier est invisible, mais il ne change pas : il l'élimine en suivant chaque ferme [@mundlak1961]. Irving Hoch suit la même voie en 1962 [@hoch1962].
+
+**1981.** Stephen Nickell montre que la méthode est biaisée quand la variable dépend de son propre passé [@nickell1981].
+
+**1986.** Zvi Griliches et Jerry Hausman avertissent : en effaçant l'invisible, on efface aussi du vrai signal, et l'erreur de mesure reste [@grilicheshausman1986].
+
+**1994.** David Card et Alan Krueger comparent les restaurants de deux États voisins, avant et après une hausse du salaire minimum [@cardkrueger1994].
+
+**1999.** John Abowd, Francis Kramarz et David Margolis estiment à la fois un effet par salarié et un effet par entreprise, sur des données françaises [@abowd1999].
+
+**2020–2021.** Clément de Chaisemartin et Xavier D'Haultfœuille, puis Andrew Goodman-Bacon, découvrent un défaut de l'usage le plus courant : des poids négatifs [@chaisemartin2020; @goodmanbacon2021].
+:::
+
+```{=latex}
+\begin{portrait}{l'économiste qui avait dirigé une ferme}{YM}{\textbf{Yair Mundlak}\\1927–2015\\[3pt]Pinsk, Berkeley,\\Rehovot, Chicago}\tcblower
+```
+
+Yair Mundlak naît à Pinsk, alors en Pologne. Après un lycée agricole, il dirige une exploitation. Il arrive à l'université de Californie en 1950, étudie l'agriculture à Davis, puis la statistique et l'économie agricole à Berkeley. On lui confie ensuite les comptes d'un groupe de fermes suivies plusieurs années. Une question de praticien le guide : les bons fermiers utilisent plus d'engrais **et** récoltent mieux ; comment ne pas créditer l'engrais du talent du fermier ? Il enseignera longtemps à l'Université hébraïque, puis à Chicago [@mundlak2010; @berkeley_mundlak].
+
+**Dans ce chapitre.** L'estimateur qu'il appelait « sans biais de gestion ». Au chapitre 3, son second grand article, de 1978.
+
+```{=latex}
+\end{portrait}
+```
+
+## Ce que l'on ne voit pas {#sec-invisible2}
+
+::: {#def-fixes2}
+## Le modèle à effets individuels
+
+Pour l'individu $i$ à la date $t=1,\dots,T$,
+$$y_{it}=x_{it}'\beta+c_i+e_{it}.$$
+$c_i$ rassemble tout ce qui distingue l'individu $i$ et **ne change pas** pendant la période. On parle d'**effets fixes** quand on accepte que $c_i$ soit lié à $x_{it}$ d'une façon quelconque.
+:::
+
+Un « individu » est une personne, une ferme, un État. $c_i$ contient le climat, le relief, les habitudes, le talent. On ne le mesure pas. On ne sait même pas ce qu'il contient.
+
+::: {#prp-biais2}
+## Le prix de l'oubli
+
+Avec une seule variable, la pente de la régression qui ignore $c_i$ tend, quand le nombre d'individus grandit, vers
+$$\beta+\frac{\mathrm{Cov}(x_{it},c_i)}{\mathrm{Var}(x_{it})},$$
+si $e_{it}$ n'est pas corrélé à $x_{it}$.
+:::
+
+::: {.proof}
+La pente tend vers $\frac{\mathrm{Cov}(x,y)}{\mathrm{Var}(x)}$, et $\mathrm{Cov}(x,y)=\beta\mathrm{Var}(x)+\mathrm{Cov}(x,c)$.
+:::
+
+Les bons fermiers mettent plus d'engrais : covariance positive, effet surestimé. Les États dangereux taxent plus : covariance positive encore, et le signe se retourne.
+
+La parade habituelle est d'ajouter des variables de contrôle : climat, routes, âge. Mais on ne pense jamais à tout. Le panel offre mieux.
+
+## L'effacer {#sec-intra2}
+
+$c_i$ ne change pas. Il est donc égal à sa propre moyenne. Prenons la moyenne du modèle, pour chaque individu, et soustrayons :
+$$y_{it}-\bar y_i=(x_{it}-\bar x_i)'\beta+(e_{it}-\bar e_i).$$
+$c_i$ a disparu, sans que l'on ait eu à savoir ce qu'il était.
+
+::: {#def-intra2}
+## Estimateur intra
+
+L'**estimateur intra**, ou à effets fixes, $\hat\beta_D$, est celui des moindres carrés de $y_{it}-\bar y_i$ sur $x_{it}-\bar x_i$. C'est la pente **dans** les groupes du chapitre 1.
+:::
+
+::: {#thm-intra2}
+## Ce que vaut l'estimateur intra
+
+Soit $J$ individus, $T$ dates et $K$ variables.
+
+1. $\hat\beta_D$ est aussi le coefficient de $x$ quand on ajoute au modèle une indicatrice par individu.
+2. Si $\mathbb E(e_{it}\mid x_{i1},\dots,x_{iT},c_i)=0$, il est sans biais.
+3. Si de plus les $e_{it}$ sont non corrélés, de variance $\sigma^2$, c'est le meilleur estimateur linéaire sans biais, $\mathrm{Cov}(\hat\beta_D)=\sigma^2\big(\sum_{i,t}\tilde x_{it}\tilde x_{it}'\big)^{-1}$ avec $\tilde x_{it}=x_{it}-\bar x_i$, et $\sigma^2$ s'estime par $\frac{\sum\hat e_{it}^2}{JT-J-K}$.
+:::
+
+::: {.proof}
+1\. D'après Frisch et Waugh, on peut d'abord retirer de chaque variable sa projection sur les indicatrices. Projeter sur les indicatrices, c'est remplacer chaque valeur par la moyenne de l'individu.
+
+2\. $\hat\beta_D-\beta=\big(\sum\tilde x_{it}\tilde x_{it}'\big)^{-1}\sum\tilde x_{it}\,e_{it}$, car $\sum_t\tilde x_{it}\bar e_i=0$. À $x$ fixé, sa moyenne est nulle.
+
+3\. Le modèle avec indicatrices est une régression ordinaire, à $J+K$ coefficients : on applique le théorème de Gauss et Markov.
+:::
+
+*À la main.* Deux fermes, trois années. $x$ est l'engrais, $y$ la récolte.
+
+| Ferme | $x$ | $y$ | $\bar x_i$ | $\bar y_i$ | $x-\bar x_i$ | $y-\bar y_i$ |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| A | 1, 2, 3 | 3, 5, 4 | 2 | 4 | $-1,0,1$ | $-1,1,0$ |
+| B | 4, 5, 6 | 10, 10, 13 | 5 | 11 | $-1,0,1$ | $-1,-1,2$ |
+
+$\sum\tilde x\tilde y=1+3=4$ et $\sum\tilde x^2=4$, donc $\hat\beta_D=1$. Les effets sont $\hat c_A=4-2=2$ et $\hat c_B=11-5=6$ : la terre de B est meilleure. Les résidus sont $0,1,-1$ et $0,-1,1$ ; leur somme des carrés est 4. $\hat\sigma^2=\frac4{6-2-1}=1{,}33$, et l'erreur type est $\sqrt{\frac{1{,}33}4}=0{,}58$. La régression ordinaire aurait donné $\frac{31{,}5+4}{13{,}5+4}=2{,}03$ : le double.
+
+::: {.attention titre="les degrés de liberté"}
+Si l'on calcule les écarts à la main puis que l'on appelle un programme de régression ordinaire, il divise par $JT-K$ et non par $JT-J-K$. Ses erreurs types sont trop petites. Avec sept dates, l'erreur est de 7 % ; avec deux dates, de 29 %.
+:::
+
+**L'hypothèse 2 est forte.** Elle s'appelle **exogénéité stricte** : l'aléa d'une date n'est lié à $x$ à **aucune** date, passée ou future. Si un État qui vient de vivre une année terrible augmente sa taxe l'année suivante, elle est violée. Les effets fixes ne protègent que de ce qui est **constant**.
+
+L'autre façon d'effacer $c_i$ est de prendre les **différences** : $y_{it}-y_{i,t-1}=(x_{it}-x_{i,t-1})'\beta+e_{it}-e_{i,t-1}$.
+
+::: {#prp-differences2}
+## Écarts ou différences
+
+Avec deux dates, l'estimateur intra et l'estimateur en différences (sans constante) sont **égaux**. Avec plus de deux dates, ils diffèrent en général, mais tous deux sont sans biais sous l'exogénéité stricte.
+:::
+
+::: {.proof}
+Avec $T=2$, $\tilde x_{i2}=-\tilde x_{i1}=\frac12\Delta x_i$, et de même pour $y$. Donc $\sum_t\tilde x_{it}\tilde y_{it}=\frac12\Delta x_i\Delta y_i$ : le facteur $\frac12$ s'élimine. Le second point se prouve comme au [théorème @thm-intra2].
+:::
+
+La conséquence est précieuse : si les deux donnent des résultats **très différents**, quelque chose ne va pas dans le modèle.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/routes.csv")
+ecart <- function(z, g) z - ave(z, g)                   # soustraire la moyenne du groupe
+intra <- function(y, x, g, pertes = length(unique(g))) {
+  b <- sum(x * y) / sum(x^2); u <- y - b * x; J <- length(unique(g)); N <- length(y)
+  c(pente = b, habituelle = sqrt(sum(u^2) / (N - pertes - 1) / sum(x^2)),
+    grappes = sqrt(sum(rowsum(x * u, g)^2) * J / (J - 1)) / sum(x^2))
+}
+m <- lm(deces ~ taxe, d); x0 <- d$taxe - mean(d$taxe); y0 <- d$deces - mean(d$deces)
+x1 <- ecart(d$taxe, d$etat); y1 <- ecart(d$deces, d$etat)
+# deux voies : on retire aussi la moyenne de chaque annee (panel equilibre)
+x2 <- ecart(x1, d$annee); y2 <- ecart(y1, d$annee)
+round(rbind("comparer les Etats" = intra(y0, x0, d$etat, 1),
+            "effets fixes d'Etat" = intra(y1, x1, d$etat),
+            "Etats et annees" = intra(y2, x2, d$etat, 48 + 6)), 2)
+coef(lm(deces ~ taxe + factor(etat), d))["taxe"]     # la meme chose, par indicatrices
+# differences sur 1, 2, ..., 6 ans
+differences <- function(k) {
+  a <- d[d$annee <= 1988 - k, ]; b <- d[d$annee >= 1982 + k, ]     # meme ordre des Etats
+  coef(lm(I(b$deces - a$deces) ~ I(b$taxe - a$taxe)))[2] }
+r <- sapply(1:6, differences); names(r) <- paste(1:6, "an(s)"); round(r, 2)
+#>                     pente habituelle grappes
+#> comparer les Etats   0.36       0.06    0.12
+#> effets fixes d'Etat -0.66       0.19    0.29
+#> Etats et annees     -0.64       0.20    0.35
+#>       taxe
+#> -0.6559173
+#> 1 an(s) 2 an(s) 3 an(s) 4 an(s) 5 an(s) 6 an(s)
+#>    0.01   -0.24   -0.62   -0.85   -0.96   -1.04
+```
+
+Les effets fixes retournent bien le signe : $-0{,}66$. L'erreur type par grappes est de $0{,}29$ : le résultat est significatif à 5 %, sans plus. Et les différences racontent une histoire plus trouble : **rien** sur un an, $-1{,}04$ sur six ans. L'effet est-il lent ? La mesure annuelle est-elle bruitée ? D'autres choses ont-elles bougé pendant ces six ans ? Le modèle simple, lui, prévoyait six fois le même nombre.
+
+## Où est l'information ? {#sec-poids2}
+
+::: {#prp-poids2}
+## Une moyenne de pentes
+
+Avec une variable, $\hat\beta_D=\sum_iw_i\,b_i$, où $b_i$ est la pente calculée sur le seul individu $i$, et
+$$w_i=\frac{\sum_t(x_{it}-\bar x_i)^2}{\sum_k\sum_t(x_{kt}-\bar x_k)^2}.$$
+:::
+
+::: {.proof}
+Au numérateur de $\hat\beta_D$, $\sum_t\tilde x_{it}\tilde y_{it}=b_i\sum_t\tilde x_{it}^2$.
+:::
+
+Un individu dont $x$ ne bouge pas a un poids **nul**. Il ne dit rien. Et quelques individus qui bougent beaucoup peuvent faire tout le résultat.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/routes.csv"); etats <- sort(unique(d$etat))
+x <- d$taxe - ave(d$taxe, d$etat); y <- d$deces - ave(d$deces, d$etat)
+round(100 * sum(x^2) / sum((d$taxe - mean(d$taxe))^2), 1)   # % dans les Etats
+w <- tapply(x^2, d$etat, sum); b <- tapply(x * y, d$etat, sum) / w; w <- w / sum(w)
+o <- order(-w)[1:6]
+round(rbind(poids = w[o], pente = b[o]), 2)
+sans <- function(e) { k <- !d$etat %in% e; sum((x * y)[k]) / sum(x[k]^2) }
+round(c(tous = sum(w * b), sans_ga = sans("ga"), sans_ut = sans("ut"),
+        sans_les_deux = sans(c("ga", "ut"))), 2)
+range(round(sapply(etats, sans), 2))   # en retirant un Etat a la fois
+#> [1] 1.3
+#>          ga    ut    sc    al    nc    nh
+#> poids  0.20  0.20  0.12  0.06  0.06  0.05
+#> pente -0.82 -0.01 -2.05 -0.52 -1.53 -0.12
+#>          tous       sans_ga       sans_ut sans_les_deux
+#>         -0.66         -0.61         -0.81         -0.81
+#> [1] -0.81 -0.47
+```
+
+Seulement $1{,}3\,\%$ de la variation de la taxe se trouve **dans** les États. Tout le reste, 98,7 %, on l'a jeté. Et deux États, la Géorgie et l'Utah, pèsent 40 % du résultat. Le signe résiste quand on les retire ; c'est rassurant. Mais il faut le vérifier, et le dire.
+
+::: {.attention titre="ce que les effets fixes effacent avec le reste"}
+Une variable qui ne change jamais, comme le sexe, le diplôme d'un adulte ou la distance à la mer, a un écart nul : son coefficient est impossible à estimer. Une variable qui change **peu** est presque dans le même cas. Le programme affiche alors un nombre, avec une grande marge d'erreur, porté par quelques individus.
+:::
+
+## Deux voies {#sec-voies2}
+
+Quelque chose a pu changer pour **tout le monde** à la fois : des voitures plus sûres, une crise, une loi fédérale. On ajoute un effet par date :
+$$y_{it}=x_{it}'\beta+c_i+d_t+e_{it}.$$
+
+::: {#thm-voies2}
+## Double écart, double différence
+
+1. Si le panel est équilibré, on estime $\beta$ en régressant $y$ sur $x$ après avoir remplacé chaque variable $z$ par $\ddot z_{it}=z_{it}-\bar z_{i\cdot}-\bar z_{\cdot t}+\bar z$.
+2. Avec deux groupes et deux dates, si seul le groupe 1 est traité, et seulement à la date 2,
+$$\hat\beta=(\bar y_{12}-\bar y_{11})-(\bar y_{22}-\bar y_{21}).$$
+:::
+
+::: {.proof}
+1\. $\ddot z$ est orthogonal à toutes les indicatrices d'individus et de dates, car ses sommes par ligne et par colonne sont nulles ; et $z-\ddot z$ en est une combinaison. $\ddot z$ est donc le reste de la projection sur ces indicatrices, et l'on applique Frisch et Waugh.
+
+2\. Le modèle a quatre moyennes et quatre coefficients : $c_1,c_2,d_2$ (avec $d_1=0$) et $\beta$. Il les reproduit exactement. $\bar y_{12}-\bar y_{11}=d_2+\beta$ et $\bar y_{22}-\bar y_{21}=d_2$.
+:::
+
+C'est la **double différence**. Le groupe non traité sert à mesurer ce qui serait arrivé de toute façon. L'hypothèse porte un nom : les **tendances parallèles**. Sans traitement, les deux groupes auraient évolué de la même quantité. On ne peut pas la prouver ; on peut regarder si c'était vrai **avant**.
+
+Si le panel n'est pas équilibré, la formule du double écart est fausse. On soustrait alors les moyennes par ligne, puis par colonne, et l'on recommence jusqu'à ce que rien ne bouge. C'est ainsi que l'on traite des millions de salariés et d'entreprises. Et c'est, à très peu près, la première étape d'un système de recommandation.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(3)
+U, F = 2000, 200                                    # spectateurs, films
+severite = rng.normal(0, 0.8, U); qualite = rng.normal(0, 0.5, F)
+# les spectateurs exigeants (severite < 0) vont surtout voir les bons films
+p = 0.10 / (1 + np.exp(4 * np.outer(severite, qualite)))
+u, f = np.nonzero(rng.random((U, F)) < p)
+note = 3 + severite[u] + qualite[f] + rng.normal(0, 0.7, len(u))
+
+moyenne = lambda z, g, n: np.bincount(g, z, n) / np.maximum(np.bincount(g, minlength=n), 1)
+brute = moyenne(note, f, F)
+a, b = np.zeros(U), np.zeros(F)
+for tour in range(200):                             # moyennes alternees
+    a = moyenne(note - b[f], u, U); nouveau = moyenne(note - a[u], f, F)
+    nouveau -= nouveau.mean(); ecart = np.abs(nouveau - b).max(); b = nouveau
+    if ecart < 1e-8: break
+print(len(u), "notes ;", tour + 1, "tours")
+for nom, z in [("note moyenne du film", brute), ("effet du film, deux voies", b)]:
+    pente = np.polyfit(qualite, z, 1)[0]
+    r = np.corrcoef(z, qualite)[0, 1]
+    print(f"{nom:27s} correlation avec la qualite {r:.2f}, pente {pente:.2f}")
+#> 19832 notes ; 16 tours
+#> note moyenne du film        correlation avec la qualite 0.71, pente 0.29
+#> effet du film, deux voies   correlation avec la qualite 0.99, pente 0.99
+```
+
+Les meilleurs films sont notés par les spectateurs les plus sévères : leur note moyenne est trop basse. En estimant ensemble un effet par film et un effet par spectateur, la corrélation avec la vraie qualité passe de $0{,}71$ à $0{,}99$, et les écarts entre films, écrasés par trois, retrouvent leur taille. Les systèmes du prix Netflix partaient d'une correction de ce genre [@koren2009].
+
+## Trois pièges {#sec-pieges2}
+
+### Le bruit de mesure {.unnumbered}
+
+::: {#prp-mesure2}
+## Les effets fixes grossissent l'erreur de mesure
+
+Soit $x_{it}=a_i+v_{it}$, où $a_i$ (variance $\sigma_a^2$) est stable et les $v_{it}$ (variance $\sigma_v^2$) indépendants. On n'observe que $x_{it}+m_{it}$, avec une erreur indépendante de variance $\sigma_m^2$. Même si $c_i$ n'est lié à rien, les pentes tendent vers
+$$\text{ordinaire : }\beta\,\frac{\sigma_a^2+\sigma_v^2}{\sigma_a^2+\sigma_v^2+\sigma_m^2},\qquad\text{intra : }\beta\,\frac{\sigma_v^2}{\sigma_v^2+\sigma_m^2}.$$
+:::
+
+::: {.proof}
+Dans les deux cas, l'erreur ajoute sa variance au dénominateur et rien au numérateur. En écarts, $a_i$ disparaît, et les variances de $v$ et de $m$ sont toutes deux multipliées par $\frac{T-1}T$, qui s'élimine.
+:::
+
+*À la main.* $\sigma_a^2=0{,}72$, $\sigma_v^2=0{,}18$, $\sigma_m^2=0{,}10$. La variable est bonne, fiable à 90 %. La pente ordinaire perd 10 %. La pente intra perd **36 %** : $\frac{0{,}18}{0{,}28}=0{,}64$. On a jeté le signal stable et gardé tout le bruit.
+
+Un effet qui diminue quand on ajoute des effets fixes n'est donc pas toujours un biais que l'on corrige. C'est parfois un biais que l'on crée.
+
+### Le passé {.unnumbered}
+
+Le chômage d'une région dépend de son chômage de l'an dernier. On veut $y_{it}=\rho\,y_{i,t-1}+c_i+e_{it}$. La variable de droite contient les aléas passés : l'exogénéité stricte est impossible.
+
+::: {#thm-nickell2}
+## Le biais de Nickell
+
+Pour $|\rho|<1$, quand le nombre d'individus tend vers l'infini et que $T$ reste fixé, l'estimateur intra de $\rho$ ne converge **pas** vers $\rho$. Son biais est d'environ $-\frac{1+\rho}{T-1}$ quand $T$ est assez grand *(admis)*.
+:::
+
+L'idée est simple. $\bar y_i$ contient $e_{it}$. Retrancher la moyenne met donc un peu de $e_{it}$, avec le signe moins, dans la variable de droite.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+rho, J = 0.8, 500
+
+def intra(T, essais=200):
+    r = []
+    for _ in range(essais):
+        c = rng.normal(size=J); y = np.empty((J, T + 51)); y[:, 0] = c / (1 - rho)
+        for t in range(1, T + 51):
+            y[:, t] = rho * y[:, t - 1] + c + rng.normal(size=J)
+        avant, apres = y[:, 50:-1], y[:, 51:]          # T dates utilisables
+        avant = avant - avant.mean(1, keepdims=True)
+        apres = apres - apres.mean(1, keepdims=True)
+        r.append((avant * apres).sum() / (avant ** 2).sum())
+    return np.mean(r)
+
+print("  T   vrai   intra   formule de Nickell")
+for T in (5, 10, 20, 40):
+    print(f"{T:3d}   {rho:.2f}   {intra(T):.2f}    {rho - (1 + rho) / (T - 1):.2f}")
+#>   T   vrai   intra   formule de Nickell
+#>   5   0.80   0.37    0.35
+#>  10   0.80   0.58    0.60
+#>  20   0.80   0.70    0.71
+#>  40   0.80   0.75    0.75
+```
+
+Avec cinq dates, on estime $0{,}37$ au lieu de $0{,}80$. Ajouter des individus n'y change rien. Il faut des dates, ou une autre méthode : utiliser les niveaux anciens comme instruments. Ce sera l'objet d'un volume ultérieur.
+
+### Le calendrier {.unnumbered}
+
+Des régions adoptent une réforme à des dates **différentes**. L'usage était de régresser $y$ sur une indicatrice « réforme en vigueur », avec deux voies. Or, si l'effet grandit avec le temps, cette régression peut donner un nombre **négatif** alors que tous les effets sont positifs. La raison : les régions déjà traitées servent de témoins aux suivantes, et leur propre progrès est compté à l'envers. L'[exercice @exr-calendrier2] en donne un exemple à six nombres. La solution : ne comparer qu'à des régions **pas encore traitées**.
+
+::: {.application titre="effacer l'invisible"}
+**En intelligence artificielle.** Un réseau qui apprend un vecteur par client, par produit ou par mot fait des effets fixes à plusieurs dimensions. Il hérite des mêmes limites : peu d'observations par entité donnent un effet très bruité, et une entité nouvelle n'a pas d'effet du tout. Le chapitre 5 répondra à ces deux points.
+
+**En économétrie.** Donnez toujours quatre choses : la pente sans effets fixes, la pente avec, la part de variation qui reste dans les individus, et les erreurs types par grappes d'individus [@arellano1987].
+
+**En Algérie.** Un panel de wilayas efface le relief, la distance à la mer, l'histoire. Mais le découpage a changé : 48 wilayas avant 2019, davantage ensuite. Sans une correspondance entre l'ancien et le nouveau découpage, l'« individu » n'est plus le même, et l'effet fixe n'est plus fixe.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Situation | Méthode |
+|:--|:--|
+| un caractère invisible et constant | écart à la moyenne de l'individu |
+| deux dates | différences : même résultat |
+| un choc commun à tous | effets de date en plus |
+| une réforme, un groupe témoin | double différence |
+| panel non équilibré, deux voies | moyennes alternées |
+| variable constante | effets fixes impossibles ; voir chapitre 3 |
+| $x$ mal mesuré | comparer plusieurs longueurs de différences |
+| $y$ dépend de son passé, $T$ petit | ne pas utiliser l'estimateur intra |
+| réformes à des dates différentes | comparer aux non encore traités |
+
+: {tbl-colwidths="[46,54]"}
+
+::: {.retenir titre="six réflexes"}
+**1.** Les effets fixes effacent ce qui est constant, et seulement cela. **2.** Ce qui varie dans le temps peut encore biaiser. **3.** Regarder quelle variation reste, et qui la porte. **4.** Écarts et différences doivent s'accorder. **5.** Moins d'effet n'est pas toujours moins de biais : penser à la mesure. **6.** Grappes par individu.
+:::
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+::: {#exr-entreprises2}
+## Deux entreprises
+
+Publicité $x$ et ventes $y$, trois ans. Entreprise 1 : $x=(2,4,6)$, $y=(20,21,25)$. Entreprise 2 : $x=(10,11,12)$, $y=(12,13,14)$.
+
+1. Calculer la pente intra.
+2. Quel est le poids de chaque entreprise ?
+3. Calculer les deux effets, et la pente entre les deux moyennes.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Écarts : $(-2,0,2)$ et $(-2,-1,3)$ pour la première, $\sum\tilde x\tilde y=10$ et $\sum\tilde x^2=8$ ; $(-1,0,1)$ et $(-1,0,1)$ pour la seconde, 2 et 2. Pente : $\frac{12}{10}=1{,}2$.
+2. $0{,}8$ et $0{,}2$. Pentes propres : $1{,}25$ et 1.
+3. $\hat c_1=22-1{,}2\times4=17{,}2$ ; $\hat c_2=13-1{,}2\times11=-0{,}2$. Entre les moyennes : $\frac{13-22}{11-4}=-1{,}29$.
+
+L'entreprise qui vend le moins est celle qui fait le plus de publicité. C'est peut-être justement pour cela.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-salaireminimum2}
+## Le salaire minimum
+
+En avril 1992, le New Jersey relève son salaire minimum. La Pennsylvanie voisine ne change rien. Card et Krueger mesurent l'emploi moyen par restaurant : New Jersey, $20{,}44$ avant et $21{,}03$ après ; Pennsylvanie, $23{,}33$ et $21{,}17$.
+
+1. Que conclurait-on en ne regardant que le New Jersey ? En ne regardant que l'après ?
+2. Calculer la double différence.
+3. Son erreur type est d'environ $1{,}36$. Conclure prudemment.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $+0{,}59$ : presque rien. $21{,}03-21{,}17=-0{,}14$ : rien non plus.
+2. $0{,}59-(-2{,}16)=2{,}75$ emplois de plus par restaurant.
+3. $t\approx2$. On ne voit aucune baisse de l'emploi ; la hausse est à la limite de la significativité, et repose sur les tendances parallèles.
+
+Tout vient de la baisse en Pennsylvanie. Le résultat a été longuement discuté : le témoin compte autant que le groupe étudié.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-degres2}
+## Corriger les degrés de liberté
+
+Un étudiant calcule les écarts à la moyenne pour 200 ménages suivis 3 ans, puis lance une régression ordinaire avec 4 variables. Le programme affiche une erreur type de $0{,}10$ et $t=2{,}2$.
+
+1. Combien de degrés de liberté le programme utilise-t-il ? Combien y en a-t-il ?
+2. Corriger l'erreur type et $t$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $600-4=596$ (ou 595 avec une constante). En réalité $600-200-4=396$.
+2. $0{,}10\times\sqrt{\frac{596}{396}}=0{,}123$, et $t=1{,}79$.
+
+L'effet n'est plus significatif à 5 %. Et il faudrait encore des grappes par ménage.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bruit2}
+## Signal et bruit
+
+Les heures travaillées ont une variance totale de 100, dont 80 entre les personnes. L'erreur de déclaration a une variance de 15. Le vrai effet est $\beta=2$, et $c_i$ n'est lié à rien.
+
+1. Vers quoi tendent la pente ordinaire et la pente intra ?
+2. Un auteur voit la pente passer de $1{,}74$ à $1{,}14$ et écrit : « les effets fixes corrigent un biais de sélection de 34 % ». Critiquer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2\times\frac{100}{115}=1{,}74$ et $2\times\frac{20}{35}=1{,}14$.
+2. Ici il n'y a **aucune** sélection. C'est la pente intra qui est la plus fausse.
+
+Il faudrait une seconde mesure des heures, par exemple auprès de l'employeur.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-persistance2}
+## La persistance du chômage
+
+On suit 58 régions pendant 12 ans. L'estimateur intra donne $\hat\rho=0{,}62$.
+
+1. Résoudre $\hat\rho=\rho-\frac{1+\rho}{T-1}$ avec $T=11$ dates utilisables.
+2. Combien de temps met un choc à diminuer de moitié, avec les deux valeurs ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\rho=\frac{\hat\rho+0{,}1}{0{,}9}=0{,}80$.
+2. $\frac{\ln0{,}5}{\ln0{,}62}=1{,}4$ an, contre $\frac{\ln0{,}5}{\ln0{,}80}=3{,}1$ ans.
+
+Le biais ferait croire à un chômage qui se résorbe deux fois plus vite.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-tout2}
+## « Nous contrôlons tout »
+
+« Nos effets fixes par élève contrôlent toutes les différences entre élèves. L'effet du soutien scolaire que nous trouvons est donc causal. »
+
+1. Qu'est-ce qui est vrai dans cette phrase ?
+2. Donner une raison pour laquelle un élève prend du soutien **cette année-là**.
+3. Dans quel sens cela biaise-t-il l'effet ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les différences **constantes** sont effacées : famille, aptitudes stables, école.
+2. Il vient de vivre une mauvaise année.
+3. Les notes remontent souvent d'elles-mêmes après une mauvaise année : l'effet est surestimé. Si au contraire la difficulté dure, il est sous-estimé.
+
+« Pourquoi $x$ a-t-il changé ? » est la question à poser devant tout effet fixe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-diplome2}
+## Le diplôme qui disparaît
+
+Un étudiant estime le rendement du diplôme avec un panel de 3 000 salariés adultes et des effets fixes. Le programme supprime la variable « diplôme ». Il change de programme ; le second donne un coefficient de $0{,}21$, avec une erreur type de $0{,}18$.
+
+1. Pourquoi le premier supprime-t-il la variable ?
+2. D'où peut venir le coefficient du second ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le diplôme d'un adulte ne change presque jamais.
+2. De quelques personnes dont le diplôme déclaré change : reprises d'études, ou erreurs de saisie.
+3. Renoncer aux effets fixes pour cette question. Il faut une autre source de variation, comme une réforme de l'école.
+
+Un nombre affiché n'est pas une information. Il faut regarder qui l'a produit.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-r22}
+## Un $R^2$ de 0,90
+
+« Avec des effets fixes par État, notre modèle de mortalité routière explique 90 % de la variance. »
+
+1. Avec les effets d'État seuls, sans aucune variable, le $R^2$ est déjà de $0{,}90$. Que faut-il en penser ?
+2. Quel $R^2$ faut-il publier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le modèle dit surtout que les États sont différents, et le restent. Ce n'est pas une explication.
+2. Le $R^2$ **intra** : celui de la régression sur les écarts. Pour la taxe seule, il vaut $0{,}04$.
+
+La taxe explique 4 % de ce qui bouge dans les États. C'est honnête, et cela n'empêche pas l'effet d'être utile.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-efficacite2] | Variances | Écarts ou différences : lequel est précis ? |
+| [-@exr-effets2] | Variance d'une moyenne | Les $\hat c_i$ sont bruités |
+| [-@exr-calendrier2] | Double écart | Trois effets positifs, une estimation négative |
+| [-@exr-nickell2] | Covariance | Le biais de Nickell avec deux dates |
+| [-@exr-tendance2] | Doubles différences | Effacer une tendance propre |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-efficacite2}
+## Écarts ou différences ?
+
+Une variable, trois dates, $x_i=(0,0,1)$ pour chacun des $J$ individus, et des $e_{it}$ indépendants de variance $\sigma^2$.
+
+1. Calculer la variance de l'estimateur intra.
+2. Calculer celle de l'estimateur en différences.
+3. Que se passe-t-il si $e_{it}$ est une marche au hasard ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_t\tilde x_{it}^2=\frac23$ : $\frac{3\sigma^2}{2J}$.
+2. $\Delta x=(0,1)$ : l'estimateur est la moyenne des $y_{i3}-y_{i2}$, de variance $\frac{2\sigma^2}J$. Il ignore la première date.
+3. Les différences sont alors indépendantes, et c'est l'estimateur en différences qui est le meilleur.
+
+Tout dépend donc de la mémoire de l'aléa. C'est le sujet du chapitre 6.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-effets2}
+## Les effets estimés sont bruités
+
+On connaît $\beta$. On pose $\hat c_i=\bar y_i-\bar x_i'\beta$.
+
+1. Quelle est sa variance à $c_i$ fixé ? Tend-elle vers 0 quand $J\to\infty$ ?
+2. Montrer que la variance **entre** les $\hat c_i$ dépasse celle des $c_i$ de $\frac{\sigma^2}T$ en moyenne.
+3. On classe 300 professeurs selon $\hat c_i$, avec une classe par professeur. Que penser du premier et du dernier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\sigma^2}T$. Non : seul $T$ compte.
+2. $\hat c_i=c_i+\bar e_i$, deux termes indépendants.
+3. Les extrêmes doivent beaucoup au hasard.
+
+Il faut rapprocher chaque effet de la moyenne. Ce sera la prédiction des effets aléatoires, au chapitre 5.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-calendrier2}
+## Six nombres
+
+La région A est traitée à partir de la date 2, la région B à partir de la date 3. Sans traitement, tout vaudrait 0. Les effets sont positifs et grandissent : $y_A=(0,1,4)$ et $y_B=(0,0,1)$.
+
+1. Écrire l'indicatrice $D$ et calculer son double écart $\ddot D$.
+2. Calculer $\hat\beta=\big(\sum\ddot Dy\big)\big/\big(\sum\ddot D^2\big)$.
+3. Expliquer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $D_A=(0,1,1)$ et $D_B=(0,0,1)$. $\ddot D_A=\left(-\frac16,\frac13,-\frac16\right)$ et $\ddot D_B=\left(\frac16,-\frac13,\frac16\right)$.
+2. $\sum\ddot D^2=\frac13$ ; $\sum\ddot Dy=\frac13-\frac46+\frac16=-\frac16$. Donc $\hat\beta=-\frac12$.
+3. A est traitée à la date 3, et pourtant son poids est **négatif** : elle sert de témoin à B. Son progrès de 1 à 4 est retranché.
+
+Les trois effets sont $1$, $4$ et $1$. La régression annonce $-0{,}5$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nickell2}
+## Nickell, avec deux dates
+
+$y_{it}=\rho\,y_{i,t-1}+c_i+e_{it}$, processus stationnaire, $\mathrm{Var}(e)=\sigma^2$. On observe $y_0,y_1,y_2$, et l'on régresse $\Delta y_2$ sur $\Delta y_1$.
+
+1. Montrer que $\mathrm{Cov}(\Delta y_1,\Delta e_2)=-\sigma^2$.
+2. Montrer que $\mathrm{Var}(\Delta y_1)=\frac{2\sigma^2}{1+\rho}$.
+3. En déduire la limite de l'estimateur.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\Delta y_1$ contient $e_1$, et $\Delta e_2=e_2-e_1$.
+2. Sans son niveau moyen, $y$ est un AR(1) de variance $\gamma_0=\frac{\sigma^2}{1-\rho^2}$, et $\mathrm{Var}(\Delta y)=2\gamma_0(1-\rho)$.
+3. $\rho-\frac{1+\rho}2=\frac{\rho-1}2$. Pour $\rho=0{,}8$, on trouve $-0{,}1$.
+
+Une série très persistante semble osciller. La formule approchée du cours, avec $T=2$, donnerait un biais deux fois trop grand.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tendance2}
+## Chacun sa pente
+
+$y_{it}=\beta x_{it}+c_i+g_i\,t+e_{it}$ : chaque individu a aussi sa propre tendance.
+
+1. Quelle opération efface $c_i$ et $g_i$ ?
+2. Combien de dates faut-il au minimum ?
+3. Que devient la variance de l'aléa, si les $e_{it}$ sont indépendants ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Différencier deux fois : $\Delta^2y_{it}=\beta\,\Delta^2x_{it}+\Delta^2e_{it}$. Ou régresser chaque variable sur une droite, individu par individu, et garder les restes.
+2. Trois.
+3. $1+4+1=6$ fois $\sigma^2$.
+
+Plus on efface, moins il reste de signal. Il faut s'arrêter à temps.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Les effets fixes éliminent tous les biais de variable oubliée.
+2. Écarts à la moyenne et indicatrices individuelles donnent la même pente.
+3. Un individu dont $x$ ne change pas compte autant que les autres.
+4. Avec deux dates, écarts et différences coïncident.
+5. Les effets fixes réduisent toujours l'effet de l'erreur de mesure.
+6. Le biais de Nickell disparaît avec beaucoup d'individus.
+7. La double différence suppose les tendances parallèles.
+8. On peut estimer l'effet du sexe avec des effets fixes individuels.
+
+**Corrigé.** 1. Faux : seulement ce qui est constant. 2. Vrai. 3. Faux : son poids est nul. 4. Vrai. 5. Faux : ils l'aggravent. 6. Faux : il faut des dates. 7. Vrai. 8. Faux : il ne change pas.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Trois magasins, deux dates. Prix $x$ : $(10,12)$, $(20,20)$, $(15,19)$. Ventes $y$ : $(50,47)$, $(80,82)$, $(60,54)$.
+
+1. Calculer la pente par effets fixes de magasin. (7 points)
+2. Quel magasin ne compte pas ? À quoi peut-il servir ? (6 points)
+3. Ajouter un effet de date : régresser $\Delta y$ sur $\Delta x$ avec une constante. Comparer. (7 points)
+
+**Corrigé.** 1. $\Delta x=(2,0,4)$, $\Delta y=(-3,2,-6)$ : $\frac{-6-24}{4+16}=-1{,}5$. 2. Le deuxième. Son prix n'a pas bougé : il mesure l'évolution commune, $+2$. 3. Moyennes 2 et $-2{,}33$ ; $\frac{(2)(-3{,}67)}{8}+\frac{(-2)(4{,}33)}8=-2$. La hausse générale des ventes cachait une partie de l'effet du prix.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que l'estimateur intra est celui de la régression avec une indicatrice par individu. (4 points)
+2. Démontrer qu'avec deux dates il coïncide avec l'estimateur en différences. (4 points)
+
+**Exercice 2 (6 points).** Une wilaya construit une voie rapide ; sa voisine, non. Le revenu moyen passe de 40 à 52 (milliers de dinars) dans la première, de 38 à 45 dans la seconde.
+
+1. Calculer la double différence. (2 points)
+2. Trois ans plus tôt, les revenus étaient de 34 et 37. Que devient la confiance dans le résultat ? Proposer une correction. (4 points)
+
+**Exercice 3 (6 points).** On estime l'effet des engrais sur la récolte : pente ordinaire $0{,}50$ ; effets fixes $0{,}20$. La variable « engrais » est déclarée de mémoire.
+
+1. Donner deux explications opposées de cette baisse. (3 points)
+2. Quel calcul simple aiderait à choisir ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-intra2] et [proposition @prp-differences2].
+
+*Exercice 2.* 1. $12-7=5$. 2. Avant, la première progressait déjà de 6 et la seconde de 1 : les tendances n'étaient pas parallèles. En retranchant cet écart de 5, si les deux périodes ont la même longueur, l'effet tombe à $5-5=0$.
+
+*Exercice 3.* 1. Les bons fermiers utilisent plus d'engrais (la pente ordinaire est trop forte) ; ou l'erreur de déclaration écrase la pente intra (elle est trop faible). 2. Comparer des différences courtes et longues : si la pente remonte nettement avec la longueur, l'erreur de mesure est probable. Une seconde source sur l'engrais vaudrait mieux.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le syndicat augmente-t-il les salaires ? {.unnumbered}
+
+On suit 595 salariés américains de 1976 à 1982 [@cornwellrupert1988 ; données de @aer_fatalities]. La variable expliquée est le logarithme du salaire. À autres caractéristiques observées égales, les syndiqués gagnent 12 % de plus.
+
+1. Donner deux raisons invisibles pour lesquelles un salarié mieux payé serait plus souvent syndiqué, et une raison contraire.
+2. Avec des effets fixes individuels, quels salariés donnent l'information ?
+3. Le programme ci-dessous donne la pente des deux façons. Commenter.
+4. Que deviennent les coefficients du diplôme et du sexe ?
+5. Comparer l'évolution du salaire de ceux qui entrent dans un syndicat, de ceux qui en sortent, et des autres. Que prévoirait le modèle à effets fixes ?
+6. Le statut syndical est déclaré, avec quelques erreurs. Pourquoi est-ce grave ici ?
+7. Un salarié change souvent de statut en changeant d'emploi. Quelle hypothèse est menacée ?
+8. Rédiger la conclusion en trois phrases.
+
+**Corrigé.**
+
+1. Les grandes entreprises, ou les métiers qualifiés, paient mieux et sont plus syndiquées. En sens contraire, les salariés les plus sûrs d'eux négocient seuls.
+2. Ceux qui changent de statut : 86 sur 595.
+3. L'avantage passe de $0{,}12$ à $0{,}03$, avec une erreur type de $0{,}025$ : il n'est plus significatif. L'intervalle va de $-0{,}02$ à $+0{,}08$ : il n'est pas prouvé nul non plus.
+4. Ils disparaissent : ils ne changent pas dans le temps.
+5. Le modèle prévoit $+\beta$ à l'entrée et $-\beta$ à la sortie, en plus de la hausse commune. On observe $0{,}102$, $0{,}072$ et $0{,}096$ : un écart de $+0{,}006$ et de $-0{,}024$. Les signes sont ceux du modèle, mais les erreurs types ($0{,}023$ et $0{,}029$) sont aussi grandes que les écarts.
+6. Peu de gens changent vraiment. Quelques fausses déclarations peuvent former une bonne part des « changements », et l'effet est écrasé vers 0.
+7. L'exogénéité stricte : le nouvel emploi change aussi le salaire pour d'autres raisons.
+8. *Les syndiqués de cet échantillon gagnent environ 12 % de plus que des salariés comparables. En suivant les mêmes personnes, l'écart tombe à 3 % et n'est plus significatif. Une partie de l'écart initial tient sans doute aux personnes et aux entreprises, mais les changements de statut sont trop rares, et trop mal mesurés, pour conclure à l'absence d'effet.*
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+p <- read.csv("donnees/salaires_panel.csv"); p <- p[order(p$id, p$annee), ]
+montrer <- function(m, noms) {                      # pentes et erreurs types par grappes
+  X <- model.matrix(m); A <- solve(crossprod(X)); S <- rowsum(X * resid(m), p$id)
+  v <- diag(A %*% crossprod(S) %*% A) * nrow(S) / (nrow(S) - 1)
+  round(cbind(estimation = coef(m), grappes = sqrt(v))[noms, ], 3)
+}
+m <- lm(lsal ~ syndicat + exper + I(exper^2) + semaines + etudes + marie + femme + ouvrier +
+          factor(annee), p)
+montrer(m, c("syndicat", "etudes", "femme", "marie", "ouvrier"))
+# effets fixes : ecarts a la moyenne de chaque personne (l'experience suit les annees)
+z <- p; z$exper2 <- p$exper^2; z$id <- z$annee <- NULL
+for (a in 1977:1982) z[[paste0("a", a)]] <- 1 * (p$annee == a)
+z <- as.data.frame(lapply(z, function(v) v - ave(v, p$id)))
+c(etudes = max(abs(z$etudes)), femme = max(abs(z$femme)))
+f <- lm(lsal ~ 0 + syndicat + exper2 + semaines + marie + ouvrier +
+          a1977 + a1978 + a1979 + a1980 + a1981 + a1982, z)
+montrer(f, c("syndicat", "marie", "ouvrier"))
+part <- tapply(p$syndicat, p$id, mean)
+c(changent = sum(part > 0 & part < 1), total = length(part))
+dl <- ave(p$lsal, p$id, FUN = function(v) c(NA, diff(v)))
+ds <- ave(p$syndicat, p$id, FUN = function(v) c(NA, diff(v)))
+r <- sapply(split(dl[!is.na(ds)], ds[!is.na(ds)]),
+  function(v) c(hausse = mean(v), erreur_type = sd(v) / sqrt(length(v)), n = length(v)))
+colnames(r) <- c("sort", "ne change pas", "entre"); round(r, 3)
+#>          estimation grappes
+#> syndicat      0.121   0.025
+#> etudes        0.060   0.006
+#> femme        -0.365   0.050
+#> marie         0.082   0.044
+#> ouvrier      -0.161   0.029
+#> etudes  femme
+#>      0      0
+#>          estimation grappes
+#> syndicat      0.030   0.025
+#> marie        -0.031   0.027
+#> ouvrier      -0.020   0.019
+#> changent    total
+#>       86      595
+#>               sort ne change pas  entre
+#> hausse       0.072         0.096  0.102
+#> erreur_type  0.029         0.003  0.023
+#> n           73.000      3421.000 76.000
+```
