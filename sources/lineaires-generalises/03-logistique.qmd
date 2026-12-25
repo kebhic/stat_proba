@@ -1,0 +1,768 @@
+# Régression logistique {#sec-logit}
+
+En 1990, la Réserve fédérale de Boston réunit des dossiers de prêt immobilier [@munnell1996]. *Statistique inférentielle II* en a examiné 2 380 [@aer]. Les demandeurs noirs sont refusés dans 28 % des cas, les blancs dans 9 %. L'écart est de **19 points**.
+
+Une banque répondra : « leurs dossiers sont différents ». C'est vrai. En moyenne, ils ont plus de retards de paiement, plus de faillites, et ils empruntent une plus grande part du prix. La vraie question est donc : **à dossier égal**, l'écart disparaît-il ?
+
+Il faut tenir compte de plusieurs variables à la fois. C'est un travail pour la régression. Mais la réponse est oui ou non. Sur ces données, la droite prévoit une probabilité **négative** pour 234 demandeurs, et de **123 %** pour un autre.
+
+::: {#fig-prets}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=17mm},sobre,width=.5\linewidth,height=62mm]
+\nextgroupplot[xmin=0,xmax=1.02,ymin=-.12,ymax=1.05,xtick={0,.2,.4,.6,.8,1},ytick={0,.25,.5,.75,1},xlabel={dette / revenu},ylabel={probabilité de refus}]
+\addplot[encre,line width=.6pt,domain=0:1.02,samples=2]{0};
+\addplot[gray,line width=1pt,domain=0:1.02,samples=2]{-.0799+.6035*x};
+\addplot[bleu,line width=1.6pt,domain=0:1.02,samples=60]{1/(1+exp(4.0284-5.8845*x))};
+\addplot[only marks,mark=*,mark size=2pt,orange2]coordinates{(.157,.117)(.265,.077)(.329,.077)(.374,.117)(.423,.278)(.475,.364)(.548,.48)(.915,.625)};
+\node[font=\sffamily\footnotesize,text=gray,anchor=north west]at(axis cs:.7,.33){droite};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=east]at(axis cs:.78,.72){logit};
+\nextgroupplot[xmin=-5,xmax=4,ymin=0,ymax=1.05,xtick={-4,-2,0,2,4},ytick={0,.25,.5,.75,1},xlabel={risque du dossier},ylabel={probabilité de refus}]
+\addplot[bleu,line width=1.6pt,domain=-5:4,samples=70]{1/(1+exp(-x))};
+\addplot[orange2,line width=1.6pt,domain=-5:4,samples=70]{1/(1+exp(-x-.7209))};
+\draw[encre,line width=1pt,<->](axis cs:-3.5,.029)--(axis cs:-3.5,.06);
+\draw[encre,line width=1pt,<->](axis cs:-.36,.411)--(axis cs:-.36,.589);
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:-3.5,.09){3 points};
+\node[font=\sffamily\footnotesize,anchor=east]at(axis cs:-.8,.6){18 points};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=west]at(axis cs:.9,.62){blanc};
+\node[font=\sffamily\footnotesize,text=orange2,anchor=east]at(axis cs:.8,.86){noir};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+À gauche : taux de refus par classe d'endettement, droite et courbe logistique. À droite : le même coefficient, $0{,}72$, donne un écart de 3 points pour un bon dossier et de 18 points pour un dossier fragile.
+:::
+
+Le modèle logit répond : le coefficient vaut $0{,}72$. Et là, une nouvelle difficulté commence. **Que veut dire 0,72 ?** Ce n'est pas un nombre de points. Ce n'est pas un pourcentage. Regardez à droite : le même coefficient peut faire 3 points, ou 18. Beaucoup d'articles se trompent ici. Ce chapitre apprend à estimer le modèle, mais surtout à le **lire**.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La cote}\\compter autrement};
+\node[b](s) at (0,0){\textbf{Le modèle}\\une droite pour le logit};
+\node[b](r) at (5,0){\textbf{Rapport de cotes}\\constant, mais trompeur};
+\node[b](m) at (5,-2.2){\textbf{Effet marginal}\\en points, par dossier};
+\node[b](p) at (0,-2.2){\textbf{Comparer}\\le piège des coefficients};
+\node[b](t) at (-5,-2.2){\textbf{Rééchantillonner}\\seule la constante bouge};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Estimer est facile ; lire demande plus de soin.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="une courbe pour les peuples, puis pour les choix"}
+**1838.** Pierre-François Verhulst cherche une loi pour la population de la Belgique. Il trouve une courbe en S, et l'appelle « logistique » en 1845.
+
+**1920.** Raymond Pearl et Lowell Reed la retrouvent, sans connaître Verhulst.
+
+**1944.** Joseph Berkson s'en sert pour des réponses oui ou non. Il invente le mot **logit**, sur le modèle de « probit » [@berkson1944; @cramer2002].
+
+**1979.** Ross Prentice et Ronald Pyke montrent qu'on peut choisir l'échantillon **selon la réponse** [@prenticepyke1979].
+
+**2010.** Carina Mood résume les erreurs de lecture les plus fréquentes, dans un article cité des milliers de fois [@mood2010].
+:::
+
+```{=latex}
+\begin{portrait}{une constitution pour le pape}{PV}{\textbf{Pierre-François Verhulst}\\1804–1849\\[3pt]Bruxelles, Gand, Rome}\tcblower
+```
+
+Élève de Quetelet, Verhulst est très grand, souvent malade, et deux fois premier prix de poésie latine. En 1830, il part soigner ses poumons à Rome. Il y écrit… un projet de constitution pour les États du pape. Les cardinaux n'apprécient pas. On lui ordonne de partir ; il se barricade d'abord dans son appartement. Rentré à Bruxelles, il enseigne, et étudie la population. Malthus la voyait grandir sans frein. Verhulst ajoute un frein, qui augmente avec la foule. Il annonce pour la Belgique un maximum de $9{,}4$ millions d'habitants. Quetelet lui-même n'aime guère ce travail, et la courbe est oubliée pendant soixante-dix ans [@mactutor_verhulst].
+
+**Dans ce chapitre.** Sa courbe en S, devenue le modèle le plus utilisé du monde pour les réponses oui ou non.
+
+```{=latex}
+\end{portrait}
+```
+
+## La cote {#sec-cote}
+
+::: {#def-cote}
+## Cote et logit
+
+La **cote** d'un événement de probabilité $p$ est $\frac p{1-p}$. Son **logit** est $\ln\frac p{1-p}$.
+:::
+
+Un parieur dit « 3 contre 1 ». Il veut dire : probabilité $\frac34$, cote $3$.
+
+| $p$ | 0,01 | 0,10 | 0,25 | 0,50 | 0,75 | 0,90 | 0,99 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| cote | 0,010 | 0,11 | 0,33 | 1 | 3 | 9 | 99 |
+| logit | −4,60 | −2,20 | −1,10 | 0 | 1,10 | 2,20 | 4,60 |
+
+: {tbl-colwidths="[16,12,12,12,12,12,12,12]"}
+
+Une probabilité est coincée entre 0 et 1. Une cote va de 0 à l'infini. Un logit prend **toutes** les valeurs : on peut lui donner une droite. Dernier avantage : changer « oui » en « non » change seulement le signe.
+
+Si $p$ est petit, la cote et la probabilité sont presque égales. Sinon, elles n'ont rien à voir. Toute la suite est dans cette phrase.
+
+::: {#thm-deuxdeux}
+## Le tableau à quatre cases
+
+| | Oui | Non |
+|:--|:-:|:-:|
+| groupe 1 | $a$ | $b$ |
+| groupe 0 | $c$ | $d$ |
+
+Dans le modèle $\ln\frac p{1-p}=\beta_0+\beta_1x$ avec $x=0$ ou $1$,
+$$\hat\beta_1=\ln\frac{ad}{bc},\qquad\text{erreur-type}\approx\sqrt{\frac1a+\frac1b+\frac1c+\frac1d}.$$
+:::
+
+::: {.proof}
+Deux coefficients pour deux groupes : le modèle retrouve les deux proportions. Donc $\hat\beta_0=\ln\frac cd$, $\hat\beta_0+\hat\beta_1=\ln\frac ab$, et l'on soustrait. Au chapitre 2, l'erreur-type valait $\sqrt{\frac1{w_1}+\frac1{w_0}}$, avec $w_1=n_1\hat p_1(1-\hat p_1)=\frac{ab}{a+b}$. Or $\frac{a+b}{ab}=\frac1a+\frac1b$. De même pour l'autre groupe.
+:::
+
+*À la main.*
+
+| | Refusés | Acceptés | Part refusée | Cote |
+|:--|:-:|:-:|:-:|:-:|
+| noirs | 96 | 243 | 0,283 | 0,395 |
+| blancs | 189 | 1 852 | 0,093 | 0,102 |
+
+: {tbl-colwidths="[20,20,20,20,20]"}
+
+Le rapport de cotes est $\frac{96\times1852}{243\times189}=3{,}87$. Donc $\hat\beta_1=\ln3{,}87=1{,}354$. L'erreur-type est $\sqrt{\frac1{96}+\frac1{243}+\frac1{189}+\frac1{1852}}=0{,}143$, et $z=9{,}5$. Intervalle à 95 % : $e^{1{,}354\pm0{,}280}=[2{,}9\,;5{,}1]$.
+
+::: {.attention titre="trois nombres pour un seul fait"}
+L'écart est de 19 **points**. Le taux de refus est multiplié par **3,1**. La cote est multipliée par **3,9**. Les trois sont justes. Mais « 3,9 fois plus de risque d'être refusé » est **faux** : c'est la cote, pas le risque. Un rapport de cotes est toujours plus loin de 1 que le rapport des risques.
+:::
+
+## Le modèle {#sec-modele3}
+
+::: {#def-logistique}
+## Régression logistique
+
+$$\ln\frac{p_i}{1-p_i}=x_i'\beta\qquad\Longleftrightarrow\qquad p_i=\Lambda(x_i'\beta),\quad\Lambda(t)=\frac{e^t}{1+e^t}.$$
+:::
+
+C'est le modèle linéaire généralisé de Bernoulli, avec son lien canonique. Tout est prêt : le chapitre 1 donne l'équation, $\sum(y_i-\hat p_i)x_i=0$ ; le chapitre 2 donne l'algorithme et les erreurs-types.
+
+::: {#prp-rc}
+## Lire un coefficient
+
+Quand $x_j$ augmente de 1, les autres variables étant fixées, la cote est multipliée par $e^{\beta_j}$. Ce rapport est **le même pour tous**.
+:::
+
+::: {.proof}
+$\frac p{1-p}=e^{x'\beta}$. Ajouter 1 à $x_j$ multiplie cette exponentielle par $e^{\beta_j}$.
+:::
+
+Voici le modèle des prêts, avec cinq variables :
+
+| Variable | $\hat\beta$ | Erreur-type | $e^{\hat\beta}$ |
+|:--|:-:|:-:|:-:|
+| noir | 0,721 | 0,163 | 2,06 |
+| dette / revenu | 4,809 | 0,764 | |
+| historique (de 1, bon, à 6) | 0,271 | 0,037 | 1,31 |
+| prêt / valeur du bien | 2,441 | 0,461 | |
+| faillite | 1,243 | 0,193 | 3,47 |
+| constante | −6,562 | 0,472 | |
+
+: {tbl-colwidths="[40,20,20,20]"}
+
+La dette est une proportion : « +1 » signifie 100 points de revenu en plus. Cela n'a pas de sens. On prend une unité utile : 10 points de plus multiplient la cote par $e^{0{,}481}=1{,}62$.
+
+À dossier égal, la cote d'un refus est **deux fois** plus grande pour un demandeur noir. Mais combien de refus en plus, sur cent demandes ?
+
+## L'effet en points {#sec-marginal}
+
+::: {#prp-marginal}
+## Effet marginal
+
+$$\frac{\partial p}{\partial x_j}=\beta_j\,p\,(1-p).$$
+Il a le signe de $\beta_j$. Il dépend de $p$, et vaut au plus $\frac{\beta_j}4$.
+:::
+
+::: {.proof}
+$\Lambda'(t)=\frac{e^t}{(1+e^t)^2}=\Lambda(t)\,(1-\Lambda(t))$, et $p(1-p)\le\frac14$.
+:::
+
+Pour une variable 0 ou 1, on ne dérive pas : on calcule **deux probabilités**, et l'on soustrait.
+
+*À la main.* Deux dossiers.
+
+**Le bon dossier** : dette de 33 %, historique 1, prêt à 80 % de la valeur, pas de faillite. Le logit pour un demandeur blanc est
+$$-6{,}562+4{,}809\times0{,}33+0{,}271+2{,}441\times0{,}80=-2{,}75.$$
+
+**Le mauvais dossier** : le même, avec un historique de 6 et une faillite. On ajoute $5\times0{,}271+1{,}243$ : le logit vaut $-0{,}15$.
+
+| | Blanc | Noir | Écart | Rapport de cotes |
+|:--|:-:|:-:|:-:|:-:|
+| bon dossier | 6,0 % | 11,6 % | 5,6 points | 2,06 |
+| mauvais dossier | 46,2 % | 63,9 % | 17,7 points | 2,06 |
+
+: {tbl-colwidths="[24,16,16,20,24]"}
+
+Un seul rapport de cotes, deux écarts très différents. Il faut un résumé.
+
+::: {#def-ame}
+## Effet marginal moyen
+
+Pour une variable 0 ou 1, l'**effet marginal moyen** (EMM) est
+$$\frac1n\sum_{i=1}^n\left[\Lambda(x_i'\hat\beta\text{ avec }x_{ij}=1)-\Lambda(x_i'\hat\beta\text{ avec }x_{ij}=0)\right].$$
+Pour une variable continue, c'est $\hat\beta_j\times\frac1n\sum\hat p_i(1-\hat p_i)$.
+:::
+
+On prend les 2 380 dossiers réels. On les déclare tous noirs, puis tous blancs, sans rien changer d'autre. La différence des deux moyennes est l'EMM. L'erreur-type vient de la méthode delta : si $a(\beta)$ est l'EMM et $\nabla a$ ses dérivées, sa variance est $\nabla a'\,\mathrm{Var}(\hat\beta)\,\nabla a$.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/prets.csv")
+t(sapply(split(d, d$noir), function(u) round(colMeans(u[, 1:6]), 3)))
+brut <- glm(refus ~ noir, binomial, d)          # le calcul fait a la main
+modele <- glm(refus ~ noir + dette + historique + pret_valeur + faillite, binomial, d)
+round(summary(modele)$coef[, 1:3], 3)
+rc <- function(m) c(exp(coef(m)["noir"]), exp(confint.default(m)["noir", ]))
+round(rbind(brut = rc(brut), a_dossier_egal = rc(modele)), 2)
+
+emm <- function(m) {                       # effet marginal moyen de "noir", en points
+  X1 <- X0 <- model.matrix(m); X1[, "noir"] <- 1; X0[, "noir"] <- 0
+  a <- function(b) 100 * mean(plogis(X1 %*% b) - plogis(X0 %*% b))
+  b <- coef(m); h <- 1e-5                  # derivees numeriques, puis methode delta
+  g <- sapply(seq_along(b), function(j) { e <- b; e[j] <- e[j] + h; (a(e) - a(b)) / h })
+  s <- sqrt(drop(t(g) %*% vcov(m) %*% g))
+  c(EMM = a(b), bas = a(b) - 1.96 * s, haut = a(b) + 1.96 * s)
+}
+round(rbind(brut = emm(brut), a_dossier_egal = emm(modele)), 1)
+lineaire <- lm(formula(modele), d)
+c(lineaire = round(100 * coef(lineaire)[["noir"]], 1),
+  sous_zero = sum(fitted(lineaire) < 0), maximum = round(max(fitted(lineaire)), 2))
+#>   refus noir dette pret_valeur historique faillite
+#> 0 0.093    0 0.327       0.726      1.966    0.056
+#> 1 0.283    1 0.351       0.809      3.021    0.177
+#>             Estimate Std. Error z value
+#> (Intercept)   -6.562      0.472 -13.888
+#> noir           0.721      0.163   4.413
+#> dette          4.809      0.764   6.296
+#> historique     0.271      0.037   7.380
+#> pret_valeur    2.441      0.461   5.298
+#> faillite       1.243      0.193   6.438
+#>                noir 2.5 % 97.5 %
+#> brut           3.87  2.93   5.12
+#> a_dossier_egal 2.06  1.49   2.83
+#>                 EMM  bas haut
+#> brut           19.1 14.1 24.0
+#> a_dossier_egal  7.3  3.6 11.1
+#>  lineaire sous_zero   maximum
+#>     10.60    234.00      1.23
+```
+
+La réponse à la question du début est là. L'écart brut était de 19 points. À dossier égal, il en reste **7**, avec un intervalle qui ne contient pas 0. La banque a en partie raison : les dossiers expliquent 12 points sur 19. Ils n'expliquent pas tout.
+
+::: {.attention titre="ce que ce chiffre ne prouve pas"}
+« À dossier égal » veut dire : égal pour **ces quatre variables**. Il manque la fortune, la banque, le quartier. L'étude d'origine en ajoute beaucoup, et trouve encore un écart. À l'inverse, certaines variables peuvent elles-mêmes venir d'une injustice passée. Le modèle mesure un écart ; il ne lit pas dans les pensées du banquier.
+:::
+
+## Le piège des comparaisons {#sec-noncol}
+
+Voici une surprise, propre au logit. En régression linéaire, ajouter une variable **indépendante** de $x$ ne change pas le coefficient de $x$. Dans un logit, si.
+
+*À la main.* Une formation est tirée au sort. Dans chaque groupe, elle multiplie par 4 la cote d'un emploi.
+
+| | Sans formation | Avec formation | Rapport de cotes | Écart |
+|:--|:-:|:-:|:-:|:-:|
+| sans diplôme (la moitié) | 0,20 | 0,50 | 4 | 30 points |
+| diplômés (l'autre moitié) | 0,50 | 0,80 | 4 | 30 points |
+| **tous ensemble** | **0,35** | **0,65** | **3,45** | **30 points** |
+
+: {tbl-colwidths="[31,18,18,18,15]"}
+
+Aucun biais : le tirage au sort garantit l'équilibre. Pourtant, l'effet est de 4 dans **chaque** groupe, et de $3{,}45$ pour l'ensemble. L'écart en points, lui, ne bouge pas.
+
+::: {#thm-noncol}
+## Les rapports de cotes ne se moyennent pas
+
+Soit $x$ tiré au sort, $u$ une autre variable, et $\ln\frac p{1-p}=\beta x+u$ avec $\beta>0$. Si $u$ n'est pas constante, le coefficient $\beta_m$ du modèle **sans** $u$ vérifie $0<\beta_m<\beta$.
+:::
+
+::: {.proof}
+Soit $P=\Lambda(u)$ la probabilité d'une personne sans traitement. Avec traitement, sa cote est multipliée par $k=e^\beta$, et sa probabilité devient $h(P)=\frac{kP}{1-P+kP}$. Pour $k>1$, la fonction $h$ est strictement croissante et strictement concave. Par l'inégalité de Jensen, $p_1=\mathbb E\,h(P)<h(\mathbb EP)=h(p_0)$. Or $h(p_0)$ a pour cote $k\,\frac{p_0}{1-p_0}$. Donc la cote de $p_1$ est inférieure : $\beta_m<\beta$. Et $h(P)>P$ donne $p_1>p_0$, soit $\beta_m>0$.
+:::
+
+La conséquence est très pratique. Un coefficient logit peut **grandir** quand on ajoute une bonne variable, sans aucun biais corrigé. On ne compare donc pas les coefficients logit de deux modèles, ni de deux pays, ni de deux années, comme s'ils étaient sur la même échelle [@mood2010]. On compare les **effets marginaux moyens**.
+
+## Choisir l'échantillon selon la réponse {#sec-cascontrole}
+
+Une banque a un million de clients et 2 000 fraudes. Faut-il analyser tout le fichier ? On garde souvent toutes les fraudes, et une petite partie des autres clients. Cela semble tricher : on a choisi l'échantillon d'après la réponse.
+
+::: {#thm-cascontrole}
+## Seule la constante change
+
+On garde chaque « oui » avec la probabilité $\tau_1$ et chaque « non » avec la probabilité $\tau_0$, sans regarder $x$. Si le modèle logit est vrai dans la population, il est vrai dans l'échantillon, avec les **mêmes pentes**, et une constante augmentée de $\ln\frac{\tau_1}{\tau_0}$.
+:::
+
+::: {.proof}
+Soit $S$ l'événement « être gardé ». Par la formule de Bayes,
+$$\frac{\mathbb P(Y=1\mid x,S)}{\mathbb P(Y=0\mid x,S)}=\frac{\tau_1\,\mathbb P(Y=1\mid x)}{\tau_0\,\mathbb P(Y=0\mid x)}.$$
+On prend le logarithme : $\ln\frac{\tau_1}{\tau_0}+x'\beta$.
+:::
+
+Ni la droite ni le probit n'ont cette propriété. On peut donc économiser des données. Mais il faut **corriger la constante** avant d'annoncer une probabilité.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+L = lambda t: 1 / (1 + np.exp(-t))
+
+def logit(X, y):
+    b = np.zeros(X.shape[1])
+    for _ in range(12):
+        p = L(X @ b); w = (p * (1 - p))[:, None]
+        b = b + np.linalg.solve((X * w).T @ X, X.T @ (y - p))
+    return b
+
+rng = np.random.default_rng(1838)
+# 1. Un tirage au sort x, une variable u independante de x
+n = 1_000_000; x = rng.integers(0, 2, n); un = np.ones(n)
+print("ecart-type de u | coef. avec u | coef. sans u | effet en points : avec u, sans u")
+for s in (0, 1, 2, 3):
+    u = s * rng.normal(size=n); y = (rng.uniform(size=n) < L(x + u)) * 1.0
+    c = logit(np.column_stack([un, x]), y); points = 100 * (L(c.sum()) - L(c[0]))
+    if s == 0: print("%8d %17s %14.2f %19s %8.1f" % (s, "-", c[1], "-", points)); continue
+    a = logit(np.column_stack([un, x, u]), y)
+    emm = 100 * np.mean(L(a[0] + a[1] + a[2] * u) - L(a[0] + a[2] * u))
+    print("%8d %17.2f %14.2f %19.1f %8.1f" % (s, a[1], c[1], emm, points))
+
+# 2. Les prets : garder les 285 refus et 285 accords tires au hasard, 500 fois
+d = np.genfromtxt("donnees/prets.csv", delimiter=",", skip_header=1)[:, :6]
+y, X = d[:, 0], np.column_stack([np.ones(len(d)), d[:, 1:]])
+oui, non = np.flatnonzero(y == 1), np.flatnonzero(y == 0); r = []
+for _ in range(500):
+    i = np.r_[oui, rng.choice(non, len(oui), replace=False)]
+    b = logit(X[i], y[i]); k = b.copy(); k[0] -= np.log(len(non) / len(oui))
+    r.append([b[0], b[1], b[2], L(X @ b).mean(), L(X @ k).mean()])
+complet = logit(X, y); risque = L(X @ complet).mean()
+print("                    constante   noir  dette   risque moyen annonce")
+print("fichier complet     %8.2f %7.2f %6.2f %10.3f" % (*complet[:3], risque))
+m = np.mean(r, axis=0)
+print("285 + 285, brut     %8.2f %7.2f %6.2f %10.3f" % (m[0], m[1], m[2], m[3]))
+c = m[0] - np.log(len(non) / len(oui))
+print("constante corrigee  %8.2f %7.2f %6.2f %10.3f" % (c, m[1], m[2], m[4]))
+#> ecart-type de u | coef. avec u | coef. sans u | effet en points : avec u, sans u
+#>        0                 -           1.01                   -     23.3
+#>        1              1.00           0.83                19.7     19.7
+#>        2              1.00           0.61                14.8     14.9
+#>        3              1.01           0.46                11.4     11.4
+#>                     constante   noir  dette   risque moyen annonce
+#> fichier complet        -6.56    0.72   4.81      0.120
+#> 285 + 285, brut        -4.23    0.79   4.43      0.409
+#> constante corrigee     -6.23    0.79   4.43      0.120
+```
+
+Dans la première partie, le vrai coefficient est toujours 1. Sans $u$, il fond de 1 à $0{,}46$, alors que l'effet en points est **le même** avec ou sans $u$. Dans la seconde, 570 dossiers donnent à peu près les mêmes pentes que 2 380. Mais, sans correction, le modèle annonce un risque moyen de 41 % au lieu de 12 %.
+
+::: {.application titre="du crédit aux réseaux de neurones"}
+**En économétrie.** Publiez trois choses : les coefficients, pour les spécialistes ; les effets marginaux moyens en points, pour tous ; et deux ou trois profils concrets. Comparez toujours les effets, jamais les coefficients.
+
+**En intelligence artificielle.** Un neurone à sigmoïde **est** une régression logistique. Quand une classe est rare, beaucoup d'ingénieurs « rééquilibrent » les données. Le [théorème @thm-cascontrole] dit ce qui se passe : le classement des clients change peu, mais les probabilités deviennent fausses. Il suffit de retirer $\ln\frac{\tau_1}{\tau_0}$ à la constante.
+
+**En Algérie.** Un organisme qui finance des microprojets veut prévoir les défauts de remboursement. Les échecs déjà connus sont dans une armoire, les réussites dans dix autres. Il peut saisir tous les échecs et une réussite sur dix, tirée au hasard. Les pentes seront bonnes ; il ajoutera $\ln0{,}1=-2{,}30$ à la constante.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Question | Réponse |
+|:--|:--|
+| tableau 2 × 2 | $\ln\frac{ad}{bc}$, erreur-type $\sqrt{\frac1a+\frac1b+\frac1c+\frac1d}$ |
+| rapport de cotes | $e^\beta$, pour une unité **utile** de $x$ |
+| effet en points, un profil | deux probabilités, une soustraction |
+| effet en points, variable continue | $\beta\,p(1-p)\le\beta/4$ |
+| un seul nombre à publier | effet marginal moyen, avec son intervalle |
+| comparer deux modèles ou deux pays | effets marginaux moyens, pas $\beta$ |
+| événement rare | garder tous les « oui », corriger la constante |
+| passer de la cote au risque | $p_1=\frac{kp_0}{1-p_0+kp_0}$, avec $k=e^\beta$ |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="avant d'écrire une phrase sur un logit"}
+**1.** Cote n'est pas probabilité. **2.** Donner le risque de départ : « de 6 % à 12 % » dit plus que « deux fois ». **3.** Choisir l'unité de $x$. **4.** Donner un effet en points, avec un intervalle. **5.** Ne pas comparer des coefficients de modèles différents. **6.** « Toutes choses égales » : seulement celles du modèle.
+:::
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+::: {#exr-cotes3}
+## Cotes et probabilités
+
+1. Donner la cote et le logit de $p=0{,}2$ et de $p=0{,}6$.
+2. Un modèle donne un logit de $-1{,}5$. Quelle est la probabilité ?
+3. Une cote de $0{,}25$ est multipliée par 2. Que devient la probabilité ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $0{,}25$ et $-1{,}386$ ; $1{,}5$ et $0{,}405$. 2. $\frac{e^{-1{,}5}}{1+e^{-1{,}5}}=0{,}182$. 3. De $0{,}20$ à $\frac{0{,}5}{1{,}5}=0{,}333$ : elle n'est pas multipliée par 2.
+:::
+
+::: {#exr-relance}
+## Une lettre de relance
+
+Sur 200 clients relancés, 120 paient. Sur 200 clients non relancés, 90 paient.
+
+1. Calculer le rapport de cotes et son logarithme.
+2. Donner l'erreur-type et tester l'effet.
+3. Donner l'écart en points et le rapport des taux.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{120\times110}{80\times90}=1{,}833$ ; $0{,}606$. 2. $\sqrt{\frac1{120}+\frac1{80}+\frac1{90}+\frac1{110}}=0{,}203$ ; $z=2{,}99$ : on rejette. 3. 15 points ; $\frac{0{,}60}{0{,}45}=1{,}33$.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-profil}
+## Deux profils
+
+Un modèle logit de défaut donne : constante $-3$ ; dette élevée $1{,}2$ ; emploi instable $0{,}8$.
+
+1. Calculer la probabilité de défaut pour les quatre profils.
+2. Quel est l'effet, en points, d'une dette élevée, pour un emploi stable, puis instable ?
+3. Le modèle contient-il une interaction ? Commenter.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Rien : $0{,}047$ ; dette : $0{,}142$ ; emploi : $0{,}100$ ; les deux : $0{,}269$. 2. $9{,}4$ points et $16{,}9$ points. 3. Non. L'effet en points dépend du profil, même sans interaction : c'est la courbe en S qui le crée.
+:::
+
+::: {#exr-marginal2}
+## Effet marginal
+
+$\hat\beta=0{,}04$ par année d'âge.
+
+1. Quel est l'effet d'une année pour $p=0{,}5$ ? pour $p=0{,}1$ ?
+2. Par combien 10 années multiplient-elles la cote ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $0{,}04\times0{,}25=1$ point ; $0{,}04\times0{,}09=0{,}36$ point. 2. $e^{0{,}4}=1{,}49$.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-constante3}
+## Corriger la constante
+
+Une assurance a 1 000 fraudes et 99 000 dossiers normaux. On garde toutes les fraudes et 1 000 dossiers normaux. Le modèle donne une constante de $-0{,}40$.
+
+1. Corriger la constante.
+2. Un dossier a un logit de $2$ dans l'échantillon. Quelle est la probabilité annoncée ? la vraie ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{\tau_1}{\tau_0}=99$ ; $-0{,}40-\ln99=-5{,}00$. 2. $0{,}88$ annoncé. Corrigé : $2-4{,}595=-2{,}595$, soit $0{,}069$. Une alerte à 88 % est en fait une alerte à 7 %.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-journal}
+## Un titre de journal
+
+« À dossier égal, un demandeur noir a **deux fois plus de risque** d'être refusé. » Le journaliste s'appuie sur le rapport de cotes de $2{,}06$.
+
+1. Où est l'erreur ?
+2. Pour l'ensemble des dossiers, le modèle donne des taux moyens de $17{,}8\ \%$ et $10{,}5\ \%$. Écrire une phrase juste.
+3. Quand l'erreur serait-elle sans importance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est la **cote** qui est doublée. Le risque est multiplié par $\frac{17{,}8}{10{,}5}=1{,}7$ en moyenne.
+2. « À dossier comparable, 18 demandes sur 100 seraient refusées aux demandeurs noirs, contre 11 aux blancs. »
+3. Si le refus était rare : quelques pour cent au plus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-controle}
+## La variable de trop
+
+On ajoute au modèle « l'assurance du prêt a été refusée ». Son coefficient est $4{,}5$, le plus fort de tous. L'écart entre noirs et blancs passe de $7{,}3$ à $6{,}4$ points. Cette assurance est refusée à 5 % des demandeurs noirs et à $1{,}5\ \%$ des blancs.
+
+1. Pourquoi ce coefficient est-il si grand ?
+2. Faut-il garder cette variable pour mesurer l'écart de traitement ?
+3. Et pour prévoir les refus ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Sans assurance, la banque refuse presque toujours : 44 fois sur 48.
+2. C'est discutable. Le refus de l'assurance peut faire partie du traitement que l'on étudie. En le « contrôlant », on cache une partie de l'écart. On donne les deux résultats, et l'on explique.
+3. Oui, si l'information est connue au moment de prévoir.
+
+Mesurer un écart et prévoir sont deux métiers différents.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pays}
+## Deux pays, deux coefficients
+
+Dans le pays A, le coefficient logit du diplôme sur l'emploi vaut $0{,}5$. Dans le pays B, il vaut $1{,}0$. Un rapport conclut : « le diplôme compte deux fois plus dans le pays B ». Les effets marginaux moyens sont de 9 points et 10 points.
+
+1. Donner deux raisons pour lesquelles les coefficients peuvent différer.
+2. Que conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les variables absentes du modèle peuvent être moins dispersées dans B : le coefficient y est moins écrasé. Et les taux d'emploi peuvent différer.
+2. En points, les effets sont presque égaux. La phrase du rapport n'est pas justifiée.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-verhulst] | Équation différentielle | D'où vient la courbe en S |
+| [-@exr-rcrr] | Encadrement | Rapport de cotes et rapport des risques |
+| [-@exr-interaction] | Dérivée croisée | L'interaction dans un logit |
+| [-@exr-seuil3] | Coût moyen | À partir de quel risque refuser ? |
+| [-@exr-gaussiennes] | Formule de Bayes | Deux lois normales donnent un logit |
+
+: {tbl-colwidths="[14,28,58]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-verhulst}
+## La courbe de Verhulst
+
+Une population $N(t)$ vérifie $N'=rN\left(1-\frac NK\right)$. On pose $p=\frac NK$.
+
+1. Montrer que $\ln\frac p{1-p}$ est une fonction affine du temps.
+2. Quand la croissance est-elle la plus forte ?
+3. Verhulst annonçait $K=9{,}4$ millions pour la Belgique, qui dépasse aujourd'hui 11 millions. Quelle hypothèse a échoué ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $p'=rp(1-p)$, et la dérivée de $\ln\frac p{1-p}$ est $\frac{p'}{p(1-p)}=r$.
+2. $p(1-p)$ est maximal pour $p=\frac12$ : à la moitié du plafond.
+3. Le plafond $K$ constant. Les techniques, la santé et les migrations l'ont déplacé.
+:::
+
+::: {#exr-rcrr}
+## Rapport de cotes et rapport des risques
+
+Soit $R=\frac{p_1}{p_0}>1$ et $C$ le rapport de cotes.
+
+1. Montrer que $C=R\,\frac{1-p_0}{1-p_1}$, donc $C>R$.
+2. Montrer que $R=\frac C{1-p_0+Cp_0}$.
+3. Avec $C=2$, calculer $R$ pour $p_0=0{,}01$ et $p_0=0{,}5$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On divise les deux cotes ; $p_1>p_0$ donne $\frac{1-p_0}{1-p_1}>1$.
+2. $p_1=\frac{Cp_0}{1-p_0+Cp_0}$, puis on divise par $p_0$.
+3. $1{,}98$ et $1{,}33$.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-interaction}
+## L'interaction dans un logit
+
+$p=\Lambda(\beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_1x_2)$, avec $x_1$ et $x_2$ continues.
+
+1. Calculer $\frac{\partial p}{\partial x_1}$.
+2. Montrer que, si $\beta_3=0$, la dérivée croisée vaut $\beta_1\beta_2\,p(1-p)(1-2p)$.
+3. Que conclure sur la phrase « $\beta_3$ n'est pas significatif, donc l'effet de $x_1$ ne dépend pas de $x_2$ » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(\beta_1+\beta_3x_2)\,p(1-p)$.
+2. On dérive $\beta_1\,p(1-p)$ par rapport à $x_2$ : $\beta_1(1-2p)\frac{\partial p}{\partial x_2}$, avec $\frac{\partial p}{\partial x_2}=\beta_2\,p(1-p)$.
+3. Elle est fausse en points [@ainorton2003]. $\beta_3$ juge l'interaction sur l'échelle des cotes. Pour les points, on calcule les effets.
+:::
+
+::: {#exr-seuil3}
+## À partir de quel risque refuser ?
+
+Un prêt remboursé rapporte $g$ à la banque. Un défaut lui coûte $c$.
+
+1. Montrer qu'il faut prêter si $p<\frac g{g+c}$, où $p$ est la probabilité de défaut.
+2. Application : $g=5$, $c=45$.
+3. Pourquoi faut-il ici de vraies probabilités, et non un simple classement ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le gain moyen est $(1-p)g-pc$ ; il est positif si $p(g+c)<g$.
+2. $p<0{,}10$. Le seuil de $0{,}5$ n'a rien d'universel.
+3. On compare $p$ à un nombre fixé par les coûts. Si la constante est fausse, toutes les décisions sont fausses.
+
+Le chapitre 7 y revient.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-gaussiennes}
+## Deux lois normales donnent un logit
+
+Les bons clients ont un score $x\sim\mathcal N(m_0,\sigma^2)$, les mauvais $x\sim\mathcal N(m_1,\sigma^2)$. La part de mauvais clients est $\pi$.
+
+1. Montrer que $\ln\frac{\mathbb P(\text{mauvais}\mid x)}{\mathbb P(\text{bon}\mid x)}$ est une fonction affine de $x$.
+2. Donner la pente. Quand est-elle grande ?
+3. Que se passe-t-il si les deux variances sont différentes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par Bayes : $\ln\frac\pi{1-\pi}+\frac{(x-m_0)^2-(x-m_1)^2}{2\sigma^2}$, et les termes en $x^2$ disparaissent.
+2. $\frac{m_1-m_0}{\sigma^2}$ : quand les deux groupes sont bien séparés.
+3. Un terme en $x^2$ reste : il faut l'ajouter au logit.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une cote peut être plus grande que 1.
+2. Si $e^\beta=2$, la probabilité double.
+3. L'effet marginal est maximal quand $p=\frac12$.
+4. Si $\beta=0$, l'effet marginal est nul pour tous.
+5. Dans un logit, ajouter une variable indépendante de $x$ ne change pas le coefficient de $x$.
+6. Garder tous les « oui » et un dixième des « non » fausse les pentes.
+7. Sans interaction, l'effet en points est le même pour tous.
+8. La moyenne des probabilités prévues est égale à la proportion observée de « oui ».
+
+**Corrigé.** 1. Vrai. 2. Faux : la cote double. 3. Vrai : $p(1-p)\le\frac14$. 4. Vrai. 5. Faux : il s'éloigne en général de 0. 6. Faux : seulement la constante. 7. Faux : il dépend de $p$. 8. Vrai, avec une constante : la somme des résidus est nulle.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Un site teste un bouton. Ancien bouton : 40 clics sur 1 000. Nouveau bouton : 60 clics sur 1 000.
+
+1. Calculer le rapport de cotes, son logarithme et l'erreur-type. (7 points)
+2. Donner un intervalle à 95 % pour le rapport de cotes. Conclure. (6 points)
+3. Comparer rapport de cotes et rapport des taux. Donner l'écart en points. (7 points)
+
+**Corrigé.** 1. $\frac{60\times960}{940\times40}=1{,}532$ ; $0{,}426$ ; $\sqrt{\frac1{60}+\frac1{940}+\frac1{40}+\frac1{960}}=0{,}209$. 2. $e^{0{,}426\pm0{,}410}=[1{,}02\,;2{,}31]$ : l'effet est significatif, de justesse. 3. $1{,}53$ et $1{,}50$ : presque égaux, car les clics sont rares. L'écart est de 2 points.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que, dans un modèle logit, l'effet marginal de $x_j$ est $\beta_j\,p(1-p)$. (3 points)
+2. Démontrer que choisir l'échantillon selon la réponse ne change que la constante. (5 points)
+
+**Exercice 2 (6 points).** Un modèle logit de l'emploi donne : constante $-1{,}0$ ; diplôme $0{,}9$ (erreur-type $0{,}3$) ; expérience $0{,}10$ par an.
+
+1. Calculer la probabilité d'emploi d'un diplômé et d'un non-diplômé, avec 5 ans d'expérience. (3 points)
+2. Donner le rapport de cotes du diplôme et son intervalle à 95 %. Rédiger une phrase pour un ministre. (3 points)
+
+**Exercice 3 (6 points).** Une expérience tire au sort une aide à la recherche d'emploi. Le coefficient logit de l'aide vaut $0{,}40$ sans autre variable, et $0{,}55$ avec l'âge et le diplôme.
+
+1. Un lecteur dit : « le premier modèle était biaisé ». A-t-il raison ? (3 points)
+2. Que faut-il publier ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Proposition @prp-marginal] et [théorème @thm-cascontrole].
+
+*Exercice 2.* 1. $\Lambda(0{,}4)=0{,}599$ et $\Lambda(-0{,}5)=0{,}378$. 2. $e^{0{,}9}=2{,}46$ ; $e^{0{,}9\pm0{,}588}=[1{,}37\,;4{,}43]$. « Avec cinq ans d'expérience, 60 diplômés sur 100 ont un emploi, contre 38 non-diplômés. »
+
+*Exercice 3.* 1. Non. L'aide est tirée au sort : aucun biais. Les deux nombres mesurent deux choses différentes, car les rapports de cotes ne se moyennent pas ([théorème @thm-noncol]). 2. L'effet moyen en points, avec son intervalle ; il change très peu d'un modèle à l'autre.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : l'écart dépend-il du dossier ? {.unnumbered}
+
+On coupe les 2 380 dossiers de Boston selon l'historique de crédit : bon (1 ou 2) ou mauvais (3 à 6).
+
+| Historique | Noirs : refusés / total | Blancs : refusés / total |
+|:--|:-:|:-:|
+| bon | 28 / 178 | 107 / 1 616 |
+| mauvais | 68 / 161 | 82 / 425 |
+
+: {tbl-colwidths="[24,38,38]"}
+
+1. Calculer, dans chaque groupe, l'écart en points et le rapport de cotes.
+2. Un premier analyste conclut : « l'injustice est bien plus forte pour les mauvais dossiers ». Un second : « elle est la même partout ». Sur quoi s'appuie chacun ?
+3. Calculer l'erreur-type du logarithme de chaque rapport de cotes, puis tester leur égalité.
+4. Peut-on dire que l'un des deux analystes a tort ?
+5. On veut savoir combien de demandes ont été refusées « en trop », dans chaque groupe, si l'écart venait seulement de l'origine. Faire le calcul. Quelle échelle avez-vous utilisée ?
+6. Pourquoi ces nombres sont-ils sans doute trop grands ?
+
+**Corrigé.**
+
+1. Bon : $15{,}7-6{,}6=9{,}1$ points ; $\frac{28\times1509}{150\times107}=2{,}63$. Mauvais : $42{,}2-19{,}3=22{,}9$ points ; $\frac{68\times343}{93\times82}=3{,}06$.
+2. Le premier lit des points : 23 contre 9. Le second lit des cotes : $3{,}1$ et $2{,}6$, presque égales.
+3. $0{,}229$ et $0{,}202$. Différence des logarithmes : $1{,}118-0{,}968=0{,}15$ ; erreur-type $\sqrt{0{,}229^2+0{,}202^2}=0{,}31$ ; $z=0{,}5$. On ne rejette pas l'égalité.
+4. Non : ils ne parlent pas de la même chose. Il faut nommer l'échelle.
+5. $178\times0{,}091=16$ et $161\times0{,}229=37$ : 53 refus sur 96. On a utilisé les points : ce sont eux qui comptent des personnes.
+6. On n'a tenu compte que de l'historique. Avec les autres variables, l'écart moyen descend à 7 points.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/prets.csv"); d$mauvais <- as.numeric(d$historique >= 3)
+r <- t(sapply(0:1, function(g) {
+  t <- table(d$noir[d$mauvais == g], d$refus[d$mauvais == g]); p <- t[, 2] / rowSums(t)
+  c(ecart_points = 100 * unname(p[2] - p[1]),
+    rapport_cotes = t[2, 2] * t[1, 1] / (t[2, 1] * t[1, 2]),
+    es_log = sqrt(sum(1 / t)), refus_en_trop = unname((p[2] - p[1]) * sum(t[2, ])))
+})); rownames(r) <- c("bon", "mauvais"); round(r, 2)
+m <- glm(refus ~ noir * mauvais, binomial, d); round(summary(m)$coef["noir:mauvais", ], 3)
+m2 <- glm(refus ~ noir * mauvais + dette + pret_valeur + faillite, binomial, d)
+u1 <- u0 <- d; u1$noir <- 1; u0$noir <- 0
+e <- 100 * (predict(m2, u1, type = "response") - predict(m2, u0, type = "response"))
+round(tapply(e, d$mauvais, mean), 1)       # effets en points, toutes variables comprises
+#>         ecart_points rapport_cotes es_log refus_en_trop
+#> bon             9.11          2.63   0.23         16.21
+#> mauvais        22.94          3.06   0.20         36.94
+#>   Estimate Std. Error    z value   Pr(>|z|)
+#>      0.150      0.305      0.492      0.623
+#>    0    1
+#>  6.2 12.2
+```
