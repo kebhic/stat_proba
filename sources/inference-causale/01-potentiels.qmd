@@ -1,0 +1,821 @@
+# Résultats potentiels et effets moyens {#sec-potentiels}
+
+États-Unis, milieu des années 1970. Un programme offre à des personnes en grande difficulté un emploi encadré, pendant quelques mois. Une fois sorties, gagnent-elles plus ?
+
+On a les revenus de 1978 de 185 hommes qui ont suivi le programme : 6 349 dollars en moyenne [@lalonde1986 ; @dehejia1999]. Il faut un point de comparaison. Une grande enquête nationale donne le revenu de 15 992 hommes qui ne l'ont pas suivi : 14 847 dollars.
+
+Le programme ferait donc **perdre** 8 498 dollars. Avec seize mille observations, la marge d'erreur est petite. La conclusion paraît solide. Faut-il fermer le programme ?
+
+Il se trouve que l'on connaît la bonne réponse. Le programme avait été attribué par **tirage au sort**. Parmi les candidats, 260 autres hommes ont été refusés au hasard. Ils ont gagné 4 555 dollars. Le programme fait donc **gagner** 1 794 dollars.
+
+::: {#fig-lalonde1}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=56mm,xmin=0,xmax=16.5,ymin=.4,ymax=3.6,xtick={0,5,10,15},ytick={1,2,3},yticklabels={enquête nationale,candidats refusés au sort,hommes formés},xlabel={revenu moyen en 1978 (milliers de dollars)}]
+\addplot[xbar,bar width=13pt,fill=gray!45,draw=none]coordinates{(14.847,1)};
+\addplot[xbar,bar width=13pt,fill=orangef,draw=none]coordinates{(4.555,2)};
+\addplot[xbar,bar width=13pt,fill=bleu,draw=none]coordinates{(6.349,3)};
+\draw[encre,<->,line width=.8pt](axis cs:4.555,2.5)--(axis cs:6.349,2.5);
+\node[font=\small,anchor=west]at(axis cs:6.5,2.45){$+1\,794$ : l'effet};
+\draw[encre,<->,line width=.8pt](axis cs:4.555,1.52)--(axis cs:14.847,1.52);
+\node[font=\small,anchor=south]at(axis cs:10.4,1.5){$10\,292$ : deux mondes};
+\end{axis}
+\end{tikzpicture}
+```
+
+Les mêmes hommes formés, deux points de comparaison. L'écart avec l'enquête nationale mesure surtout qui sont ces hommes.
+:::
+
+D'où vient l'erreur ? Pas du calcul. Pas du nombre d'observations. Les hommes de l'enquête ont un emploi stable, une famille, douze ans d'études. Même **sans** le programme, ils auraient gagné trois fois plus que les candidats. On a comparé deux mondes, et l'on a pris leur distance pour un effet.
+
+Robert LaLonde publie cette comparaison en 1986. Il essaie toutes les corrections de son époque ; peu retrouvent la vérité. Ce livre répond à sa question : **quand** des données permettent-elles de parler d'effet, et comment ?
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Deux résultats}\\on n'en voit qu'un};
+\node[b](s) at (0,0){\textbf{Les moyennes}\\l'effet de quoi, pour qui ?};
+\node[b](r) at (5,0){\textbf{Le biais}\\qui aurait été différent};
+\node[b](m) at (5,-2.2){\textbf{Identifier}\\comparer le comparable};
+\node[b](p) at (0,-2.2){\textbf{Les limites}\\voisins, versions, absents};
+\node[b](t) at (-5,-2.2){\textbf{Bien demander}\\avant de calculer};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un langage pour poser les questions du livre.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="parler de ce qui n'a pas eu lieu"}
+**1923.** Le Polonais Jerzy Neyman imagine, pour chaque parcelle, le rendement qu'elle aurait avec **chacune** des variétés de blé [@neyman1923].
+
+**1925.** Ronald Fisher fait du tirage au sort la base de l'expérience [@fisher1925methods].
+
+**1951.** Andrew Roy décrit des hommes qui choisissent d'être chasseurs ou pêcheurs selon ce qu'ils y gagneraient [@roy1951].
+
+**1974.** Donald Rubin étend l'idée de Neyman aux études **sans** tirage au sort [@rubin1974].
+
+**1986.** Paul Holland nomme le « problème fondamental de l'inférence causale » [@holland1986]. La même année, LaLonde compare l'expérience et les enquêtes [@lalonde1986].
+
+**1999.** Rajeev Dehejia et Sadek Wahba reprennent ses données, avec une autre méthode (chapitre 4) [@dehejia1999].
+
+**2021.** David Card, Joshua Angrist et Guido Imbens reçoivent le prix de la Banque de Suède en sciences économiques, pour leurs travaux sur ces questions.
+:::
+
+```{=latex}
+\begin{portrait}{de la physique à la question « et sinon ? »}{DR}{\textbf{Donald Rubin}\\né en 1943\\[3pt]Evanston, Princeton,\\Harvard}\tcblower
+```
+
+Donald Rubin grandit près de Chicago, dans une famille d'avocats. Il entre à Princeton pour la physique et en sort diplômé de psychologie. À Harvard, il passe à l'informatique, puis à la statistique, avec William Cochran, spécialiste des études sans tirage au sort. Il soutient sa thèse en 1970 et part travailler dans un organisme qui conçoit des examens. C'est là qu'il écrit, en 1974, l'article qui traite toute question de cause comme un problème de **données manquantes** : pour chacun, l'un des deux résultats manque toujours. On lui doit aussi l'algorithme EM, avec Dempster et Laird, et l'imputation multiple [@limealli2014].
+
+**Dans ce chapitre.** Ses notations, devenues celles de tous.
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux résultats, un seul visible {#sec-deux1}
+
+::: {#def-potentiels1}
+## Résultats potentiels
+
+Pour chaque individu $i$, on imagine deux nombres : $Y_i(1)$, son résultat **s'il est traité**, et $Y_i(0)$, son résultat **s'il ne l'est pas**. L'**effet** du traitement sur lui est
+$$\tau_i=Y_i(1)-Y_i(0).$$
+Soit $D_i=1$ s'il est traité, 0 sinon. On observe $Y_i=D_iY_i(1)+(1-D_i)Y_i(0)$.
+:::
+
+« Traité » est un mot de médecin. Il désigne ici une formation, une loi, une taxe, un prix.
+
+Voici six personnes. En gras, ce que l'on voit. Le reste, personne ne le verra jamais ; on l'a inventé pour l'exemple.
+
+| Personne | $D_i$ | $Y_i(0)$ | $Y_i(1)$ | $\tau_i$ |
+|:-:|:-:|:-:|:-:|:-:|
+| 1 | 1 | 2 | **5** | 3 |
+| 2 | 1 | 3 | **5** | 2 |
+| 3 | 1 | 4 | **5** | 1 |
+| 4 | 0 | **8** | 9 | 1 |
+| 5 | 0 | **9** | 10 | 1 |
+| 6 | 0 | **10** | 11 | 1 |
+
+L'effet est positif pour **tous**. Pourtant, les traités observés ont 5 de moyenne, les autres 9. La comparaison naïve donne $-4$.
+
+C'est le **problème fondamental** : on ne voit jamais les deux nombres d'une même ligne. Un effet individuel ne s'observe pas. Ce n'est pas une question de budget ni de précision. Une donnée manque, par nature.
+
+::: {#def-sutva1}
+## Ce que la notation suppose
+
+Écrire $Y_i(1)$ et $Y_i(0)$ suppose que :
+
+1. **pas d'interférence** : le résultat de $i$ ne dépend pas du traitement des autres ;
+2. **une seule version** : « traité » veut dire la même chose pour tous.
+:::
+
+La première est fausse pour un vaccin, qui protège aussi les voisins. Elle est fausse si les personnes formées prennent les emplois des autres. La seconde est douteuse si la « formation » dure deux semaines ici et un an ailleurs. On supposera les deux dans la suite, en y pensant chaque fois.
+
+## Trois moyennes {#sec-moyennes1}
+
+L'effet de chacun est inconnaissable. Mais une moyenne d'effets n'a pas besoin de chacun.
+
+::: {#def-effets1}
+## Effets moyens
+
+- Sur **tous** : $\mathrm{ATE}=\mathbb E\big(Y(1)-Y(0)\big)$.
+- Sur les **traités** : $\mathrm{ATT}=\mathbb E\big(Y(1)-Y(0)\mid D=1\big)$.
+- Sur les **non-traités** : $\mathrm{ATU}=\mathbb E\big(Y(1)-Y(0)\mid D=0\big)$.
+:::
+
+Les sigles sont anglais (*average treatment effect*), et tout le monde les emploie. Dans le tableau, l'ATT vaut 2, l'ATU 1 et l'ATE $1{,}5$.
+
+Ce ne sont pas trois façons de dire la même chose. L'ATT répond à : « le programme a-t-il servi à ceux qui l'ont suivi ? » L'ATU : « faut-il l'**étendre** aux autres ? » L'ATE : « que se passerait-il si tout le monde passait de sans à avec ? »
+
+::: {#thm-decomposition1}
+## Ce que mesure la comparaison naïve
+
+Soit $p=P(D=1)$. Alors
+$$\mathbb E(Y\mid D=1)-\mathbb E(Y\mid D=0)=\mathrm{ATT}+\underbrace{\mathbb E(Y(0)\mid D=1)-\mathbb E(Y(0)\mid D=0)}_{\text{biais de sélection}},$$
+et $\mathrm{ATT}=\mathrm{ATE}+(1-p)(\mathrm{ATT}-\mathrm{ATU})$.
+:::
+
+::: {.proof}
+$\mathbb E(Y\mid D=1)=\mathbb E(Y(1)\mid D=1)$ et $\mathbb E(Y\mid D=0)=\mathbb E(Y(0)\mid D=0)$. On ajoute et l'on retranche $\mathbb E(Y(0)\mid D=1)$. Pour la seconde égalité, $\mathrm{ATE}=p\,\mathrm{ATT}+(1-p)\,\mathrm{ATU}$.
+:::
+
+Le **biais de sélection** est la différence qui aurait existé **sans aucun traitement**. Dans le tableau : $3-9=-6$, et $-4=2-6$.
+
+*À la main.* Pour la formation, le tirage au sort révèle ce qui est d'ordinaire caché : les refusés au sort montrent ce qu'auraient gagné les formés. Donc $\mathbb E(Y(0)\mid D=1)\approx4\,555$, et
+$$\underbrace{6\,349-14\,847}_{-8\,498}=\underbrace{6\,349-4\,555}_{\text{effet : }+1\,794}+\underbrace{4\,555-14\,847}_{\text{sélection : }-10\,292}.$$
+
+La plupart du temps, on ne connaît que la somme de gauche. Tout l'art de ce livre est de séparer les deux termes de droite.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/formation.csv")
+groupe <- ifelse(d$source == "enquete", "enquete",
+                 ifelse(d$forme == 1, "formes", "refuses"))
+v <- c("age", "etudes", "noir", "marie", "sans_diplome", "rev74", "rev75", "rev78")
+t(round(sapply(split(d[v], groupe), colMeans), 2))
+table(groupe)
+m <- tapply(d$rev78, groupe, mean)
+round(c(naif = m[["formes"]] - m[["enquete"]], effet = m[["formes"]] - m[["refuses"]],
+        selection = m[["refuses"]] - m[["enquete"]]))
+t.test(d$rev78[groupe == "formes"], d$rev78[groupe == "refuses"])$conf.int[1:2]
+t.test(d$rev78[groupe == "formes"], d$rev78[groupe == "enquete"])$conf.int[1:2]
+#>           age etudes noir marie sans_diplome    rev74    rev75    rev78
+#> enquete 33.23  12.03 0.07  0.71         0.30 14016.80 13650.80 14846.66
+#> formes  25.82  10.35 0.84  0.19         0.71  2095.57  1532.06  6349.14
+#> refuses 25.05  10.09 0.83  0.15         0.83  2107.03  1266.91  4554.80
+#> groupe
+#> enquete  formes refuses
+#>   15992     185     260
+#>      naif     effet selection
+#>     -8498      1794    -10292
+#> [1]  474.0102 3114.6741
+#> [1] -9648.335 -7346.698
+```
+
+Comparez les lignes « formés » et « refusés » : âge, études, revenus passés, tout se ressemble. C'est le travail du tirage au sort. La ligne « enquête » est un autre pays. Et regardez les deux intervalles : celui de l'enquête va de $-9\,648$ à $-7\,347$. Il est étroit, sûr de lui, et **faux**. Une marge d'erreur mesure le hasard, pas le biais.
+
+## D'où vient la sélection ? {#sec-selection1}
+
+Les gens ne sont pas traités par hasard. Trois mécanismes reviennent sans cesse.
+
+- **Le besoin.** On soigne les malades, on forme les chômeurs. Le traité va moins bien au départ : le biais est négatif. C'est pourquoi l'on meurt davantage à l'hôpital qu'à l'hôtel.
+- **Le mérite, ou la facilité.** Les plus motivés s'inscrivent. Les plus instruits se vaccinent. Le biais est positif.
+- **Le gain attendu.** Chacun choisit ce qui lui réussit : c'est le modèle de Roy. Alors $\mathrm{ATT}>\mathrm{ATU}$, et ce qui marche pour les volontaires décevra les autres.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+n = 1_000_000
+situation = rng.normal(0, 1, n)   # sante, emploi... : bonne ou mauvaise
+effet = 1 + rng.normal(0, 1, n)   # l'effet varie d'une personne a l'autre
+y0 = 10 + 3 * situation + rng.normal(0, 1, n); y1 = y0 + effet
+bruit = rng.normal(0, 1, n)
+regles = {"tirage au sort": bruit > 0,
+          "selon le besoin": -situation + bruit > 0,
+          "selon la facilite": situation + bruit > 0,
+          "selon le gain": effet - 1 + 0.5 * bruit > 0}
+print("                    naif    ATT    ATU    ATE   selection")
+for nom, traite in regles.items():
+    y = np.where(traite, y1, y0)
+    naif = y[traite].mean() - y[~traite].mean()
+    att, atu = effet[traite].mean(), effet[~traite].mean()
+    biais = y0[traite].mean() - y0[~traite].mean()
+    print(f"{nom:18s} {naif:6.2f} {att:6.2f} {atu:6.2f} {effet.mean():6.2f} {biais:9.2f}")
+#>                     naif    ATT    ATU    ATE   selection
+#> tirage au sort       1.00   1.00   1.00   1.00      0.00
+#> selon le besoin     -2.37   1.00   1.00   1.00     -3.37
+#> selon la facilite    4.38   1.00   1.00   1.00      3.37
+#> selon le gain        1.72   1.71   0.29   1.00      0.00
+```
+
+Les personnes sont **les mêmes** dans les quatre lignes, et l'effet moyen est toujours 1. Seule la règle d'attribution change. La comparaison naïve va de $-2{,}4$ à $+4{,}4$. Avec un million d'observations, elle ne se corrige pas.
+
+Dans la dernière ligne, il n'y a **pas** de biais de sélection, et la comparaison donne bien l'ATT. Mais elle vaut $1{,}7$, bien plus que l'ATE. Étendre le programme à tous décevrait.
+
+## Identifier {#sec-identifier1}
+
+Un effet est **identifié** si l'on peut l'écrire avec la seule loi de ce que l'on observe. Il faut pour cela une hypothèse. Voici la plus forte, et la plus simple.
+
+::: {#prp-independance1}
+## Le tirage au sort suffit
+
+Si $D$ est indépendant de $(Y(0),Y(1))$, alors $\mathrm{ATE}=\mathrm{ATT}=\mathbb E(Y\mid D=1)-\mathbb E(Y\mid D=0)$.
+:::
+
+::: {.proof}
+$\mathbb E(Y(0)\mid D=1)=\mathbb E(Y(0)\mid D=0)$ : le biais de sélection est nul. De même, $\mathrm{ATT}=\mathrm{ATU}$.
+:::
+
+Attention à ce que dit l'hypothèse. Elle ne dit pas que $D$ est indépendant de $Y$. Elle dit que le traitement n'est pas lié à ce que l'on **aurait été**, avec ou sans lui.
+
+Sans tirage au sort, on peut espérer une version plus faible : parmi les personnes **qui se ressemblent**, le traitement est attribué comme au hasard.
+
+::: {#thm-stratification1}
+## Comparer le comparable
+
+Soit $X$ des variables fixées **avant** le traitement. Supposons :
+
+1. **ignorabilité** : à $X$ donné, $D$ est indépendant de $(Y(0),Y(1))$ ;
+2. **recouvrement** : $0<P(D=1\mid X=x)<1$ pour tout $x$.
+
+On note $\Delta(x)=\mathbb E(Y\mid D=1,X=x)-\mathbb E(Y\mid D=0,X=x)$. Alors $\Delta(x)$ est l'effet moyen à $X=x$, et
+$$\mathrm{ATE}=\sum_x\Delta(x)\,P(X=x),\qquad\mathrm{ATT}=\sum_x\Delta(x)\,P(X=x\mid D=1).$$
+:::
+
+::: {.proof}
+Le recouvrement donne un sens aux deux moyennes. À $x$ fixé, l'ignorabilité donne $\mathbb E(Y\mid D=1,X=x)=\mathbb E(Y(1)\mid X=x)$, et de même pour $Y(0)$. On fait ensuite la moyenne sur la loi de $X$ dans la population voulue.
+:::
+
+*À la main.* Deux opérations contre les calculs du rein : la chirurgie ouverte, et une petite incision. Voici le nombre de succès dans un hôpital anglais [@charig1986 ; @juliousmullee1994].
+
+| | Chirurgie ouverte | Petite incision |
+|:--|:-:|:-:|
+| petits calculs | 81 sur 87 (93,1 %) | 234 sur 270 (86,7 %) |
+| gros calculs | 192 sur 263 (73,0 %) | 55 sur 80 (68,8 %) |
+| ensemble | 273 sur 350 (78,0 %) | 289 sur 350 (82,6 %) |
+
+En tout, la chirurgie perd de $4{,}6$ points. Mais elle gagne pour les petits calculs, de $6{,}4$ points, et pour les gros, de $4{,}3$. C'est le paradoxe de Simpson (*Probabilités I*, chapitre 3). La raison : les chirurgiens réservent l'opération lourde aux cas difficiles. C'est une sélection par le **besoin**.
+
+Si, à taille égale, le choix est comme au hasard, $\mathrm{ATE}=\frac{357}{700}\times6{,}4+\frac{343}{700}\times4{,}3=5{,}3$ points. Pour les patients opérés, qui ont surtout de gros calculs, $\mathrm{ATT}=\frac{87}{350}\times6{,}4+\frac{263}{350}\times4{,}3=4{,}8$ points.
+
+**Si.** Tout est dans ce mot. L'état général du patient, l'époque de l'opération, l'habileté du chirurgien peuvent aussi différer. Aucun calcul ne peut le dire. L'ignorabilité ne se **teste** pas : elle parle de résultats que l'on ne voit pas. Elle se discute.
+
+Essayons sur la formation. On garde l'enquête nationale, sans l'expérience, et l'on choisit des hommes qui ressemblent aux formés.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/formation.csv")
+formes <- d$forme == 1; enquete <- d$source == "enquete"; refuses <- !formes & !enquete
+f1 <- d$noir == 1; f2 <- f1 & d$marie == 0; f3 <- f2 & d$age <= 28; f4 <- f3 & d$rev74 == 0
+filtres <- list("tout le monde" = rep(TRUE, nrow(d)), "noirs" = f1, "+ celibataires" = f2,
+                "+ 28 ans au plus" = f3, "+ sans revenu en 1974" = f4)
+y <- d$rev78
+r <- t(sapply(filtres, function(f) c(
+  formes = sum(f & formes), enquete = sum(f & enquete),
+  ecart_enquete = mean(y[f & formes]) - mean(y[f & enquete]),
+  ecart_experience = mean(y[f & formes]) - mean(y[f & refuses]))))
+round(r)
+#>                       formes enquete ecart_enquete ecart_experience
+#> tout le monde            185   15992         -8498             1794
+#> noirs                    156    1176         -5870             2029
+#> + celibataires           127     447         -3514             1548
+#> + 28 ans au plus         100     303         -3188             1643
+#> + sans revenu en 1974     71      71          1413             2719
+```
+
+De ligne en ligne, l'écart avec l'enquête passe de $-8\,498$ à $+1\,413$ dollars. Le signe change. On n'a ajouté aucune donnée. On en a **retiré** : sur 15 992 hommes, il en reste 71. Mieux vaut 71 bons témoins que 16 000 mauvais. Restons prudents : pour ces mêmes hommes, l'expérience donne $2\,719$, avec une grande marge ; la comparaison ne parle plus que d'une partie des formés ; et qui aurait su où s'arrêter, sans connaître la réponse ? Le chapitre 4 donnera une méthode.
+
+::: {.attention titre="ce qu'il ne faut pas mettre dans X"}
+$X$ doit être fixé **avant** le traitement. Si l'on compare des formés et des non-formés qui ont **le même emploi après** la formation, on efface l'effet qui passe par l'emploi. Et l'on compare des gens qui ne se ressemblent pas : le non-formé qui a quand même trouvé cet emploi était sans doute plus solide. Le chapitre 3 en donnera la règle exacte.
+:::
+
+## Ce que l'on ne saura pas {#sec-limites1}
+
+**La part des gagnants.** Une moyenne de $+1\,794$ peut cacher des perdants. Le tirage au sort donne la loi de $Y(1)$ et celle de $Y(0)$, chacune de son côté. Il ne dit pas comment elles vont **ensemble**, puisque personne n'a les deux.
+
+::: {#prp-frechet1}
+## Combien y gagnent ?
+
+Pour un résultat oui ou non, soit $p_1=P(Y(1)=1)$ et $p_0=P(Y(0)=1)$. La part de ceux que le traitement fait passer de 0 à 1 vérifie seulement
+$$\max(0,\;p_1-p_0)\ \le\ P\big(Y(0)=0,\,Y(1)=1\big)\ \le\ \min(p_1,\;1-p_0).$$
+:::
+
+::: {.proof}
+$p_1-p_0=P(Y(0)=0,Y(1)=1)-P(Y(0)=1,Y(1)=0)$ donne la borne basse. Cet événement est inclus dans $\{Y(1)=1\}$ et dans $\{Y(0)=0\}$ : borne haute.
+:::
+
+Un médicament guérit 60 % des malades, contre 40 % sans lui. Il aide entre 20 % et 60 % des gens, et il peut nuire à 40 % d'entre eux. L'expérience la plus parfaite n'en dira pas plus.
+
+**Le lointain.** L'effet mesuré vaut pour ces candidats, cette année-là, ce programme. Le transporter ailleurs est une autre hypothèse.
+
+**Le grand nombre.** Former 185 hommes ne change pas le marché du travail. En former un million, si. L'absence d'interférence, vraie à petite échelle, devient fausse.
+
+## Bien demander {#sec-demander1}
+
+« Quel est l'effet du diplôme ? » n'est pas encore une question. Avant tout calcul, écrivez cinq choses.
+
+1. **Le traitement**, et son contraire. Une année d'études de plus, au lieu de quoi ? Travailler ? Rester chez soi ?
+2. **Le résultat**, et sa date.
+3. **La population** : tous, les traités, ceux qui hésitent ?
+4. **L'hypothèse** qui permettra de répondre.
+5. **L'expérience idéale** que l'on ferait sans limite d'argent ni de morale. Si l'on n'arrive pas à l'imaginer, la question est sans doute mal posée.
+
+Holland disait : pas de cause sans manipulation possible. Que serait « l'effet d'être né en 1960 » ? Pour l'origine ou le sexe, on peut étudier l'effet de ce que les autres en **voient** : le prénom sur un CV, par exemple. C'est une question différente, et précise.
+
+::: {.application titre="et sinon ?"}
+**En intelligence artificielle.** Un modèle prédit qui va quitter un service. L'entreprise envoie une remise aux clients les plus à risque. C'est une erreur de question. Il ne faut pas viser ceux qui vont partir, mais ceux que la remise **fera rester**. C'est $\tau_i$ qu'il faut prévoir, et aucune donnée ne le contient directement. Bien prédire n'est pas bien décider.
+
+**En économétrie.** « Endogénéité » est un autre nom du biais de sélection. Dans $Y=\alpha+\beta D+\varepsilon$, le terme $\varepsilon$ contient $Y(0)$. Dire que $D$ est corrélé à $\varepsilon$, c'est dire que les traités auraient été différents sans traitement.
+
+**En Algérie.** Un dispositif aide des jeunes à créer une micro-entreprise. Comparer les revenus des bénéficiaires à ceux des autres jeunes ne mesure pas son effet : les dossiers retenus sont ceux de jeunes plus instruits, ou mieux entourés. La bonne question à poser à l'administration : qui a demandé, qui a été refusé, et **pourquoi** ? Un refus pour manque de budget vaut de l'or.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Question | Quantité | Il faut connaître |
+|:--|:--|:--|
+| a-t-il servi à ceux qui l'ont eu ? | ATT | $\mathbb E(Y(0)\mid D=1)$ |
+| faut-il l'étendre aux autres ? | ATU | $\mathbb E(Y(1)\mid D=0)$ |
+| l'effet pour tous | ATE | les deux |
+| d'où vient l'écart naïf ? | effet + sélection | ce qui serait arrivé, sinon |
+| traitement tiré au sort | différence de moyennes | rien d'autre |
+| comme au hasard, à $X$ égal | moyenne des écarts par strate | tout ce qui compte dans $X$ |
+| combien y gagnent ? | un intervalle | impossible à préciser |
+
+: {tbl-colwidths="[36,30,34]"}
+
+::: {.retenir titre="avant de dire « effet »"}
+**1.** Un effet compare deux résultats dont un seul existe. **2.** L'écart naïf est un effet plus une sélection. **3.** Plus de données ne réduit pas le biais. **4.** ATT, ATU et ATE répondent à trois questions. **5.** L'hypothèse d'identification se discute, elle ne se teste pas. **6.** $X$ se mesure avant.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+::: {#exr-table1}
+## Une table complète
+
+On connaît, par miracle, les deux résultats de cinq élèves, avec ou sans soutien scolaire.
+
+| Élève | A | B | C | D | E |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $D$ | 1 | 1 | 0 | 0 | 0 |
+| $Y(0)$ | 6 | 8 | 12 | 14 | 10 |
+| $Y(1)$ | 10 | 11 | 12 | 13 | 12 |
+
+1. Calculer l'ATT, l'ATU et l'ATE.
+2. Calculer l'écart naïf et le biais de sélection. Vérifier le [théorème @thm-decomposition1].
+3. À qui faudrait-il donner le soutien, s'il ne reste qu'une place ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Effets : $4,3,0,-1,2$. $\mathrm{ATT}=3{,}5$ ; $\mathrm{ATU}=0{,}33$ ; $\mathrm{ATE}=1{,}6$.
+2. $10{,}5-12=-1{,}5$ ; biais $7-12=-5$ ; $3{,}5-5=-1{,}5$.
+3. À E, qui a le plus grand effet parmi ceux qui restent, et non à celui qui a la plus mauvaise note.
+
+E et le plus faible des trois sont ici la même personne. Ce n'est pas toujours vrai.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-hopital1}
+## L'hôpital tue-t-il ?
+
+8 % des personnes hospitalisées cette année sont mortes dans l'année, contre 1 % des autres. Une étude établit que, sans hospitalisation, 12 % des hospitalisés seraient morts. 5 % des gens ont été hospitalisés.
+
+1. Calculer l'écart naïf, l'ATT et le biais de sélection.
+2. Combien de vies l'hôpital sauve-t-il pour un million d'habitants ?
+3. Peut-on calculer l'ATE ? L'ATE a-t-il un intérêt ici ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $+7$ points ; $8-12=-4$ points ; $12-1=+11$ points.
+2. $50\,000\times0{,}04=2\,000$.
+3. Non : il manque la mortalité des bien-portants si on les hospitalisait. Personne ne propose de le faire : c'est l'ATT qui compte.
+
+La sélection par le besoin a renversé le signe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-stratifier1}
+## Deux strates
+
+Un stage est suivi par des jeunes de deux niveaux. Taux d'emploi six mois après :
+
+| | Stagiaires | Autres |
+|:--|:-:|:-:|
+| sans diplôme | 200 jeunes : 40 % | 800 jeunes : 30 % |
+| diplômés | 800 jeunes : 70 % | 200 jeunes : 65 % |
+
+1. Calculer l'écart naïf.
+2. Calculer l'ATE et l'ATT sous l'ignorabilité à niveau donné.
+3. Quelle variable absente inquiéterait le plus ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Stagiaires : $0{,}2\times40+0{,}8\times70=64$ ; autres : $0{,}8\times30+0{,}2\times65=37$. Écart : 27 points.
+2. Écarts par strate : 10 et 5. $\mathrm{ATE}=7{,}5$ (deux strates de 1 000) ; $\mathrm{ATT}=0{,}2\times10+0{,}8\times5=6$.
+3. La motivation, ou les relations de la famille.
+
+Plus des trois quarts de l'écart venaient du diplôme.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bornes1}
+## Une expérience parfaite
+
+Un essai tiré au sort donne 55 % de réussite avec le traitement et 45 % sans.
+
+1. Quel est l'ATE ?
+2. Entre quelles valeurs se trouve la part de ceux que le traitement fait réussir ?
+3. Même question pour ceux qu'il fait **échouer**. Qu'apprendrait-on en ajoutant l'hypothèse « il ne nuit à personne » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 10 points.
+2. Entre $0{,}10$ et $\min(0{,}55\,;0{,}55)=0{,}55$.
+3. Entre 0 et $0{,}45$. Avec cette hypothèse, la part est exactement 10 %.
+
+« Ce traitement aide une personne sur dix » suppose donc une hypothèse que l'on oublie de dire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-roy1}
+## Chasseurs et pêcheurs
+
+La moitié des gens gagneraient 10 à la chasse et 6 à la pêche ; l'autre moitié, 4 et 8. Chacun choisit le métier qui lui rapporte le plus. Le « traitement » est la chasse.
+
+1. Quel écart de revenu observe-t-on entre chasseurs et pêcheurs ?
+2. Calculer l'ATT, l'ATU et l'ATE.
+3. On oblige tout le monde à chasser. Que devient le revenu moyen ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $10-8=2$.
+2. $+4$ ; $-4$ ; $0$.
+3. Il passe de 9 à 7.
+
+L'écart observé, 2, n'est aucun des trois effets. Et ceux qui choisissent savent souvent mieux que nous ce qui leur convient.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-cafe1}
+## « Les buveurs de café vivent plus longtemps »
+
+Une étude suit 500 000 personnes. Ceux qui boivent trois cafés par jour meurent moins. « Avec un tel effectif, l'effet protecteur ne fait plus de doute. »
+
+1. Que garantit l'effectif ? Que ne garantit-il pas ?
+2. Donner une sélection par la facilité et une par le besoin.
+3. Écrire la question causale avec précision.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une petite marge d'erreur autour de la **différence** observée. Rien sur le biais.
+2. Les personnes actives et en emploi boivent plus de café ; les malades arrêtent d'en boire, ce qui remplit le groupe « sans café » de gens fragiles.
+3. Pour des adultes de tel âge, quelle serait la mortalité à dix ans si tous buvaient trois cafés par jour, au lieu d'aucun ?
+
+La question écrite, on voit aussitôt que personne n'a fait l'expérience.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-voisins1}
+## Le programme et les voisins
+
+On forme 30 % des jeunes d'une ville, tirés au sort. Un an après, les formés ont un taux d'emploi supérieur de 8 points. Le nombre total d'emplois de la ville n'a pas bougé.
+
+1. Quelle hypothèse de la notation est en cause ?
+2. Que mesure l'écart de 8 points ?
+3. Comment organiser une expérience qui mesurerait l'effet sur la ville ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'absence d'interférence : les formés ont pris des emplois que d'autres auraient eus.
+2. Un avantage **relatif**. L'effet sur le total peut être nul.
+3. Tirer au sort des **villes** entières, ou des parts différentes de formés selon les villes.
+
+Le tirage au sort protège de la sélection, pas des voisins.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-apres1}
+## À poste égal
+
+« Dans notre entreprise, à poste et à grade égaux, les femmes gagnent autant que les hommes. Le sexe n'a donc aucun effet sur le salaire. »
+
+1. Le poste est-il fixé avant ou après le « traitement » ?
+2. Que mesure la comparaison à poste égal ?
+3. Que faudrait-il regarder pour la question générale ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Après : l'accès au poste peut dépendre du sexe.
+2. Au mieux, l'écart qui **ne passe pas** par la promotion ; et encore, si les personnes à poste égal se ressemblent.
+3. L'embauche et les promotions elles-mêmes.
+
+On peut avoir l'égalité parfaite à chaque grade, et un seul sexe aux grades élevés.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-regression1] | Moindres carrés | Une indicatrice estime l'écart naïf |
+| [-@exr-poids1] | Pondération | La régression ne donne pas l'ATE |
+| [-@exr-manski1] | Bornes | Sans aucune hypothèse |
+| [-@exr-placebo1] | Vérification | Un effet là où il ne peut pas y en avoir |
+| [-@exr-variance1] | Covariance | Ce qui se cache dans l'erreur type |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regression1}
+## L'équation cachée
+
+1. Montrer que $Y_i=\alpha+\beta D_i+\varepsilon_i$, avec $\alpha=\mathbb E(Y(0))$, $\beta=\mathrm{ATE}$ et $\varepsilon_i=Y_i(0)-\alpha+D_i(\tau_i-\beta)$.
+2. Calculer $\mathbb E(\varepsilon\mid D=1)-\mathbb E(\varepsilon\mid D=0)$.
+3. En déduire ce que veut dire « $D$ est endogène ».
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $Y_i=Y_i(0)+D_i\tau_i$ ; on regroupe.
+2. Biais de sélection, plus $\mathrm{ATT}-\mathrm{ATE}$.
+3. Les traités auraient été différents sans traitement, ou y gagnent plus que les autres.
+
+L'équation de régression n'est pas une hypothèse : c'est une identité. L'hypothèse est dans $\varepsilon$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids1}
+## La régression choisit ses poids
+
+Dans l'exercice [-@exr-stratifier1], on régresse l'emploi sur $D$ et sur une indicatrice de diplôme. On admet que le coefficient de $D$ est la moyenne des écarts par strate, pondérés par $P(X=x)\,\pi_x(1-\pi_x)$, où $\pi_x=P(D=1\mid X=x)$.
+
+1. Calculer ces poids, et le coefficient.
+2. Refaire le calcul si, chez les diplômés, seuls 10 jeunes sur 1 000 sont stagiaires.
+3. Que retenir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\pi=0{,}2$ et $0{,}8$ : mêmes produits, $0{,}16$. Coefficient $7{,}5$ : l'ATE, par chance.
+2. $\pi=0{,}2$ et $0{,}01$ : $0{,}16$ et $0{,}0099$. Le coefficient est $\frac{0{,}16\times10+0{,}0099\times5}{0{,}17}=9{,}7$, presque l'écart des seuls non-diplômés.
+3. La régression favorise les strates où traités et témoins sont mélangés. Ce n'est ni l'ATE, ni l'ATT.
+
+« J'ai contrôlé par $X$ » ne dit donc pas quelle moyenne on a calculée.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-manski1}
+## Sans rien supposer
+
+$Y$ vaut 0 ou 1. On observe $P(D=1)=0{,}4$, $P(Y=1\mid D=1)=0{,}7$ et $P(Y=1\mid D=0)=0{,}5$.
+
+1. Entre quelles valeurs se trouve $P(Y(1)=1)$ ? Et $P(Y(0)=1)$ ?
+2. En déduire les bornes de l'ATE, et leur largeur.
+3. Montrer que cette largeur vaut toujours 1.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}28$ observé, plus une part inconnue entre 0 et $0{,}6$ : $[0{,}28\,;0{,}88]$. De même, $0{,}30$ plus une part entre 0 et $0{,}4$ : $[0{,}30\,;0{,}70]$.
+2. $[-0{,}42\,;0{,}58]$ : largeur 1.
+3. La part inconnue de $Y(1)$ pèse $P(D=0)$, celle de $Y(0)$ pèse $P(D=1)$ : total 1.
+
+Avant les données, l'ATE était entre $-1$ et 1. Les données seules en éliminent la moitié, et ne disent jamais le signe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-placebo1}
+## Un effet sur le passé
+
+On compare les formés de LaLonde à l'enquête nationale, mais sur le revenu de **1975**, avant la formation : $1\,532$ contre $13\,651$.
+
+1. Quel est le vrai effet de la formation sur le revenu de 1975 ?
+2. Que mesure l'écart de $-12\,119$ ?
+3. Si, après ajustement, cet écart devenait nul, l'ignorabilité serait-elle prouvée ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Zéro : la cause ne précède pas l'effet, sauf si l'on se prépare au programme.
+2. La sélection toute pure.
+3. Non, mais elle serait plus crédible. Il pourrait rester une différence apparue ensuite.
+
+Chercher un effet là où il ne peut pas y en avoir est l'un des meilleurs contrôles qui existent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-variance1}
+## Des effets qui varient
+
+1. Montrer que $\mathrm{Var}(Y(1))=\mathrm{Var}(Y(0))+\mathrm{Var}(\tau)+2\,\mathrm{Cov}(Y(0),\tau)$.
+2. Dans l'expérience, l'écart type des revenus est de $7\,867$ chez les formés et de $5\,484$ chez les refusés. L'effet est-il le même pour tous ?
+3. Peut-on en déduire $\mathrm{Var}(\tau)$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $Y(1)=Y(0)+\tau$.
+2. Probablement pas : un effet constant donnerait deux variances égales. L'écart est grand, même s'il reste à le tester.
+3. Non : la covariance est inconnue. On sait seulement que l'écart type de $\tau$ est au moins $7\,867-5\,484=2\,383$.
+
+La variance trahit l'hétérogénéité sans la mesurer.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Avec assez de données, l'écart naïf tend vers l'effet moyen.
+2. L'effet du traitement sur une personne donnée ne s'observe jamais.
+3. Le biais de sélection est la différence qui existerait sans traitement.
+4. Si le traitement est tiré au sort, $\mathrm{ATE}=\mathrm{ATT}$.
+5. L'ignorabilité se vérifie en comparant les moyennes de $Y$.
+6. On peut ajuster sur une variable mesurée après le traitement si elle est liée au résultat.
+7. Un effet moyen positif signifie que presque tout le monde y gagne.
+8. Un essai tiré au sort protège aussi de l'interférence entre voisins.
+
+**Corrigé.** 1. Faux : il tend vers effet plus sélection. 2. Vrai. 3. Vrai. 4. Vrai. 5. Faux : elle parle de résultats non observés. 6. Faux : elle peut être un effet du traitement. 7. Faux : une moyenne cache des perdants. 8. Faux.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une aide au logement est versée à 40 % des ménages d'une ville. La dépense de santé moyenne est de 900 chez les aidés et de 1 200 chez les autres. On sait que, sans l'aide, les aidés auraient dépensé 700, et qu'avec elle, les autres dépenseraient 1 250.
+
+1. Calculer l'écart naïf, l'ATT, l'ATU et l'ATE. (8 points)
+2. Calculer le biais de sélection. (4 points)
+3. Le maire dit : « l'aide réduit les dépenses de santé de 300 : étendons-la à tous pour faire des économies ». Répondre en trois phrases. (8 points)
+
+**Corrigé.** 1. $-300$ ; $+200$ ; $+50$ ; $0{,}4\times200+0{,}6\times50=110$. 2. $700-1\,200=-500$. 3. L'aide **augmente** la dépense de santé de ceux qui la reçoivent : ils peuvent enfin se soigner. L'écart de $-300$ vient de ce que les aidés, plus pauvres, dépensaient déjà moins. L'étendre aux autres augmenterait leur dépense de 50 : elle a peut-être de bonnes raisons, mais pas celle-là.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la décomposition de l'écart naïf. (4 points)
+2. Démontrer la formule de l'ATE par strates. Où se sert-on du recouvrement ? (4 points)
+
+**Exercice 2 (6 points).** Un médicament est donné à 500 patients, un autre à 500. Chez les cas légers, guérison : 90 sur 100 avec A, 340 sur 400 avec B. Chez les cas graves : 240 sur 400 avec A, 50 sur 100 avec B.
+
+1. Comparer A et B, en tout et par gravité. (3 points)
+2. Calculer l'ATE de A contre B sous l'ignorabilité à gravité donnée. (3 points)
+
+**Exercice 3 (6 points).** Pour chaque affirmation, dire quelle sélection la menace, et proposer l'expérience idéale. (2 points par question)
+
+1. « Les élèves des cours particuliers ont de moins bonnes notes. »
+2. « Les entreprises qui exportent sont plus productives. »
+3. « Les wilayas qui ont plus de policiers ont plus de vols. »
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-decomposition1] et [théorème @thm-stratification1]. Le recouvrement assure qu'il y a des traités et des témoins dans chaque strate.
+
+*Exercice 2.* 1. En tout : 66 % contre 78 %. Légers : 90 contre 85 ; graves : 60 contre 50. A est meilleur partout, et paraît pire. 2. Deux strates de 500 : $\frac{5+10}2=7{,}5$ points.
+
+*Exercice 3.* 1. Le besoin : on aide les élèves en difficulté. Offrir des cours au hasard. 2. La facilité : les plus productives se lancent. Donner un accès à l'exportation au hasard. 3. Le besoin : on envoie la police où l'on vole. Répartir au hasard des effectifs supplémentaires.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la première classe du *Titanic* {.unnumbered}
+
+Dans la nuit du 14 au 15 avril 1912, le *Titanic* coule. On compare les passagers de première et de troisième classe. Le « traitement » est de voyager en première.
+
+1. Calculer l'écart de survie entre les deux classes.
+2. Donner deux raisons pour lesquelles cet écart ne serait pas l'effet de la classe.
+3. L'âge et le sexe sont-ils fixés avant le « traitement » ? Peut-on ajuster ?
+4. Calculer l'écart de survie dans chacune des quatre strates (sexe, enfant ou adulte). Combien y a-t-il de personnes dans chacune ? Que dire du recouvrement ?
+5. Calculer l'ATE, l'ATT et l'ATU sous l'ignorabilité.
+6. Pourquoi l'ATT et l'ATU sont-ils différents ?
+7. Quelle question précise a-t-on posée ? Imaginer l'expérience idéale. Quelles versions différentes du « traitement » se cachent derrière la classe ?
+8. L'ignorabilité est-elle crédible ? Citer une variable absente.
+
+**Corrigé.**
+
+1. $62{,}5\,\%$ contre $25{,}2\,\%$ : 37 points.
+2. Il y a plus de femmes en première (45 % contre 28 %), et l'on a sauvé d'abord les femmes et les enfants. L'âge joue en sens contraire, avec plus d'enfants en troisième.
+3. Oui, tous deux.
+4. Voir le programme. Seulement 6 enfants en première, 5 garçons et une fille : le recouvrement est à peine respecté, et ces écarts reposent sur presque rien.
+5. $31$, $33$ et $30$ points. L'ajustement n'explique qu'une petite part de l'écart brut de 37.
+6. Les femmes sont celles qui gagnent le plus à la première classe, et elles y sont plus nombreuses.
+7. Si l'on avait échangé les billets au hasard, combien auraient survécu ? Derrière « première classe » : une cabine proche des canots, des portes ouvertes, un équipage qui réveille, une meilleure compréhension de l'anglais.
+8. Peu. La nationalité, la langue, le fait de voyager en famille. L'écart restant est grand ; il faudrait un biais important pour l'effacer. Le chapitre 8 apprendra à dire combien.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+T <- Titanic                                            # jeu de donnees fourni avec R
+n1 <- apply(T["1st", , , ], 1:2, sum); n3 <- apply(T["3rd", , , ], 1:2, sum)
+s1 <- T["1st", , , "Yes"] / n1; s3 <- T["3rd", , , "Yes"] / n3
+round(100 * c(premiere = sum(T["1st", , , "Yes"]) / sum(n1),
+              troisieme = sum(T["3rd", , , "Yes"]) / sum(n3)), 1)
+strates <- expand.grid(sexe = rownames(n1), age = colnames(n1))
+cbind(strates, premiere = c(n1), troisieme = c(n3), survie1 = round(100 * c(s1)),
+      survie3 = round(100 * c(s3)), ecart = round(100 * c(s1 - s3)))
+e <- s1 - s3
+round(100 * c(ATE = sum(e * (n1 + n3)) / sum(n1 + n3), ATT = sum(e * n1) / sum(n1),
+              ATU = sum(e * n3) / sum(n3)), 1)
+#>  premiere troisieme
+#>      62.5      25.2
+#>     sexe   age premiere troisieme survie1 survie3 ecart
+#> 1   Male Child        5        48     100      27    73
+#> 2 Female Child        1        31     100      45    55
+#> 3   Male Adult      175       462      33      16    16
+#> 4 Female Adult      144       165      97      46    51
+#>  ATE  ATT  ATU
+#> 30.9 32.8 30.0
+```
