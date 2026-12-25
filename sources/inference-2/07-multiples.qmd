@@ -1,0 +1,715 @@
+# Tests multiples et taux de fausses découvertes {#sec-multiples7}
+
+Voici une découverte. Entre 2006 et 2016, le Dow Jones a gagné en moyenne $0{,}37\ \%$ le **16 du mois**, et moins de $0{,}01\ \%$ les autres jours. Mieux : ces 83 journées portent à elles seules les **deux tiers** de la hausse de dix ans. Le test est net : $p=0{,}003$.
+
+Faut-il acheter le 15 au soir, et vendre le 16 ?
+
+::: {#fig-seize}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=56mm,xmin=0,xmax=32,ymin=-.33,ymax=.46,ybar,bar width=6.4pt,xtick={1,5,10,16,20,25,31},ytick={-.2,0,.2,.4},yticklabels={{−0,2},0,{0,2},{0,4}},xlabel={jour du mois},ylabel={rendement moyen, en \%}]
+\addplot[draw=none,fill=bleu,bar shift=0pt]coordinates{(1,0.088)(2,0.047)(3,0.125)(4,-0.105)(5,0.012)(6,-0.002)(7,-0.272)(8,0.125)(9,-0.194)(10,0.044)(11,-0.062)(12,0.045)(13,0.268)(14,-0.031)(15,-0.127)(17,-0.109)(18,0.339)(19,-0.173)(20,-0.139)(21,0.060)(22,-0.155)(23,0.072)(24,0.018)(25,-0.045)(26,0.249)(27,-0.107)(28,0.206)(29,0.099)(30,-0.033)(31,-0.063)};
+\addplot[draw=none,fill=orange2,bar shift=0pt]coordinates{(16,0.370)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Rendement moyen du Dow Jones selon le jour du mois, d'avril 2006 à avril 2016.
+:::
+
+Il manque une information. Nous n'avons pas pensé au 16. Nous avons fait essayer à l'ordinateur **108 règles** : les 5 jours de la semaine, les 12 mois, les 31 jours du mois, et les 60 croisements (« un mardi de mars »). Puis nous vous avons montré la meilleure.
+
+Avec 108 règles sans aucune valeur, on attend $108\times0{,}05=5{,}4$ résultats « significatifs ». On en a trouvé 7. Il n'y a rien. Le 16 du mois est le gagnant d'une loterie où il faut bien un gagnant.
+
+*Statistique inférentielle I* a posé les bases : la correction de Bonferroni, la procédure de Benjamini et Hochberg. Ce dernier chapitre va plus loin, sur de vraies données. Il finit par une surprise : la meilleure correction du monde peut laisser passer une liste **entière** de fausses découvertes.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le meilleur}\\de 108};
+\node[b](s) at (0,0){\textbf{Aucune erreur}\\Holm, permutations, ordre};
+\node[b](r) at (5,0){\textbf{Peu d'erreurs}\\valeurs p ajustées};
+\node[b](m) at (5,-2.2){\textbf{Combien de vraies ?}\\lire un histogramme};
+\node[b](p) at (0,-2.2){\textbf{Le placebo}\\quand tout est faux};
+\node[b](t) at (-5,-2.2){\textbf{De nouvelles données}\\le seul vrai juge};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Corriger est nécessaire ; ce n'est pas suffisant.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="de l'assurance-vie aux gènes"}
+**1935.** Carlo Bonferroni publie ses inégalités, à propos d'assurance sur la vie.
+
+**1979.** Sture Holm améliore la correction de Bonferroni sans rien demander de plus [@holm1979].
+
+**1995.** Yoav Benjamini et Yosef Hochberg proposent le taux de fausses découvertes [@benjamini1995]. L'article a mis cinq ans à paraître, après trois revues [@benjamini2010].
+
+**2001.** Ryan Sullivan, Allan Timmermann et Halbert White examinent les « effets de calendrier » à la Bourse. Quand on tient compte de toutes les règles essayées, ils s'évanouissent [@sullivan2001].
+
+**2016.** Campbell Harvey, Yan Liu et Heqing Zhu comptent des centaines de « facteurs » censés expliquer les rendements boursiers. Ils demandent $|t|>3$, et concluent que la plupart sont sans doute faux [@harvey2016].
+:::
+
+```{=latex}
+\begin{portrait}{le chef d'orchestre des assurances}{CB}{\textbf{Carlo Bonferroni}\\1892–1960\\[3pt]Bergame, Turin, Bari, Florence}\tcblower
+```
+
+Carlo Emilio Bonferroni étudie d'abord le piano et la direction d'orchestre. Son père le pousse vers les mathématiques, à Turin, chez Peano. Encore étudiant, il trouve une erreur dans un livre du grand Émile Borel, et lui écrit. Borel ne répond pas, mais corrige l'édition suivante. Jeune, il escalade les glaciers. Professeur de mathématiques financières, puis recteur à Bari, il finit à Florence. Il écrit ses cours à la main pour que les étudiants les paient moins cher ; c'est peut-être pourquoi on l'a peu lu. Les fautes d'impression l'obsèdent. L'inégalité qui porte son nom dans tous les logiciels était déjà connue de Boole [@mactutor_bonferroni].
+
+**Dans ce chapitre.** Une idée pour assureurs, devenue le garde-fou de la science.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le meilleur de $m$ {#sec-meilleur}
+
+::: {#prp-minimum}
+## Loi de la plus petite valeur p
+
+Si $m$ hypothèses nulles sont vraies et les tests indépendants,
+$$\mathbb P(p_{(1)}\le x)=1-(1-x)^m.$$
+La **valeur p ajustée** du meilleur résultat est donc $1-(1-p_{(1)})^m$. Sans indépendance, elle est au plus $m\,p_{(1)}$ (Bonferroni).
+:::
+
+::: {.proof}
+Sous l'hypothèse nulle, une valeur p est uniforme : $\mathbb P(p_i>x)=1-x$. Le minimum dépasse $x$ si toutes dépassent $x$. Pour la borne, la probabilité d'une réunion est au plus la somme des probabilités.
+:::
+
+*À la main.* $p_{(1)}=0{,}00285$ et $m=108$. $1-0{,}99715^{108}=0{,}27$. En essayant 108 règles sans valeur, on trouve un résultat aussi beau **plus d'une fois sur quatre**.
+
+La question à poser n'est jamais « quel est votre $p$ ? », mais « quel est votre $p$, et **combien** en avez-vous essayé ? ».
+
+## Aucune erreur {#sec-aucune}
+
+On veut d'abord garantir que la probabilité d'une seule fausse alerte, parmi toutes, reste sous $\alpha$.
+
+### Rappel : Bonferroni et Holm
+
+On range les valeurs p. Bonferroni compare chacune à $\frac\alpha m$. Holm compare $p_{(1)}$ à $\frac\alpha m$, puis $p_{(2)}$ à $\frac\alpha{m-1}$, et s'arrête au premier échec. Même garantie, un peu plus de découvertes : il n'y a **aucune** raison d'utiliser Bonferroni quand on peut utiliser Holm.
+
+### Les permutations
+
+Ces méthodes ignorent que les tests se ressemblent. « Un mardi », « un mardi de mars » : ce sont presque les mêmes jours. On peut faire mieux, en laissant les données dire ce que vaut le **meilleur** résultat du hasard.
+
+::: {#prp-maxperm}
+## Le maximum sous permutation
+
+Soit $T_1,\dots,T_m$ les statistiques de test, et $M=\max|T_j|$. On suppose que, si aucune règle ne vaut rien, tous les ordres des données sont également probables. On mélange les données $B$ fois au hasard, et l'on recalcule **toutes** les statistiques, puis leur maximum. Soit $c$ le quantile à 95 % de ces maximums. Rejeter les règles telles que $|T_j|>c$ donne au plus 5 % de chances d'une fausse alerte, quelle que soit la dépendance entre les tests.
+:::
+
+::: {.proof}
+Si aucune règle ne vaut rien, le $M$ observé est un tirage comme les autres parmi les $M$ permutés. Il dépasse leur quantile à 95 % au plus 5 fois sur 100 (à l'arrondi près). Une fausse alerte, c'est exactement $M>c$. La dépendance entre les $T_j$ est conservée, car on les recalcule **ensemble**.
+:::
+
+C'est la version simple d'une méthode très utilisée pour comparer des stratégies financières [@romanowolf2005].
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/dow.csv"); r <- d$rendement; j <- as.Date(d$date); n <- length(r)
+f <- list(jour = format(j, "%u"), mois = format(j, "%m"),
+          quantieme = format(j, "%d"), croise = format(j, "%u-%m"))
+X <- do.call(cbind, lapply(names(f), function(k) {
+  v <- sort(unique(f[[k]])); m <- outer(f[[k]], v, "=="); colnames(m) <- paste(k, v); m }))
+k <- colSums(X)
+welch <- function(r) { s <- drop(r %*% X); q <- drop(r^2 %*% X)     # toutes les regles
+  m1 <- s / k; m0 <- (sum(r) - s) / (n - k)
+  e1 <- (q / k - m1^2) / (k - 1); e0 <- ((sum(r^2) - q) / (n - k) - m0^2) / (n - k - 1)
+  list(t = (m1 - m0) / sqrt(e1 + e0),
+       ddl = (e1 + e0)^2 / (e1^2 / (k - 1) + e0^2 / (n - k - 1))) }
+w <- welch(r); t0 <- w$t; p <- 2 * pt(-abs(t0), w$ddl)
+c(regles = ncol(X), significatives = sum(p < 0.05), attendues = 0.05 * ncol(X))
+set.seed(2001); M <- replicate(5000, max(abs(welch(sample(r))$t)))
+b <- names(sort(p))[1:4]
+data.frame(t = round(t0[b], 2), p = round(p[b], 4), Holm = round(p.adjust(p, "holm")[b], 2),
+           permutation = sapply(b, function(i) round(mean(M >= abs(t0[i])), 2)))
+round(quantile(M, 0.95), 2)                    # seuil pour |t|, au lieu de 1,96
+#>         regles significatives      attendues
+#>          108.0            7.0            5.4
+#>                  t      p Holm permutation
+#> quantieme 16  3.07 0.0029 0.31        0.22
+#> quantieme 18  2.59 0.0114 1.00        0.65
+#> croise 3-04   2.62 0.0118 1.00        0.61
+#> quantieme 07 -2.22 0.0289 1.00        0.94
+#>  95%
+#> 3.56
+```
+
+Le meilleur des 108 $|t|$ vaut $3{,}07$. Sur des données mélangées, donc sans aucune règle, le meilleur atteint cette valeur **22 fois sur 100**. Il faudrait dépasser $3{,}56$ pour convaincre, et non $1{,}96$. Les permutations donnent $0{,}22$ quand Holm donne $0{,}31$ : elles profitent de la ressemblance entre les règles.
+
+Le 16 du mois n'est donc pas une découverte. C'est ce que trouve n'importe quel ordinateur patient.
+
+### Fixer un ordre
+
+Parfois, on sait d'avance ce qui compte le plus. Alors on peut ne **rien** payer.
+
+::: {#prp-ordre7}
+## Tests dans un ordre fixé d'avance
+
+On range les hypothèses par importance, **avant** de voir les données. On teste la première au niveau $\alpha$. Si l'on rejette, on teste la deuxième, encore au niveau $\alpha$, et ainsi de suite. On s'arrête au premier échec. La probabilité d'au moins une fausse alerte est au plus $\alpha$.
+:::
+
+::: {.proof}
+Soit $H$ la **première** hypothèse vraie de la liste. Pour commettre une erreur, il faut arriver jusqu'à $H$ et la rejeter. La probabilité de la rejeter est au plus $\alpha$. Si on ne la rejette pas, on s'arrête : plus d'erreur possible.
+:::
+
+On annonce donc un critère **principal**, puis des critères secondaires, dans un document daté. C'est la règle pour les médicaments, et de plus en plus en économie.
+
+## Peu d'erreurs {#sec-peu}
+
+Quand on explore des centaines de pistes, une ou deux erreurs ne sont pas un drame, si elles restent une petite **part** de la liste. On contrôle alors le taux de fausses découvertes.
+
+::: {#def-ajustee}
+## Valeur p ajustée de Benjamini et Hochberg
+
+On range $p_{(1)}\le\dots\le p_{(m)}$. On pose
+$$\tilde p_{(k)}=\min_{j\ge k}\ \frac{m\,p_{(j)}}j.$$
+Garder les résultats tels que $\tilde p\le\alpha$ revient exactement à appliquer la procédure au niveau $\alpha$.
+:::
+
+*À la main.* Six valeurs p.
+
+| Rang $k$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| $p_{(k)}$ | 0,001 | 0,012 | 0,014 | 0,030 | 0,045 | 0,600 |
+| $6\,p_{(k)}/k$ | 0,006 | 0,036 | 0,028 | 0,045 | 0,054 | 0,600 |
+| $\tilde p_{(k)}$ | 0,006 | 0,028 | 0,028 | 0,045 | 0,054 | 0,600 |
+| Holm : seuil | 0,0083 | 0,010 | | | | |
+
+: {tbl-colwidths="[22,13,13,13,13,13,13]"}
+
+On remplit la troisième ligne de droite à gauche, en gardant le plus petit. Benjamini et Hochberg gardent **quatre** résultats, Holm un seul ($0{,}012>0{,}010$).
+
+::: {#thm-by}
+## Et si les tests sont liés ?
+
+La garantie $\frac{m_0}m\alpha$, démontrée dans *Statistique inférentielle I* pour des tests indépendants, reste vraie pour beaucoup de dépendances **positives**. Dans tous les cas, elle est vraie si l'on remplace $\alpha$ par $\alpha/c_m$, avec $c_m=1+\frac12+\dots+\frac1m$ [@benjaminiyekutieli2001]. *(Admis.)*
+:::
+
+Pour $m=100$, $c_m=5{,}2$ : la prudence complète coûte cher. En pratique, on utilise presque toujours la version simple.
+
+## Combien de vraies découvertes ? {#sec-histogramme}
+
+Avant toute correction, il faut **regarder**. Si aucune hypothèse n'est fausse, les valeurs p sont uniformes : l'histogramme est plat. S'il y a de vrais effets, un pic apparaît à gauche.
+
+::: {#fig-trois}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=9mm},sobre,width=.37\linewidth,height=52mm,xmin=0,xmax=1,ymin=0,ymax=33,xtick={0,.5,1},xticklabels={0,{0,5},1},ytick={0,10,20,30},title style={font=\sffamily\footnotesize,align=center},xlabel={valeur p}]
+\nextgroupplot[title={108 règles de calendrier}]
+\addplot[const plot,draw=none,fill=bleu]coordinates{(0,0)(0,11)(.1,11)(.2,12)(.3,11)(.4,15)(.5,10)(.6,13)(.7,6)(.8,14)(.9,5)(1,0)}\closedcycle;
+\nextgroupplot[title={78 écoles, petite classe\\contre ordinaire}]
+\addplot[const plot,draw=none,fill=bleu]coordinates{(0,0)(0,27)(.1,11)(.2,5)(.3,4)(.4,4)(.5,5)(.6,8)(.7,7)(.8,2)(.9,5)(1,0)}\closedcycle;
+\nextgroupplot[title={?}]
+\addplot[const plot,draw=none,fill=orange2]coordinates{(0,0)(0,30)(.1,13)(.2,5)(.3,8)(.4,6)(.5,6)(.6,3)(.7,3)(.8,3)(.9,3)(1,0)}\closedcycle;
+\end{groupplot}
+\end{tikzpicture}
+```
+
+Trois familles de tests. À gauche, rien à trouver. Au milieu, STAR, école par école. À droite, une énigme, que nous résoudrons bientôt.
+:::
+
+La partie **droite** de l'histogramme est faite presque uniquement d'hypothèses vraies. On s'en sert pour les compter [@storey2002].
+
+::: {#prp-pi0}
+## Compter les hypothèses vraies
+
+Soit $m_0$ le nombre d'hypothèses nulles vraies, de valeurs p uniformes. Pour $0<\lambda<1$, on pose
+$$\hat m_0=\frac{\text{nombre de }p_i>\lambda}{1-\lambda}.$$
+Alors $\mathbb E(\hat m_0)\ge m_0$ : l'estimateur est prudent.
+:::
+
+::: {.proof}
+En moyenne, $m_0(1-\lambda)$ hypothèses vraies ont une valeur p supérieure à $\lambda$. Les autres hypothèses ne peuvent qu'en ajouter.
+:::
+
+*À la main*, avec $\lambda=0{,}5$. Calendrier : 48 valeurs p dépassent $0{,}5$, donc $\hat m_0=96$ sur 108 : presque tout est faux. STAR : 27 sur 78, donc $\hat m_0=54$ : la petite classe aurait un effet dans environ 24 écoles.
+
+C'est une bonne nouvelle pour les petites classes. Du moins, on le croit.
+
+## Le placebo {#sec-placebo}
+
+Appliquons la procédure à STAR. Dans chacune des 78 écoles, on compare les élèves de petite classe à ceux de classe ordinaire. Benjamini et Hochberg retiennent **15 écoles**. On est tenté d'écrire : « la petite classe marche dans ces 15 écoles, avec 5 % d'erreurs au plus ».
+
+Une bonne habitude : refaire **exactement** la même analyse là où l'on sait qu'il n'y a rien. Dans certaines écoles, il y a deux classes du **même** type. Comparons-les.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/star.csv")
+bilan <- function(p) c(tests = length(p), attendues = 0.05 * length(p),
+  sans_correction = sum(p < 0.05), Holm = sum(p.adjust(p, "holm") < 0.05),
+  BH = sum(p.adjust(p, "BH") < 0.05), m0_estime = 2 * sum(p > 0.5))
+types <- function(a, b) unlist(lapply(split(d, d$ecole), function(s) {
+  x <- s$score[s$type == a]; y <- s$score[s$type == b]
+  if (min(length(x), length(y)) >= 3) t.test(x, y)$p.value }))
+memes <- unlist(lapply(split(d, paste(d$ecole, d$type)), function(s) {
+  u <- split(s$score, s$classe); u <- u[lengths(u) >= 5]
+  if (length(u) >= 2) t.test(u[[1]], u[[2]])$p.value }))      # deux classes du MEME type
+rbind("petite / ordinaire" = bilan(types("petite", "ordinaire")),
+      "avec aide / ordinaire" = bilan(types("aide", "ordinaire")),
+      "deux classes identiques" = bilan(memes))
+#>                         tests attendues sans_correction Holm BH m0_estime
+#> petite / ordinaire         78       3.9              20    8 15        54
+#> avec aide / ordinaire      78       3.9              25    7 12        62
+#> deux classes identiques    80       4.0              27    8 11        36
+```
+
+Voilà l'énigme résolue : l'histogramme de droite, avec son beau pic, compare des classes **identiques**. On y « découvre » 27 différences, au lieu de 4. Après correction, il en reste 11.
+
+La procédure n'a pas tort. Les classes diffèrent vraiment : elles n'ont pas le même enseignant, ni la même ambiance. Mais le **type** de classe n'y est pour rien. Chaque test compare deux classes, et non deux méthodes. Les valeurs p étaient fausses dès le départ, pour la raison du chapitre 1 : on comptait les élèves au lieu des classes.
+
+::: {.attention titre="ce qu'une correction ne répare pas"}
+Une correction pour tests multiples suppose que **chaque** valeur p est juste. Si elles sont toutes fausses, par oubli des grappes, par biais, par un mauvais modèle, la liste corrigée est fausse aussi, avec l'air sérieux. Avant de corriger, on cherche un **placebo** : une comparaison où la bonne réponse est « rien ».
+:::
+
+## De nouvelles données {#sec-nouvelles}
+
+Il reste un juge que personne ne peut tromper : des données que la recherche n'a **pas** vues.
+
+*Le principe.* On coupe l'échantillon en deux. On cherche librement dans la première moitié. On garde quelques règles. On les teste dans la seconde, avec une correction pour ces quelques règles seulement.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import csv, datetime
+import numpy as np
+from scipy import stats
+
+L = list(csv.DictReader(open("donnees/dow.csv")))
+r = np.array([float(l["rendement"]) for l in L])
+j = [datetime.date.fromisoformat(l["date"]) for l in L]
+regles = {}
+for a in range(1, 6): regles["jour %d" % a] = [x.isoweekday() == a for x in j]
+for b in range(1, 13): regles["mois %d" % b] = [x.month == b for x in j]
+for c in range(1, 32): regles["le %d" % c] = [x.day == c for x in j]
+for a in range(1, 6):
+    for b in range(1, 13):
+        regles["jour %d, mois %d" % (a, b)] = [
+            x.isoweekday() == a and x.month == b for x in j]
+avant = np.array([x < datetime.date(2011, 4, 20) for x in j])   # cinq ans et cinq ans
+
+def test(m, periode):
+    m = np.array(m); x, y = r[m & periode], r[~m & periode]
+    return x.mean() - y.mean(), stats.ttest_ind(x, y, equal_var=False).pvalue
+
+res = {k: test(m, avant) for k, m in regles.items()}
+choix = sorted((k for k in res if res[k][1] < 0.05), key=lambda k: res[k][1])
+print("%d regles retenues sur %d\n" % (len(choix), len(regles)))
+print("%-18s 2006-2011 : ecart      p     2011-2016 : ecart      p" % "regle")
+for k in choix:
+    print("%-18s %17.2f %7.3f %19.2f %7.3f" % (k, *res[k], *test(regles[k], ~avant)))
+#> 7 regles retenues sur 108
+#>
+#> regle              2006-2011 : ecart      p     2011-2016 : ecart      p
+#> jour 4, mois 4                  0.59   0.005               -0.03   0.856
+#> le 7                           -0.60   0.009                0.00   0.988
+#> le 18                           0.45   0.024                0.21   0.225
+#> le 8                            0.35   0.035               -0.14   0.483
+#> jour 3, mois 12                 0.37   0.036               -0.10   0.625
+#> jour 3, mois 4                  0.43   0.042                0.22   0.156
+#> jour 2, mois 6                 -0.45   0.044                0.25   0.071
+```
+
+Cinq ans de recherche donnent sept règles prometteuses. La meilleure, « un jeudi d'avril », affiche $p=0{,}005$. Les cinq années suivantes les effacent toutes : quatre changent de signe, une devient nulle, aucune n'est significative. Le hasard ne se répète pas.
+
+Remarquez aussi que le 16 du mois n'est même pas dans la liste. Chaque période fabrique ses propres miracles.
+
+::: {.application titre="stratégies, politiques et réglages de modèles"}
+**En économétrie.** Une politique évaluée sur dix résultats (emploi, revenu, santé…) et six sous-groupes, ce sont 60 tests. On annonce d'avance un critère principal ; les autres sont présentés comme des pistes, avec des valeurs p ajustées.
+
+**En intelligence artificielle.** Essayer 200 réglages et garder le meilleur, c'est la règle du 16 du mois. D'où le découpage en trois : apprentissage, **validation** pour choisir, **test** pour juger, une seule fois. Un jeu de test public que des milliers d'équipes consultent finit par jouer le rôle d'un jeu de validation.
+
+**En Algérie.** Comparer deux à deux 48 wilayas sur un indicateur, c'est $1\,128$ tests. À 5 %, une cinquantaine de « différences » apparaissent sans raison.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Situation | Méthode | Garantie |
+|:--|:--|:--|
+| quelques tests, erreur coûteuse | Holm | aucune erreur, à 95 % |
+| tests très liés, stratégies | maximum sous permutation | aucune erreur, à 95 % |
+| priorités connues d'avance | ordre fixé | aucune erreur, à 95 % |
+| toutes les paires de moyennes | Tukey (chapitre 1) | aucune erreur, à 95 % |
+| exploration, centaines de tests | Benjamini et Hochberg | 5 % de la liste |
+| combien d'effets ? | $\hat m_0$, histogramme | estimation prudente |
+| confiance dans les valeurs p ? | placebo | aucune, mais indispensable |
+| preuve finale | nouvelles données | la meilleure |
+
+: {tbl-colwidths="[37,35,28]"}
+
+::: {.retenir titre="avant d'annoncer une découverte"}
+**1.** Compter **tous** les essais, même ceux que l'on ne montre pas. **2.** Annoncer d'avance le critère principal. **3.** Regarder l'histogramme des valeurs p. **4.** Corriger : Holm, ou Benjamini et Hochberg. **5.** Refaire l'analyse sur un placebo. **6.** Confirmer sur des données neuves.
+:::
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+::: {#exr-meilleur7}
+## Le meilleur de cinquante
+
+On essaie 50 variables. La plus petite valeur p est $0{,}002$.
+
+1. Calculer sa valeur ajustée, tests supposés indépendants, puis par Bonferroni.
+2. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $1-0{,}998^{50}=0{,}095$ ; $50\times0{,}002=0{,}10$. 2. On ne peut rien affirmer à 5 %.
+:::
+
+::: {#exr-ajuster}
+## Cinq valeurs p à ajuster
+
+$0{,}004$ ; $0{,}011$ ; $0{,}019$ ; $0{,}032$ ; $0{,}20$.
+
+1. Calculer les valeurs ajustées de Benjamini et Hochberg.
+2. Que garde Holm à 5 % ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{5p_{(k)}}k$ : $0{,}020$ ; $0{,}0275$ ; $0{,}0317$ ; $0{,}040$ ; $0{,}20$. Elles sont déjà croissantes. On garde les quatre premières. 2. Seuils $0{,}01$ ; $0{,}0125$ ; $0{,}0167$ : les deux premières passent, pas la troisième.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-histo7}
+## Lire un histogramme
+
+Parmi 200 tests, 70 valeurs p dépassent $0{,}5$, et 40 sont sous $0{,}05$.
+
+1. Estimer $m_0$.
+2. Combien de fausses découvertes attend-on parmi les 40 ? Quelle part ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{70}{0{,}5}=140$. 2. $140\times0{,}05=7$, soit 17 % des 40.
+:::
+
+::: {#exr-ordre7}
+## Dans l'ordre annoncé
+
+Une étude annonce quatre critères, dans l'ordre : emploi, revenu, santé, logement. Valeurs p : $0{,}01$ ; $0{,}03$ ; $0{,}08$ ; $0{,}001$.
+
+1. Que peut-on conclure, avec l'ordre fixé d'avance ?
+2. Et avec Holm ?
+3. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Emploi et revenu ; on s'arrête à la santé. 2. Rangées : $0{,}001\le0{,}0125$ ; $0{,}01\le0{,}0167$ ; $0{,}03>0{,}025$. Logement et emploi. 3. Chaque méthode a sa logique. On choisit **avant**. Avec l'ordre fixé, le logement reste une piste.
+:::
+
+::: {#exr-prudence}
+## Le prix de la prudence
+
+1. Calculer $c_m$ pour $m=4$.
+2. Appliquer la version prudente de Benjamini et Hochberg, à 5 %, aux valeurs $0{,}004$ ; $0{,}012$ ; $0{,}03$ ; $0{,}04$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $1+\frac12+\frac13+\frac14=2{,}083$. 2. $\frac{0{,}05}{2{,}083}=0{,}024$ ; seuils $0{,}006$ ; $0{,}012$ ; $0{,}018$ ; $0{,}024$. On garde les deux premières. (La version simple garde les quatre.)
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-gerants}
+## Dix ans de victoires
+
+Une publicité vante un gérant de fonds qui a battu le marché dix années de suite.
+
+1. Un gérant qui joue à pile ou face réussit cela avec quelle probabilité ?
+2. Il y a 4 000 fonds. Combien de tels « génies » attend-on par pur hasard ?
+3. Quelle question poser au vendeur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2^{-10}\approx0{,}001$.
+2. Environ 4.
+3. « Combien de fonds avez-vous ouverts, puis fermés ? » Et : que fera-t-il l'**an prochain** ?
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-sousgroupes}
+## Les femmes de 35 à 44 ans des Hauts-Plateaux
+
+Un programme n'a pas d'effet moyen ($p=0{,}60$). Le rapport signale toutefois « un effet remarquable chez les femmes de 35 à 44 ans des Hauts-Plateaux ($p=0{,}02$) ». Il y a 24 sous-groupes.
+
+1. Combien de résultats à moins de $0{,}05$ attend-on par hasard ?
+2. Ce résultat résiste-t-il à une correction ?
+3. Est-il inutile ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1{,}2$.
+2. Non : $24\times0{,}02=0{,}48$.
+3. Non. C'est une **hypothèse** pour une prochaine étude, conçue pour ce groupe. Ce n'est pas une conclusion.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-abtests}
+## Trois cents essais
+
+Une entreprise a fait 300 tests A/B dans l'année. 30 sont « gagnants » à 5 %, dans les deux sens. Elle additionne les gains annoncés : $+45\ \%$ de ventes. Les ventes réelles ont monté de $6\ \%$.
+
+1. Combien de faux gagnants peut-il y avoir ?
+2. Donner **deux** raisons à l'écart entre 45 % et 6 %.
+3. Que proposer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Jusqu'à 15 environ, soit la moitié (dont autant de baisses que de hausses).
+2. Une partie des gagnants est fausse. Et les vrais gagnants sont **exagérés**, parce qu'on les a choisis sur leur résultat.
+3. Corriger, refaire les tests importants, et garder un petit groupe de clients à qui l'on ne change rien pendant toute l'année.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-maxnormal] | Jensen | Jusqu'où monte le hasard ? |
+| [-@exr-simes] | Probabilités | Un test global plus fin que Bonferroni |
+| [-@exr-selection7] | Conditionnement | Un intervalle à 95 % qui ne contient jamais |
+| [-@exr-deuxmoities] | Indépendance | Passer deux fois |
+| [-@exr-lambda] | Espérance | Pourquoi $\hat m_0$ est prudent |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-maxnormal}
+## Jusqu'où monte le hasard ?
+
+$Z_1,\dots,Z_m$ suivent la loi $\mathcal N(0,1)$, dépendantes ou non. Soit $M=\max Z_i$. On rappelle que $\mathbb E(e^{sZ})=e^{s^2/2}$.
+
+1. Montrer que $e^{s\mathbb E(M)}\le m\,e^{s^2/2}$ pour tout $s>0$.
+2. En déduire $\mathbb E(M)\le\sqrt{2\ln m}$.
+3. Que vaut cette borne pour 108 règles ? Pour un million ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par convexité, $e^{s\mathbb E(M)}\le\mathbb E(e^{sM})\le\sum\mathbb E(e^{sZ_i})$.
+2. $\mathbb E(M)\le\frac{\ln m}s+\frac s2$, minimal pour $s=\sqrt{2\ln m}$.
+3. $3{,}1$ et $5{,}3$. Un $t$ de 3 n'a rien d'étonnant quand on cherche beaucoup ; mais la borne monte très lentement.
+:::
+
+::: {#exr-simes}
+## Un test global plus fin
+
+Deux tests indépendants, hypothèses nulles vraies. On rejette « il n'y a rien » si $p_{(1)}\le\frac\alpha2$ **ou** $p_{(2)}\le\alpha$.
+
+1. Dessiner la région de non-rejet dans le carré $[0,1]^2$.
+2. Montrer que la probabilité de rejet est exactement $\alpha$.
+3. Comparer à Bonferroni.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les deux valeurs dépassent $\frac\alpha2$, et la plus grande dépasse $\alpha$ : un carré de côté $1-\frac\alpha2$, privé d'un petit carré de côté $\frac\alpha2$.
+2. $1-\left[\left(1-\frac\alpha2\right)^2-\left(\frac\alpha2\right)^2\right]=1-(1-\alpha)=\alpha$.
+3. Bonferroni rejette moins : $\alpha-\frac{\alpha^2}4$. C'est l'idée qui est derrière Benjamini et Hochberg.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-selection7}
+## Un intervalle qui ne contient jamais
+
+L'effet est nul. On observe $Z\sim\mathcal N(0,1)$, et l'on ne publie l'intervalle $Z\pm1{,}96$ que s'il est significatif.
+
+1. Quelle est la probabilité qu'un intervalle **publié** contienne le vrai effet ?
+2. On a retenu $R$ résultats parmi $m$. Une correction courante prend des intervalles au niveau $1-\frac{R\alpha}m$. Les calculer pour $R=5$, $m=100$, $\alpha=5\ \%$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Zéro. Significatif veut dire : « l'intervalle ne contient pas 0 ».
+2. Niveau $1-\frac{5\times0{,}05}{100}=99{,}75\ \%$ : $\pm3{,}02$ erreurs-types, au lieu de $1{,}96$. Un effet choisi doit être annoncé avec plus de modestie.
+:::
+
+::: {#exr-deuxmoities}
+## Passer deux fois
+
+On a 108 règles sans valeur. On garde celles qui passent à 5 % dans une première période, puis à 5 % dans la seconde, **dans le même sens**. Les périodes sont indépendantes.
+
+1. Quelle est la probabilité qu'une règle passe ?
+2. Combien de survivantes attend-on ?
+3. Quel est le défaut de la méthode ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}05\times0{,}025=0{,}00125$.
+2. $0{,}135$ : presque toujours aucune.
+3. Chaque test n'utilise que la moitié des données. On peut manquer un vrai petit effet.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-lambda}
+## Pourquoi $\hat m_0$ est prudent
+
+Parmi $m=100$ tests, 80 hypothèses sont vraies. Les 20 autres ont une valeur p supérieure à $0{,}5$ avec probabilité $0{,}1$.
+
+1. Calculer $\mathbb E(\hat m_0)$ pour $\lambda=0{,}5$.
+2. Que se passe-t-il si la puissance augmente ?
+3. Pourquoi ne pas prendre $\lambda=0{,}99$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{80\times0{,}5+20\times0{,}1}{0{,}5}=84$.
+2. L'excès, ici 4, diminue.
+3. On ne compterait que 1 % des valeurs, soit une ou deux : l'estimation serait très instable.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Avec 100 tests sans effet réel, on attend environ 5 résultats significatifs à 5 %.
+2. Holm fait plus d'erreurs que Bonferroni, puisqu'il rejette davantage.
+3. Si rien n'est vrai, l'histogramme des valeurs p a un pic près de 0.
+4. Un taux de fausses découvertes de 5 % signifie que chaque résultat retenu a 95 % de chances d'être vrai.
+5. On peut choisir l'ordre des critères après avoir vu les données.
+6. La méthode des permutations tient compte de la dépendance entre les tests.
+7. Une correction pour tests multiples répare des valeurs p mal calculées.
+8. Confirmer sur de nouvelles données est plus convaincant que corriger.
+
+**Corrigé.** 1. Vrai. 2. Faux : il offre la même garantie. 3. Faux : il est plat. 4. Faux : c'est une moyenne sur la liste ; les derniers de la liste sont plus douteux que les premiers. 5. Faux. 6. Vrai. 7. Faux : voir le placebo. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Huit valeurs p : $0{,}003$ ; $0{,}009$ ; $0{,}013$ ; $0{,}041$ ; $0{,}048$ ; $0{,}30$ ; $0{,}55$ ; $0{,}72$.
+
+1. Que garde-t-on à 5 % sans correction, avec Holm, avec Benjamini et Hochberg ? (9 points)
+2. Calculer la valeur ajustée de $0{,}041$, selon Benjamini et Hochberg. (5 points)
+3. Estimer $m_0$ avec $\lambda=0{,}5$. Commenter. (6 points)
+
+**Corrigé.** 1. Cinq ; une ($0{,}003\le0{,}00625$, puis $0{,}009>0{,}00714$) ; trois ($0{,}013\le0{,}01875$, mais $0{,}041>0{,}025$ et $0{,}048>0{,}03125$). 2. $\min\left(\frac{8\times0{,}041}4,\frac{8\times0{,}048}5\right)=\min(0{,}082\,;0{,}077)=0{,}077$. 3. $\frac2{0{,}5}=4$ : environ quatre vrais effets, dont trois retenus. Avec 8 tests, cette estimation est très grossière.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** On essaie $m$ stratégies de placement indépendantes et sans valeur.
+
+1. Établir la loi de la plus petite valeur p. (3 points)
+2. Pour $m=20$, quelle est la probabilité d'en trouver une à moins de $0{,}01$ ? (2 points)
+3. Un analyste vous montre $p=0{,}01$. Quelles questions lui poser ? (3 points)
+
+**Exercice 2 (6 points).** Une étude annonce trois critères dans l'ordre A, B, C.
+
+1. Montrer que tester chacun à 5 %, en s'arrêtant au premier échec, garde le risque global sous 5 %. (4 points)
+2. Pourquoi est-ce faux si l'on ne s'arrête pas ? (2 points)
+
+**Exercice 3 (6 points).** On fait 80 comparaisons entre deux classes du même type, dans une même école. 27 comparaisons sont significatives ; 11 le restent après la procédure de Benjamini et Hochberg.
+
+1. La procédure est-elle fausse ? (3 points)
+2. Que nous apprend ce placebo sur la comparaison des petites classes, école par école ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. [Proposition @prp-minimum]. 2. $1-0{,}99^{20}=0{,}18$. 3. Combien de stratégies ont été essayées ? Sur quelle période ? Que donne la stratégie sur des données plus récentes ? Et après les frais ?
+
+*Exercice 2.* 1. [Proposition @prp-ordre7]. 2. Chaque hypothèse vraie a alors sa propre chance de 5 % ; avec trois tests indépendants, le risque monte à 14 %.
+
+*Exercice 3.* 1. Non. Ces classes diffèrent, par leur enseignant ou leurs élèves. Ce sont les tests qui répondent à une autre question. 2. Avec une classe ou deux de chaque type par école, on ne peut pas séparer l'effet de la taille et celui de l'enseignant. L'expérience STAR ne conclut que sur l'**ensemble** des écoles.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le zoo des facteurs {.unnumbered}
+
+En finance, un « facteur » est une caractéristique censée prédire les rendements : taille, valeur, élan… Des chercheurs en ont publié des centaines. Construisons un modèle simple de cette recherche. On teste 1 000 facteurs. 900 ne valent rien : $t\sim\mathcal N(0,1)$. 100 sont réels : $t\sim\mathcal N(3,1)$. On publie si $|t|>2$.
+
+1. Calculer le nombre moyen de facteurs publiés, vrais et faux. On donne $\mathbb P(|Z|>2)=0{,}0455$ et $\mathbb P(|3+Z|>2)=0{,}841$.
+2. Quelle part des publications est fausse ? Comparer à 5 %.
+3. Refaire le calcul avec le seuil de Harvey, Liu et Zhu, $|t|>3$. On donne $0{,}0027$ et $0{,}5$. Que gagne-t-on ? Que perd-on ?
+4. Une revue ne montre que les facteurs publiés. Peut-on estimer $m_0$ par l'histogramme ?
+5. Les 100 vrais facteurs ont un $t$ moyen de 3. Quel est le $t$ moyen de ceux qui sont publiés ? Qu'est-ce que cela implique pour un investisseur ?
+6. Proposer une règle à une revue scientifique.
+
+**Corrigé.**
+
+1. $900\times0{,}0455=41$ faux ; $100\times0{,}841=84$ vrais.
+2. $\frac{41}{125}=33\ \%$. Le niveau de 5 % porte sur les facteurs **inutiles**, pas sur les facteurs publiés.
+3. $2{,}4$ faux et 50 vrais : moins de 5 % d'erreurs. Mais on perd 34 vrais facteurs. C'est à peu près le compromis de Benjamini et Hochberg.
+4. Non. La partie droite, celle qui sert à compter, a disparu : personne ne publie $p=0{,}7$.
+5. Plus de 3 : le programme donne $3{,}3$. Et les faux publiés affichent $2{,}4$ en valeur absolue. Les rendements futurs seront plus faibles que promis.
+6. Accepter les articles sur la question et la méthode, avant les résultats. Exiger la liste complète des essais, et une période de confirmation.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+set.seed(2016)
+une_annee <- function() {
+  vrai <- rep(c(FALSE, TRUE), c(900, 100))
+  t <- rnorm(1000, 3 * vrai); p <- 2 * pnorm(-abs(t))
+  g <- list("|t| > 2" = abs(t) > 2, "|t| > 3" = abs(t) > 3,
+            Holm = p.adjust(p, "holm") < 0.05,
+            "Benjamini-Hochberg" = p.adjust(p, "BH") < 0.05)
+  sapply(g, function(k) c(publies = sum(k), faux = sum(k & !vrai), vrais = sum(k & vrai),
+                          t_moyen_vrais = mean(t[k & vrai]))) }
+m <- apply(replicate(2000, une_annee()), 1:2, mean)
+round(t(rbind(m, part_fausse_pct = 100 * m["faux", ] / m["publies", ])), 1)
+#>                    publies faux vrais t_moyen_vrais part_fausse_pct
+#> |t| > 2              125.2 40.9  84.3           3.3            32.7
+#> |t| > 3               52.5  2.4  50.1           3.8             4.6
+#> Holm                  14.6  0.1  14.6           4.6             0.4
+#> Benjamini-Hochberg    52.1  2.4  49.7           3.8             4.6
+```
