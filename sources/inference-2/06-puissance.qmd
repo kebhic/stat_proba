@@ -1,0 +1,653 @@
+# Puissance et taille d'échantillon {#sec-puissance6}
+
+Une chaîne de magasins paie une campagne de publicité en ligne. La question du patron est simple : *cela a-t-il rapporté ?* Rien de plus facile, semble-t-il. On montre la publicité à la moitié des gens, tirés au sort, et l'on compare les achats.
+
+Randall Lewis et Justin Rao ont eu entre les mains 25 expériences de ce genre, avec au moins 500 000 personnes chacune [@lewisrao2015]. Voici leur exemple type.
+
+- Un client achète en moyenne pour 7 dollars en deux semaines. L'écart-type est de **75** dollars : presque tous n'achètent rien, quelques-uns achètent beaucoup.
+- La publicité coûte 14 cents par personne. La marge est de 50 %.
+- Pour rentrer dans ses frais, il faut donc vendre 28 cents de plus par personne. Pour un bénéfice de 25 %, 35 cents.
+
+Il faut distinguer 28 de 35 cents, dans un bruit de 75 dollars.
+
+::: {#fig-pub}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.88\linewidth,height=62mm,xmode=log,log basis x=10,xmin=10000,xmax=5.0e8,ymin=0,ymax=1.05,xtick={1e4,1e5,1e6,1e7,1e8},xticklabels={10 000,100 000,1 million,10 millions,100 millions},x tick label style={font=\sffamily\scriptsize},ytick={0,.2,.5,.8,1},yticklabels={0,20,50,80,100},xlabel={personnes dans chaque groupe},ylabel={puissance, en \%}]
+\addplot[gris,line width=.7pt,densely dashed,domain=10000:5e8,samples=2]{.8};
+\addplot[bleu,line width=1.6pt]coordinates{(1e+04,0.063)(1.198e+04,0.065)(1.434e+04,0.068)(1.718e+04,0.072)(2.057e+04,0.076)(2.464e+04,0.081)(2.951e+04,0.088)(3.535e+04,0.095)(4.233e+04,0.104)(5.07e+04,0.115)(6.072e+04,0.128)(7.272e+04,0.144)(8.71e+04,0.164)(1.043e+05,0.187)(1.249e+05,0.215)(1.496e+05,0.248)(1.792e+05,0.287)(2.146e+05,0.333)(2.57e+05,0.387)(3.078e+05,0.449)(3.687e+05,0.517)(4.416e+05,0.592)(5.289e+05,0.670)(6.334e+05,0.747)(7.586e+05,0.820)(9.085e+05,0.882)(1.088e+06,0.931)(1.303e+06,0.965)(1.561e+06,0.985)(1.869e+06,0.995)(2.239e+06,0.999)(2.681e+06,1.000)(3.211e+06,1.000)(3.846e+06,1.000)(4.606e+06,1.000)(5.517e+06,1.000)(6.607e+06,1.000)(7.913e+06,1.000)(9.477e+06,1.000)(1.135e+07,1.000)(1.359e+07,1.000)(1.628e+07,1.000)(1.95e+07,1.000)(2.335e+07,1.000)(2.797e+07,1.000)(3.35e+07,1.000)(4.012e+07,1.000)(4.805e+07,1.000)(5.754e+07,1.000)(6.892e+07,1.000)(8.254e+07,1.000)(9.886e+07,1.000)(1.184e+08,1.000)(1.418e+08,1.000)(1.698e+08,1.000)(2.034e+08,1.000)(2.436e+08,1.000)(2.917e+08,1.000)(3.494e+08,1.000)(4.185e+08,1.000)(5.012e+08,1.000)};
+\addplot[orange2,line width=1.6pt]coordinates{(1e+04,0.050)(1.198e+04,0.051)(1.434e+04,0.051)(1.718e+04,0.051)(2.057e+04,0.051)(2.464e+04,0.051)(2.951e+04,0.051)(3.535e+04,0.052)(4.233e+04,0.052)(5.07e+04,0.053)(6.072e+04,0.053)(7.272e+04,0.054)(8.71e+04,0.054)(1.043e+05,0.055)(1.249e+05,0.056)(1.496e+05,0.057)(1.792e+05,0.059)(2.146e+05,0.061)(2.57e+05,0.063)(3.078e+05,0.065)(3.687e+05,0.069)(4.416e+05,0.072)(5.289e+05,0.077)(6.334e+05,0.082)(7.586e+05,0.089)(9.085e+05,0.096)(1.088e+06,0.106)(1.303e+06,0.117)(1.561e+06,0.131)(1.869e+06,0.147)(2.239e+06,0.167)(2.681e+06,0.191)(3.211e+06,0.219)(3.846e+06,0.253)(4.606e+06,0.294)(5.517e+06,0.341)(6.607e+06,0.396)(7.913e+06,0.459)(9.477e+06,0.529)(1.135e+07,0.604)(1.359e+07,0.682)(1.628e+07,0.759)(1.95e+07,0.830)(2.335e+07,0.891)(2.797e+07,0.937)(3.35e+07,0.969)(4.012e+07,0.987)(4.805e+07,0.996)(5.754e+07,0.999)(6.892e+07,1.000)(8.254e+07,1.000)(9.886e+07,1.000)(1.184e+08,1.000)(1.418e+08,1.000)(1.698e+08,1.000)(2.034e+08,1.000)(2.436e+08,1.000)(2.917e+08,1.000)(3.494e+08,1.000)(4.185e+08,1.000)(5.012e+08,1.000)};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=east,align=right]at(axis cs:330000,.63){a-t-elle un\\effet ?};
+\node[font=\sffamily\footnotesize,text=orange2,anchor=west,align=left]at(axis cs:2.2e7,.55){est-elle\\rentable ?};
+\end{axis}
+\end{tikzpicture}
+```
+
+Probabilité de répondre, si la campagne rapporte vraiment 25 %. À gauche : distinguer 35 cents de zéro. À droite : distinguer 35 cents de 28.
+:::
+
+Pour savoir si la publicité a un **effet**, il faut 720 000 personnes par groupe. Pour savoir si elle est **rentable**, 18 **millions** par groupe. Peu d'entreprises au monde ont autant de clients. Avec 100 000 personnes par groupe, une expérience qui paraît énorme, on échoue quatre fois sur cinq à voir le moindre effet.
+
+Une expérience peut donc être parfaitement tirée au sort, parfaitement analysée, et **inutile**. On pouvait le savoir avant de dépenser un dinar. *Statistique inférentielle I* a défini la puissance. Ce chapitre apprend à s'en servir pour **décider** : combien, qui, comment, et parfois renoncer.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Combien ?}\\la règle du 16};
+\node[b](s) at (0,0){\textbf{Quel effet ?}\\le plus petit utile};
+\node[b](r) at (5,0){\textbf{Partager}\\deux groupes, deux coûts};
+\node[b](m) at (5,-2.2){\textbf{Les grappes}\\des classes, pas des élèves};
+\node[b](p) at (0,-2.2){\textbf{Réduire le bruit}\\ce que l'on sait déjà};
+\node[b](t) at (-5,-2.2){\textbf{Après coup}\\ce qu'il ne faut pas faire};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Cinq décisions avant l'étude, une erreur après.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="une idée ancienne, une habitude récente"}
+**1928–1933.** Jerzy Neyman et Egon Pearson inventent la puissance (*Statistique inférentielle I*).
+
+**1962.** Jacob Cohen la calcule pour une revue de psychologie : la plupart des études sont trop petites.
+
+**1995.** Howard Bloom propose de publier l'**effet minimal détectable**, plus parlant qu'une puissance [@bloom1995].
+
+**2007.** Esther Duflo, Rachel Glennerster et Michael Kremer écrivent le mode d'emploi des expériences de terrain en économie [@duflo2007]. Duflo et Kremer reçoivent le prix Nobel en 2019, avec Abhijit Banerjee.
+
+**2017.** Sur 159 domaines de l'économie empirique et plus de 6 700 études, la puissance médiane est estimée à **18 %**, au plus [@ioannidis2017].
+:::
+
+```{=latex}
+\begin{portrait}{le conseiller le plus demandé d'Amérique}{WC}{\textbf{William Cochran}\\1909–1980\\[3pt]Rutherglen, Rothamsted, Ames, Harvard}\tcblower
+```
+
+L'enfance de William Cochran est pauvre : une seule chambre, pour les parents ; les deux frères dorment dans la cuisine. Il retient tout ce qu'il entend, et récite poèmes et discours. En 1927, il arrive premier au concours des bourses de Glasgow. Il travaille cinq ans avec Yates à Rothamsted. En 1939, il a promis de venir enseigner dans l'Iowa. La guerre approche, partir lui semble mal ; il tient quand même parole, et monte avec Snedecor un grand centre de formation. On le dit alors le meilleur conseiller statistique du pays. Il participe ensuite à la création du département de Harvard. Un homme sans prétention, disent ses amis, avec un humour écossais [@mactutor_cochran].
+
+**Dans ce chapitre.** L'art des sondages, dont il a écrit le grand manuel : grappes, coûts, tailles.
+
+```{=latex}
+\end{portrait}
+```
+
+## Combien ? {#sec-combien}
+
+On compare deux groupes de même taille $n$, d'écart-type $\sigma$. Le vrai écart des moyennes est $\delta$.
+
+::: {#thm-taille6}
+## Taille de deux groupes
+
+Au niveau $\alpha$ (dans les deux sens), la puissance est à peu près $\Phi\left(\frac\delta{\sigma}\sqrt{\frac n2}-z_{\alpha/2}\right)$. Pour atteindre $1-\beta$, il faut dans **chaque** groupe
+$$n=\frac{2\,(z_{\alpha/2}+z_\beta)^2\,\sigma^2}{\delta^2}.$$
+Avec 5 % et 80 %, $2\times2{,}8^2\approx16$, d'où la règle $\displaystyle n\approx\frac{16}{d^2}$, où $d=\frac\delta\sigma$.
+:::
+
+::: {.proof}
+L'erreur-type de la différence est $\sigma\sqrt{\frac2n}$. La statistique $Z$ suit donc à peu près $\mathcal N\left(\frac\delta\sigma\sqrt{\frac n2},1\right)$. On rejette si $Z>z_{\alpha/2}$, en négligeant l'autre côté. On veut $\frac\delta\sigma\sqrt{\frac n2}=z_{\alpha/2}+z_\beta$, et l'on résout.
+:::
+
+Le carré est cruel. Un effet deux fois plus petit demande **quatre** fois plus de monde.
+
+*À la main.* La publicité : $\delta=0{,}35$, $\sigma=75$. $n=2\left(\frac{2{,}8\times75}{0{,}35}\right)^2=2\times600^2=720\,000$. Pour séparer 35 cents de 28, $\delta=0{,}07$ : cinq fois plus petit, donc 25 fois plus de monde, soit 18 millions.
+
+*Avec des proportions*, la variance d'une réponse 0 ou 1 est $p(1-p)$ :
+$$n=\frac{(z_{\alpha/2}+z_\beta)^2\,\big[p_1(1-p_1)+p_2(1-p_2)\big]}{(p_1-p_2)^2}.$$
+Pour voir un taux passer de 10 à 12 % : $\frac{7{,}84\,(0{,}09+0{,}1056)}{0{,}0004}=3\,834$ personnes par groupe.
+
+## Quel effet ? {#sec-queleffet}
+
+La formule demande $\delta$. Or $\delta$ est justement ce que l'on cherche ! On ne met donc pas l'effet que l'on **espère**, mais le plus petit effet qui **changerait la décision**.
+
+::: {#def-emd}
+## Effet minimal détectable
+
+C'est l'effet que l'étude verrait 8 fois sur 10 : $\mathrm{EMD}=2{,}8\times\text{erreur-type}$ [@bloom1995].
+:::
+
+C'est la même formule, lue dans l'autre sens. Souvent, le budget fixe $n$. On calcule l'EMD, puis on se demande : *est-ce qu'un effet aussi grand est vraisemblable ?* Sinon, on change de plan.
+
+*Exemple.* La formation de LaLonde (chapitre 5) : 185 formés, 260 témoins, $\sigma\approx6\,630$ dollars. L'erreur-type est $6\,630\sqrt{\frac1{185}+\frac1{260}}=638$, et l'EMD $1\,786$ dollars, soit 39 % du revenu des témoins. L'étude ne pouvait bien voir qu'un effet **énorme**. Elle a trouvé $1\,794$. L'effet existait sans doute ; mais s'il avait été de 1 000 dollars, on l'aurait manqué deux fois sur trois.
+
+::: {.attention titre="l'étude pilote est un mauvais guide"}
+On fait souvent un petit essai, on y lit $\hat\delta$, et l'on calcule $n$ avec. C'est dangereux. Une petite étude qui « marche » exagère presque toujours l'effet (*Statistique inférentielle I*). On prévoit alors une étude trop petite. Un pilote sert à estimer $\sigma$, les refus, les coûts, **pas** l'effet.
+:::
+
+## Partager {#sec-partager6}
+
+::: {#prp-allocation}
+## Moitié-moitié, ou presque
+
+Avec $N$ personnes en tout, dont une part $\pi$ est traitée, et la même variance dans les deux groupes,
+$$\mathrm{Var}(\bar X_1-\bar X_0)=\frac{\sigma^2}{N\,\pi(1-\pi)}.$$
+Elle est minimale pour $\pi=\frac12$. Le plan vaut alors une part $4\pi(1-\pi)$ du plan équilibré.
+:::
+
+::: {.proof}
+$\frac{\sigma^2}{\pi N}+\frac{\sigma^2}{(1-\pi)N}=\frac{\sigma^2}N\cdot\frac1{\pi(1-\pi)}$, et $\pi(1-\pi)\le\frac14$.
+:::
+
+Le partage 60-40 garde 96 % de l'information. Le partage 90-10 n'en garde que 36 %. Quand un traitement coûte cher, on traite moins de monde et l'on prend plus de témoins ; l'[exercice @exr-cout6] donne la meilleure proportion.
+
+## Les grappes {#sec-grappes6}
+
+Le chapitre 1 l'a montré avec STAR : deux élèves d'une même classe se ressemblent. Soit $\rho$ la corrélation entre deux membres d'une grappe, et $m$ la taille des grappes. On tire au sort $J$ grappes, moitié traitées, moitié témoins.
+
+::: {#prp-emdgrappes}
+## Effet minimal détectable avec des grappes
+
+$$\mathrm{EMD}=2{,}8\times\frac{2\sigma}{\sqrt{Jm}}\sqrt{1+(m-1)\rho}.$$
+Quand $m\to\infty$, l'EMD ne tend **pas** vers 0, mais vers $2{,}8\times2\sigma\sqrt{\frac\rho J}$.
+:::
+
+::: {.proof}
+La moyenne d'une grappe a pour variance $\frac{\sigma^2}m[1+(m-1)\rho]$ (chapitre 1). On compare deux moyennes de $\frac J2$ grappes : la variance de la différence est $\frac4J$ fois celle d'une grappe. Enfin $\frac{1+(m-1)\rho}m\to\rho$.
+:::
+
+Dans STAR, $\rho=0{,}31$ et $m\approx17$. Le facteur $1+16\times0{,}31$ vaut 6. Les 5 786 élèves en valent **970**.
+
+La leçon est importante pour toute enquête : mieux vaut 100 villages de 10 ménages que 20 villages de 50. Le nombre de **grappes** compte bien plus que le nombre de personnes.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1909); B = 20000; rho, d = 0.3, 0.3   # effet : 0.3 ecart-type
+
+def simule(J, m):
+    """J grappes de m, moitie traitees : puissance, faux rejets d'un test naif."""
+    def moyennes(effet):
+        u = np.sqrt(rho) * rng.normal(size=(B, J))                    # ressemblance
+        e = np.sqrt(1 - rho) * rng.normal(size=(B, J)) / np.sqrt(m)
+        x = u + e; x[:, :J // 2] += effet
+        return x[:, :J // 2], x[:, J // 2:]
+    p = stats.ttest_ind(*moyennes(d), axis=1).pvalue
+    a, b = moyennes(0)                                                # aucun effet
+    naif = np.abs(a.mean(1) - b.mean(1)) / (2 / np.sqrt(J * m)) > 1.96
+    return 100 * np.mean(p < .05), 100 * np.mean(naif)
+
+print("  J    m      N   valent    EMD   puissance   test naif : faux rejets")
+for J, m in [(20, 50), (40, 25), (100, 10), (200, 5), (20, 500)]:
+    deff = 1 + (m - 1) * rho; N = J * m
+    print("%3d  %3d  %5d  %6.0f  %5.2f  %8.0f %%  %12.0f %%"
+          % (J, m, N, N / deff, 2.8 * 2 * np.sqrt(deff / N), *simule(J, m)))
+#>   J    m      N   valent    EMD   puissance   test naif : faux rejets
+#>  20   50   1000      64   0.70        20 %            62 %
+#>  40   25   1000     122   0.51        37 %            50 %
+#> 100   10   1000     270   0.34        68 %            31 %
+#> 200    5   1000     455   0.26        89 %            18 %
+#>  20  500  10000      66   0.69        21 %            87 %
+```
+
+Les quatre premières lignes ont le même nombre de personnes : 1 000. La puissance va pourtant de 20 à 89 %. La dernière a **dix fois** plus de monde que la première, et n'en tire rien. Quant au test naïf, qui oublie les grappes, il « découvre » un effet inexistant dans 18 à 87 % des cas. Plus on interroge de monde par grappe, plus il se trompe.
+
+## Réduire le bruit {#sec-bruit}
+
+Pour gagner en puissance, on pense toujours à augmenter $n$. On peut aussi diminuer $\sigma$. Souvent, c'est **gratuit**.
+
+::: {#prp-covariable}
+## Utiliser ce que l'on sait déjà
+
+Soit $X$ une variable connue **avant** le tirage au sort, de corrélation $r$ avec le résultat $Y$. On remplace $Y$ par $Y-b(X-\bar X)$, avec $b=\frac{\mathrm{Cov}(X,Y)}{\mathrm{Var}(X)}$. La variance est multipliée par $1-r^2$, et l'effet moyen ne change pas.
+:::
+
+::: {.proof}
+$\mathrm{Var}(Y-bX)=\mathrm{Var}(Y)-2b\,\mathrm{Cov}(X,Y)+b^2\mathrm{Var}(X)=\mathrm{Var}(Y)-\frac{\mathrm{Cov}(X,Y)^2}{\mathrm{Var}(X)}=\mathrm{Var}(Y)(1-r^2)$. Comme $X$ est antérieure au tirage, sa moyenne est la même, en espérance, dans les deux groupes.
+:::
+
+Avec $r=0{,}7$, on divise la variance par deux : c'est comme **doubler** l'échantillon. La note de l'an dernier, les achats du mois précédent, le revenu d'avant : voilà des variables précieuses. C'est ce que fait une régression avec une variable de contrôle. Les blocs du chapitre 2 suivent la même idée.
+
+Mais cela ne marche pas toujours. Pour la formation de LaLonde, le revenu de 1975 n'a qu'une corrélation de $0{,}08$ avec celui de 1978 : il ne sert à rien.
+
+::: {.application titre="villages, moteurs de recherche et modèles de langue"}
+**En économie du développement.** On tire au sort des villages, des écoles, des agences. Le calcul d'EMD avec grappes figure dans tout projet sérieux, avant le premier questionnaire [@duflo2007].
+
+**En intelligence artificielle.** Sur un moteur de recherche, corriger les résultats par le comportement passé des visiteurs a divisé la variance par deux environ : la même puissance, avec moitié moins de visiteurs [@deng2013]. Et pour comparer deux modèles de langue sur 200 questions, l'erreur-type d'une différence de scores est de l'ordre de 5 points, s'ils répondent indépendamment : un écart de 2 points ne prouve rien.
+:::
+
+## Répéter avant de jouer {#sec-repeter}
+
+Les formules supposent beaucoup : des lois normales, des variances égales, un test simple. Quand l'étude est compliquée, on fait autrement. On **simule** l'étude entière, des centaines de fois, avec des données réalistes. La puissance est la proportion de succès.
+
+Refaisons STAR en plus petit. On prend au hasard, dans les vraies données, $J$ petites classes et $J$ classes ordinaires. On fait le test. On recommence.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/star.csv")
+cl <- aggregate(score ~ classe + ecole + type, d, mean)          # une ligne par classe
+p <- cl$score[cl$type == "petite"]; o <- cl$score[cl$type == "ordinaire"]
+round(c(petites = length(p), ordinaires = length(o), ecart = mean(p) - mean(o),
+        ecart_type = sqrt((var(p) + var(o)) / 2)), 1)
+set.seed(1909)
+essai <- function(J) { x <- sample(p, J, TRUE); y <- sample(o, J, TRUE)
+  t <- t.test(x, y); c(p = t$p.value, ecart = mean(x) - mean(y)) }
+r <- t(sapply(c(20, 50, 100, 200, 400), function(J) {
+  e <- replicate(2000, essai(J)); s <- e["p", ] < 0.05
+  c(J = J, puissance_pct = 100 * mean(s), ecart_si_significatif = mean(e["ecart", s])) }))
+round(r, 1)
+#>    petites ordinaires      ecart ecart_type
+#>      131.0      103.0       10.5       45.7
+#>        J puissance_pct ecart_si_significatif
+#> [1,]  20          11.5                  32.1
+#> [2,]  50          20.1                  22.9
+#> [3,] 100          36.4                  16.9
+#> [4,] 200          64.1                  13.1
+#> [5,] 400          90.4                  11.1
+```
+
+L'écart est de $0{,}23$ écart-type entre classes. La règle du 16 annonce $\frac{16}{0{,}23^2}\approx300$ classes par groupe, ce que la simulation confirme. STAR n'en avait qu'un peu plus de cent : comparée simplement, l'expérience était **trop petite**, malgré ses milliers d'élèves. Ce sont les blocs du chapitre 2, les écoles, qui l'ont sauvée.
+
+Regardez la dernière colonne. Avec 20 classes, les rares études « réussies » annoncent un effet de 32 points, trois fois le vrai.
+
+## Après coup {#sec-aprescoup}
+
+### La puissance « observée » n'apprend rien
+
+L'étude est finie, $p=0{,}20$. Un relecteur demande : « quelle était la puissance, avec l'effet que vous avez observé ? » La question paraît sage. Elle est **vide**.
+
+::: {#prp-observee}
+## Un autre nom pour la valeur p
+
+La puissance calculée avec l'effet observé $\hat\delta$ est une fonction de la seule valeur p. Si $p=0{,}05$, elle vaut 50 %. Si $p>0{,}05$, elle est toujours inférieure à 50 %.
+:::
+
+::: {.proof}
+Soit $z$ la statistique observée. En négligeant l'autre côté, la puissance « observée » est $\Phi(|z|-1{,}96)$, et $p=2\,(1-\Phi(|z|))$ ne dépend que de $|z|$. Pour $|z|=1{,}96$, on trouve $\Phi(0)=\frac12$ ; en dessous, moins.
+:::
+
+Dire « l'effet n'est pas significatif, **mais** la puissance était faible » répète donc deux fois la même chose [@hoenig2001]. Ce qu'il faut regarder, c'est l'intervalle de confiance.
+
+### Prouver qu'il n'y a rien
+
+« Non significatif » ne veut pas dire « sans effet ». Comment prouver qu'un effet est **négligeable** ? On inverse la charge de la preuve.
+
+::: {#def-equivalence}
+## Test d'équivalence
+
+On fixe d'avance une borne $\Delta$ : au-dessous, l'effet est sans importance. On conclut à l'équivalence, au niveau 5 %, si l'intervalle de confiance à **90 %** est contenu dans $[-\Delta,\Delta]$ [@schuirmann1987].
+:::
+
+*Exemple.* On remplace un manuel par un autre, moins cher. Écart observé : $-0{,}1$ point sur 20 ; erreur-type : $0{,}2$. On accepte de perdre jusqu'à $\Delta=0{,}5$. L'intervalle est $-0{,}1\pm1{,}645\times0{,}2=[-0{,}43\,;\,0{,}23]$. Il est dans $[-0{,}5\,;\,0{,}5]$ : on peut changer de manuel. Avec une erreur-type de 1, le même écart n'aurait rien prouvé du tout.
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Question | Réponse |
+|:--|:--|
+| taille de chaque groupe, 80 % | $16/d^2$ |
+| effet visible, budget fixé | $2{,}8\times$ erreur-type |
+| partage inégal | efficacité $4\pi(1-\pi)$ |
+| grappes de taille $m$ | multiplier $n$ par $1+(m-1)\rho$ |
+| variable connue avant | multiplier $n$ par $1-r^2$ |
+| seule une part $c$ suit le traitement | diviser $n$ par $c^2$ |
+| interaction (chapitre 2) | multiplier $n$ par 4, ou 16 |
+| plan compliqué | simuler |
+| prouver l'absence d'effet | intervalle à 90 % dans $[-\Delta,\Delta]$ |
+
+: {tbl-colwidths="[52,48]"}
+
+::: {.retenir titre="avant de dépenser le premier dinar"}
+**1.** Quel est le plus petit effet utile ? **2.** L'étude peut-elle le voir ? **3.** Qui tire-t-on au sort : des gens ou des grappes ? **4.** Que sait-on déjà sur eux ? **5.** Si l'EMD est trop grand : changer de plan, ou renoncer. **6.** Après, l'intervalle ; jamais la puissance « observée ».
+:::
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+::: {#exr-seize}
+## La règle du 16
+
+1. Combien de personnes par groupe pour $d=0{,}5$ ? Pour $d=0{,}2$ ?
+2. On dispose de 100 personnes par groupe. Quel $d$ peut-on voir ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{16}{0{,}25}=64$ ; $\frac{16}{0{,}04}=400$. 2. $d=\sqrt{\frac{16}{100}}=0{,}4$.
+:::
+
+::: {#exr-prop6}
+## Un bouton plus gros
+
+Le taux d'achat est de 5 %. On espère 6 %.
+
+1. Calculer la taille de chaque groupe.
+2. Le site reçoit 2 000 visiteurs par jour. Combien de jours faut-il ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{7{,}84\,(0{,}0475+0{,}0564)}{0{,}0001}=8\,146$. 2. $16\,292$ visiteurs, soit 9 jours. On ira jusqu'à deux semaines entières, pour ne pas mélanger l'effet et le jour de la semaine.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-inegal6}
+## Neuf contre un
+
+Une entreprise ne veut montrer la nouvelle page qu'à 10 % des visiteurs.
+
+1. Quelle part de l'information garde-t-elle ?
+2. Par combien doit-elle multiplier la durée du test ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $4\times0{,}1\times0{,}9=0{,}36$. 2. $\frac1{0{,}36}=2{,}8$.
+:::
+
+::: {#exr-classes6}
+## Quatre-vingts classes
+
+On tire au sort 80 classes de 25 élèves ; $\rho=0{,}15$.
+
+1. Combien d'élèves indépendants valent ces 2 000 élèves ?
+2. Calculer l'EMD, en écarts-types.
+3. On ne teste que 10 élèves par classe. Que perd-on ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $1+24\times0{,}15=4{,}6$ ; $\frac{2000}{4{,}6}=435$. 2. $\frac{5{,}6}{\sqrt{435}}=0{,}27$. 3. $1+9\times0{,}15=2{,}35$ ; $\frac{800}{2{,}35}=340$ ; EMD $0{,}30$. On interroge 60 % d'élèves en moins, et l'on perd très peu.
+:::
+
+::: {#exr-cuped}
+## Les achats du mois dernier
+
+Il faut 10 000 clients par groupe. Les achats du mois dernier ont une corrélation de $0{,}8$ avec ceux du mois étudié.
+
+1. Combien de clients suffisent si on les utilise ?
+2. Et avec une corrélation de $0{,}3$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $10\,000\times(1-0{,}64)=3\,600$. 2. $9\,100$. Une corrélation faible ne sert presque à rien : c'est $r^2$ qui compte.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-pilote}
+## Le beau pilote
+
+Un essai sur 20 personnes par groupe trouve $\hat d=0{,}8$ ($p=0{,}02$). L'équipe calcule $\frac{16}{0{,}64}=25$ par groupe pour l'étude finale.
+
+1. Quel est l'effet minimal détectable du pilote ?
+2. Pourquoi $\hat d$ est-il probablement trop grand ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{16}{20}}=0{,}9$ écart-type.
+2. Seul un effet observé d'environ $0{,}65$ ou plus pouvait être significatif. Un vrai effet de $0{,}3$ n'aurait été remarqué que s'il avait été exagéré.
+3. Prendre le plus petit effet **utile**, par exemple $0{,}3$ : 178 par groupe.
+:::
+
+::: {#exr-rien}
+## « La réforme n'a eu aucun effet »
+
+Un rapport étudie une réforme sur 30 communes. Effet estimé sur l'emploi : $+4\ \%$, intervalle à 95 % : $[-1\ \%\,;+9\ \%]$. Titre : « La réforme n'a eu aucun effet ».
+
+1. Que dit vraiment l'intervalle ?
+2. On calcule la puissance observée : 35 %. Est-ce une information nouvelle ?
+3. Récrire le titre.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un effet nul est possible, un effet très grand aussi.
+2. Non. $z=\frac4{2{,}55}=1{,}57$, donc $p=0{,}12$ ; la puissance observée s'en déduit : $\Phi(1{,}57-1{,}96)=0{,}35$.
+3. « L'étude ne permet pas de dire si la réforme a eu un effet. »
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-dixhuit}
+## Dix-huit pour cent
+
+La puissance médiane en économie empirique serait de 18 %. Pourtant, bien plus de 18 % des résultats publiés sont significatifs.
+
+1. Comment est-ce possible ?
+2. Que penser de la **taille** des effets publiés ?
+3. En refaisant 18 expériences d'économie, une équipe en confirme 11 ; les effets valent en moyenne 66 % des effets d'origine [@camerer2016]. Est-ce cohérent ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On publie surtout ce qui « marche », et l'on essaie plusieurs analyses.
+2. Ils sont trop grands : les auteurs de l'étude parlent d'un facteur 2 le plus souvent.
+3. Oui. Les effets refaits avec une bonne puissance sont plus petits. Et 11 sur 18, ce n'est pas un désastre : c'est la science qui se corrige.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-cout6] | Minimisation | Un traitement qui coûte cher |
+| [-@exr-moptimal] | Dérivée | Combien d'élèves par classe ? |
+| [-@exr-doubler] | Loi normale | Ce que l'on gagne à doubler |
+| [-@exr-adhesion] | Moyenne | Quand la moitié ne suit pas |
+| [-@exr-deuxetudes] | Loi binomiale | Refaire une étude à 50 % |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-cout6}
+## Un traitement qui coûte cher
+
+Une personne traitée coûte $c_1$, un témoin $c_0$. Le budget est $C=c_1n_1+c_0n_0$. La variance est la même.
+
+1. Montrer que la variance de la différence est minimale quand $\frac{n_0}{n_1}=\sqrt{\frac{c_1}{c_0}}$.
+2. Application : une formation coûte 9 fois plus qu'un simple questionnaire.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par l'inégalité de Cauchy et Schwarz, $\left(\frac1{n_1}+\frac1{n_0}\right)(c_1n_1+c_0n_0)\ge(\sqrt{c_1}+\sqrt{c_0})^2$. Il y a égalité quand $\frac{1/n_1}{c_1n_1}=\frac{1/n_0}{c_0n_0}$, c'est-à-dire $c_1n_1^2=c_0n_0^2$.
+2. Trois témoins pour un formé.
+:::
+
+::: {#exr-moptimal}
+## Combien d'élèves par classe ?
+
+Ouvrir une classe coûte $c$ ; chaque élève coûte 1. Avec un budget $C$, on a $J=\frac C{c+m}$ classes.
+
+1. Montrer que l'EMD est minimal quand $\frac{(c+m)(1+(m-1)\rho)}m$ l'est.
+2. En déduire $m^*=\sqrt{\frac{c\,(1-\rho)}\rho}$.
+3. Calculer $m^*$ pour $c=40$ et $\rho=0{,}2$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathrm{EMD}^2$ est proportionnel à $\frac{1+(m-1)\rho}{Jm}$, et $\frac1J=\frac{c+m}C$.
+2. En développant : $\frac{c(1-\rho)}m+m\rho+\text{constante}$. La dérivée s'annule pour $m^2=\frac{c(1-\rho)}\rho$.
+3. $\sqrt{160}=12{,}6$.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-doubler}
+## Ce que l'on gagne à doubler
+
+Une étude a une puissance de 50 %.
+
+1. À combien d'erreurs-types se trouve l'effet ?
+2. On double l'échantillon. Quelle est la nouvelle puissance ?
+3. Et si on le double encore ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1{,}96$.
+2. $1{,}96\sqrt2=2{,}77$ ; $\Phi(0{,}81)=79\ \%$.
+3. $3{,}92$ ; $\Phi(1{,}96)=97{,}5\ \%$. Le premier doublement rapporte 29 points, le second 18.
+:::
+
+::: {#exr-adhesion}
+## Quand la moitié ne suit pas
+
+On propose une formation à un groupe tiré au sort. Seule une part $c$ y va. L'effet sur ceux qui y vont est $\delta$. On compare **tous** les invités à tous les témoins.
+
+1. Quel est l'effet moyen mesuré ?
+2. Par combien faut-il multiplier l'échantillon ? Application : $c=\frac12$.
+3. Pourquoi ne pas comparer seulement ceux qui sont venus ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $c\,\delta$.
+2. $\frac1{c^2}$, soit 4.
+3. Ils ne sont plus tirés au sort : ce sont les plus motivés.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-deuxetudes}
+## Refaire une étude à 50 %
+
+Un effet est réel. Deux équipes l'étudient, chacune avec une puissance de 50 %.
+
+1. Quelle est la probabilité que les deux trouvent un effet significatif ? Une seule ?
+2. La presse parle de « résultats contradictoires ». Commenter.
+3. Que faut-il faire des deux études ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac14$ ; $\frac12$.
+2. Le désaccord est le cas le plus **fréquent**, alors que rien ne se contredit. C'est l'erreur du chapitre 2.
+3. Les réunir. Ensemble, elles valent une étude deux fois plus grande, dont la puissance est de 79 %.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Pour voir un effet deux fois plus petit, il faut deux fois plus de monde.
+2. On calcule $n$ avec l'effet que l'on espère.
+3. Un partage 60-40 fait perdre beaucoup de puissance.
+4. Avec 20 classes, interroger 500 élèves par classe donne une puissance proche de 100 %.
+5. Une variable connue avant le tirage au sort peut augmenter la puissance.
+6. La puissance observée est utile pour interpréter $p=0{,}30$.
+7. « Non significatif » prouve que l'effet est négligeable.
+8. Une étude trop petite, quand elle trouve un effet, l'exagère.
+
+**Corrigé.** 1. Faux : quatre fois. 2. Faux : avec le plus petit effet utile. 3. Faux : 4 %. 4. Faux : l'EMD a un plancher, à cause des grappes. 5. Vrai. 6. Faux : elle ne dépend que de $p$. 7. Faux : il faut un test d'équivalence. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On compare deux méthodes de travail. L'écart-type est 12, et un gain de 3 serait utile.
+
+1. Calculer la taille de chaque groupe pour 80 %. (7 points)
+2. On ne dispose que de 150 personnes par groupe. Calculer l'EMD, puis la puissance pour un gain de 3. (7 points)
+3. Une mesure prise avant l'étude a une corrélation de $0{,}7$ avec le résultat. Que devient l'EMD ? (6 points)
+
+**Corrigé.** 1. $\frac{2\times7{,}84\times144}9=251$. 2. Erreur-type : $12\sqrt{\frac2{150}}=1{,}39$ ; EMD $3{,}9$ ; puissance $\Phi(2{,}17-1{,}96)=0{,}58$. 3. L'erreur-type est multipliée par $\sqrt{1-0{,}49}=0{,}71$ : EMD $2{,}8$. L'étude redevient possible, sans une personne de plus.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** On teste une aide dans 60 villages de 20 ménages, moitié traités. $\sigma=500$ dinars, $\rho=0{,}1$.
+
+1. Calculer l'effet minimal détectable. (4 points)
+2. Que devient-il avec deux fois plus de ménages par village ? Avec deux fois plus de villages ? (4 points)
+
+**Exercice 2 (6 points).** $N$ personnes, dont une part $\pi$ traitée.
+
+1. Établir la variance de la différence des moyennes, et montrer que $\pi=\frac12$ est le meilleur choix. (3 points)
+2. Le partage est de 80-20. Combien de personnes faut-il pour égaler un plan équilibré de 1 000 ? (3 points)
+
+**Exercice 3 (6 points).** Deux études sur un nouveau manuel, avec $\Delta=2$ points. Étude A : effet $0{,}5$, erreur-type 2. Étude B : effet $0{,}5$, erreur-type $0{,}5$.
+
+1. Aucune n'est significative. Le vérifier. (2 points)
+2. Laquelle permet de dire que l'effet est négligeable ? (4 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $1+19\times0{,}1=2{,}9$ ; erreur-type $\frac{1000}{\sqrt{1200}}\sqrt{2{,}9}=49$ ; EMD $138$ dinars. 2. Ménages : $1+39\times0{,}1=4{,}9$ ; $\frac{1000}{\sqrt{2400}}\sqrt{4{,}9}=45$ ; EMD $127$. Villages : $\frac{49{,}2}{\sqrt2}=35$ ; EMD $97$. Le même effort d'enquête rapporte bien plus avec des villages.
+
+*Exercice 2.* 1. [Proposition @prp-allocation]. 2. $\frac{1000}{4\times0{,}8\times0{,}2}=1\,563$.
+
+*Exercice 3.* 1. $z=0{,}25$ et $1$. 2. A : $0{,}5\pm3{,}3$, qui sort de $[-2\,;2]$ : on ne sait rien. B : $0{,}5\pm0{,}82=[-0{,}3\,;1{,}3]$, contenu dans $[-2\,;2]$ : l'effet est négligeable.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : un soutien scolaire dans la wilaya {.unnumbered}
+
+Une direction de l'éducation veut évaluer un soutien en mathématiques (cas construit). On tire au sort des **classes**. Une note sur 20 a un écart-type de 4 ; la corrélation dans une classe est $\rho=0{,}2$. Organiser une classe coûte 40 000 dinars ; tester un élève coûte 1 000 dinars. Le budget est de 4 millions. Le soutien serait utile s'il apportait au moins **1 point**.
+
+1. Pourquoi tirer au sort des classes, et non des élèves ?
+2. Combien d'élèves par classe faut-il tester ? Utiliser l'[exercice @exr-moptimal].
+3. Avec 13 élèves par classe, combien de classes ? Calculer l'EMD. Conclure.
+4. Le directeur propose de tester les 30 élèves de chaque classe, « pour avoir plus de données ». Que répondre ?
+5. On connaît la note de l'an dernier. Elle explique la moitié de la variance, entre les classes comme entre les élèves. Refaire le calcul.
+6. Que faire si la direction n'a pas ces notes, ni plus d'argent ?
+
+**Corrigé.**
+
+1. Le soutien est donné à une classe entière, et les élèves se parlent.
+2. $m^*=\sqrt{40\times4}\approx13$.
+3. $\frac{4000}{40+13}=75$ classes, 975 élèves. Erreur-type : $\frac{2\times4}{\sqrt{975}}\sqrt{1+12\times0{,}2}=0{,}47$ ; EMD $1{,}32$ point. C'est plus que 1 : l'étude verrait un gain d'un point à peine plus d'une fois sur deux.
+4. Il n'y aurait plus que 57 classes, et l'EMD monterait à $1{,}41$. Plus de données, moins d'information.
+5. L'erreur-type est multipliée par $\sqrt{0{,}5}$ : EMD $0{,}94$ point. L'étude devient utile.
+6. Renoncer, ou changer la question : comparer deux formes de soutien plus contrastées, réunir deux wilayas, attendre un an. Dépenser 4 millions pour ne rien apprendre serait la pire décision.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+```r
+emd <- function(m, r2 = 0, budget = 4000, c = 40, sigma = 4, rho = 0.2) {
+  J <- floor(budget / (c + m))
+  es <- 2 * sigma / sqrt(J * m) * sqrt((1 + (m - 1) * rho) * (1 - r2))
+  c(eleves = m, classes = J, EMD = 2.8 * es,
+    puissance_1_point_pct = 100 * pnorm(1 / es - 1.96)) }
+round(t(sapply(c(5, 10, 13, 20, 30), emd)), 2)
+round(rbind("avec la note de l'an dernier" = emd(13, r2 = 0.5)), 2)
+#>      eleves classes  EMD puissance_1_point_pct
+#> [1,]      5      88 1.43                 49.77
+#> [2,]     10      80 1.33                 56.08
+#> [3,]     13      75 1.32                 56.23
+#> [4,]     20      66 1.35                 54.49
+#> [5,]     30      57 1.41                 50.89
+#>                              eleves classes  EMD puissance_1_point_pct
+#> avec la note de l'an dernier     13      75 0.94                 84.93
+```
