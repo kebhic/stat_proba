@@ -1,0 +1,929 @@
+# Exhaustivité et factorisation {#sec-exhaustivite}
+
+Un office statistique possède un fichier de salaires : 534 personnes, leur salaire horaire, leurs années d'études [@berndt1991]. Une chercheuse veut mesurer ce que rapporte une année d'études. L'office refuse de donner le fichier : les salaires sont confidentiels. Il propose, à la place, **six nombres**. Notons $x$ les années d'études et $y$ le logarithme du salaire.
+
+| $n$ | $\sum x$ | $\sum y$ | $\sum x^2$ | $\sum xy$ | $\sum y^2$ |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 534 | 6 952 | 1 099,61 | 94 152 | 14 595,33 | 2 412,74 |
+
+La chercheuse a-t-elle perdu quelque chose ?
+
+**Pour sa question, rien.** Avec ces six nombres, elle retrouve la droite des moindres carrés, son écart type, ses tests, ses intervalles. Exactement, et non à peu près. Avec 534 millions de personnes, il faudrait toujours six nombres.
+
+::: {#fig-jumeaux}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=16mm},sobre,width=.5\linewidth,height=62mm,xmin=1,xmax=19,ymin=-.2,ymax=4.1,xtick={4,8,12,16},ytick={0,1,2,3,4},xlabel={années d'études}]
+\nextgroupplot[ylabel={ln salaire}]
+\addplot[only marks,mark=*,mark size=.8pt,encre!60]coordinates{(8.01,1.63)(8.99,1.60)(11.97,1.90)(11.80,1.39)(11.87,2.01)(13.18,2.57)(9.76,1.49)(11.81,2.97)(15.85,2.59)(11.70,2.17)(11.96,2.43)(11.89,2.44)(7.90,1.87)(8.99,1.83)(8.87,2.99)(11.98,1.99)(7.27,2.08)(12.16,3.10)(11.26,1.29)(11.90,3.02)(12.16,1.74)(7.20,1.95)(11.98,1.32)(11.15,1.50)(11.84,2.26)(6.26,1.75)(11.79,2.24)(9.95,1.87)(11.93,1.21)(12.01,1.56)(13.74,2.19)(12.30,1.39)(7.99,1.55)(17.23,1.61)(12.26,2.22)(11.86,2.37)(11.80,2.03)(12.17,2.30)(12.00,2.01)(14.21,2.50)(11.99,1.21)(14.01,2.40)(11.85,2.48)(9.12,1.58)(12.97,1.46)(6.80,1.79)(16.04,2.71)(9.96,1.58)(8.24,2.20)(12.11,1.85)(12.21,2.21)(16.10,2.40)(11.91,1.50)(11.90,1.57)(12.98,1.39)(12.29,1.70)(13.30,2.13)(10.21,1.91)(11.83,2.30)(12.28,1.61)(11.17,1.87)(12.10,2.37)(3.01,1.95)(12.01,2.44)(11.73,1.39)(9.88,2.20)(11.81,2.56)(12.02,2.50)(11.86,1.84)(9.81,1.91)(10.95,1.21)(13.96,2.77)(10.26,1.66)(7.76,1.25)(8.11,1.44)(5.80,1.10)(11.28,1.39)(11.72,2.30)(12.28,1.61)(12.15,2.77)(13.88,2.64)(12.09,2.58)(9.91,1.81)(16.21,1.32)(12.82,2.20)(11.76,2.25)(10.91,1.70)(12.09,2.19)(12.14,1.83)(11.11,2.28)(12.02,1.91)(11.84,2.05)(12.08,1.05)(12.01,1.21)(11.89,2.99)(11.87,2.14)(15.08,2.28)(11.70,2.71)(11.88,2.08)(12.87,2.42)(11.13,2.64)(10.24,2.30)(12.27,1.87)(11.88,2.29)(14.10,2.92)(11.90,2.53)(14.24,3.26)(5.09,2.64)(11.87,2.35)(8.14,2.40)(13.07,2.52)(11.80,2.53)(11.71,2.71)(11.85,1.79)(11.29,2.25)(15.96,1.61)(11.20,1.32)(11.90,2.53)(8.14,1.93)(11.87,1.70)(11.93,1.95)(12.23,1.50)(12.05,1.87)(12.07,2.48)(12.29,1.61)(11.89,1.87)(9.15,1.92)(13.20,2.17)(11.99,1.32)(11.76,1.50)(11.84,1.79)(12.09,1.70)(11.77,2.56)(14.23,1.73)(9.03,1.57)(9.98,1.95)(11.91,1.66)(7.26,1.21)(9.01,2.14)(11.71,1.79)(12.03,1.91)(12.22,2.18)(11.03,2.65)(11.04,2.38)(10.14,2.19)(12.10,2.01)(11.97,1.50)(12.23,2.42)(12.13,2.60)(12.81,1.79)(6.01,1.53)(13.89,2.36)(12.02,1.61)(14.29,2.10)(12.26,1.83)(11.71,2.14)(15.89,3.22)(14.07,2.81)(14.04,1.83)(12.11,1.52)(12.07,2.42)(12.78,3.06)(17.17,2.54)(12.29,2.01)(13.80,2.33)(15.96,1.21)(16.19,2.60)(15.29,1.58)(16.92,3.27)(11.85,1.88)(14.26,3.80)(11.88,2.71)(16.09,2.42)(12.25,1.95)(14.11,2.30)(15.75,2.68)(18.14,3.00)(15.15,3.11)(11.99,1.29)(12.04,2.36)(17.75,3.22)(16.23,1.79)(18.13,2.94)(15.87,2.58)(15.71,3.11)(16.23,2.71)(17.19,1.93)(12.13,2.47)(13.84,2.78)(18.27,2.64)(11.95,2.58)(11.81,1.67)(12.07,1.50)(17.86,2.30)(10.20,2.30)(15.71,2.30)(15.98,2.24)(16.06,1.76)(13.00,2.88)(12.03,0.00)(14.21,2.17)(15.80,2.20)(17.06,2.90)(11.88,2.06)(15.80,2.36)(12.20,1.50)(14.83,2.85)(12.74,2.35)(14.23,2.22)(15.78,2.71)(18.18,3.11)(12.80,1.52)(12.20,2.20)(17.72,2.59)(13.76,2.71)(14.16,2.01)(11.73,1.45)(12.02,2.53)(11.99,1.64)(16.22,1.21)(11.77,2.41)(11.01,1.35)(11.88,1.86)(13.89,1.72)(11.79,2.30)(15.82,1.73)(16.00,2.44)(11.10,1.25)(12.73,1.21)(11.87,1.56)(13.77,2.99)(13.80,1.25)(12.17,1.39)(11.82,1.95)(13.28,1.83)(14.02,1.50)(13.90,2.66)(11.74,1.61)(14.15,2.62)(11.73,2.62)(11.82,2.01)(12.03,1.34)(13.97,1.61)(11.72,2.24)(11.84,1.70)(14.83,1.32)(11.89,1.25)(12.85,1.76)(16.99,2.48)(14.20,1.61)(13.28,2.17)(16.21,2.30)(12.13,2.14)(11.80,2.16)(16.02,2.20)(16.13,1.70)(13.20,2.41)(14.23,2.30)(18.21,1.65)(14.16,2.08)(11.86,1.27)(12.14,1.65)(11.99,2.46)(12.26,2.43)(11.82,2.01)(11.22,1.70)(16.04,1.61)(11.91,2.05)(11.90,1.66)(11.74,2.20)(11.72,2.27)(18.12,1.65)(10.96,1.95)(11.72,2.50)(15.84,1.66)(12.75,2.33)(16.00,1.21)(13.20,2.04)(11.98,2.22)(12.03,2.13)(11.95,1.39)(11.86,1.42)(11.73,1.10)(13.24,1.45)(13.81,2.02)(14.30,2.35)(11.84,1.61)(11.75,2.71)(16.97,2.42)(15.83,1.83)(11.89,1.25)(12.00,1.92)(12.82,2.53)(11.78,2.48)(12.73,1.79)(12.29,2.25)(12.12,1.41)(14.09,2.34)(11.91,1.61)(12.17,2.04)(11.74,1.70)(11.84,1.86)(12.22,2.53)(13.23,1.83)(12.09,2.08)(9.20,2.26)(12.80,2.21)(12.29,2.01)(13.22,1.61)(11.95,1.95)(12.86,1.27)(11.78,2.14)(13.00,1.50)(16.06,2.06)(11.97,1.66)(12.20,1.61)(12.24,2.23)(12.12,2.35)(11.72,2.01)(11.82,2.25)(12.23,2.26)(17.09,1.77)(13.87,2.40)(11.71,1.61)(14.08,1.73)(15.30,2.53)(12.25,2.38)(11.87,1.69)(11.09,1.95)(11.96,1.52)(11.84,1.79)(15.76,2.46)(13.25,1.73)(11.74,1.70)(11.96,1.58)(12.01,1.91)(12.20,1.45)(11.78,1.75)(12.19,1.25)(12.03,1.21)(11.99,2.36)(12.13,2.08)(11.75,1.56)(16.71,2.14)(14.21,2.18)(11.78,2.08)(4.29,1.79)(13.75,1.97)(8.15,1.22)(14.71,1.79)(1.77,1.32)(8.09,2.18)(10.89,1.47)(9.96,2.57)(8.07,1.47)(8.74,1.25)(12.16,1.34)(7.72,1.66)(13.71,1.21)(11.74,2.79)(11.90,1.45)(15.76,1.50)(12.80,2.08)(16.00,1.39)(13.88,2.07)(12.00,1.39)(11.07,1.42)(12.86,1.78)(12.10,1.28)(10.00,2.17)(8.10,1.22)(12.20,1.45)(11.80,1.68)(11.80,1.61)(11.85,2.03)(11.74,1.94)(12.06,2.01)(12.00,1.28)(11.83,0.56)(13.20,1.24)(14.09,2.26)(11.83,2.14)(12.16,2.20)(10.92,1.29)(10.80,1.25)(11.95,1.23)(11.93,1.70)(12.03,1.94)(9.98,1.26)(12.01,1.32)(12.14,1.43)(11.80,2.26)(14.09,2.69)(14.30,2.53)(11.90,1.70)(13.18,1.64)(11.93,2.08)(13.28,1.76)(11.91,1.21)(11.87,1.95)(10.19,2.30)(11.91,2.08)(14.21,1.93)(11.29,1.71)(11.15,2.01)(8.08,2.19)(16.25,2.20)(9.78,1.25)(15.95,1.75)(14.14,3.22)(14.14,1.92)(11.14,1.87)(11.97,1.32)(8.92,1.25)(11.14,1.50)(13.02,0.70)(14.21,1.43)(12.25,2.56)(14.30,1.38)(11.89,2.01)(12.14,2.57)(11.78,1.39)(12.08,1.37)(10.91,2.56)(11.79,2.20)(7.82,1.52)(9.11,2.25)(6.74,1.50)(10.97,2.17)(12.98,2.30)(17.77,2.89)(17.23,3.22)(16.29,2.49)(14.13,3.09)(11.72,2.17)(18.14,3.10)(18.08,2.85)(17.23,1.79)(12.71,2.09)(15.86,2.22)(14.16,2.48)(15.25,2.36)(17.91,1.74)(15.81,2.30)(15.99,2.86)(17.84,2.71)(15.74,2.05)(17.02,2.05)(16.03,2.30)(16.90,3.22)(14.97,2.33)(18.25,2.71)(17.27,2.48)(16.21,2.36)(18.26,1.77)(17.87,2.42)(13.98,2.15)(15.74,2.63)(17.92,1.74)(17.83,2.76)(16.00,2.01)(11.97,2.42)(15.76,1.82)(15.90,2.60)(15.94,1.83)(11.87,1.87)(12.11,2.48)(12.14,2.14)(18.19,2.08)(12.15,1.75)(15.82,2.76)(15.10,2.29)(17.72,2.60)(15.87,1.69)(18.26,1.83)(16.12,1.70)(11.79,1.61)(17.82,1.83)(11.90,1.75)(16.28,3.02)(13.71,1.61)(18.08,1.95)(16.01,2.89)(17.89,2.48)(16.95,3.02)(18.19,3.10)(13.92,2.80)(14.20,2.16)(16.09,2.96)(16.14,2.64)(13.79,2.30)(17.14,2.77)(15.74,3.00)(16.21,2.30)(16.27,3.22)(15.16,2.42)(18.09,3.13)(16.95,2.32)(16.19,2.30)(17.74,2.64)(17.11,2.53)(11.75,1.76)(16.87,3.22)(11.98,1.47)(16.85,2.42)(15.96,1.90)(15.94,2.08)(18.23,2.90)(16.06,2.48)(15.88,2.18)(17.05,2.25)(16.30,2.61)(18.06,2.48)(12.26,2.71)(16.21,2.54)(14.13,2.00)(15.93,2.74)(11.94,2.01)(13.71,1.83)(16.07,1.83)(17.13,2.24)(15.93,3.11)(15.99,2.01)(16.93,1.95)(9.14,1.75)(15.05,2.04)(15.22,2.53)(12.17,2.77)(15.78,2.47)(18.28,2.43)(12.01,1.81)(17.15,3.15)(12.03,2.99)(16.28,2.73)};
+\addplot[orange2,line width=1.5pt,domain=1.5:18.5,samples=2]{1.05989+.076759*x};
+\nextgroupplot
+\addplot[only marks,mark=*,mark size=.8pt,bleu!60]coordinates{(8.01,2.74)(8.99,1.13)(11.97,1.63)(11.80,1.76)(11.87,1.49)(13.18,1.58)(9.76,2.16)(11.81,1.91)(15.85,2.37)(11.70,3.03)(11.96,2.14)(11.89,3.28)(7.90,2.74)(8.99,1.87)(8.87,2.64)(11.98,2.19)(7.27,1.12)(12.16,1.81)(11.26,1.88)(11.90,2.44)(12.16,2.37)(7.20,1.89)(11.98,2.60)(11.15,1.21)(11.84,2.58)(6.26,1.56)(11.79,2.33)(9.95,2.08)(11.93,1.48)(12.01,1.83)(13.74,1.70)(12.30,2.31)(7.99,1.69)(17.23,2.34)(12.26,1.76)(11.86,1.69)(11.80,2.45)(12.17,1.43)(12.00,1.89)(14.21,2.28)(11.99,2.55)(14.01,1.79)(11.85,1.82)(9.12,1.08)(12.97,1.85)(6.80,1.35)(16.04,2.95)(9.96,2.08)(8.24,1.68)(12.11,2.41)(12.21,1.83)(16.10,2.29)(11.91,2.14)(11.90,2.79)(12.98,2.40)(12.29,2.20)(13.30,1.28)(10.21,1.95)(11.83,2.04)(12.28,1.53)(11.17,1.92)(12.10,2.04)(3.01,1.48)(12.01,2.30)(11.73,2.12)(9.88,2.34)(11.81,2.34)(12.02,2.52)(11.86,2.57)(9.81,2.14)(10.95,2.09)(13.96,1.68)(10.26,1.50)(7.76,1.21)(8.11,0.84)(5.80,0.82)(11.28,1.45)(11.72,1.69)(12.28,1.93)(12.15,3.14)(13.88,2.29)(12.09,1.96)(9.91,1.81)(16.21,2.10)(12.82,1.66)(11.76,1.81)(10.91,1.71)(12.09,1.81)(12.14,1.09)(11.11,2.16)(12.02,2.76)(11.84,1.65)(12.08,2.26)(12.01,2.08)(11.89,2.37)(11.87,1.68)(15.08,2.75)(11.70,1.21)(11.88,1.75)(12.87,1.97)(11.13,2.13)(10.24,2.08)(12.27,1.92)(11.88,1.39)(14.10,2.28)(11.90,1.18)(14.24,2.61)(5.09,1.88)(11.87,2.37)(8.14,1.69)(13.07,1.84)(11.80,2.19)(11.71,2.28)(11.85,2.26)(11.29,1.45)(15.96,3.04)(11.20,1.28)(11.90,2.50)(8.14,2.11)(11.87,2.11)(11.93,1.21)(12.23,2.72)(12.05,2.30)(12.07,1.88)(12.29,2.32)(11.89,2.71)(9.15,1.96)(13.20,2.06)(11.99,1.25)(11.76,2.46)(11.84,1.67)(12.09,2.36)(11.77,2.38)(14.23,2.31)(9.03,2.27)(9.98,1.43)(11.91,2.18)(7.26,1.99)(9.01,1.85)(11.71,2.45)(12.03,1.25)(12.22,1.54)(11.03,1.96)(11.04,1.98)(10.14,2.03)(12.10,1.93)(11.97,1.53)(12.23,2.20)(12.13,2.13)(12.81,1.51)(6.01,1.29)(13.89,2.66)(12.02,1.52)(14.29,2.03)(12.26,2.29)(11.71,1.57)(15.89,1.52)(14.07,2.70)(14.04,2.72)(12.11,1.96)(12.07,2.13)(12.78,2.09)(17.17,2.38)(12.29,2.32)(13.80,2.63)(15.96,2.14)(16.19,2.45)(15.29,2.54)(16.92,2.53)(11.85,1.03)(14.26,0.99)(11.88,2.20)(16.09,2.86)(12.25,1.33)(14.11,2.43)(15.75,2.42)(18.14,2.81)(15.15,2.85)(11.99,2.03)(12.04,1.67)(17.75,3.52)(16.23,3.42)(18.13,3.01)(15.87,2.20)(15.71,2.52)(16.23,2.03)(17.19,2.89)(12.13,2.17)(13.84,1.24)(18.27,2.12)(11.95,1.02)(11.81,2.55)(12.07,1.83)(17.86,1.93)(10.20,1.75)(15.71,2.47)(15.98,1.86)(16.06,2.27)(13.00,1.76)(12.03,2.28)(14.21,3.11)(15.80,2.71)(17.06,2.36)(11.88,2.25)(15.80,2.88)(12.20,1.39)(14.83,1.91)(12.74,2.23)(14.23,1.45)(15.78,2.89)(18.18,2.47)(12.80,1.26)(12.20,1.64)(17.72,2.18)(13.76,1.69)(14.16,2.85)(11.73,1.90)(12.02,2.01)(11.99,1.46)(16.22,2.08)(11.77,1.87)(11.01,1.26)(11.88,2.43)(13.89,2.36)(11.79,1.69)(15.82,2.90)(16.00,2.29)(11.10,1.50)(12.73,1.85)(11.87,1.04)(13.77,2.60)(13.80,1.88)(12.17,1.97)(11.82,1.84)(13.28,2.78)(14.02,1.41)(13.90,2.12)(11.74,1.97)(14.15,2.13)(11.73,1.75)(11.82,1.77)(12.03,2.04)(13.97,1.66)(11.72,2.71)(11.84,1.78)(14.83,3.16)(11.89,1.67)(12.85,2.01)(16.99,1.49)(14.20,2.52)(13.28,1.33)(16.21,0.85)(12.13,1.31)(11.80,1.83)(16.02,2.11)(16.13,2.00)(13.20,1.73)(14.23,2.98)(18.21,2.45)(14.16,2.20)(11.86,1.59)(12.14,1.21)(11.99,3.30)(12.26,2.47)(11.82,2.41)(11.22,2.11)(16.04,1.99)(11.91,1.98)(11.90,1.52)(11.74,2.61)(11.72,2.35)(18.12,2.61)(10.96,1.79)(11.72,1.43)(15.84,2.36)(12.75,3.24)(16.00,2.74)(13.20,2.41)(11.98,2.65)(12.03,2.57)(11.95,2.99)(11.86,2.31)(11.73,1.25)(13.24,1.76)(13.81,2.20)(14.30,1.88)(11.84,2.04)(11.75,2.18)(16.97,2.30)(15.83,2.76)(11.89,1.64)(12.00,2.76)(12.82,1.53)(11.78,1.96)(12.73,1.14)(12.29,1.97)(12.12,1.84)(14.09,1.68)(11.91,0.91)(12.17,1.65)(11.74,2.22)(11.84,1.83)(12.22,1.99)(13.23,1.86)(12.09,1.76)(9.20,1.15)(12.80,2.89)(12.29,1.84)(13.22,1.57)(11.95,2.50)(12.86,2.52)(11.78,2.57)(13.00,2.91)(16.06,0.99)(11.97,2.28)(12.20,2.53)(12.24,2.15)(12.12,1.38)(11.72,1.79)(11.82,1.25)(12.23,1.43)(17.09,2.06)(13.87,3.23)(11.71,2.00)(14.08,2.50)(15.30,1.91)(12.25,2.04)(11.87,1.67)(11.09,1.41)(11.96,1.68)(11.84,2.28)(15.76,2.15)(13.25,2.48)(11.74,2.06)(11.96,1.94)(12.01,1.52)(12.20,1.41)(11.78,2.44)(12.19,2.02)(12.03,2.52)(11.99,1.52)(12.13,1.43)(11.75,1.17)(16.71,1.59)(14.21,1.72)(11.78,2.49)(4.29,1.90)(13.75,2.21)(8.15,1.69)(14.71,2.48)(1.77,1.37)(8.09,1.60)(10.89,1.22)(9.96,2.19)(8.07,1.48)(8.74,1.54)(12.16,1.71)(7.72,0.72)(13.71,1.67)(11.74,3.07)(11.90,2.06)(15.76,1.17)(12.80,2.02)(16.00,2.32)(13.88,2.47)(12.00,1.67)(11.07,2.02)(12.86,2.36)(12.10,2.99)(10.00,2.24)(8.10,0.87)(12.20,2.44)(11.80,2.20)(11.80,1.82)(11.85,2.36)(11.74,1.48)(12.06,2.23)(12.00,2.10)(11.83,2.41)(13.20,1.20)(14.09,1.41)(11.83,3.05)(12.16,2.15)(10.92,2.20)(10.80,1.75)(11.95,2.10)(11.93,0.86)(12.03,2.40)(9.98,1.27)(12.01,1.86)(12.14,1.61)(11.80,2.07)(14.09,1.67)(14.30,1.83)(11.90,2.08)(13.18,2.23)(11.93,2.27)(13.28,1.52)(11.91,1.62)(11.87,2.40)(10.19,1.64)(11.91,2.53)(14.21,1.83)(11.29,2.49)(11.15,2.58)(8.08,2.00)(16.25,2.56)(9.78,2.57)(15.95,2.24)(14.14,1.42)(14.14,2.00)(11.14,0.89)(11.97,2.25)(8.92,1.79)(11.14,1.93)(13.02,2.32)(14.21,1.66)(12.25,2.12)(14.30,2.04)(11.89,1.52)(12.14,1.07)(11.78,2.29)(12.08,1.91)(10.91,2.64)(11.79,1.55)(7.82,2.16)(9.11,1.86)(6.74,1.17)(10.97,1.86)(12.98,2.58)(17.77,2.72)(17.23,2.20)(16.29,2.24)(14.13,2.29)(11.72,2.36)(18.14,1.64)(18.08,2.78)(17.23,1.99)(12.71,2.79)(15.86,1.57)(14.16,1.80)(15.25,3.02)(17.91,2.75)(15.81,2.18)(15.99,2.59)(17.84,1.89)(15.74,1.73)(17.02,1.95)(16.03,2.17)(16.90,2.14)(14.97,1.58)(18.25,3.44)(17.27,2.01)(16.21,2.18)(18.26,2.99)(17.87,2.00)(13.98,1.58)(15.74,1.86)(17.92,2.71)(17.83,2.29)(16.00,2.28)(11.97,1.91)(15.76,2.44)(15.90,2.68)(15.94,2.27)(11.87,1.25)(12.11,1.66)(12.14,1.88)(18.19,3.08)(12.15,1.84)(15.82,2.21)(15.10,2.00)(17.72,2.43)(15.87,1.59)(18.26,3.37)(16.12,2.35)(11.79,2.17)(17.82,3.22)(11.90,1.84)(16.28,2.27)(13.71,2.12)(18.08,3.59)(16.01,2.24)(17.89,2.54)(16.95,2.24)(18.19,2.87)(13.92,2.81)(14.20,1.37)(16.09,2.37)(16.14,1.56)(13.79,2.61)(17.14,2.98)(15.74,2.28)(16.21,2.09)(16.27,2.92)(15.16,1.67)(18.09,2.05)(16.95,3.10)(16.19,2.73)(17.74,2.24)(17.11,2.28)(11.75,1.68)(16.87,2.04)(11.98,2.45)(16.85,2.00)(15.96,1.32)(15.94,1.85)(18.23,2.18)(16.06,1.70)(15.88,1.41)(17.05,2.18)(16.30,3.32)(18.06,3.15)(12.26,2.24)(16.21,1.77)(14.13,1.67)(15.93,2.17)(11.94,2.49)(13.71,2.40)(16.07,1.24)(17.13,2.80)(15.93,2.70)(15.99,2.27)(16.93,2.04)(9.14,0.82)(15.05,2.35)(15.22,1.12)(12.17,2.32)(15.78,2.36)(18.28,2.14)(12.01,1.69)(17.15,2.54)(12.03,1.98)(16.28,2.89)};
+\addplot[orange2,line width=1.5pt,domain=1.5:18.5,samples=2]{1.05989+.076759*x};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+À gauche, le vrai fichier. À droite, un **faux** fichier, tiré au hasard à partir des six nombres seulement. Les deux ont les mêmes six nombres, donc la même droite. (Les années d'études sont un peu décalées, pour séparer les points.)
+:::
+
+Le faux fichier est instructif. Si le modèle de régression normale est juste, **personne ne peut dire lequel des deux est le vrai** : l'un est aussi vraisemblable que l'autre, quels que soient les paramètres. Tout ce qui distingue les deux nuages est du bruit.
+
+Mais tout est dans le « si ». Avec les six nombres, la chercheuse ne peut plus vérifier que le modèle convient. Et elle ne connaît pas le salaire médian du fichier. Résumer sans perte est toujours une promesse **sous condition**. Ce chapitre dit laquelle.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un résumé exhaustif}\\rien n'est perdu};
+\node[b](s) at (0,0){\textbf{Factoriser}\\le reconnaître d'un coup d'œil};
+\node[b](r) at (5,0){\textbf{Le plus court}\\exhaustivité minimale};
+\node[b](m) at (5,-2.2){\textbf{Améliorer}\\Rao et Blackwell};
+\node[b](p) at (0,-2.2){\textbf{Le meilleur}\\complétude};
+\node[b](t) at (-5,-2.2){\textbf{Un million de lignes}\\des sommes qui s'ajoutent};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un bon résumé sert deux fois : à ranger les données, et à construire les meilleurs estimateurs.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="d'une querelle d'astronomes aux données massives"}
+**1920.** L'astronome Arthur Eddington préfère mesurer les erreurs par leur moyenne absolue. Ronald Fisher lui répond : si les erreurs sont normales, la somme des carrés contient déjà tout [@fisher1920]. Laplace avait approché l'idée un siècle plus tôt [@stigler1973].
+
+**1922.** Fisher lui donne un nom : *sufficiency* [@fisher1922].
+
+**1935-1936.** Georges Darmois, Bernard Koopman et Edwin Pitman cherchent quels modèles admettent un résumé court [@koopman1936; @pitman1936].
+
+**1945 et 1947.** C. R. Rao, puis David Blackwell, montrent comment un tel résumé améliore tout estimateur [@rao1945; @blackwell1947].
+
+**1949.** Paul Halmos et Leonard Savage donnent la théorie générale [@halmossavage1949].
+
+**1950 et 1955.** Erich Lehmann et Henry Scheffé, puis Debabrata Basu, étudient la complétude [@lehmannscheffe1950; @basu1955].
+:::
+
+Ne confondez pas Bernard **Koopman** avec Tjalling **Koopmans**, du chapitre 1.
+
+```{=latex}
+\begin{portrait}{cent cinq lettres}{DB}{\textbf{David Blackwell}\\1919–2010\\[3pt]Centralia, Washington, Berkeley}\tcblower
+```
+
+David Blackwell est le fils d'un cheminot de l'Illinois. Il entre à l'université à 16 ans, et devient docteur à 22 ans, avec Joseph Doob. Mais il est noir, dans l'Amérique de 1941. Il écrit aux 105 universités noires du pays, sûr que les autres lui sont fermées. À Berkeley, Jerzy Neyman veut le recruter ; des préjugés l'en empêchent. Il enseigne dix ans à l'université Howard. En 1945, un exposé d'Abe Girshick l'amène à la statistique. Deux ans plus tard paraît son théorème. Berkeley l'appelle enfin en 1954. En 1965, il est le premier Afro-Américain élu à l'Académie des sciences des États-Unis [@mactutor_blackwell; @brillinger_blackwell].
+
+**Dans ce chapitre.** Son idée de 1947 : prendre la moyenne d'un estimateur, sachant le résumé.
+
+```{=latex}
+\end{portrait}
+```
+
+## Résumer sans rien perdre {#sec-resume2}
+
+Une **statistique** est une fonction $T(X)$ des données, qui ne contient pas le paramètre. C'est un résumé : une moyenne, un maximum, trois sommes.
+
+::: {#def-exhaustive}
+## Statistique exhaustive
+
+$T$ est **exhaustive** pour $\theta$ si la loi des données $X$, sachant $T(X)=t$, **ne dépend pas de** $\theta$.
+:::
+
+*À la main.* On lance trois fois une pièce qui donne pile avec la probabilité $p$. Soit $S$ le nombre de piles. La suite « pile, face, face » a la probabilité $p(1-p)^2$. L'événement $S=1$ a la probabilité $3p(1-p)^2$. Donc
+$$\mathbb P(\text{pile, face, face}\mid S=1)=\frac{p(1-p)^2}{3p(1-p)^2}=\frac13.$$
+Le $p$ a disparu. Une fois connu le nombre de piles, l'**ordre** des lancers ne dit plus rien sur la pièce : les trois ordres possibles sont équiprobables, que la pièce soit bonne ou truquée.
+
+En revanche, gardons seulement $X_1$, le premier lancer. Sachant $X_1$, les deux autres dépendent encore de $p$. $X_1$ n'est pas exhaustif : il reste de l'information dans la corbeille.
+
+::: {#prp-machine}
+## On peut refaire les données
+
+Soit $T$ exhaustive. Sans connaître $\theta$, on peut tirer au hasard, à partir de $T$ seul, un faux échantillon $X^*$ qui a exactement la même loi que $X$, pour tout $\theta$.
+:::
+
+::: {.proof}
+La loi de $X$ sachant $T=t$ ne dépend pas de $\theta$ : on la connaît. On tire $X^*$ selon cette loi, avec la valeur $t$ observée. Alors $X^*$ et $X$ ont la même loi sachant $T$, donc la même loi tout court.
+:::
+
+C'est ainsi qu'est né le nuage de droite de la [figure @fig-jumeaux]. Qui possède $T$ possède donc autant que celui qui a gardé tout le fichier : il peut en refabriquer un équivalent, et lui appliquer n'importe quelle méthode.
+
+::: {.attention titre="exhaustif pour un modèle, jamais dans l'absolu"}
+La définition porte sur une famille de lois. Changez le modèle, et le même résumé peut devenir pauvre. Le nombre de piles ne suffit plus si les lancers sont liés entre eux : l'ordre redevient parlant. Dites toujours « exhaustif **dans ce modèle** ».
+:::
+
+## Reconnaître : la factorisation {#sec-factorisation2}
+
+Calculer une loi conditionnelle est pénible. Il existe un critère que l'on applique en regardant la formule. Notons $p_\theta(x)$ la probabilité de l'échantillon $x$, ou sa densité.
+
+::: {#thm-factorisation}
+## Factorisation de Fisher et Neyman
+
+$T$ est exhaustive si et seulement s'il existe deux fonctions $g$ et $h$ telles que, pour tout $\theta$ et tout $x$,
+$$p_\theta(x)=g_\theta\big(T(x)\big)\,h(x).$$
+Le paramètre ne rencontre les données qu'à travers $T$.
+:::
+
+::: {.proof}
+Nous la faisons dans le cas discret ; le cas des densités suit la même idée, avec plus de technique [@halmossavage1949].
+
+*Si $T$ est exhaustive.* Soit $t=T(x)$. Alors $p_\theta(x)=\mathbb P_\theta(T=t)\cdot\mathbb P(X=x\mid T=t)$. Le premier facteur ne dépend de $x$ que par $T(x)$ : c'est $g$. Le second ne dépend pas de $\theta$ : c'est $h$.
+
+*Si la factorisation a lieu.* On somme sur tous les échantillons $x'$ de même résumé $t$ : $\mathbb P_\theta(T=t)=g_\theta(t)\sum_{x'}h(x')$. Donc
+$$\mathbb P_\theta(X=x\mid T=t)=\frac{g_\theta(t)\,h(x)}{g_\theta(t)\sum_{x'}h(x')}=\frac{h(x)}{\sum_{x'}h(x')},$$
+où $\theta$ a disparu.
+:::
+
+*À la main*, quatre modèles, avec $n$ observations indépendantes.
+
+- **Poisson** de moyenne $\lambda$ : $\prod\frac{e^{-\lambda}\lambda^{x_i}}{x_i!}=\underbrace{e^{-n\lambda}\lambda^{\sum x_i}}_{g}\cdot\underbrace{\textstyle\prod\frac1{x_i!}}_{h}$. Exhaustive : la somme.
+- **Normale** $\mathcal N(\mu,\sigma^2)$ : dans l'exposant, $\sum(x_i-\mu)^2=\sum x_i^2-2\mu\sum x_i+n\mu^2$. Exhaustives : $\sum x_i$ et $\sum x_i^2$, donc la moyenne et l'écart type.
+- **Uniforme** sur $[0,\theta]$ : la densité vaut $\theta^{-n}$ si tous les $x_i\le\theta$, et 0 sinon. C'est $\theta^{-n}\,\mathbf 1_{\max x_i\le\theta}$. Exhaustif : le **maximum**.
+- **Régression** $y\sim\mathcal N(X\beta,\sigma^2I)$ : $\|y-X\beta\|^2=y'y-2\beta'X'y+\beta'X'X\beta$. À $X$ fixé, exhaustives : $X'y$ et $y'y$. Pour calculer, on garde aussi $X'X$.
+
+Le dernier cas explique les six nombres du début : avec une constante et une variable, $X'X$ contient $n$, $\sum x$, $\sum x^2$ ; $X'y$ contient $\sum y$, $\sum xy$ ; et $y'y=\sum y^2$.
+
+::: {#prp-consequences}
+## Deux conséquences
+
+Si $T$ est exhaustive, alors : l'estimateur du maximum de vraisemblance, s'il est unique, ne dépend des données que par $T$ ; et, quelle que soit la loi a priori, la loi a posteriori de $\theta$ ne dépend des données que par $T$.
+:::
+
+::: {.proof}
+Maximiser $g_\theta(T(x))\,h(x)$ en $\theta$, c'est maximiser $g_\theta(T(x))$. Et, avec une loi a priori $\pi$, la loi a posteriori est proportionnelle à $\pi(\theta)\,g_\theta(T(x))\,h(x)$ ; le facteur $h(x)$ s'élimine en normalisant.
+:::
+
+### Refaire la régression avec six nombres
+
+*À la main*, avec le tableau de l'office :
+$$b=\frac{n\sum xy-\sum x\sum y}{n\sum x^2-(\sum x)^2}=\frac{534\times14\,595{,}33-6\,952\times1\,099{,}61}{534\times94\,152-6\,952^2}=\frac{149\,417}{1\,946\,864}\approx0{,}0767.$$
+Puis $a=\frac{1\,099{,}61-0{,}0767\times6\,952}{534}\approx1{,}06$. Une année d'études de plus va avec un salaire plus élevé de 8 % environ. La somme des carrés des résidus vaut $\sum y^2-a\sum y-b\sum xy\approx126{,}95$ : l'écart type des erreurs est $\sqrt{126{,}95/532}=0{,}489$.
+
+Le programme ne lit aucun fichier : il ne connaît que les six nombres publiés.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+n <- 534; sx <- 6952; sy <- 1099.61; sxx <- 94152; sxy <- 14595.33; syy <- 2412.74
+b <- (n * sxy - sx * sy) / (n * sxx - sx^2)
+a <- (sy - b * sx) / n
+sigma <- sqrt((syy - a * sy - b * sxy) / (n - 2))
+erreur <- sigma / sqrt(sxx - sx^2 / n)
+round(c(constante = a, pente = b, erreur_pente = erreur, t = b / erreur, sigma = sigma), 4)
+# le controle, que seul l'office peut faire
+d <- read.csv("donnees/salaires.csv"); m <- summary(lm(log(salaire) ~ etudes, data = d))
+round(c(constante = m$coef[1, 1], pente = m$coef[2, 1], erreur_pente = m$coef[2, 2],
+        t = m$coef[2, 3], sigma = m$sigma), 4)
+#>    constante        pente erreur_pente            t        sigma
+#>       1.0600       0.0767       0.0081       9.4863       0.4885
+#>    constante        pente erreur_pente            t        sigma
+#>       1.0599       0.0768       0.0081       9.4872       0.4885
+```
+
+Les deux lignes se confondent. Les minuscules écarts viennent des deux décimales publiées. Avec les sommes non arrondies, il n'y en aurait aucun.
+
+### Fabriquer le faux fichier
+
+L'office, qui a le vrai fichier, peut en tirer un faux qui a les mêmes six nombres. On prend un bruit quelconque, on lui ôte tout lien avec $x$, puis on le met à la bonne échelle.
+
+```{=latex}
+\Needspace{29\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv"); x <- d$etudes; y <- log(d$salaire)
+six <- function(x, y) c(n = length(x), sx = sum(x), sy = sum(y),
+                        sxx = sum(x^2), sxy = sum(x * y), syy = sum(y^2))
+m <- lm(y ~ x)
+set.seed(7)
+bruit <- resid(lm(rnorm(534) ~ x))
+faux <- fitted(m) + bruit * sqrt(sum(resid(m)^2) / sum(bruit^2))
+round(rbind(vrai = six(x, y), faux = six(x, faux)), 2)
+# ce que les six nombres ne disent pas
+portrait <- function(y) c(mediane = exp(median(y)), maximum = exp(max(y)),
+                          normalite = shapiro.test(resid(lm(y ~ x)))$p.value)
+round(rbind(vrai = portrait(y), faux = portrait(faux)), 3)
+#>        n   sx      sy   sxx      sxy     syy
+#> vrai 534 6952 1099.61 94152 14595.33 2412.74
+#> faux 534 6952 1099.61 94152 14595.33 2412.74
+#>      mediane maximum normalite
+#> vrai   7.780  44.500     0.022
+#> faux   7.871  36.226     0.675
+```
+
+Les six nombres sont les mêmes. Mais la médiane et le maximum diffèrent. Surtout, le test de normalité des résidus donne une valeur-p de 0,022 pour le vrai fichier : la loi normale n'y est qu'une approximation. **Les six nombres ne pouvaient pas le révéler.** Le faux fichier, lui, est normal par construction.
+
+## Le résumé le plus court {#sec-minimale2}
+
+Le fichier entier est exhaustif ! Il ne perd rien, mais il ne résume rien. On cherche l'inverse : ne rien perdre, et jeter le plus possible.
+
+::: {#def-minimale}
+## Exhaustivité minimale
+
+$T$ est **exhaustive minimale** si elle est exhaustive, et si elle est une fonction de toute autre statistique exhaustive.
+:::
+
+::: {#thm-minimale}
+## Le critère du rapport
+
+Supposons que, pour tous échantillons $x$ et $y$ : le rapport $p_\theta(x)/p_\theta(y)$ ne dépend pas de $\theta$ **si et seulement si** $T(x)=T(y)$. Alors $T$ est exhaustive minimale.
+:::
+
+::: {.proof}
+On suppose les densités strictement positives, pour simplifier.
+
+*Exhaustive.* Dans chaque groupe d'échantillons de même résumé $t$, choisissons un représentant $x_t$. Alors $p_\theta(x)=p_\theta(x_{T(x)})\cdot\frac{p_\theta(x)}{p_\theta(x_{T(x)})}$. Le premier facteur ne dépend que de $T(x)$ et de $\theta$ ; le second ne dépend pas de $\theta$. C'est une factorisation.
+
+*Minimale.* Soit $S$ une autre statistique exhaustive, et deux échantillons avec $S(x)=S(y)$. Par factorisation, $\frac{p_\theta(x)}{p_\theta(y)}=\frac{h(x)}{h(y)}$, sans $\theta$. Donc $T(x)=T(y)$. Ainsi, $S$ détermine $T$.
+:::
+
+*À la main.* Loi normale de variance 1 : le rapport vaut $\exp\left(-\frac12\sum x_i^2+\frac12\sum y_i^2+\theta(\sum x_i-\sum y_i)\right)$. Il ne dépend pas de $\theta$ exactement quand $\sum x_i=\sum y_i$. La somme est minimale. Un seul nombre, quel que soit $n$.
+
+### Quand c'est impossible
+
+Remplaçons la loi normale par la loi de Laplace, de densité $\frac12e^{-|x-\theta|}$, aux queues plus épaisses. Le rapport est $\exp\left(\sum|y_i-\theta|-\sum|x_i-\theta|\right)$. La fonction $\theta\mapsto\sum|x_i-\theta|$ a une cassure en chaque $x_i$. Pour que tout s'annule, les cassures doivent être aux mêmes endroits. Les deux échantillons doivent donc être **les mêmes**, à l'ordre près.
+
+Le résumé minimal est alors l'échantillon trié. Rien ne se compresse. Il en est de même pour la loi de Cauchy ou celle de Student, si utiles en finance.
+
+::: {#thm-koopman}
+## Darmois, Koopman, Pitman
+
+Considérons des observations indépendantes de même densité, régulière, dont le support ne dépend pas de $\theta$. S'il existe une statistique exhaustive de dimension fixe, qui ne grandit pas avec $n$, alors la loi appartient à une **famille exponentielle**. *(Admis.)*
+:::
+
+Voilà la réponse à la question du chapitre. Résumer un million de données par quelques nombres, sans perte, est un privilège. Il est réservé à certaines lois : normale, de Poisson, binomiale, exponentielle, gamma, et leurs cousines. Le chapitre suivant leur est consacré. La loi uniforme échappe au théorème, car son support dépend de $\theta$.
+
+| Modèle | Résumé minimal | Taille |
+|:--|:--|:-:|
+| Bernoulli, Poisson, exponentielle | $\sum x_i$ | 1 |
+| normale $(\mu,\sigma^2)$ | $\sum x_i,\ \sum x_i^2$ | 2 |
+| uniforme sur $[0,\theta]$ | $\max x_i$ | 1 |
+| uniforme sur $[\theta,\theta+1]$ | $\min x_i,\ \max x_i$ | 2 |
+| Laplace, Cauchy, Student (position) | l'échantillon trié | $n$ |
+
+: {tbl-colwidths="[46,34,20]"}
+
+Regardez l'avant-dernière ligne : deux nombres pour **un** seul paramètre. Le résumé minimal n'a pas toujours la taille du paramètre.
+
+## Améliorer un estimateur : Rao et Blackwell {#sec-raoblackwell2}
+
+Un résumé exhaustif ne sert pas qu'à gagner de la place. Il **fabrique** de meilleurs estimateurs.
+
+::: {#thm-raoblackwell}
+## Rao et Blackwell
+
+Soit $U$ un estimateur de $g(\theta)$, de variance finie, et $T$ une statistique exhaustive. Posons $U^*=\mathbb E(U\mid T)$. Alors $U^*$ est un estimateur, il a le même biais que $U$, et pour tout $\theta$
+$$\mathbb E_\theta\big[(U^*-g(\theta))^2\big]\le\mathbb E_\theta\big[(U-g(\theta))^2\big],$$
+avec égalité seulement si $U$ est déjà une fonction de $T$.
+:::
+
+::: {.proof}
+*C'est un estimateur* : comme $T$ est exhaustive, la moyenne sachant $T$ ne contient pas $\theta$. C'est ici, et seulement ici, que l'exhaustivité sert. *Même biais* : $\mathbb E(U^*)=\mathbb E\big(\mathbb E(U\mid T)\big)=\mathbb E(U)$. *Moins de variance* : par la formule de la variance totale,
+$$\mathrm{Var}(U)=\mathrm{Var}\big(\mathbb E(U\mid T)\big)+\mathbb E\big(\mathrm{Var}(U\mid T)\big)=\mathrm{Var}(U^*)+\mathbb E\big(\mathrm{Var}(U\mid T)\big).$$
+Le dernier terme est positif ou nul. Il n'est nul que si $U$ est connu dès que $T$ l'est.
+:::
+
+L'idée tient en une phrase. $U$ contient du bruit que $T$ juge inutile ; prendre la moyenne sachant $T$ **efface ce bruit**.
+
+### Attendre le bus
+
+Un bus passe toutes les $\theta$ minutes. Les temps d'attente sont uniformes sur $[0,\theta]$. Comme la moyenne est $\theta/2$, un premier estimateur sans biais est $U=2\bar X$. Mais le résumé exhaustif est le maximum $M$. Améliorons $U$.
+
+*À la main.* Sachant $M=m$, une observation vaut $m$, et les $n-1$ autres sont uniformes sur $[0,m]$, de moyenne $m/2$. Donc
+$$\mathbb E(\bar X\mid M=m)=\frac1n\left(m+(n-1)\frac m2\right)=\frac{n+1}{2n}\,m,\qquad U^*=\frac{n+1}n\,M.$$
+Le théorème a trouvé seul la correction du maximum. Les variances sont
+$$\mathrm{Var}(U)=\frac{\theta^2}{3n},\qquad\mathrm{Var}(U^*)=\frac{\theta^2}{n(n+2)}.$$
+Pour $n=10$ et $\theta=30$ minutes : $30$ contre $7{,}5$, quatre fois moins. Et l'écart se creuse : la première diminue comme $1/n$, la seconde comme $1/n^2$.
+
+::: {#fig-rb}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=56mm,xmin=14,xmax=46,ymin=0,ymax=.32,xtick={15,20,25,30,35,40,45},ytick={0,.1,.2,.3},xlabel={estimation de $\theta$ (minutes)},ylabel={densité}]
+\addplot[gray,line width=1.4pt,domain=14:46,samples=120]{exp(-(x-30)^2/60)/sqrt(60*pi)};
+\addplot[orange2,line width=1.6pt,domain=14:33,samples=120]{10*(x/33)^9/33};
+\addplot[orange2,line width=1.6pt]coordinates{(33,.303)(33,0)(46,0)};
+\addplot[encre,line width=.7pt,densely dashed]coordinates{(30,0)(30,.31)};
+\node[font=\sffamily\footnotesize,gray!80!black]at(axis cs:19.5,.052){$2\bar X$};
+\node[font=\sffamily\footnotesize,orange2!80!black]at(axis cs:35.2,.25){$\frac{11}{10}M$};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le temps entre deux bus vaut 30 minutes ; on a 10 attentes. L'estimateur de départ (en gris, courbe normale approchée) et sa version améliorée (en orange). Les deux ont la même moyenne, 30.
+:::
+
+L'estimateur $2\bar X$ a un autre défaut : il peut donner une valeur **inférieure** à une attente déjà observée. C'est absurde. $U^*$ ne le fait jamais.
+
+::: {.attention titre="« améliorer » n'est pas « rendre parfait »"}
+Rao et Blackwell garantissent mieux que $U$, pas le mieux possible. Partir d'un très mauvais estimateur peut suffire, si $T$ est « complète » : c'est la section suivante. De plus, $\frac{n+2}{n+1}M$, légèrement biaisé, a une erreur quadratique encore plus faible que $U^*$. Être sans biais n'est pas une fin en soi.
+:::
+
+## Le meilleur sans biais : la complétude {#sec-completude2}
+
+Deux personnes partent de deux estimateurs sans biais différents, et les améliorent avec le même $T$. Obtiennent-elles le même résultat ? Oui, si $T$ a une propriété de plus.
+
+::: {#def-complete}
+## Statistique complète
+
+$T$ est **complète** si la seule fonction de $T$ de moyenne nulle pour **tout** $\theta$ est la fonction nulle :
+$$\mathbb E_\theta\big(\varphi(T)\big)=0\ \text{ pour tout }\theta\ \Longrightarrow\ \varphi(T)=0\ \text{ presque sûrement.}$$
+:::
+
+Autrement dit, $T$ ne contient aucune partie inutile, aucun morceau dont la moyenne ignore $\theta$.
+
+*À la main, le maximum.* Pour la loi uniforme, $M$ a la densité $nt^{n-1}/\theta^n$ sur $[0,\theta]$. Si $\int_0^\theta\varphi(t)\,nt^{n-1}\,dt=0$ pour tout $\theta$, on dérive en $\theta$ : $\varphi(\theta)\,n\theta^{n-1}=0$. Donc $\varphi=0$ : $M$ est complète.
+
+*À la main, les succès.* Si $S\sim\mathcal B(n,p)$, alors $\mathbb E(\varphi(S))=(1-p)^n\sum_k\varphi(k)\binom nk r^k$, avec $r=\frac p{1-p}$. C'est un polynôme en $r$. S'il est nul pour tout $r>0$, tous ses coefficients sont nuls : $S$ est complète.
+
+*Un contre-exemple.* Pour la loi uniforme sur $[\theta,\theta+1]$, l'étendue $R=\max-\min$ a pour moyenne $\frac{n-1}{n+1}$, quel que soit $\theta$. La fonction $R-\frac{n-1}{n+1}$ est de moyenne nulle sans être nulle. Le couple $(\min,\max)$ est exhaustif minimal, mais **pas complet**.
+
+::: {#thm-lehmannscheffe}
+## Lehmann et Scheffé
+
+Soit $T$ exhaustive et complète. Si une fonction $\psi(T)$ est sans biais pour $g(\theta)$ et de variance finie, c'est **l'unique** estimateur sans biais de variance minimale, pour tout $\theta$ à la fois.
+:::
+
+::: {.proof}
+Soit $U$ un autre estimateur sans biais de variance finie, et $U^*=\mathbb E(U\mid T)$. Par le [théorème @thm-raoblackwell], $U^*$ est sans biais et de variance plus petite que celle de $U$. La fonction $U^*-\psi(T)$ dépend de $T$ seul, et sa moyenne est nulle pour tout $\theta$. Par complétude, elle est nulle : $U^*=\psi(T)$. Donc $\mathrm{Var}\,\psi(T)\le\mathrm{Var}(U)$. En cas d'égalité, $U$ est une fonction de $T$, et la complétude donne encore $U=\psi(T)$.
+:::
+
+La recette est courte. **Trouver** $T$ exhaustive et complète. **Prendre** n'importe quel estimateur sans biais, même ridicule. **Calculer** sa moyenne sachant $T$. C'est fini : $\frac{n+1}nM$ est le meilleur estimateur sans biais du temps entre deux bus.
+
+### Un cadeau : le théorème de Basu
+
+Une statistique dont la loi ne dépend pas de $\theta$ est dite **libre** (*ancillary*). L'étendue ci-dessus en est une.
+
+::: {#thm-basu}
+## Basu
+
+Si $T$ est exhaustive et complète, elle est indépendante de toute statistique libre.
+:::
+
+::: {.proof}
+Soit $A$ libre et $B$ un ensemble de valeurs. $c=\mathbb P(A\in B)$ ne dépend pas de $\theta$ car $A$ est libre ; $q(T)=\mathbb P(A\in B\mid T)$ non plus, car $T$ est exhaustive. Or $\mathbb E_\theta\big(q(T)-c\big)=0$ pour tout $\theta$. Par complétude, $q(T)=c$ : savoir $T$ ne change pas la loi de $A$.
+:::
+
+Exemple. Pour $\mathcal N(\mu,\sigma^2)$ avec $\sigma$ connu, $\bar X$ est exhaustive et complète pour $\mu$. La variance empirique $s^2$ ne change pas si l'on décale toutes les données : sa loi ignore $\mu$, elle est libre. Donc $\bar X$ et $s^2$ sont **indépendants**. Cela vaut pour chaque valeur de $\sigma$. Sans calcul, on retrouve le fait qui fonde le test de Student.
+
+## Un million de lignes {#sec-massives2}
+
+Les résumés exhaustifs vus ici ont une qualité précieuse : ce sont des **sommes**. Or les sommes s'ajoutent.
+
+::: {#prp-fusion}
+## Fusionner
+
+Si $T(x)=\sum_i t(x_i)$, le résumé de deux fichiers réunis est la somme de leurs résumés. On peut donc le calculer bloc par bloc, sur plusieurs machines, dans n'importe quel ordre, sans jamais réunir les données.
+:::
+
+*À la main.* Une agence a 3 données : $n=3$, $\sum x=12$, $\sum x^2=50$. Une autre en a 2 : $n=2$, $\sum x=3$, $\sum x^2=5$. Ensemble : $n=5$, $\sum x=15$, $\sum x^2=55$. La moyenne est 3, et la variance $\frac{55}5-9=2$. La médiane, elle, ne se fusionne pas : connaître les deux médianes ne donne pas la médiane de l'ensemble.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```python
+import numpy as np
+# un million de salaires simules, lus par blocs de 10 000 : on ne garde que trois nombres
+rng = np.random.default_rng(3)
+fichier = np.exp(rng.normal(2.0, 0.5, 1_000_000))
+T, medianes = np.zeros(3), []
+for k in range(0, len(fichier), 10_000):
+    bloc = fichier[k:k + 10_000]
+    T += [len(bloc), bloc.sum(), (bloc ** 2).sum()]
+    medianes.append(np.median(bloc))
+n, s1, s2 = T
+print("moyenne    par blocs", round(s1 / n, 5),
+      "  fichier entier", round(fichier.mean(), 5))
+print("ecart type par blocs", round(np.sqrt(s2 / n - (s1 / n) ** 2), 5),
+      "  fichier entier", round(fichier.std(), 5))
+print("mediane    par blocs", round(np.mean(medianes), 5),
+      "  fichier entier", round(np.median(fichier), 5))
+#> moyenne    par blocs 8.37559   fichier entier 8.37559
+#> ecart type par blocs 4.46567   fichier entier 4.46567
+#> mediane    par blocs 7.39111   fichier entier 7.39147
+```
+
+Moyenne et écart type sont exacts. La moyenne des médianes n'est qu'une approximation. Elle est bonne ici, car les blocs se ressemblent ; elle serait mauvaise avec des blocs différents.
+
+Voici justement cinq agences très différentes : la première a les salariés les moins diplômés, la cinquième les plus diplômés. Aucune n'envoie de salaire.
+
+```{=latex}
+\Needspace{31\baselineskip}
+```
+
+```python
+import numpy as np, csv
+with open("donnees/salaires.csv") as f:
+    d = list(csv.DictReader(f))
+E, V = [float(r["etudes"]) for r in d], [float(r["experience"]) for r in d]
+X = np.column_stack([np.ones(len(d)), E, V, np.square(V)])
+y = np.log([float(r["salaire"]) for r in d])
+agence = np.argsort(np.argsort(E, kind="stable")) * 5 // len(d)   # rangees par etudes
+XX, Xy, pentes = np.zeros((4, 4)), np.zeros(4), []
+for a in range(5):
+    A, b = X[agence == a], y[agence == a]
+    XX += A.T @ A; Xy += A.T @ b                    # ce que l'agence envoie
+    pentes.append(np.linalg.lstsq(A, b, rcond=None)[0][1])
+reuni = np.linalg.lstsq(X, y, rcond=None)[0]
+print("sommes ajoutees :", [round(float(c), 4) for c in np.linalg.solve(XX, Xy)])
+print("fichier reuni   :", [round(float(c), 4) for c in reuni])
+print("moyenne des 5 rendements des etudes :", round(float(np.mean(pentes)), 4))
+# regression ridge (variables non reduites), sans relire les donnees
+for lam in (0, 100, 1000):
+    P = lam * np.diag([0, 1, 1, 1])
+    print("penalite", lam, ": etudes", round(float(np.linalg.solve(XX + P, Xy)[1]), 4))
+#> sommes ajoutees : [0.5203, 0.0898, 0.0349, -0.0005]
+#> fichier reuni   : [0.5203, 0.0898, 0.0349, -0.0005]
+#> moyenne des 5 rendements des etudes : 0.1423
+#> penalite 0 : etudes 0.0898
+#> penalite 100 : etudes 0.087
+#> penalite 1000 : etudes 0.0681
+```
+
+Les sommes des cinq agences redonnent la régression du fichier réuni, au dernier chiffre. Mais **la moyenne des cinq réponses n'est pas la réponse** : ici, elle donne 0,142 au lieu de 0,090. On ajoute les résumés exhaustifs, pas les estimations.
+
+::: {.application titre="calculer sans déplacer les données"}
+**En intelligence artificielle.** L'apprentissage **fédéré** entraîne un modèle sur des téléphones ou des hôpitaux, sans réunir les données [@mcmahan2017]. Pour une régression linéaire, un seul échange de sommes suffit, et le résultat est exact. Un réseau de neurones n'a pas de résumé court connu : il faut de nombreux allers et retours, et le résultat est approché. C'est la frontière du [théorème @thm-koopman].
+
+**En économétrie.** $X'X$ et $X'y$ suffisent pour les moindres carrés, et aussi pour les régressions ridge et lasso, à toute pénalité. Avec un milliard de lignes et 50 colonnes, on lit le fichier **une** fois, et l'on garde un tableau de $50\times50$.
+
+**En Algérie.** Chaque wilaya peut transmettre à l'Office national des statistiques des sommes, plutôt que des fiches individuelles. Il faut choisir ces sommes **avant** la collecte, selon les questions à venir. Il manquera toujours celle à laquelle personne n'a pensé.
+:::
+
+::: {.attention titre="un résumé n'est pas un anonymat"}
+« Ce ne sont que des totaux » ne protège pas toujours. Si une case du tableau ne compte qu'une personne, son total est son salaire. Et la **différence** de deux totaux peut trahir quelqu'un : voir l'[exercice @exr-difference]. Les offices fusionnent les petites cases, arrondissent, ou ajoutent un bruit.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Question | Réponse |
+|:--|:--|
+| $T$ est-elle exhaustive ? | écrire $p_\theta(x)=g_\theta(T(x))\,h(x)$ |
+| prouver qu'elle ne l'est pas | la loi de $X$ sachant $T$ contient encore $\theta$ |
+| est-elle minimale ? | $p_\theta(x)/p_\theta(y)$ sans $\theta$ équivaut à $T(x)=T(y)$ |
+| améliorer un estimateur $U$ | $U^*=\mathbb E(U\mid T)$ |
+| trouver le meilleur sans biais | une fonction sans biais de $T$ exhaustive et complète |
+| prouver une indépendance | Basu : $T$ exhaustive complète, $A$ libre |
+| données en plusieurs fichiers | ajouter les sommes, puis estimer |
+| pas de résumé court | garder les données, ou accepter une perte |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="avant de résumer"}
+**1.** Un résumé est exhaustif **pour un modèle**. **2.** Le reconnaître : $\theta$ ne touche les données qu'à travers $T$. **3.** Un résumé court est un privilège des familles exponentielles. **4.** La moyenne sachant $T$ ne peut qu'améliorer un estimateur. **5.** Ajouter les sommes, jamais les estimations. **6.** Garder les données brutes si on le peut : elles seules permettent de vérifier le modèle.
+:::
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+::: {#exr-pieces2}
+## Quatre résumés
+
+$X_1$, $X_2$, $X_3$ sont indépendantes, de loi de Bernoulli de paramètre $p$. Quels résumés sont exhaustifs ? Lequel est minimal ?
+
+1. $X_1+X_2+X_3$.
+2. $(X_1,\ X_2+X_3)$.
+3. $X_1+X_2$.
+4. $(X_1,X_2,X_3)$.
+:::
+
+::: {.proof}
+**Corrigé.** La loi est $p^s(1-p)^{3-s}$, avec $s=x_1+x_2+x_3$. 1. Oui, et c'est le minimal. 2. Oui : on en déduit $s$. 3. Non : $X_3$ manque, et sa loi contient $p$. 4. Oui, mais il ne résume rien.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-factoriser2}
+## Factoriser
+
+Donner un résumé exhaustif, pour $n$ observations indépendantes.
+
+1. Loi exponentielle, de densité $\lambda e^{-\lambda x}$.
+2. Loi de Pareto, de densité $\alpha\,x^{-\alpha-1}$ pour $x\ge1$.
+3. Loi gamma, de densité proportionnelle à $x^{a-1}e^{-bx}$, $a$ et $b$ inconnus.
+4. Loi uniforme sur $[-\theta,\theta]$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\lambda^ne^{-\lambda\sum x_i}$ : la somme. 2. $\alpha^n(\prod x_i)^{-\alpha-1}$ : le produit, ou $\sum\ln x_i$. 3. $(\prod x_i)^{a-1}e^{-b\sum x_i}$ : le couple $(\sum\ln x_i,\sum x_i)$. 4. $(2\theta)^{-n}\,\mathbf 1_{\max|x_i|\le\theta}$ : la plus grande valeur absolue.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-fusion2}
+## Trois agences
+
+Trois agences transmettent les résumés suivants (nombres construits).
+
+| Agence | $n$ | $\sum x$ | $\sum x^2$ |
+|:--|:-:|:-:|:-:|
+| A | 10 | 50 | 290 |
+| B | 20 | 80 | 400 |
+| C | 10 | 70 | 530 |
+
+1. Calculer la moyenne et la variance (divisée par $n$) de chaque agence.
+2. Calculer celles de l'ensemble.
+3. Pourquoi la variance de l'ensemble n'est-elle pas la moyenne des variances ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyennes : 5, 4 et 7. Variances : $29-25=4$, $20-16=4$, $53-49=4$.
+2. $n=40$, $\sum x=200$, $\sum x^2=1\,220$. Moyenne 5, variance $30{,}5-25=5{,}5$.
+3. Les agences diffèrent entre elles. Il faut ajouter la variance des moyennes : $\frac{10\times0+20\times1+10\times4}{40}=1{,}5$, et $4+1{,}5=5{,}5$.
+
+Les sommes font ce calcul toutes seules.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-variancep2}
+## La variance d'une proportion
+
+$X_1,\dots,X_n$ sont de loi de Bernoulli de paramètre $p$, et $S=\sum X_i$. On veut estimer $p(1-p)$.
+
+1. Montrer que $U=1$ si $X_1=1$ et $X_2=0$, et $U=0$ sinon, est sans biais.
+2. Calculer $\mathbb E(U\mid S=s)$.
+3. Est-ce le meilleur estimateur sans biais ? Le calculer pour $n=10$ et $s=3$, et le comparer à $\hat p(1-\hat p)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbb P(X_1=1,X_2=0)=p(1-p)$.
+2. Sachant $S=s$, tous les ordres sont équiprobables. La probabilité que le premier soit un succès est $\frac sn$, puis que le second soit un échec $\frac{n-s}{n-1}$. Donc $U^*=\frac{S(n-S)}{n(n-1)}$.
+3. Oui, car $S$ est exhaustive et complète. On trouve $\frac{21}{90}=0{,}233$, contre $0{,}21$ : le second est un peu trop petit en moyenne.
+
+Un point de départ grossier, un calcul de moyenne, et l'on tient le meilleur.
+:::
+
+```{=latex}
+\Needspace{13\baselineskip}
+```
+
+::: {#exr-etendue2}
+## Quand l'étendue parle
+
+On observe $3{,}2$, $3{,}9$ et $3{,}5$, de loi uniforme sur $[\theta,\theta+1]$.
+
+1. Entre quelles valeurs se trouve $\theta$ ?
+2. La valeur $3{,}5$ apporte-t-elle quelque chose ?
+3. Un autre échantillon a pour extrêmes $3{,}2$ et $4{,}19$. Que sait-on alors de $\theta$ ?
+4. La loi de l'étendue ne dépend pas de $\theta$. Est-elle inutile ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\theta\le3{,}2$ et $\theta+1\ge3{,}9$ : $\theta\in[2{,}9\,;\,3{,}2]$.
+2. Non : seuls les extrêmes comptent.
+3. $\theta\in[3{,}19\,;\,3{,}2]$ : presque tout.
+4. Non. Elle ne dit pas **où** est $\theta$, mais elle dit avec quelle **précision** on le connaît.
+
+Une statistique libre ne s'estime pas ; elle qualifie l'estimation.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-anscombe2}
+## « Moyenne et écart type suffisent »
+
+Frank Anscombe a construit quatre petits fichiers de 11 points [@anscombe1973]. Voici leurs sommes.
+
+| Fichier | $\sum x$ | $\sum y$ | $\sum x^2$ | $\sum xy$ | $\sum y^2$ |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | 99 | 82,51 | 1 001 | 797,60 | 660,17 |
+| 2 | 99 | 82,51 | 1 001 | 797,59 | 660,18 |
+| 3 | 99 | 82,50 | 1 001 | 797,47 | 659,98 |
+| 4 | 99 | 82,51 | 1 001 | 797,58 | 660,13 |
+
+1. Que peut-on dire des quatre droites de régression ?
+2. Le premier nuage est ordinaire, le deuxième est une courbe, le troisième a un point aberrant, le quatrième tient par un seul point. Les sommes le montrent-elles ?
+3. Y a-t-il contradiction avec l'exhaustivité ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elles sont presque identiques, avec les mêmes erreurs types.
+2. Non, pas du tout.
+3. Non. Les sommes sont exhaustives **si** les données suivent une régression normale. Trois fichiers sur quatre ne la suivent pas. L'exhaustivité dit ce qui suffit pour estimer, pas pour critiquer le modèle.
+
+La règle pratique : résumer pour estimer, garder les données pour vérifier.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-difference}
+## « Ce ne sont que des totaux »
+
+Un office publie : « 534 salariés, total des salaires horaires : 4 818,85 dollars ». Un salarié se retire de l'enquête. L'office corrige : « 533 salariés, total : 4 803,47 dollars ».
+
+1. Qu'a-t-on appris ?
+2. Chaque publication, prise seule, révélait-elle un salaire ?
+3. Que peut faire l'office ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le salaire de la personne partie : $4\,818{,}85-4\,803{,}47=15{,}38$ dollars de l'heure. Ce sont les vrais chiffres du fichier : sa dernière ligne.
+2. Non. C'est leur différence qui parle.
+3. Ne pas republier pour une personne, arrondir, ou ajouter à chaque total un petit bruit au hasard. C'est l'idée de la **confidentialité différentielle**.
+
+Le prix du bruit est une perte de précision, mais elle est connue et petite quand $n$ est grand.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-image2}
+## « Une image en 100 nombres, sans perte »
+
+Un réseau de neurones transforme chaque image en 100 nombres, puis reconnaît des chats et des chiens. Sa précision ne baisse pas. L'entreprise conclut : « ces 100 nombres contiennent toute l'information de l'image ».
+
+1. Dans quel sens la phrase peut-elle être presque juste ?
+2. Donner une question à laquelle les 100 nombres ne répondent sans doute pas.
+3. Comment corriger la phrase ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Si l'étiquette « chat ou chien » a la même loi sachant l'image que sachant les 100 nombres, ils sont exhaustifs **pour cette étiquette**.
+2. « La photo est-elle prise la nuit ? Y a-t-il une voiture ? »
+3. « Pour distinguer chats et chiens, sur des images semblables à celles de l'apprentissage, nous n'avons pas vu de perte. »
+
+Ne pas voir de perte dans un test n'est pas non plus une démonstration.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-absurde2] | Complétude | Le meilleur sans biais peut être absurde |
+| [-@exr-basu2] | Théorème de Basu | Une part et un total |
+| [-@exr-sequence2] | Loi a posteriori | Deux enquêteurs, un même résumé |
+| [-@exr-student2] | Critère du rapport | La loi de Cauchy ne se résume pas |
+| [-@exr-ridge2] | Factorisation | Le lasso sans les données |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-absurde2}
+## Unique, optimal, absurde
+
+$X$ suit la loi de Poisson de paramètre $\lambda$. C'est le nombre d'appels reçus en une minute, et l'on n'a qu'**une** observation. On veut estimer $e^{-2\lambda}$, la probabilité de ne recevoir aucun appel pendant les deux minutes suivantes. On rappelle que $X$ est complète.
+
+1. Montrer que $(-1)^X$ est sans biais.
+2. Est-ce le meilleur estimateur sans biais ?
+3. Que répond-il si l'on a reçu 3 appels ? 10 appels ? Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbb E\big((-1)^X\big)=e^{-\lambda}\sum\frac{(-\lambda)^k}{k!}=e^{-\lambda}e^{-\lambda}=e^{-2\lambda}$.
+2. Oui, par le [théorème @thm-lehmannscheffe] : c'est même le seul.
+3. $-1$, puis $1$ : une probabilité négative, puis une certitude contraire au bon sens. Il vaut mieux prendre $e^{-2X}$, qui est biaisé mais raisonnable.
+
+« Optimal » veut dire : le meilleur dans la classe où l'on a cherché. Ici, la classe est mauvaise.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-basu2}
+## Une part et un total
+
+$X_1,\dots,X_n$ suivent la loi exponentielle de paramètre $\lambda$. Soit $S=\sum X_i$ et $A=X_1/S$. On admet que $S$ est complète.
+
+1. Montrer que $A$ est libre.
+2. En déduire que $A$ et $S$ sont indépendants.
+3. Calculer $\mathbb E(A)$ et $\mathbb E(A^2)$, sachant que $\mathbb E(X_1^2)=\frac2{\lambda^2}$ et $\mathbb E(S^2)=\frac{n(n+1)}{\lambda^2}$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $X_i=E_i/\lambda$, où les $E_i$ sont de loi exponentielle de paramètre 1. Dans le rapport, $\lambda$ se simplifie.
+2. $S$ est exhaustive et complète : c'est le théorème de Basu.
+3. $\mathbb E(A)=\frac1n$ par symétrie. Comme $X_1^2=A^2S^2$ et que $A$ et $S$ sont indépendants, $\mathbb E(A^2)=\frac{\mathbb E(X_1^2)}{\mathbb E(S^2)}=\frac2{n(n+1)}$.
+
+Sans Basu, il faudrait une intégrale multiple.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sequence2}
+## Deux enquêteurs
+
+Karim interroge 10 clients. Il note, dans l'ordre : oui, non, non, oui, non, non, non, oui, non, non. Lina ne retient que « 3 oui sur 10 ». Tous deux partent d'une loi a priori uniforme pour la part $p$ de oui.
+
+1. Écrire la loi a posteriori de chacun.
+2. Quelle est sa moyenne ?
+3. Dans quel cas les notes de Karim vaudraient-elles mieux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La même : densité proportionnelle à $p^3(1-p)^7$, une loi bêta $(4,8)$. Pour Lina, le facteur $\binom{10}3$ s'élimine.
+2. $\frac4{12}=\frac13$.
+3. Si les réponses ne sont pas indépendantes, ou si $p$ change au cours de la journée. 
+
+L'ordre sert à vérifier le modèle, pas à estimer $p$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-student2}
+## La loi de Cauchy
+
+$X_1,\dots,X_n$ ont la densité $\frac1{\pi(1+(x-\theta)^2)}$.
+
+1. Écrire le rapport $p_\theta(x)/p_\theta(y)$.
+2. Il est constant en $\theta$. Pourquoi les polynômes $\prod(1+(x_i-\theta)^2)$ et $\prod(1+(y_i-\theta)^2)$ sont-ils égaux ? Quelles sont leurs racines complexes ?
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\prod\frac{1+(y_i-\theta)^2}{1+(x_i-\theta)^2}$.
+2. Quand $\theta\to\infty$, le rapport tend vers 1 : la constante est 1, et les polynômes sont égaux. Les racines du premier sont $x_i\pm\mathrm i$, celles du second $y_i\pm\mathrm i$.
+3. Les racines sont les mêmes, donc les $x_i$ sont les $y_i$, à l'ordre près. Le résumé minimal est l'échantillon trié : $n$ nombres.
+
+Avec une loi à queues épaisses, chaque donnée compte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ridge2}
+## Le lasso sans les données
+
+On cherche $\beta$ qui minimise $\|y-X\beta\|^2+\lambda\sum|\beta_j|$, avec $n$ lignes et $k$ colonnes.
+
+1. Montrer que la solution ne dépend des données que par $X'X$ et $X'y$.
+2. Combien de nombres faut-il garder, avec $y'y$ ? Calculer pour $k=50$, puis pour $k=1\,000$.
+3. Combien le fichier en contient-il, pour $n=10^9$ et $k=50$ ? Et quand ce résumé est-il sans intérêt ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\|y-X\beta\|^2=y'y-2\beta'X'y+\beta'X'X\beta$, et $y'y$ ne contient pas $\beta$.
+2. $X'X$ est symétrique : $\frac{k(k+1)}2+k+1$. Soit 1 326 nombres, puis 501 501.
+3. $51\times10^9$ nombres. Le résumé est sans intérêt quand $k$ est comparable à $n$ : en génétique, par exemple, $X'X$ est plus grand que $X$.
+
+La validation croisée marche aussi : on garde un résumé par bloc, et l'on soustrait celui du bloc mis de côté.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'échantillon entier est toujours exhaustif.
+2. La moyenne est exhaustive pour tout modèle.
+3. Pour la loi uniforme sur $[0,\theta]$, le maximum est exhaustif.
+4. Un résumé exhaustif permet de vérifier le modèle.
+5. $\mathbb E(U\mid T)$ est toujours un estimateur, même si $T$ n'est pas exhaustive.
+6. Rao et Blackwell ne changent pas le biais.
+7. La régression de deux fichiers réunis est la moyenne des deux régressions.
+8. Pour la loi de Laplace, on peut résumer un million de données en deux nombres sans perte.
+
+**Corrigé.** 1. Vrai : $X$ sachant $X$ ne dépend de rien. 2. Faux : la loi uniforme, par exemple. 3. Vrai. 4. Faux : il est exhaustif **si** le modèle est juste. 5. Faux : cette moyenne peut contenir $\theta$. 6. Vrai. 7. Faux : on ajoute les sommes, pas les pentes. 8. Faux : il faut l'échantillon trié.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On compte le nombre d'essais jusqu'au premier succès : $\mathbb P(X=k)=p(1-p)^{k-1}$, pour $k\ge1$. On a $n$ observations indépendantes, et $S=\sum X_i$.
+
+1. Montrer que $S$ est exhaustive. (6 points)
+2. Les échantillons $(2,5,3)$ et $(1,1,8)$ disent-ils la même chose sur $p$ ? (6 points)
+3. On part de $U=1$ si $X_1=1$, et 0 sinon. Il y a $\binom{s-1}{n-1}$ façons d'écrire $s$ comme somme de $n$ entiers au moins égaux à 1. Calculer $\mathbb E(U\mid S=s)$, puis sa valeur pour ces échantillons. (8 points)
+
+**Corrigé.** 1. La loi est $p^n(1-p)^{s-n}$ : elle ne dépend que de $s$. 2. Oui : $s=10$ dans les deux cas, et la vraisemblance est la même. 3. Si $X_1=1$, il reste $\binom{s-2}{n-2}$ façons. Le rapport vaut $\frac{n-1}{s-1}$, soit $\frac29=0{,}22$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Énoncer le théorème de factorisation, et le démontrer dans le cas discret. (4 points)
+2. Énoncer et démontrer le théorème de Rao et Blackwell. Dire où sert l'exhaustivité. (4 points)
+
+**Exercice 2 (6 points).** On a attendu un bus 5 fois. L'attente la plus longue est de 24 minutes. Les attentes sont uniformes sur $[0,\theta]$.
+
+1. Montrer que le maximum est exhaustif et complet. (3 points)
+2. Donner le meilleur estimateur sans biais de $\theta$, et sa valeur. Estimer son écart type. (3 points)
+
+**Exercice 3 (6 points).** Deux wilayas transmettent les sommes suivantes (nombres construits), où $x$ est l'ancienneté et $y$ le salaire.
+
+| Wilaya | $n$ | $\sum x$ | $\sum y$ | $\sum x^2$ | $\sum xy$ |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | 4 | 10 | 16 | 30 | 47 |
+| 2 | 4 | 26 | 14 | 174 | 99 |
+
+1. Calculer la pente de la régression de $y$ sur $x$ dans chaque wilaya, puis dans l'ensemble. (4 points)
+2. Pourquoi la pente de l'ensemble est-elle si faible ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-factorisation] et [théorème @thm-raoblackwell]. L'exhaustivité garantit que $\mathbb E(U\mid T)$ ne contient pas $\theta$.
+
+*Exercice 2.* 1. La densité est $\theta^{-5}\,\mathbf 1_{m\le\theta}$ ; la complétude s'obtient en dérivant l'intégrale. 2. $\frac65\times24=28{,}8$ minutes. Écart type estimé : $\frac{28{,}8}{\sqrt{5\times7}}=4{,}9$ minutes.
+
+*Exercice 3.* 1. $\frac{4\times47-10\times16}{4\times30-10^2}=\frac{28}{20}=1{,}4$ ; $\frac{396-364}{696-676}=1{,}6$. Ensemble : $n=8$, $\sum x=36$, $\sum y=30$, $\sum x^2=204$, $\sum xy=146$, et la pente vaut $\frac{1\,168-1\,080}{1\,632-1\,296}=\frac{88}{336}=0{,}26$. 2. Les salariés de la wilaya 2 sont plus anciens, mais moins payés à ancienneté égale. Il faut une constante par wilaya. Garder les sommes **par wilaya** permet de le voir ; ne transmettre que le total l'aurait caché.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : enquêter sans voir les salaires {.unnumbered}
+
+La chercheuse du début du chapitre demande à l'office les six nombres **séparés** pour les femmes et pour les hommes. Les voici ($x$ : années d'études ; $y$ : logarithme du salaire).
+
+| Groupe | $n$ | $\sum x$ | $\sum y$ | $\sum x^2$ | $\sum xy$ | $\sum y^2$ |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| femmes | 245 | 3 191 | 473,84 | 43 001 | 6 309,00 | 975,51 |
+| hommes | 289 | 3 761 | 625,77 | 51 151 | 8 286,33 | 1 437,23 |
+
+1. Vérifier que ces nombres redonnent le premier tableau.
+2. Calculer le rendement d'une année d'études dans chaque groupe.
+3. Les erreurs types des deux pentes sont 0,0115 et 0,0107. L'écart entre les deux rendements est-il significatif ?
+4. Comparer le salaire « typique » des deux groupes par $e^{\bar y}$. Que serait ce nombre si le logarithme du salaire suivait une loi normale ?
+5. La médiane du fichier est de 6,80 dollars pour les femmes et de 8,93 pour les hommes. Commenter.
+6. La chercheuse veut maintenant tenir compte de l'expérience. Que doit-elle demander ? Quelle leçon en tirer ?
+7. Rédiger, en trois phrases, sa demande à l'office.
+
+**Corrigé.**
+
+1. On ajoute les lignes : $245+289=534$, $3\,191+3\,761=6\,952$, et ainsi de suite.
+2. Femmes : 0,0955 ; hommes : 0,0647. Une année d'études va avec 10 % de salaire en plus pour les femmes, 7 % pour les hommes.
+3. L'écart est de $0{,}0308$, son erreur type $\sqrt{0{,}0115^2+0{,}0107^2}\approx0{,}0157$. Le rapport vaut $1{,}96$ : **juste sur** le seuil de 5 %. Avec une variance commune aux deux groupes, on trouve 1,92, juste en dessous. Un indice, donc, pas une preuve.
+4. $e^{473{,}84/245}=6{,}92$ et $e^{625{,}77/289}=8{,}72$ dollars. Pour une loi log-normale, ce serait la **médiane**.
+5. Les valeurs sont proches, à 2 % près. Le modèle log-normal est une bonne approximation, mais les sommes seules ne permettaient pas de le savoir.
+6. Quatre sommes de plus par groupe : $\sum e$, $\sum e^2$, $\sum xe$, $\sum ye$, où $e$ est l'expérience. L'office doit relire son fichier. Un résumé est exhaustif pour les questions prévues, jamais pour les suivantes.
+7. « Je souhaite les sommes, carrés et produits de trois variables, par sexe. Aucun groupe ne compte moins de 200 personnes. Pourriez-vous aussi m'envoyer un histogramme des résidus, afin que je vérifie le modèle ? »
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv"); d$y <- log(d$salaire)
+sommes <- t(sapply(split(d, d$sexe), function(g) c(n = nrow(g), x = sum(g$etudes),
+  y = sum(g$y), xx = sum(g$etudes^2), xy = sum(g$etudes * g$y), yy = sum(g$y^2))))
+round(rbind(sommes, total = colSums(sommes)), 2)
+# a partir d'ici, le fichier ne sert plus
+s <- as.data.frame(sommes)
+Sxx <- s$xx - s$x^2 / s$n; b <- (s$xy - s$x * s$y / s$n) / Sxx
+scr <- s$yy - s$y^2 / s$n - b^2 * Sxx; e <- sqrt(scr / (s$n - 2) / Sxx)
+r <- cbind(rendement = b, erreur = e, typique = exp(s$y / s$n)); rownames(r) <- rownames(s)
+round(r, 4)
+round(c(ecart = diff(-b), erreur = sqrt(sum(e^2)), z = diff(-b) / sqrt(sum(e^2))), 4)
+#>         n    x       y    xx       xy      yy
+#> femme 245 3191  473.84 43001  6309.00  975.51
+#> homme 289 3761  625.77 51151  8286.33 1437.23
+#> total 534 6952 1099.61 94152 14595.33 2412.74
+#>       rendement erreur typique
+#> femme    0.0955 0.0115  6.9174
+#> homme    0.0647 0.0107  8.7171
+#>  ecart erreur      z
+#> 0.0308 0.0157 1.9611
+```
