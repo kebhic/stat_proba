@@ -1,0 +1,812 @@
+# Tests uniformément plus puissants {#sec-ump7}
+
+États-Unis, début des années 1970. Quarante-huit cadres de banque, tous des hommes, suivent une formation. On donne à chacun un dossier d'employé, et une question : faut-il promouvoir cette personne ? Les dossiers sont **identiques**, sauf le prénom. Vingt-quatre portent un prénom d'homme, vingt-quatre un prénom de femme. On les distribue au hasard [@rosenjerdee1974 ; données de @sleuth3].
+
+| Dossier | Promu | Non promu | Total |
+|:--|:-:|:-:|:-:|
+| homme | 21 | 3 | 24 |
+| femme | 14 | 10 | 24 |
+| Total | 35 | 13 | 48 |
+
+Sept promotions d'écart, pour des dossiers identiques. Le hasard du tirage peut-il l'expliquer ?
+
+Le chapitre précédent donnait le meilleur test entre **deux** lois précises. Ici, rien n'est précis. Sous l'hypothèse « le sexe ne compte pas », on ignore la part $p$ de dossiers promus : $0{,}7$ ? $0{,}8$ ? Sous l'autre, on ignore en plus la force du préjugé. Il y a une infinité de lois de chaque côté. Peut-il exister un test qui soit le meilleur contre **toutes à la fois** ?
+
+::: {#fig-promotion}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,ybar,bar width=8pt,width=.86\linewidth,height=58mm,xmin=10.4,xmax=24.6,ymin=0,ymax=.27,xtick={11,13,...,23},ytick={0,.1,.2},xlabel={nombre d'hommes parmi les 35 promus},ylabel={probabilité}]
+\addplot[fill=gray!45,draw=none,bar shift=0pt]coordinates{(12,.0003)(13,.0036)(14,.0206)(15,.0720)(16,.1620)(17,.2415)(18,.2415)(19,.1620)(20,.0720)};
+\addplot[fill=orange2,draw=none,bar shift=0pt]coordinates{(21,.0206)(22,.0036)(23,.0003)};
+\node[font=\sffamily\footnotesize,anchor=south,align=center]at(axis cs:21.8,.05){observé : 21\\au moins 21 : 2,4 \%};
+\end{axis}
+\end{tikzpicture}
+```
+
+Si le sexe ne compte pas, les 35 promus étaient décidés d'avance ; seul le hasard a réparti les prénoms. Voici la loi du nombre d'hommes parmi eux. Elle ne contient plus aucun paramètre inconnu.
+:::
+
+La figure cache une idée profonde. Ne sachant pas $p$, on a **fixé le total**, 35. Et $p$ a disparu. Nous montrerons que cette astuce de Fisher donne, en un sens précis, le meilleur test possible.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un seul côté}\\un test bat tous les autres};
+\node[b](s) at (0,0){\textbf{Deux côtés}\\il n'y a plus de meilleur};
+\node[b](r) at (5,0){\textbf{Sans biais}\\le meilleur des justes};
+\node[b](m) at (5,-2.2){\textbf{Nuisance}\\conditionner};
+\node[b](p) at (0,-2.2){\textbf{Prouver l'égalité}\\l'équivalence};
+\node[b](t) at (-5,-2.2){\textbf{Beaucoup de directions}\\choisir où regarder};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un test ne peut être le meilleur partout que si la question est assez précise.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="chercher le meilleur test"}
+**1933 et 1936.** Neyman et Pearson remarquent qu'un même test est parfois le meilleur contre toute une famille. Quand c'est impossible, ils se limitent aux tests **sans biais** [@neymanpearson1933; @neymanpearson1936].
+
+**1935.** Ronald Fisher fixe les totaux d'un tableau pour éliminer un paramètre inconnu.
+
+**1947.** Erich Lehmann commence à bâtir la théorie des hypothèses composées [@lehmann1947].
+
+**1950.** K. D. Tocher prouve que le test de Fisher, complété par un tirage au sort, est optimal [@tocher1950].
+
+**1956.** Samuel Karlin et Herman Rubin trouvent la condition générale : un rapport de vraisemblance **monotone** [@karlinrubin1956].
+
+**1987.** Donald Schuirmann, de l'agence américaine du médicament, défend une méthode simple pour prouver que deux produits se valent [@schuirmann1987].
+:::
+
+```{=latex}
+\begin{portrait}{il rêvait d'être écrivain}{EL}{\textbf{Erich Lehmann}\\1917–2009\\[3pt]Francfort, Zurich,\\Berkeley}\tcblower
+```
+
+Erich Lehmann grandit à Francfort. Il aime la littérature allemande et rêve d'être écrivain. En 1933, sa famille juive fuit les nazis. Il étudie les mathématiques à Zurich, puis à Cambridge, et arrive à Berkeley en 1941. Il trouve de beaux résultats pour sa thèse ; hélas, ils sont déjà dans Markov. Neyman, qui doit lui donner un autre sujet, part surveiller des élections en Grèce. Il en revient plus tôt que prévu : il avait refusé de ne pas vérifier si elles étaient truquées. Lehmann finit par écrire : *Testing Statistical Hypotheses* (1959) a formé des générations de statisticiens [@rojo2011; @berkeley_lehmann].
+
+**Dans ce chapitre.** Presque tout : c'est lui qui a mis cette théorie en ordre.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un seul côté {#sec-unilateral7}
+
+Une hypothèse est **composée** si elle contient plusieurs lois. On teste $H_0:\theta\in\Theta_0$ contre $H_1:\theta\in\Theta_1$. La puissance devient une **fonction** : $\pi(\theta)=\mathbb E_\theta(\phi(X))$.
+
+::: {#def-ump7}
+## Niveau, et test uniformément plus puissant
+
+Le **niveau** d'un test est son pire risque sous $H_0$ : $\sup_{\theta\in\Theta_0}\pi(\theta)$. Un test $\phi^*$ de niveau $\alpha$ est **uniformément plus puissant** (UPP) si, pour tout autre test $\phi$ de niveau au plus $\alpha$, on a $\pi^*(\theta)\ge\pi(\theta)$ en **chaque** $\theta\in\Theta_1$.
+:::
+
+C'est beaucoup demander : un seul test, imbattable partout. L'exercice de la machine déréglée, au chapitre précédent, donnait pourtant un indice : le meilleur test de 100 g contre 105 g était le même que contre 103 g.
+
+::: {#def-monotone7}
+## Rapport monotone
+
+Une famille de lois à un paramètre réel est **à rapport de vraisemblance monotone** en $T$ si, pour $\theta_1<\theta_2$, le rapport $\frac{p_{\theta_2}(x)}{p_{\theta_1}(x)}$ est une fonction croissante de $T(x)$.
+:::
+
+Toute famille exponentielle $h(x)e^{\eta(\theta)T(x)-A}$ convient, si $\eta$ est croissante : le rapport est $e^{(\eta_2-\eta_1)T(x)}$, à une constante près. Les lois binomiale, de Poisson, exponentielle, normale en font donc partie. La loi de Cauchy, non.
+
+::: {#thm-karlinrubin7}
+## Karlin et Rubin
+
+Soit une famille à rapport monotone en $T$. Pour tester $H_0:\theta\le\theta_0$ contre $H_1:\theta>\theta_0$, le test qui rejette quand $T>c$, avec un tirage au sort éventuel si $T=c$, réglé pour que $\pi(\theta_0)=\alpha$, est uniformément plus puissant de niveau $\alpha$. Sa puissance est croissante en $\theta$.
+:::
+
+::: {.proof}
+Soit $\theta_1<\theta_2$. Rejeter quand $T$ est grand, c'est rejeter quand $p_{\theta_2}/p_{\theta_1}$ est grand. D'après le lemme de Neyman et Pearson, ce test est le plus puissant de $\theta_1$ contre $\theta_2$, à son niveau $\pi(\theta_1)$. Il fait donc au moins aussi bien que le test $\phi\equiv\pi(\theta_1)$ : $\pi(\theta_2)\ge\pi(\theta_1)$. La puissance est croissante.
+
+*Niveau.* Par croissance, $\sup_{\theta\le\theta_0}\pi(\theta)=\pi(\theta_0)=\alpha$. *Optimalité.* Soit $\theta_2>\theta_0$, et $\phi$ un test de niveau au plus $\alpha$. Il vérifie $\mathbb E_{\theta_0}(\phi)\le\alpha$. Notre test est le plus puissant de $\theta_0$ contre $\theta_2$, donc il bat $\phi$ en $\theta_2$. Or il **ne dépend pas de $\theta_2$** : il est le meilleur partout.
+:::
+
+La dernière phrase est toute l'idée. Le seuil ne regarde que $\theta_0$ et $\alpha$.
+
+*À la main.* Un contrat autorise au plus 4 % de pièces défectueuses. On en contrôle 50. Le nombre $X$ de défauts suit $\mathcal B(50,p)$. Sous $p=0{,}04$, $\mathbb P(X\ge5)=0{,}049$. Le test « refuser si $X\ge5$ » a donc un niveau de 4,9 %, et personne ne fera mieux avec 50 pièces. Sa puissance est de 37 % si $p=0{,}08$, 57 % si $p=0{,}10$, 89 % si $p=0{,}15$. Le meilleur test du monde manque deux fois sur trois un lot **deux fois** trop mauvais. « Le meilleur » ne veut pas dire « bon » : il faut plus de pièces.
+
+::: {#prp-borne7}
+## La meilleure borne
+
+Si l'on inverse ces tests, on obtient une borne inférieure de confiance pour $\theta$ : l'ensemble des $\theta_0$ non rejetés. Parmi toutes les bornes de niveau $1-\alpha$, c'est elle qui couvre le moins souvent les valeurs trop petites.
+:::
+
+::: {.proof}
+Soit $\theta'<\theta$. La borne couvre $\theta'$ quand le test de $\theta'$ ne rejette pas ; sous $\theta$, cela arrive avec la probabilité $1-\pi_{\theta'}(\theta)$. Le test étant le plus puissant, cette probabilité est la plus petite possible.
+:::
+
+## Deux côtés : il n'y a plus de meilleur {#sec-bilateral7}
+
+Et si l'on veut détecter un écart **dans les deux sens** ?
+
+::: {#prp-impossible7}
+## Pas de test bilatéral optimal
+
+Soit $X\sim\mathcal N(\theta,1)$. Pour tester $\theta=0$ contre $\theta\ne0$ au niveau $\alpha\in\,]0,1[$, il n'existe **aucun** test uniformément plus puissant.
+:::
+
+::: {.proof}
+Un tel test devrait être le plus puissant contre $\theta=1$. Par l'unicité du lemme de Neyman et Pearson, il rejetterait quand $X>z_{1-\alpha}$. Il devrait aussi être le plus puissant contre $\theta=-1$ : il rejetterait quand $X<-z_{1-\alpha}$. Il ne peut pas faire les deux.
+:::
+
+::: {#fig-trois7}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=60mm,xmin=-4,xmax=4,ymin=0,ymax=1.03,xtick={-4,-2,0,2,4},ytick={0,.05,.5,1},yticklabels={,{0,05},{0,5},1},xlabel={vraie valeur de $\theta$},ylabel={puissance}]
+\addplot[bleu,line width=1.2pt]coordinates{(-4.0,0.0000)(-3.9,0.0000)(-3.8,0.0000)(-3.7,0.0000)(-3.6,0.0000)(-3.5,0.0000)(-3.4,0.0000)(-3.3,0.0000)(-3.2,0.0000)(-3.1,0.0000)(-3.0,0.0000)(-2.9,0.0000)(-2.8,0.0000)(-2.7,0.0000)(-2.6,0.0000)(-2.5,0.0000)(-2.4,0.0000)(-2.3,0.0000)(-2.2,0.0001)(-2.1,0.0001)(-2.0,0.0001)(-1.9,0.0002)(-1.8,0.0003)(-1.7,0.0004)(-1.6,0.0006)(-1.5,0.0008)(-1.4,0.0012)(-1.3,0.0016)(-1.2,0.0022)(-1.1,0.0030)(-1.0,0.0041)(-0.9,0.0055)(-0.8,0.0072)(-0.7,0.0095)(-0.6,0.0124)(-0.5,0.0160)(-0.4,0.0204)(-0.3,0.0259)(-0.2,0.0325)(-0.1,0.0405)(0.0,0.0500)(0.1,0.0612)(0.2,0.0742)(0.3,0.0893)(0.4,0.1066)(0.5,0.1261)(0.6,0.1480)(0.7,0.1724)(0.8,0.1991)(0.9,0.2282)(1.0,0.2595)(1.1,0.2929)(1.2,0.3282)(1.3,0.3651)(1.4,0.4033)(1.5,0.4424)(1.6,0.4821)(1.7,0.5220)(1.8,0.5616)(1.9,0.6007)(2.0,0.6387)(2.1,0.6755)(2.2,0.7106)(2.3,0.7438)(2.4,0.7749)(2.5,0.8038)(2.6,0.8302)(2.7,0.8543)(2.8,0.8760)(2.9,0.8953)(3.0,0.9123)(3.1,0.9272)(3.2,0.9400)(3.3,0.9510)(3.4,0.9604)(3.5,0.9682)(3.6,0.9747)(3.7,0.9801)(3.8,0.9844)(3.9,0.9879)(4.0,0.9907)};
+\addplot[gray,line width=1.2pt]coordinates{(-4.0,0.9907)(-3.9,0.9879)(-3.8,0.9844)(-3.7,0.9801)(-3.6,0.9747)(-3.5,0.9682)(-3.4,0.9604)(-3.3,0.9510)(-3.2,0.9400)(-3.1,0.9272)(-3.0,0.9123)(-2.9,0.8953)(-2.8,0.8760)(-2.7,0.8543)(-2.6,0.8302)(-2.5,0.8038)(-2.4,0.7749)(-2.3,0.7438)(-2.2,0.7106)(-2.1,0.6755)(-2.0,0.6387)(-1.9,0.6007)(-1.8,0.5616)(-1.7,0.5220)(-1.6,0.4821)(-1.5,0.4424)(-1.4,0.4033)(-1.3,0.3651)(-1.2,0.3282)(-1.1,0.2929)(-1.0,0.2595)(-0.9,0.2282)(-0.8,0.1991)(-0.7,0.1724)(-0.6,0.1480)(-0.5,0.1261)(-0.4,0.1066)(-0.3,0.0893)(-0.2,0.0742)(-0.1,0.0612)(0.0,0.0500)(0.1,0.0405)(0.2,0.0325)(0.3,0.0259)(0.4,0.0204)(0.5,0.0160)(0.6,0.0124)(0.7,0.0095)(0.8,0.0072)(0.9,0.0055)(1.0,0.0041)(1.1,0.0030)(1.2,0.0022)(1.3,0.0016)(1.4,0.0012)(1.5,0.0008)(1.6,0.0006)(1.7,0.0004)(1.8,0.0003)(1.9,0.0002)(2.0,0.0001)(2.1,0.0001)(2.2,0.0001)(2.3,0.0000)(2.4,0.0000)(2.5,0.0000)(2.6,0.0000)(2.7,0.0000)(2.8,0.0000)(2.9,0.0000)(3.0,0.0000)(3.1,0.0000)(3.2,0.0000)(3.3,0.0000)(3.4,0.0000)(3.5,0.0000)(3.6,0.0000)(3.7,0.0000)(3.8,0.0000)(3.9,0.0000)(4.0,0.0000)};
+\addplot[orange2,line width=1.6pt]coordinates{(-4.0,0.9793)(-3.9,0.9738)(-3.8,0.9671)(-3.7,0.9591)(-3.6,0.9495)(-3.5,0.9382)(-3.4,0.9251)(-3.3,0.9099)(-3.2,0.8925)(-3.1,0.8729)(-3.0,0.8508)(-2.9,0.8264)(-2.8,0.7995)(-2.7,0.7704)(-2.6,0.7389)(-2.5,0.7054)(-2.4,0.6700)(-2.3,0.6331)(-2.2,0.5949)(-2.1,0.5557)(-2.0,0.5160)(-1.9,0.4761)(-1.8,0.4365)(-1.7,0.3976)(-1.6,0.3596)(-1.5,0.3230)(-1.4,0.2881)(-1.3,0.2552)(-1.2,0.2244)(-1.1,0.1960)(-1.0,0.1701)(-0.9,0.1467)(-0.8,0.1259)(-0.7,0.1077)(-0.6,0.0921)(-0.5,0.0791)(-0.4,0.0685)(-0.3,0.0604)(-0.2,0.0546)(-0.1,0.0511)(0.0,0.0500)(0.1,0.0511)(0.2,0.0546)(0.3,0.0604)(0.4,0.0685)(0.5,0.0791)(0.6,0.0921)(0.7,0.1077)(0.8,0.1259)(0.9,0.1467)(1.0,0.1701)(1.1,0.1960)(1.2,0.2244)(1.3,0.2552)(1.4,0.2881)(1.5,0.3230)(1.6,0.3596)(1.7,0.3976)(1.8,0.4365)(1.9,0.4761)(2.0,0.5160)(2.1,0.5557)(2.2,0.5949)(2.3,0.6331)(2.4,0.6700)(2.5,0.7054)(2.6,0.7389)(2.7,0.7704)(2.8,0.7995)(2.9,0.8264)(3.0,0.8508)(3.1,0.8729)(3.2,0.8925)(3.3,0.9099)(3.4,0.9251)(3.5,0.9382)(3.6,0.9495)(3.7,0.9591)(3.8,0.9671)(3.9,0.9738)(4.0,0.9793)};
+\addplot[encre,line width=.5pt,densely dotted]coordinates{(-4,.05)(4,.05)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Trois tests de niveau 5 %. En bleu, le test « à droite » : imbattable pour $\theta>0$, aveugle pour $\theta<0$. En gris, le test « à gauche ». En orange, le test bilatéral : jamais le meilleur, jamais ridicule.
+:::
+
+Regardez le test bleu à gauche de 0 : sa puissance y est **inférieure à 5 %**. Il rejette plus souvent quand $H_0$ est vraie que quand elle est fausse. C'est une injustice, et l'on peut l'interdire.
+
+::: {#def-sansbiais7}
+## Test sans biais
+
+Un test de niveau $\alpha$ est **sans biais** si $\pi(\theta)\ge\alpha$ pour tout $\theta\in\Theta_1$.
+:::
+
+::: {#thm-bilateral7}
+## Le meilleur test bilatéral sans biais
+
+Dans une famille exponentielle à un paramètre naturel $\theta$, de statistique $T$, il existe pour tester $\theta=\theta_0$ contre $\theta\ne\theta_0$ un test uniformément plus puissant **parmi les tests sans biais**. Il rejette quand $T<c_1$ ou $T>c_2$, avec
+$$\mathbb E_{\theta_0}(\phi)=\alpha\qquad\text{et}\qquad\mathbb E_{\theta_0}(T\phi)=\alpha\,\mathbb E_{\theta_0}(T).$$
+:::
+
+::: {.proof}
+*(Idée.)* La puissance d'un test sans biais a un minimum en $\theta_0$ : sa dérivée y est nulle. En dérivant $\pi(\theta)=\int\phi\,h\,e^{\theta T-A(\theta)}$, on trouve $\pi'(\theta_0)=\mathbb E_{\theta_0}(T\phi)-A'(\theta_0)\,\alpha$ : c'est la seconde condition. On cherche donc à maximiser la puissance en $\theta_1$ sous **deux** contraintes. Comme dans le lemme, la solution rejette quand $p_{\theta_1}(x)>(k_1+k_2T)\,p_{\theta_0}(x)$, soit quand $e^{(\theta_1-\theta_0)T}$ dépasse une droite. Une exponentielle est au-dessus d'une droite **en dehors d'un intervalle**. Les deux contraintes fixent les bornes, qui ne dépendent pas de $\theta_1$. (On admet l'existence de $k_1$ et $k_2$.)
+:::
+
+Si la loi de $T$ sous $\theta_0$ est symétrique, on retrouve l'habitude : $\frac\alpha2$ de chaque côté. Sinon, comme pour une variance ou une loi de Poisson, l'habitude n'est qu'une approximation.
+
+::: {.attention titre="choisir son côté avant de regarder"}
+Un test unilatéral est plus puissant : $1{,}645$ au lieu de $1{,}96$. Cette force a un prix. Il faut avoir choisi le côté **avant** de voir les données, et être prêt à ne rien conclure si l'écart est énorme de l'autre côté. Choisir après coup, c'est faire un test de niveau 10 % et annoncer 5 %.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+# 1. Le controle du lot : le meilleur test, et ce qu'il vaut
+p <- c(0.04, 0.06, 0.08, 0.10, 0.15)
+taille <- c(50, 100, 200, 400)
+seuil <- qbinom(0.95, taille, 0.04) + 1                 # plus petit seuil de niveau <= 5 %
+puissance <- t(sapply(seq_along(taille), function(i)
+  1 - pbinom(seuil[i] - 1, taille[i], p)))
+dimnames(puissance) <- list(paste0("n=", taille, " refuser si X>=", seuil), p)
+round(puissance, 3)
+# 2. Une moyenne de Poisson egale a 10 ? Ou la puissance est-elle minimale ?
+theta <- seq(8, 12, 0.01)
+rejet <- function(a, b) ppois(a, theta) + 1 - ppois(b - 1, theta)
+r <- rejet(4, 17)
+c(minimum_en = theta[which.min(r)], niveau_en_10 = round(r[theta == 10], 4))
+#>                         0.04  0.06  0.08   0.1  0.15
+#> n=50 refuser si X>=5   0.049 0.179 0.371 0.569 0.888
+#> n=100 refuser si X>=8  0.048 0.252 0.553 0.794 0.988
+#> n=200 refuser si X>=14 0.031 0.315 0.736 0.943 1.000
+#> n=400 refuser si X>=24 0.034 0.530 0.946 0.998 1.000
+#>   minimum_en niveau_en_10
+#>       9.8900       0.0563
+```
+
+La seconde partie montre un biais. Pour une moyenne de 10, le test qui rejette si $X\le4$ ou $X\ge17$ a sa plus petite puissance un peu à côté, en $9{,}89$. Là, il est moins puissant que son propre niveau. Le défaut est minuscule ici ; il grandit pour les lois très asymétriques.
+
+## Éliminer ce que l'on ignore {#sec-conditionnel7}
+
+Revenons aux dossiers. $X\sim\mathcal B(24,p_1)$ hommes promus, $Y\sim\mathcal B(24,p_2)$ femmes promues. La question porte sur le **rapport des cotes** $e^\theta=\frac{p_1/(1-p_1)}{p_2/(1-p_2)}$. Le niveau général des promotions est une nuisance. La loi jointe s'écrit
+$$\binom{24}x\binom{24}y\exp\big(\theta\,x+\xi\,(x+y)-A\big),\qquad\xi=\ln\frac{p_2}{1-p_2}.$$
+Une famille exponentielle à deux paramètres : $\theta$ va avec $X$, la nuisance $\xi$ va avec le **total** $S=X+Y$.
+
+::: {#thm-conditionnel7}
+## Conditionner est optimal
+
+Soit la famille $h(x)\exp\big(\theta U(x)+\xi'S(x)-A(\theta,\xi)\big)$, où $(\theta,\xi)$ parcourt un ouvert. Pour tester $\theta\le\theta_0$ contre $\theta>\theta_0$, le test qui, **sachant $S=s$**, rejette quand $U$ est grand, au niveau $\alpha$ dans la loi conditionnelle, est uniformément plus puissant parmi les tests sans biais de niveau $\alpha$.
+:::
+
+::: {.proof}
+Soit $\phi$ un test sans biais. Sa puissance est au plus $\alpha$ si $\theta\le\theta_0$, au moins $\alpha$ si $\theta>\theta_0$. Elle est continue. Donc, à la frontière $\theta=\theta_0$, elle vaut $\alpha$ **pour tout $\xi$**. Or, quand $\theta=\theta_0$ est fixé, $S$ est exhaustive et complète pour $\xi$ ([théorème @thm-complet3]). La fonction $\mathbb E_{\theta_0}(\phi\mid S)-\alpha$ est de moyenne nulle pour tout $\xi$ : elle est nulle. Le test $\phi$ a donc le niveau $\alpha$ **sachant chaque valeur de $S$**.
+
+Sachant $S=s$, la loi de $U$ est une famille exponentielle en $\theta$ seul : $\xi$ a disparu. Par Karlin et Rubin, rejeter quand $U$ est grand y est optimal. Meilleur pour chaque $s$, ce test est meilleur en moyenne.
+:::
+
+Trois outils du livre se rejoignent ici : l'exhaustivité élimine la nuisance, la complétude force à conditionner, et le lemme de Neyman et Pearson fait le reste.
+
+*À la main.* Sachant 35 promus, et si le sexe ne compte pas, la probabilité d'avoir $x$ hommes est
+$$\mathbb P(X=x\mid S=35)=\frac{\binom{24}x\binom{24}{35-x}}{\binom{48}{35}}.$$
+Pour $x=21$ : $\frac{2\,024\times1\,961\,256}{192\,928\,249\,296}=0{,}0206$. On ajoute $x=22$ ($0{,}0036$), $23$ ($0{,}0003$) et $24$ : la valeur-p est $0{,}0245$. On rejette au niveau 5 %.
+
+Le test optimal complet demande un tirage au sort si $X=20$, car $\mathbb P(X\ge20)=0{,}097$ dépasse 5 %. En pratique, personne ne tire au sort, et le test réel est **trop prudent**. Combien cela coûte-t-il ?
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+n <- 24; x <- 0:n
+rejet <- function(s, alpha = 0.05) {      # probabilite de rejeter pour chaque x
+  h <- dhyper(x, n, n, s); queue <- rev(cumsum(rev(h)))
+  possible <- which(h > 0); k <- possible[queue[possible] <= alpha]
+  r <- as.numeric(x %in% x[k])
+  j <- if (length(k)) min(k) - 1 else max(possible)     # la ou l'on tire au sort
+  list(pratique = r, optimal = replace(r, j, (alpha - sum(h[k])) / h[j]))
+}
+s <- 35; h <- dhyper(x, n, n, s)
+round(c(valeur_p = sum(h[x >= 21]), tirage_si_20 = rejet(s)$optimal[x == 20]), 4)
+puissance <- function(p1, p2) {
+  total <- c(pratique = 0, optimal = 0, approche = 0)
+  for (s in 0:(2 * n)) {
+    q <- dbinom(x, n, p1) * dbinom(s - x, n, p2); r <- rejet(s); m <- s / (2 * n)
+    z <- (2 * x - s) / n / sqrt(2 * m * (1 - m) / n)             # test normal habituel
+    total <- total + c(sum(q * r$pratique), sum(q * r$optimal),
+                       sum(q[is.finite(z) & z > qnorm(0.95)]))
+  }
+  total
+}
+cas <- rbind(c(0.5, 0.5), c(0.7, 0.7), c(0.9, 0.9), c(0.7, 0.5), c(0.88, 0.58))
+round(cbind(hommes = cas[, 1], femmes = cas[, 2],
+            t(apply(cas, 1, function(v) puissance(v[1], v[2])))), 3)
+#>     valeur_p tirage_si_20
+#>       0.0245       0.3542
+#>      hommes femmes pratique optimal approche
+#> [1,]   0.50   0.50    0.030   0.050    0.056
+#> [2,]   0.70   0.70    0.026   0.050    0.048
+#> [3,]   0.90   0.90    0.013   0.050    0.055
+#> [4,]   0.70   0.50    0.310   0.401    0.422
+#> [5,]   0.88   0.58    0.682   0.769    0.779
+```
+
+Les trois premières lignes sont sous $H_0$ : ce sont des risques, qui devraient valoir 5 %. Le test pratique n'en utilise que 1 à 3. Le test normal habituel est proche de 5 %, mais le dépasse parfois. Les deux dernières sont des puissances. Avec les proportions observées, le test pratique détecterait le préjugé 68 fois sur 100, le test optimal 77.
+
+::: {.attention titre="optimal, mais parmi qui ?"}
+Le théorème compare les tests **sans biais**. Un test légèrement injuste, comme le test normal, peut être un peu plus puissant. Et le test optimal demande de tirer au sort, ce qu'aucun juge n'accepterait. En pratique, avec de petits effectifs, on donne la valeur-p exacte et l'on dit qu'elle est prudente.
+:::
+
+La même théorie justifie d'autres vieux amis. Le test de **Student**, unilatéral ou bilatéral, est uniformément plus puissant parmi les tests sans biais, quand $\sigma$ est inconnu *(admis)*. Le test de **McNemar** exact aussi : on conditionne par le nombre de désaccords.
+
+## Prouver que deux choses se valent {#sec-equivalence7}
+
+Retournons la question. Un médicament générique vaut-il l'original ? L'hypothèse à **prouver** est maintenant l'égalité, à une marge $\Delta$ près :
+$$H_0:|\theta|\ge\Delta\qquad\text{contre}\qquad H_1:|\theta|<\Delta.$$
+
+Surprise : ici, un meilleur test existe.
+
+::: {#thm-equivalence7}
+## L'équivalence a un test optimal
+
+Dans une famille exponentielle à un paramètre, pour tester $\theta\le\theta_1$ ou $\theta\ge\theta_2$ contre $\theta_1<\theta<\theta_2$, il existe un test uniformément plus puissant. Il rejette quand $c_1<T<c_2$, avec un risque exactement $\alpha$ en $\theta_1$ et en $\theta_2$. *(Admis.)*
+:::
+
+Pourquoi cette différence avec le cas bilatéral ? Parce que $H_1$ est maintenant **entre** les deux morceaux de $H_0$ : le même intervalle est le bon contre tous ses points.
+
+*À la main.* On compare deux méthodes de paiement. L'écart moyen est estimé avec une erreur type de $0{,}1$, et la marge est $\Delta=0{,}3$. Le test usuel, dit des **deux tests unilatéraux**, conclut à l'équivalence si l'intervalle à 90 % tient dans $[-0{,}3\,;0{,}3]$, donc si $|\hat\theta|<0{,}3-0{,}1645=0{,}1355$. Le test optimal donne le même seuil, à un dix-millième près. Si l'erreur type était de $0{,}15$, les seuils seraient $0{,}053$ et $0{,}064$ : le test usuel serait un peu trop prudent.
+
+## Beaucoup de directions {#sec-directions7}
+
+Avec plusieurs paramètres, l'espoir d'un meilleur test s'éteint presque toujours. Soit $X\sim\mathcal N(\theta,I_k)$ et $H_0:\theta=0$. Si l'on savait dans quelle direction $\theta$ s'écarte de 0, on testerait dans cette direction : c'est le lemme. Sans rien savoir, on traite toutes les directions également, et l'on rejette quand $\|X\|^2$ est grand. C'est le test du **khi-deux** ; en régression, celui de Fisher.
+
+Ce test est le meilleur parmi ceux qui ne changent pas quand on tourne les axes *(admis)*. Mais son impartialité coûte cher. Prenons un écart de taille $\|\theta\|=3$, très visible dans une direction connue (puissance 91 % avec un test unilatéral).
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(7)
+print("directions   khi-deux   le plus grand ecart   (puissance, en %)")
+print("                        un seul   tous egaux")
+for k in (1, 2, 5, 20, 100):
+    seuil = stats.chi2.ppf(0.95, k)
+    khi2 = 1 - stats.ncx2.cdf(seuil, k, 9)              # ne depend que de la taille, 3
+    borne = stats.norm.ppf(1 - 0.05 / (2 * k))          # Bonferroni
+    un = np.zeros(k); un[0] = 3                         # tout l'ecart sur une variable
+    tous = np.full(k, 3 / np.sqrt(k))                   # l'ecart partage entre toutes
+    p = [(abs(rng.normal(t, 1, (20000, k))).max(1) > borne).mean() for t in (un, tous)]
+    print(f"{k:10d} {100 * khi2:10.0f} {100 * p[0]:10.0f} {100 * p[1]:11.0f}")
+#> directions   khi-deux   le plus grand ecart   (puissance, en %)
+#>                         un seul   tous egaux
+#>          1         85         85          85
+#>          2         77         78          70
+#>          5         62         68          44
+#>         20         36         52          17
+#>        100         16         35           8
+```
+
+Avec 100 directions, le même écart n'est plus vu qu'une fois sur six. Regarder partout, c'est ne presque rien voir. Et le choix du test est un **pari** : le khi-deux parie sur un écart réparti, le plus grand écart parie sur une seule variable touchée. Aucun ne gagne toujours.
+
+::: {.application titre="où regarder ?"}
+**En intelligence artificielle.** Un modèle est en service ; ses données d'entrée ont-elles changé ? Un test global sur 1 000 variables détecte mal un changement réel. Mieux vaut surveiller quelques directions choisies d'avance : celles qui comptent pour la décision. Et, pour comparer deux modèles sur les mêmes cas, le test optimal conditionne par les désaccords : les cas où les deux ont raison, ou tort, ne disent rien.
+
+**En économétrie.** « Les coefficients sont-ils tous nuls ? » est une question faible. « Le coefficient de l'aide est-il positif ? » est une question forte. La théorie ne suggère pas la bonne direction : l'**économie** le fait.
+
+**En Algérie.** On peut refaire l'expérience des dossiers identiques : mêmes diplômes, même parcours, deux wilayas de naissance, ou un prénom d'homme et un prénom de femme. Quarante-huit dossiers ne suffisent que pour un écart énorme. Calculez la puissance avant d'envoyer les courriers.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Question | Meilleur test |
+|:--|:--|
+| $\theta\le\theta_0$ contre $\theta>\theta_0$ | $T$ grand, si le rapport est monotone (UPP) |
+| $\theta=\theta_0$ contre $\theta\ne\theta_0$ | aucun UPP ; le meilleur sans biais : hors d'un intervalle |
+| avec une nuisance | conditionner par $S$ |
+| deux proportions | test exact de Fisher |
+| moyenne, $\sigma$ inconnu | Student (parmi les sans biais) |
+| prouver l'équivalence | $T$ dans un intervalle (UPP) |
+| plusieurs directions | aucun ; khi-deux si l'on ne sait rien |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="une bonne question vaut un bon test"}
+**1.** Un seul côté, un seul paramètre : un test bat tous les autres. **2.** Deux côtés : il n'y a pas de meilleur, sauf à exiger l'absence de biais. **3.** Un paramètre inconnu s'élimine en conditionnant par un résumé exhaustif. **4.** L'équivalence se prouve ; elle ne se déduit pas d'un test non significatif. **5.** Plus on regarde de directions, moins on voit. **6.** Le côté et la direction se choisissent **avant**.
+:::
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+::: {#exr-monotone7}
+## Monotone ou non ?
+
+La famille est-elle à rapport monotone ? En quelle statistique ? ($n$ observations indépendantes.)
+
+1. Loi exponentielle de moyenne $m$.
+2. Loi uniforme sur $[0,\theta]$.
+3. $\mathcal N(0,\sigma^2)$.
+4. Loi de Cauchy centrée en $\theta$, $n=1$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Oui, en $\sum x_i$. 2. Oui, en $\max x_i$ : le rapport est constant, puis infini. 3. Oui, en $\sum x_i^2$. 4. Non : $\frac{1+x^2}{1+(x-\theta)^2}$ tend vers 1 quand $x\to\pm\infty$ ; il monte puis redescend.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lampes7}
+## Des lampes qui durent
+
+Dix lampes ont des durées de loi exponentielle de moyenne $m$. On veut prouver que $m>1\,000$ heures. On rappelle que $\frac{2\sum X_i}m\sim\chi^2_{20}$, dont le quantile à 95 % est $31{,}41$.
+
+1. Donner le test uniformément plus puissant de niveau 5 %.
+2. Quelle est sa puissance si $m=2\,000$ ? On donne $\mathbb P(\chi^2_{20}>15{,}71)=0{,}735$.
+3. Le total observé est de 14 200 heures. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Rejeter $m\le1\,000$ si $\sum X_i>\frac{31{,}41\times1\,000}2=15\,705$ heures.
+2. $\mathbb P\left(\chi^2_{20}>\frac{31\,410}{2\,000}\right)=0{,}735$.
+3. On ne rejette pas. La moyenne observée est de 1 420 heures, mais dix lampes ne suffisent pas à le prouver.
+
+Aucun autre test de niveau 5 % ne ferait mieux avec ces dix lampes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-accidents7}
+## Une mesure de sécurité
+
+Une usine avait 10 accidents par an. Après une formation, elle en a 4. On suppose une loi de Poisson. On donne $\mathbb P(X\le4)=0{,}029$ et $\mathbb P(X\le5)=0{,}067$ pour la moyenne 10.
+
+1. Donner le meilleur test de $\lambda\ge10$ contre $\lambda<10$, de niveau au plus 5 %.
+2. Conclure.
+3. Si $\lambda$ est tombé à 5, la puissance est $\mathbb P(X\le4)=0{,}44$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Rejeter si $X\le4$ : niveau $2{,}9\,\%$.
+2. On rejette : le nombre d'accidents a baissé.
+3. Même si le risque est divisé par deux, une année ne le montre qu'une fois sur deux. Une absence de preuve n'aurait rien prouvé.
+
+Et l'on n'oublie pas que l'usine a peut-être formé son personnel **après** une année exceptionnellement mauvaise.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-zerodefaut7}
+## Zéro défaut
+
+On contrôle 60 pièces. Aucune n'est défectueuse.
+
+1. Donner la meilleure borne **supérieure** de confiance à 95 % pour la part $p$ de défauts.
+2. La règle de pouce est $\frac3n$. Vérifier.
+3. Peut-on écrire « 0 % de défauts » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On garde les $p$ que le test ne rejette pas : $(1-p)^{60}\ge0{,}05$, soit $p\le1-0{,}05^{1/60}=4{,}9\,\%$.
+2. $\frac3{60}=5\,\%$ : excellente approximation.
+3. Non : « au plus 5 % de défauts, avec une confiance de 95 % ».
+
+La borne vient du meilleur test unilatéral, retourné.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-petit7}
+## Dix personnes
+
+Cinq personnes suivent une formation, cinq autres non. Les cinq premières réussissent un examen ; une seule des autres.
+
+1. Quelle est la loi du nombre de formés parmi les 6 reçus, si la formation est inutile ?
+2. Calculer la valeur-p exacte.
+3. Quelle hypothèse sur les personnes a-t-on faite ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Hypergéométrique : $\binom5x\binom5{6-x}/\binom{10}6$.
+2. $x=5$ est le maximum : $\frac{1\times5}{210}=0{,}024$.
+3. Le tirage au sort des formés, et des réponses indépendantes. Aucune hypothèse sur la part de réussite.
+
+Dix personnes ont suffi, car l'écart est extrême.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-uncote7}
+## « Unilatéral, donc significatif »
+
+Un article annonce : « le test bilatéral donne $p=0{,}08$ ; comme l'effet est positif, nous retenons le test unilatéral, $p=0{,}04$ ».
+
+1. Qu'aurait fait l'auteur si l'effet avait été négatif ?
+2. Quel est le vrai niveau de sa méthode ?
+3. Quand un test unilatéral est-il légitime ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La même chose, de l'autre côté, sans doute.
+2. 10 % : il rejette dans les deux sens, avec 5 % de chaque côté.
+3. Quand le sens est fixé d'avance par la question, et que l'autre sens mène à la même décision que « rien ». Par exemple : adopter ou non une nouvelle machine.
+
+Le doute se lève facilement : le plan de l'étude, daté, dit quel test était prévu.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tableaubord7}
+## « Le test global ne montre rien »
+
+Une plateforme surveille 50 indicateurs. Après une mise à jour, un test du khi-deux global donne $p=0{,}30$. L'équipe conclut : « la mise à jour n'a rien changé ». Un seul indicateur, le taux de paiement, a baissé de 3 erreurs types.
+
+1. Quelle était la puissance du test global pour un tel écart ? (On trouve 22 % pour 50 directions.)
+2. Le taux de paiement était-il le premier souci de l'équipe ?
+3. Que recommander ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 22 % : le test manque un tel écart presque 8 fois sur 10.
+2. Sans doute. Il méritait un test à part, annoncé d'avance.
+3. Désigner un ou deux indicateurs principaux, avec un test chacun. Surveiller les autres avec une correction, ou à titre d'exploration.
+
+Tout mettre dans le même test, c'est noyer la question importante.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prejuge7}
+## « Les cadres de banque discriminent »
+
+L'étude des 48 dossiers donne une valeur-p de $0{,}024$. Un journal titre : « Les patrons préfèrent les hommes ».
+
+1. Que prouve l'expérience, et sur qui ?
+2. L'intervalle à 95 % du rapport des cotes va de $1{,}01$ à 32. Que dit-il ?
+3. Que faudrait-il pour généraliser ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que le prénom a joué un rôle dans ces 48 décisions : les dossiers étaient identiques et tirés au sort. Mais ces cadres étaient des volontaires, tous des hommes, au début des années 1970.
+2. L'effet est entre presque rien et énorme. Le sens est établi, pas la taille.
+3. Un échantillon de décideurs tiré au hasard, d'autres pays, d'autres époques, et plus de dossiers.
+
+Le tirage au sort donne la cause ; l'échantillonnage donne la portée. L'étude avait le premier, pas le second.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-uniforme7] | Lemme, deux fois | Un test bilatéral optimal existe parfois |
+| [-@exr-signe7] | Hypothèse composée | Le test du signe est optimal |
+| [-@exr-local7] | Score | Le meilleur test pour les petits écarts |
+| [-@exr-modeles7] | Conditionner | Comparer deux modèles sur les mêmes cas |
+| [-@exr-student7] | Changement d'unité | Pourquoi Student ne regarde qu'un rapport |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-uniforme7}
+## L'exception
+
+$X_1,\dots,X_n$ sont uniformes sur $[0,\theta]$, de maximum $M$. On teste $\theta=1$ contre $\theta\ne1$, en rejetant si $M>1$ ou si $M\le\alpha^{1/n}$.
+
+1. Vérifier que le niveau est $\alpha$.
+2. Montrer que, pour $\theta<1$, tout test de niveau $\alpha$ a une puissance d'au plus $\frac\alpha{\theta^n}$, et que ce test l'atteint, tant que $\alpha^{1/n}\le\theta$.
+3. Et pour $\theta>1$ ? Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbb P_1(M\le\alpha^{1/n})=\alpha$, et $M>1$ est impossible si $\theta=1$.
+2. Sur $[0,\theta]^n$, la densité sous $\theta$ est $\theta^{-n}$ fois celle sous 1. Donc $\pi(\theta)\le\theta^{-n}\pi(1)=\frac\alpha{\theta^n}$. Ici, $\mathbb P_\theta(M\le\alpha^{1/n})=\frac\alpha{\theta^n}$.
+3. Tout rejeter hors de $[0,1]^n$ ne coûte rien ; à l'intérieur, on gagne au plus $\frac\alpha{\theta^n}$. Le test atteint cette limite. Il est uniformément plus puissant, **des deux côtés**.
+
+La loi uniforme n'est pas une famille exponentielle : elle échappe encore à la règle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-signe7}
+## Le test du signe
+
+On veut prouver que la médiane d'une loi inconnue est positive. On suppose seulement que la loi n'a pas d'atome en 0. Soit $p=\mathbb P(X>0)$.
+
+1. Traduire l'hypothèse avec $p$.
+2. On observe seulement le nombre $N$ de valeurs positives. Quel est le meilleur test fondé sur $N$ ?
+3. Sur 12 ménages, 10 ont vu leur dépense augmenter. Conclure au niveau 5 %.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $p\le\frac12$ contre $p>\frac12$.
+2. $N\sim\mathcal B(n,p)$, famille à rapport monotone : rejeter si $N$ est grand.
+3. $\mathbb P(N\ge10)=\frac{66+12+1}{4\,096}=0{,}019$ : on rejette.
+
+On peut montrer davantage : sans aucune autre hypothèse sur la loi, ce test est uniformément plus puissant parmi **tous** les tests.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-local7}
+## Les petits écarts
+
+Pour une famille sans rapport monotone, on cherche le test de $\theta=\theta_0$ contre $\theta>\theta_0$ dont la puissance **monte le plus vite** au départ de $\theta_0$.
+
+1. Écrire $\pi'(\theta_0)$ avec le score $s_{\theta_0}(x)$.
+2. Adapter la preuve du lemme de Neyman et Pearson : quel test maximise $\pi'(\theta_0)$ au niveau $\alpha$ ?
+3. L'appliquer à une observation de loi de Cauchy, $\theta_0=0$. Que se passe-t-il pour $x=100$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\pi'(\theta_0)=\int\phi\,s_{\theta_0}\,p_{\theta_0}=\mathbb E_{\theta_0}(\phi\,s_{\theta_0})$.
+2. Rejeter quand $s_{\theta_0}(x)>c$ : le même argument, avec $s_{\theta_0}p_{\theta_0}$ à la place de $p_1$.
+3. $s_0(x)=\frac{2x}{1+x^2}$, maximal en $x=1$. Pour $x=100$, il vaut $0{,}02$ : on ne rejette pas !
+
+C'est le test du **score**. Il est parfait pour de tout petits écarts, et peut être absurde pour les grands.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-modeles7}
+## Deux modèles, les mêmes cas
+
+Deux modèles répondent à 1 000 questions. Ils ont tous deux raison sur 850, tous deux tort sur 100. A seul a raison sur 18, B seul sur 32.
+
+1. Sachant qu'il y a 50 désaccords, quelle est la loi du nombre de ceux gagnés par B, si les modèles se valent ?
+2. On donne $\mathbb P(\mathcal B(50,\frac12)\ge32)=0{,}032$. Conclure.
+3. Un collègue compare 86,8 % et 88,2 % comme deux échantillons indépendants, et trouve $p=0{,}17$. Où est l'erreur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathcal B(50,\frac12)$.
+2. Au niveau 5 %, B est meilleur (test unilatéral, s'il était prévu).
+3. Les réponses portent sur les mêmes questions : elles sont très liées. En l'ignorant, il gaspille l'information.
+
+Les 950 accords ne disent rien sur le meilleur des deux.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-student7}
+## Dinars ou euros
+
+$X_1,\dots,X_n\sim\mathcal N(\mu,\sigma^2)$. On teste $\mu\le0$ contre $\mu>0$, $\sigma$ inconnu. On exige que la décision ne change pas si l'on change d'unité, $x\to cx$ avec $c>0$.
+
+1. Pourquoi peut-on se limiter à $\bar x$ et $s$ ?
+2. Montrer que la décision ne dépend que de $\frac{\bar x}s$.
+3. Quel test obtient-on, sachant que la loi de ce rapport a un rapport de vraisemblance monotone en $\frac\mu\sigma$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Ils sont exhaustifs.
+2. En prenant $c=\frac1s$, la décision pour $(\bar x,s)$ est la même que pour $\left(\frac{\bar x}s,1\right)$.
+3. Par Karlin et Rubin, on rejette quand $\frac{\bar x}s$ est grand : c'est le test de Student.
+
+Exiger une symétrie raisonnable a suffi pour faire apparaître un meilleur test.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Pour une loi binomiale, il existe un test unilatéral uniformément plus puissant.
+2. Il en existe un pour le test bilatéral de la moyenne d'une loi normale.
+3. Le niveau d'un test composé est son risque moyen sous $H_0$.
+4. Un test uniformément plus puissant a toujours une bonne puissance.
+5. Le test exact de Fisher élimine un paramètre inconnu.
+6. Sans tirage au sort, il est trop prudent.
+7. Un test non significatif prouve l'équivalence.
+8. Un test global sur 100 variables voit mieux un petit écart qu'un test ciblé.
+
+**Corrigé.** 1. Vrai. 2. Faux : deux tests optimaux différents. 3. Faux : c'est le **pire** risque. 4. Faux : 37 % pour le lot de pièces. 5. Vrai. 6. Vrai. 7. Faux : il faut un test d'équivalence. 8. Faux.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Le délai d'un remboursement, en jours, suit la loi de densité $\frac x{\theta}e^{-x^2/(2\theta)}$, $x>0$. On observe $n=10$ dossiers. On rappelle que $\frac{\sum X_i^2}\theta\sim\chi^2_{20}$.
+
+1. Montrer que la famille est à rapport monotone en $\sum x_i^2$. (6 points)
+2. Donner le meilleur test de $\theta\le100$ contre $\theta>100$, au niveau 5 % (quantile : $31{,}41$). (7 points)
+3. On observe $\sum x_i^2=3\,600$. Conclure, et donner une borne inférieure de confiance à 95 % pour $\theta$. (7 points)
+
+**Corrigé.** 1. Le rapport est $\left(\frac{\theta_1}{\theta_2}\right)^ne^{\frac12\sum x_i^2\left(\frac1{\theta_1}-\frac1{\theta_2}\right)}$, croissant. 2. Rejeter si $\sum x_i^2>3\,141$. 3. On rejette. On garde $\theta$ si $\frac{3\,600}\theta\le31{,}41$, soit $\theta\ge114{,}6$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Énoncer et démontrer le théorème de Karlin et Rubin. (5 points)
+2. Démontrer qu'il n'existe pas de test bilatéral uniformément plus puissant pour la moyenne d'une loi normale. (3 points)
+
+**Exercice 2 (6 points).** Une usine s'engage sur au plus 4 % de défauts. On contrôle 50 pièces, et l'on refuse le lot si l'on trouve au moins 5 défauts.
+
+1. Ce test est-il le meilleur de son niveau ? Justifier. (2 points)
+2. Sa puissance est de 37 % pour $p=8\,\%$. Un client s'en plaint. Que lui proposer ? (2 points)
+3. On trouve 2 défauts. L'usine écrit : « engagement prouvé ». Commenter. (2 points)
+
+**Exercice 3 (6 points).** Deux guichets reçoivent $X\sim\mathcal P(\lambda_1)$ et $Y\sim\mathcal P(\lambda_2)$ réclamations.
+
+1. Quelle est la loi de $X$ sachant $X+Y=s$ ? (2 points)
+2. En déduire le meilleur test sans biais de $\lambda_1\le\lambda_2$ contre $\lambda_1>\lambda_2$. (2 points)
+3. On observe $X=14$ et $Y=5$. On donne $\mathbb P(\mathcal B(19,\frac12)\ge14)=0{,}032$. Conclure. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-karlinrubin7] et [proposition @prp-impossible7].
+
+*Exercice 2.* 1. Oui : famille à rapport monotone. 2. Contrôler plus de pièces : aucun autre test à 50 pièces ne fera mieux. 3. Non : le test ne prouve que le refus. Avec 2 défauts sur 50, $p$ pourrait très bien dépasser 4 %.
+
+*Exercice 3.* 1. $\mathcal B\left(s,\frac{\lambda_1}{\lambda_1+\lambda_2}\right)$. 2. Sachant $s$, rejeter si $X$ est grand sous $\mathcal B(s,\frac12)$. 3. On rejette au niveau 5 % : le premier guichet reçoit plus de réclamations. A-t-il plus de clients ?
+
+```{=latex}
+\clearpage
+```
+
+### Problème : quatre expériences en une {.unnumbered}
+
+Dans l'expérience de Marianne Bertrand et Sendhil Mullainathan, déjà rencontrée dans *Statistique inférentielle I*, 4 870 CV fictifs répondent à de vraies offres d'emploi [@bertrand2004]. Le nom, tiré au sort, évoque un candidat blanc ou un candidat noir. On a deux villes et deux qualités de CV : quatre tableaux. Voici le nombre de rappels.
+
+| Ville, qualité du CV | CV de chaque groupe | Noms « blancs » | Noms « noirs » |
+|:--|:-:|:-:|:-:|
+| Boston, simple | 542 | 55 | 38 |
+| Boston, enrichi | 541 | 71 | 46 |
+| Chicago, simple | 670 | 48 | 37 |
+| Chicago, enrichi | 682 | 61 | 36 |
+
+: {tbl-colwidths="[31,25,22,22]"}
+
+On suppose que le rapport des cotes $e^\theta$ est le **même** dans les quatre tableaux. Le niveau des rappels, lui, peut changer d'un tableau à l'autre.
+
+1. Combien y a-t-il de paramètres de nuisance ? Pourquoi ne pas tout additionner en un seul tableau ?
+2. Écrire la loi jointe comme une famille exponentielle. Quelle statistique va avec $\theta$ ? Par quoi faut-il conditionner ?
+3. En déduire le meilleur test sans biais de $\theta\le0$ contre $\theta>0$.
+4. Sachant les totaux, le nombre de rappels « blancs » du tableau $k$ a pour moyenne $\frac{t_k}2$, où $t_k$ est le total des rappels. Calculer la moyenne de la somme $U$, et la comparer à l'observation.
+5. L'écart type de $U$ sous $H_0$ est de $9{,}5$. Donner un ordre de grandeur de la valeur-p. Comparer au calcul exact du programme.
+6. Deux des quatre tableaux, pris seuls, ne sont pas significatifs en unilatéral à 1 %. Est-ce une contradiction ?
+7. Que donne l'hypothèse d'un rapport commun ? Et si elle était fausse ?
+8. Rédiger une conclusion de trois phrases.
+
+**Corrigé.**
+
+1. Quatre, un par tableau. Additionner des marchés différents est dangereux en général (paradoxe de Simpson) ; ici, les groupes de même taille limitent le risque.
+2. $\exp\left(\theta\sum_kx_k+\sum_k\xi_kt_k-A\right)$, à un facteur près. $\theta$ va avec $U=\sum_kx_k$ ; on conditionne par les quatre totaux $t_k$.
+3. Rejeter quand $U$ est grand. Sa loi est celle d'une somme de quatre hypergéométriques indépendantes.
+4. $\frac{93+117+85+97}2=196$. On observe $55+71+48+61=235$ : 39 de plus.
+5. $\frac{39}{9{,}5}=4{,}1$ écarts types : environ 2 chances sur 100 000. Le calcul exact donne le même ordre.
+6. Non : chaque tableau est petit. Tous vont dans le même sens, et c'est la **somme** qui est probante.
+7. Un test plus puissant. Si les rapports diffèrent, il teste un effet moyen.
+8. « À CV égal, un nom évoquant un candidat blanc reçoit une fois et demie plus de rappels. L'écart existe dans les deux villes et pour les deux qualités de CV. Le nom ayant été tiré au sort, c'est bien lui qui est en cause. »
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+n <- c(542, 541, 670, 682); blancs <- c(55, 71, 48, 61); noirs <- c(38, 46, 37, 36)
+t <- blancs + noirs; U <- sum(blancs)
+# chaque tableau seul
+seul <- mapply(function(b, t, n) phyper(b - 1, n, n, t, lower.tail = FALSE), blancs, t, n)
+round(setNames(seul, c("Boston_s", "Boston_e", "Chicago_s", "Chicago_e")), 4)
+# loi exacte de la somme de quatre variables hypergeometriques
+loi <- 1
+for (k in 1:4) {
+  h <- dhyper(0:t[k], n[k], n[k], t[k])
+  suite <- numeric(length(loi) + t[k])
+  for (j in seq_along(h)) { i <- j - 1 + seq_along(loi); suite[i] <- suite[i] + h[j] * loi }
+  loi <- suite
+}
+u <- 0:(length(loi) - 1); m <- sum(u * loi); s <- sqrt(sum((u - m)^2 * loi))
+round(c(observe = U, moyenne = m, ecart_type = s, z = (U - m) / s), 2)
+signif(c(exacte = sum(loi[u >= U]), normale = pnorm(-(U - m) / s)), 2)
+# rapport des cotes commun (Mantel et Haenszel)
+round(sum(blancs * (n - noirs) / (2 * n)) / sum(noirs * (n - blancs) / (2 * n)), 2)
+#>  Boston_s  Boston_e Chicago_s Chicago_e
+#>    0.0411    0.0092    0.1311    0.0056
+#>    observe    moyenne ecart_type          z
+#>     235.00     196.00       9.48       4.11
+#>  exacte normale
+#> 2.3e-05 1.9e-05
+#> [1] 1.55
+```
