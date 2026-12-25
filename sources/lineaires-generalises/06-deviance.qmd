@@ -1,0 +1,732 @@
+# Déviance et diagnostics {#sec-deviance}
+
+Revenons aux prêts de Boston. Au chapitre 3, tout allait bien : cinq variables très significatives, un algorithme qui converge en cinq étapes, un effet clair. Un seul détail n'a pas été vérifié. **Le modèle décrit-il les données ?**
+
+Rangeons les 2 380 dossiers par endettement croissant, en dix groupes. Dans chacun, comptons les refus observés, et ceux que le modèle prévoyait.
+
+::: {#fig-groupes}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=17mm},sobre,width=.5\linewidth,height=60mm]
+\nextgroupplot[xmin=.14,xmax=.54,ymin=0,ymax=.42,xtick={.2,.3,.4,.5},ytick={0,.1,.2,.3,.4},xlabel={dette / revenu},ylabel={part refusée}]
+\addplot[bleu,line width=1.4pt,mark=square*,mark size=1.5pt]coordinates{(.181,.048)(.257,.069)(.285,.072)(.311,.099)(.328,.099)(.344,.119)(.359,.128)(.374,.142)(.396,.174)(.513,.269)};
+\addplot[only marks,mark=*,mark size=2.4pt,orange2]coordinates{(.181,.108)(.257,.073)(.285,.059)(.311,.089)(.328,.049)(.344,.087)(.359,.080)(.374,.115)(.396,.167)(.513,.386)};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=west]at(axis cs:.43,.17){prévu};
+\node[font=\sffamily\footnotesize,text=orange2,anchor=east]at(axis cs:.49,.37){observé};
+\nextgroupplot[xmin=.3,xmax=10.7,ymin=-3.4,ymax=5.6,xtick={1,4,7,10},ytick={-2,0,2,4},xlabel={groupe d'endettement},ylabel={résidu du groupe}]
+\addplot[gray!25,draw=none,fill=gray!18]coordinates{(.3,-2)(10.7,-2)(10.7,2)(.3,2)}\closedcycle;
+\addplot[encre,line width=.6pt,domain=.3:10.7,samples=2]{0};
+\addplot[only marks,mark=*,mark size=2.4pt,orange2]coordinates{(1,4.74)(2,.24)(3,-.70)(4,-.68)(5,-2.11)(6,-1.78)(7,-2.07)(8,-1.38)(9,-.29)(10,4.45)};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+Les 2 380 dossiers en dix groupes d'endettement. À gauche : part refusée, prévue par le modèle du chapitre 3 et observée. À droite : l'écart, en nombre d'écarts-types ; la bande grise va de −2 à 2.
+:::
+
+Le modèle se trompe aux deux bouts. Les plus endettés sont refusés bien plus souvent que prévu : 80 fois au lieu de 56. Et, surprise, les **moins** endettés aussi : 27 fois au lieu de 12. Entre les deux, le modèle prévoit trop de refus. La vraie courbe descend, puis monte brusquement ; le logit la voulait toujours croissante.
+
+Aucun test du chapitre 3 ne l'avait dit. Il faut donc apprendre à **interroger** un modèle. Trois questions : est-il assez riche ? où se trompe-t-il ? dépend-il de quelques observations ?
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La déviance}\\une distance au parfait};
+\node[b](s) at (0,0){\textbf{Comparer}\\deux modèles emboîtés};
+\node[b](r) at (5,0){\textbf{Le silence}\\quand elle ne dit rien};
+\node[b](m) at (5,-2.2){\textbf{Les résidus}\\où le modèle se trompe};
+\node[b](p) at (0,-2.2){\textbf{L'influence}\\de qui il dépend};
+\node[b](t) at (-5,-2.2){\textbf{L'optimisme}\\de nouvelles données};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Estimer répond « lequel ? » ; diagnostiquer répond « est-il bon ? ».
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="du test au diagnostic"}
+**1938.** Samuel Wilks donne, en trois pages, la loi du rapport de vraisemblance : un khi-deux [@wilks1938].
+
+**1968.** David Cox et Joyce Snell cherchent des résidus pour des modèles qui n'en ont pas [@coxsnell1968].
+
+**1972.** Nelder et Wedderburn appellent « déviance » la distance entre un modèle et les données [@nelder1972].
+
+**1977.** Dennis Cook mesure l'influence d'une observation [@cook1977]. En 1981, Daryl Pregibon transporte l'idée au logit [@pregibon1981].
+
+**1996.** Peter Dunn et Gordon Smyth inventent des résidus normaux pour toutes les lois, même les comptages [@dunnsmyth1996].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui enquêta sur les sondages}{SW}{\textbf{Samuel Wilks}\\1906–1964\\[3pt]Texas, Iowa, Princeton}\tcblower
+```
+
+Samuel Wilks grandit dans une ferme du Texas, et sa première école n'a qu'une classe. À douze ans, il construit sa radio. Il étudie l'architecture ; mais il craint pour ses yeux, et choisit les mathématiques. Après un séjour en Angleterre, il s'installe à Princeton. Pendant la guerre, il travaille pour l'armée. En 1948, tous les grands sondages annoncent la défaite du président Truman, qui gagne. On demande à Wilks de diriger la commission qui cherchera pourquoi. Ses collègues admirent un homme toujours prêt à aider [@mactutor_wilks; @psychometrika_wilks].
+
+**Dans ce chapitre.** Son théorème, qui permet de comparer deux modèles.
+
+```{=latex}
+\end{portrait}
+```
+
+## La déviance {#sec-dev}
+
+Quel est le meilleur modèle possible ? Celui qui donne à chaque observation sa propre moyenne : $\hat\mu_i=y_i$. On l'appelle **saturé**. Il n'explique rien, mais aucun autre n'a une vraisemblance plus grande. Il sert de référence.
+
+::: {#def-deviance}
+## Déviance
+
+$$D=2\varphi\left[\ell(\text{modèle saturé})-\ell(\text{modèle})\right]\ge0.$$
+:::
+
+| Loi | Déviance |
+|:--|:--|
+| normale | $\sum(y_i-\hat\mu_i)^2$ |
+| Poisson | $2\sum\left[y_i\ln\frac{y_i}{\hat\mu_i}-(y_i-\hat\mu_i)\right]$ |
+| binomiale, $y_i$ succès sur $n_i$ | $2\sum\left[y_i\ln\frac{y_i}{\hat\mu_i}+(n_i-y_i)\ln\frac{n_i-y_i}{n_i-\hat\mu_i}\right]$ |
+
+: {tbl-colwidths="[38,62]"}
+
+(On pose $0\ln0=0$.) Pour la loi normale, c'est la somme des carrés des résidus. La déviance est donc son **héritière** : elle joue le même rôle pour les autres lois.
+
+::: {#thm-adequation}
+## La déviance d'un bon modèle
+
+Pour des données binomiales ou de Poisson, si le modèle à $p$ coefficients est vrai et si **les effectifs attendus de chaque ligne sont grands**, $D$ suit à peu près la loi $\chi^2_{n-p}$, où $n$ est le nombre de lignes. *(Admis.)*
+:::
+
+*À la main.* Les pommes du chapitre 2 : trois lignes, deux coefficients.
+
+| Supplément | Achètent : observé | prévu | Refusent : observé | prévu | Contribution |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| 0 | 185 | 177,13 | 40 | 47,87 | 1,72 |
+| 20 cents | 120 | 135,75 | 94 | 78,25 | 4,88 |
+| 40 cents | 107 | 99,13 | 114 | 121,87 | 1,13 |
+
+: {tbl-colwidths="[17,18,14,18,14,19]"}
+
+Première ligne : $2\left[185\ln\frac{185}{177{,}13}+40\ln\frac{40}{47{,}87}\right]=1{,}72$. Total : $D=7{,}72$, pour $3-2=1$ degré de liberté. Le seuil à 5 % est $3{,}84$ ; $p=0{,}005$. Le modèle avait convergé en quatre étapes, et il est **rejeté**. Voilà la promesse du chapitre 2 tenue.
+
+## Comparer deux modèles {#sec-comparer6}
+
+::: {#thm-wilks}
+## Le théorème de Wilks
+
+Un petit modèle est obtenu en imposant $q$ contraintes à un grand. Si le petit modèle est vrai et si $n$ est grand,
+$$\frac{D_{\text{petit}}-D_{\text{grand}}}\varphi\ \approx\ \chi^2_q.$$
+*(Admis.)*
+:::
+
+::: {.proof}
+*(Idée, pour $q=1$.)* Autour du maximum, la log-vraisemblance ressemble à une parabole : $\ell(\hat\beta)-\ell(\beta)\approx\frac12\frac{(\hat\beta-\beta)^2}{\sigma_{\hat\beta}^2}$. Le double de cet écart est donc le carré d'une variable normale centrée réduite : un $\chi^2_1$.
+:::
+
+Le modèle saturé disparaît dans la différence. C'est ce qui rend ce théorème si solide : il ne demande **pas** de grands effectifs sur chaque ligne, seulement beaucoup de lignes.
+
+*À la main.* L'origine compte-t-elle, à dossier égal ? Sans elle, $D=1444{,}1$ ; avec elle, $1425{,}6$. La différence, $18{,}4$, dépasse de loin $3{,}84$. Comparez au chapitre 3 : $z^2=4{,}41^2=19{,}5$. Les deux tests sont cousins, pas jumeaux. En cas de désaccord, on préfère celui de Wilks.
+
+::: {.attention titre="quand la dispersion est inconnue"}
+Pour un modèle quasi-Poisson ou gamma, on remplace $\varphi$ par $\hat\varphi$, et le khi-deux par une loi de Fisher :
+$$F=\frac{(D_{\text{petit}}-D_{\text{grand}})/q}{\hat\varphi}\approx F(q,n-p).$$
+C'est le test $F$ de *Régression linéaire*. Pour les 4 406 patients du chapitre 5, oublier $\hat\varphi=6{,}7$ rendrait presque tout significatif.
+:::
+
+Pour deux modèles qui ne sont **pas** emboîtés, on compare $\text{AIC}=-2\ell+2p$ : le plus petit gagne. On publie parfois $1-\frac D{D_0}$, où $D_0$ est la déviance du modèle sans variable : le « $R^2$ de McFadden ». Ici, $1-\frac{1425{,}6}{1744{,}2}=0{,}18$. Ce n'est **pas** une part de variance expliquée. Il est presque toujours bien plus petit qu'un $R^2$ ordinaire.
+
+## Une déviance qui ne dit rien {#sec-silence}
+
+Notre modèle de prêts a une déviance de $1425{,}6$ pour 2 374 degrés de liberté. Le rapport vaut $0{,}60$. Beaucoup concluent : « moins de 1, le modèle est bon ». La figure d'ouverture montre que c'est faux. Pourquoi ?
+
+::: {#thm-silence}
+## Données individuelles : la déviance ne regarde pas $y$
+
+Dans un modèle logit avec $y_i=0$ ou $1$, estimé par maximum de vraisemblance,
+$$D=-2\sum_i\left[\hat p_i\ln\hat p_i+(1-\hat p_i)\ln(1-\hat p_i)\right].$$
+Elle ne dépend que des probabilités prévues.
+:::
+
+::: {.proof}
+Le modèle saturé a une vraisemblance de 1, donc $D=-2\ell=-2\sum\left[y_i\hat\eta_i+\ln(1-\hat p_i)\right]$, car $\ln\frac{\hat p_i}{1-\hat p_i}=\hat\eta_i$. L'équation du chapitre 1, $\sum(y_i-\hat p_i)x_i=0$, donne $\sum y_i\hat\eta_i=\sum\hat p_i\hat\eta_i$. On remplace $y_i$ par $\hat p_i$, et l'on développe.
+:::
+
+Une mesure qui ignore les réponses ne peut pas dire si le modèle s'accorde avec elles. $D/(n-p)$ est petit quand les refus sont rares ou bien séparés, voilà tout. La condition du [théorème @thm-adequation] n'est pas remplie : chaque ligne n'a qu'**une** observation.
+
+Il reste trois outils : la **différence** de deux déviances, qui marche toujours ; les **groupes** ; et les résidus.
+
+## Où le modèle se trompe {#sec-residus6}
+
+::: {#def-residus6}
+## Trois résidus
+
+- **Pearson** : $r_i=\frac{y_i-\hat\mu_i}{\sqrt{V(\hat\mu_i)}}$. La somme des carrés est la statistique de Pearson.
+- **Déviance** : $d_i=\text{signe}(y_i-\hat\mu_i)\sqrt{D_i}$, où $D_i$ est la contribution de $i$ à $D$.
+- **Groupe** : $\frac{\sum_{i\in G}(y_i-\hat\mu_i)}{\sqrt{\sum_{i\in G}V(\hat\mu_i)}}$, pour un groupe $G$ choisi d'après les $x$.
+:::
+
+Pour des réponses 0 ou 1, les deux premiers dessinent deux courbes, une pour les 0, une pour les 1. On n'y voit rien. Le troisième est l'outil du praticien : on range selon une variable, on fait dix groupes, on compte. C'est la figure du début.
+
+*À la main*, le premier groupe : 27 refus observés, $12{,}1$ prévus, et $\sum\hat p(1-\hat p)=9{,}9$. Le résidu est $\frac{27-12{,}1}{\sqrt{9{,}9}}=4{,}7$. Le hasard donne rarement plus de 2.
+
+### Réparer, puis revérifier
+
+La courbe a trois régimes : dette faible, moyenne, forte. On ajoute deux indicatrices : dette d'au plus 20 % du revenu, dette de plus de 40 %. La déviance tombe de $1425{,}6$ à $1382{,}1$ : $43{,}5$ pour 2 degrés de liberté. L'effet est énorme. Et l'explication est plausible. Au-delà de 40 %, la banque a une **règle** : elle refuse souvent. En dessous de 20 %, on trouve peut-être des dossiers particuliers. Les données ne le disent pas.
+
+La question du chapitre 3 survit-elle ? Oui : l'écart entre demandeurs noirs et blancs passe de $7{,}3$ à **$7{,}0$ points**. La conclusion ne dépendait pas de ce défaut. C'est cela, un bon diagnostic : il corrige le modèle, et il dit ce qui résiste.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+# 1. Les pommes : le calcul fait a la main
+pommes <- glm(cbind(c(185, 120, 107), c(40, 94, 114)) ~ c(0, 1, 2), family = binomial)
+round(c(deviance = deviance(pommes), pearson = sum(residuals(pommes, "pearson")^2),
+        p = pchisq(deviance(pommes), 1, lower.tail = FALSE)), 3)
+# 2. Les prets : retirer chaque variable, une a la fois
+d <- read.csv("donnees/prets.csv")
+m <- glm(refus ~ noir + dette + historique + pret_valeur + faillite, binomial, d)
+round(drop1(m, test = "Chisq")[-1, c("Deviance", "AIC", "LRT")], 1)
+p <- fitted(m)
+c(deviance = deviance(m), sans_les_y = -2 * sum(p * log(p) + (1 - p) * log(1 - p)))
+# 3. Residus par groupes d'endettement
+residus <- function(m) {
+  p <- fitted(m)
+  g <- cut(d$dette, quantile(d$dette, 0:10 / 10), include.lowest = TRUE, labels = 1:10)
+  round(tapply(d$refus - p, g, sum) / sqrt(tapply(p * (1 - p), g, sum)), 1)
+}
+residus(m)
+# 4. Reparer, comparer, revenir a la question
+m2 <- update(m, . ~ . + I(dette <= 0.2) + I(dette > 0.4)); residus(m2)
+emm <- function(m) { a <- b <- d; a$noir <- 1; b$noir <- 0
+  100 * mean(predict(m, a, type = "response") - predict(m, b, type = "response")) }
+round(c(baisse = deviance(m) - deviance(m2), AIC_avant = AIC(m), AIC_apres = AIC(m2),
+        ecart_avant = emm(m), ecart_apres = emm(m2)), 1)
+#> deviance  pearson        p
+#>    7.724    7.775    0.005
+#>             Deviance    AIC  LRT
+#> noir          1444.1 1454.1 18.4
+#> dette         1477.7 1487.7 52.0
+#> historique    1477.7 1487.7 52.1
+#> pret_valeur   1455.3 1465.3 29.7
+#> faillite      1464.5 1474.5 38.9
+#>   deviance sans_les_y
+#>   1425.645   1425.645
+#>    1    2    3    4    5    6    7    8    9   10
+#>  4.7  0.2 -0.7 -0.7 -2.1 -1.8 -2.1 -1.4 -0.3  4.5
+#>    1    2    3    4    5    6    7    8    9   10
+#>  0.8  0.6 -0.2  0.3 -1.5 -0.7 -1.1  0.1 -0.2  1.0
+#>      baisse   AIC_avant   AIC_apres ecart_avant ecart_apres
+#>        43.5      1437.6      1398.1         7.3         7.0
+```
+
+::: {.attention titre="on a regardé avant de choisir"}
+Les seuils de 20 % et 40 % ont été choisis **après** avoir vu la figure. Le test à 2 degrés de liberté est donc trop flatteur. Pour s'en protéger, on estime sur une moitié des dossiers et l'on juge sur l'autre. Sur 200 partages au hasard, le nouveau modèle est meilleur dans 95 % des cas. Mieux encore : le vérifier sur les dossiers d'une autre ville.
+:::
+
+### Des résidus pour les comptages
+
+Pour un comptage, les résidus de Pearson ne sont pas normaux, même si le modèle est vrai. Dunn et Smyth ont une idée simple : demander à chaque observation **quel rang** elle occupe dans sa propre loi.
+
+::: {#def-quantile}
+## Résidu quantile
+
+On tire $u_i$ au hasard, uniformément, entre $F_i(y_i-1)$ et $F_i(y_i)$, où $F_i$ est la fonction de répartition prévue. Le résidu est $\Phi^{-1}(u_i)$.
+:::
+
+::: {#prp-quantile}
+## Toujours normaux
+
+Si le modèle est vrai, et ses paramètres connus, ces résidus suivent exactement la loi $\mathcal N(0,1)$.
+:::
+
+::: {.proof}
+$\mathbb P(Y=y)$ est la longueur de l'intervalle $[F(y-1),F(y)]$. On choisit un intervalle avec une probabilité égale à sa longueur, puis un point uniforme dedans : $u$ est uniforme sur $[0,1]$. On conclut en appliquant $\Phi^{-1}$.
+:::
+
+Pour les visites médicales du chapitre 5, 5 % des résidus devraient dépasser $1{,}96$ en valeur absolue. Le modèle de Poisson en a **35 %**. La binomiale négative, 5 %.
+
+## De qui le modèle dépend {#sec-influence6}
+
+Au chapitre 2, l'algorithme se terminait par une régression pondérée. Elle a donc des **leviers** et une distance de Cook.
+
+::: {#def-cook6}
+## Levier et distance de Cook
+
+$h_i$ est l'élément diagonal de $W^{1/2}X(X'WX)^{-1}X'W^{1/2}$. La somme des $h_i$ vaut $p$. La distance de Cook approchée est
+$$C_i=\frac{r_i^2}{\hat\varphi\,p}\cdot\frac{h_i}{(1-h_i)^2}.$$
+:::
+
+Une observation influente cumule deux choses : elle est **loin** des autres ($h_i$ grand), et **surprenante** ($r_i$ grand).
+
+*À la main.* Le dossier 1321 : une dette de 128 % du revenu, et pourtant **accepté**. Le modèle lui donnait 83 % de risque de refus. $r=-2{,}22$, $h=0{,}072$, trente fois la moyenne $\frac6{2380}$. Donc $C=\frac{4{,}93}6\times\frac{0{,}072}{0{,}861}=0{,}069$ : c'est la plus grande valeur du fichier. Sans ce seul dossier, le coefficient de la dette passe de $4{,}81$ à $5{,}30$. Celui de l'origine ne bouge presque pas : $0{,}72$ et $0{,}71$.
+
+Au chapitre 2, une famille voulait 42 livres de pommes. Sa distance de Cook est de $0{,}42$, quatre fois plus que la suivante. Sans elle, l'élasticité passait de $-1{,}82$ à $-1{,}63$.
+
+Que faire d'une observation influente ? D'abord la **vérifier** : une dette de 128 % est peut-être une faute de frappe. Puis donner les deux résultats. La supprimer en silence est une faute.
+
+## Le modèle est toujours trop content de lui {#sec-optimisme6}
+
+La déviance baisse chaque fois que l'on ajoute une variable, même tirée au sort. Elle est calculée sur les données qui ont servi à choisir les coefficients.
+
+::: {#prp-optimisme6}
+## Le prix d'un coefficient
+
+Pour un modèle vrai et $n$ grand, ajouter $q$ variables inutiles fait **baisser** la déviance d'environ $q$ sur les données d'apprentissage, et la fait **monter** d'environ $q$ sur de nouvelles données de même taille.
+:::
+
+::: {.proof}
+La baisse est un $\chi^2_q$, de moyenne $q$ ([théorème @thm-wilks]). Pour la hausse : sur de nouvelles données, la log-vraisemblance est maximale, en moyenne, à la vraie valeur ; s'en écarter de $\hat\beta-\beta$ coûte $(\hat\beta-\beta)'\mathcal I(\hat\beta-\beta)$ en déviance, de moyenne $q$ aussi.
+:::
+
+L'écart entre les deux est $2q$. C'est exactement la pénalité d'Akaike : $\text{AIC}=-2\ell+2p$ estime ce que vaudra le modèle **ailleurs**.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1938); L = lambda t: 1 / (1 + np.exp(-t))
+
+def logit(X, y):
+    b = np.zeros(X.shape[1])
+    for _ in range(10):
+        p = L(X @ b); w = (p * (1 - p))[:, None]
+        b = b + np.linalg.solve((X * w).T @ X, X.T @ (y - p))
+    return b
+deviance = lambda b, X, y: -2 * np.sum(y * (X @ b) - np.logaddexp(0, X @ b))
+
+# 1. D / (n - p) quand le modele est VRAI, selon la frequence des oui
+print("frequence des oui   deviance / degres de liberte (modele vrai, n = 2000)")
+for c in (0, -2, -4):
+    r = []
+    for _ in range(200):
+        X = np.column_stack([np.ones(2000), rng.normal(size=2000)])
+        y = 1.0 * (rng.uniform(size=2000) < L(X @ [c, 0.5]))
+        r.append(deviance(logit(X, y), X, y) / 1998)
+    print("%12.3f %22.2f" % (L(c), np.mean(r)))
+
+# 2. Ajouter des variables tirees au sort
+n, essais = 1000, 400; q = [0, 5, 10, 20]; T = np.zeros((2, 4))
+for _ in range(essais):
+    X, Z = [np.column_stack([np.ones(n), rng.normal(size=(n, 21))]) for _ in range(2)]
+    y, u = [1.0 * (rng.uniform(size=n) < L(M[:, 1])) for M in (X, Z)]
+    for j, k in enumerate(q):
+        b = logit(X[:, :2 + k], y)
+        T[0, j] += deviance(b, X[:, :2 + k], y) / essais
+        T[1, j] += deviance(b, Z[:, :2 + k], u) / essais
+print("variables inutiles              ", q)
+print("deviance, donnees d'apprentissage", (T[0] - T[0, 0]).round(1))
+print("deviance, donnees nouvelles      ", (T[1] - T[1, 0]).round(1))
+#> frequence des oui   deviance / degres de liberte (modele vrai, n = 2000)
+#>        0.500                   1.33
+#>        0.119                   0.74
+#>        0.018                   0.19
+#> variables inutiles               [0, 5, 10, 20]
+#> deviance, donnees d'apprentissage [  0.   -5.  -10.  -20.3]
+#> deviance, donnees nouvelles       [ 0.   5.2 10.5 22.2]
+```
+
+La première partie confirme le silence : avec un modèle **vrai**, le rapport va de $1{,}33$ à $0{,}19$ selon la seule fréquence des « oui ». La seconde montre l'optimisme : la déviance baisse d'un côté et monte de l'autre, du même nombre à peu près.
+
+::: {.application titre="une perte, mille noms"}
+**En intelligence artificielle.** La « perte d'entropie croisée » d'un classifieur est $\frac D{2n}$ : la déviance, divisée par deux fois l'effectif. La « perplexité » d'un modèle de langage est son exponentielle. Séparer apprentissage et test, c'est refuser l'optimisme décrit plus haut.
+
+**En économétrie.** Un tableau de régression devrait toujours être suivi d'une figure « prévu contre observé ». Elle révèle ce qu'aucune étoile ne montre.
+
+**En Algérie.** Un modèle de défaut estimé à Alger, appliqué à Tamanrasset : comparez, dans chaque wilaya, défauts prévus et observés. Un résidu de groupe de 4 dit que la wilaya a quelque chose que le modèle ignore.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Question | Outil |
+|:--|:--|
+| le modèle décrit-il des données **groupées** ? | $D$ ou Pearson, contre $\chi^2_{n-p}$ |
+| le modèle décrit-il des données 0 ou 1 ? | groupes : prévu contre observé |
+| faut-il ces $q$ variables ? | différence de déviances, $\chi^2_q$ |
+| idem, dispersion inconnue | test $F$ |
+| deux modèles non emboîtés | AIC, ou de nouvelles données |
+| la forme d'une variable est-elle bonne ? | résidus de groupe selon cette variable |
+| un comptage suit-il cette loi ? | résidus quantiles |
+| une observation commande-t-elle ? | distance de Cook, puis refaire sans elle |
+
+: {tbl-colwidths="[50,50]"}
+
+::: {.retenir titre="avant de croire un modèle"}
+**1.** Tracer prévu contre observé, pour chaque variable importante. **2.** Ne jamais lire $D/(n-p)$ sur des réponses 0 ou 1. **3.** Comparer par différence de déviances. **4.** Regarder les cinq plus grandes distances de Cook. **5.** Après une réparation, revenir à la **question** : la conclusion a-t-elle changé ? **6.** Dire ce que l'on a choisi après avoir regardé.
+:::
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+::: {#exr-devpoisson}
+## Une déviance de Poisson
+
+Trois guichets reçoivent 5, 10 et 15 plaintes. Modèle : même moyenne pour tous.
+
+1. Calculer $\hat\mu$ et la déviance.
+2. Calculer la statistique de Pearson. Conclure (seuil : $5{,}99$).
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\hat\mu=10$ ; $D=2\left[5\ln0{,}5+0+15\ln1{,}5\right]=5{,}23$. 2. $\frac{25+0+25}{10}=5$. Dans les deux cas, on ne rejette pas l'égalité.
+:::
+
+::: {#exr-emboites6}
+## Trois variables de plus
+
+Un logit a une déviance de $210{,}4$ (95 degrés de liberté). Avec trois variables de plus : $198{,}1$ (92).
+
+1. Tester l'utilité des trois variables (seuil : $7{,}81$).
+2. De combien varie l'AIC ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $12{,}3>7{,}81$ : elles sont utiles, ensemble. 2. $-12{,}3+6=-6{,}3$ : il baisse, donc le grand modèle est meilleur.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-fisher6}
+## Avec surdispersion
+
+Dans un quasi-Poisson, trois variables font baisser la déviance de 12. $\hat\varphi=2{,}5$, 200 degrés de liberté.
+
+1. Que conclurait-on en oubliant $\hat\varphi$ ?
+2. Faire le bon test (seuil de $F(3,200)$ : $2{,}65$).
+:::
+
+::: {.proof}
+**Corrigé.** 1. $12>7{,}81$ : variables utiles. 2. $F=\frac{12/3}{2{,}5}=1{,}6$ : on ne rejette pas.
+:::
+
+::: {#exr-surprise}
+## Une surprise
+
+Un client avait une probabilité de défaut de 2 %. Il fait défaut.
+
+1. Calculer son résidu de Pearson et son résidu de déviance.
+2. Sur 1 000 clients pareils, combien de résidus aussi grands attend-on ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{0{,}98}{\sqrt{0{,}02\times0{,}98}}=7$ ; $\sqrt{-2\ln0{,}02}=2{,}80$. 2. Vingt. Un résidu de 7 n'a donc rien d'anormal : c'est la vie d'une banque.
+:::
+
+::: {#exr-cook6}
+## Une distance de Cook
+
+$r=3$, $h=0{,}2$, $p=4$, $\hat\varphi=1$.
+
+1. Calculer la distance de Cook.
+2. La recalculer pour $h=0{,}01$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac94\times\frac{0{,}2}{0{,}64}=0{,}70$. 2. $\frac94\times\frac{0{,}01}{0{,}98}=0{,}023$ : la même surprise, au milieu des autres, ne change presque rien.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-ratio6}
+## « $D/ddl=0{,}6$, le modèle est excellent »
+
+Un rapport de banque, sur 50 000 crédits individuels, contient cette phrase.
+
+1. Pourquoi ne prouve-t-elle rien ?
+2. Que vaudrait ce rapport avec un modèle vrai et 2 % de défauts ?
+3. Que demander à la place ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pour des réponses 0 ou 1, la déviance ne dépend que des probabilités prévues.
+2. Environ $0{,}2$ : le rapport de $0{,}6$ dit surtout que les défauts sont assez rares.
+3. Un tableau prévu contre observé, par tranche de risque, de revenu et de région.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-millions}
+## Un million de lignes
+
+Sur un million de clients, on rejette le modèle : $p<10^{-10}$. Dans le pire groupe, le modèle prévoit $5{,}2\ \%$ d'achats, et l'on observe $5{,}4\ \%$.
+
+1. Le modèle est-il vrai ?
+2. Est-il utile ?
+3. Que dire du test ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Aucun ne l'est.
+2. Probablement : une erreur de $0{,}2$ point change peu de décisions.
+3. Avec assez de données, il détecte tout, même ce qui ne compte pas. On regarde la **taille** des écarts, pas seulement la valeur $p$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nettoyer}
+## Nettoyer les données
+
+Un étudiant supprime les 30 observations de plus grande distance de Cook. « Mon effet devient significatif », écrit-il.
+
+1. Quel est le danger ?
+2. Dans quel cas la suppression est-elle légitime ?
+3. Que doit-il écrire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il a choisi les données d'après le résultat. On peut presque toujours fabriquer un effet ainsi.
+2. Une erreur prouvée (faute de frappe, unité fausse), ou une observation hors de la population étudiée, selon une règle fixée d'avance.
+3. Les deux résultats, avec et sans, et la liste de ce qui a été retiré.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-normale6] | Vraisemblance | La déviance de la loi normale |
+| [-@exr-taylor6] | Développement limité | Déviance et Pearson, presque égales |
+| [-@exr-constante6] | Score | Une simplification utile |
+| [-@exr-perte6] | Entropie | Que vaut une perte de 0,69 ? |
+| [-@exr-regrouper] | Regroupement | Ce qui change, ce qui ne change pas |
+
+: {tbl-colwidths="[14,28,58]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-normale6}
+## La déviance de la loi normale
+
+$Y_i\sim\mathcal N(\mu_i,\sigma^2)$.
+
+1. Écrire la log-vraisemblance du modèle saturé, puis d'un modèle quelconque.
+2. En déduire $D$.
+3. Retrouver le test $F$ de la régression linéaire.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-\frac n2\ln(2\pi\sigma^2)$, puis la même quantité moins $\frac{\sum(y_i-\hat\mu_i)^2}{2\sigma^2}$.
+2. $D=2\sigma^2\times\frac{\sum(y_i-\hat\mu_i)^2}{2\sigma^2}$ : la somme des carrés.
+3. $\frac{(SCR_{\text{petit}}-SCR_{\text{grand}})/q}{\hat\sigma^2}$, avec $\hat\varphi=\hat\sigma^2$.
+:::
+
+::: {#exr-taylor6}
+## Déviance et Pearson
+
+Loi de Poisson. On pose $y=\mu+e$, avec $e$ petit devant $\mu$.
+
+1. Développer $y\ln\frac y\mu$ jusqu'à l'ordre 2 en $e$.
+2. En déduire que la contribution à la déviance vaut à peu près $\frac{e^2}\mu$.
+3. Vérifier sur les trois guichets.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(\mu+e)\left(\frac e\mu-\frac{e^2}{2\mu^2}\right)\approx e+\frac{e^2}{2\mu}$.
+2. $2\left(e+\frac{e^2}{2\mu}-e\right)=\frac{e^2}\mu$ : la contribution de Pearson.
+3. $5{,}23$ et $5$ : proches, bien que $e$ ne soit pas si petit.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-constante6}
+## Une simplification utile
+
+Modèle de Poisson, lien logarithme, avec une constante.
+
+1. Montrer que $D=2\sum y_i\ln\frac{y_i}{\hat\mu_i}$.
+2. Pourquoi est-ce faux sans constante ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'équation du score pour la constante est $\sum(y_i-\hat\mu_i)=0$ : le second terme disparaît.
+2. Rien n'oblige alors la somme des résidus à être nulle.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-perte6}
+## Que vaut une perte de 0,69 ?
+
+L'entropie croisée est $-\frac1n\sum\left[y_i\ln\hat p_i+(1-y_i)\ln(1-\hat p_i)\right]$.
+
+1. Que vaut-elle si l'on annonce toujours $\hat p=0{,}5$ ?
+2. Et si l'on annonce toujours la fréquence $\bar y=0{,}12$ ?
+3. Notre modèle de prêts a $D=1425{,}6$ pour 2 380 dossiers. Calculer sa perte et la comparer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln2=0{,}693$ : la perte d'une pièce de monnaie.
+2. $-0{,}12\ln0{,}12-0{,}88\ln0{,}88=0{,}367$.
+3. $\frac{1425{,}6}{4760}=0{,}30$. Il faut comparer à $0{,}367$, pas à $0{,}693$ : le gain est de 18 %, le « $R^2$ de McFadden ».
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-regrouper}
+## Regrouper les lignes
+
+Les 660 familles des pommes peuvent être décrites par 660 lignes (0 ou 1), ou par 3 lignes groupées.
+
+1. Les coefficients et leurs erreurs-types changent-ils ?
+2. La déviance change-t-elle ? Laquelle peut servir de test ?
+3. Et la différence de déviances entre deux modèles ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : les deux vraisemblances ne diffèrent que d'un facteur sans $\beta$.
+2. Oui, car le modèle saturé n'est plus le même. Seule la version à 3 lignes sert de test.
+3. Non : le modèle saturé disparaît.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La déviance du modèle saturé est nulle.
+2. Pour la loi normale, la déviance est la somme des carrés des résidus.
+3. Une déviance inférieure aux degrés de liberté prouve toujours un bon modèle.
+4. La différence de deux déviances peut servir avec des réponses 0 ou 1.
+5. Ajouter une variable inutile fait monter la déviance sur les données d'apprentissage.
+6. Un grand résidu suffit à rendre une observation influente.
+7. Un modèle qui a convergé peut être rejeté.
+8. L'AIC pénalise chaque coefficient de 2.
+
+**Corrigé.** 1. Vrai. 2. Vrai. 3. Faux : pas pour des réponses 0 ou 1. 4. Vrai : c'est le théorème de Wilks. 5. Faux : elle baisse toujours. 6. Faux : il faut aussi un levier. 7. Vrai : les pommes. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On envoie 0, 1 ou 2 rappels à trois groupes de 100 clients. Paient : 20, 30 et 40.
+
+1. Modèle « les rappels ne changent rien » : donner les effectifs prévus et la déviance. (8 points)
+2. Conclure (seuil : $5{,}99$). (4 points)
+3. Un logit linéaire en nombre de rappels a une déviance de $0{,}03$. Que tester, et que conclure ? (8 points)
+
+**Corrigé.** 1. 30 et 70 partout ; $D=2\left[20\ln\frac{20}{30}+80\ln\frac{80}{70}+40\ln\frac{40}{30}+60\ln\frac{60}{70}\right]=9{,}66$. 2. Deux degrés de liberté : on rejette. 3. Le modèle linéaire a 1 degré de liberté : $0{,}03$ est très petit, il décrit bien les données. Le gain, $9{,}63$ pour 1 degré de liberté, montre un effet net des rappels.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Modèle logit, réponses 0 ou 1, estimé par maximum de vraisemblance.
+
+1. Démontrer que la déviance ne dépend que des probabilités prévues. (5 points)
+2. En déduire qu'elle ne peut pas servir de test d'adéquation. (3 points)
+
+**Exercice 2 (6 points).** Trois modèles de Poisson, sur 60 agences :
+
+| Modèle | Coefficients | Déviance |
+|:--|:-:|:-:|
+| A : constante | 1 | 142,0 |
+| B : A + taille | 2 | 78,5 |
+| C : B + région (4 régions) | 5 | 70,1 |
+
+: {tbl-colwidths="[46,27,27]"}
+
+1. Tester l'effet de la taille, puis celui de la région. (4 points)
+2. Le modèle B est-il compatible avec la loi de Poisson ? (Seuil à 5 % de $\chi^2_{58}$ : $76{,}8$.) (2 points)
+
+**Exercice 3 (6 points).** Un modèle de défaut prévoit 40 défauts dans une région, avec $\sum\hat p(1-\hat p)=36$. On en observe 58.
+
+1. Calculer le résidu du groupe. Conclure. (3 points)
+2. Proposer deux explications, et ce qu'il faudrait regarder. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. [Théorème @thm-silence]. 2. Un test d'adéquation compare le modèle aux réponses ; celui-ci ne les regarde pas.
+
+*Exercice 2.* 1. $63{,}5$ pour 1 degré : très net. $8{,}4$ pour 3 degrés, seuil $7{,}81$ : la région compte, de justesse. 2. $78{,}5>76{,}8$ : légère surdispersion. Le second test devient alors douteux : avec $\hat\varphi=\frac{70{,}1}{55}=1{,}27$, $F=\frac{8{,}4/3}{1{,}27}=2{,}2$, sous le seuil de $2{,}8$.
+
+*Exercice 3.* 1. $\frac{18}6=3$ : l'écart n'est pas dû au hasard. 2. Une crise locale, ou une façon différente d'accorder les crédits. Regarder les dates des défauts, et les agences une à une.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : vingt cents, ou « plus cher » ? {.unnumbered}
+
+Le modèle des pommes est rejeté. Les parts d'acheteurs sont de 82 %, 56 % et 48 % pour 0, 20 et 40 cents de supplément.
+
+1. Décrire l'écart entre le modèle linéaire et ces trois nombres.
+2. Un étudiant propose : « ce qui compte, c'est d'être plus cher, pas de combien ». Écrire son modèle. Combien a-t-il de coefficients ?
+3. Sa déviance est de $2{,}56$. Le tester (seuil : $3{,}84$). Comparer à celle du modèle linéaire.
+4. Peut-on comparer les deux modèles par le théorème de Wilks ? Que faire ?
+5. En réalité, l'enquête a neuf cases : trois suppléments, pour trois prix des pommes ordinaires (59, 89 et 119 cents). La déviance du modèle de l'étudiant sur ces neuf cases est de $7{,}07$. Le tester (seuil de $\chi^2_7$ : $14{,}1$). Pourquoi cette vérification est-elle plus forte ?
+6. Que conseiller au vendeur ? Quelle réserve faire ?
+
+**Corrigé.**
+
+1. Le modèle prévoit 79 %, 63 % et 45 %. La vraie baisse est brutale au premier supplément, puis faible.
+2. $\ln\frac p{1-p}=\beta_0+\beta_1\,\mathbb 1_{x>0}$ : deux coefficients, comme l'autre.
+3. $2{,}56<3{,}84$ : il n'est pas rejeté. Le modèle linéaire l'était, avec $7{,}72$.
+4. Non : aucun n'est un cas particulier de l'autre. L'AIC : même nombre de coefficients, donc la plus petite déviance gagne.
+5. Il reste 7 degrés de liberté, et $7{,}07$ est tout à fait ordinaire. On vérifie en plus que le prix de base ne change rien au choix. (Sur ces neuf cases, le modèle linéaire n'est plus rejeté : $12{,}2$, $p=0{,}09$. L'écart, concentré sur un point, se dilue dans 7 degrés de liberté.)
+6. S'il doit être plus cher, 40 cents ne font guère fuir plus que 20. Mais l'idée est venue **après** avoir vu les chiffres. Et 48 % contre 56 %, ce n'est pas rien : l'enquête est trop petite pour l'exclure. Il faut un nouvel essai, avec 10, 20, 40 et 60 cents.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/pommes.csv"); d$achete <- as.numeric(d$livres_eco > 0)
+d$x <- round((d$prix_eco - d$prix_ordinaire) / 0.20); d$plus_cher <- as.numeric(d$x > 0)
+D <- function(f, cases) {                 # deviance sur 3 ou 9 cases
+  g <- aggregate(cbind(oui = achete, n = 1) ~ x + plus_cher + prix_ordinaire, d, sum)
+  if (cases == 3) g <- aggregate(cbind(oui, n) ~ x + plus_cher, g, sum)
+  m <- glm(update(f, cbind(oui, n - oui) ~ .), binomial, g)
+  c(deviance = deviance(m), ddl = m$df.residual,
+    p = pchisq(deviance(m), m$df.residual, lower.tail = FALSE))
+}
+round(rbind(lineaire_3 = D(~ x, 3), plus_cher_3 = D(~ plus_cher, 3),
+            lineaire_9 = D(~ x, 9), plus_cher_9 = D(~ plus_cher, 9)), 3)
+#>             deviance ddl     p
+#> lineaire_3     7.724   1 0.005
+#> plus_cher_3    2.558   1 0.110
+#> lineaire_9    12.238   7 0.093
+#> plus_cher_9    7.072   7 0.421
+```
