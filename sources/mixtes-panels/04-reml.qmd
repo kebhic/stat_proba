@@ -1,0 +1,791 @@
+# Vraisemblance restreinte {#sec-reml}
+
+Une usine chimique fabrique un colorant noir. Le rendement varie. D'où vient l'écart : des **lots** de produit intermédiaire, ou du travail de laboratoire ? On prend six lots, et l'on prépare cinq fois le colorant avec chacun [@bates2015, d'après O. L. Davies]. Si les lots sont en cause, il faut surveiller le fournisseur. Sinon, il faut revoir le laboratoire.
+
+On confie les trente mesures à la méthode reine, le **maximum de vraisemblance**. La variance entre les lots vaut $1\,388$. On lance un autre programme. Il répond $1\,764$, soit 27 % de plus. Mêmes données, même modèle, et les deux programmes sont justes.
+
+::: {#fig-colorant4}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.46\linewidth,height=60mm,xmin=1425,xmax=1650,ymin=.3,ymax=6.7,xtick={1450,1550,1650},xticklabels={1450,1550,1650},ytick={1,...,6},ylabel={lot},xlabel={rendement (grammes)}]
+\addplot[only marks,mark=*,mark size=1.4pt,encre!60]coordinates{(1545,1)(1440,1)(1440,1)(1520,1)(1580,1)(1540,2)(1555,2)(1490,2)(1560,2)(1495,2)(1595,3)(1550,3)(1605,3)(1510,3)(1560,3)(1445,4)(1440,4)(1595,4)(1465,4)(1545,4)(1595,5)(1630,5)(1515,5)(1635,5)(1625,5)(1520,6)(1455,6)(1450,6)(1480,6)(1445,6)};
+\addplot[only marks,mark=|,mark size=5pt,orangef,line width=1.8pt]coordinates{(1505,1)(1528,2)(1564,3)(1498,4)(1600,5)(1470,6)};
+\end{axis}
+\begin{axis}[sobre,at={(a.east)},anchor=west,xshift=17mm,width=.5\linewidth,height=60mm,xmin=0,xmax=132,ymin=-4.2,ymax=.35,xtick={0,50,100},ytick={-4,-2,0},xlabel={écart type entre les lots},ylabel={log-vraisemblance}]
+\addplot[encre!55,line width=1.5pt,smooth]coordinates{(0,-2.701)(3,-2.651)(6,-2.501)(9,-2.260)(12,-1.944)(15,-1.578)(18,-1.198)(21,-0.843)(24,-0.541)(27,-0.308)(30,-0.145)(33,-0.047)(36,-0.004)(39,-0.007)(42,-0.046)(45,-0.115)(48,-0.207)(51,-0.316)(54,-0.438)(57,-0.571)(60,-0.711)(63,-0.856)(66,-1.005)(69,-1.156)(72,-1.308)(75,-1.461)(78,-1.614)(81,-1.766)(84,-1.918)(87,-2.067)(90,-2.216)(93,-2.362)(96,-2.507)(99,-2.649)(102,-2.790)(105,-2.928)(108,-3.065)(111,-3.199)(114,-3.331)(117,-3.461)(120,-3.589)(123,-3.714)(126,-3.838)(129,-3.960)};
+\addplot[bleu,line width=1.7pt,smooth]coordinates{(0,-3.184)(3,-3.133)(6,-2.979)(9,-2.730)(12,-2.399)(15,-2.010)(18,-1.598)(21,-1.199)(24,-0.846)(27,-0.555)(30,-0.333)(33,-0.174)(36,-0.072)(39,-0.017)(42,0.000)(45,-0.014)(48,-0.053)(51,-0.112)(54,-0.186)(57,-0.272)(60,-0.367)(63,-0.468)(66,-0.576)(69,-0.687)(72,-0.800)(75,-0.916)(78,-1.032)(81,-1.150)(84,-1.267)(87,-1.384)(90,-1.500)(93,-1.616)(96,-1.730)(99,-1.843)(102,-1.955)(105,-2.066)(108,-2.176)(111,-2.283)(114,-2.390)(117,-2.495)(120,-2.598)(123,-2.700)(126,-2.800)(129,-2.899)};
+\node[font=\small,encre!70,anchor=west]at(axis cs:2,-3.6){ordinaire};
+\node[font=\small,bleu,anchor=south west]at(axis cs:80,-.75){restreinte};
+\draw[encre!55,densely dashed](axis cs:37.3,-4.2)--(axis cs:37.3,0);
+\draw[bleu,densely dashed](axis cs:42,-4.2)--(axis cs:42,0);
+\end{axis}
+\end{tikzpicture}
+```
+
+À gauche, les trente mesures, et la moyenne de chaque lot (trait orange). À droite, les deux vraisemblances de l'écart type entre lots : la restreinte est décalée vers la droite.
+:::
+
+La différence vient d'un oubli. Pour mesurer l'écart entre les lots, on compare chaque lot à la moyenne générale. Mais cette moyenne est **calculée avec les mêmes lots**. Elle les suit ; ils en paraissent plus proches qu'ils ne le sont. Le maximum de vraisemblance fait comme si la moyenne était connue. L'autre méthode, la vraisemblance **restreinte**, paie cette dette.
+
+Avec six lots, la dette est lourde. Avec six cents, on ne la verrait pas. Or, dans un modèle à plusieurs niveaux, c'est le nombre de **groupes** qui compte, et il est souvent petit.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le modèle mixte}\\des moyennes, des variances};
+\node[b](s) at (0,0){\textbf{Le biais}\\diviser par $J$ ou $J-1$};
+\node[b](r) at (5,0){\textbf{Le remède}\\oublier les moyennes};
+\node[b](m) at (5,-2.2){\textbf{Le calcul}\\une fonction à maximiser};
+\node[b](p) at (0,-2.2){\textbf{Le bord}\\une variance est-elle nulle ?};
+\node[b](t) at (-5,-2.2){\textbf{Peu de groupes}\\des marges honnêtes};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Le fameux « $n-1$ » de la première année, étendu à tous les modèles mixtes.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="payer la dette"}
+**1937.** Maurice Bartlett propose de séparer la vraisemblance en deux : une part pour ce qui nous intéresse, une part pour le reste [@bartlett1937].
+
+**1962.** William Thompson étudie les estimations négatives des variances, et maximise la seule part de la vraisemblance qui ne dépend pas de la moyenne [@thompson1962].
+
+**1967.** H. O. Hartley et J. N. K. Rao appliquent le maximum de vraisemblance à tous les modèles mixtes [@hartleyrao1967].
+
+**1971.** Desmond Patterson et Robin Thompson, qui a 23 ans, analysent des essais de variétés agricoles. Leur méthode deviendra la **vraisemblance restreinte**, ou REML [@pattersonthompson1971 ; @uow_thompson].
+
+**1974.** David Harville en donne une lecture bayésienne [@harville1974].
+
+**1997.** Michael Kenward et James Roger corrigent les marges d'erreur quand les groupes sont peu nombreux [@kenwardroger1997].
+
+**2004.** Ciprian Crainiceanu et David Ruppert montrent que tester une variance nulle ne suit pas la loi attendue [@crainiceanuruppert2004].
+:::
+
+```{=latex}
+\begin{portrait}{du laboratoire à la théorie}{MB}{\textbf{Maurice Bartlett}\\1910–2002\\[3pt]Londres, Jealott's Hill,\\Manchester, Oxford}\tcblower
+```
+
+Maurice Bartlett grandit à Londres dans une famille modeste. Une bourse lui ouvre le lycée ; un chapitre d'un manuel d'algèbre lui donne le goût des probabilités. Après un an d'enseignement, il préfère le terrain : à 24 ans, il devient statisticien d'une station de recherche agricole de l'industrie chimique. Il dira que ces quatre années furent les plus heureuses et les plus créatives de sa carrière. C'est là qu'en 1937 il publie l'article qui contient le test d'égalité des variances qui porte son nom, et l'idée de vraisemblance marginale. Il enseignera ensuite à Cambridge, Manchester, Londres et Oxford [@mactutor_bartlett; @gani2002].
+
+**Dans ce chapitre.** Son idée, trente-quatre ans avant son succès : n'écrire la vraisemblance que de ce qui compte.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le modèle mixte {#sec-mixte4}
+
+::: {#def-mixte4}
+## Modèle linéaire mixte
+
+$$y=X\beta+Zb+e,\qquad b\sim\mathcal N(0,G),\quad e\sim\mathcal N(0,\sigma^2I),$$
+avec $b$ et $e$ indépendants. $\beta$ regroupe les **effets fixes** : des nombres inconnus. $b$ regroupe les **effets aléatoires** : des tirages, dont on n'estime que la variance. Donc
+$$y\sim\mathcal N(X\beta,V),\qquad V=ZGZ'+\sigma^2I.$$
+:::
+
+::: {.attention titre="le mot « fixe » change de sens"}
+En économétrie, les « effets fixes » du chapitre 2 sont les $c_i$, un par individu. En biostatistique, et dans tout modèle mixte, ce sont les coefficients $\beta$ communs à tous. À partir d'ici, on emploie le second sens, et l'on dit « effets fixes **individuels** » pour le premier.
+:::
+
+Le modèle à effets aléatoires du chapitre 3 en est un cas : $Z$ contient une indicatrice par individu, et $G=\tau^2I$. Mais on peut faire varier aussi les **pentes**. Dans chaque école, la note dépend du milieu social ; et cette pente change d'une école à l'autre :
+$$y_{ij}=(\beta_0+b_{0i})+(\beta_1+b_{1i})\,x_{ij}+e_{ij},\qquad\begin{pmatrix}b_{0i}\\b_{1i}\end{pmatrix}\sim\mathcal N\left(0,\begin{pmatrix}\tau_0^2&\tau_{01}\\\tau_{01}&\tau_1^2\end{pmatrix}\right).$$
+
+Si $V$ est connue, on estime $\beta$ par les moindres carrés généralisés :
+$$\hat\beta=(X'V^{-1}X)^{-1}X'V^{-1}y,\qquad\mathrm{Cov}(\hat\beta)=(X'V^{-1}X)^{-1}.$$
+Tout le problème est d'estimer les variances.
+
+## Le biais {#sec-biais4}
+
+On connaît déjà ce biais. Pour $n$ observations normales, le maximum de vraisemblance de la variance est $\frac1n\sum(y_i-\bar y)^2$. Sa moyenne est $\frac{n-1}n\sigma^2$ : trop petit. On apprend à diviser par $n-1$. Avec une régression à $p$ coefficients, on divise par $n-p$.
+
+Pour les lots, tout se calcule aussi à la main.
+
+```{=latex}
+\Needspace{17\baselineskip}
+```
+
+::: {#thm-equilibre4}
+## Un facteur, données équilibrées
+
+$J$ groupes de taille $m$, $y_{ij}=\mu+b_i+e_{ij}$. Soit $S_D$ et $S_E$ les sommes de carrés dans et entre les groupes, et $\lambda=\sigma^2+m\tau^2$. Alors, à une constante près,
+$$-2\,\ell(\hat\mu,\sigma^2,\tau^2)=J(m-1)\ln\sigma^2+J\ln\lambda+\frac{S_D}{\sigma^2}+\frac{S_E}\lambda.$$
+Le maximum est atteint en $\hat\sigma^2=\frac{S_D}{J(m-1)}$ et $\hat\lambda=\frac{S_E}J$, donc
+$$\hat\tau^2_{\mathrm{MV}}=\frac1m\left(\frac{S_E}J-\hat\sigma^2\right),$$
+si ce nombre est positif. Sinon $\hat\tau^2=0$ et $\hat\sigma^2=\frac{S_D+S_E}{Jm}$.
+:::
+
+::: {.proof}
+D'après l'exercice [-@exr-inverse3], la matrice d'un groupe a pour valeurs propres $\sigma^2$ ($m-1$ fois) et $\lambda$ (une fois, pour les vecteurs constants). Son déterminant est $\sigma^{2(m-1)}\lambda$. L'écart $y_i-\hat\mu\mathbf 1$ se coupe en une partie « dans », divisée par $\sigma^2$, et une partie constante, de carré $m(\bar y_i-\bar y)^2$, divisée par $\lambda$. On additionne les groupes. Les deux paires de termes se minimisent séparément : $a\ln u+\frac Su$ est minimal en $u=\frac Sa$. Si $\hat\lambda<\hat\sigma^2$, la contrainte $\lambda\ge\sigma^2$ est atteinte, et l'on minimise avec $\lambda=\sigma^2$.
+:::
+
+Le maximum de vraisemblance divise $S_E$ par $J$. L'analyse de la variance (chapitre 1) divisait par $J-1$. En moyenne, $\hat\lambda$ vaut $\frac{J-1}J\lambda$. Il manque un $J$-ième.
+
+*À la main.* Le colorant : $J=6$, $m=5$, $S_E=56\,357{,}5$, $S_D=58\,830$. $\hat\sigma^2=\frac{58\,830}{24}=2\,451$. Avec la vraisemblance, $\hat\tau^2=\frac{9\,393-2\,451}5=1\,388$. En divisant par 5, $\hat\tau^2=\frac{11\,271{,}5-2\,451}5=1\,764$. Les lots expliquent 36 % de la variance dans un cas, 42 % dans l'autre.
+
+## Le remède {#sec-restreinte4}
+
+L'idée de Bartlett, Patterson et Thompson : si la moyenne gêne, **n'utilisons que ce qui n'en dépend pas**. Des différences entre observations, par exemple.
+
+::: {#def-reml4}
+## Vraisemblance restreinte
+
+Soit $X$ de rang $p$, et $K$ une matrice $n\times(n-p)$ de rang plein telle que $K'X=0$. Les $n-p$ nombres $K'y$ s'appellent des **contrastes**. Leur loi, $\mathcal N(0,K'VK)$, ne dépend plus de $\beta$. La **vraisemblance restreinte** est celle de $K'y$. Son maximum donne l'estimateur **REML**.
+:::
+
+::: {#thm-reml4}
+## Ce qu'elle vaut
+
+À une constante près, et quel que soit le choix de $K$,
+$$-2\,\ell_R=\ln|V|+(y-X\hat\beta)'V^{-1}(y-X\hat\beta)+\ln|X'V^{-1}X|,$$
+où $\hat\beta$ est l'estimateur des moindres carrés généralisés pour ce $V$. Les deux premiers termes sont ceux de la vraisemblance ordinaire. Le troisième est la correction.
+:::
+
+::: {.proof}
+$K'y$ et $\hat\beta$ sont indépendants, car $\mathrm{Cov}(K'y,\hat\beta)=K'V\,V^{-1}X(X'V^{-1}X)^{-1}=0$. Soit $T$ la matrice qui transforme $y$ en $(K'y,\hat\beta)$. On vérifie que
+$$T\,\big(K(K'K)^{-1}\ \ X\big)=\begin{pmatrix}I&0\\ *&I\end{pmatrix},$$
+donc $|T|$ ne dépend pas de $V$. Alors, à un facteur constant près, densité de $y$ = densité de $K'y$ × densité de $\hat\beta$. On divise. Or
+$$(y-X\beta)'V^{-1}(y-X\beta)=(y-X\hat\beta)'V^{-1}(y-X\hat\beta)+(\hat\beta-\beta)'X'V^{-1}X(\hat\beta-\beta),$$
+et la densité de $\hat\beta$ est proportionnelle à $|X'V^{-1}X|^{1/2}\exp\big(-\frac12(\hat\beta-\beta)'X'V^{-1}X(\hat\beta-\beta)\big)$. Les termes en $\beta$ s'éliminent. Il reste la formule, qui ne contient plus $K$.
+:::
+
+Deux cas connus se vérifient aussitôt. Dans une régression ordinaire, $V=\sigma^2I$ et $\ln|X'V^{-1}X|=-p\ln\sigma^2+$ constante : on obtient $\hat\sigma^2=\frac{SCR}{n-p}$. Pour un facteur équilibré, $X'V^{-1}X=\frac{Jm}\lambda$ : le terme $J\ln\lambda$ devient $(J-1)\ln\lambda$, et l'on retrouve les estimations du chapitre 1, quand elles sont positives.
+
+::: {.attention titre="ne comparez pas deux vraisemblances restreintes si X change"}
+Si l'on ajoute une variable à $X$, les contrastes ne sont plus les mêmes : on compare des densités de données **différentes**. Pire, le nombre dépend des unités de $X$. Pour comparer deux modèles qui diffèrent par $\beta$, on prend la vraisemblance **ordinaire**, ou un test de Wald. Pour comparer deux structures de variance avec le même $X$, la restreinte convient.
+:::
+
+## Le calcul {#sec-calcul4}
+
+En général, il n'y a pas de formule. On maximise par ordinateur. Trois conseils :
+
+1. Pour chaque $V$, $\hat\beta$ a une formule. On ne cherche donc que les **variances** : une, deux ou trois inconnues.
+2. On cherche des logarithmes d'écarts types, ou la racine $L$ de $G=LL'$. Ainsi, aucune variance ne devient négative en route.
+3. $V$ est faite de blocs, un par groupe : on ne l'inverse jamais entière. Pour un groupe de taille $n_i$ et $q$ effets, il suffit d'une matrice $q\times q$.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/colorant.csv")
+Z <- model.matrix(~ 0 + lot, d); X <- matrix(1, 30, 1)
+# -2 log-vraisemblance ; par = ecarts types (lots, laboratoire)
+moins2l <- function(par, y, restreinte) {
+  V <- par[1]^2 * tcrossprod(Z) + par[2]^2 * diag(30); W <- solve(V)
+  A <- t(X) %*% W %*% X; b <- solve(A, t(X) %*% W %*% y); r <- y - X %*% b
+  l <- function(M) as.numeric(determinant(M)$modulus)
+  l(V) + sum(r * (W %*% r)) + restreinte * l(A)
+}
+estimer <- function(y, restreinte) {
+  o <- optim(c(1, 1) * sd(y), moins2l, y = y, restreinte = restreinte, method = "L-BFGS-B",
+             lower = c(0, 1e-3), control = list(factr = 10))
+  zero <- optimize(function(s) moins2l(c(0, s), y, restreinte), c(1e-3, 3) * sd(y),
+                   tol = 1e-8)
+  c(lots = o$par[1]^2, laboratoire = o$par[2]^2, part_lots = o$par[1]^2 / sum(o$par^2),
+    rapport = max(0, zero$objective - o$value))
+}
+r <- rbind("colorant, ordinaire"  = estimer(d$reel, 0),
+           "colorant, restreinte" = estimer(d$reel, 1),
+           "simule, ordinaire"    = estimer(d$simule, 0),
+           "simule, restreinte"   = estimer(d$simule, 1))
+round(r, 2)
+#>                         lots laboratoire part_lots rapport
+#> colorant, ordinaire  1388.33     2451.25      0.36    5.40
+#> colorant, restreinte 1764.05     2451.25      0.42    6.37
+#> simule, ordinaire       0.00       13.35      0.00    0.00
+#> simule, restreinte      0.00       13.81      0.00    0.00
+```
+
+Les deux premières lignes retrouvent les formules. Les deux dernières utilisent des données **construites** par George Box et George Tiao, avec les mêmes six lots. Leurs moyennes se ressemblent plus que le hasard ne le voudrait. La variance estimée tombe exactement à **zéro**. C'est fréquent, et ce n'est pas une panne.
+
+## Combien perd-on ? {#sec-simulation4}
+
+On simule des groupes de 5 observations, avec $\sigma^2=1$. Une première fois avec $\tau^2=1$, pour voir le biais. Une seconde fois avec $\tau^2=0$, pour préparer la section suivante : on y compare la vraisemblance avec et sans $\tau^2$, par le double $R$ de la différence des logarithmes.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+m, B = 5, 200_000
+
+def estimer(J, tau2):                                  # formules exactes, sigma2 = 1
+    SD = rng.chisquare(J * (m - 1), B); SE = (1 + m * tau2) * rng.chisquare(J - 1, B)
+    s2 = SD / (J * (m - 1)); res = []
+    for a in (J, J - 1):                               # ordinaire, puis restreinte
+        lam = SE / a; commun = (SD + SE) / (J * (m - 1) + a); nul = lam <= s2
+        rapport = np.where(nul, 0, (J * (m - 1) + a) * np.log(commun)
+                           - J * (m - 1) * np.log(s2) - a * np.log(np.maximum(lam, 1e-300)))
+        res.append((np.where(nul, 0, (lam - s2) / m), rapport))
+    return res
+
+print("vraie variance entre groupes : 1")
+for J in (6, 10, 30, 100):
+    (a, _), (b, _) = estimer(J, 1.0)
+    print(f"{J:4d} groupes : ordinaire {a.mean():.2f}   restreinte {b.mean():.2f}")
+print("vraie variance : 0.  % de zeros, puis % de rejets a 5 % : seuil 3.84, seuil 2.71")
+for J in (6, 10, 30, 100):
+    for nom, (t, R) in zip(("ordinaire ", "restreinte"), estimer(J, 0.0)):
+        print(f"{J:4d} {nom} {100 * (R == 0).mean():5.0f} {100 * (R > 3.84).mean():6.1f}"
+              f" {100 * (R > 2.71).mean():6.1f}")
+#> vraie variance entre groupes : 1
+#>    6 groupes : ordinaire 0.80   restreinte 1.00
+#>   10 groupes : ordinaire 0.88   restreinte 1.00
+#>   30 groupes : ordinaire 0.96   restreinte 1.00
+#>  100 groupes : ordinaire 0.99   restreinte 1.00
+#> vraie variance : 0.  % de zeros, puis % de rejets a 5 % : seuil 3.84, seuil 2.71
+#>    6 ordinaire     66    1.2    2.4
+#>    6 restreinte    56    1.9    3.9
+#>   10 ordinaire     62    1.4    2.9
+#>   10 restreinte    54    2.1    4.2
+#>   30 ordinaire     57    1.7    3.5
+#>   30 restreinte    53    2.2    4.4
+#>  100 ordinaire     54    2.0    4.1
+#>  100 restreinte    51    2.3    4.7
+```
+
+Avec six groupes, la vraisemblance ordinaire perd 20 % de la variance ; la restreinte est presque juste. Avec cent groupes, la différence a disparu.
+
+Faut-il toujours préférer la restreinte ? Pour les variances et les marges d'erreur, oui, dès que les groupes sont peu nombreux. Pour les coefficients $\beta$, les deux donnent presque la même chose.
+
+## Sur le bord {#sec-bord4}
+
+Les lots diffèrent-ils vraiment ? On veut tester $\tau^2=0$. On compare la vraisemblance avec et sans $\tau^2$ : le rapport $R$ devrait suivre une loi $\chi^2_1$. Il ne la suit **pas**. Une variance ne peut pas être négative : zéro est au **bord** du domaine. Quand les moyennes se ressemblent trop, l'estimation s'arrête à zéro, et $R=0$.
+
+::: {#thm-bord4}
+## Une variance de plus
+
+Si $\tau^2=0$ et si le nombre de groupes est grand, $R$ vaut 0 une fois sur deux et suit une loi $\chi^2_1$ une fois sur deux :
+$$R\approx\tfrac12\chi^2_0+\tfrac12\chi^2_1.$$
+La valeur-p est donc la **moitié** de celle de $\chi^2_1$, et le seuil à 5 % est $2{,}71$. Si l'on ajoute à une constante aléatoire une pente aléatoire, corrélée à elle, on obtient $\frac12\chi^2_1+\frac12\chi^2_2$ *(admis)*.
+:::
+
+::: {.proof}
+*Premier cas, idée.* Quand $J$ est grand, l'estimation sans contrainte de $\tau^2$ est à peu près normale, centrée en 0. Une fois sur deux elle est négative : on la ramène à 0, et $R=0$. L'autre fois, la contrainte ne joue pas, et le théorème de Wilks s'applique.
+:::
+
+La simulation montre la limite de cette règle. Avec six groupes, l'estimation est nulle dans 66 % des cas (ordinaire) ou 56 % (restreinte), et non 50 %. Le seuil $2{,}71$ rejette alors $2{,}4$ ou $3{,}9$ fois sur 100, au lieu de 5. Avec un seul facteur équilibré, mieux vaut le test de Fisher, qui est **exact** ; sinon, on simule la loi de $R$ sous $\tau^2=0$.
+
+*À la main.* Le colorant : $F=\frac{11\,271{,}5}{2\,451}=4{,}6$, à 5 et 24 degrés de liberté : $p=0{,}004$. Les lots comptent. Pour les données construites, $F=0{,}56$ : rien à signaler.
+
+::: {.attention titre="zéro estimé n'est pas zéro"}
+Avec peu de groupes, une variance bien réelle est souvent estimée à 0. Retirer alors l'effet aléatoire du modèle revient à traiter toutes les observations comme indépendantes, avec les conséquences du chapitre 1. Si le plan d'enquête a des groupes, gardez des erreurs types qui en tiennent compte.
+:::
+
+## Peu de groupes, marges honnêtes {#sec-petits4}
+
+La moyenne générale du colorant est $1\,527{,}5$. Sa variance est $\frac{\lambda}{Jm}$. Deux corrections s'ajoutent :
+
+| | variance utilisée | erreur type | quantile | marge |
+|:--|:-:|:-:|:-:|:-:|
+| ordinaire, loi normale | $\hat\lambda=9\,393$ | $17{,}7$ | $1{,}96$ | $\pm34{,}7$ |
+| restreinte, loi de Student | $\hat\lambda=11\,271{,}5$ | $19{,}4$ | $2{,}57$ | $\pm49{,}8$ |
+
+: {tbl-colwidths="[30,22,16,14,18]"}
+
+La seconde ligne est exacte ici : $\frac{\bar y-\mu}{\sqrt{M_E/Jm}}$ suit une loi de Student à $J-1=5$ degrés de liberté. La première marge est trop petite de 30 %. Dans un modèle plus compliqué, on cherche un nombre de degrés de liberté approché : c'est la correction de Satterthwaite, ou celle de Kenward et Roger, que les logiciels proposent. Retenez l'ordre de grandeur : pour une variable commune au groupe, les degrés de liberté se comptent en **groupes**.
+
+::: {.application titre="choisir une pénalité sans validation croisée"}
+**En intelligence artificielle.** Une régression *ridge* pénalise $\lambda\sum\beta_k^2$. C'est un modèle mixte où les $\beta_k$ sont tirés avec une variance $\tau^2$, et $\lambda=\frac{\sigma^2}{\tau^2}$. La vraisemblance restreinte choisit donc la pénalité **avec toutes les données**, sans en mettre de côté. Les courbes lissées des modèles additifs sont souvent réglées ainsi [@wood2011], et les processus gaussiens, par une idée voisine.
+
+**En économétrie.** Pour un panel à 20 pays, ne publiez pas de variance entre pays sans dire si elle vient de la vraisemblance ordinaire ou restreinte. Le test de $\tau^2=0$ demande la moitié de la valeur-p, ou une simulation.
+
+**En Algérie.** Six laboratoires analysent la même eau. L'écart entre laboratoires est l'information recherchée, et il n'y en a que six. C'est exactement le problème du colorant : vraisemblance restreinte, et un intervalle large, que l'on assume.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| But | Méthode |
+|:--|:--|
+| estimer des variances, peu de groupes | vraisemblance restreinte |
+| un facteur, données équilibrées | $\frac{M_E-M_D}m$, ou 0 |
+| comparer deux modèles, $X$ différents | vraisemblance ordinaire, ou Wald |
+| comparer deux structures de variance, même $X$ | vraisemblance restreinte |
+| tester une variance nulle | moitié de la valeur-p, Fisher ou simulation |
+| tester une pente aléatoire | $\frac12\chi^2_1+\frac12\chi^2_2$ |
+| intervalle pour $\beta$, peu de groupes | Student, degrés comptés en groupes |
+
+: {tbl-colwidths="[50,50]"}
+
+::: {.retenir titre="les six dettes"}
+**1.** La moyenne estimée suit les données : les écarts paraissent trop petits. **2.** La vraisemblance ordinaire divise par $J$, la restreinte par $J-1$. **3.** La restreinte n'utilise que des contrastes. **4.** On ne la compare jamais entre deux $X$. **5.** Une variance nulle est au bord : la loi change. **6.** Zéro estimé n'est pas zéro.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+::: {#exr-diviser4}
+## Diviser par combien ?
+
+1. Les nombres $3,5,6,10$ viennent d'une loi normale. Estimer la variance par les deux vraisemblances.
+2. Une régression à 4 coefficients sur 10 observations a une somme de carrés des résidus de 42. Même question.
+3. Dans quel cas la différence est-elle négligeable ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyenne 6, somme des carrés $9+1+0+16=26$ : $6{,}5$ et $8{,}67$.
+2. $4{,}2$ et $7{,}0$.
+3. Quand $p$ est petit devant $n$.
+
+Avec 10 observations et 4 coefficients, la vraisemblance ordinaire oublie 40 % de la variance.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-troismachines4}
+## Trois machines
+
+Les trois machines du chapitre 1 : $(10,12)$, $(7,7)$, $(14,16)$. $S_E=64$, $S_D=4$.
+
+1. Estimer $\sigma^2$ et $\tau^2$ par la vraisemblance ordinaire.
+2. Même question avec la restreinte.
+3. De combien de pour cent les deux $\hat\tau^2$ diffèrent-ils ? Pourquoi tant ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\hat\sigma^2=\frac43=1{,}33$ ; $\hat\lambda=\frac{64}3=21{,}3$ ; $\hat\tau^2=10$.
+2. $\hat\lambda=32$ ; $\hat\tau^2=15{,}3$.
+3. De 53 %. Avec trois groupes, on divise par 3 ou par 2.
+
+Aucun des deux nombres n'est précis : on ne connaît pas une variance avec trois tirages.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-zero4}
+## Quand l'estimation vaut zéro
+
+Pour les données construites, $S_E=41{,}68$ et $S_D=358{,}70$, avec $J=6$ et $m=5$.
+
+1. Calculer $M_E$ et $M_D$. Que vaut $\hat\tau^2$ ?
+2. Calculer alors $\hat\sigma^2$, avec chaque vraisemblance.
+3. Si $\tau^2=0$, on attend $M_E\approx M_D$. Comment expliquer $M_E$ nettement plus petit ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $8{,}34$ et $14{,}95$ : $\hat\tau^2=0$.
+2. $\frac{400{,}38}{30}=13{,}35$ et $\frac{400{,}38}{29}=13{,}81$.
+3. Par le hasard : $P(F<0{,}56)=0{,}27$. Un écart bien plus fort ferait soupçonner une corrélation négative dans les groupes (chapitre 1).
+
+Le modèle ne sait pas représenter une ressemblance négative : il s'arrête au bord.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-demi4}
+## La moitié de la valeur-p
+
+Avec 80 hôpitaux, le rapport des vraisemblances pour $\tau^2=0$ vaut $3{,}1$.
+
+1. Calculer la valeur-p avec $\chi^2_1$ ($P(\chi^2_1>3{,}1)=0{,}078$), puis avec la bonne loi.
+2. Le rapport vaut $0$. Que vaut la valeur-p ?
+3. Que risque-t-on en gardant $\chi^2_1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}078$, puis $0{,}039$ : la conclusion à 5 % change.
+2. 1 : $R\ge0$ toujours.
+3. De manquer des différences réelles entre hôpitaux : le test est trop prudent.
+
+Une erreur prudente reste une erreur, surtout si elle fait oublier les groupes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regions4}
+## Huit régions
+
+Huit régions, dix ménages par région. $M_E=50$, moyenne générale 24.
+
+1. Donner l'erreur type de la moyenne.
+2. Donner l'intervalle à 95 % avec la bonne loi ($t_7=2{,}36$), puis celui de la loi normale.
+3. Un statisticien utilise $t_{79}$ parce qu'il y a 80 ménages. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{50}{80}}=0{,}79$.
+2. $24\pm1{,}87$ ; $24\pm1{,}55$.
+3. Les degrés de liberté viennent de la variance estimée **entre régions** : il y en a 7.
+
+Compter les lignes au lieu des groupes : la faute du chapitre 1 revient par les degrés de liberté.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-comparer4}
+## Une meilleure vraisemblance ?
+
+« Le modèle A a une log-vraisemblance restreinte de $-512$. En exprimant le revenu en milliers de dinars au lieu de dinars, elle passe à $-519$. Nous gardons donc les dinars. »
+
+1. Que contient la vraisemblance restreinte, et pas l'ordinaire ?
+2. Montrer que diviser une variable par $1\,000$ change $-2\ell_R$ de $-2\ln1\,000=-13{,}8$. Le sens observé est-il le bon ?
+3. Les deux modèles sont-ils différents ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln|X'V^{-1}X|$.
+2. Une colonne divisée par $1\,000$ divise le déterminant par $10^6$ : $-2\ell_R$ **baisse** de $13{,}8$, et $\ell_R$ monte de $6{,}9$. L'auteur a inversé les deux nombres.
+3. Non : mêmes prévisions, mêmes variances.
+
+Un critère qui change avec les unités ne peut pas choisir entre deux $X$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-hopitaux4}
+## « Les hôpitaux sont identiques »
+
+« Nous avons étudié 7 hôpitaux. La variance entre hôpitaux est estimée à 0. Il n'y a donc aucune différence de qualité, et nous analysons les 420 patients comme un seul échantillon. »
+
+1. Que montre vraiment une estimation nulle avec 7 groupes ?
+2. Que risque la seconde analyse ?
+3. Que publier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que les moyennes ne sont pas plus dispersées que le hasard ne le veut. Une différence modérée passerait inaperçue.
+2. Des marges trop étroites, surtout pour une variable propre à l'hôpital.
+3. Un **intervalle** pour la variance, qui part de 0 et peut monter haut ; et des marges d'erreur par hôpital.
+
+L'absence de preuve, encore une fois.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pentes4}
+## Trop d'effets aléatoires
+
+Avec 5 pays, un étudiant ajoute une constante aléatoire et quatre pentes aléatoires, toutes corrélées. Le programme prévient : *ajustement singulier*.
+
+1. Combien de variances et de covariances cherche-t-il ?
+2. Que veut dire le message ?
+3. Que conseiller ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une matrice $5\times5$ symétrique : 15 nombres, avec 5 pays.
+2. $\hat G$ est au bord : une variance est nulle, ou deux effets sont parfaitement corrélés.
+3. Garder la constante aléatoire, ou des effets fixes individuels par pays. Réserver les pentes aléatoires aux données qui ont des dizaines de groupes.
+
+Le message n'est pas une erreur du programme. C'est une réponse : on lui demande trop.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-paires4] | Contrastes | Neyman et Scott réparés |
+| [-@exr-k4] | Changement de variables | Le choix de $K$ n'importe pas |
+| [-@exr-bayes4] | Intégrale | La lecture de Harville |
+| [-@exr-em4] | Algorithme EM | Une étape à la main |
+| [-@exr-combien4] | Espérance | À partir de combien de groupes ? |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-paires4}
+## Des paires
+
+Le problème de Neyman et Scott : $y_{i1},y_{i2}\sim\mathcal N(\mu_i,\sigma^2)$, avec une moyenne par paire, $i=1,\dots,J$.
+
+1. Montrer que le maximum de vraisemblance est $\frac1{2J}\sum\frac{(y_{i1}-y_{i2})^2}2$, et tend vers $\frac{\sigma^2}2$.
+2. Quels contrastes la vraisemblance restreinte utilise-t-elle ?
+3. En déduire l'estimateur, et sa limite.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Dans chaque paire, la somme des carrés est $\frac{(y_{i1}-y_{i2})^2}2$, d'espérance $\sigma^2$ ; on divise par $2J$ observations.
+2. Les $J$ différences $y_{i1}-y_{i2}\sim\mathcal N(0,2\sigma^2)$.
+3. $\frac1{2J}\sum(y_{i1}-y_{i2})^2\to\sigma^2$.
+
+Ici, le nombre de moyennes grandit avec les données : la dette ne s'efface jamais, sauf si on la paie.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-k4}
+## Le choix de K
+
+$K_1$ et $K_2$ sont deux matrices de contrastes de rang $n-p$.
+
+1. Montrer que $K_2=K_1A$, avec $A$ inversible.
+2. Comparer les densités de $K_1'y$ et $K_2'y$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les colonnes des deux matrices sont deux bases du même espace, l'orthogonal des colonnes de $X$.
+2. $K_2'y=A'K_1'y$ : les densités ne diffèrent que par le facteur $|A|^{-1}$.
+3. Ce facteur ne dépend pas des variances : même maximum.
+
+On peut donc choisir $K$ à sa guise, et même ne jamais le choisir.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bayes4}
+## Harville
+
+On donne à $\beta$ une loi a priori plate, et l'on intègre la vraisemblance : $L^*(V)=\int L(\beta,V)\,d\beta$.
+
+1. En utilisant la décomposition du [théorème @thm-reml4], calculer l'intégrale.
+2. Reconnaître le résultat.
+3. Interpréter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\int\exp\big(-\frac12(\hat\beta-\beta)'X'V^{-1}X(\hat\beta-\beta)\big)d\beta=(2\pi)^{p/2}|X'V^{-1}X|^{-1/2}$.
+2. $-2\ln L^*=\ln|V|+(y-X\hat\beta)'V^{-1}(y-X\hat\beta)+\ln|X'V^{-1}X|+$ constante : la vraisemblance restreinte.
+3. La vraisemblance ordinaire prend la **meilleure** valeur de $\beta$ ; la restreinte fait la moyenne sur **toutes** les valeurs.
+
+Ne pas connaître $\beta$ est une incertitude. L'une l'ignore, l'autre la compte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-em4}
+## Une étape de l'algorithme EM
+
+Un facteur équilibré, $\mu$ et $\sigma^2$ connus. Sachant les données, $b_i$ est normal, de moyenne $\tilde b_i=k(\bar y_i-\mu)$ et de variance $\tau^2(1-k)$, avec $k=\frac{m\tau^2}{\sigma^2+m\tau^2}$ *(voir chapitre 5)*.
+
+1. Pourquoi remplacer $\tau^2$ par $\frac1J\sum\tilde b_i^2+\tau^2(1-k)$ ?
+2. Pour le colorant, avec $\mu=1\,527{,}5$, $\sigma^2=2\,451$ et $\frac1J\sum(\bar y_i-\mu)^2=1\,878{,}6$, faire une étape depuis $\tau^2=1\,000$.
+3. Vérifier que $\tau^2=1\,388$ ne bouge plus.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Si l'on voyait les $b_i$, on prendrait $\frac1J\sum b_i^2$. On le remplace par sa moyenne sachant les données : carré de la moyenne, plus variance.
+2. $k=\frac{5\,000}{7\,451}=0{,}671$ ; $0{,}450\times1\,878{,}6+1\,000\times0{,}329=1\,175$.
+3. $k=\frac{6\,942}{9\,393}=0{,}739$ ; $0{,}546\times1\,878{,}6+1\,388\times0{,}261=1\,026+362=1\,388$.
+
+L'algorithme monte à coup sûr, mais lentement. Les logiciels préfèrent des méthodes de Newton.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-combien4}
+## À partir de combien de groupes ?
+
+Un facteur équilibré. On oublie les troncatures à zéro.
+
+1. Montrer que $\mathbb E(\hat\tau^2_{\mathrm{MV}})=\tau^2-\frac1J\left(\tau^2+\frac{\sigma^2}m\right)$.
+2. Si $\frac{\sigma^2}m$ est négligeable, combien de groupes pour un biais inférieur à 5 % ?
+3. Avec $\sigma^2=4\tau^2$ et $m=2$, quel est le biais relatif pour 20 groupes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbb E(S_E)=(J-1)(\sigma^2+m\tau^2)$ ; on divise par $J$, on retranche $\sigma^2$, et l'on divise par $m$.
+2. Au moins 20.
+3. $\frac1{20}(1+2)=15\,\%$.
+
+Des groupes nombreux mais petits et bruités ne protègent pas du biais.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le maximum de vraisemblance sous-estime en moyenne la variance entre groupes.
+2. La vraisemblance restreinte dépend du choix des contrastes.
+3. Avec 500 groupes, les deux méthodes sont presque identiques.
+4. On peut comparer par la vraisemblance restreinte deux modèles dont les variables fixes diffèrent.
+5. Pour tester $\tau^2=0$, on double la valeur-p de la loi $\chi^2_1$.
+6. Une variance estimée à 0 prouve que les groupes sont identiques.
+7. En régression ordinaire, la vraisemblance restreinte divise par $n-p$.
+8. Les coefficients $\hat\beta$ sont très différents avec les deux méthodes.
+
+**Corrigé.** 1. Vrai. 2. Faux : même maximum. 3. Vrai. 4. Faux : les données utilisées changent. 5. Faux : on la divise par deux. 6. Faux : le hasard suffit. 7. Vrai. 8. Faux : presque les mêmes.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Cinq laboratoires font chacun 4 analyses. $S_E=120$, $S_D=60$.
+
+1. Calculer les estimations ordinaires de $\sigma^2$ et $\tau^2$. (6 points)
+2. Calculer les estimations restreintes. (6 points)
+3. Calculer $F$, et conclure ($f_{4,15}=3{,}06$). (4 points)
+4. Donner la part de variance due aux laboratoires, avec la bonne méthode. (4 points)
+
+**Corrigé.** 1. $\hat\sigma^2=\frac{60}{15}=4$ ; $\hat\lambda=24$ ; $\hat\tau^2=5$. 2. $\hat\sigma^2=4$ ; $\hat\lambda=30$ ; $\hat\tau^2=6{,}5$. 3. $F=\frac{30}4=7{,}5$ : les laboratoires diffèrent. 4. $\frac{6{,}5}{10{,}5}=62\,\%$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la formule de la vraisemblance d'un facteur équilibré. (4 points)
+2. Démontrer que $K'y$ et $\hat\beta$ sont indépendants, et dire pourquoi c'est utile. (4 points)
+
+**Exercice 2 (6 points).** On mesure la productivité de 8 usines, 6 mois chacune. $M_E=90$, $M_D=30$.
+
+1. Estimer $\tau^2$ par les deux méthodes. (3 points)
+2. Donner un intervalle à 95 % pour la productivité moyenne, égale à 200 ($t_7=2{,}36$). (3 points)
+
+**Exercice 3 (6 points).** On compare trois modèles pour 60 villages.
+
+| Modèle | Variables | Effets aléatoires | $-2\ell$ | $-2\ell_R$ |
+|:-:|:-:|:-:|:-:|:-:|
+| A | revenu | aucun | 1 520,4 | 1 526,0 |
+| B | revenu | constante | 1 514,1 | 1 519,2 |
+| C | revenu, eau | constante | 1 508,3 | 1 517,5 |
+
+1. Tester la constante aléatoire. (3 points)
+2. Tester l'effet de l'eau ($\chi^2_1$ : $3{,}84$). Quelle colonne utiliser ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-equilibre4], et début de la preuve du [théorème @thm-reml4]. L'indépendance permet de retirer de la vraisemblance la part de $\hat\beta$.
+
+*Exercice 2.* 1. $S_E=630$ : $\hat\lambda=78{,}75$ et $\hat\tau^2=8{,}1$ ; restreinte : $\hat\tau^2=10$. 2. Erreur type $\sqrt{\frac{90}{48}}=1{,}37$ ; $200\pm3{,}2$.
+
+*Exercice 3.* 1. Même $X$ : colonne restreinte, $R=6{,}8$, au-dessus de $2{,}71$ ; valeur-p $0{,}005$. On garde la constante aléatoire. 2. $X$ change : colonne ordinaire, $R=5{,}8>3{,}84$. L'eau compte. La colonne restreinte aurait donné $1{,}7$, un nombre sans signification.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : quelles écoles réduisent les inégalités ? {.unnumbered}
+
+On revient aux 160 lycées du chapitre 1, dont 70 privés, catholiques. La question de Raudenbush et Bryk en 1986 n'était pas seulement « qui a les meilleures notes ? », mais : **dans quelles écoles la note dépend-elle le moins du milieu social ?**
+
+1. Écrire un modèle où chaque école a sa moyenne et sa pente.
+2. Pourquoi ne pas calculer 160 régressions séparées ?
+3. *Modèle 1* : l'écart au milieu moyen de l'école, constante et pente aléatoires. Donner la pente moyenne, et l'écart type des pentes entre écoles. Entre quelles valeurs se trouvent 95 % des pentes ?
+4. Tester la variance des pentes ($R$, et la loi $\frac12\chi^2_1+\frac12\chi^2_2$).
+5. *Modèle 2* : ajouter le milieu moyen de l'école, le statut privé, et le produit **écart × privé**. Que mesure ce produit ?
+6. Lire les pentes du public et du privé.
+7. Que deviennent les variances ? Reste-t-il des pentes à expliquer ?
+8. Peut-on dire que le statut privé **réduit** les inégalités ?
+
+**Corrigé.**
+
+1. $y_{ij}=(\beta_0+b_{0i})+(\beta_1+b_{1i})(x_{ij}-\bar x_i)+e_{ij}$.
+2. Avec 14 à 67 élèves, chaque pente est très bruitée : on verrait surtout du hasard. Le modèle sépare la vraie dispersion du bruit.
+3. $2{,}19$ en moyenne ; écart type $\sqrt{0{,}694}=0{,}83$. 95 % des pentes sont entre $0{,}6$ et $3{,}8$ : dans certaines écoles, le milieu compte six fois plus que dans d'autres.
+4. $R=9{,}8$, valeur-p $0{,}005$ : les pentes diffèrent vraiment.
+5. La différence de pente entre le privé et le public.
+6. $2{,}79$ dans le public ; $2{,}79-1{,}35=1{,}44$ dans le privé : la moitié. L'erreur type du produit est $0{,}23$ : la différence est nette.
+7. La variance des moyennes passe de $8{,}7$ à $2{,}4$, celle des pentes de $0{,}69$ à $0{,}27$. Pour les pentes, $R=2{,}5$ et $p=0{,}20$ : ce qui reste est compatible avec 0, sans être prouvé nul.
+8. Non, pas avec ces seules données. Les familles choisissent, les écoles aussi. Un élève défavorisé inscrit dans le privé n'est pas un élève défavorisé quelconque. Le constat est solide ; la cause reste à établir.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/ecoles.csv"); d$moyen <- ave(d$milieu, d$ecole)
+d$ecart <- d$milieu - d$moyen; y <- d$maths; N <- nrow(d); un <- rep(1, N)
+estimer <- function(X, Z) {                        # vraisemblance restreinte, par ecole
+  q <- ncol(Z); bas <- lower.tri(diag(q), TRUE)
+  S <- lapply(split(seq_len(N), d$ecole), function(i) crossprod(cbind(Z, X, y)[i, ]))
+  n <- table(d$ecole); iz <- 1:q; ix <- q + seq_len(ncol(X)); iy <- ncol(X) + q + 1
+  calcul <- function(par) {
+    s2 <- exp(2 * par[1]); L <- matrix(0, q, q); L[bas] <- par[-1]; ld <- 0; T <- 0
+    for (i in seq_along(S)) { A <- S[[i]]; M <- s2 * diag(q) + t(L) %*% A[iz, iz] %*% L
+      C <- t(L) %*% A[iz, c(ix, iy), drop = FALSE]
+      T <- T + (A[c(ix, iy), c(ix, iy)] - t(C) %*% solve(M, C)) / s2
+      ld <- ld + (n[[i]] - q) * log(s2) + log(det(M)) }
+    p <- ncol(X); A <- T[1:p, 1:p, drop = FALSE]; b <- solve(A, T[1:p, p + 1])
+    list(l = ld + T[p + 1, p + 1] - sum(b * T[1:p, p + 1]) + log(det(A)), b = b,
+         e = sqrt(diag(solve(A))), G = L %*% t(L), s2 = s2) }
+  calcul(nlminb(c(log(6), (2 * diag(q))[bas]), function(v) calcul(v)$l)$par)
+}
+X1 <- cbind(cste = un, ecart = d$ecart)
+X2 <- cbind(X1, moyen = d$moyen, prive = d$privee, ecart_prive = d$ecart * d$privee)
+montrer <- function(titre, X) {
+  a <- estimer(X, cbind(un)); m <- estimer(X, cbind(un, d$ecart))
+  cat(titre, "\n"); print(round(rbind(estimation = m$b, erreur_type = m$e), 2))
+  R <- a$l - m$l
+  p <- (pchisq(R, 1, lower = FALSE) + pchisq(R, 2, lower = FALSE)) / 2
+  print(round(c(var_moyennes = m$G[1, 1], var_pentes = m$G[2, 2], sigma2 = m$s2,
+                R_pentes = R, valeur_p = p), 3)) }
+montrer("Modele 1", X1); montrer("Modele 2", X2)
+#> Modele 1
+#>              cste ecart
+#> estimation  12.64  2.19
+#> erreur_type  0.24  0.13
+#> var_moyennes   var_pentes       sigma2     R_pentes     valeur_p
+#>        8.681        0.694       36.700        9.762        0.005
+#> Modele 2
+#>              cste ecart moyen prive ecart_prive
+#> estimation  12.12  2.79  5.25  1.25       -1.35
+#> erreur_type  0.20  0.16  0.37  0.31        0.23
+#> var_moyennes   var_pentes       sigma2     R_pentes     valeur_p
+#>        2.381        0.272       36.708        2.489        0.201
+```
