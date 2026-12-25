@@ -1,0 +1,814 @@
+# Lemme de Neyman-Pearson {#sec-np6}
+
+New York, 1787. Des articles anonymes, signés « Publius », défendent la nouvelle Constitution américaine. On apprendra plus tard que leurs auteurs sont Alexander Hamilton, James Madison et John Jay. Mais **douze** de ces articles sont réclamés à la fois par Hamilton et par Madison. Les deux hommes écrivent presque de la même façon. Leurs phrases ont la même longueur moyenne, à un dixième de mot près. Pendant cent cinquante ans, les historiens se disputent.
+
+En 1963, deux statisticiens, Frederick Mosteller et David Wallace, comptent les petits mots [@mosteller1963]. L'un d'eux, *upon* (« sur »), saute aux yeux. Dans ses articles certains, Hamilton l'emploie $3{,}3$ fois pour mille mots. Madison, $0{,}18$ fois : dix-huit fois moins.
+
+::: {#fig-upon}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=56mm,xmin=-.3,xmax=8,ymin=.4,ymax=3.6,xtick={0,2,4,6,8},ytick={1,2,3},yticklabels={12 contestés,Madison,Hamilton},xlabel={nombre de « upon » pour mille mots},y axis line style={draw=none},ytick style={draw=none}]
+\addplot[only marks,mark=*,mark size=1.7pt,encre!70]coordinates{(3.70,2.86)(1.97,3.09)(4.76,3.03)(1.46,2.85)(2.01,3.20)(2.39,3.20)(3.23,2.84)(2.06,3.15)(3.23,2.99)(2.93,3.02)(3.81,3.02)(3.00,2.89)(3.65,3.11)(3.87,2.86)(3.48,2.96)(1.00,3.16)(2.52,3.21)(2.74,2.88)(1.87,2.98)(4.45,2.81)(6.59,3.07)(7.47,2.95)(1.34,3.15)(5.31,2.85)(4.50,2.93)(3.98,3.00)(2.19,2.85)(1.56,2.94)(3.54,3.20)(1.97,2.84)(4.94,2.78)(4.85,2.85)(3.63,3.14)(1.32,3.16)(4.01,3.01)(1.93,3.06)(1.71,3.15)(2.44,2.91)(5.48,3.07)(2.97,2.85)(2.56,3.21)(4.33,2.91)(5.05,2.83)(2.94,2.85)(1.93,3.20)(2.44,3.13)(3.31,3.21)(2.58,2.93)(3.42,3.00)(3.10,3.14)(4.42,2.78)};
+\addplot[only marks,mark=*,mark size=1.7pt,bleu]coordinates{(0.00,1.79)(0.00,2.08)(0.37,2.19)(1.20,1.90)(0.00,2.14)(0.00,2.13)(0.00,2.22)(0.72,2.05)(0.00,2.09)(0.00,2.12)(0.00,2.17)(0.00,2.06)(0.00,1.89)(0.00,2.16)};
+\addplot[only marks,mark=*,mark size=1.9pt,orange2]coordinates{(0.00,0.97)(0.90,0.95)(0.00,0.98)(0.00,0.88)(0.00,0.81)(1.00,0.90)(0.00,0.92)(0.00,0.80)(0.00,0.86)(0.00,0.86)(0.00,1.11)(0.00,0.91)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Un point par article : 51 de Hamilton, 14 de Madison, et les 12 contestés. Comptages faits sur les textes du projet Gutenberg [@perry_corpus]. (Les points sont un peu décalés en hauteur pour rester visibles.)
+:::
+
+À l'œil, les articles contestés ressemblent à ceux de Madison. Mais comment **décider**, article par article ? À partir de combien de *upon* faut-il dire « Hamilton » ? Quel est le risque de se tromper ? Et existe-t-il une meilleure règle que ce comptage ?
+
+Neyman et Pearson ont répondu en 1933. Entre deux hypothèses précises, il existe un **meilleur test**, et l'on sait l'écrire. Tous les filtres d'aujourd'hui, à fraude, à pourriels, à textes de machine, cherchent à s'en approcher.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Deux erreurs}\\accuser, laisser passer};
+\node[b](s) at (0,0){\textbf{Le lemme}\\le meilleur test};
+\node[b](r) at (5,0){\textbf{Fixer le seuil}\\coûts et fréquences};
+\node[b](m) at (5,-2.2){\textbf{Une limite}\\la distance des deux lois};
+\node[b](p) at (0,-2.2){\textbf{Décider en route}\\le test de Wald};
+\node[b](t) at (-5,-2.2){\textbf{Les machines}\\apprendre le rapport};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un seul nombre, le rapport de vraisemblance, sert partout.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="deux hypothèses, une décision"}
+**1933.** Jerzy Neyman et Egon Pearson trouvent le test le plus puissant [@neymanpearson1933].
+
+**1943-1945.** Abraham Wald invente le test séquentiel : on s'arrête dès que l'on en sait assez. L'armée américaine le garde secret jusqu'en 1945 [@wald1945].
+
+**1948.** Wald et Wolfowitz prouvent qu'aucun test ne décide plus vite, en moyenne [@waldwolfowitz1948].
+
+**1952.** Herman Chernoff mesure à quelle vitesse les erreurs disparaissent [@chernoff1952].
+
+**1963.** Mosteller et Wallace attribuent les articles contestés.
+
+**2022 et 2023.** Le même cadre sert à protéger la vie privée [@dong2022] et à reconnaître les textes écrits par une machine [@kirchenbauer2023].
+:::
+
+```{=latex}
+\begin{portrait}{poker les jours de pluie}{FM}{\textbf{Frederick Mosteller}\\1916–2006\\[3pt]Pittsburgh, Princeton,\\Harvard}\tcblower
+```
+
+Frederick Mosteller passe ses étés sur les chantiers de son père, constructeur de routes. Les jours de pluie, l'équipe joue au poker, et il gagne souvent. À l'université, il demande de combien de façons trois dés peuvent faire 10 ; son professeur l'envoie chez le statisticien Edwin Olds, qui change sa vie. Il fonde le département de statistique de Harvard. En 1961, il enseigne à la télévision, à 6 h 30 du matin ; plus d'un million de personnes regardent [@nas_mosteller; @crimson_mosteller; @wsp_mosteller].
+
+**Dans ce chapitre.** Son enquête de 1963 : qui a écrit les douze articles ?
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux erreurs {#sec-erreurs6}
+
+On a deux lois possibles, de densités (ou probabilités) $p_0$ et $p_1$. L'hypothèse $H_0$ dit « $p_0$ », l'hypothèse $H_1$ dit « $p_1$ ». Chacune est **simple** : une seule loi, sans paramètre inconnu.
+
+::: {#def-test6}
+## Test
+
+Un **test** est une fonction $\phi(x)\in[0,1]$ : la probabilité de choisir $H_1$ quand on observe $x$. Ses deux risques sont
+$$\alpha=\mathbb E_0\big(\phi(X)\big),\qquad\beta=1-\mathbb E_1\big(\phi(X)\big).$$
+$\alpha$ est la probabilité d'accuser à tort, $\beta$ celle de laisser passer. $1-\beta$ est la **puissance**.
+:::
+
+En général, $\phi$ vaut 0 ou 1. Une valeur entre les deux signifie que l'on tire au sort : c'est un test **aléatoire**. Personne n'en veut dans la pratique. Mais, avec des comptages, il permet d'atteindre exactement un niveau voulu, et rend la théorie propre.
+
+*À la main.* Un article de 2 000 mots. Prenons $H_0$ : Madison, et $H_1$ : Hamilton. Le nombre $X$ de *upon* suit à peu près une loi de Poisson, de moyenne $0{,}36$ sous $H_0$ et $6{,}62$ sous $H_1$. Selon la règle « Hamilton si $X\ge c$ » :
+
+| Seuil $c$ | $\alpha$ : accuser Hamilton à tort | $\beta$ : manquer Hamilton |
+|:-:|:-:|:-:|
+| 1 | $0{,}302$ | $0{,}001$ |
+| 2 | $0{,}051$ | $0{,}010$ |
+| 3 | $0{,}006$ | $0{,}039$ |
+| 4 | $0{,}001$ | $0{,}104$ |
+
+: {tbl-colwidths="[20,42,38]"}
+
+Un risque baisse quand l'autre monte. Il faut choisir un compromis. Mais d'abord : compter les *upon* et fixer un seuil, est-ce la meilleure **forme** de règle ?
+
+## Le lemme {#sec-lemme6}
+
+::: {#thm-np6}
+## Neyman et Pearson
+
+Soit $0<\alpha<1$.
+
+1. Il existe $c\ge0$ et $\gamma\in[0,1]$ tels que le test
+$$\phi^*(x)=\begin{cases}1&\text{si }p_1(x)>c\,p_0(x)\\\gamma&\text{si }p_1(x)=c\,p_0(x)\\0&\text{si }p_1(x)<c\,p_0(x)\end{cases}$$
+ait exactement le niveau $\alpha$.
+2. Ce test est **le plus puissant** parmi tous les tests de niveau au plus $\alpha$.
+3. Si un autre test de niveau au plus $\alpha$ est aussi puissant, et si $c>0$, il prend les mêmes décisions que $\phi^*$ partout où $p_1\ne c\,p_0$.
+:::
+
+::: {.proof}
+*Existence.* Posons $R=p_1/p_0$, et $G(c)=\mathbb P_0(R>c)$. Cette fonction décroît de $G(0)\le1$ vers 0, et elle est continue à droite. Soit $c$ le plus petit nombre positif tel que $G(c)\le\alpha$. Si $G(c)=\alpha$, on prend $\gamma=0$. Sinon, $G$ saute en $c$ d'une hauteur $\mathbb P_0(R=c)$, au moins égale à $\alpha-G(c)$ : on prend $\gamma=\frac{\alpha-G(c)}{\mathbb P_0(R=c)}$. (Si $c=0$, il peut rester de la place ; on prend alors $\gamma=1$ ou moins, et la puissance vaut déjà 1.)
+
+*Optimalité.* Soit $\phi$ un test de niveau au plus $\alpha$. Regardons le produit $\big(\phi^*(x)-\phi(x)\big)\big(p_1(x)-c\,p_0(x)\big)$. Là où $p_1>c\,p_0$, $\phi^*=1\ge\phi$. Là où $p_1<c\,p_0$, $\phi^*=0\le\phi$. Le produit n'est donc **jamais négatif**. On l'intègre :
+$$\mathbb E_1(\phi^*)-\mathbb E_1(\phi)\ \ge\ c\,\big(\mathbb E_0(\phi^*)-\mathbb E_0(\phi)\big)\ \ge\ 0.$$
+
+*Unicité.* Si les puissances sont égales, l'intégrale du produit est nulle. Un produit jamais négatif, d'intégrale nulle, est nul presque partout. Donc $\phi=\phi^*$ là où $p_1\ne c\,p_0$.
+:::
+
+La règle est donc : classer les observations par **rapport de vraisemblance**, et accuser les plus suspectes, jusqu'à épuiser le budget $\alpha$. C'est la règle du bon acheteur, qui remplit son panier en commençant par le meilleur rapport entre le gain et le prix.
+
+**Retour aux articles.** Pour un texte de $n$ milliers de mots, avec des taux $\lambda_0=0{,}180$ et $\lambda_1=3{,}308$ pour mille mots,
+$$\ln\frac{p_1(x)}{p_0(x)}=x\ln\frac{\lambda_1}{\lambda_0}-n(\lambda_1-\lambda_0)=2{,}91\,x-3{,}13\,n.$$
+Il **croît** avec $x$. Accuser quand le rapport est grand, c'est accuser quand $X\ge c$ : la règle naturelle était la meilleure, pour ce mot et ce modèle. La formule se lit aussi : chaque *upon* ajoute $2{,}91$ en faveur de Hamilton, et chaque millier de mots sans *upon* ajoute $3{,}13$ en faveur de Madison.
+
+*À la main*, pour un niveau de 1 % exactement, avec 2 000 mots : on accuse toujours si $X\ge3$, ce qui coûte $0{,}0059$ ; il reste $0{,}0041$ à dépenser sur $X=2$, de probabilité $0{,}0452$. Donc $\gamma=0{,}09$. La puissance passe de $0{,}961$ à $0{,}963$.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+f <- read.csv("donnees/federalist.csv")
+tapply(f$mots, f$auteur, length)
+taux <- function(a) sum(f$upon[f$auteur == a]) / sum(f$mots[f$auteur == a])
+l0 <- taux("Madison"); l1 <- taux("Hamilton")
+round(1000 * c(Madison = l0, Hamilton = l1), 3)
+score <- function(d) d$upon * log(l1 / l0) - d$mots * (l1 - l0)    # ln(p1 / p0)
+d <- f[f$auteur == "conteste", ]
+print(data.frame(numero = d$numero, mots = d$mots, upon = d$upon,
+                 score = round(score(d), 1)), row.names = FALSE)
+# la meme regle, appliquee aux articles dont on connait l'auteur
+connus <- f[f$auteur %in% c("Hamilton", "Madison"), ]
+table(vrai = connus$auteur, dit = ifelse(score(connus) > 0, "Hamilton", "Madison"))
+#> conteste Hamilton      Jay les deux  Madison
+#>       12       51        5        3       14
+#>  Madison Hamilton
+#>    0.180    3.308
+#>  numero mots upon score
+#>      49 1656    0  -5.2
+#>      50 1111    1  -0.6
+#>      51 1924    0  -6.0
+#>      52 1854    0  -5.8
+#>      53 2175    0  -6.8
+#>      54 2006    2  -0.5
+#>      55 2051    0  -6.4
+#>      56 1578    0  -4.9
+#>      57 2216    0  -6.9
+#>      58 2090    0  -6.5
+#>      62 2397    0  -7.5
+#>      63 3050    0  -9.5
+#>           dit
+#> vrai       Hamilton Madison
+#>   Hamilton       50       1
+#>   Madison         1      13
+```
+
+Un score négatif désigne Madison. Les douze sont négatifs. Deux sont presque nuls : le 50 et le 54. Un seul mot ne suffit pas toujours ; le problème final en ajoute quatre.
+
+La règle se trompe sur deux articles connus parmi 65. C'est le prix d'un seul mot. Et ce compte est un peu flatteur, car les taux ont été calculés sur ces mêmes articles.
+
+::: {#prp-puissance6}
+## Un test utile
+
+Si $p_0\ne p_1$, la puissance du test de Neyman et Pearson de niveau $\alpha$ est **strictement supérieure** à $\alpha$.
+:::
+
+::: {.proof}
+Le test $\phi\equiv\alpha$ ignore les données : il a le niveau $\alpha$ et la puissance $\alpha$. Donc $1-\beta\ge\alpha$. Si $c=0$, la puissance vaut 1, et c'est fini. Sinon, s'il y avait égalité, ce test serait lui aussi le plus puissant. Par unicité, il vaudrait 0 ou 1 là où $p_1\ne c\,p_0$. Comme $0<\alpha<1$, on aurait $p_1=c\,p_0$ partout, donc $c=1$ et $p_1=p_0$.
+:::
+
+## Fixer le seuil {#sec-seuil6}
+
+En faisant varier $c$, on obtient une courbe : la puissance en fonction de $\alpha$. C'est la **courbe ROC** de *Modèles linéaires généralisés*, pour le meilleur test possible. Aucun autre test ne passe au-dessus. Elle est concave : entre deux tests, on peut toujours tirer au sort, donc atteindre le segment qui les joint.
+
+::: {#fig-roc6}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=70mm,height=66mm,xmin=0,xmax=.5,ymin=0,ymax=1.03,xtick={0,.1,.2,.3,.4,.5},ytick={0,.25,.5,.75,1},xlabel={$\alpha$ : fausses accusations},ylabel={puissance}]
+\addplot[gray,line width=1.1pt,mark=*,mark size=1.3pt]coordinates{(0,0)(0.0000,0.0514)(0.0010,0.2010)(0.0440,0.5626)(1.0000,1.0000)};
+\addplot[bleu,line width=1.2pt,mark=*,mark size=1.3pt]coordinates{(0,0)(0.0001,0.2307)(0.0038,0.4923)(0.0860,0.8087)(1.0000,1.0000)};
+\addplot[orange2,line width=1.5pt,mark=*,mark size=1.5pt]coordinates{(0,0)(0.0000,0.7890)(0.0005,0.8959)(0.0059,0.9605)(0.0511,0.9898)(0.3022,0.9987)(1.0000,1.0000)};
+\addplot[encre,line width=.6pt,densely dashed]coordinates{(0,0)(.5,.5)};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:.2,.925){2 000 mots};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:.2,.765){500};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:.2,.555){250};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:.3,.25){au hasard};
+\end{axis}
+\end{tikzpicture}
+```
+
+Hamilton ou Madison, avec le seul mot *upon*. Les points sont les seuils entiers ; les segments, les tests aléatoires. (L'axe horizontal s'arrête à 0,5.)
+:::
+
+Où se placer sur la courbe ? La statistique ne peut pas répondre seule. Il faut des **coûts**.
+
+::: {#thm-couts6}
+## Le seuil qui coûte le moins
+
+Soit $\pi_1$ la fréquence de $H_1$, $\pi_0=1-\pi_1$, $C_0$ le coût d'une accusation à tort et $C_1$ celui d'un coupable manqué. Le test qui minimise le coût moyen $\pi_0C_0\,\alpha+\pi_1C_1\,\beta$ accuse quand
+$$\frac{p_1(x)}{p_0(x)}>\frac{\pi_0\,C_0}{\pi_1\,C_1}.$$
+:::
+
+::: {.proof}
+Le coût moyen vaut $\pi_1C_1+\int\phi(x)\big(\pi_0C_0\,p_0(x)-\pi_1C_1\,p_1(x)\big)dx$. On le minimise point par point : $\phi(x)=1$ exactement quand la parenthèse est négative.
+:::
+
+*À la main.* Une banque sait que 1 % des opérations sont frauduleuses. Une vérification inutile coûte 10 dinars de temps, une fraude manquée 500. Le seuil est $\frac{0{,}99\times10}{0{,}01\times500}=1{,}98$. En termes de probabilité de fraude, on vérifie dès qu'elle dépasse $\frac{10}{510}=2\,\%$. Et non 50 % : le seuil par défaut des logiciels n'a ici aucun sens.
+
+Le test de niveau $\alpha=5\,\%$ et la règle des coûts ont la **même forme**. Seul le seuil change. Neyman et Pearson fixent le risque d'accuser à tort ; Bayes pèse les conséquences.
+
+## Une limite infranchissable {#sec-limite6}
+
+Peut-on toujours décider ? Si $p_0$ et $p_1$ se ressemblent beaucoup, aucun test ne fera de miracle.
+
+::: {#thm-limite6}
+## Ce que nul test ne peut faire
+
+Pour tout test,
+$$\alpha+\beta\ \ge\ 1-\tfrac12\int|p_1-p_0|\ \ge\ \tfrac12\,e^{-K(p_0,p_1)}.$$
+La première borne est atteinte par le test de seuil $c=1$.
+:::
+
+::: {.proof}
+*Première borne.* $\alpha+\beta=1+\int\phi\,(p_0-p_1)$ est le plus petit quand $\phi=1$ là où $p_1>p_0$. Il vaut alors $\int\min(p_0,p_1)$, et $\min(p_0,p_1)=\frac12(p_0+p_1-|p_0-p_1|)$.
+
+*Seconde borne.* On écrit $\sqrt{p_0p_1}=\sqrt{\min(p_0,p_1)}\,\sqrt{\max(p_0,p_1)}$. Par l'inégalité de Cauchy-Schwarz, et comme $\int\max\le2$, on a $\left(\int\sqrt{p_0p_1}\right)^2\le2\int\min(p_0,p_1)$. Enfin, par l'inégalité de Jensen,
+$$\int\sqrt{p_0p_1}=\mathbb E_0\left(e^{\frac12\ln(p_1/p_0)}\right)\ge e^{\frac12\mathbb E_0\ln(p_1/p_0)}=e^{-\frac12K(p_0,p_1)}.\qquad$$
+:::
+
+Avec $n$ observations indépendantes, la divergence est $nK$. La borne donne donc une **taille minimale** : pour que $\alpha+\beta\le\varepsilon$, il faut
+$$n\ \ge\ \frac1K\,\ln\frac1{2\varepsilon}.$$
+Aucune méthode, même secrète, même « intelligente », n'y échappe.
+
+*À la main.* Pour mille mots, $K(p_0,p_1)=\lambda_1-\lambda_0-\lambda_0\ln\frac{\lambda_1}{\lambda_0}=2{,}60$. Pour que la somme des erreurs soit inférieure à 2 %, il faut au moins $\frac{\ln25}{2{,}60}=1{,}24$ millier de mots. Personne n'attribuera, avec ce seul mot, un paragraphe isolé.
+
+::: {#thm-stein6}
+## Lemme de Chernoff et Stein
+
+Si $\alpha\in\,]0,1[$ est fixé, le meilleur $\beta$ avec $n$ observations décroît comme $e^{-nK(p_0,p_1)}$ :
+$$\frac1n\ln\beta_n\ \longrightarrow\ -K(p_0,p_1).\qquad\textit{(Admis.)}$$
+:::
+
+La divergence de Kullback a donc un sens très concret : c'est la **vitesse** à laquelle les données départagent deux hypothèses.
+
+## Décider en route {#sec-sprt6}
+
+Faut-il lire tout l'article avant de décider ? Si les premiers paragraphes contiennent cinq *upon*, on sait déjà.
+
+::: {#def-sprt6}
+## Test séquentiel du rapport de vraisemblance
+
+On choisit deux seuils $a<0<b$. Après chaque observation, on calcule $S_n=\ln\frac{p_1(x_1)\cdots p_1(x_n)}{p_0(x_1)\cdots p_0(x_n)}$. Si $S_n\ge b$, on choisit $H_1$ ; si $S_n\le a$, on choisit $H_0$ ; sinon, on continue.
+:::
+
+::: {#thm-wald6}
+## Les inégalités de Wald
+
+On suppose que le test s'arrête presque sûrement. Alors
+$$\alpha\le e^{-b}(1-\beta),\qquad\beta\le e^{a}(1-\alpha).$$
+:::
+
+::: {.proof}
+Si l'on s'arrête en $n$ pour $H_1$, alors $\prod p_1\ge e^b\prod p_0$. On intègre sur ces échantillons, puis on somme sur $n$ : $\mathbb P_1(\text{choisir }H_1)\ge e^b\,\mathbb P_0(\text{choisir }H_1)$, soit $1-\beta\ge e^b\alpha$. L'autre inégalité s'obtient de même.
+:::
+
+En pratique, on prend $b=\ln\frac{1-\beta}\alpha$ et $a=\ln\frac\beta{1-\alpha}$. Les seuils ne demandent **aucune table** et ne dépendent pas du modèle. Et l'on ne peut pas faire mieux : parmi les tests de mêmes risques, celui-ci demande en moyenne le moins d'observations, sous $H_0$ comme sous $H_1$ [@waldwolfowitz1948].
+
+*À la main.* Pour $\alpha=\beta=1\,\%$ : $b=\ln99=4{,}6$ et $a=-4{,}6$. Sous $H_0$, le score descend de $2{,}60$ par millier de mots, en moyenne. Il atteint $-4{,}6$ vers 1 700 mots. Sous $H_1$, il monte de $K(p_1,p_0)=6{,}50$ par millier, et par sauts : il faut un peu plus de 700 mots.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+from math import exp, log
+l0, l1 = 0.1799, 3.3081                          # "upon" pour mille mots
+gain, pente = log(l1 / l0), l1 - l0
+rng = np.random.default_rng(6)
+
+def lire(taux, seuil):                           # un article sans fin, lu mot a mot
+    s = t = 0.0                                  # score, milliers de mots lus
+    while True:
+        attente = rng.exponential(1 / taux)      # jusqu'au prochain "upon"
+        if s - pente * attente <= -seuil:        # trop longtemps sans "upon"
+            return 0, t + (s + seuil) / pente
+        t += attente; s += gain - pente * attente
+        if s >= seuil: return 1, t
+
+seuil = log(99)
+for nom, taux in (("Madison ", l0), ("Hamilton", l1)):
+    r = np.array([lire(taux, seuil) for _ in range(20000)])
+    print(nom, " dit Hamilton :", round(100 * r[:, 0].mean(), 2), "%",
+          "  mots lus : moyenne", round(1000 * r[:, 1].mean()),
+          " 9 fois sur 10 moins de", round(1000 * np.quantile(r[:, 1], 0.9)))
+
+def poisson(c, m):                               # P(X >= c)
+    p, s = exp(-m), 0.0
+    for k in range(c): s += p; p *= m / (k + 1)
+    return 1 - s
+n = 1.0                                          # plan de taille fixe, memes risques
+while not any(poisson(c, n * l0) <= .01 and 1 - poisson(c, n * l1) <= .01
+              for c in range(1, 30)): n += 0.01
+print("taille fixe :", round(1000 * n), "mots")
+#> Madison   dit Hamilton : 0.35 %   mots lus : moyenne 1748  9 fois sur 10 moins de 2400
+#> Hamilton  dit Hamilton : 98.94 %   mots lus : moyenne 862  9 fois sur 10 moins de 1838
+#> taille fixe : 3040 mots
+```
+
+Le test à taille fixe demande plus de 3 000 mots. Le test de Wald en lit 1 750 en moyenne si l'auteur est Madison, 860 si c'est Hamilton : une économie de 40 à 70 %. Le risque d'accuser Hamilton à tort n'est que de $0{,}35\,\%$, car chaque *upon* fait **sauter** le score au-dessus du seuil. L'autre risque est de 1 %, comme prévu : le score descend sans sauter.
+
+::: {.attention titre="regarder en route, oui, mais avec la bonne règle"}
+*Statistique inférentielle I* a montré le danger de regarder la valeur-p chaque jour, et de s'arrêter quand elle passe sous $0{,}05$. Le test de Wald, lui, permet de regarder à chaque instant. La différence est le seuil. Pour le rapport de vraisemblance, la probabilité qu'il dépasse **un jour** $\frac1\alpha$ sous $H_0$ est au plus $\alpha$ : le même calcul que ci-dessus le prouve. La valeur-p n'a pas cette propriété.
+:::
+
+::: {.application titre="les machines apprennent le rapport"}
+**En intelligence artificielle.** On ne connaît presque jamais $p_0$ et $p_1$. Mais un classifieur entraîné sur des exemples des deux classes apprend $\mathbb P(H_1\mid x)=\frac{\pi_1p_1}{\pi_0p_0+\pi_1p_1}$, une fonction **croissante** du rapport $p_1/p_0$. Le lemme explique donc pourquoi un bon classifieur suffit : son score, bien estimé, donne la meilleure courbe ROC possible. On ajuste ensuite le seuil.
+
+**Reconnaître un texte de machine.** On peut marquer un texte à la source : à chaque mot, le modèle favorise en secret une moitié du vocabulaire [@kirchenbauer2023]. Le détecteur compte les mots favorisés, et applique le lemme ([exercice @exr-filigrane6]).
+
+**En Algérie.** Une caisse d'assurance ne peut contrôler que 2 % des dossiers. C'est un niveau $\alpha$, ou presque. Le lemme dit comment dépenser ce budget : classer les dossiers par rapport de vraisemblance, et prendre les premiers. Pas les plus gros montants, ni les plus anciens.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Question | Réponse |
+|:--|:--|
+| meilleur test de niveau $\alpha$ | rejeter si $p_1/p_0>c$ |
+| niveau exact avec des comptages | tirer au sort à l'égalité, probabilité $\gamma$ |
+| seuil selon les coûts | $\frac{\pi_0C_0}{\pi_1C_1}$ |
+| plus petite somme des erreurs | seuil 1 : $1-\frac12\int\lvert p_1-p_0\rvert$ |
+| taille minimale | $\frac1K\ln\frac1{2\varepsilon}$ |
+| décider le plus vite possible | test de Wald, seuils $\ln\frac{1-\beta}\alpha$ et $\ln\frac\beta{1-\alpha}$ |
+| $p_0$ et $p_1$ inconnues | un classifieur, puis un seuil |
+
+: {tbl-colwidths="[42,58]"}
+
+::: {.retenir titre="avant d'accuser"}
+**1.** Il y a deux erreurs ; les nommer, et dire laquelle est la plus grave. **2.** Classer par rapport de vraisemblance : nul ne fait mieux. **3.** Le seuil vient des coûts et des fréquences, pas d'un logiciel. **4.** Deux lois proches demandent beaucoup de données. **5.** On peut décider en route, avec les bons seuils. **6.** Le meilleur test suppose que l'une des deux hypothèses est vraie.
+:::
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+::: {#exr-tableau6}
+## Quatre valeurs
+
+$X$ prend quatre valeurs, de probabilités
+
+| $x$ | 1 | 2 | 3 | 4 |
+|:--|:-:|:-:|:-:|:-:|
+| $p_0$ | $0{,}50$ | $0{,}30$ | $0{,}15$ | $0{,}05$ |
+| $p_1$ | $0{,}10$ | $0{,}20$ | $0{,}30$ | $0{,}40$ |
+
+1. Calculer les rapports.
+2. Donner le meilleur test de niveau 5 %, puis de niveau 10 %, et leur puissance.
+3. Quel test minimise $\alpha+\beta$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}2$ ; $0{,}67$ ; 2 ; 8.
+2. À 5 % : rejeter si $X=4$, puissance $0{,}40$. À 10 % : rejeter si $X=4$, et une fois sur trois si $X=3$ ; puissance $0{,}40+\frac{0{,}30}3=0{,}50$.
+3. Seuil 1 : rejeter si $X\ge3$. $\alpha+\beta=0{,}20+0{,}30=0{,}50$.
+
+On remplit toujours le panier dans le même ordre : 4, puis 3, puis 2.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-normale6}
+## Une machine déréglée ?
+
+Des sacs pèsent en moyenne 100 g si la machine est bien réglée, 105 g sinon. L'écart type est de 10 g. On pèse 25 sacs.
+
+1. Montrer que le rapport de vraisemblance croît avec $\bar x$.
+2. Donner le test de niveau 5 %, et sa puissance.
+3. Et si la moyenne déréglée était de 103 g ? Le test changerait-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln\frac{p_1}{p_0}=\frac{n(\mu_1-\mu_0)}{\sigma^2}\left(\bar x-\frac{\mu_0+\mu_1}2\right)$.
+2. Rejeter si $\bar x>100+1{,}645\times\frac{10}5=103{,}3$. Puissance : $\mathbb P\left(Z>\frac{103{,}29-105}2\right)=0{,}80$.
+3. Non ! Le seuil ne dépend que de $\mu_0$ et de $\alpha$. Seule la puissance changerait.
+
+Le même test est le meilleur contre **toutes** les moyennes supérieures à 100. C'est le sujet du chapitre suivant.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-credit6}
+## Accorder un crédit
+
+Les dossiers portent une note. Le rapport $\frac{\mathbb P(\text{note}\mid\text{défaut})}{\mathbb P(\text{note}\mid\text{bon})}$ vaut $0{,}2$ pour A, $0{,}8$ pour B, 3 pour C, 10 pour D. Il y a 5 % de défauts. Refuser un bon client coûte 20, accepter un mauvais coûte 400.
+
+1. Quelles notes refuser ?
+2. En temps de crise, les défauts passent à 10 %. Que change-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Seuil $\frac{0{,}95\times20}{0{,}05\times400}=0{,}95$ : on refuse C et D.
+2. Seuil $\frac{0{,}90\times20}{0{,}10\times400}=0{,}45$ : on refuse aussi B.
+
+Le score n'a pas changé. C'est le seuil qui doit suivre l'économie.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-filigrane6}
+## Un filigrane dans un texte
+
+Un générateur de textes favorise une moitié du vocabulaire, dite « verte ». Un humain emploie un mot vert avec la probabilité $0{,}5$, la machine avec la probabilité $0{,}75$. On suppose les mots indépendants.
+
+1. Que vaut le score $\ln\frac{p_1}{p_0}$ pour un mot vert ? Pour un autre ?
+2. Un texte de 100 mots en a 70 de verts. Calculer le score.
+3. Quelle part de verts donne un score nul ?
+4. Combien de mots faut-il au minimum pour que $\alpha+\beta\le0{,}001$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln1{,}5=0{,}405$ et $\ln0{,}5=-0{,}693$.
+2. $70\times0{,}405-30\times0{,}693=7{,}6$ : le texte est $e^{7{,}6}\approx2\,000$ fois plus probable s'il vient de la machine.
+3. $\frac{0{,}693}{0{,}405+0{,}693}=63\,\%$.
+4. $K(p_0,p_1)=\frac12\ln\frac{0{,}5}{0{,}75}+\frac12\ln\frac{0{,}5}{0{,}25}=0{,}144$, donc $n\ge\frac{\ln500}{0{,}144}=43$ mots.
+
+Un titre ou un court message échappera donc toujours au détecteur.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sprt6}
+## Un lot de pièces
+
+Un lot est bon avec 10 % de défauts, mauvais avec 30 %. On veut $\alpha=\beta=0{,}1$.
+
+1. Calculer les seuils de Wald.
+2. Calculer le score d'une pièce défectueuse, et d'une pièce bonne.
+3. On tire : bonne, défectueuse, bonne, défectueuse, défectueuse. Que décide-t-on, et quand ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\pm\ln9=\pm2{,}20$.
+2. $\ln3=1{,}10$ et $\ln\frac{0{,}7}{0{,}9}=-0{,}25$.
+3. Les scores cumulés sont $-0{,}25$ ; $0{,}85$ ; $0{,}60$ ; $1{,}70$ ; $2{,}79$. On refuse le lot à la cinquième pièce.
+
+Il faudrait au moins neuf bonnes pièces de suite pour l'accepter.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-valeurp6}
+## « Valeur-p de 0,03 : c'est un texte de machine »
+
+On reprend le filigrane. Un texte de 100 mots en a 60 de verts. Un professeur calcule la probabilité d'avoir au moins 60 verts par hasard : $0{,}028$. Il accuse l'étudiant.
+
+1. Calculer le score du lemme.
+2. Que dit-il ?
+3. D'où vient la contradiction ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $60\times0{,}405-40\times0{,}693=-3{,}4$.
+2. Le texte est $e^{3{,}4}=30$ fois **plus** probable s'il vient d'un humain.
+3. 60 verts sont un peu surprenants pour un humain. Mais ils le sont bien plus pour la machine, qui en ferait 75.
+
+Une observation rare sous $H_0$ n'accuse que si elle est moins rare sous $H_1$. La valeur-p seule ne regarde qu'un côté.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-frequence6}
+## « Notre détecteur est fiable à 99 % »
+
+Une université fait passer 10 000 devoirs dans un détecteur : $\alpha=1\,\%$, puissance 99 %. Elle estime que 200 devoirs viennent d'une machine.
+
+1. Combien d'accusations à tort ? Combien d'accusations justes ?
+2. Un étudiant est accusé. Quelle est la probabilité qu'il soit coupable ?
+3. Que recommander ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}01\times9\,800=98$ à tort, et 198 à raison.
+2. $\frac{198}{296}=67\,\%$ : un accusé sur trois est innocent.
+3. Ne jamais sanctionner sur cette seule base ; demander un entretien ; et fixer un $\alpha$ bien plus petit.
+
+« Fiable à 99 % » ne dit rien tant que l'on ne connaît pas la fréquence des cas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-troisieme6}
+## « Donc c'est Madison »
+
+Un journaliste écrit : « Les statistiques le prouvent : Madison est l'auteur des douze articles ».
+
+1. Quelles hypothèses le test compare-t-il ?
+2. Et si un article avait été écrit à deux, ou par un ami imitant Hamilton ?
+3. Réécrire la phrase.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Hamilton **ou** Madison, chacun écrivant comme dans ses autres articles. Rien d'autre.
+2. Le test choisirait quand même l'un des deux. Il désigne le plus proche, pas le vrai. Un chercheur soutient d'ailleurs que plusieurs articles furent écrits à deux [@rudman2012].
+3. « Si chaque article a un seul auteur, et si c'est l'un des deux, les petits mots désignent nettement Madison, sauf peut-être pour un article. »
+
+Le meilleur test entre deux hypothèses ne dit rien sur une troisième.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-vieprivee6] | Intégrer le rapport | Mesurer la protection de la vie privée |
+| [-@exr-gan6] | Optimiser point par point | Le juge idéal d'un générateur |
+| [-@exr-abtest6] | Borne de Kullback | Un essai trop petit, avant de le faire |
+| [-@exr-nonunique6] | Unicité du lemme | Plusieurs meilleurs tests |
+| [-@exr-melange6] | Hypothèses et a priori | Peser une hypothèse vague |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vieprivee6}
+## Y étiez-vous ?
+
+Un institut publie un résultat brouillé. $p_0$ est la loi du résultat si vous n'êtes pas dans le fichier, $p_1$ si vous y êtes. Le brouillage garantit $e^{-\varepsilon}\le\frac{p_1(x)}{p_0(x)}\le e^\varepsilon$ pour tout $x$.
+
+1. Un curieux veut savoir si vous êtes dans le fichier. Montrer que, pour tout test, $1-\beta\le e^\varepsilon\alpha$.
+2. Si $\varepsilon=0{,}1$ et $\alpha=5\,\%$, quelle est sa puissance maximale ?
+3. Et si $\varepsilon=5$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-\beta=\int\phi\,p_1\le e^\varepsilon\int\phi\,p_0$.
+2. $5{,}5\,\%$ : à peine mieux que le hasard.
+3. La borne vaut $7{,}4$ : elle ne garantit plus rien.
+
+C'est la **confidentialité différentielle**. Quand une entreprise l'annonce, demandez la valeur de $\varepsilon$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gan6}
+## Le faussaire et l'expert
+
+Un générateur produit des images de loi $q$ ; les vraies images ont la loi $p$. Un expert donne à chaque image une note $D(x)\in\,]0,1[$, et cherche à maximiser $\int p\ln D+\int q\ln(1-D)$.
+
+1. Trouver la meilleure note $D^*(x)$.
+2. L'exprimer avec le rapport $p/q$.
+3. Que vaut $D^*$ quand le faussaire est parfait ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pour chaque $x$, on maximise $p\ln D+q\ln(1-D)$ : $D^*=\frac p{p+q}$.
+2. $D^*=\frac r{1+r}$, avec $r=\frac pq$ : une fonction croissante du rapport de vraisemblance.
+3. $\frac12$ partout : l'expert n'a plus rien à dire.
+
+C'est l'idée des réseaux **antagonistes** : on entraîne le faussaire contre un expert qui apprend le lemme.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-abtest6}
+## Un essai trop petit
+
+Un site a un taux d'achat de 10 %. Il espère 11 % avec une nouvelle page.
+
+1. Calculer $K$ entre les lois de Bernoulli de paramètres $0{,}10$ et $0{,}11$.
+2. Pour $\alpha+\beta\le0{,}1$, combien de visiteurs au minimum, même si l'on connaissait parfaitement le taux de l'ancienne page ?
+3. Le site prévoit 1 000 visiteurs. Que lui dire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}1\ln\frac{0{,}1}{0{,}11}+0{,}9\ln\frac{0{,}9}{0{,}89}=0{,}000525$.
+2. $\frac{\ln5}{0{,}000525}=3\,066$. C'est une borne optimiste : le vrai besoin est nettement plus grand.
+3. L'essai ne peut pas conclure, quelle que soit l'analyse. Mieux vaut ne pas le faire, ou tester un changement plus audacieux.
+
+La borne se calcule en une minute, avant de dépenser quoi que ce soit.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nonunique6}
+## Plusieurs meilleurs tests
+
+Une seule observation. Sous $H_0$, $X$ est uniforme sur $[0,1]$ ; sous $H_1$, sur $[0\,;1{,}5]$.
+
+1. Quelles valeurs prend le rapport de vraisemblance ?
+2. Trouver un test de niveau 0. Quelle est sa puissance ?
+3. Montrer que tous les tests de niveau 5 % qui rejettent quand $X>1$ ont la même puissance.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac23$ sur $[0,1]$, et l'infini au-delà.
+2. Rejeter si $X>1$ : puissance $\frac13$, sans aucun risque.
+3. On ajoute une partie quelconque de $[0,1]$ de longueur $0{,}05$ : la puissance augmente de $\frac23\times0{,}05$, où qu'elle soit. Elle vaut $0{,}367$.
+
+Quand le rapport est constant sur une zone, le lemme laisse le choix.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-melange6}
+## Une hypothèse vague
+
+Sous $H_0$, une pièce est équilibrée. Sous $H_1$, elle est truquée, on ne sait pas comment : $p$ est tiré uniformément sur $[0,1]$. On observe $s$ piles sur $n$.
+
+1. Calculer la probabilité de $s$ piles sous $H_1$, sachant que $\int_0^1p^s(1-p)^{n-s}dp=\frac{s!(n-s)!}{(n+1)!}$.
+2. Quel test est le plus puissant contre ce $H_1$ ?
+3. Pour $n=100$ et $s=60$, le rapport vaut $\frac{1/101}{0{,}0108}$. Conclure, sachant que la valeur-p bilatérale est $0{,}057$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\binom ns\frac{s!(n-s)!}{(n+1)!}=\frac1{n+1}$ : toutes les valeurs de $s$ sont équiprobables.
+2. $H_1$ est maintenant une seule loi : le lemme s'applique. On rejette quand $\binom ns2^{-n}$ est petit, donc quand $s$ est loin de $\frac n2$.
+3. $0{,}91$ : les données ne penchent d'aucun côté, alors que la valeur-p semblait presque convaincante.
+
+Rendre une hypothèse simple, en pondérant ses cas, s'appelle un **facteur de Bayes**.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le lemme donne le meilleur test entre deux hypothèses simples.
+2. On peut toujours avoir $\alpha=\beta=0$.
+3. Le seuil du rapport de vraisemblance doit être 1.
+4. Si une fraude coûte très cher, on abaisse le seuil.
+5. Le test de Wald demande une taille fixée d'avance.
+6. Une valeur-p petite signifie que $H_1$ est plus vraisemblable que $H_0$.
+7. Le score d'un bon classifieur croît avec le rapport de vraisemblance.
+8. Il existe une taille en dessous de laquelle aucun test ne peut conclure.
+
+**Corrigé.** 1. Vrai. 2. Faux, sauf si les deux lois ne se recouvrent pas. 3. Faux : il dépend des coûts et des fréquences. 4. Vrai. 5. Faux : il s'arrête en route. 6. Faux : [exercice @exr-valeurp6]. 7. Vrai. 8. Vrai : $\frac1K\ln\frac1{2\varepsilon}$.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+La durée $X$ d'un appel suit une loi exponentielle, de moyenne 1 minute sous $H_0$ et 3 minutes sous $H_1$. On observe un seul appel.
+
+1. Montrer que le meilleur test rejette quand $X>c$. (6 points)
+2. Trouver $c$ pour $\alpha=5\,\%$, et la puissance. (7 points)
+3. Quel test minimise $\alpha+\beta$ ? Quelle est cette somme ? (7 points)
+
+**Corrigé.** 1. $\frac{p_1}{p_0}=\frac13e^{2x/3}$ croît avec $x$. 2. $e^{-c}=0{,}05$, donc $c=3{,}00$ ; puissance $e^{-1}=0{,}37$. 3. Le rapport vaut 1 en $c=1{,}5\ln3=1{,}65$ ; $\alpha=0{,}19$, $\beta=0{,}42$, somme $0{,}62$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Énoncer le lemme de Neyman et Pearson. Démontrer l'optimalité. (5 points)
+2. Démontrer que la puissance est au moins égale à $\alpha$. (3 points)
+
+**Exercice 2 (6 points).** Le nombre de pannes d'une semaine suit une loi de Poisson de moyenne 2 si la machine est neuve, 5 si elle est usée. On observe une semaine. On donne, pour la moyenne 2 : $\mathbb P(X\ge5)=0{,}0527$, $\mathbb P(X\ge6)=0{,}0166$ ; pour la moyenne 5 : $\mathbb P(X\ge6)=0{,}3840$, $\mathbb P(X=5)=0{,}1755$.
+
+1. Donner le test le plus puissant de niveau exactement 5 %. (3 points)
+2. Calculer sa puissance. Quel test utiliserait-on en pratique ? (3 points)
+
+**Exercice 3 (6 points).**
+
+1. Démontrer que $\alpha+\beta\ge1-\frac12\int|p_1-p_0|$. (3 points)
+2. Énoncer les inégalités de Wald, et donner les seuils pour $\alpha=0{,}05$ et $\beta=0{,}20$. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-np6] et [proposition @prp-puissance6].
+
+*Exercice 2.* 1. Rejeter si $X\ge6$ ; si $X=5$, rejeter avec la probabilité $\frac{0{,}05-0{,}0166}{0{,}0527-0{,}0166}=0{,}925$. 2. $0{,}3840+0{,}925\times0{,}1755=0{,}546$. En pratique, on rejette si $X\ge5$ : le niveau est de $5{,}3\,\%$, et l'on évite de tirer au sort.
+
+*Exercice 3.* 1. [Théorème @thm-limite6]. 2. [Théorème @thm-wald6] ; $b=\ln\frac{0{,}80}{0{,}05}=2{,}77$ et $a=\ln\frac{0{,}20}{0{,}95}=-1{,}56$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : qui a écrit les douze articles ? {.unnumbered}
+
+Un seul mot laissait deux articles dans le doute. On ajoute quatre mots très courants. Voici les taux pour mille mots, dans les articles d'auteur connu.
+
+| | *upon* | *on* | *by* | *to* | *there* |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| Hamilton | 3,31 | 3,35 | 7,60 | 40,55 | 3,35 |
+| Madison | 0,18 | 7,58 | 11,62 | 32,41 | 0,85 |
+
+1. Pourquoi choisir des mots sans intérêt, plutôt que « guerre », « impôt » ou « juge » ?
+2. On suppose les cinq comptages indépendants. Écrire le score total d'un article.
+3. L'article 54 a 2 006 mots, dont 2 *upon*, 19 *on*, 26 *by*, 61 *to* et 1 *there*. Calculer son score.
+4. Le modèle de Poisson suppose que la variance égale la moyenne. Le programme mesure le rapport des deux : environ 2 pour ces mots. Que devient la confiance que l'on peut accorder au score ?
+5. Pour juger la méthode, le programme classe chaque article connu avec des taux calculés **sans lui**. Pourquoi cette précaution ? Combien d'erreurs trouve-t-on ?
+6. L'article 55 a un score de $-0{,}3$. Que conclure pour lui ?
+7. Trois articles, 18, 19 et 20, auraient été écrits à deux. Peut-on leur appliquer la méthode ?
+8. Rédiger la conclusion, en trois phrases.
+
+**Corrigé.**
+
+1. Le sujet change d'un article à l'autre ; les petits mots, non. On les écrit sans y penser.
+2. $\sum_j\left[x_j\ln\frac{h_j}{m_j}-n(h_j-m_j)\right]$, où $h_j$ et $m_j$ sont les taux de Hamilton et de Madison.
+3. On trouve $-16{,}8$. *Upon* seul donnait $-0{,}5$ ; *on* et *by* emportent la décision.
+4. Les preuves sont exagérées. Une correction simple divise le score par 2. À $-16{,}8$, il reste $-8{,}4$, soit un rapport de 4 000. À $-0{,}3$, il ne reste rien.
+5. Un article ne doit pas servir à se juger lui-même. Il reste une seule erreur sur 65 : l'article 25, de Hamilton, avec un score de $-0{,}8$.
+6. Rien. Les cinq mots ne tranchent pas. Mosteller et Wallace, avec trente mots, concluaient encore pour Madison.
+7. Non sans prudence : aucune des deux hypothèses n'est vraie. Le score dirait seulement qui a tenu la plume le plus souvent.
+8. « Onze des douze articles contestés portent nettement la marque de Madison. Pour l'article 55, cinq mots ne suffisent pas à décider. Ces conclusions supposent un seul auteur par article, et l'un de ces deux auteurs. »
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+f <- read.csv("donnees/federalist.csv"); mots <- c("upon", "on", "by", "to", "there")
+taux <- function(d) colSums(d[mots]) / sum(d$mots)
+score <- function(d, h, m) drop(as.matrix(d[mots]) %*% log(h / m)) - d$mots * sum(h - m)
+H <- f[f$auteur == "Hamilton", ]; M <- f[f$auteur == "Madison", ]
+d <- f[f$auteur == "conteste", ]
+round(setNames(score(d, taux(H), taux(M)), d$numero), 1)
+# variance / moyenne, mot par mot : 1 pour une loi de Poisson
+rapport <- function(g) sapply(mots, function(z) { e <- g$mots * sum(g[[z]]) / sum(g$mots)
+  sum((g[[z]] - e)^2 / e) / (nrow(g) - 1) })
+round(rbind(Hamilton = rapport(H), Madison = rapport(M)), 1)
+# chaque article connu, juge avec des taux calcules sans lui
+sH <- sapply(seq_len(nrow(H)), function(i) score(H[i, ], taux(H[-i, ]), taux(M)))
+sM <- sapply(seq_len(nrow(M)), function(i) score(M[i, ], taux(H), taux(M[-i, ])))
+c(erreurs_Hamilton = sum(sH < 0), erreurs_Madison = sum(sM > 0))
+round(c(Hamilton_le_moins_net = min(sH), Madison_le_moins_net = max(sM)), 1)
+H$numero[sH < 0]; M$numero[sM > 0]
+#>    49    50    51    52    53    54    55    56    57    58    62    63
+#> -12.8 -10.6 -20.8 -19.0 -12.6 -16.8  -0.3  -9.1 -16.3 -19.2 -22.3 -24.1
+#>          upon  on  by  to there
+#> Hamilton  1.1 1.7 2.2 1.7   1.5
+#> Madison   2.3 1.9 2.6 1.2   1.2
+#> erreurs_Hamilton  erreurs_Madison
+#>                1                0
+#> Hamilton_le_moins_net  Madison_le_moins_net
+#>                  -0.8                  -1.2
+#> [1] 25
+#> integer(0)
+```
