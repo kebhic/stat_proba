@@ -1,0 +1,819 @@
+# Structures de corrélation {#sec-correlations}
+
+Une expérience étrange. On prend les ventes de cigarettes de 46 États américains, de 1963 à 1992 [@baltagilevin1986 ; données prolongées de @plm_r]. On tire au sort 23 États et une année. On décrète que ces États ont voté **une loi** cette année-là. Cette loi n'existe pas. Puis on mesure son effet avec la méthode du chapitre 2 : effets d'État, effets d'année, double différence.
+
+On devrait trouver un effet « significatif à 5 % » cinq fois sur cent. On en trouve **plus de cinquante fois** sur cent.
+
+::: {#fig-placebo6}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=62mm,xmin=0,xmax=32,ymin=0,ymax=66,xtick={2,5,10,20,30},ytick={5,20,40,60},xlabel={nombre d'années observées},ylabel={lois imaginaires « efficaces » (\%)}]
+\addplot[orangef,line width=1.7pt,mark=*,mark size=2.2pt]coordinates{(2,5.9)(5,15.8)(10,30.0)(20,45.9)(30,53.8)};
+\addplot[bleu,line width=1.7pt,mark=*,mark size=2.2pt]coordinates{(2,5.4)(5,5.4)(10,5.3)(20,4.4)(30,4.8)};
+\addplot[gray,densely dashed]coordinates{(0,5)(32,5)};
+\node[font=\small,orangef,anchor=south east]at(axis cs:19.5,44){marges habituelles};
+\node[font=\small,bleu,anchor=south]at(axis cs:25,7){grappes par État};
+\end{axis}
+\end{tikzpicture}
+```
+
+Pourcentage de lois inexistantes déclarées efficaces à 5 %. Plus on a d'années, plus on se trompe.
+:::
+
+Avec deux années, tout va bien. Avec trente, une étude sur deux « découvre » une loi qui n'existe pas. Avoir **plus** de données aggrave l'erreur.
+
+Pourtant, on a mis des effets fixes par État. La ressemblance entre deux années d'un même État n'est-elle pas effacée ? Non. Les effets fixes effacent ce qui est **constant**. Mais les ventes d'un État dérivent lentement : 1975 ressemble beaucoup à 1976, un peu à 1980, guère à 1990. Cette ressemblance qui **s'use** avec le temps reste tout entière dans les erreurs.
+
+Marianne Bertrand, Esther Duflo et Sendhil Mullainathan ont fait la même expérience sur les salaires en 2004. Leur article a changé les habitudes de toute une profession [@bertrandduflo2004].
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Les formes}\\constante, qui s'use, libre};
+\node[b](s) at (0,0){\textbf{Le prix}\\combien vaut une année ?};
+\node[b](r) at (5,0){\textbf{Mieux estimer}\\un filtre simple};
+\node[b](m) at (5,-2.2){\textbf{Choisir}\\regarder, puis comparer};
+\node[b](p) at (0,-2.2){\textbf{Se tromper sans mal}\\des marges robustes};
+\node[b](t) at (-5,-2.2){\textbf{Les absents}\\qui a quitté l'étude ?};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. La question n'est plus « se ressemblent-ils ? », mais « comment la ressemblance s'use-t-elle ? ».
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="le temps dans les panels"}
+**1949.** Donald Cochrane et Guy Orcutt traitent les erreurs corrélées dans le temps [@cochraneorcutt1949].
+
+**1964.** Richard Potthoff et S. N. Roy étudient la croissance de la mâchoire de 27 enfants. Leurs données servent encore d'exemple partout [@potthoffroy1964].
+
+**1978.** Lee Lillard et Robert Willis décrivent les salaires par un effet individuel **et** une erreur qui s'use [@lillardwillis1978].
+
+**1982.** Nan Laird et James Ware donnent un cadre unique, qui accepte des dates différentes et des mesures manquantes [@lairdware1982]. La même année, Alok Bhargava et ses collègues testent la corrélation dans un panel à effets fixes [@bhargava1982].
+
+**1986.** Kung-Yee Liang et Scott Zeger : même si l'on se trompe de structure, les coefficients restent bons, et l'on peut corriger les marges [@liangzeger1986].
+
+**1988.** Peter Diggle réunit trois sources : l'individu, la dérive et l'erreur de mesure [@diggle1988].
+
+**2004.** Bertrand, Duflo et Mullainathan inventent des lois [@bertrandduflo2004].
+:::
+
+```{=latex}
+\begin{portrait}{de la Lune aux cohortes}{NL}{\textbf{Nan Laird}\\née en 1943\\[3pt]Tallahassee, Athens,\\Boston}\tcblower
+```
+
+Nan Laird grandit en Floride. À l'université, elle abandonne les mathématiques, où les femmes sont mal accueillies, pour le français. Elle reprend des études plus tard, déjà mère, et découvre la statistique. Premier emploi à Boston : tester les programmes de navigation d'Apollo, qui doit aller sur la Lune. Elle y sent qu'il lui faut en savoir plus, et entre à Harvard. Avec son directeur Arthur Dempster et Donald Rubin, elle écrit en 1977 l'article sur l'algorithme EM. Puis James Ware lui apporte les données d'une grande étude sur la pollution de six villes : des enfants mesurés à des dates différentes, avec des visites manquantes. Aucun manuel ne traitait ce cas. Leur article de 1982 lui vaudra, en 2021, le Prix international de statistique [@ryan2015; @ims_laird].
+
+**Dans ce chapitre.** Le cadre de Laird et Ware : une droite par personne, et des dates quelconques.
+
+```{=latex}
+\end{portrait}
+```
+
+## Les formes {#sec-formes6}
+
+On note $\varepsilon_i=(\varepsilon_{i1},\dots,\varepsilon_{iT})$ les erreurs d'un individu, une fois ôtée la partie $x_{it}'\beta$, et $V$ leur matrice de covariance. Les individus sont indépendants.
+
+::: {#def-structures6}
+## Quatre structures
+
+Pour deux dates distantes de $h$ :
+
+- **symétrique composée** : corrélation $\rho$, quelle que soit la distance ;
+- **autorégressive**, ou AR(1) : $\varepsilon_{it}=\rho\,\varepsilon_{i,t-1}+\eta_{it}$ avec $|\rho|<1$ ; la corrélation est $\rho^h$ ;
+- **exponentielle** : la même, pour des dates quelconques, $\rho^{|t-s|}$ avec $\rho>0$ ;
+- **libre** : une variance par date, une covariance par paire, soit $\frac{T(T+1)}2$ nombres.
+:::
+
+La première est celle de l'effet aléatoire du chapitre 3 : 1963 ressemble autant à 1992 qu'à 1964. C'est commode, et rarement vrai sur une longue période. La seconde s'use trop vite, parfois : avec $\rho=0{,}8$, il ne reste que 11 % après dix ans. La réalité est souvent un mélange, celui de Diggle :
+$$\varepsilon_{it}=\underbrace{b_i}_{\text{l'individu}}+\underbrace{w_{it}}_{\text{la dérive}}+\underbrace{e_{it}}_{\text{la mesure}}.$$
+La corrélation part d'un peu moins de 1, diminue, puis se stabilise au-dessus de zéro.
+
+::: {#prp-pente6}
+## Une pente aléatoire est aussi une structure
+
+Si $\varepsilon_{it}=b_{0i}+b_{1i}\,t+e_{it}$, alors
+$$\mathrm{Var}(\varepsilon_{it})=\tau_0^2+2t\,\tau_{01}+t^2\tau_1^2+\sigma^2,\qquad\mathrm{Cov}(\varepsilon_{it},\varepsilon_{is})=\tau_0^2+(t+s)\,\tau_{01}+ts\,\tau_1^2.$$
+:::
+
+::: {.proof}
+On développe, avec $e$ indépendant de $(b_{0i},b_{1i})$.
+:::
+
+Quand chacun suit sa propre pente, les trajectoires **s'écartent** : la variance grandit avec le temps. C'est le cas des salaires d'une génération. Une variance qui grandit est donc un indice à chercher sur un graphique.
+
+## Le prix {#sec-prix6}
+
+::: {#thm-inflation6}
+## Combien la marge est-elle fausse ?
+
+Une seule variable $x_{it}$, centrée, de corrélation $\lambda^h$ entre deux dates distantes de $h$ ; des erreurs de corrélation $\rho^h$, indépendantes de $x$. Quand $T$ est grand, la vraie variance de la pente des moindres carrés est celle de la formule habituelle multipliée par
+$$\frac{1+\rho\lambda}{1-\rho\lambda}.$$
+:::
+
+::: {.proof}
+Au numérateur de la pente, $\mathrm{Var}\big(\sum_tx_t\varepsilon_t\big)=\sum_{s,t}\mathbb E(x_sx_t)\,\mathbb E(\varepsilon_s\varepsilon_t)$. Cette somme vaut $T\sigma_x^2\sigma^2$ fois $1+2\sum_{h\ge1}\big(1-\frac hT\big)(\lambda\rho)^h$, qui tend vers $1+\frac{2\lambda\rho}{1-\lambda\rho}$. La formule habituelle ne garde que le 1.
+:::
+
+C'est le facteur de Moulton, pour le temps. Il faut **deux** ingrédients : des erreurs qui durent, et une variable qui dure. Une pluie, qui change chaque jour, ne pose pas de problème ($\lambda\approx0$). Une loi, votée une fois pour toutes, est le pire des cas ($\lambda\approx1$).
+
+*À la main.* $\rho=0{,}8$, $\lambda=0{,}9$ : $\frac{1{,}72}{0{,}28}=6{,}1$. L'erreur type est à multiplier par $2{,}5$. Un rapport $t$ de 4 devient $1{,}6$.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cigarettes.csv"); J <- 46; ventes <- matrix(log(d$ventes), 30, J)
+voies <- function(M) M - rep(colMeans(M), each = nrow(M)) - rowMeans(M) + mean(M)
+# ce qui reste apres les effets d'Etat et d'annee : correlation selon la distance
+u <- voies(ventes)
+r <- sapply(0:10, function(h) sum(u[1:(30 - h), ] * u[(1 + h):30, ]) / (30 - h))
+round(setNames(r / r[1], 0:10), 2)
+# des lois imaginaires, dans 23 Etats tires au sort, a partir d'une annee tiree au sort
+loi <- function(T) {
+  debut <- sample(0:(30 - T), 1); y <- voies(ventes[debut + 1:T, ])
+  D <- matrix(0, T, J); D[sample(rep(2:T, 2), 1):T, sample(J, 23)] <- 1; x <- voies(D)
+  b <- sum(x * y) / sum(x^2); e <- y - b * x
+  habituelle <- sqrt(sum(e^2) / (J * T - J - T) / sum(x^2))
+  grappes <- sqrt(sum(colSums(x * e)^2) * J / (J - 1)) / sum(x^2)
+  c(abs(b / habituelle) > 1.96, abs(b / grappes) > qt(0.975, J - 1))
+}
+set.seed(1); annees <- c(2, 5, 10, 20, 30)
+p <- 100 * sapply(annees, function(T) rowMeans(replicate(2000, loi(T))))
+dimnames(p) <- list(c("habituelles", "grappes"), paste(annees, "ans")); round(p, 1)
+#>     0     1     2     3     4     5     6     7     8     9    10
+#>  1.00  0.87  0.76  0.64  0.53  0.42  0.32  0.20  0.09 -0.01 -0.10
+#>             2 ans 5 ans 10 ans 20 ans 30 ans
+#> habituelles   5.9  15.8   30.0   45.9   53.8
+#> grappes       5.4   5.4    5.3    4.4    4.8
+```
+
+La première ligne montre l'usure : la corrélation vaut $0{,}87$ à un an de distance, $0{,}42$ à cinq ans, et disparaît après une dizaine d'années. Le reste du programme est l'expérience du début. Les grappes **par État** corrigent presque exactement : elles acceptent n'importe quelle ressemblance entre les années d'un même État.
+
+::: {.attention titre="grouper par État, pas par État et année"}
+Grouper par « État × année » ne servirait à rien ici : chaque case n'a qu'une observation. Le groupe doit contenir **toutes** les dates qui se ressemblent. La règle : l'étage où la décision a été prise, avec toute son histoire.
+:::
+
+## Mieux estimer {#sec-filtre6}
+
+Les grappes disent la vérité sur une estimation médiocre. Si l'on connaît la structure, on peut faire une **meilleure** estimation : les moindres carrés généralisés. Pour l'AR(1), ils se réduisent à une soustraction.
+
+::: {#thm-filtre6}
+## Le filtre de l'AR(1)
+
+Avec des erreurs AR(1) stationnaires, les moindres carrés généralisés sont la régression ordinaire des variables transformées
+$$y^*_{i1}=\sqrt{1-\rho^2}\,y_{i1},\qquad y^*_{it}=y_{it}-\rho\,y_{i,t-1}\quad(t\ge2),$$
+et de même pour chaque variable, y compris la constante.
+:::
+
+::: {.proof}
+Après transformation, l'erreur devient $\eta_{it}$ pour $t\ge2$, de variance $\sigma_\eta^2$ : non corrélée. Pour $t=1$, elle devient $\sqrt{1-\rho^2}\,\varepsilon_{i1}$. Or $\mathrm{Var}(\varepsilon_{i1})=\frac{\sigma_\eta^2}{1-\rho^2}$ : même variance. Et $\varepsilon_{i1}$ n'est corrélé à aucun choc futur. La transformation est inversible ; le théorème de Gauss et Markov s'applique.
+:::
+
+Avec $\rho=1$, on retrouve les **différences** du chapitre 2 ; avec $\rho=0$, les niveaux. Le chapitre 3 effaçait une part $\theta$ de la moyenne ; ici, on efface une part $\rho$ de la veille.
+
+On estime $\rho$ sur les restes, puis l'on filtre. Attention : avec des effets fixes individuels et peu de dates, cette estimation est trop basse. C'est encore le biais de Nickell.
+
+## Choisir une structure {#sec-choix6}
+
+Trois étapes.
+
+1. **Regarder.** Tracer la variance selon la date, et la corrélation selon la distance.
+2. **Comparer.** Deux structures emboîtées : le rapport des vraisemblances restreintes, avec le même $X$. Des structures non emboîtées : un critère, à minimiser.
+$$\mathrm{AIC}=-2\ell_R+2q,\qquad\mathrm{BIC}=-2\ell_R+q\ln J,$$
+où $q$ est le nombre de paramètres de $V$. On prend ici le nombre d'individus $J$ dans le BIC ; les logiciels ne s'accordent pas tous sur ce point.
+3. **Vérifier** que la conclusion sur $\beta$ ne dépend pas du choix.
+
+Voici les enfants de Potthoff et Roy : 11 filles et 16 garçons, une distance dans la mâchoire mesurée à 8, 10, 12 et 14 ans, en millimètres. La question : les garçons grandissent-ils plus vite ?
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/croissance.csv"); J <- 27; age <- c(8, 10, 12, 14)
+Y <- matrix(d$distance, 4); fille <- d$fille[seq(1, 108, 4)]
+R <- apply(t(Y), 2, function(z) z - ave(z, fille))   # ecarts a la moyenne du sexe
+round(rbind(variances = colSums(R^2) / 25, "avec 8 ans" = cor(R)[1, ]), 2)
+X <- lapply(fille, function(f) cbind(1, age - 11, f, f * (age - 11)))
+h <- abs(outer(age, age, "-")) / 2; Z <- cbind(1, age - 11)
+bas <- function(p, n) { L <- matrix(0, n, n); L[lower.tri(L, TRUE)] <- p; tcrossprod(L) }
+formes <- list(
+  independance = list(1, function(p) p[1]^2 * diag(4)),
+  symetrique   = list(c(1, 1), function(p) p[1]^2 * diag(4) + p[2]^2),
+  ar1          = list(c(2, 0), function(p) p[1]^2 * plogis(p[2])^h),
+  "ar1 + individu" = list(c(1, -1, 1), function(p) p[1]^2 * plogis(p[2])^h + p[3]^2),
+  "pente aleatoire" = list(c(1, 2, 0, .2), function(p) p[1]^2 * diag(4) +
+                                                     Z %*% bas(p[2:4], 2) %*% t(Z)),
+  libre        = list(c(2, 1, 1, 1, 2, 1, 1, 2, 1, 2), function(p) bas(p, 4)))
+ajuster <- function(V) {                                  # vraisemblance restreinte
+  W <- solve(V); A <- Reduce(`+`, lapply(X, function(x) t(x) %*% W %*% x))
+  b <- solve(A, Reduce(`+`, lapply(1:J, function(j) t(X[[j]]) %*% W %*% Y[, j])))
+  q <- sum(sapply(1:J, function(j) { e <- Y[, j] - X[[j]] %*% b; sum(e * (W %*% e)) }))
+  c(moins2l = J * log(det(V)) + q + log(det(A)) + (108 - 4) * log(2 * pi),
+    ecart_pente = b[4], erreur_type = sqrt(solve(A)[4, 4]))
+}
+t(sapply(formes, function(f) {
+  p <- nlminb(f[[1]], function(p) ajuster(f[[2]](p))[1])$par; m <- ajuster(f[[2]](p))
+  q <- length(p); round(c(param = q, m[1], AIC = m[[1]] + 2 * q, BIC = m[[1]] + q * log(J),
+                          m[2:3]), 2) }))
+#>            [,1] [,2] [,3] [,4]
+#> variances  5.42 4.18 6.46 4.99
+#> avec 8 ans 1.00 0.57 0.66 0.52
+#>                 param moins2l    AIC    BIC ecart_pente erreur_type
+#> independance        1  483.56 485.56 486.85       -0.30        0.20
+#> symetrique          2  433.76 437.76 440.35       -0.30        0.12
+#> ar1                 2  444.59 448.59 451.18       -0.29        0.18
+#> ar1 + individu      3  433.76 439.76 443.64       -0.30        0.12
+#> pente aleatoire     4  432.58 440.58 445.77       -0.30        0.13
+#> libre              10  424.55 444.55 457.51       -0.35        0.13
+```
+
+Ignorer la ressemblance coûte 50 points de vraisemblance. L'AR(1) seul fait moins bien que la structure symétrique : entre 8 et 14 ans, la corrélation ne s'use presque pas. Ajouter une dérive à l'individu n'apporte rien. La structure libre a la meilleure vraisemblance, mais elle dépense dix paramètres pour 27 enfants. **La plus simple gagne** : AIC et BIC choisissent la symétrique.
+
+Et la réponse ? Les filles grandissent de $0{,}30$ mm par an de moins que les garçons, avec une erreur type de $0{,}12$. Supposer l'indépendance donnait $0{,}20$, et aucune conclusion. Ici, ignorer la ressemblance rendait le test trop **prudent** : la croissance se mesure **dans** chaque enfant.
+
+## Se tromper sans mal {#sec-gee6}
+
+Et si l'on choisit la mauvaise structure ? Liang et Zeger ont une réponse rassurante. On choisit une matrice de poids $W$, inverse d'une structure supposée, dite **de travail**, et l'on calcule
+$$\hat\beta_W=\Big(\sum_iX_i'WX_i\Big)^{-1}\sum_iX_i'W\,y_i.$$
+
+::: {#thm-gee6}
+## Une structure de travail
+
+Si $\mathbb E(\varepsilon_i\mid X_i)=0$, alors, pour **toute** matrice $W$ fixée :
+
+1. $\hat\beta_W$ est sans biais, et sa covariance est $H^{-1}\big(\sum_iX_i'W\,V_i\,WX_i\big)H^{-1}$, où $H=\sum_iX_i'WX_i$ et $V_i$ est la vraie covariance ;
+2. on l'estime par grappes, en remplaçant $V_i$ par $\hat\varepsilon_i\hat\varepsilon_i'$ : c'est valable quand $J$ est grand, sans connaître $V_i$ *(admis)* ;
+3. la meilleure matrice est $W=V^{-1}$.
+:::
+
+::: {.proof}
+$\hat\beta_W-\beta=H^{-1}\sum_iX_i'W\varepsilon_i$. Les termes sont centrés et indépendants : d'où 1. Pour 3, c'est le théorème de Gauss et Markov dans le modèle généralisé.
+:::
+
+La structure de travail règle la **précision**. Les grappes garantissent l'**honnêteté**. On peut donc viser la première sans perdre la seconde. Cette méthode, étendue aux réponses non normales, s'appelle GEE ; le chapitre 7 la reprendra.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+J, T, essais = 60, 10, 1000
+h = np.abs(np.subtract.outer(np.arange(T), np.arange(T)))
+V = 0.8 ** h                                    # la verite : AR(1) ; pente vraie : 1
+travail = {"independance": np.eye(T), "symetrique": 0.5 * np.eye(T) + 0.5, "AR(1)": V}
+L = np.linalg.cholesky(V)
+
+def essai(change):
+    x = np.repeat(rng.integers(0, 2, (J, 1)), T, 1)
+    if change: x = rng.normal(size=(J, T)) @ L.T
+    X = np.stack([np.ones((J, T)), x], 2); y = x + rng.normal(size=(J, T)) @ L.T
+    sortie = []
+    for C in travail.values():
+        W = np.linalg.inv(C); XW = np.einsum("jti,ts->jsi", X, W)
+        H = np.linalg.inv(np.einsum("jsi,jsk->ik", XW, X))
+        b = H @ np.einsum("jsi,js->i", XW, y); e = y - X @ b
+        g = np.einsum("jsi,js->ji", XW, e)
+        s2 = np.einsum("jt,ts,js->", e, W, e) / (J * T - 2)
+        robuste = (H @ g.T @ g @ H)[1, 1] * J / (J - 1)
+        sortie.append([b[1], np.sqrt(s2 * H[1, 1]), np.sqrt(robuste)])
+    return sortie
+
+for change, nom in ((True, "x change avec le temps"), (False, "x constant pour chacun")):
+    r = np.array([essai(change) for _ in range(essais)]); print(nom)
+    for k, s in enumerate(travail):
+        m = r[:, k].mean(0)
+        print(f"  {s:12s} moyenne {m[0]:.2f}  vraie erreur type {r[:, k, 0].std():.3f}"
+              f"  annoncee {m[1]:.3f}  par grappes {m[2]:.3f}")
+#> x change avec le temps
+#>   independance moyenne 1.00  vraie erreur type 0.077  annoncee 0.041  par grappes 0.075
+#>   symetrique   moyenne 1.00  vraie erreur type 0.064  annoncee 0.041  par grappes 0.061
+#>   AR(1)        moyenne 1.00  vraie erreur type 0.040  annoncee 0.041  par grappes 0.040
+#> x constant pour chacun
+#>   independance moyenne 0.99  vraie erreur type 0.193  annoncee 0.082  par grappes 0.190
+#>   symetrique   moyenne 0.99  vraie erreur type 0.193  annoncee 0.194  par grappes 0.190
+#>   AR(1)        moyenne 0.99  vraie erreur type 0.187  annoncee 0.184  par grappes 0.182
+```
+
+Toutes les moyennes valent 1 : aucune structure ne biaise. La colonne « annoncée » n'est juste que si la structure est la bonne ; la colonne « par grappes » l'est toujours. Pour une variable qui change, la bonne structure divise l'erreur type par presque deux. Pour une variable constante, le choix ne change presque rien : on n'a que 60 individus, quoi que l'on fasse.
+
+::: {.attention titre="le prix caché des poids"}
+Avec $W$ non diagonale, l'erreur d'une date est multipliée par la variable d'une **autre** date. Il faut donc l'exogénéité stricte du chapitre 2. Si $x_{it}$ réagit au $y$ de l'an dernier, les moindres carrés ordinaires peuvent rester bons quand les généralisés deviennent biaisés. Deux résultats très différents sont un signal, pas un choix à faire selon ses goûts.
+:::
+
+## Les absents {#sec-absents6}
+
+Dans une étude de dix ans, des gens partent. Trois cas :
+
+- ils partent **au hasard** : on perd de la précision, rien d'autre ;
+- leur départ dépend de ce que l'on a **déjà observé** (les mauvais résultats découragent) : la vraisemblance d'un modèle bien choisi reste valable, car elle utilise le passé de chacun ; les moyennes brutes par date et la GEE simple, non ;
+- leur départ dépend de ce que l'on **ne verra jamais** (le malade s'aggrave après sa dernière visite) : aucune méthode ne répare cela sans hypothèse invérifiable.
+
+Conséquence pratique : ne jamais supprimer les individus incomplets. Le modèle mixte de Laird et Ware les accepte tels quels : chacun apporte les lignes de $V$ qui correspondent à ses dates.
+
+::: {.application titre="le temps dans les données"}
+**En intelligence artificielle.** Pour évaluer une prévision sur des séries, on ne mélange pas les dates : on apprend sur le passé, on teste sur le futur, en laissant un intervalle. Sinon, la veille du jour testé est dans l'apprentissage, et le score mesure la persistance.
+
+**En économétrie.** Avant de publier l'effet d'une réforme, faites l'expérience de ce chapitre : inventez cent réformes sur vos propres données. Si votre méthode en « découvre » vingt, elle ne vaut rien pour la vraie.
+
+**En Algérie.** Les prix, l'emploi ou les recettes fiscales des wilayas sont très persistants. Un panel de vingt ans n'est pas vingt fois plus informatif qu'une année. Groupez par wilaya, et montrez le résultat avec une seule différence, avant et après.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Ce que l'on voit | Structure |
+|:--|:--|
+| corrélation égale à toute distance | symétrique (effet aléatoire) |
+| corrélation qui tombe vers zéro | AR(1), exponentielle |
+| corrélation qui tombe, puis se stabilise | individu + dérive |
+| corrélation nettement sous 1 dès la distance zéro | ajouter une erreur de mesure |
+| variance qui grandit avec le temps | pente aléatoire |
+| peu de dates, beaucoup d'individus | libre |
+| dates irrégulières | exponentielle, pente aléatoire |
+| doute | travail simple, et grappes par individu |
+
+: {tbl-colwidths="[52,48]"}
+
+::: {.retenir titre="ce qui dure"}
+**1.** Les effets fixes n'effacent pas une dérive. **2.** Il faut une erreur qui dure **et** une variable qui dure pour fausser les marges. **3.** Plus d'années peut aggraver l'erreur. **4.** Regarder, comparer, vérifier. **5.** Une structure de travail fausse ne biaise pas ; les grappes corrigent les marges. **6.** Garder les individus incomplets.
+:::
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+::: {#exr-trois6}
+## Trois dates
+
+Des erreurs AR(1), $\rho=0{,}5$, variance 1, trois dates.
+
+1. Écrire la matrice de corrélation.
+2. Calculer la variance de la moyenne. La comparer à celle de trois erreurs indépendantes.
+3. Calculer la variance de $\varepsilon_3-\varepsilon_1$. Même comparaison.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1$ sur la diagonale, $0{,}5$ entre voisines, $0{,}25$ entre la première et la troisième.
+2. $\frac{3+2(0{,}5+0{,}5+0{,}25)}9=0{,}61$, contre $0{,}33$.
+3. $2-2\times0{,}25=1{,}5$, contre 2.
+
+La moyenne est moins sûre qu'on ne croit ; l'évolution l'est plus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ecarter6}
+## Des trajectoires qui s'écartent
+
+$\tau_0^2=4$, $\tau_1^2=0{,}25$, $\tau_{01}=0$ et $\sigma^2=1$, aux dates $0,2,4$.
+
+1. Calculer les trois variances.
+2. Calculer les corrélations entre 0 et 2, puis entre 2 et 4.
+3. Peut-on confondre cette structure avec un AR(1) ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $5$ ; $4+1+1=6$ ; $4+4+1=9$.
+2. $\frac4{\sqrt{30}}=0{,}73$ ; $\frac{4+2}{\sqrt{54}}=0{,}82$.
+3. Non : la variance grandit, et la corrélation entre voisines augmente avec l'âge.
+
+Un AR(1) stationnaire a la même variance partout.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-corriger6}
+## Corriger un article
+
+Un article étudie une réforme avec des effets fixes de région et d'année, et annonce $t=3{,}6$. L'autocorrélation des restes est de $0{,}7$ ; celle de la variable « réforme », une fois ôtés les effets fixes, de $0{,}95$.
+
+1. Calculer le facteur de correction de la variance.
+2. Corriger $t$ et conclure.
+3. Que vaudrait la correction pour une variable qui change au hasard chaque année ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\rho\lambda=0{,}665$ : $\frac{1{,}665}{0{,}335}=5{,}0$.
+2. $\frac{3{,}6}{\sqrt{5{,}0}}=1{,}6$ : non significatif.
+3. $\lambda=0$ : aucune.
+
+La correction est approchée. Elle suffit pour savoir qu'il faut refaire le calcul.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-criteres6}
+## Trois structures
+
+80 patients. Mêmes variables fixes. A (symétrique, 2 paramètres) : $-2\ell_R=500{,}2$ ; B (A plus une dérive, 3 paramètres) : $494{,}9$ ; C (libre, 6 paramètres) : $490{,}8$.
+
+1. Calculer les AIC.
+2. Comparer A et B, puis B et C, par le rapport des vraisemblances ($\chi^2_1$ : $3{,}84$ ; $\chi^2_3$ : $7{,}81$).
+3. Conclure. Quelle précaution pour le premier test ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $504{,}2$ ; $500{,}9$ ; $502{,}8$.
+2. $5{,}3>3{,}84$ ; $4{,}1<7{,}81$.
+3. B. Passer de A à B ajoute la variance de la dérive, nulle dans A : c'est le bord de son domaine. La loi $\chi^2_1$ n'est donc qu'un repère (chapitre 4) ; l'AIC va dans le même sens.
+
+Les deux méthodes s'accordent. Ce n'est pas toujours le cas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-visites6}
+## Des visites irrégulières
+
+Structure exponentielle, corrélation $0{,}8$ pour un mois. Un patient vient aux mois 0, 1, 3 et 6.
+
+1. Donner les corrélations entre visites successives, et entre la première et la dernière.
+2. On connaît seulement l'erreur de la visite 3, égale à 10. Prédire celle de la visite 6.
+3. Pourquoi un AR(1) sur le **numéro** de la visite serait-il faux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}8$ ; $0{,}64$ ; $0{,}51$. Et $0{,}8^6=0{,}26$.
+2. $0{,}51\times10=5{,}1$.
+3. Il donnerait la même corrélation à un mois et à trois mois d'écart.
+
+C'est le temps qui use la ressemblance, pas le nombre de visites.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-mille6}
+## Mille observations
+
+« Nous avons 40 régions et 25 ans, soit 1 000 observations. L'effet de l'autonomie fiscale, accordée à 15 régions en 2008, est très significatif ($p<0{,}001$). Nous utilisons des erreurs robustes à l'hétéroscédasticité. »
+
+1. Combien de « changements » informent vraiment sur l'effet ?
+2. Les erreurs robustes choisies règlent-elles le problème ?
+3. Quelle vérification simple demander ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Quinze, comparés à 25 régions témoins.
+2. Non : elles acceptent des variances inégales, mais supposent les années indépendantes. Il faut des grappes par région.
+3. Une moyenne avant et une moyenne après par région, puis une comparaison des 15 et des 25 différences. Et des réformes imaginaires sur les années d'avant 2008.
+
+« Robuste » ne veut rien dire sans la suite : robuste **à quoi** ?
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-abandon6}
+## Les moyennes montent
+
+Un programme de formation suit 200 chômeurs. Le score moyen des présents passe de 40 à 55 en un an. À la fin, 90 personnes sont encore là.
+
+1. Proposer une explication sans aucun effet.
+2. Comment utiliser les 110 partis ?
+3. Dans quel cas même le meilleur modèle se tromperait-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les plus faibles sont partis : la moyenne monte parce que le groupe change.
+2. Garder toutes leurs mesures dans un modèle mixte. Regarder aussi la progression individuelle des présents.
+3. Si l'on part juste après une chute que personne n'a mesurée.
+
+La première question devant une courbe moyenne : est-ce toujours les mêmes personnes ?
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-robuste6}
+## « Robuste, donc inutile de réfléchir »
+
+« Avec des erreurs par grappes, la structure n'a aucune importance. Nous supposons l'indépendance. » L'étude porte sur 12 pays et 40 ans.
+
+1. Qu'est-ce qui est vrai ?
+2. Que perd-on ?
+3. Pourquoi 12 pays posent-ils problème ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'estimation reste sans biais, et les marges sont justes avec beaucoup de grappes.
+2. De la précision : dans la simulation du cours, l'erreur type était presque deux fois plus grande.
+3. Les grappes demandent de nombreux groupes. Avec 12, une structure bien choisie, ou un bootstrap adapté, vaut mieux.
+
+Robuste ne veut pas dire précis.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-tridiagonale6] | Algèbre | L'inverse d'un AR(1) ne regarde que les voisins |
+| [-@exr-blanc6] | Covariance | Ôter la moyenne crée une corrélation |
+| [-@exr-effectif6] | Limite | Combien valent $T$ dates ? |
+| [-@exr-variogramme6] | Espérance | Le variogramme sépare les trois sources |
+| [-@exr-gouttes6] | Moyenne conditionnelle | Pourquoi la vraisemblance supporte certains départs |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tridiagonale6}
+## Les voisins seulement
+
+Un AR(1) à trois dates, $\sigma_\eta^2=1$.
+
+1. Écrire la matrice $F$ du filtre du [théorème @thm-filtre6].
+2. Calculer $V^{-1}=F'F$.
+3. Que signifie le zéro en position $(1,3)$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Lignes $(\sqrt{1-\rho^2},0,0)$, $(-\rho,1,0)$, $(0,-\rho,1)$.
+2. $\begin{pmatrix}1&-\rho&0\\-\rho&1+\rho^2&-\rho\\0&-\rho&1\end{pmatrix}$.
+3. Si l'on connaît la date 2, la date 1 n'apprend plus rien sur la date 3.
+
+$V$ est pleine, mais son inverse est presque vide. Les logiciels en profitent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-blanc6}
+## Une corrélation fabriquée
+
+Les $e_{it}$ sont indépendants, de variance $\sigma^2$. On ôte la moyenne de chaque individu : $\tilde e_{it}=e_{it}-\bar e_i$.
+
+1. Calculer $\mathrm{Var}(\tilde e_{it})$ et $\mathrm{Cov}(\tilde e_{it},\tilde e_{is})$.
+2. En déduire la corrélation. La calculer pour $T=5$ et $T=30$.
+3. Quelle erreur commettrait-on en jugeant $\rho$ sur les restes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sigma^2\left(1-\frac1T\right)$ et $-\frac{\sigma^2}T$.
+2. $-\frac1{T-1}$ : $-0{,}25$ et $-0{,}03$.
+3. On sous-estime la persistance, surtout avec peu de dates : une corrélation nulle dans les restes peut cacher une vraie corrélation positive.
+
+Avec cinq dates, il faut comparer à $-0{,}25$, et non à zéro.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-effectif6}
+## Combien valent 30 années ?
+
+On estime la moyenne d'une série AR(1) observée $T$ fois.
+
+1. Montrer que, pour $T$ grand, tout se passe comme si l'on avait $T\,\frac{1-\rho}{1+\rho}$ observations indépendantes.
+2. Le calculer pour $T=30$ et $\rho=0{,}8$.
+3. Et avec la structure symétrique de corrélation $\rho$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est le [théorème @thm-inflation6] avec $\lambda=1$, pour la constante.
+2. $30\times\frac{0{,}2}{1{,}8}=3{,}3$.
+3. $\frac T{1+(T-1)\rho}\to\frac1\rho$ : jamais plus de $1{,}25$ observation.
+
+Avec une dérive, attendre finit par servir. Avec un effet individuel constant, non.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-variogramme6}
+## Le variogramme
+
+Pour le modèle de Diggle, avec $\mathrm{Var}(b)=\nu^2$, $w$ de variance $\kappa^2$ et de corrélation $\rho^h$, $\mathrm{Var}(e)=\sigma^2$, on pose $\gamma(h)=\frac12\mathbb E(\varepsilon_{it}-\varepsilon_{i,t+h})^2$.
+
+1. Calculer $\gamma(h)$.
+2. Que vaut-il quand $h$ est très petit ? Très grand ?
+3. Comment lire $\nu^2$, si l'on connaît la variance totale ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sigma^2+\kappa^2(1-\rho^h)$ : $b_i$ disparaît.
+2. $\sigma^2$ ; $\sigma^2+\kappa^2$.
+3. C'est la variance totale moins le plateau.
+
+Une seule courbe sépare la mesure, la dérive et l'individu. Les géologues la tracent depuis Krige.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gouttes6}
+## Un départ prévisible
+
+Deux dates, moyennes $\mu_1$ et $\mu_2$, variance 1, corrélation $\rho$. Seuls ceux qui ont $y_1>0$ reviennent à la date 2. On prend $\mu_1=\mu_2=0$.
+
+1. Calculer $\mathbb E(y_2\mid y_1>0)$, sachant que $\mathbb E(y_1\mid y_1>0)=0{,}80$.
+2. La moyenne des présents est-elle un bon estimateur de $\mu_2$ ?
+3. Pourquoi la régression de $y_2$ sur $y_1$, parmi les présents, reste-t-elle valable ? En déduire un estimateur de $\mu_2$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}80\,\rho$.
+2. Non : elle est trop haute, de $0{,}4$ si $\rho=0{,}5$.
+3. Le départ ne dépend que de $y_1$ ; à $y_1$ fixé, les présents sont ordinaires. On estime la droite chez les présents, et on l'applique à la moyenne de $y_1$ chez **tous**.
+
+C'est ce que fait la vraisemblance, sans le dire.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Les effets fixes individuels effacent toute corrélation entre les dates.
+2. Dans un AR(1), la corrélation entre deux dates diminue avec la distance.
+3. Une pente aléatoire fait grandir la variance.
+4. Une mauvaise structure de travail biaise $\hat\beta$ quand $x$ est strictement exogène.
+5. La structure libre est toujours la meilleure.
+6. Une variable qui change au hasard chaque année ne fausse guère les marges.
+7. Pour une loi votée par un État, il faut des grappes par État et par année.
+8. Il faut supprimer les individus qui n'ont pas toutes les dates.
+
+**Corrigé.** 1. Faux : la dérive reste. 2. Vrai, pour $0<\rho<1$. 3. Vrai, en général. 4. Faux : elle ne coûte que de la précision. 5. Faux : trop de paramètres. 6. Vrai : $\lambda\approx0$. 7. Faux : par État. 8. Faux : le modèle mixte les accepte.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Erreurs AR(1), $\rho=0{,}6$, $\sigma_\eta^2=16$.
+
+1. Calculer la variance de $\varepsilon_t$ et la corrélation à trois dates de distance. (6 points)
+2. Filtrer la série $y=(10,14,11)$. (6 points)
+3. On estime la moyenne avec 40 dates. Combien d'observations indépendantes vaut cette série ? Quelle est l'erreur type ? (8 points)
+
+**Corrigé.** 1. $\frac{16}{0{,}64}=25$ ; $0{,}216$. 2. $0{,}8\times10=8$ ; $14-6=8$ ; $11-8{,}4=2{,}6$. 3. $40\times\frac{0{,}4}{1{,}6}=10$ ; $\frac5{\sqrt{10}}=1{,}6$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la formule du facteur $\frac{1+\rho\lambda}{1-\rho\lambda}$. (4 points)
+2. Démontrer que le filtre de l'AR(1) donne des erreurs non corrélées de même variance. (4 points)
+
+**Exercice 2 (6 points).** Les variances d'un score à 1, 2, 3 et 4 ans sont $10,\,13,\,17,\,24$ ; les corrélations avec la première année, $0{,}7,\,0{,}6,\,0{,}5$.
+
+1. Quelles structures ces nombres excluent-ils ? (3 points)
+2. Laquelle proposer ? Comment la tester ? (3 points)
+
+**Exercice 3 (6 points).** On étudie l'effet d'un impôt local, adopté par 20 communes sur 50 à des dates diverses, sur 15 ans.
+
+1. Citer les deux dangers étudiés aux chapitres 2 et 6. (2 points)
+2. Proposer une analyse complète, en quatre lignes. (4 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-inflation6] et [théorème @thm-filtre6].
+
+*Exercice 2.* 1. L'indépendance ; la symétrique et l'AR(1) stationnaires, car la variance double. 2. Une pente aléatoire. On la compare à la constante aléatoire seule, par la vraisemblance restreinte, avec la loi $\frac12\chi^2_1+\frac12\chi^2_2$ ; et à la structure libre par l'AIC.
+
+*Exercice 3.* 1. Les dates différentes, qui créent des poids négatifs ; la persistance, qui fausse les marges. 2. Comparer chaque commune traitée à des communes **pas encore** traitées. Effets fixes de commune et d'année. Grappes par commune. Impôts imaginaires avant les vraies dates, et graphique des évolutions avant l'adoption.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le prix du tabac {.unnumbered}
+
+On reprend les 46 États et les 30 années. On cherche l'**élasticité** : de combien de pour cent les ventes baissent-elles quand le prix augmente de 1 % ? Les variables sont en logarithmes et en dollars constants : prix du paquet, prix minimum dans les États voisins, revenu.
+
+1. Pourquoi mettre des effets d'État et des effets d'année ? Donner un exemple de chacun.
+2. Pourquoi le prix des voisins ?
+3. Estimer par effets fixes à deux voies. Comparer les erreurs types habituelles et par grappes.
+4. Estimer $\rho$ sur les restes, puis filtrer. Comparer l'élasticité.
+5. Estimer en premières différences ($\rho=1$).
+6. Les trois élasticités sont très différentes. Une seule structure de corrélation peut-elle l'expliquer ?
+7. Proposer une explication économique. Le tabac crée une dépendance.
+8. Un ministre veut prévoir l'effet d'une taxe, l'an prochain et dans dix ans. Quel nombre lui donner ?
+
+**Corrigé.**
+
+1. Le tourisme et les lois locales distinguent durablement les États ; les campagnes nationales et les avertissements sur les paquets touchent tout le monde la même année.
+2. On achète de l'autre côté de la frontière.
+3. $-1{,}02$. L'erreur type passe de $0{,}04$ à $0{,}22$ : **cinq fois** plus. Prix et ventes sont tous deux persistants.
+4. $\hat\rho=0{,}83$. L'élasticité tombe à $-0{,}45$, avec une erreur type par grappes de $0{,}04$.
+5. $-0{,}39$.
+6. Non. Si le modèle était juste et le prix strictement exogène, toutes ces méthodes estimeraient le **même** nombre ; seule la précision changerait. L'écart entre $-1{,}02$ et $-0{,}45$ dit que le modèle est incomplet.
+7. Les fumeurs réagissent lentement. Les différences et le filtre mesurent surtout la réaction **immédiate** ; les niveaux, qui comparent des périodes longues, se rapprochent de la réaction à long terme. D'autres raisons sont possibles : l'erreur de mesure, qui pèse plus sur les différences, ou une tendance propre à chaque État.
+8. Environ $-0{,}4$ pour l'an prochain. Pour dix ans, davantage, peut-être autour de $-1$, avec une large marge. Un modèle avec la consommation passée serait la suite naturelle, en se méfiant du biais de Nickell (faible avec 30 ans).
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cigarettes.csv"); J <- 46; T <- 30
+mat <- function(v) matrix(v, T, J)
+y <- mat(log(d$ventes))
+x <- list(prix = mat(log(d$prix / d$ipc)), voisins = mat(log(d$prix_voisin / d$ipc)),
+          revenu = mat(log(d$revenu / d$ipc)))
+regresser <- function(X, y, t, perdus) {           # X deja nettoye ; t dates par Etat
+  A <- solve(crossprod(X)); b <- drop(A %*% crossprod(X, y)); u <- drop(y - X %*% b)
+  S <- rowsum(X * u, rep(1:J, each = t))
+  r <- cbind(estimation = b, habituelle = sqrt(diag(A) * sum(u^2) / (J * t - perdus)),
+             grappes = sqrt(diag(A %*% crossprod(S) %*% A) * J / (J - 1)))
+  list(r = r, u = matrix(u, t, J))
+}
+# 1. effets fixes a deux voies
+voies <- function(M) c(M - rep(colMeans(M), each = nrow(M)) - rowMeans(M) + mean(M))
+niveaux <- regresser(sapply(x, voies), voies(y), T, J + T + 2); u <- niveaux$u
+rho <- sum(u[-1, ] * u[-T, ]) / sum(u[-T, ]^2)
+# 2. filtre AR(1), applique aussi aux indicatrices d'Etat et d'annee
+filtre <- function(M) rbind(sqrt(1 - rho^2) * M[1, , drop = FALSE],
+                            M[-1, , drop = FALSE] - rho * M[-T, , drop = FALSE])
+indic <- cbind(kronecker(diag(J), filtre(matrix(1, T, 1))),
+               kronecker(matrix(1, J, 1), filtre(diag(T))[, -1]))
+Q <- qr(indic); net <- function(M) qr.resid(Q, c(filtre(M)))
+filtres <- regresser(sapply(x, net), net(y), T, J + T + 2)
+# 3. premieres differences, avec effets d'annee
+ecarts <- function(M) { D <- diff(M); c(D - rowMeans(D)) }
+differences <- regresser(sapply(x, ecarts), ecarts(y), T - 1, T + 2)
+round(c(rho = rho), 2)
+lapply(list(niveaux = niveaux$r, filtre = filtres$r, differences = differences$r), round, 3)
+#>  rho
+#> 0.83
+#> $niveaux
+#>         estimation habituelle grappes
+#> prix        -1.023      0.042   0.218
+#> voisins     -0.117      0.054   0.083
+#> revenu       0.520      0.047   0.160
+#>
+#> $filtre
+#>         estimation habituelle grappes
+#> prix        -0.451      0.028   0.042
+#> voisins     -0.027      0.037   0.040
+#> revenu       0.296      0.043   0.080
+#>
+#> $differences
+#>         estimation habituelle grappes
+#> prix        -0.389      0.025   0.039
+#> voisins     -0.001      0.033   0.040
+#> revenu       0.209      0.041   0.057
+```
