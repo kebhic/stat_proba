@@ -1,0 +1,827 @@
+# Effets aléatoires {#sec-aleatoires}
+
+Combien rapporte une année d'études ? On suit 595 salariés américains de 1976 à 1982 (chapitre 2). La méthode la plus sûre est l'estimateur à effets fixes. On le lance. Il ne répond **rien**.
+
+Ce n'est pas une panne. Le diplôme d'un adulte ne change pas. En effaçant tout ce qui est constant, on a effacé la question avec les réponses gênantes. Même silence pour l'écart entre hommes et femmes, et pour tout ce qui ne bouge pas : un pays, une langue, une distance.
+
+Et quand l'estimateur parle, il parle bas. L'effet du syndicat est estimé avec les seuls 86 salariés qui ont changé de statut. Les 509 autres ne pèsent presque rien. N'y a-t-il vraiment rien à apprendre d'eux ?
+
+::: {#fig-foret3}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.5\linewidth,height=52mm,xmin=-.03,xmax=.19,ymin=.4,ymax=3.6,xtick={0,.05,.1,.15},xticklabels={0,{0,05},{0,10},{0,15}},ytick={1,2,3},yticklabels={effets fixes,effets aléatoires,ordinaire},title={\small Syndicat}]
+\draw[gray](axis cs:0,.4)--(axis cs:0,3.6);
+\foreach \y/\m/\l/\u in {3/.121/.073/.169,2/.047/.008/.086,1/.030/-.019/.079}{\edef\z{\noexpand\draw[bleu,line width=1.5pt](axis cs:\l,\y)--(axis cs:\u,\y);\noexpand\fill[bleu](axis cs:\m,\y)circle(2.2pt);}\z}
+\end{axis}
+\begin{axis}[sobre,scaled ticks=false,at={(a.east)},anchor=west,xshift=8mm,width=.42\linewidth,height=52mm,xmin=-.01,xmax=.095,ymin=.4,ymax=3.6,xtick={0,.03,.06,.09},xticklabels={0,{0,03},{0,06},{0,09}},ytick={1,2,3},yticklabels={,,},title={\small Une année d'études}]
+\draw[gray](axis cs:0,.4)--(axis cs:0,3.6);
+\foreach \y/\m/\l/\u in {3/.060/.049/.071,2/.070/.060/.080}{\edef\z{\noexpand\draw[bleu,line width=1.5pt](axis cs:\l,\y)--(axis cs:\u,\y);\noexpand\fill[bleu](axis cs:\m,\y)circle(2.2pt);}\z}
+\node[font=\Large,orangef]at(axis cs:.045,1){?};
+\end{axis}
+\end{tikzpicture}
+```
+
+Effet sur le logarithme du salaire, avec un intervalle à 95 %. Trois méthodes, les mêmes 4 165 observations.
+:::
+
+La ligne du milieu est le sujet de ce chapitre. L'estimateur à **effets aléatoires** utilise tout : ce qui change dans les personnes et ce qui les distingue. Il répond aux deux questions, avec de plus petites marges.
+
+Mais rien n'est gratuit. Il fait un **pari**. Ce chapitre dit lequel, comment le tester, et comment en sortir par une astuce de 1978 qui réconcilie les deux camps.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le pari}\\l'invisible n'est lié à rien};
+\node[b](s) at (0,0){\textbf{L'estimateur}\\n'effacer qu'en partie};
+\node[b](r) at (5,0){\textbf{Le mélange}\\dans et entre, bien pesés};
+\node[b](m) at (5,-2.2){\textbf{Hausman}\\le pari est-il perdu ?};
+\node[b](p) at (0,-2.2){\textbf{Mundlak}\\ajouter les moyennes};
+\node[b](t) at (-5,-2.2){\textbf{Choisir}\\selon la question};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Entre tout garder et tout effacer, il y a un réglage.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="deux camps et un pont"}
+**1966.** Pietro Balestra et Marc Nerlove étudient la demande de gaz naturel des États américains. Ils traitent l'effet de chaque État comme un tirage au hasard [@balestranerlove1966].
+
+**1972.** P. A. V. B. Swamy et Swarnjit Arora donnent la recette la plus utilisée pour estimer les deux variances [@swamyarora1972].
+
+**1978.** Jerry Hausman compare deux estimateurs : si l'un est sûr et l'autre précis, leur écart juge l'hypothèse [@hausman1978]. La même année, Yair Mundlak montre qu'il suffit d'ajouter les moyennes individuelles pour que les deux coïncident [@mundlak1978].
+
+**1980.** Trevor Breusch et Adrian Pagan testent l'existence même des effets individuels [@breuschpagan1980].
+
+**1981.** Hausman et William Taylor estiment l'effet d'une variable constante, même liée à l'invisible [@hausmantaylor1981].
+
+**2010.** Patrik Guggenberger montre que choisir sa méthode **après** un test de Hausman fausse les marges d'erreur [@guggenberger2010].
+:::
+
+```{=latex}
+\begin{portrait}{l'économie dans l'économétrie}{MN}{\textbf{Marc Nerlove}\\1933–2024\\[3pt]Chicago, Baltimore,\\Stanford, Yale,\\Maryland}\tcblower
+```
+
+Marc Nerlove naît à Chicago pendant la Grande Dépression. Son père administre les biens d'une compagnie d'assurances en faillite, dont de nombreuses fermes saisies ; à table, il raconte ses visites. Le fils étudie les mathématiques, passe par la commission Cowles à 19 ans, et soutient à 22 ans une thèse sur la réponse des agriculteurs aux prix. En 1966, avec son étudiant Pietro Balestra, il cherche à prévoir la demande de gaz : les appareils de chauffage se gardent longtemps, et chaque État a ses habitudes. Il reçoit la médaille John Bates Clark en 1969 [@wiki_nerlove; @es_nerlove].
+
+**Dans ce chapitre.** L'effet individuel vu comme un tirage au hasard, et ce que l'on y gagne.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le pari {#sec-pari3}
+
+On garde le modèle du chapitre 2, $y_{it}=x_{it}'\beta+c_i+e_{it}$, avec une constante parmi les variables.
+
+::: {#def-aleatoires3}
+## Modèle à effets aléatoires
+
+Les $c_i$ sont des tirages indépendants, de moyenne 0 et de variance $\tau^2$, et
+$$\mathbb E(c_i\mid x_{i1},\dots,x_{iT})=0.$$
+Les $e_{it}$ sont indépendants des $c_i$, de moyenne 0, non corrélés, de variance $\sigma^2$, à $x$ donné.
+:::
+
+La seconde ligne est le pari : **ce que l'on ne voit pas n'est lié à rien de ce que l'on voit**. Le talent n'est pas lié au diplôme. Le climat n'est pas lié à la taxe. Dans une expérience où $x$ est tiré au sort, le pari est gagné d'avance. Avec des données observées, il est souvent perdu.
+
+::: {.attention titre="fixe, aléatoire : des mots trompeurs"}
+On lit souvent : « les effets sont fixes si les individus ne sont pas tirés au sort ». Ce n'est pas la bonne question. Dans les deux modèles, $c_i$ peut être vu comme un tirage au hasard. La différence est ailleurs : les effets **fixes** acceptent que $c_i$ soit lié à $x$ ; les effets **aléatoires** l'interdisent.
+:::
+
+Si le pari est gagné, l'aléa total $v_{it}=c_i+e_{it}$ est centré, et même la régression ordinaire est sans biais. Mais ses aléas se ressemblent. Pour $T=3$, la matrice de covariance d'un individu est
+$$\Omega=\begin{pmatrix}\sigma^2+\tau^2&\tau^2&\tau^2\\\tau^2&\sigma^2+\tau^2&\tau^2\\\tau^2&\tau^2&\sigma^2+\tau^2\end{pmatrix}=\sigma^2I+\tau^2\,\mathbf 1\mathbf 1'.$$
+Quand on connaît $\Omega$, on sait faire mieux que les moindres carrés ordinaires : ce sont les moindres carrés **généralisés**.
+
+## N'effacer qu'en partie {#sec-mcg3}
+
+::: {#thm-theta3}
+## L'estimateur à effets aléatoires
+
+Les moindres carrés généralisés reviennent à une régression ordinaire de $y_{it}-\theta\bar y_i$ sur $x_{it}-\theta\bar x_i$, avec
+$$\theta=1-\sqrt{\frac{\sigma^2}{\sigma^2+T\tau^2}}.$$
+C'est le meilleur estimateur linéaire sans biais dans le modèle à effets aléatoires.
+:::
+
+::: {.proof}
+Soit $P=\frac1T\mathbf 1\mathbf 1'$, la matrice qui remplace un vecteur par sa moyenne. $\Omega=\sigma^2I+T\tau^2P$ : elle multiplie par $\sigma^2+T\tau^2$ les vecteurs constants, et par $\sigma^2$ ceux de somme nulle. Donc $\Omega^{-1/2}$ les multiplie par $\frac1{\sqrt{\sigma^2+T\tau^2}}=\frac{1-\theta}\sigma$ et par $\frac1\sigma$. C'est exactement ce que fait $\frac1\sigma(I-\theta P)$. Après cette transformation, les aléas sont non corrélés et de même variance, et le théorème de Gauss et Markov s'applique.
+:::
+
+Tout est dans ce nombre $\theta$, entre 0 et 1.
+
+- $\theta=0$ si $\tau^2=0$ : pas d'effet individuel, régression ordinaire.
+- $\theta\to1$ si $T\tau^2$ est très grand devant $\sigma^2$ : on soustrait toute la moyenne, et l'on retrouve les effets fixes.
+- Entre les deux, on efface **en partie**. Une variable constante devient $(1-\theta)z_i$ : elle survit.
+
+*À la main.* $\sigma^2=0{,}023$, $\tau^2=0{,}077$ et $T=7$, comme pour les salaires. $\frac{0{,}023}{0{,}023+0{,}539}=0{,}041$, dont la racine est $0{,}20$. Donc $\theta=0{,}80$ : on est plus près des effets fixes.
+
+::: {#prp-melange3}
+## Un mélange bien pesé
+
+Avec une variable, soit $S_D=\sum(x_{it}-\bar x_i)^2$ et $S_E=T\sum(\bar x_i-\bar x)^2$. L'estimateur à effets aléatoires est la moyenne des pentes **dans** et **entre**, pondérées par l'inverse de leurs variances $V_D=\frac{\sigma^2}{S_D}$ et $V_E=\frac{\sigma^2+T\tau^2}{S_E}$ :
+$$\hat\beta_A=\frac{b_D/V_D+b_E/V_E}{1/V_D+1/V_E}=\frac{S_D\,b_D+(1-\theta)^2S_E\,b_E}{S_D+(1-\theta)^2S_E}.$$
+:::
+
+::: {.proof}
+$x_{it}-\theta\bar x_i=(x_{it}-\bar x_i)+(1-\theta)\bar x_i$ : la partie « dans » est intacte, la partie « entre » est multipliée par $1-\theta$. Les deux parties sont orthogonales, donc leurs contributions aux sommes de carrés et de produits s'ajoutent. Enfin, $(1-\theta)^2=\frac{\sigma^2}{\sigma^2+T\tau^2}$, ce qui donne la première forme.
+:::
+
+La régression ordinaire pèse aussi les deux pentes, mais **comme si** les $T$ observations d'une personne apportaient $T$ informations sur la comparaison entre personnes. Elle donne trop de poids à « entre ». Les effets fixes lui donnent un poids nul. Les effets aléatoires donnent le juste poids, **si** les deux pentes mesurent la même chose.
+
+*À la main.* Les deux fermes du chapitre 2 : $S_D=4$, $b_D=1$ ; $S_E=13{,}5$, $b_E=2{,}33$. Prenons $\theta=0{,}5$. Le poids de « entre » devient $0{,}25\times13{,}5=3{,}375$. $\hat\beta_A=\frac{4\times1+3{,}375\times2{,}33}{7{,}375}=1{,}61$, entre 1 (fixes) et $2{,}03$ (ordinaire).
+
+**Estimer les variances.** Le reste de la régression « dans » donne $\hat\sigma^2$. Celui de la régression sur les $J$ moyennes a pour variance $\tau^2+\frac{\sigma^2}T$. On soustrait [@swamyarora1972] :
+$$\hat\tau^2=\hat\sigma^2_{\text{entre}}-\frac{\hat\sigma^2}T,\quad\text{ou 0 si le résultat est négatif}.$$
+Le chapitre 4 fera mieux, par le maximum de vraisemblance.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+p <- read.csv("donnees/salaires_panel.csv"); p <- p[order(p$id, p$annee), ]
+id <- p$id; J <- 595; T <- 7; moy <- function(z) ave(z, id)
+annees <- sapply(1977:1982, function(a) 1 * (p$annee == a)); colnames(annees) <- 1977:1982
+change <- cbind(exper2 = p$exper^2 / 100, as.matrix(p[c("semaines", "marie", "ouvrier",
+                "syndicat")]))
+constant <- cbind(exper0 = p$exper - (p$annee - 1976), etudes = p$etudes, femme = p$femme)
+moindres <- function(X, y) { y <- as.numeric(y); A <- solve(crossprod(X))
+  b <- drop(A %*% crossprod(X, y)); list(b = b, A = A, u = drop(y - X %*% b)) }
+Xd <- cbind(change, annees); X <- cbind(cste = 1, Xd, constant)
+
+fixe <- moindres(apply(Xd, 2, function(z) z - moy(z)), p$lsal - moy(p$lsal))
+s2 <- sum(fixe$u^2) / (J * T - J - ncol(Xd))
+Xm <- apply(cbind(1, change, constant), 2, function(z) tapply(z, id, mean))
+entre <- moindres(Xm, tapply(p$lsal, id, mean))
+tau2 <- max(0, sum(entre$u^2) / (J - ncol(Xm)) - s2 / T)
+theta <- 1 - sqrt(s2 / (s2 + T * tau2))
+round(c(sigma2 = s2, tau2 = tau2, part_individuelle = tau2 / (tau2 + s2), theta = theta), 3)
+
+partiel <- function(th) { Z <- apply(X, 2, function(z) z - th * moy(z))
+  m <- moindres(Z, p$lsal - th * moy(p$lsal)); S <- rowsum(Z * m$u, id)
+  cbind(m$b, sqrt(diag(m$A %*% crossprod(S) %*% m$A) * J / (J - 1))) }
+v <- c("syndicat", "marie", "ouvrier", "etudes", "femme")
+r <- cbind(partiel(0)[v, ], partiel(theta)[v, ], fixe$b[v])
+colnames(r) <- c("ordinaire", "(e.t.)", "aleatoires", "(e.t.)", "fixes"); round(r, 3)
+#>            sigma2              tau2 part_individuelle             theta
+#>             0.023             0.077             0.771             0.798
+#>          ordinaire (e.t.) aleatoires (e.t.)  fixes
+#> syndicat     0.121  0.025      0.047  0.020  0.030
+#> marie        0.082  0.044     -0.011  0.025 -0.031
+#> ouvrier     -0.161  0.029     -0.042  0.017 -0.020
+#> etudes       0.060  0.006      0.070  0.005     NA
+#> femme       -0.365  0.050     -0.449  0.041     NA
+```
+
+L'identité de la personne explique 77 % de ce que le modèle ne voit pas. Avec $\theta=0{,}80$, les effets du syndicat, du mariage et du métier sont proches des effets fixes. Et le diplôme parle : 7 % de salaire en plus par année d'études. Reste à savoir si l'on peut le croire.
+
+Quand $\tau^2=0$, tout cela est inutile. Le **test de Breusch et Pagan** le vérifie à partir des restes $\hat u_{it}$ de la régression ordinaire : si $\tau^2=0$,
+$$LM=\frac{JT}{2(T-1)}\left(\frac{\sum_i\big(\sum_t\hat u_{it}\big)^2}{\sum_{i,t}\hat u_{it}^2}-1\right)^2$$
+suit à peu près une loi $\chi^2_1$ *(admis)*. En pratique, on rejette presque toujours.
+
+## Le pari est-il perdu ? {#sec-hausman3}
+
+On a deux estimateurs. Les effets fixes sont **sûrs** : ils convergent, que le pari soit gagné ou non. Les effets aléatoires sont **précis**, mais faux si le pari est perdu. S'ils sont proches, tout va bien. S'ils sont loin, c'est le pari qui est en cause. Mais loin, c'est combien ?
+
+::: {#thm-hausman3}
+## Le test de Hausman
+
+Soit $\hat\beta_A$ le meilleur estimateur dans le modèle à effets aléatoires, et $\hat\beta_D$ un autre estimateur linéaire sans biais. Alors
+$$\mathrm{Cov}(\hat\beta_D-\hat\beta_A)=\mathrm{Cov}(\hat\beta_D)-\mathrm{Cov}(\hat\beta_A).$$
+Donc, sous l'hypothèse des effets aléatoires et pour un grand nombre d'individus, avec $q=\hat\beta_D-\hat\beta_A$ pour $K$ variables qui changent dans le temps,
+$$H=q'\big(\widehat{\mathrm{Cov}}(\hat\beta_D)-\widehat{\mathrm{Cov}}(\hat\beta_A)\big)^{-1}q\ \approx\ \chi^2_K.$$
+:::
+
+::: {.proof}
+Une variable suffit. Pour tout nombre $a$, $\hat\beta_A+a\,q$ est linéaire et sans biais. Sa variance, $\mathrm{Var}(\hat\beta_A)+2a\,\mathrm{Cov}(\hat\beta_A,q)+a^2\mathrm{Var}(q)$, est minimale en $a=0$, puisque $\hat\beta_A$ est le meilleur. Sa dérivée en 0 est donc nulle : $\mathrm{Cov}(\hat\beta_A,q)=0$. Alors $\hat\beta_D=\hat\beta_A+q$ est une somme de deux termes non corrélés, et $\mathrm{Var}(\hat\beta_D)=\mathrm{Var}(\hat\beta_A)+\mathrm{Var}(q)$. Avec plusieurs variables, on applique ce raisonnement à chaque combinaison.
+:::
+
+L'idée est belle : un estimateur optimal n'est corrélé à aucune « erreur » que l'on pourrait lui ajouter. Sinon, on s'en servirait pour l'améliorer.
+
+*À la main.* Le syndicat. $\hat\beta_D=0{,}0298$, d'erreur type habituelle $0{,}0149$ ; $\hat\beta_A=0{,}0473$, d'erreur type $0{,}0132$. $q=-0{,}0175$, de variance $0{,}000222-0{,}000174=0{,}000048$, soit une erreur type de $0{,}0069$. Le rapport vaut $-2{,}5$ : écart trop grand pour le hasard. Pour les cinq variables ensemble, $H=46$ : le pari est perdu.
+
+**Trois limites.**
+
+1. Le test suppose les $e_{it}$ indépendants. S'ils ne le sont pas, la formule est fausse, et la « variance » peut même être négative. La version de Mundlak, plus bas, n'a pas ce défaut.
+2. Ne pas rejeter n'est pas prouver. Avec peu de données, les effets fixes sont si imprécis que tout est « proche ».
+3. Choisir sa méthode après le test, puis calculer les marges comme si l'on n'avait rien choisi, est une tricherie involontaire.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+J, T, essais = 100, 5, 4000
+
+def une_fois(g):
+    a = rng.normal(size=(J, 1)); c = g * a + rng.normal(size=(J, 1))   # g : lien
+    x = 0.7 * a + rng.normal(size=(J, T)); y = x + c + rng.normal(size=(J, T))   # beta = 1
+    xm, ym = x.mean(1), y.mean(1); xd, yd = x - xm[:, None], y - ym[:, None]
+    SD = (xd ** 2).sum(); bD = (xd * yd).sum() / SD
+    s2 = ((yd - bD * xd) ** 2).sum() / (J * T - J - 1)
+    xc = xm - xm.mean(); bE = (xc * ym).sum() / (xc ** 2).sum()
+    v = ((ym - ym.mean() - bE * xc) ** 2).sum() / (J - 2)               # tau2 + sigma2 / T
+    VD, VE = s2 / SD, max(v, s2 / T) / (xc ** 2).sum()
+    VA = 1 / (1 / VD + 1 / VE); bA = VA * (bD / VD + bE / VE)
+    rejet = (bD - bA) ** 2 / (VD - VA) > 3.84
+    b, V = (bD, VD) if rejet else (bA, VA)   # choisir apres le test
+    hors = lambda b, V: abs(b - 1) > 1.96 * np.sqrt(V)
+    return bA - 1, rejet, hors(bD, VD), hors(bA, VA), hors(b, V)
+
+print("lien | biais aleat. | Hausman rejette | erreurs (%) : fixes  aleat.  apres test")
+for g in (0, 0.1, 0.2, 0.3, 0.5, 1):
+    m = np.mean([une_fois(g) for _ in range(essais)], 0)
+    print(f"{g:4.1f} |    {m[0]:6.3f}   |      {100 * m[1]:3.0f} %      |"
+          f"               {100 * m[2]:4.1f}   {100 * m[3]:4.1f}   {100 * m[4]:4.1f}")
+#> lien | biais aleat. | Hausman rejette | erreurs (%) : fixes  aleat.  apres test
+#>  0.0 |    -0.001   |        5 %      |                4.7    4.6    4.8
+#>  0.1 |     0.013   |       12 %      |                5.0    6.3    6.2
+#>  0.2 |     0.024   |       30 %      |                5.3    8.6    7.6
+#>  0.3 |     0.037   |       55 %      |                5.1   12.1    8.2
+#>  0.5 |     0.061   |       93 %      |                4.7   25.0    5.5
+#>  1.0 |     0.108   |      100 %      |                5.1   60.6    5.1
+```
+
+Les trois dernières colonnes devraient valoir 5. Les effets fixes tiennent toujours. Les effets aléatoires se trompent de plus en plus à mesure que le lien grandit. Regardez les lignes $0{,}2$ et $0{,}3$ : le test ne voit souvent rien, et « choisir après le test » se trompe **jusqu'à 8 fois sur 100**, au lieu de 5. Le danger n'est pas le grand lien, que le test détecte, mais le petit.
+
+## Le pont de Mundlak {#sec-mundlak3}
+
+Si $c_i$ est lié à $x$, disons-le dans le modèle. L'invisible d'une personne est lié à ses caractéristiques **moyennes** :
+$$c_i=\bar x_i'\gamma+a_i,\qquad\mathbb E(a_i\mid x_i)=0.$$
+On remplace, et l'on obtient un modèle à effets aléatoires ordinaire, avec des variables en plus :
+$$y_{it}=x_{it}'\beta+\bar x_i'\gamma+z_i'\delta+a_i+e_{it},$$
+où $z_i$ regroupe les variables constantes.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#thm-mundlak3}
+## Mundlak (1978)
+
+Dans un panel équilibré, quand on ajoute les moyennes $\bar x_i$ :
+
+1. le coefficient de $x_{it}$ est **exactement** l'estimateur à effets fixes, quel que soit $\theta$ ;
+2. avec une seule variable et sans $z$, le coefficient de $\bar x_i$ est $b_E-b_D$ ;
+3. tester $\gamma=0$, c'est tester le pari.
+:::
+
+::: {.proof}
+1\. Les variables $x_{it}-\theta\bar x_i$ et $(1-\theta)\bar x_i$ engendrent le même espace que $x_{it}-\bar x_i$ et $\bar x_i$. Le coefficient de $x_{it}$ est celui de $x_{it}-\bar x_i$ dans cette nouvelle écriture. Or $x_{it}-\bar x_i$ est de somme nulle pour chaque personne : elle est orthogonale à toute variable constante dans le temps, dont $\bar x_i$, $z_i$ et la constante. Son coefficient est donc celui de la régression sur elle seule : $\hat\beta_D$.
+
+2\. $y=\beta x_{it}+\gamma\bar x_i=\beta(x_{it}-\bar x_i)+(\beta+\gamma)\bar x_i$. Le coefficient de $\bar x_i$ dans la seconde écriture est la pente entre, $b_E$.
+
+3\. Si $\gamma=0$, les deux pentes sont les mêmes, et $c_i$ n'est pas lié à $\bar x_i$.
+:::
+
+On a tout à la fois : les coefficients des effets fixes pour ce qui change, une réponse pour ce qui ne change pas, et un test que l'on peut faire avec des erreurs types par grappes. Le débat entre les deux camps portait sur une variable oubliée.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+p <- read.csv("donnees/salaires_panel.csv"); p <- p[order(p$id, p$annee), ]
+id <- p$id; J <- 595; moy <- function(z) ave(z, id); theta <- 0.798
+annees <- sapply(1977:1982, function(a) 1 * (p$annee == a))
+x <- cbind(exper2 = p$exper^2 / 100,
+           as.matrix(p[c("semaines", "marie", "ouvrier", "syndicat")]))
+m <- apply(x, 2, moy); colnames(m) <- paste0("moy_", colnames(x))
+X <- cbind(cste = 1, x, annees, exper0 = p$exper - (p$annee - 1976), etudes = p$etudes,
+           femme = p$femme, m)
+Z <- apply(X, 2, function(z) z - theta * moy(z)); y <- p$lsal - theta * moy(p$lsal)
+A <- solve(crossprod(Z)); b <- drop(A %*% crossprod(Z, y)); u <- drop(y - Z %*% b)
+V <- A %*% crossprod(rowsum(Z * u, id)) %*% A * J / (J - 1)       # grappes par personne
+v <- c("syndicat", "marie", "ouvrier", "etudes", "femme", colnames(m))
+round(cbind(estimation = b, erreur_type = sqrt(diag(V)), t = b / sqrt(diag(V)))[v, ], 3)
+g <- colnames(m); W <- drop(b[g] %*% solve(V[g, g]) %*% b[g])
+c(test_des_moyennes = round(W, 1), degres = length(g))
+signif(pchisq(W, length(g), lower.tail = FALSE), 1)                  # valeur-p
+#>              estimation erreur_type      t
+#> syndicat          0.030       0.025  1.197
+#> marie            -0.031       0.027 -1.159
+#> ouvrier          -0.020       0.019 -1.040
+#> etudes            0.057       0.006  9.419
+#> femme            -0.330       0.056 -5.865
+#> moy_exper2       -0.014       0.014 -1.024
+#> moy_semaines      0.012       0.004  2.989
+#> moy_marie         0.140       0.058  2.406
+#> moy_ouvrier      -0.182       0.040 -4.503
+#> moy_syndicat      0.128       0.039  3.270
+#> test_des_moyennes            degres
+#>              36.4               5.0
+#> [1] 8e-07
+```
+
+Les trois premières lignes sont celles des effets fixes, au millième près. Le test rejette le pari, même avec des grappes. Et le rendement du diplôme passe de $0{,}070$ à $0{,}057$ : une partie de ce qu'on lui attribuait venait du métier **habituel** de la personne.
+
+::: {.attention titre="ce que Mundlak ne règle pas"}
+Le coefficient $0{,}057$ n'est pas pour autant un effet causal. Les moyennes ajoutées décrivent le syndicat, le métier, le mariage ; elles ne mesurent pas le talent ni la famille. S'ils jouent sur le diplôme **et** sur le salaire, le biais reste entier. Le pari n'est levé que pour les variables qui **changent**. Pour les autres, il est seulement devenu moins risqué.
+:::
+
+**Hausman et Taylor** vont plus loin. Supposons que l'on connaisse une variable qui change, et qui ne soit **pas** liée à $c_i$. Ses variations donnent son propre effet ; sa **moyenne** peut alors servir d'instrument pour le diplôme. C'est ingénieux, mais il faut croire à la variable choisie. L'exercice complémentaire [-@exr-ht3] en donne le calcul.
+
+## Choisir {#sec-choisir3}
+
+Ne demandez pas « fixes ou aléatoires ? ». Demandez : **quelle comparaison répond à ma question ?**
+
+- L'effet d'un **changement** chez une même personne : les effets fixes, ou Mundlak, qui donne le même nombre.
+- L'effet d'un caractère **constant** : effets aléatoires avec les moyennes, en discutant le pari.
+- Une expérience où $x$ est **tiré au sort** : effets aléatoires, sans remords.
+- **Prévoir** pour un individu nouveau : effets aléatoires. Un effet fixe n'existe que pour ceux que l'on a déjà vus.
+
+::: {.application titre="apprendre de chacun et de tous"}
+**En intelligence artificielle.** Un modèle par client apprend trop peu ; un modèle unique ignore les différences. L'**apprentissage multitâche** partage une partie des paramètres [@caruana1997]. $\theta$ est le plus simple des réglages de partage : 0, tout le monde pareil ; 1, chacun pour soi. L'astuce de Mundlak y est courante aussi : donner au réseau, en plus de la valeur du jour, la moyenne du client.
+
+**En économétrie.** Publiez le modèle avec moyennes, et le test par grappes. Le lecteur voit d'un coup la pente dans, la pente entre et leur différence [@belljones2015].
+
+**En Algérie.** Quel est l'effet de la distance à un port, ou de l'altitude, sur l'emploi des wilayas ? Ces variables ne changent pas : aucun effet fixe ne répondra. On peut utiliser des effets aléatoires avec les moyennes des autres variables. Mais avec une cinquantaine de wilayas, ce sont cinquante points, quel que soit le nombre d'années.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| | Ordinaire | Aléatoires | Fixes | Mundlak |
+|:--|:-:|:-:|:-:|:-:|
+| moyenne soustraite | aucune | $\theta\bar x_i$ | $\bar x_i$ | $\theta\bar x_i$, et $\bar x_i$ ajoutée |
+| poids de « entre » | trop fort | juste | nul | séparé |
+| lien permis entre $c_i$ et $x_{it}$ | non | non | oui | oui, par $\bar x_i$ |
+| variable constante | oui | oui | non | oui, à discuter |
+| individu nouveau | oui | oui | non | oui |
+| erreurs types | grappes | grappes | grappes | grappes |
+
+: {tbl-colwidths="[28,16,17,14,25]"}
+
+::: {.retenir titre="six phrases"}
+**1.** Aléatoires : on parie que l'invisible n'est lié à rien. **2.** $\theta$ dit quelle part de la moyenne on efface. **3.** L'estimateur mélange les pentes dans et entre, selon leur précision. **4.** Hausman : l'écart entre le sûr et le précis juge le pari. **5.** Ne pas rejeter n'est pas prouver. **6.** Ajouter les moyennes donne les effets fixes, et davantage.
+:::
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+::: {#exr-theta3}
+## Le réglage
+
+On a $\sigma^2=4$ et $\tau^2=3$.
+
+1. Calculer $\theta$ pour $T=4$ et pour $T=15$.
+2. Une variable constante vaut 10 pour un individu. Que devient-elle après transformation, dans les deux cas ?
+3. Quelle est la limite de $\theta$ quand $T\to\infty$ ? Interpréter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-\sqrt{\frac4{16}}=0{,}5$ ; $1-\sqrt{\frac4{49}}=0{,}71$.
+2. 5, puis $2{,}9$.
+3. 1 : avec beaucoup de dates, chaque individu se suffit à lui-même, et les effets aléatoires rejoignent les effets fixes.
+
+Le débat est donc surtout important pour les panels courts.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-melange3}
+## Trois pentes
+
+Les deux entreprises de l'exercice [-@exr-entreprises2] : $S_D=10$, $b_D=1{,}2$, $S_E=73{,}5$, $b_E=-1{,}29$.
+
+1. Calculer la pente ordinaire.
+2. Calculer la pente à effets aléatoires pour $\theta=0{,}8$.
+3. Laquelle publier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{12-94{,}5}{83{,}5}=-0{,}99$.
+2. $(1-\theta)^2S_E=2{,}94$ ; $\frac{12-3{,}78}{12{,}94}=0{,}64$.
+3. Les pentes dans et entre ont des signes opposés : elles ne mesurent pas la même chose. Aucun mélange n'a de sens. On publie les deux, séparément.
+
+Un mélange, même optimal, suppose que l'on mélange deux mesures du même objet.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-hausman3}
+## Un test de Hausman
+
+Effets fixes : $0{,}20$, erreur type $0{,}05$. Effets aléatoires : $0{,}28$, erreur type $0{,}03$.
+
+1. Calculer $H$ et conclure ($\chi^2_1$ : $3{,}84$).
+2. Un collègue calcule $\frac{0{,}08}{\sqrt{0{,}05^2+0{,}03^2}}$. Quelle est son erreur ?
+3. Avec des grappes, les erreurs types sont $0{,}06$ et $0{,}07$. Que devient le test ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}0064}{0{,}0025-0{,}0009}=4$ : on rejette, de justesse.
+2. Il traite les deux estimateurs comme indépendants. Ils viennent des mêmes données. Il trouve $1{,}37$ et ne rejette pas.
+3. La variance de la différence serait négative : la formule ne s'applique plus. Il faut le test des moyennes de Mundlak.
+
+La formule de Hausman exige que l'estimateur à effets aléatoires soit vraiment le meilleur.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bp3}
+## Y a-t-il des effets individuels ?
+
+100 ménages, 3 dates. Les restes de la régression ordinaire vérifient $\sum\hat u_{it}^2=400$ et $\sum_i\big(\sum_t\hat u_{it}\big)^2=900$.
+
+1. Calculer la statistique de Breusch et Pagan.
+2. Quelle valeur attend-on pour le rapport $\frac{900}{400}$ s'il n'y a pas d'effet individuel ? Et si les trois restes d'un ménage sont égaux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{300}{2\times2}\,(2{,}25-1)^2=117$ : on rejette sans hésiter.
+2. Environ 1 ; et $T=3$, car $(3u)^2=9u^2=3\times3u^2$.
+
+Le rapport mesure la ressemblance : ici, $\frac{2{,}25-1}{3-1}=0{,}62$ est à peu près la corrélation intra-ménage.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moyennes3}
+## Lire un modèle avec moyennes
+
+On estime la consommation des ménages : $\hat y_{it}=0{,}20\,x_{it}+0{,}50\,\bar x_i+\dots$, où $x$ est le revenu.
+
+1. Donner les pentes dans et entre.
+2. Le revenu d'un ménage augmente de 10 cette année seulement. De combien varie sa consommation prévue, si $\bar x_i$ change peu ?
+3. Un autre ménage gagne **toujours** 10 de plus. Quelle différence de consommation ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}20$ et $0{,}70$.
+2. D'environ 2.
+3. 7.
+
+C'est l'idée du **revenu permanent** : on consomme selon son revenu habituel, et l'on lisse les surprises.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-p203}
+## « $p=0{,}20$ »
+
+« Le test de Hausman donne $p=0{,}20$. L'hypothèse des effets aléatoires est donc vérifiée, et nous l'utilisons. » L'étude porte sur 22 pays et 5 dates.
+
+1. Quelle est l'erreur de logique ?
+2. Pourquoi est-elle grave ici ?
+3. Que proposer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Ne pas rejeter n'est pas vérifier.
+2. Avec 22 pays, les effets fixes sont très imprécis : le test a peu de chances de voir un lien réel.
+3. Donner les deux estimations avec leurs intervalles, et le modèle avec moyennes. Puis discuter : est-il crédible que l'invisible d'un pays ne soit lié à rien ?
+
+La réponse est rarement oui.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tirage3}
+## « Nous avons toutes les wilayas »
+
+« Les effets aléatoires supposent un tirage au sort. Comme nous avons toutes les wilayas, nous devons prendre des effets fixes. »
+
+1. La conclusion est peut-être bonne. La raison l'est-elle ?
+2. Quelle est la vraie question ?
+3. Donner un cas où toutes les unités sont observées et où les effets aléatoires conviennent.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Que la liste soit complète ne dit rien du lien entre $c_i$ et $x$.
+2. Ce que l'on ne voit pas d'une wilaya est-il lié aux variables étudiées ?
+3. Un programme est attribué par tirage au sort entre toutes les wilayas : le lien est impossible.
+
+Le mot « aléatoire » décrit un modèle, pas un plan de sondage.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-talent3}
+## Le rendement du diplôme
+
+Un journal reprend le résultat du chapitre : « Une année d'études augmente le salaire de $5{,}7\,\%$, même en tenant compte de tout ce qui ne se voit pas. »
+
+1. Qu'est-ce qui est faux ?
+2. Dans quel sens le talent biaiserait-il ce nombre ?
+3. Réécrire la phrase.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. « Tout ce qui ne se voit pas » : le modèle ne le fait que pour les variables qui changent.
+2. Si les plus doués étudient plus longtemps et gagnent plus, à diplôme égal, le nombre est trop grand. L'erreur de mesure sur le diplôme joue en sens contraire.
+3. « Parmi ces salariés, à métier, expérience et sexe comparables, une année d'études de plus va avec un salaire supérieur d'environ $5{,}7\,\%$. »
+
+« Va avec » est moins vendeur que « augmente ». C'est ce que l'on sait.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-inverse3] | Algèbre | L'inverse de $\Omega$ |
+| [-@exr-unevariable3] | Moyenne pondérée | Hausman compare deux pentes |
+| [-@exr-constante3] | Variance | Plus de dates n'aide pas une variable constante |
+| [-@exr-biais3] | Limites | Le biais des effets aléatoires quand $T$ grandit |
+| [-@exr-ht3] | Instruments | Hausman et Taylor avec deux variables |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-inverse3}
+## Inverser $\Omega$
+
+$\Omega=\sigma^2I+\tau^2\mathbf 1\mathbf 1'$, de taille $T$.
+
+1. Vérifier que $\Omega^{-1}=\frac1{\sigma^2}\left(I-\frac{\tau^2}{\sigma^2+T\tau^2}\mathbf 1\mathbf 1'\right)$.
+2. Calculer le déterminant de $\Omega$.
+3. À quoi servira-t-il au chapitre 4 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. En multipliant, et avec $\mathbf 1'\mathbf 1=T$, le coefficient de $\mathbf 1\mathbf 1'$ est $\frac1{\sigma^2}\left(\tau^2-\frac{\tau^2(\sigma^2+T\tau^2)}{\sigma^2+T\tau^2}\right)=0$.
+2. Les valeurs propres sont $\sigma^2$, répétée $T-1$ fois, et $\sigma^2+T\tau^2$ : $\sigma^{2(T-1)}(\sigma^2+T\tau^2)$.
+3. Il figure dans la densité normale de $(y_{i1},\dots,y_{iT})$, donc dans la vraisemblance.
+
+Une matrice $T\times T$ s'inverse ici sans aucun calcul numérique.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-unevariable3}
+## Hausman, avec une variable
+
+On note $w$ le poids de $b_E$ dans $\hat\beta_A$. On suppose $\sigma^2$ et $\tau^2$ connus.
+
+1. Montrer que $b_D-\hat\beta_A=w\,(b_D-b_E)$, avec $w=\frac{V_D}{V_D+V_E}$.
+2. Montrer que $V_D-V_A=\frac{V_D^2}{V_D+V_E}$.
+3. En déduire $H=\frac{(b_D-b_E)^2}{V_D+V_E}$. Interpréter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\hat\beta_A=(1-w)b_D+w\,b_E$, et $w=\frac{1/V_E}{1/V_D+1/V_E}$.
+2. $V_A=\frac{V_DV_E}{V_D+V_E}$.
+3. On divise. C'est le test usuel d'égalité de deux pentes indépendantes : dans et entre.
+
+Hausman et Mundlak posent donc la même question.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-constante3}
+## Combien de dates pour le diplôme ?
+
+$z_i$ est constante dans le temps. On régresse $y_{it}$ sur une constante et $z_i$, avec effets aléatoires.
+
+1. Montrer que l'on obtient la régression de $\bar y_i$ sur $z_i$, et que $\mathrm{Var}(\hat\delta)=\frac{\tau^2+\sigma^2/T}{\sum(z_i-\bar z)^2}$.
+2. Avec $\tau^2=0{,}077$ et $\sigma^2=0{,}023$, comparer $T=1$, $T=7$ et $T=\infty$.
+3. Que conseiller à un institut qui veut mesurer le rendement du diplôme ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La partie « dans » de $z$ est nulle : seules comptent les moyennes.
+2. Numérateurs : $0{,}100$ ; $0{,}080$ ; $0{,}077$. Sept ans d'enquête ne gagnent que 20 % sur la variance.
+3. Interroger plus de personnes, et non les mêmes plus longtemps.
+
+Au chapitre 1, c'était la règle « plus de groupes ». Un panel sert à étudier ce qui change.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-biais3}
+## Le biais s'efface avec le temps
+
+Le pari est perdu : $b_D\to\beta$ et $b_E\to\beta+\kappa$. On fait tendre $J$ vers l'infini. On pose $r=\frac{S_E}{S_D}$, supposé stable.
+
+1. Montrer que $\hat\beta_A\to\beta+\kappa\,\frac{(1-\theta)^2r}{1+(1-\theta)^2r}$.
+2. Que devient ce biais quand $T$ grandit ?
+3. Avec $r=1$, $\kappa=0{,}5$, $\sigma^2=\tau^2$, le calculer pour $T=4$ et $T=24$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est la [proposition @prp-melange3], divisée par $S_D$.
+2. $(1-\theta)^2=\frac{\sigma^2}{\sigma^2+T\tau^2}\to0$ : il disparaît.
+3. $(1-\theta)^2=\frac15$ : biais $0{,}5\times\frac{0{,}2}{1{,}2}=0{,}083$. Puis $\frac1{25}$ : $0{,}5\times\frac{0{,}04}{1{,}04}=0{,}019$.
+
+Un biais de $0{,}083$ n'est pas négligeable, mais bien moindre que celui des moindres carrés ordinaires, $0{,}25$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ht3}
+## Hausman et Taylor
+
+$y_{it}=\beta x_{it}+\delta z_i+c_i+e_{it}$. $z_i$ (diplôme) est lié à $c_i$, mais $x_{it}$ ne l'est pas, et $\bar x_i$ est corrélé à $z_i$.
+
+1. Comment estimer $\beta$ sans rien supposer sur $c_i$ ?
+2. On pose $r_i=\bar y_i-\hat\beta_D\bar x_i$. Montrer que $\hat\delta=\frac{\mathrm{Cov}(\bar x_i,r_i)}{\mathrm{Cov}(\bar x_i,z_i)}$ converge vers $\delta$.
+3. Quelle hypothèse remplace le pari ? Est-elle plus facile à croire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par les effets fixes.
+2. $r_i\approx\delta z_i+c_i+\bar e_i$, et $\bar x_i$ n'est corrélé ni à $c_i$, ni à $\bar e_i$. La covariance avec $\bar x_i$ ne garde que $\delta\,\mathrm{Cov}(\bar x_i,z_i)$.
+3. On suppose $x$ non lié à $c_i$, au lieu de tout supposer non lié. Cela dépend de la variable : l'âge, peut-être ; le métier, non.
+
+La variable joue deux rôles : ses variations donnent $\beta$, sa moyenne sert d'instrument.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Les effets aléatoires supposent que $c_i$ n'est pas lié à $x$.
+2. $\theta=0$ redonne les effets fixes.
+3. Les effets aléatoires peuvent estimer l'effet d'une variable constante.
+4. Si le test de Hausman ne rejette pas, le pari est démontré.
+5. En ajoutant les moyennes $\bar x_i$, on retrouve les coefficients des effets fixes.
+6. La formule de Hausman reste valable avec des erreurs types par grappes.
+7. Quand $T$ est grand, les deux méthodes se rapprochent.
+8. Doubler le nombre de dates double la précision sur l'effet du diplôme.
+
+**Corrigé.** 1. Vrai. 2. Faux : la régression ordinaire. 3. Vrai. 4. Faux : absence de preuve. 5. Vrai. 6. Faux : elle exige le meilleur estimateur. 7. Vrai. 8. Faux : il faut des personnes.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Panel à 4 dates, $\sigma^2=1$, $\tau^2=2$. $S_D=60$, $b_D=0{,}5$ ; $S_E=90$, $b_E=0{,}9$.
+
+1. Calculer $\theta$. (4 points)
+2. Calculer les pentes ordinaire et à effets aléatoires. (8 points)
+3. Calculer $H=\frac{(b_D-b_E)^2}{V_D+V_E}$. Conclure, puis nuancer. (8 points)
+
+**Corrigé.** 1. $1-\sqrt{\frac19}=0{,}67$. 2. $\frac{30+81}{150}=0{,}74$ ; le poids de « entre » est $\frac{90}9=10$, d'où $\frac{30+9}{70}=0{,}56$. 3. $V_D=\frac1{60}=0{,}017$, $V_E=\frac9{90}=0{,}1$ ; $H=\frac{0{,}16}{0{,}117}=1{,}4$ : on ne rejette pas. Mais $b_E$ vaut presque le double de $b_D$ : le test manque de puissance, surtout parce que $b_E$ est imprécis.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que les moindres carrés généralisés reviennent à soustraire $\theta\bar x_i$. (4 points)
+2. Démontrer que l'ajout des moyennes redonne les effets fixes. (4 points)
+
+**Exercice 2 (6 points).** On étudie la productivité de 300 entreprises pendant 6 ans. $\sigma^2=0{,}02$ et $\tau^2=0{,}08$.
+
+1. Calculer $\theta$ et la corrélation entre deux années d'une même entreprise. (3 points)
+2. La dépense de recherche a une pente dans de $0{,}03$ et une pente entre de $0{,}12$. Donner deux lectures de l'écart. (3 points)
+
+**Exercice 3 (6 points).** Quelle méthode, et pourquoi ? (2 points par question)
+
+1. L'effet d'une prime distribuée au hasard à des salariés suivis 12 mois.
+2. L'effet de l'arrivée d'un enfant sur le salaire.
+3. L'effet de la région de naissance sur le salaire.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-theta3] et [théorème @thm-mundlak3].
+
+*Exercice 2.* 1. $1-\sqrt{\frac{0{,}02}{0{,}50}}=0{,}80$ ; $\rho=0{,}8$. 2. Les bonnes entreprises font plus de recherche (biais de la pente entre) ; ou la recherche porte ses fruits lentement, et une hausse d'une seule année ne se voit pas encore (la pente dans est trop faible). La mesure annuelle bruitée joue dans le même sens.
+
+*Exercice 3.* 1. Effets aléatoires : le tirage garantit le pari ; on gagne en précision. 2. Effets fixes, ou moyennes de Mundlak : ceux qui ont des enfants diffèrent des autres. Avec des effets de date, et en regardant l'évolution avant la naissance. 3. Effets aléatoires avec moyennes : la variable est constante. Dire que l'écart n'est pas forcément causal.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : 171 rizières {.unnumbered}
+
+Indonésie, 171 fermes, 6 saisons [@plm_r]. On veut une **fonction de production** : le logarithme de la récolte, en fonction de ceux de la surface, des semences et du travail. La somme des trois coefficients mesure les **rendements d'échelle** : à 1, doubler tous les facteurs double la récolte. C'est la question même de Mundlak en 1961.
+
+1. Que contient $c_i$, pour une ferme ? Pourquoi serait-il lié à la surface ou au travail ?
+2. Dans quel sens cela biaise-t-il la somme des coefficients ?
+3. Estimer par les quatre méthodes. Que valent $\theta$ et la part individuelle de la variance ? Comparer aux salaires.
+4. Comparer les rendements d'échelle.
+5. Faire le test des moyennes, avec des grappes. Conclure.
+6. Aucune des trois moyennes n'est significative seule. Comment le test peut-il rejeter ?
+7. Quelle autre raison que le talent peut faire baisser la somme avec des effets fixes ?
+8. Un ministre demande : « faut-il regrouper les fermes ? » Que répondre avec ces données ?
+
+**Corrigé.**
+
+1. La qualité de la terre, l'eau, le savoir-faire. Un bon fermier peut louer plus de terre et embaucher davantage.
+2. Vers le haut : on crédite les facteurs du talent.
+3. Voir le programme. $\theta=0{,}35$ seulement, et 18 % de la variance vient de la ferme, contre 77 % pour les salaires. Les saisons et les accidents dominent.
+4. $1{,}01$ en ordinaire, $0{,}99$ en aléatoire, $0{,}93$ avec des effets fixes. L'écart va dans le sens annoncé, mais il est petit.
+5. Le test donne $11{,}6$ ($p=0{,}009$) : le pari est perdu. Mais il coûte peu ici : les effets fixes n'ôtent que $0{,}06$ à la somme.
+6. Les trois moyennes sont très corrélées : une grande ferme utilise plus de tout. On ne sait pas laquelle compte, mais on sait qu'ensemble elles comptent. Leur somme, $0{,}13$, est l'écart entre la ligne « entre » et la ligne « fixes ».
+7. L'erreur de mesure : semences et travail sont déclarés de mémoire, et les écarts d'une saison à l'autre sont en partie du bruit.
+8. Que les rendements d'échelle sont proches de 1, un peu au-dessous en suivant chaque ferme. Rien n'indique qu'une grande ferme produirait beaucoup plus par hectare **à facteurs proportionnels**. Le regroupement a d'autres effets, sur l'emploi, le crédit ou les machines, que ces données ne montrent pas.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/riz.csv"); id <- d$ferme; J <- 171; T <- 6
+moy <- function(z) ave(z, id)
+x <- log(as.matrix(d[c("surface", "semences", "travail")])); y <- log(d$recolte)
+saison <- sapply(2:6, function(s) 1 * (d$saison == s))
+moindres <- function(X, y) { y <- as.numeric(y); A <- solve(crossprod(X))
+  b <- drop(A %*% crossprod(X, y)); u <- drop(y - X %*% b); S <- NULL
+  if (nrow(X) > J) S <- A %*% crossprod(rowsum(X * u, id)) %*% A * J / (J - 1)
+  list(b = b, u = u, V = S) }
+X <- cbind(1, x, saison); m <- apply(x, 2, moy); colnames(m) <- paste0("moy_", colnames(x))
+partiel <- function(X, th)
+  moindres(apply(X, 2, function(z) z - th * moy(z)), y - th * moy(y))
+fixe <- partiel(X[, -1], 1); s2 <- sum(fixe$u^2) / (J * T - J - 8)
+entre <- moindres(cbind(1, m)[d$saison == 1, ], tapply(y, id, mean))
+tau2 <- max(0, sum(entre$u^2) / (J - 4) - s2 / T); th <- 1 - sqrt(s2 / (s2 + T * tau2))
+round(c(theta = th, part_ferme = tau2 / (tau2 + s2)), 2)
+v <- colnames(x)
+ord <- partiel(X, 0); ale <- partiel(X, th); mun <- partiel(cbind(X, m), th)
+r <- rbind(ordinaire = ord$b[v], aleatoires = ale$b[v], fixes = fixe$b[v],
+           entre = entre$b[2:4])
+round(cbind(r, somme = rowSums(r)), 2)
+# rendements d'echelle
+un <- function(M) c(somme = sum(M$b[v]), e.t. = sqrt(sum(M$V[v, v])))
+round(rbind(aleatoires = un(ale), fixes = un(fixe)), 3)
+g <- colnames(m); W <- drop(mun$b[g] %*% solve(mun$V[g, g]) %*% mun$b[g])
+round(cbind(moyenne = mun$b[g], t = mun$b[g] / sqrt(diag(mun$V)[g])), 2)
+round(c(test_des_moyennes = W, p = pchisq(W, 3, lower = FALSE)), 3)
+#>      theta part_ferme
+#>       0.35       0.18
+#>            surface semences travail somme
+#> ordinaire     0.58     0.21    0.23  1.01
+#> aleatoires    0.57     0.20    0.22  0.99
+#> fixes         0.54     0.18    0.21  0.93
+#> entre         0.55     0.23    0.28  1.06
+#>            somme  e.t.
+#> aleatoires 0.990 0.017
+#> fixes      0.932 0.025
+#>              moyenne    t
+#> moy_surface     0.01 0.08
+#> moy_semences    0.05 0.72
+#> moy_travail     0.07 1.06
+#> test_des_moyennes                 p
+#>            11.632             0.009
+```
