@@ -1,0 +1,744 @@
+# Tests de rang {#sec-rangs}
+
+Floride, vers 1970. Un avion s'approche d'un nuage prometteur. Un tirage au sort décide : l'équipage y répand de l'iodure d'argent, ou n'y met rien. Un radar mesure ensuite la pluie tombée de ce nuage. On recommence avec 52 nuages : 26 ensemencés, 26 témoins [@simpson1975].
+
+Peut-on faire pleuvoir ? La question vaut cher, de la Californie aux Hauts-Plateaux algériens.
+
+::: {#fig-nuages}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=44mm,xmin=-40,xmax=2900,ymin=.4,ymax=2.7,ytick={1,2},yticklabels={témoins,ensemencés},axis y line=none,xtick={0,500,1000,1500,2000,2500},xlabel={pluie tombée du nuage (en acres-pieds)}]
+\addplot[only marks,mark=*,mark size=1.8pt,bleu,opacity=.6]coordinates{(1202.6,1)(830.1,1)(372.4,1)(345.5,1)(321.2,1)(244.3,1)(163,1)(147.8,1)(95,1)(87,1)(81.2,1)(68.5,1)(47.3,1)(41.1,1)(36.6,1)(29,1)(28.6,1)(26.3,1)(26.1,1)(24.4,1)(21.7,1)(17.3,1)(11.5,1)(4.9,1)(4.9,1)(1,1)};
+\addplot[only marks,mark=*,mark size=1.8pt,orange2,opacity=.6]coordinates{(2745.6,2)(1697.8,2)(1656,2)(978,2)(703.4,2)(489.1,2)(430,2)(334.1,2)(302.8,2)(274.7,2)(274.7,2)(255,2)(242.5,2)(200.7,2)(198.6,2)(129.6,2)(119,2)(118.3,2)(115.3,2)(92.4,2)(40.6,2)(32.7,2)(31.4,2)(17.5,2)(7.7,2)(4.1,2)};
+\draw[bleu,line width=1.4pt](axis cs:164.6,.72)--(axis cs:164.6,1.28);
+\draw[orange2,line width=1.4pt](axis cs:442,1.72)--(axis cs:442,2.28);
+\node[anchor=west,font=\sffamily\footnotesize,text=bleu]at(axis cs:1330,1){témoins, moyenne 165};
+\node[anchor=west,font=\sffamily\footnotesize,text=orange2]at(axis cs:1800,2.42){ensemencés, moyenne 442};
+\end{axis}
+\end{tikzpicture}
+```
+
+Pluie de 52 nuages. Le trait vertical est la moyenne. Un acre-pied vaut environ 1 230 m³.
+:::
+
+Les nuages ensemencés donnent en moyenne **2,7 fois** plus d'eau. Et pourtant, le test de Student de Welch hésite : $p=0{,}054$.
+
+Faisons une expérience de pensée. Le nuage le plus généreux est un nuage ensemencé : 2 746. Supposons qu'il ait donné **dix fois plus**. L'ensemencement paraîtrait encore meilleur, n'est-ce pas ? Le test répond $p=0{,}25$. Plus de pluie, et **moins** de preuve !
+
+Voilà le problème. Une seule valeur énorme gonfle la moyenne, mais elle gonfle encore plus l'écart-type. Le chapitre 4 nous a prévenus : ces données n'ont rien de normal. Que faire ? Oublier les valeurs, et ne garder que leur **ordre**.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Ranger}\\oublier les valeurs};
+\node[b](s) at (0,0){\textbf{Deux groupes}\\Wilcoxon, Mann, Whitney};
+\node[b](r) at (5,0){\textbf{Des paires}\\les rangs signés};
+\node[b](m) at (5,-2.2){\textbf{Plusieurs groupes}\\Kruskal, Wallis, Friedman};
+\node[b](p) at (0,-2.2){\textbf{Le prix}\\presque rien};
+\node[b](t) at (-5,-2.2){\textbf{Le sens}\\ce que l'on teste vraiment};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Le dernier point évite les plus grosses erreurs.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="l'œuvre de gens pressés"}
+**1937.** Un jeune économiste, Milton Friedman, remplace les valeurs par des rangs pour éviter de supposer la normalité [@friedman1937]. Il aura le prix Nobel d'économie en 1976, pour tout autre chose.
+
+**1945.** Un chimiste, Frank Wilcoxon, publie quatre pages : un test pour deux groupes, un autre pour des paires [@wilcoxon1945].
+
+**1947.** Henry Mann et Donald Whitney retrouvent le premier test sous une autre forme, et l'étudient à fond [@mannwhitney1947].
+
+**1952.** William Kruskal et l'économiste Allen Wallis l'étendent à plusieurs groupes [@kruskalwallis1952].
+
+**1956.** Joseph Hodges et Erich Lehmann montrent que l'on perd très peu à utiliser les rangs, et que l'on peut gagner beaucoup [@hodgeslehmann1956].
+:::
+
+```{=latex}
+\begin{portrait}{chimiste, statisticien et déserteur imaginaire}{FW}{\textbf{Frank Wilcoxon}\\1892–1965\\[3pt]Glengarriff, Yonkers, Tallahassee}\tcblower
+```
+
+Ses parents, riches Américains en voyage de noces, louent un château en Irlande pour sa naissance. À seize ans, il s'engage sur un cargo. Le bateau reste au port ; on lui fait gratter de la peinture. Au bout d'une semaine, il s'enfuit. Persuadé d'être un déserteur, il se cache en Virginie-Occidentale, où il pompe du pétrole et soigne des arbres. Il devient enfin chimiste, et étudie les insecticides. Avec un ami, Jack Youden, il lit le livre de Fisher ; tous deux deviendront statisticiens. Il cherche des calculs **rapides**, faisables au laboratoire. Professeur à soixante-huit ans, il est adoré de ses étudiants, mais ne donne aucun point si le résultat numérique est faux [@eom_wilcoxon].
+
+**Dans ce chapitre.** Ses deux tests, nés d'un article de quatre pages.
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux groupes {#sec-deuxgroupes5}
+
+On observe $m$ valeurs dans le groupe A, $n$ dans le groupe B, et $N=m+n$. On range **toutes** les valeurs ensemble, de la plus petite (rang 1) à la plus grande (rang $N$). Les valeurs égales reçoivent leur rang moyen.
+
+::: {#def-wmw}
+## Statistiques de Wilcoxon et de Mann et Whitney
+
+- $W$ est la somme des rangs du groupe A.
+- $U$ est le nombre de couples (une valeur de A, une valeur de B) où A dépasse B. Une égalité compte $\frac12$.
+:::
+
+::: {#prp-wu}
+## C'est le même test
+
+$$U=W-\frac{m(m+1)}2.$$
+:::
+
+::: {.proof}
+Rangeons les valeurs de A : $a_1<\dots<a_m$. Le rang de $a_i$ est $i$ (les valeurs de A jusqu'à elle) plus le nombre de valeurs de B plus petites qu'elle. On somme : $W=\sum_ii+U$. Avec des rangs moyens, le calcul reste vrai.
+:::
+
+L'hypothèse nulle est : *les deux groupes ont la même loi*. Peu importe laquelle. Alors tous les partages des $N$ rangs entre A et B sont également probables : il y en a $\binom Nm$. La loi de $W$ ne dépend **pas** de la loi des données. C'est toute la force de la méthode.
+
+::: {#thm-wilcoxon}
+## Moyenne et variance
+
+Si les deux groupes ont la même loi continue,
+$$\mathbb E(U)=\frac{mn}2,\qquad\mathrm{Var}(U)=\frac{mn(N+1)}{12},$$
+et pour $m$ et $n$ grands, $U$ est à peu près normale. *(La normalité est admise.)*
+:::
+
+::: {.proof}
+$W$ est la somme de $m$ nombres tirés **sans remise** parmi $1,\dots,N$. La moyenne de ces nombres est $\frac{N+1}2$ et leur variance $\frac{N^2-1}{12}$. Donc $\mathbb E(W)=\frac{m(N+1)}2$, et $\mathbb E(U)=\frac{m(N+1)}2-\frac{m(m+1)}2=\frac{mn}2$. Pour un tirage sans remise,
+$$\mathrm{Var}(W)=m\,\frac{N^2-1}{12}\cdot\frac{N-m}{N-1}=\frac{mn(N+1)}{12}.$$
+$U$ et $W$ ne diffèrent que d'une constante.
+:::
+
+*À la main.* Deux méthodes de vente, quatre vendeurs chacune (données construites).
+
+| Ventes | 8 | 10 | 11 | 12 | 14 | 15 | 19 | 40 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| groupe | B | B | B | **A** | B | **A** | **A** | **A** |
+| rang | 1 | 2 | 3 | **4** | 5 | **6** | **7** | **8** |
+
+: {tbl-colwidths="[16,10,10,10,10,11,11,11,11]"}
+
+$W=4+6+7+8=25$ et $U=25-10=15$, sur 16 couples possibles. Il y a $\binom84=70$ partages. Un seul donne $U=16$, un seul donne $U=15$ : $\mathbb P(U\ge15)=\frac2{70}$, et $p=0{,}057$ dans les deux sens. Student, sur les mêmes données, donne $p=0{,}19$ : la valeur 40 le gêne.
+
+Remplacez 40 par 4 000. Les rangs ne changent pas. Rien ne change.
+
+### Une mesure de l'effet
+
+Une valeur p ne suffit pas. Deux nombres vont avec ce test.
+
+- $\hat\theta=\frac U{mn}$ : la probabilité qu'une valeur de A dépasse une valeur de B, si l'on prend un cas au hasard dans chaque groupe. Ici, $\frac{15}{16}$.
+- $\hat\Delta$, la médiane des $mn$ différences $a-b$. C'est l'estimateur de Hodges et Lehmann.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/nuages.csv")
+a <- d$pluie[d$nuage == "ensemence"]; b <- d$pluie[d$nuage == "temoin"]
+compare <- function(a, b) {
+  m <- length(a); n <- length(b); W <- sum(rank(c(a, b))[1:m]); U <- W - m * (m + 1) / 2
+  z <- (U - m * n / 2) / sqrt(m * n * (m + n + 1) / 12)
+  c(ecart_moyen = mean(a) - mean(b), p_Student = t.test(a, b)$p.value,
+    U = U, p_rangs = 2 * pnorm(-abs(z)), theta = U / (m * n),
+    ecart_HL = median(outer(a, b, "-"))) }
+a10 <- replace(a, which.max(a), 10 * max(a))
+r <- rbind("52 nuages" = compare(a, b), "le plus gros x 10" = compare(a10, b),
+           "en logarithmes" = compare(log(a), log(b))); round(r, 3)
+c(medianes = c(ensemences = median(a), temoins = median(b)))
+#>                   ecart_moyen p_Student   U p_rangs theta ecart_HL
+#> 52 nuages             277.396     0.054 473   0.013   0.7  107.700
+#> le plus gros x 10    1227.796     0.252 473   0.013   0.7  107.700
+#> en logarithmes          1.144     0.014 473   0.013   0.7    1.259
+#> medianes.ensemences    medianes.temoins
+#>               221.6                44.2
+```
+
+Le test de rang trouve $p=0{,}013$, et la valeur multipliée par dix ne le trouble pas. Un nuage ensemencé donne plus de pluie qu'un témoin dans 70 % des cas. Prendre le **logarithme** réconcilie les deux méthodes : Student donne alors $p=0{,}014$. C'est logique, car l'ensemencement semble **multiplier** la pluie, par $e^{1{,}26}\approx3{,}5$, plutôt qu'en ajouter une quantité fixe. Les rangs, eux, n'ont pas besoin que l'on devine la bonne échelle.
+
+::: {.attention titre="et la suite de l'histoire ?"}
+Un seul essai ne suffit pas. Le même groupe a ensuite voulu augmenter la pluie sur toute une **région** de Floride. Une première phase semblait prometteuse. La seconde, dont l'analyse était fixée d'avance, ne l'a pas confirmée [@woodley1983]. L'effet de l'ensemencement reste discuté aujourd'hui.
+:::
+
+## Des paires {#sec-paires5}
+
+On observe $n$ différences $d_1,\dots,d_n$ : avant et après, mari et femme, modèle 1 et modèle 2 sur les mêmes données. Le test des signes ne garde que le signe. Wilcoxon garde aussi l'**ordre** des tailles.
+
+::: {#def-signes}
+## Rangs signés
+
+On écarte les différences nulles. On range les $|d_i|$. $W^+$ est la somme des rangs des différences positives, $W^-$ celle des négatives.
+:::
+
+::: {#thm-signes}
+## Loi sous l'hypothèse nulle
+
+Si les $d_i$ sont indépendantes, de loi continue et **symétrique** autour de 0, alors
+$$\mathbb E(W^+)=\frac{n(n+1)}4,\qquad\mathrm{Var}(W^+)=\frac{n(n+1)(2n+1)}{24}.$$
+:::
+
+::: {.proof}
+La symétrie rend les signes indépendants des tailles : le rang $r$ est positif avec probabilité $\frac12$. Donc $W^+=\sum_{r=1}^nr\,\varepsilon_r$, où les $\varepsilon_r$ valent 0 ou 1, à pile ou face. $\mathbb E(W^+)=\frac12\sum r$ et $\mathrm{Var}(W^+)=\frac14\sum r^2=\frac14\cdot\frac{n(n+1)(2n+1)}6$.
+:::
+
+*À la main.* Huit magasins changent leur vitrine. Variation des ventes : $+5$, $+3$, $-1$, $+8$, $+2$, $+12$, $-4$, $+6$.
+
+| $\lvert d\rvert$ | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 12 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| signe | **−** | + | + | **−** | + | + | + | + |
+| rang | **1** | 2 | 3 | **4** | 5 | 6 | 7 | 8 |
+
+: {tbl-colwidths="[16,10,10,10,10,11,11,11,11]"}
+
+$W^-=1+4=5$. Combien de choix de signes donnent 5 ou moins ? On compte les ensembles de rangs de somme 0, 1, 2, 3, 4, 5 : il y en a $1+1+1+2+2+3=10$, sur $2^8=256$. Donc $p=2\times\frac{10}{256}=0{,}078$. Le test des signes, lui, voit deux « moins » sur huit : $p=0{,}29$. Il ignore que les baisses sont les **plus petites**.
+
+## Plusieurs groupes {#sec-plusieurs}
+
+L'idée la plus simple est la bonne : faire l'analyse de la variance du chapitre 1, mais **sur les rangs**.
+
+::: {#thm-kruskal}
+## Kruskal et Wallis
+
+On range les $N$ observations de $k$ groupes. Soit $R_j$ la somme des rangs du groupe $j$, d'effectif $n_j$. Sans égalités,
+$$H=\frac{12}{N(N+1)}\sum_{j=1}^k\frac{R_j^2}{n_j}-3(N+1).$$
+Si tous les groupes ont la même loi continue, $H$ suit à peu près $\chi^2_{k-1}$. *(Admis.)*
+:::
+
+*À la main.* Trois agences, trois employés chacune. Rangs : A 1, 2, 4 ; B 3, 5, 7 ; C 6, 8, 9. Les sommes sont 7, 15, 23.
+$$H=\frac{12}{9\times10}\cdot\frac{49+225+529}3-30=5{,}69.$$
+Le seuil du khi-deux est $5{,}99$ : on ne rejetterait pas. Mais avec trois données par groupe, l'approximation est mauvaise. En comptant les 1 680 partages possibles, on trouve $p=0{,}029$ : on rejette. Pour de petits groupes, on compte ; on n'approche pas.
+
+### Avec des blocs : le test de Friedman
+
+Reprenons les trois rations et les quatre fermes du chapitre 2. On range **dans chaque ferme**. La ferme disparaît d'elle-même.
+
+| | Ferme 1 | Ferme 2 | Ferme 3 | Ferme 4 | Somme $R_j$ |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| ration A | 1 | 1 | 1 | 1 | 4 |
+| ration B | 2 | 2,5 | 2 | 2 | 8,5 |
+| ration C | 3 | 2,5 | 3 | 3 | 11,5 |
+
+: {tbl-colwidths="[20,16,16,16,16,16]"}
+
+Avec $b$ blocs et $k$ traitements,
+$$Q=\frac{12}{b\,k(k+1)}\sum_jR_j^2-3b(k+1)=\frac{12}{48}\times220{,}5-48=7{,}1.$$
+Le seuil $\chi^2_2$ est $5{,}99$ : on rejette, comme au chapitre 2, sans supposer aucune loi. (Le logiciel corrige l'égalité et donne $7{,}6$.)
+
+### Trois régions d'Algérie
+
+Le taux d'analphabétisme de 2008 dépend-il de la zone ? On range les 48 wilayas, on calcule $H$, puis on compare les zones deux à deux. Ces wilayas sont toute la population : on vérifie donc $p$ par permutation, comme au chapitre 3.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+w <- read.csv("donnees/wilayas_2008.csv")
+r <- rank(w$analphabetisme); N <- length(r)
+data.frame(wilayas = c(table(w$zone)),
+           mediane = tapply(w$analphabetisme, w$zone, median),
+           rang_moyen = round(tapply(r, w$zone, mean), 1))
+H <- function(r) (N - 1) * sum(tapply(r, w$zone, function(x)
+  length(x) * (mean(x) - mean(r))^2)) / sum((r - mean(r))^2)
+set.seed(1952); h <- replicate(10000, H(sample(r)))
+round(c(H = H(r), p_khi2 = pchisq(H(r), 2, lower.tail = FALSE),
+        p_permutation = mean(h >= H(r))), 4)
+z <- function(a, b) wilcox.test(w$analphabetisme[w$zone == a],
+                                w$analphabetisme[w$zone == b], exact = FALSE)$p.value
+signif(c(HP_Nord = z("Hauts-Plateaux", "Nord"), HP_Sud = z("Hauts-Plateaux", "Sud"),
+         Nord_Sud = z("Nord", "Sud")), 2)
+#>                wilayas mediane rang_moyen
+#> Hauts-Plateaux      14   27.85       36.1
+#> Nord                25   22.00       21.2
+#> Sud                  9   18.80       15.7
+#>             H        p_khi2 p_permutation
+#>       14.5424        0.0007        0.0005
+#>  HP_Nord   HP_Sud Nord_Sud
+#>   0.0012   0.0016   0.2700
+```
+
+En 2008, l'analphabétisme différait nettement selon la zone. Ce sont les Hauts-Plateaux qui se distinguent : la moitié de leurs wilayas dépassaient 27,8 %. Entre le Nord et le Sud, rien d'établi. On a fait trois comparaisons ; il faut donc exiger $0{,}05/3=0{,}017$ pour chacune. Les deux premières y résistent.
+
+```{=latex}
+\Needspace{15\baselineskip}
+```
+
+::: {.application titre="crédit, classifieurs et courbe ROC"}
+**En économie.** Les rangs conviennent aux revenus, aux patrimoines, aux dégâts, aux notes de satisfaction : des grandeurs très dissymétriques, ou sans unité.
+
+**En intelligence artificielle.** Un modèle donne un score de risque à chaque client. On note souvent sa qualité par l'**AUC**, l'aire sous la courbe ROC. C'est exactement $\hat\theta=\frac U{mn}$ : la probabilité qu'un mauvais payeur ait un score plus élevé qu'un bon. Un test inventé pour des insecticides juge aujourd'hui les algorithmes.
+
+Pour comparer deux algorithmes sur plusieurs jeux de données, on recommande les rangs signés ; pour en comparer davantage, le test de Friedman [@demsar2006].
+:::
+
+## Le prix des rangs {#sec-prix5}
+
+En oubliant les valeurs, on perd de l'information. Combien ?
+
+::: {#thm-efficacite}
+## Hodges et Lehmann, 1956
+
+Deux lois de même forme, décalées l'une par rapport à l'autre. Pour de grands échantillons, si le test de Student a besoin de 100 observations, le test de Wilcoxon a besoin, pour la même puissance, d'environ
+
+- $100\times\frac\pi3\approx105$ observations si la loi est normale ;
+- au **pire** $116$, quelle que soit la loi ;
+- et parfois beaucoup **moins** : 67 pour la loi de Laplace, aux queues plus épaisses.
+
+*(Admis.)*
+:::
+
+C'est une assurance à très bon marché : on paie 5 % quand tout va bien, et l'on gagne beaucoup quand tout va mal.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(1945); B = 20000
+
+def rejets(x, y):
+    """Pourcentage de rejets a 5 % : Welch, puis Wilcoxon (approximation normale)."""
+    n = x.shape[1]; w = stats.ttest_ind(x, y, axis=1, equal_var=False).pvalue
+    r = np.argsort(np.argsort(np.hstack([x, y]), axis=1), axis=1)[:, :n] + 1
+    m, k = n, y.shape[1]; u = r.sum(1) - m * (m + 1) / 2
+    z = (np.abs(u - m * k / 2) - 0.5) / np.sqrt(m * k * (m + k + 1) / 12)
+    return 100 * np.mean(w < .05), 100 * np.mean(2 * stats.norm.sf(z) < .05)
+
+n = 30; t = (B, n)
+print("puissance en %, 30 par groupe          Welch  Wilcoxon")
+for nom, tirage, ecart in [
+        ("normale, decalage 0.7       ", lambda: rng.normal(size=t), 0.7),
+        ("Laplace, decalage 0.9       ", lambda: rng.laplace(size=t), 0.9),
+        ("Student 3 ddl, decalage 1   ", lambda: rng.standard_t(3, t), 1.0),
+        ("log-normale, decalage 0.7   ", lambda: rng.lognormal(size=t), 0.7)]:
+    print("%s %10.0f %9.0f" % (nom, *rejets(tirage() + ecart, tirage())))
+print("\nmoyennes et medianes EGALES, mais ecarts-types 1 et 4 : rejets en %")
+for m, k in [(30, 30), (60, 20), (20, 60)]:
+    x, y = rng.normal(0, 1, (B, m)), rng.normal(0, 4, (B, k))
+    print("%2d valeurs (sigma 1) et %2d (sigma 4) %7.1f %9.1f" % (m, k, *rejets(x, y)))
+#> puissance en %, 30 par groupe          Welch  Wilcoxon
+#> normale, decalage 0.7                76        73
+#> Laplace, decalage 0.9                68        80
+#> Student 3 ddl, decalage 1            67        83
+#> log-normale, decalage 0.7            34        80
+#>
+#> moyennes et medianes EGALES, mais ecarts-types 1 et 4 : rejets en %
+#> 30 valeurs (sigma 1) et 30 (sigma 4)     5.1       7.2
+#> 60 valeurs (sigma 1) et 20 (sigma 4)     4.9      13.8
+#> 20 valeurs (sigma 1) et 60 (sigma 4)     4.8       1.6
+```
+
+Quand la loi est normale, on perd trois points de puissance. Quand elle a des queues épaisses, on en gagne de 12 à 46. Le marché est excellent.
+
+La seconde partie est un avertissement. Les deux groupes ont ici le même centre, mais pas la même dispersion. Avec des effectifs inégaux, le test de Wilcoxon rejette 14 fois sur 100, ou moins de 2, au lieu de 5. Welch, lui, tient bon. Les rangs protègent des valeurs extrêmes, **pas** des formes différentes.
+
+## Ce que l'on teste vraiment {#sec-sens}
+
+« Le test de Wilcoxon compare les médianes. » On lit cette phrase partout. Elle est **fausse** en général.
+
+::: {#prp-sens}
+## Trois questions différentes
+
+Le test de rang réagit à $\theta=\mathbb P(A>B)+\frac12\mathbb P(A=B)$, et cherche à savoir si $\theta\ne\frac12$. Deux lois peuvent avoir
+
+- la même médiane, et $\theta\ne\frac12$ ;
+- $\theta>\frac12$, alors que la **moyenne** de A est plus **petite**.
+:::
+
+::: {.proof}
+*Premier cas.* A prend les valeurs $-1$, $0$, $9$ et B les valeurs $-9$, $0$, $1$, chacune une fois sur trois. Les deux médianes sont 0. Comptons les 9 couples : $-1$ bat $-9$ ; $0$ bat $-9$ ; $9$ bat les trois. Cela fait 5 victoires, plus une égalité, $0$ contre $0$. $\theta=\frac{5{,}5}9=0{,}61$.
+
+*Second cas.* A vaut toujours 10. B vaut 0 six fois sur dix, et 100 quatre fois sur dix. $\theta=0{,}6$, mais $\mathbb E(A)=10$ et $\mathbb E(B)=40$.
+:::
+
+Si les deux lois ont la même **forme** et sont seulement décalées, tout s'accorde : moyenne, médiane et $\theta$. C'est le cas favorable, et il faut le vérifier sur un graphique.
+
+::: {.attention titre="quand la moyenne est la bonne question"}
+Un ministère veut remplir un barrage. Il se moque de savoir si un nuage traité « gagne » deux fois sur trois. Il veut la pluie **totale**, donc la moyenne, et le nuage exceptionnel compte énormément. De même pour le coût d'une politique, ou les pertes d'une banque. Un test de rang ne répond alors pas à la question, même s'il donne une belle valeur p.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Données | Test de rang | Version « normale » |
+|:--|:--|:--|
+| deux groupes | Wilcoxon, Mann et Whitney | Welch |
+| des paires | rangs signés | Student apparié |
+| des paires, sans symétrie | signes | aucune |
+| $k$ groupes | Kruskal et Wallis | analyse de la variance |
+| $k$ traitements, $b$ blocs | Friedman | deux facteurs |
+| lien entre deux variables | Spearman, Kendall | corrélation |
+| taille de l'effet | $\hat\theta$, $\hat\Delta$ | différence des moyennes |
+
+: {tbl-colwidths="[34,36,30]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {.retenir titre="avant de ranger"}
+**1.** Vouloir comparer des **positions**, pas des totaux. **2.** Regarder si les deux formes se ressemblent. **3.** Petits groupes : loi exacte. **4.** Donner $\hat\theta$ ou $\hat\Delta$ avec $p$. **5.** Les rangs ne protègent ni des grappes, ni des biais. **6.** Choisir le test **avant** de voir les résultats.
+:::
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+::: {#exr-trois5}
+## Trois contre trois
+
+A : 3, 5, 9. B : 1, 2, 4.
+
+1. Calculer $W$ et $U$.
+2. Donner la valeur $p$ dans les deux sens.
+3. Avec 3 contre 3, peut-on descendre sous $0{,}05$ ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. Rangs de A : 3, 5, 6. $W=14$, $U=14-6=8$, sur 9. 2. $\binom63=20$ partages ; un donne 9, un donne 8 : $p=2\times\frac2{20}=0{,}2$. 3. Non : le meilleur cas donne $\frac2{20}=0{,}1$.
+:::
+
+::: {#exr-signes5}
+## Six différences
+
+$+4$, $+1$, $-2$, $+7$, $+3$, $+5$.
+
+1. Calculer $W^-$.
+2. Donner $p$ dans les deux sens.
+:::
+
+::: {.proof}
+**Corrigé.** 1. La valeur $-2$ a le rang 2 : $W^-=2$. 2. Sommes 0, 1, 2 : trois choix sur $2^6=64$ ; $p=2\times\frac3{64}=0{,}094$.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-kw5}
+## Trois fournisseurs
+
+Délais rangés de 1 à 12. A : 1, 2, 3, 5. B : 4, 6, 7, 9. C : 8, 10, 11, 12.
+
+1. Vérifier la somme de tous les rangs.
+2. Calculer $H$ et conclure (seuil $5{,}99$).
+:::
+
+::: {.proof}
+**Corrigé.** 1. $11+26+41=78=\frac{12\times13}2$. 2. $H=\frac{12}{156}\cdot\frac{121+676+1\,681}4-39=8{,}65$ : on rejette.
+:::
+
+::: {#exr-egalites}
+## Des notes de satisfaction
+
+A : 2, 3, 3. B : 3, 4, 5.
+
+1. Donner les rangs moyens.
+2. Calculer $U$ pour B, par les rangs, puis en comptant les couples.
+:::
+
+::: {.proof}
+**Corrigé.** 1. La note 2 a le rang 1 ; les trois notes 3 ont le rang $\frac{2+3+4}3=3$ ; puis 5 et 6. 2. $W_B=3+5+6=14$, $U_B=14-6=8$. En comptant : la note 3 de B gagne une fois et fait deux égalités, soit 2 ; les notes 4 et 5 gagnent trois fois chacune. $2+3+3=8$.
+:::
+
+::: {#exr-approx5}
+## Les nuages, à la main
+
+Pour les 52 nuages, $U=473$.
+
+1. Calculer $\mathbb E(U)$ et l'écart-type sous $H_0$.
+2. En déduire $Z$, puis $\hat\theta$.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{26\times26}2=338$ ; $\sqrt{\frac{676\times53}{12}}=54{,}6$. 2. $Z=\frac{135}{54{,}6}=2{,}47$, donc $p\approx0{,}013$. $\hat\theta=\frac{473}{676}=0{,}70$.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-medianes5}
+## « Les médianes sont égales, mais… »
+
+Deux hôpitaux ont la même durée médiane de séjour : 4 jours. Le test de Wilcoxon donne $p=0{,}001$. Le rapport conclut à une erreur de calcul.
+
+1. Est-ce une erreur ?
+2. Que peut-il se passer ?
+3. Que montrer au directeur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Le test ne compare pas les médianes.
+2. Un hôpital a plus de très longs séjours. La moitié basse se ressemble, pas la moitié haute.
+3. Les deux distributions, puis $\hat\theta$. Et la **moyenne**, si l'on parle du nombre de lits.
+:::
+
+::: {#exr-dixjeux}
+## Dix jeux de données
+
+Un nouvel algorithme est comparé à l'ancien sur 10 jeux de données. Il gagne 8 fois, de très peu, et perd 2 fois, de beaucoup.
+
+1. Le test des signes et celui des rangs signés donneront-ils la même impression ?
+2. Quelle conclusion honnête écrire ?
+3. L'auteur a en fait essayé 40 jeux, et n'en montre que 10. Qu'en penser ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Les signes voient 8 contre 2. Les rangs signés donnent aux deux défaites les rangs 9 et 10 : $W^-=19$, tout près de la moyenne $27{,}5$.
+2. « Souvent un peu meilleur, parfois bien pire. » Il faut comprendre les deux échecs.
+3. Aucun test ne corrige cela. Le choix des jeux a fabriqué le résultat (chapitre 3, Mendel).
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-choix5}
+## Le test le plus gentil
+
+Un étudiant essaie Student ($p=0{,}08$), puis Wilcoxon ($p=0{,}04$), et ne rapporte que le second.
+
+1. Pourquoi est-ce un problème ?
+2. Que devait-il faire ?
+3. Les deux tests se contredisent-ils ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Avec deux essais, on a plus de 5 % de chances de trouver « quelque chose » par hasard.
+2. Choisir le test avant, d'après la question et la forme attendue des données. Sinon, montrer les deux.
+3. Pas vraiment. $0{,}08$ et $0{,}04$ racontent presque la même histoire : une preuve modeste.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-des5] | Dénombrement | A bat B, B bat C, C bat A |
+| [-@exr-auc] | Couples | L'aire sous la courbe ROC |
+| [-@exr-hl5] | Médiane | Un écart qui résiste |
+| [-@exr-lienh] | Algèbre | Kruskal et Wallis, c'est l'ANOVA des rangs |
+| [-@exr-resiste5] | Majoration | L'influence d'une seule valeur |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-des5}
+## Des dés impossibles
+
+Trois dés à trois faces. A : 2, 4, 9. B : 1, 6, 8. C : 3, 5, 7.
+
+1. Calculer les trois moyennes.
+2. Calculer $\mathbb P(A>B)$, $\mathbb P(B>C)$ et $\mathbb P(C>A)$.
+3. Que montre cet exemple sur les tests de rang ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 5 pour chacun.
+2. A bat B : $1+1+3=5$ cas sur 9. B bat C : $0+2+3=5$. C bat A : $1+2+2=5$. Toujours $\frac59$.
+3. « Être plus grand au sens des rangs » n'est pas un vrai classement : on peut tourner en rond. Comparer des groupes deux à deux ne suffit donc pas toujours à les ordonner.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-auc}
+## L'aire sous la courbe ROC
+
+Scores de risque. Mauvais payeurs : $0{,}9$ ; $0{,}7$ ; $0{,}4$. Bons payeurs : $0{,}6$ ; $0{,}3$ ; $0{,}2$ ; $0{,}1$.
+
+1. Calculer l'AUC comme $\frac U{mn}$.
+2. On élève tous les scores au carré. Que devient l'AUC ?
+3. Un modèle a une AUC de $0{,}5$. Que vaut-il ? Et $0{,}1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4+4+3=11$ couples bien rangés sur 12 : $0{,}92$.
+2. Rien : l'ordre est le même. L'AUC ne dit donc pas si les probabilités annoncées sont **justes**.
+3. $0{,}5$ : il range au hasard. $0{,}1$ : il est excellent, à condition de lire ses réponses à l'envers.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-hl5}
+## Un écart qui résiste
+
+Reprendre les vendeurs du cours. A : 12, 15, 19, 40. B : 8, 10, 11, 14.
+
+1. Calculer les 16 différences, et leur médiane $\hat\Delta$.
+2. Comparer à la différence des moyennes.
+3. Que deviennent-elles si 40 devient 4 000 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Rangées : $-2,1,1,2,4,4,5,5,7,8,9,11,26,29,30,32$. Médiane : $\frac{5+7}2=6$.
+2. $21{,}5-10{,}75=10{,}75$.
+3. $\hat\Delta$ reste à 6. La différence des moyennes passe à $1\,000{,}75$.
+:::
+
+::: {#exr-lienh}
+## L'ANOVA des rangs
+
+Soit $\bar R_j=\frac{R_j}{n_j}$ et $\bar R=\frac{N+1}2$.
+
+1. Montrer que la somme des carrés totale des rangs est $\frac{N(N^2-1)}{12}$.
+2. Montrer que $H=(N-1)\frac{\mathrm{SCE}}{\mathrm{SCT}}$, où $\mathrm{SCE}=\sum n_j(\bar R_j-\bar R)^2$.
+3. Quelle est la valeur maximale de $H$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $N$ fois la variance de $1,\dots,N$, qui vaut $\frac{N^2-1}{12}$.
+2. $\mathrm{SCE}=\sum\frac{R_j^2}{n_j}-N\frac{(N+1)^2}4$. En multipliant par $\frac{12(N-1)}{N(N^2-1)}=\frac{12}{N(N+1)}$, on trouve $\frac{12}{N(N+1)}\sum\frac{R_j^2}{n_j}-3(N+1)$.
+3. $\mathrm{SCE}\le\mathrm{SCT}$, donc $H\le N-1$. C'est $\eta^2$, calculé sur les rangs.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-resiste5}
+## L'influence d'une seule valeur
+
+On remplace **une** valeur du groupe A par n'importe quoi.
+
+1. De combien $U$ peut-il changer, au plus ?
+2. En déduire que $\hat\theta$ change d'au plus $\frac1m$.
+3. Et la différence des moyennes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Cette valeur entre dans $n$ couples. $U$ change d'au plus $n$.
+2. $\frac n{mn}=\frac1m$. Pour les nuages : $0{,}04$ au plus.
+3. Autant que l'on veut. C'est pourquoi une seule erreur de saisie peut renverser un test sur les moyennes.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le test de Wilcoxon suppose des données normales.
+2. Remplacer la plus grande valeur par une valeur encore plus grande ne change pas $U$.
+3. Le test de Mann et Whitney compare toujours les médianes.
+4. Si les données sont normales, on perd la moitié de l'information avec les rangs.
+5. Le test des rangs signés suppose des différences de loi symétrique.
+6. Avec 3 valeurs contre 3, on peut obtenir $p=0{,}01$.
+7. On peut remplacer les données par leur logarithme sans changer le test.
+8. Les rangs corrigent le problème des élèves d'une même classe.
+
+**Corrigé.** 1. Faux. 2. Vrai. 3. Faux. 4. Faux : environ 5 %. 5. Vrai, sous $H_0$. 6. Faux : au mieux $0{,}1$. 7. Vrai pour deux groupes ; faux pour les rangs signés, car l'ordre des **différences** peut changer. 8. Faux : il faut des observations indépendantes.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Temps d'attente en minutes. Application : 3, 4, 6, 7, 9. Guichet : 8, 10, 12, 15, 60.
+
+1. Calculer $W$ et $U$ pour l'application. (6 points)
+2. Il y a $\binom{10}5=252$ partages. Combien donnent $U\le1$ ? En déduire $p$. (7 points)
+3. Le test de Welch donne $t=1{,}5$ et $p\approx0{,}2$. Expliquer la différence, et dire quel test choisir. (7 points)
+
+**Corrigé.** 1. Rangs : 1, 2, 3, 4, 6. $W=16$, $U=16-15=1$. 2. Deux : $U=0$ et $U=1$. $p=2\times\frac2{252}=0{,}016$. 3. La valeur 60 gonfle l'écart-type du guichet. Les rangs voient seulement qu'elle est la plus grande. Pour l'expérience d'un client ordinaire, les rangs conviennent. Pour le temps total perdu par les clients, c'est la moyenne qui compte, et l'on manque de données.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Dix entreprises, avant et après une réforme. Variation du chiffre d'affaires : $-1$, $+2$, $+3$, $-4$, $+5$, $+6$, $+7$, $+8$, $+9$, $+10$.
+
+1. Calculer $W^-$. Conclure, avec un seuil de 8. (3 points)
+2. Calculer $Z$ par l'approximation normale. (3 points)
+3. Le test des signes donne $p=0{,}11$. Pourquoi est-il moins convaincu ? (2 points)
+
+**Exercice 2 (6 points).** $W$ est la somme de $m$ rangs tirés sans remise parmi $1,\dots,N$.
+
+1. Établir $\mathbb E(W)$, puis $\mathbb E(U)=\frac{mn}2$. (3 points)
+2. Quelles sont les valeurs extrêmes de $U$ ? Que signifient-elles ? (3 points)
+
+**Exercice 3 (6 points).** Une aide de 10 est versée à tous (politique A). Une loterie donne 100 à 4 personnes sur 10, et rien aux autres (politique B).
+
+1. Calculer $\theta=\mathbb P(A>B)$ et les deux moyennes. (3 points)
+2. Que dirait un test de rang ? Un ministre des Finances ? Un citoyen ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. $W^-=1+4=5\le8$ : on rejette. 2. $\mathbb E=27{,}5$ ; $\sqrt{\frac{10\times11\times21}{24}}=9{,}81$ ; $Z=-2{,}29$. 3. Il voit deux baisses sur dix, sans savoir qu'elles sont petites.
+
+*Exercice 2.* 1. Chaque rang tiré a pour moyenne $\frac{N+1}2$ ; [théorème @thm-wilcoxon]. 2. $0$ : toutes les valeurs de A sont sous celles de B. $mn$ : l'inverse. Les groupes sont alors entièrement séparés.
+
+*Exercice 3.* 1. $\theta=0{,}6$ ; moyennes 10 et 40. 2. Le test de rang préfère A. Le ministre voit que B coûte quatre fois plus. Le citoyen prudent préfère A, le joueur B. Aucun test ne choisit à leur place : il faut d'abord dire ce que l'on veut.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : à qui profite la formation ? {.unnumbered}
+
+*Statistique inférentielle I* a étudié une formation tirée au sort : 185 hommes formés, 260 témoins [@lalonde1986; @dehejia1999]. Le revenu moyen de 1978 augmentait de 1 794 dollars ($p=0{,}008$). Une moyenne cache des gens. Regardons-les.
+
+1. Le revenu maximal est de 60 308 dollars, et 31 % des revenus sont nuls. Pourquoi vouloir un test de rang ?
+2. On trouve $\hat\theta=0{,}57$ et $p=0{,}01$. Traduire $\hat\theta$ en français.
+3. Revenus au premier quartile, à la médiane et au troisième quartile. Formés : 485, 4 232, 9 643. Témoins : 0, 3 139, 7 288. Où est l'effet ?
+4. Un étudiant propose de retirer les revenus nuls, « pour avoir des données propres ». Il trouve alors $p=0{,}37$, et conclut que la formation est inutile. Quelles sont ses **deux** erreurs ?
+5. Que dire à un ministre qui demande : « combien cela rapporte-t-il ? »
+
+**Corrigé.**
+
+1. Les données sont très dissymétriques, avec beaucoup de zéros. Un seul revenu énorme pourrait tout décider. Un test de rang vérifie que ce n'est pas le cas.
+2. En prenant un formé et un témoin au hasard, le formé gagne plus dans 57 % des cas (en comptant une égalité pour un demi). C'est mieux que 50, mais loin d'une transformation.
+3. Partout, et l'écart grandit vers le haut : environ 500, 1 100, puis 2 350 dollars. Ce ne sont pas des gains individuels : on compare deux distributions, pas les mêmes personnes.
+4. Il efface l'effet principal : **trouver un emploi** (76 % contre 65 %). Et il casse le tirage au sort : les formés qui travaillent grâce à la formation n'ont pas d'équivalent chez les témoins qui travaillent. Les groupes ne sont plus comparables.
+5. La moyenne : environ 1 800 dollars par personne et par an, entre 500 et 3 100. C'est elle qui se compare au coût. Les rangs disent que l'effet est réel ; ils ne disent pas combien il rapporte.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+d <- subset(read.csv("donnees/formation.csv"), groupe != "enquete")
+a <- d$revenu78[d$groupe == "forme"]; b <- d$revenu78[d$groupe == "temoin"]
+rang <- function(a, b) { w <- wilcox.test(a, b, exact = FALSE)
+  c(theta = unname(w$statistic) / (length(a) * length(b)), p = w$p.value) }
+round(rbind(tous = rang(a, b), sans_les_zeros = rang(a[a > 0], b[b > 0])), 3)
+round(rbind(formes = quantile(a, c(.25, .5, .75, .9)),
+            temoins = quantile(b, c(.25, .5, .75, .9))))
+round(100 * c(part_nulle = mean(c(a, b) == 0), emploi_formes = mean(a > 0),
+              emploi_temoins = mean(b > 0)), 1)
+#>                theta     p
+#> tous           0.570 0.011
+#> sans_les_zeros 0.529 0.374
+#>         25%  50%  75%   90%
+#> formes  485 4232 9643 14553
+#> temoins   0 3139 7288 11355
+#>     part_nulle  emploi_formes emploi_temoins
+#>           30.8           75.7           64.6
+```
