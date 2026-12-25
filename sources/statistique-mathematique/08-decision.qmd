@@ -1,0 +1,771 @@
+# Théorie de la décision {#sec-decision8}
+
+Nuit du 31 janvier au 1^er^ février 1953. Une tempête pousse la mer du Nord contre les Pays-Bas. Les digues cèdent en 67 endroits. Plus de 1 800 personnes meurent. Le gouvernement réunit une commission, et pose une question à un mathématicien d'Amsterdam, David van Dantzig : **de combien faut-il rehausser les digues ?** [@vandantzig1956]
+
+Aucune hauteur n'est sûre. Chaque mètre coûte 42 millions de florins. Chaque mètre divise le risque annuel de submersion par 13. Trop bas, on perd des vies et des biens. Trop haut, on dépense ce qui manquera ailleurs.
+
+Van Dantzig écrit le coût total d'un rehaussement de $x$ mètres :
+$$C(x)=\underbrace{k\,x}_{\text{construire}}+\underbrace{\frac{p_0\,e^{-\alpha x}\,V}r}_{\text{dommages attendus}}.$$
+Le risque actuel est $p_0=0{,}0038$ par an, pour une digue de $4{,}25$ m. Les biens protégés valent $V=10$ milliards. Le taux d'intérêt, corrigé de la croissance, est $r=2\,\%$. Et $\alpha=2{,}6$ par mètre.
+
+::: {#fig-digue}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.88\linewidth,height=62mm,xmin=0,xmax=4,ymin=0,ymax=320,xtick={0,1,2,3,4},ytick={0,100,200,300},xlabel={rehaussement de la digue (m)},ylabel={millions de florins}]
+\addplot[bleu,line width=1.1pt,domain=0:4,samples=2]{42*x};
+\addplot[gray,line width=1.1pt,domain=.65:4,samples=90]{1900*exp(-2.6*x)};
+\addplot[orange2,line width=1.7pt,domain=.7:4,samples=120]{42*x+1900*exp(-2.6*x)};
+\addplot[only marks,mark=*,mark size=2.4pt,encre]coordinates{(1.834,93.2)};
+\addplot[encre,line width=.6pt,densely dashed]coordinates{(1.834,0)(1.834,93.2)};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:1.834,103){1,83 m};
+\end{axis}
+\end{tikzpicture}
+```
+
+Le coût de la digue (bleu), les dommages attendus (gris) et leur somme (orange). La courbe est **asymétrique** : manquer d'un mètre coûte bien plus que d'en avoir un de trop.
+:::
+
+*À la main.* La dérivée s'annule quand $k=\frac{\alpha\,p_0V}r\,e^{-\alpha x}$, donc
+$$x^*=\frac1\alpha\ln\frac{\alpha\,p_0V}{k\,r}=\frac1{2{,}6}\ln\frac{2{,}6\times0{,}0038\times10^{10}}{42\times10^6\times0{,}02}=\frac{\ln117{,}6}{2{,}6}=1{,}83\text{ m}.$$
+La digue doit monter à $4{,}25+1{,}83\approx6{,}1$ m. Le risque annuel tombe à un sur 31 000. Van Dantzig, avec un calcul plus fin, conclut que 6 mètres sont une hauteur raisonnable.
+
+Mais il insiste sur un point : $p_0$, $\alpha$, $V$, $r$ sont **mal connus**. Que faire, quand on ignore les nombres dont tout dépend ? C'est la question de ce dernier chapitre.
+
+::: {#fig-carte8}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une perte}\\le prix de l'erreur};
+\node[b](s) at (0,0){\textbf{Un risque}\\comparer des règles};
+\node[b](r) at (5,0){\textbf{Bayes}\\peser les cas possibles};
+\node[b](m) at (5,-2.2){\textbf{Minimax}\\craindre le pire};
+\node[b](p) at (0,-2.2){\textbf{Stein}\\la surprise à trois};
+\node[b](t) at (-5,-2.2){\textbf{Apprendre}\\minimiser un risque};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Estimer et tester sont deux cas particuliers d'un même problème : **décider**.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="de la guerre aux digues"}
+**1939 et 1950.** Abraham Wald réunit estimation et tests dans une seule théorie, celle des fonctions de décision [@wald1939; @wald1950].
+
+**1951.** Leonard Savage propose de minimiser le plus grand **regret** [@savage1951].
+
+**1956.** Van Dantzig applique la théorie aux digues. La même année, Charles Stein découvre que la moyenne n'est pas toujours un bon estimateur [@stein1956].
+
+**1961.** Willard James et Charles Stein donnent un estimateur qui la bat [@jamesstein1961].
+
+**1986.** Arnold Zellner étudie des pertes asymétriques, qui ressemblent beaucoup à celle des digues [@zellner1986].
+
+**2004.** Charles Manski s'en sert pour choisir une politique publique à partir d'une expérience [@manski2004].
+:::
+
+```{=latex}
+\begin{portrait}{les mathématiques et la mer}{DD}{\textbf{David van Dantzig}\\1900–1959\\[3pt]Amsterdam, Delft}\tcblower
+```
+
+David van Dantzig publie son premier article de mathématiques à 13 ans. Il commence des études de chimie, qu'il n'aime pas, et doit les quitter pour nourrir sa famille. Il écrit alors des critiques musicales, des contes et des jeux, et étudie les mathématiques le soir. Devenu professeur à Delft, il est chassé de son poste par l'occupant allemand, parce qu'il est juif. Pendant la guerre, il se tourne vers les probabilités. En 1946, il fonde avec deux collègues le Centre mathématique d'Amsterdam. Il travaille encore à son rapport sur les digues quand il meurt, en 1959 [@mactutor_dantzig; @hemelrijk1960].
+
+**Dans ce chapitre.** Son problème de 1956 : décider sous la menace, avec des nombres incertains.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le prix de l'erreur {#sec-perte8}
+
+::: {#def-perte8}
+## Perte, règle, risque
+
+On doit choisir une **action** $a$, sans connaître l'état de la nature $\theta$. La **perte** $L(\theta,a)\ge0$ est le prix à payer si l'état est $\theta$ et l'action $a$. Une **règle** $\delta$ associe une action $\delta(x)$ à chaque observation $x$. Son **risque** est la perte moyenne :
+$$R(\theta,\delta)=\mathbb E_\theta\,L\big(\theta,\delta(X)\big).$$
+:::
+
+Estimer, c'est choisir un nombre. Tester, c'est choisir entre deux réponses. Tout le livre tient dans cette définition.
+
+La perte n'est pas un détail technique. Elle **détermine** la bonne réponse. Supposons que notre incertitude sur $\theta$ soit décrite par une loi, par exemple une loi a posteriori.
+
+::: {#thm-actions8}
+## À chaque perte, son résumé
+
+L'action $a$ qui minimise la perte moyenne $\mathbb E\,L(\theta,a)$ est :
+
+1. la **moyenne** de $\theta$, si $L=(\theta-a)^2$ ;
+2. la **médiane**, si $L=|\theta-a|$ ;
+3. le **quantile** d'ordre $q=\frac{c_1}{c_1+c_2}$, si manquer d'une unité coûte $c_1$ et en avoir une de trop coûte $c_2$ ;
+4. la moyenne plus une marge, $m+\frac{\alpha s^2}2$, si $\theta\sim\mathcal N(m,s^2)$ et $L=e^{-\alpha(a-\theta)}+\alpha(a-\theta)-1$.
+:::
+
+::: {.proof}
+1\. $\mathbb E(\theta-a)^2=\mathrm{Var}(\theta)+(\mathbb E\theta-a)^2$. 3. La dérivée en $a$ de la perte moyenne est $c_2\,\mathbb P(\theta<a)-c_1\,\mathbb P(\theta>a)$. Elle s'annule quand $\mathbb P(\theta<a)=\frac{c_1}{c_1+c_2}$. 2. C'est le cas $c_1=c_2$. 4. La dérivée est $\alpha-\alpha\,\mathbb E\,e^{-\alpha(a-\theta)}$. Or $\mathbb E\,e^{\alpha\theta}=e^{\alpha m+\alpha^2s^2/2}$ : il faut $a=m+\frac{\alpha s^2}2$.
+:::
+
+La troisième perte est celle du marchand : combien commander quand la demande est incertaine ? La quatrième est celle des digues. En effet, un calcul direct donne
+$$C(x)-C(x^*)=\frac k\alpha\Big(e^{-\alpha(x-x^*)}+\alpha(x-x^*)-1\Big).$$
+L'état inconnu est ici $x^*$, la hauteur idéale, qui dépend de tous les paramètres incertains.
+
+*À la main.* Supposons $\alpha$ connu, mais $p_0$ incertain : $\ln p_0$ est à peu près normal, d'écart type $\tau=\ln3$. Autrement dit, on connaît le risque **à un facteur 3 près**. Alors $x^*$ a pour écart type $s=\frac\tau\alpha$, et la marge est
+$$\frac{\alpha s^2}2=\frac{\tau^2}{2\alpha}=\frac{1{,}0986^2}{5{,}2}=0{,}23\text{ m}.$$
+**L'ignorance a une hauteur : 23 centimètres.** Elle justifie de construire au-delà du meilleur calcul, et dit exactement de combien.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+alpha <- 2.6; p0 <- 0.0038; V <- 1e10; k <- 42e6; r <- 0.02
+ideal <- function(p0) log(alpha * p0 * V / (k * r)) / alpha
+cout <- function(x, p0) (k * x + p0 * V * exp(-alpha * x) / r) / 1e6    # en millions
+x <- ideal(p0)
+round(c(rehaussement = x, hauteur = 4.25 + x, risque_1_sur = exp(alpha * x) / p0), 2)
+round(sapply(c(-1, -0.5, 0, 0.5, 1), function(d) cout(x + d, p0)), 1)   # ecarts en metres
+# p0 connu a un facteur 3 pres : 100 000 mondes possibles
+set.seed(8); tau <- log(3); monde <- p0 * exp(rnorm(1e5, 0, tau))
+exces <- function(x) mean(cout(x, monde) - cout(ideal(monde), monde))   # l'ignorance
+marge <- tau^2 / (2 * alpha)
+round(c(marge = marge, sans_marge = exces(x), avec_marge = exces(x + marge),
+        prudence_extreme = exces(ideal(p0 * 27))), 2)
+#> rehaussement      hauteur risque_1_sur
+#>         1.83         6.08     30952.38
+#> [1] 252.5 115.3  93.2 102.4 120.2
+#>            marge       sans_marge       avec_marge prudence_extreme
+#>             0.23            13.43             9.75            38.14
+```
+
+La deuxième ligne montre l'asymétrie : un demi-mètre de trop coûte 9 millions, un demi-mètre de moins 22. La dernière compare trois décideurs qui ignorent $p_0$. Celui qui fait comme si son estimation était exacte perd en moyenne $13{,}4$ millions par rapport à un décideur parfaitement informé. Avec la marge, $9{,}8$. Celui qui multiplie le risque par 27, « par prudence », perd bien plus : 38.
+
+## Comparer des règles {#sec-comparer8}
+
+Avant les données, une règle a un risque pour **chaque** $\theta$ : c'est une courbe. Deux courbes se croisent souvent. Il n'y a donc pas, en général, de meilleure règle. Mais il y en a de mauvaises.
+
+::: {#def-admissible8}
+## Admissibilité
+
+Une règle $\delta'$ **domine** $\delta$ si $R(\theta,\delta')\le R(\theta,\delta)$ pour tout $\theta$, avec une inégalité stricte quelque part. Une règle est **admissible** si aucune autre ne la domine.
+:::
+
+Une règle inadmissible n'a aucune excuse : on peut faire mieux sans jamais rien perdre. Mais être admissible n'est pas être bon. La règle « répondre toujours 17 » est admissible : personne ne la bat si $\theta=17$.
+
+::: {#fig-risques8}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=58mm,xmin=0,xmax=1,ymin=0,ymax=.0112,xtick={0,.25,.5,.75,1},ytick={0,.004,.008},yticklabels={0,{0,004},{0,008}},scaled y ticks=false,xlabel={vraie proportion $p$},ylabel={risque quadratique}]
+\addplot[gray,line width=1.3pt,domain=0:1,samples=80]{x*(1-x)/25};
+\addplot[bleu,line width=1.3pt,domain=0:1,samples=80]{(25*x*(1-x)+(1-2*x)^2)/729};
+\addplot[orange2,line width=1.6pt,domain=0:1,samples=2]{1/144};
+\end{axis}
+\end{tikzpicture}
+```
+
+Estimer une proportion avec 25 observations. En gris, la fréquence observée. En bleu, la règle de Laplace, $\frac{s+1}{n+2}$. En orange, une règle dont le risque ne dépend pas de $p$. Aucune ne domine les autres.
+:::
+
+## Bayes : peser les cas possibles {#sec-bayes8}
+
+Pour résumer une courbe par un nombre, on peut en prendre la **moyenne**, avec des poids $\pi(\theta)$ : $r(\pi,\delta)=\int R(\theta,\delta)\,\pi(\theta)\,d\theta$.
+
+::: {#thm-bayes8}
+## Règle de Bayes
+
+1. La règle qui minimise $r(\pi,\delta)$ s'obtient en choisissant, pour chaque $x$, l'action qui minimise la perte moyenne **a posteriori**.
+2. Si cette règle est unique, elle est admissible.
+:::
+
+::: {.proof}
+1\. On échange les deux intégrales : $r(\pi,\delta)=\int\left[\int L(\theta,\delta(x))\,\pi(\theta\mid x)\,d\theta\right]m(x)\,dx$, où $m$ est la loi marginale de $x$. On minimise le crochet pour chaque $x$. 2. Si $\delta'$ dominait la règle de Bayes $\delta$, on aurait $r(\pi,\delta')\le r(\pi,\delta)$ : $\delta'$ serait aussi une règle de Bayes. Par unicité, $\delta'=\delta$.
+:::
+
+La première partie est une libération. On ne compare plus des millions de règles : on décide **une fois**, avec les données que l'on a. La seconde répond à ceux qui n'aiment pas les lois a priori : même jugée par ses seuls risques $R(\theta,\delta)$, une règle de Bayes ne peut pas être battue partout. Wald a montré davantage : sous des conditions assez larges, toutes les règles admissibles sont des règles de Bayes, ou des limites de telles règles *(admis)*.
+
+*À la main.* Une banque a vu 3 défauts sur 20 prêts d'un nouveau type. Avec une loi a priori uniforme, la loi a posteriori du taux de défaut est bêta $(4,18)$. Pour une perte quadratique : $\frac4{22}=18\,\%$. Mais sous-estimer le taux coûte quatre fois plus que le surestimer. La bonne réponse est alors le quantile d'ordre $\frac45$ : 25 %. Et la fréquence observée est de 15 %. Trois nombres, les mêmes données ; ils ne répondent pas à la même question.
+
+## Craindre le pire {#sec-minimax8}
+
+Et si l'on refuse tout poids sur les états possibles ? On peut juger une règle par son **pire** risque.
+
+::: {#def-minimax8}
+## Minimax
+
+Une règle est **minimax** si elle minimise $\sup_\theta R(\theta,\delta)$.
+:::
+
+::: {#thm-minimax8}
+## Bayes à risque constant
+
+Si $\delta$ est une règle de Bayes, pour une loi a priori $\pi$, et si son risque ne dépend pas de $\theta$, alors $\delta$ est minimax.
+:::
+
+::: {.proof}
+Soit $c$ ce risque constant, et $\delta'$ une autre règle. Alors $\sup_\theta R(\theta,\delta')\ge r(\pi,\delta')\ge r(\pi,\delta)=c=\sup_\theta R(\theta,\delta)$. Le pire dépasse la moyenne, et la moyenne est minimale en $\delta$.
+:::
+
+*À la main : une proportion.* Avec une loi a priori bêta $(a,a)$, la règle de Bayes est $\frac{s+a}{n+2a}$. Son risque est
+$$\frac{n\,p(1-p)+a^2(1-2p)^2}{(n+2a)^2}.$$
+Comme $(1-2p)^2=1-4p(1-p)$, le terme en $p(1-p)$ disparaît si $4a^2=n$. Avec $a=\frac{\sqrt n}2$, le risque est constant, égal à $\frac1{4(1+\sqrt n)^2}$. C'est la droite orange de la figure. Pour $n=25$ : $0{,}0069$, contre un maximum de $0{,}0100$ pour la fréquence.
+
+Faut-il l'utiliser ? Regardez la figure. Elle gagne un peu au milieu, et perd beaucoup près de 0 et de 1. Pour un taux de défaut de 2 %, elle est désastreuse. Le minimax se prépare à un adversaire qui choisirait $p$ pour nous nuire. La nature n'est pas toujours cet adversaire.
+
+::: {.attention titre="le pire des cas n'a pas de fond"}
+Pour les digues, le pire est sans limite : une hauteur infinie serait « minimax ». Van Dantzig prenait donc des valeurs pessimistes, mais **plausibles**. Le vrai travail est de dire jusqu'où va le plausible. Une autre idée, due à Savage, est de minimiser le plus grand **regret** : la différence entre ce que l'on paie et ce que l'on aurait payé en sachant.
+:::
+
+## La surprise de Stein {#sec-stein8}
+
+On observe $X\sim\mathcal N(\theta,I_k)$ : $k$ quantités, mesurées une fois chacune, avec une erreur de variance 1. La perte est la somme des carrés des erreurs. L'estimateur évident est $X$ lui-même. Son risque est $k$. C'est le maximum de vraisemblance, le meilleur estimateur sans biais, et une règle minimax.
+
+::: {#thm-stein8}
+## Stein
+
+Si $k\ge3$, l'estimateur $X$ est **inadmissible**. Il est dominé par
+$$\delta(X)=\left(1-\frac{k-2}{\|X\|^2}\right)X,\qquad R(\theta,\delta)=k-(k-2)^2\,\mathbb E_\theta\left(\frac1{\|X\|^2}\right)<k.$$
+:::
+
+::: {.proof}
+*Une intégration par parties.* Si $Z\sim\mathcal N(\mu,1)$ de densité $\varphi_\mu$, alors $\varphi_\mu'(z)=-(z-\mu)\varphi_\mu(z)$. Pour une fonction $g$ assez régulière, $\mathbb E\big((Z-\mu)g(Z)\big)=-\int g\,\varphi_\mu'=\int g'\varphi_\mu=\mathbb E\big(g'(Z)\big)$.
+
+*Le risque.* Écrivons $\delta(X)=X-g(X)$, avec $g(x)=\frac{(k-2)\,x}{\|x\|^2}$. Alors
+$$R=\mathbb E\|X-\theta\|^2-2\sum_j\mathbb E\big((X_j-\theta_j)g_j(X)\big)+\mathbb E\|g(X)\|^2=k-2\,\mathbb E\Big(\sum_j\frac{\partial g_j}{\partial x_j}\Big)+\mathbb E\|g\|^2.$$
+Or $\frac{\partial}{\partial x_j}\frac{x_j}{\|x\|^2}=\frac1{\|x\|^2}-\frac{2x_j^2}{\|x\|^4}$, de somme $\frac{k-2}{\|x\|^2}$. Donc $\sum_j\partial_jg_j=\frac{(k-2)^2}{\|x\|^2}$, et $\|g\|^2=\frac{(k-2)^2}{\|x\|^2}$. Le total est $k-\frac{2(k-2)^2}{\|X\|^2}+\frac{(k-2)^2}{\|X\|^2}$, en moyenne. (Si $k\ge3$, $\mathbb E\frac1{\|X\|^2}$ est finie.)
+:::
+
+*Statistique inférentielle I* avait montré l'effet sur des joueurs de base-ball. Voici la preuve. Elle vaut pour **tout** $\theta$, même si les $k$ quantités n'ont aucun rapport entre elles : la pluie à Béjaïa, le prix du blé, la taille d'un étudiant.
+
+Où est l'astuce ? Dans la perte. Elle additionne les erreurs. Rétrécir vers un point commun fait gagner sur l'ensemble, mais peut faire perdre sur l'un des membres.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(8)
+def stein(X):
+    k = X.shape[1]
+    return (1 - (k - 2) / (X ** 2).sum(1, keepdims=True)) * X
+
+print("risque par quantite (1 pour l'estimateur habituel)")
+print("   k   theta = 0   chaque theta_j = 1   chaque theta_j = 3")
+for k in (3, 5, 10, 50):
+    r = []
+    for t in (0, 1, 3):
+        X = t + rng.normal(size=(100_000, k))
+        r.append(((stein(X) - t) ** 2).sum(1).mean() / k)
+    print(f"{k:4d} {r[0]:10.2f} {r[1]:18.2f} {r[2]:20.2f}")
+
+theta = np.zeros(10); theta[0] = 4                # neuf quantites nulles, une seule grande
+E = (stein(theta + rng.normal(size=(200_000, 10))) - theta) ** 2
+print("dix quantites, une seule a part : total", round(E.sum(1).mean(), 2), "au lieu de 10")
+print("   la grande :", round(E[:, 0].mean(), 2), "  chacune des autres :",
+      round(E[:, 1:].mean(), 2))
+#> risque par quantite (1 pour l'estimateur habituel)
+#>    k   theta = 0   chaque theta_j = 1   chaque theta_j = 3
+#>    3       0.66               0.86                 0.99
+#>    5       0.40               0.73                 0.96
+#>   10       0.20               0.62                 0.93
+#>   50       0.04               0.52                 0.91
+#> dix quantites, une seule a part : total 7.18 au lieu de 10
+#>    la grande : 2.9   chacune des autres : 0.48
+```
+
+Le tableau ne dépasse jamais 1 : l'estimateur de Stein ne perd nulle part. Le gain est énorme si les quantités sont proches du point vers lequel on rétrécit, et modeste sinon. La fin montre le revers. Au total, on gagne. Mais la quantité qui sort du lot est **moins bien** estimée : $2{,}9$ au lieu de 1. Le bien commun n'est pas le bien de chacun.
+
+::: {.application titre="apprendre, c'est décider"}
+**En intelligence artificielle.** Entraîner un modèle, c'est chercher la règle de plus petit risque moyen. Le choix de la perte change le modèle : la perte quadratique apprend une moyenne, la perte absolue une médiane, et la perte à deux pentes un quantile, pour prévoir un « pire cas à 95 % ». Et la régularisation est la leçon de Stein : avec beaucoup de paramètres, rétrécir vers zéro fait gagner sur l'ensemble.
+
+**En politique publique.** Une expérience donne un effet de $+3$, avec une erreur type de 2. Faut-il adopter le programme ? Un test au seuil de 5 % répond non. Mais si les deux choix coûtent autant, et si l'on ne sait rien d'autre, la décision qui minimise le regret est d'adopter ce qui a la meilleure moyenne [voir @manski2004]. Un test protège le statu quo ; ce n'est pas toujours ce que l'on veut.
+
+**En Algérie.** Barrages, digues des oueds, stocks de blé : ce sont des problèmes de van Dantzig. Écrire la perte, même grossièrement, oblige à dire ce que l'on protège, et ce que l'on accepte de risquer. Aucune précision statistique ne remplace cette discussion.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes8}
+
+| Question | Réponse |
+|:--|:--|
+| perte quadratique, absolue | moyenne, médiane a posteriori |
+| manque et surplus de coûts $c_1$, $c_2$ | quantile $\frac{c_1}{c_1+c_2}$ |
+| un côté est catastrophique | une marge, qui croît avec l'incertitude |
+| décider avec des poids sur les cas | minimiser la perte moyenne a posteriori |
+| décider sans poids | minimax, ou plus petit regret |
+| prouver qu'une règle est minimax | Bayes à risque constant |
+| estimer trois quantités ou plus | rétrécir |
+| une règle est-elle à jeter ? | chercher une règle qui la domine |
+
+: {tbl-colwidths="[44,56]"}
+
+::: {.retenir titre="avant de choisir"}
+**1.** Sans perte, pas de bonne réponse. **2.** Peser les cas possibles, puis minimiser la perte moyenne. **3.** Si les deux erreurs n'ont pas le même prix, ne pas viser le milieu. **4.** L'incertitude se traduit en marge, et la marge se calcule. **5.** À partir de trois quantités, estimer ensemble vaut mieux qu'estimer séparément. **6.** Ne pas décider est aussi une décision, avec un coût.
+:::
+
+### Le chemin parcouru {.unnumbered}
+
+Ce volume a posé huit questions dans l'ordre où un chercheur les rencontre. Peut-on savoir ? (1) Que faut-il garder des données ? (2) Quelle forme donner au modèle ? (3) Quelle précision espérer, et comment organiser l'expérience ? (4) Comment estimer ? (5) Comment choisir entre deux hypothèses ? (6) Entre deux familles ? (7) Et que faire, à la fin ? (8) Les mêmes acteurs reviennent partout : la vraisemblance, la divergence de Kullback, l'information. Le reste est affaire d'hypothèses, et d'honnêteté.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices8}
+
+### Calculer {.unnumbered}
+
+::: {#exr-cultures8}
+## Que semer ?
+
+Un agriculteur choisit entre le blé, l'orge et la jachère. Voici ses gains (nombres construits), selon la pluie.
+
+| | Sec | Normal | Humide |
+|:--|:-:|:-:|:-:|
+| Blé | $-10$ | 30 | 50 |
+| Orge | 5 | 20 | 25 |
+| Jachère | 0 | 0 | 0 |
+| Probabilité | 0,4 | 0,4 | 0,2 |
+
+1. Une action est-elle dominée ?
+2. Que choisir avec les probabilités ? En craignant le pire ?
+3. Calculer les regrets, et la décision qui minimise le plus grand.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La jachère, par l'orge.
+2. Gains moyens : $-4+12+10=18$ pour le blé, $2+8+5=15$ pour l'orge. On choisit le blé. Le pire gain est $-10$ pour le blé, 5 pour l'orge : le prudent choisit l'orge.
+3. Blé : 15, 0, 0. Orge : 0, 10, 25. Le plus grand regret est 15 pour le blé, 25 pour l'orge : on choisit le blé.
+
+Trois critères raisonnables, deux réponses. Il faut dire lequel on utilise.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-boulanger8}
+## Le marchand
+
+Un marchand achète un produit 60 dinars et le vend 100. L'invendu est repris 20. La demande suit $\mathcal N(100,20^2)$.
+
+1. Combien coûte une unité manquante ? Une unité de trop ?
+2. Combien commander ?
+3. Le prix de vente monte à 140. Que devient la commande ? (Le quantile d'ordre $\frac23$ de la loi normale est $0{,}43$.)
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $100-60=40$ et $60-20=40$.
+2. Le quantile $\frac{40}{80}=\frac12$ : 100 unités.
+3. Le manque coûte 80, le surplus 40. Quantile $\frac23$ : $100+0{,}43\times20=109$ unités.
+
+La prévision n'a pas changé ; la décision, si.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-marge8}
+## Le prix d'une ignorance
+
+On reprend les digues. On connaît $p_0$ à un facteur $f$ près : $\tau=\ln f$.
+
+1. Calculer la marge pour $f=2$ et pour $f=10$.
+2. Avec la bonne marge, le surcoût moyen dû à l'ignorance est $k\,\frac{\tau^2}{2\alpha}$. Le calculer dans les deux cas.
+3. Une étude hydrologique coûte 5 millions et ramènerait l'incertitude d'un facteur 10 à un facteur 2. Faut-il la faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}693^2}{5{,}2}=0{,}09$ m et $\frac{2{,}303^2}{5{,}2}=1{,}02$ m.
+2. $3{,}9$ et $42{,}8$ millions de florins.
+3. Oui : elle fait gagner environ 39 millions.
+
+On vient de calculer la **valeur de l'information**, avant même de la chercher.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-calculstein8}
+## Rétrécir à la main
+
+On observe $X=(3,1,-2,4,0)$, avec une erreur de variance 1.
+
+1. Calculer l'estimateur de Stein.
+2. Quel est le risque de $X$ ? Celui de l'estimateur de Stein si $\theta=0$, sachant que $\mathbb E\frac1{\chi^2_5}=\frac13$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\|X\|^2=30$ et $1-\frac3{30}=0{,}9$ : $(2{,}7\,;0{,}9\,;-1{,}8\,;3{,}6\,;0)$.
+2. 5, contre $5-9\times\frac13=2$.
+
+Pour tout $k$, le risque en 0 est exactement 2 : avec 100 quantités, on passe de 100 à 2.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-proportion8}
+## Une proportion, 100 personnes
+
+On a $n=100$.
+
+1. Donner l'estimateur minimax d'une proportion et son risque.
+2. Pour quelles valeurs de $p$ bat-il la fréquence observée ?
+3. On observe 2 succès. Que répondent les deux règles ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{s+5}{110}$, de risque $\frac1{4\times121}=0{,}00207$.
+2. Quand $\frac{p(1-p)}{100}>0{,}00207$, soit $p(1-p)>0{,}207$ : $p$ entre $0{,}29$ et $0{,}71$.
+3. $0{,}064$ et $0{,}02$. Pour un événement rare, la règle minimax est mauvaise.
+
+Quand $n$ grandit, l'intervalle où elle gagne se referme sur $\frac12$.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-vies8}
+## « On ne met pas de prix sur une vie »
+
+Un député refuse la formule de van Dantzig : « elle ne compte que des biens ». Van Dantzig propose de multiplier $V$ par un facteur choisi par les responsables, pour tenir compte des vies.
+
+1. Si l'on double $V$, de combien la digue monte-t-elle ? Pour quel coût ?
+2. Et si l'on multiplie $V$ par 10 ?
+3. Que devient la discussion ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\ln2}{2{,}6}=27$ cm, soit 11 millions de florins.
+2. $\frac{\ln10}{2{,}6}=89$ cm, soit 37 millions.
+3. Elle devient concrète. On ne demande plus « combien vaut une vie ? », mais « accepte-t-on de payer 26 millions de plus pour cette protection ? ».
+
+Refuser de compter n'évite pas de choisir : toute hauteur de digue contient un prix, qu'on le dise ou non.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-notes8}
+## « C'est injuste pour mon école »
+
+Un ministère classe 200 écoles. Il « rétrécit » les moyennes vers la moyenne nationale, davantage pour les petites écoles. La directrice d'une petite école excellente proteste : « vous m'enlevez 6 points ».
+
+1. Pourquoi le ministère a-t-il raison, en moyenne ?
+2. Pourquoi la directrice peut-elle avoir raison, pour son école ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les moyennes des petites écoles varient beaucoup par hasard. Parmi celles qui sont en tête, beaucoup y sont par chance.
+2. Le théorème parle de la **somme** des erreurs. Une école vraiment exceptionnelle est sous-estimée.
+3. Publier l'intervalle, pas seulement le nombre. Attendre une seconde année avant une décision grave. Et rétrécir vers des écoles comparables, plutôt que vers la moyenne nationale.
+
+La bonne perte n'est pas la même pour connaître l'ensemble et pour juger une personne.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prevision8}
+## Deux prévisionnistes
+
+Pour des ventes très asymétriques, Amel annonce la moyenne, 120 ; Yacine annonce la médiane, 80. Au bout d'un an, l'erreur absolue moyenne de Yacine est plus petite. Le directeur conclut : « Yacine prévoit mieux ».
+
+1. Pourquoi ce résultat était-il certain ?
+2. Quelle mesure aurait favorisé Amel ?
+3. Que devait faire le directeur, avant ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La médiane minimise l'erreur absolue moyenne.
+2. L'erreur quadratique : la moyenne la minimise.
+3. Dire à quoi servent les prévisions. Pour un budget annuel, la somme compte : la moyenne est la bonne réponse. Pour un stock, c'est un quantile.
+
+On n'évalue pas une réponse avec la règle d'une autre question.
+:::
+
+## Exercices complémentaires {#sec-complementaires8}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-np8] | Perte à deux valeurs | Les tests sont des décisions |
+| [-@exr-minimax8] | Limite de règles de Bayes | La moyenne est minimax |
+| [-@exr-sure8] | Identité de Stein | Mesurer un risque sans connaître la vérité |
+| [-@exr-convexe8] | Inégalité de Jensen | Ne pas tirer au sort |
+| [-@exr-regret8] | Regret | Adopter ou non un programme |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-np8}
+## Tester, c'est décider
+
+$\theta$ vaut 0 ou 1, de probabilités $\pi_0$ et $\pi_1$. Dire 1 à tort coûte $C_0$, dire 0 à tort coûte $C_1$.
+
+1. Écrire la perte moyenne a posteriori de chaque réponse.
+2. En déduire la règle de Bayes, et la comparer au [théorème @thm-couts6].
+3. Les tests de Neyman et Pearson sont-ils admissibles ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Dire 1 : $C_0\,\mathbb P(0\mid x)$. Dire 0 : $C_1\,\mathbb P(1\mid x)$.
+2. Dire 1 si $C_1\pi_1p_1(x)>C_0\pi_0p_0(x)$ : c'est le même seuil.
+3. Oui : chacun est une règle de Bayes pour certains poids. Aucun autre test ne peut avoir deux risques plus petits à la fois.
+
+Les chapitres 6 et 8 disent la même chose, dans deux langues.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-minimax8}
+## La moyenne est minimax
+
+$X\sim\mathcal N(\theta,1)$, perte quadratique. A priori, $\theta\sim\mathcal N(0,A)$.
+
+1. Donner la règle de Bayes, et son risque moyen.
+2. Montrer que toute règle $\delta$ vérifie $\sup_\theta R(\theta,\delta)\ge\frac A{A+1}$.
+3. Conclure en faisant tendre $A$ vers l'infini.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac A{A+1}X$, de risque moyen $\frac A{A+1}$ (la variance a posteriori).
+2. $\sup_\theta R\ge r(\pi,\delta)\ge\frac A{A+1}$.
+3. $\sup_\theta R(\theta,\delta)\ge1$ pour toute règle, et $X$ a un risque constant de 1 : il est minimax.
+
+En dimension $k\ge3$, $X$ est encore minimax, mais l'estimateur de Stein l'est aussi, avec un risque plus petit partout.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sure8}
+## Un risque sans la vérité
+
+$X\sim\mathcal N(\theta,I_k)$. On estime $\theta$ par $cX$, avec $c$ fixé.
+
+1. Avec l'identité de Stein, montrer que $S(c)=k-2(1-c)k+(1-c)^2\|X\|^2$ a pour moyenne le risque de $cX$.
+2. Quel $c$ minimise $S(c)$ ?
+3. Comparer à l'estimateur de Stein.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On écrit $cX=X-g(X)$ avec $g(x)=(1-c)x$ ; $\sum\partial_jg_j=(1-c)k$ et $\|g\|^2=(1-c)^2\|X\|^2$.
+2. $1-c=\frac k{\|X\|^2}$.
+3. C'est la même forme, avec $k$ au lieu de $k-2$.
+
+$S$ se calcule **avec les seules données**. On l'utilise pour régler un filtre d'image ou une pénalité, sans validation croisée [@stein1981].
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-convexe8}
+## Faut-il tirer au sort ?
+
+La perte $L(\theta,a)$ est convexe en $a$. Une règle tire son action au hasard, selon une loi qui dépend de $x$, d'espérance $\bar a(x)$.
+
+1. Montrer que la règle non aléatoire $\bar a(x)$ fait au moins aussi bien.
+2. Retrouver le théorème de Rao et Blackwell pour toute perte convexe.
+3. Pourquoi les tests, eux, utilisent-ils parfois le hasard ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par Jensen, $L(\theta,\bar a)\le\mathbb E\,L(\theta,a)$, pour chaque $x$ ; on prend la moyenne.
+2. On remplace $U$ par $\mathbb E(U\mid T)$, qui ne dépend pas de $\theta$ si $T$ est exhaustive : Jensen conditionnel donne le résultat.
+3. Leur ensemble d'actions n'a que deux points : il n'y a pas de « milieu » entre accuser et relaxer.
+
+Quand on peut faire un compromis, le compromis vaut mieux que le dé.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regret8}
+## Adopter ou non
+
+Un programme a un effet $\theta$ inconnu. On observe $X\sim\mathcal N(\theta,1)$. On adopte si $X>c$. Le regret est $|\theta|$ si l'on se trompe de côté, 0 sinon.
+
+1. Écrire le regret moyen pour $\theta>0$ et pour $\theta<0$.
+2. Montrer que $c=0$ rend égaux les deux pires regrets.
+3. Le test unilatéral à 5 % prend $c=1{,}645$. Pour $\theta=1{,}645$, quel est son regret moyen ? Et celui de $c=0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\theta\,\Phi(c-\theta)$ si $\theta>0$ ; $|\theta|\,\Phi(\theta-c)$ si $\theta<0$.
+2. Avec $c=0$, les deux expressions sont égales pour $\theta$ et $-\theta$. Augmenter $c$ aggrave la première, le diminuer aggrave la seconde.
+3. $1{,}645\times0{,}5=0{,}82$, contre $1{,}645\times0{,}05=0{,}08$ : dix fois moins.
+
+Exiger une preuve à 5 % n'est rationnel que si adopter à tort coûte beaucoup plus que refuser à tort.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque8}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La meilleure estimation est toujours la moyenne a posteriori.
+2. Une règle admissible est une bonne règle.
+3. Une règle de Bayes unique est admissible.
+4. Une règle minimax est la meilleure pour tout $\theta$.
+5. Si le manque coûte trois fois plus que le surplus, on vise le quantile à 75 %.
+6. L'estimateur de Stein améliore l'estimation de chaque quantité.
+7. En dimension 1, $X$ est minimax pour la moyenne d'une loi normale.
+8. Une plus grande incertitude peut justifier une digue plus haute.
+
+**Corrigé.** 1. Faux : cela dépend de la perte. 2. Faux : « toujours 17 ». 3. Vrai. 4. Faux : seulement pour le pire. 5. Vrai. 6. Faux : la somme des erreurs. 7. Vrai. 8. Vrai : la marge $\frac{\tau^2}{2\alpha}$.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Le nombre $X$ de pannes d'une semaine suit une loi de Poisson de moyenne $\lambda$. A priori, $\lambda$ suit une loi gamma de paramètres $a=4$ et $b=2$ (moyenne 2). On observe $X=5$.
+
+1. Donner la loi a posteriori. (6 points)
+2. Estimer $\lambda$ pour une perte quadratique. (6 points)
+3. La perte est maintenant $\frac{(\lambda-d)^2}\lambda$. Montrer que la meilleure décision est $\frac1{\mathbb E(1/\lambda)}$, et la calculer. On rappelle que, pour une loi gamma $(a,b)$, $\mathbb E(1/\lambda)=\frac b{a-1}$. (8 points)
+
+**Corrigé.** 1. Gamma $(9,3)$. 2. $\frac93=3$. 3. La dérivée de $\mathbb E(\lambda)-2d+d^2\,\mathbb E(1/\lambda)$ s'annule en $d=\frac1{\mathbb E(1/\lambda)}=\frac83=2{,}67$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer qu'une règle de Bayes unique est admissible. (3 points)
+2. Démontrer qu'une règle de Bayes à risque constant est minimax. (2 points)
+3. Trouver l'estimateur minimax d'une proportion. (3 points)
+
+**Exercice 2 (6 points).** Une ville prépare un stock de sel pour l'hiver. Le besoin suit $\mathcal N(500,100^2)$ tonnes. Une tonne qui manque coûte 900 ; une tonne de trop coûte 100.
+
+1. Quel stock prévoir ? (Le quantile à 90 % de la loi normale est $1{,}28$.) (3 points)
+2. Une meilleure prévision divise l'écart type par deux. Que devient le stock ? Commenter. (3 points)
+
+**Exercice 3 (6 points).** On observe $X\sim\mathcal N(\theta,I_k)$, $k\ge3$.
+
+1. Énoncer le théorème de Stein, et démontrer l'identité $\mathbb E\big((Z-\mu)g(Z)\big)=\mathbb E\big(g'(Z)\big)$. (3 points)
+2. Calculer l'estimateur de Stein pour $X=(2,2,2,2)$. (1 point)
+3. Pourquoi ne pas l'utiliser pour noter quatre étudiants ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-bayes8], [théorème @thm-minimax8] et l'exemple qui suit.
+
+*Exercice 2.* 1. Quantile $\frac{900}{1\,000}$ : $500+1{,}28\times100=628$ tonnes. 2. 564 tonnes : mieux prévoir permet de moins stocker. La marge est proportionnelle à l'incertitude.
+
+*Exercice 3.* 1. [Théorème @thm-stein8]. 2. $\|X\|^2=16$, facteur $1-\frac2{16}=0{,}875$ : $(1{,}75\,;1{,}75\,;1{,}75\,;1{,}75)$. 3. Il réduit la somme des erreurs, au détriment possible de l'étudiant qui sort du lot. La note de chacun dépendrait en plus de celle des autres.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : huit écoles {.unnumbered}
+
+Huit lycées américains ont testé, chacun de son côté, un cours de préparation à un examen national. Chaque lycée a tiré au sort ses élèves. Voici l'effet estimé, en points, et son erreur type [@rubin1981].
+
+| Lycée | A | B | C | D | E | F | G | H |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Effet | 28 | 8 | $-3$ | 7 | $-1$ | 1 | 18 | 12 |
+| Erreur type | 15 | 10 | 16 | 11 | 9 | 11 | 10 | 18 |
+
+Un ministère veut étendre un des huit cours. Son premier réflexe : « celui du lycée A, qui fait gagner 28 points ».
+
+1. Que répond l'estimateur « chacun pour soi » ? Que répond « tous pareils », soit une moyenne pondérée de $7{,}7$ ? Lequel est absurde ?
+2. Le test d'égalité des huit effets donne $Q=4{,}7$ pour 7 degrés de liberté. Que dit-il ? Que ne dit-il pas ?
+3. On suppose $y_j\sim\mathcal N(\theta_j,s_j^2)$ et $\theta_j\sim\mathcal N(\mu,\tau^2)$. Pour $\mu$ et $\tau$ fixés, montrer que la moyenne a posteriori de $\theta_j$ est $\frac{\tau^2y_j+s_j^2\mu}{\tau^2+s_j^2}$. Quel est le lien avec Stein ?
+4. On ignore $\tau$. Le programme donne un poids à chaque valeur possible de $\tau$, puis fait la moyenne. Lire l'effet attendu en A.
+5. Quelle est la probabilité que A soit vraiment le meilleur des huit ? Que répondre au ministère ?
+6. Le cours coûte autant partout, et vaut la peine s'il fait gagner au moins 5 points. Pour quels lycées l'effet attendu dépasse-t-il ce seuil ? La décision est-elle solide ?
+7. Rédiger la réponse au ministère, en quatre phrases.
+
+**Corrigé.**
+
+1. 28 pour A, $-3$ pour C, d'un côté ; $7{,}7$ pour tous, de l'autre. Aucun n'est absurde. Le premier croit trop les données, le second les ignore.
+2. Rien n'oblige à croire que les effets diffèrent. Il ne prouve pas qu'ils sont égaux : les erreurs types sont énormes.
+3. On multiplie deux densités normales : les précisions $\frac1{s_j^2}$ et $\frac1{\tau^2}$ servent de poids. C'est un rétrécissement vers $\mu$, plus fort quand la mesure est mauvaise : la version bayésienne de l'idée de Stein.
+4. 11 points, et non 28.
+5. Environ une chance sur quatre. Avec huit lycées identiques, ce serait une sur huit. Le « meilleur » est très incertain.
+6. Tous, de 5 à 11 points ; E est juste au seuil. Mais l'écart type de chaque effet est de 6 à 8 points : rien n'est assuré.
+7. « Les huit cours semblent apporter environ 8 points, avec une grande incertitude. Celui du lycée A est peut-être le meilleur, mais il faut en attendre 11 points, pas 28. Si le coût est faible, l'extension se défend. Le mieux serait une nouvelle expérience, plus grande, avec les cours de A et de G. »
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+y <- c(A = 28, B = 8, C = -3, D = 7, E = -1, F = 1, G = 18, H = 12)
+s <- c(15, 10, 16, 11, 9, 11, 10, 18)
+m0 <- sum(y / s^2) / sum(1 / s^2)
+round(c(moyenne = m0, erreur = sqrt(1 / sum(1 / s^2)), Q = sum((y - m0)^2 / s^2)), 1)
+# poids de chaque tau (a priori plat sur mu et tau)
+tau <- seq(0.05, 60, 0.05)
+mu <- sapply(tau, function(t) sum(y / (s^2 + t^2)) / sum(1 / (s^2 + t^2)))
+l <- sapply(seq_along(tau), function(i) { v <- s^2 + tau[i]^2
+  sum(dnorm(y, mu[i], sqrt(v), log = TRUE)) - log(sum(1 / v)) / 2 })
+w <- exp(l - max(l)); w <- w / sum(w)
+set.seed(8); n <- 1e5; i <- sample(length(tau), n, TRUE, w)          # tirages a posteriori
+v <- outer(s^2, tau[i]^2, "+"); u <- rnorm(n, mu[i], 1 / sqrt(colSums(1 / v)))
+theta <- sapply(1:8, function(j) { b <- s[j]^2 / v[j, ]
+  rnorm(n, (1 - b) * y[j] + b * u, sqrt(1 - b) * s[j]) })
+colnames(theta) <- names(y)
+round(rbind(observe = y, attendu = colMeans(theta), ecart_type = apply(theta, 2, sd),
+            meilleur = 100 * tabulate(max.col(theta), 8) / n), 1)
+#> moyenne  erreur       Q
+#>     7.7     4.1     4.7
+#>               A    B    C   D    E   F    G    H
+#> observe    28.0  8.0 -3.0 7.0 -1.0 1.0 18.0 12.0
+#> attendu    11.4  7.9  6.1 7.6  5.1 6.1 10.7  8.5
+#> ecart_type  8.3  6.3  7.8 6.5  6.4 6.7  6.8  7.9
+#> meilleur   25.4 10.3  8.3 9.8  5.0 7.0 20.4 13.8
+```
