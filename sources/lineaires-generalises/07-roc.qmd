@@ -1,0 +1,767 @@
+# Courbe ROC et calibration {#sec-roc}
+
+Un courtier aide des familles à obtenir un prêt. Avant d'envoyer un dossier, il voudrait savoir s'il risque d'être refusé : il aurait le temps de l'améliorer. Deux informaticiens lui proposent chacun un modèle, estimé sur les 2 380 dossiers de Boston, avec les mêmes variables.
+
+Il pose la même question aux deux : « sur 100 dossiers comme ceux-ci, combien seront refusés ? » Le premier répond **12**. Le second répond **40**.
+
+Il leur demande alors de **classer** les dossiers, du plus sûr au plus risqué. Les deux classements sont presque identiques, et aussi bons l'un que l'autre.
+
+::: {#fig-roc}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=17mm},sobre,width=.5\linewidth,height=66mm]
+\nextgroupplot[xmin=0,xmax=1,ymin=0,ymax=1.02,xtick={0,.25,.5,.75,1},ytick={0,.25,.5,.75,1},xlabel={fausses alertes},ylabel={refus détectés}]
+\addplot[gray,line width=.7pt,domain=0:1,samples=2]{x};
+\addplot[bleu,line width=1.6pt]coordinates{(0,0)(.003,.049)(.008,.116)(.017,.196)(.028,.312)(.043,.396)(.066,.456)(.116,.551)(.161,.596)(.188,.628)(.222,.667)(.255,.691)(.287,.719)(.334,.754)(.415,.804)(.516,.856)(.635,.895)(.755,.926)(.858,.975)(1,1)};
+\addplot[orange2,line width=1.2pt,densely dashed]coordinates{(0,0)(.005,.088)(.013,.182)(.037,.351)(.081,.495)(.156,.596)(.222,.656)(.310,.737)(.425,.796)(.563,.877)(.714,.916)(.828,.947)(.918,.975)(1,1)};
+\nextgroupplot[xmin=0,xmax=.92,ymin=0,ymax=.92,xtick={0,.2,.4,.6,.8},ytick={0,.2,.4,.6,.8},xlabel={risque annoncé},ylabel={refus observés}]
+\addplot[gray,line width=.7pt,domain=0:.92,samples=2]{x};
+\addplot[bleu,line width=1.2pt,mark=*,mark size=2pt]coordinates{(.018,.029)(.032,.050)(.042,.025)(.051,.042)(.061,.080)(.072,.055)(.088,.092)(.135,.130)(.216,.176)(.484,.517)};
+\addplot[orange2,line width=1.2pt,mark=triangle*,mark size=2.3pt]coordinates{(.121,.034)(.196,.042)(.244,.042)(.282,.029)(.319,.076)(.358,.067)(.415,.092)(.536,.105)(.678,.197)(.863,.513)};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=east]at(axis cs:.42,.5){modèle 1};
+\node[font=\sffamily\footnotesize,text=orange2,anchor=west]at(axis cs:.6,.09){modèle 2};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+Deux modèles pour les mêmes dossiers. À gauche, leurs courbes ROC se confondent : ils classent aussi bien. À droite, le risque annoncé contre la part de refus observée, en dix groupes : seul le premier dit vrai.
+:::
+
+Le second modèle n'est pas une erreur de débutant. Son auteur a « rééquilibré » les données, comme le font beaucoup d'ingénieurs (chapitre 3). Son classement est bon. Ses probabilités sont fausses.
+
+Un modèle a donc **deux qualités**, et elles sont indépendantes. **Discriminer** : mettre les bons d'un côté, les mauvais de l'autre. **Être calibré** : quand il annonce 30 %, que cela arrive 30 fois sur 100. Ce chapitre apprend à mesurer les deux, puis à décider.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un seuil}\\quatre cases, deux erreurs};
+\node[b](s) at (0,0){\textbf{Tous les seuils}\\la courbe ROC};
+\node[b](r) at (5,0){\textbf{Dire vrai}\\la calibration};
+\node[b](m) at (5,-2.2){\textbf{Noter}\\des scores honnêtes};
+\node[b](p) at (0,-2.2){\textbf{Décider}\\le seuil vient des coûts};
+\node[b](t) at (-5,-2.2){\textbf{Entre groupes}\\ce qui est impossible};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Classer, dire vrai, décider : trois métiers différents.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="du radar à l'intelligence artificielle"}
+**1950.** Glenn Brier, du service météorologique américain, propose une note pour les prévisions en probabilité [@brier1950].
+
+**1952.** I. J. Good propose la note logarithmique : elle récompense celui qui dit ce qu'il croit [@good1952].
+
+**1954.** Des ingénieurs du Michigan étudient la détection d'un signal dans le bruit. Leur courbe s'appellera ROC, pour *receiver operating characteristic* [@peterson1954].
+
+**1982.** James Hanley et Barbara McNeil expliquent aux médecins ce que veut dire l'aire sous la courbe [@hanleymcneil1982].
+
+**2017.** Chuan Guo et ses collègues montrent que des réseaux de neurones profonds, très précis, sont **trop sûrs d'eux** [@guo2017]. La même année, Alexandra Chouldechova démontre qu'un score ne peut pas être juste de toutes les façons à la fois [@chouldechova2017].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui compta avec Turing}{IG}{\textbf{I. J. Good}\\1916–2009\\[3pt]Londres, Bletchley, Virginie}\tcblower
+```
+
+Isidore Jacob Gudak naît à Londres, dans une famille juive venue de Pologne. En 1941, il rejoint Bletchley Park, et devient le statisticien d'Alan Turing. Ils cherchent les réglages des machines allemandes : à chaque indice, ils ajoutent un poids, le **logarithme d'un rapport de probabilités**. C'est presque le logit. Après la guerre, il défend les idées de Bayes. En 1965, il décrit une machine capable de construire des machines plus intelligentes qu'elle, « la dernière invention que l'homme ait besoin de faire ». Stanley Kubrick le consulte pour *2001, l'Odyssée de l'espace*. Sa voiture porte la plaque 007IJG [@wiki_good; @guardian_good].
+
+**Dans ce chapitre.** Sa note logarithmique, qui est la perte de tous les classifieurs d'aujourd'hui.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un seuil, quatre cases {#sec-seuil}
+
+Un modèle donne un risque $\hat p$. Pour agir, il faut un **seuil** $s$ : on lance une alerte si $\hat p>s$.
+
+::: {#def-confusion}
+## Les quatre cases
+
+| | Refusé en réalité | Accepté en réalité |
+|:--|:-:|:-:|
+| alerte | $VP$ | $FP$ |
+| pas d'alerte | $FN$ | $VN$ |
+
+- **Sensibilité** : $VP/(VP+FN)$, la part des refus détectés.
+- **Spécificité** : $VN/(VN+FP)$ ; son complément à 1 est le taux de **fausses alertes**.
+- **Précision** : $VP/(VP+FP)$, la part d'alertes justifiées.
+:::
+
+Pour juger honnêtement, chaque dossier doit être prévu par un modèle qui ne l'a **pas vu** (chapitre 6). On partage les données en dix blocs ; chacun est prévu par un modèle estimé sur les neuf autres. C'est la **validation croisée**.
+
+*À la main*, pour le modèle 1, avec le seuil de $0{,}5$ :
+
+| | Refusé | Accepté |
+|:--|:-:|:-:|
+| alerte | 56 | 35 |
+| pas d'alerte | 229 | 2 060 |
+
+: {tbl-colwidths="[34,33,33]"}
+
+Le modèle a raison dans $\frac{56+2060}{2380}=88{,}9\ \%$ des cas. Impressionnant ? Un modèle qui ne lancerait **jamais** d'alerte aurait raison dans $88{,}0\ \%$ des cas. Et celui-ci ne détecte que $\frac{56}{285}=20\ \%$ des refus.
+
+::: {.attention titre="l'exactitude est un piège"}
+Quand l'événement est rare, le pourcentage de bonnes réponses ne mesure presque rien. Il traite les deux erreurs comme égales, et récompense celui qui dit toujours « non ». Ne le publiez jamais seul.
+:::
+
+Avec un seuil de $0{,}2$, on détecte 157 refus sur 285, au prix de 244 fausses alertes. Aucun seuil n'est « le bon » en soi : tout dépend de ce que coûte chaque erreur.
+
+## Tous les seuils à la fois {#sec-courbe}
+
+::: {#def-roc}
+## Courbe ROC
+
+C'est la courbe des points (taux de fausses alertes, sensibilité), quand le seuil va de 1 à 0. Elle part de $(0,0)$ et arrive en $(1,1)$. L'**aire** sous cette courbe se note AUC.
+:::
+
+La diagonale correspond à un tirage au sort. Plus la courbe monte vite vers le coin en haut à gauche, mieux le modèle sépare.
+
+::: {#thm-auc}
+## Ce que mesure l'aire
+
+Tirons au hasard un dossier refusé et un dossier accepté. S'il n'y a pas d'ex aequo, l'aire est la probabilité que le modèle donne le plus grand risque au dossier **refusé**.
+:::
+
+::: {.proof}
+Soit $F$ le taux de fausses alertes et $S$ la sensibilité au seuil $s$. L'aire est $\int S\,dF$. Quand le seuil descend et passe devant un dossier accepté de risque $s$, $F$ avance de $\frac1{n_0}$, et la hauteur $S$ est la part des refusés dont le risque dépasse $s$. En additionnant sur les $n_0$ dossiers acceptés, on compte les couples (refusé, accepté) bien rangés, et l'on divise par $n_1n_0$.
+:::
+
+*À la main.* Sept dossiers. Refusés : $0{,}8$ ; $0{,}6$ ; $0{,}3$. Acceptés : $0{,}7$ ; $0{,}4$ ; $0{,}2$ ; $0{,}1$. Il y a 12 couples. $0{,}8$ bat les quatre acceptés ; $0{,}6$ en bat trois ; $0{,}3$ en bat deux. Aire : $\frac{4+3+2}{12}=0{,}75$.
+
+On reconnaît la statistique de **Mann et Whitney** (*Statistique inférentielle II*, chapitre 5), divisée par $n_1n_0$. L'aire est donc un test de rang. D'où sa force et sa faiblesse.
+
+::: {#prp-invariance}
+## L'aire ne voit que l'ordre
+
+Une transformation strictement croissante des risques ne change ni la courbe ROC, ni l'aire.
+:::
+
+::: {.proof}
+Seul compte l'ordre des dossiers, et une fonction croissante le conserve.
+:::
+
+Diviser tous les risques par 10, les élever au carré, ajouter 2 au logit : l'aire ne bouge pas. Elle ne peut donc **rien** dire de la vérité des probabilités. Pour nos deux modèles : $0{,}788$ et $0{,}784$.
+
+Et l'incertitude ? Pour une aire $A$, une approximation de l'erreur-type est [@hanleymcneil1982]
+$$\sqrt{\frac{A(1-A)+(n_1-1)(Q_1-A^2)+(n_0-1)(Q_0-A^2)}{n_1n_0}},\qquad Q_1=\frac A{2-A},\quad Q_0=\frac{2A^2}{1+A}.$$
+Ici, $0{,}017$ : l'aire est entre $0{,}76$ et $0{,}82$.
+
+## Dire vrai {#sec-calibration}
+
+::: {#def-calibration}
+## Calibration
+
+Un modèle est **calibré** si, parmi les cas où il annonce $q$, l'événement arrive avec la fréquence $q$ : $\mathbb P(Y=1\mid\hat p=q)=q$.
+:::
+
+On la voit sur un **diagramme de calibration** : on range les cas par risque annoncé, on fait dix groupes, on compare risque moyen et fréquence. C'est la figure de droite.
+
+::: {#prp-calib-logit}
+## Le logit est calibré, en moyenne
+
+Dans un logit avec constante, estimé par maximum de vraisemblance, la moyenne des risques prévus est égale à la fréquence observée. C'est aussi vrai dans chaque groupe défini par une indicatrice du modèle. (Sur les données d'apprentissage.)
+:::
+
+::: {.proof}
+C'est l'équation $\sum(y_i-\hat p_i)x_i=0$, écrite pour la constante, puis pour chaque indicatrice.
+:::
+
+La calibration se perd de trois façons : en rééquilibrant les données ; en apprenant par cœur (le modèle devient trop sûr de lui) ; ou quand le monde change.
+
+::: {#prp-pente}
+## Le diagnostic en deux nombres
+
+On calcule le logit des risques annoncés, $\hat\eta$, et l'on estime $\ln\frac p{1-p}=a+c\,\hat\eta$ sur de **nouvelles** données. Un modèle calibré a $a=0$ et $c=1$. Si $c<1$, le modèle est trop sûr de lui. Si $c=1$ et $a<0$, il annonce des risques trop élevés.
+:::
+
+::: {.proof}
+Si le modèle est calibré, $\mathbb P(Y=1\mid\hat\eta)=\Lambda(\hat\eta)$ : c'est un logit de pente 1 et de constante nulle.
+:::
+
+Pour le modèle 1 : $c=0{,}97$ (erreur-type $0{,}06$) et $a=-0{,}06$ ($0{,}12$). Rien à redire.
+
+Ces deux nombres sont aussi le **remède** : on remplace $\hat\eta$ par $a+c\,\hat\eta$. L'ordre ne change pas, donc l'aire non plus.
+
+## Noter un prévisionniste {#sec-scores}
+
+Peut-on noter classement et vérité avec un seul nombre ? Oui, et sans que le prévisionniste puisse tricher.
+
+::: {#def-brier}
+## Deux notes
+
+- **Brier** : $\frac1n\sum(y_i-\hat p_i)^2$.
+- **Logarithmique** : $-\frac1n\sum\left[y_i\ln\hat p_i+(1-y_i)\ln(1-\hat p_i)\right]$.
+
+La plus **petite** note est la meilleure.
+:::
+
+::: {#thm-propre}
+## Des notes honnêtes
+
+Si l'événement a la probabilité $p$, les deux notes moyennes sont minimales quand on annonce $q=p$, et seulement là. On dit que ces notes sont **propres**.
+:::
+
+::: {.proof}
+*Brier.* $\mathbb E(Y-q)^2=p(1-q)^2+(1-p)q^2=(q-p)^2+p(1-p)$ : minimum en $q=p$. *Logarithmique.* La dérivée de $-p\ln q-(1-p)\ln(1-q)$ est $\frac{q-p}{q(1-q)}$ : négative avant $p$, positive après.
+:::
+
+L'exactitude, elle, n'est pas propre : si $p=0{,}3$, on a intérêt à annoncer 0. On obtient les probabilités que l'on récompense.
+
+::: {#thm-murphy}
+## Vérité et finesse
+
+On regroupe les cas par risque annoncé : $n_k$ cas ont reçu $q_k$, et la fréquence observée est $o_k$. Alors
+$$\text{Brier}=\underbrace{\sum_k\frac{n_k}n(q_k-o_k)^2}_{\text{défaut de calibration}}+\underbrace{\sum_k\frac{n_k}n\,o_k(1-o_k)}_{\text{manque de finesse}}.$$
+:::
+
+::: {.proof}
+Dans le groupe $k$, la somme des $(y-q_k)^2$ vaut $n_ko_k(1-q_k)^2+n_k(1-o_k)q_k^2$. Par le calcul précédent, avec $p=o_k$ et $q=q_k$, c'est $n_k\left[(q_k-o_k)^2+o_k(1-o_k)\right]$.
+:::
+
+*À la main.* Un météorologue (données construites) annonce la pluie 200 fois.
+
+| Annonce | Jours | Pluies | $o_k$ | $(q_k-o_k)^2$ | $o_k(1-o_k)$ |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 10 % | 100 | 15 | 0,15 | 0,0025 | 0,1275 |
+| 50 % | 60 | 27 | 0,45 | 0,0025 | 0,2475 |
+| 80 % | 40 | 30 | 0,75 | 0,0025 | 0,1875 |
+
+: {tbl-colwidths="[15,14,14,15,21,21]"}
+
+Défaut de calibration : $0{,}0025$. Finesse : $\frac{100\times0{,}1275+60\times0{,}2475+40\times0{,}1875}{200}=0{,}1755$. Note : $0{,}178$. Un collègue qui annoncerait chaque jour 36 %, la fréquence générale, serait parfaitement calibré, et aurait $0{,}36\times0{,}64=0{,}230$ : vrai, mais inutile. Il faut les **deux** qualités.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+### Avec R
+
+```r
+d <- read.csv("donnees/prets.csv"); y <- d$refus; bloc <- rep(1:10, length.out = nrow(d))
+f <- refus ~ dette + historique + pret_valeur + faillite + I(dette <= 0.2) + I(dette > 0.4)
+croisee <- function(equilibrer) {            # chaque bloc est prevu par les neuf autres
+  p <- numeric(nrow(d))
+  for (b in 1:10) {
+    a <- which(bloc != b)
+    if (equilibrer) {
+      oui <- a[y[a] == 1]; a <- c(oui, sample(a[y[a] == 0], length(oui)))
+    }
+    p[bloc == b] <- predict(glm(f, binomial, d[a, ]), d[bloc == b, ], type = "response")
+  }
+  p
+}
+set.seed(1950); p1 <- croisee(FALSE); p2 <- croisee(TRUE)
+p3 <- plogis(qlogis(p2) - log(sum(y == 0) / sum(y == 1)))    # constante corrigee
+aire <- function(p) { n1 <- sum(y); n0 <- sum(1 - y)
+  (sum(rank(p)[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0) }
+cout <- function(p, s) sum(p > s & y == 0) + 4 * sum(p <= s & y == 1)
+juger <- function(p) c(aire = aire(p), annonce = mean(p), brier = mean((y - p)^2),
+  log = -mean(y * log(p) + (1 - y) * log(1 - p)),
+  cout_0.5 = cout(p, 0.5), cout_0.2 = cout(p, 0.2))
+round(rbind(modele_1 = juger(p1), modele_2 = juger(p2), modele_2_corrige = juger(p3)), 3)
+round(coef(summary(glm(y ~ qlogis(p1), family = binomial)))[, 1:2], 2)   # a et c
+sapply(c(seuil_0.5 = 0.5, seuil_0.2 = 0.2), function(s)
+  c(VP = sum(p1 > s & y == 1), FP = sum(p1 > s & y == 0), FN = sum(p1 <= s & y == 1),
+    VN = sum(p1 <= s & y == 0)))
+#>                   aire annonce brier   log cout_0.5 cout_0.2
+#> modele_1         0.788   0.120 0.085 0.297      951      756
+#> modele_2         0.784   0.401 0.177 0.545      857     1794
+#> modele_2_corrige 0.784   0.123 0.085 0.298      913      748
+#>             Estimate Std. Error
+#> (Intercept)    -0.06       0.12
+#> qlogis(p1)      0.97       0.06
+#>    seuil_0.5 seuil_0.2
+#> VP        56       157
+#> FP        35       244
+#> FN       229       128
+#> VN      2060      1851
+```
+
+Lisez la première colonne : trois fois la même aire. Lisez la deuxième : 12 %, 40 %, 12 %. La correction de la constante, promise au chapitre 3, répare le modèle 2 sans changer son classement.
+
+## Décider {#sec-decider}
+
+::: {#thm-seuil}
+## Le seuil vient des coûts
+
+Une fausse alerte coûte $c_{FP}$, un refus non détecté $c_{FN}$. Si les probabilités sont **calibrées**, le coût moyen est minimal quand on alerte dès que
+$$\hat p>\frac{c_{FP}}{c_{FP}+c_{FN}}.$$
+:::
+
+::: {.proof}
+Pour un dossier de risque $p$, alerter coûte $(1-p)\,c_{FP}$ en moyenne ; ne rien faire coûte $p\,c_{FN}$. On alerte si $(1-p)\,c_{FP}<p\,c_{FN}$.
+:::
+
+Pour le courtier, un refus non prévu coûte quatre fois plus qu'une vérification inutile. Le seuil est $\frac1{1+4}=0{,}2$. Regardez les deux dernières colonnes du programme.
+
+- Modèle 1 : au seuil $0{,}5$, le coût est 951 ; au seuil $0{,}2$, il descend à **756**.
+- Modèle 2 : au seuil $0{,}2$, le coût est **1 794**. Ne rien faire du tout coûterait $285\times4=1140$. Un modèle qui classe bien, mais qui ment, fait **pire que rien**. (Au seuil $0{,}5$, il s'en sort : 857. C'est que son $0{,}5$ cache un vrai risque de 12 %.)
+- Modèle 2 corrigé : 748.
+
+::: {.attention titre="le seuil de 0,5 n'est qu'une habitude"}
+Il suppose que les deux erreurs coûtent autant. C'est rare. Demandez les coûts à celui qui les paie, pas à celui qui programme.
+:::
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1952); L = lambda t: 1 / (1 + np.exp(-t))
+
+# 1. Quelle annonce q minimise chaque note, si la vraie probabilite est 0,3 ?
+q = np.linspace(0.01, 0.99, 99); p = 0.3
+notes = {"Brier": p * (1 - q)**2 + (1 - p) * q**2,
+         "logarithmique": -p * np.log(q) - (1 - p) * np.log(1 - q),
+         "ecart absolu": p * (1 - q) + (1 - p) * q}
+for nom, v in notes.items(): print("%-14s : annoncer %.2f" % (nom, q[v.argmin()]))
+
+# 2. Un modele trop riche : 40 variables, dont 3 utiles, 400 observations
+def logit(X, y):
+    b = np.zeros(X.shape[1])
+    for _ in range(20):
+        r = L(X @ b); w = (r * (1 - r))[:, None]
+        b = b + np.linalg.solve((X * w).T @ X, X.T @ (y - r))
+    return b
+def aire(s, y):
+    rang = np.argsort(np.argsort(s)) + 1; a = y.sum()
+    return (rang[y == 1].sum() - a * (a + 1) / 2) / (a * (len(y) - a))
+vrai = np.r_[1.0, 0.7, 0.5, np.zeros(37)]; R = []
+def tirage(m):
+    X = rng.normal(size=(m, 40)); return X, 1.0 * (rng.uniform(size=m) < L(X @ vrai))
+for _ in range(200):
+    (X, y), (V, v), (T, t) = tirage(400), tirage(400), tirage(5000)
+    b = logit(X, y); c = logit((V @ b)[:, None], v)[0]       # pente de calibration
+    note = lambda e: [aire(e, t), np.mean((L(e) - t)**2),
+                      np.mean(np.logaddexp(0, e) - t * e)]
+    R.append([c] + note(T @ b) + note(c * (T @ b)) + note(T @ vrai))
+R = np.mean(R, axis=0)
+print("pente de calibration : %.2f" % R[0]); print("                  aire  Brier  log")
+for nom, i in [("modele appris", 1), ("recalibre", 4), ("vrai modele", 7)]:
+    print("%-15s %6.3f %6.3f %6.3f" % (nom, *R[i:i + 3]))
+#> Brier          : annoncer 0.30
+#> logarithmique  : annoncer 0.30
+#> ecart absolu   : annoncer 0.01
+#> pente de calibration : 0.60
+#>                   aire  Brier  log
+#> modele appris    0.748  0.211  0.624
+#> recalibre        0.748  0.204  0.593
+#> vrai modele      0.790  0.187  0.553
+```
+
+La première partie vérifie le [théorème @thm-propre], et montre une note malhonnête : l'écart absolu pousse à annoncer presque 0. La seconde montre un modèle qui a trop appris. Sa pente de calibration est de $0{,}60$ : il faut diviser sa confiance par 1,7. Une seule division, apprise sur de nouvelles données, améliore les deux notes. L'aire, bien sûr, ne bouge pas.
+
+::: {.application titre="des machines trop sûres d'elles"}
+**En intelligence artificielle.** Guo et ses collègues ont montré que des réseaux profonds annoncent souvent plus de certitude qu'ils n'en méritent [@guo2017]. Le remède qu'ils recommandent est celui du programme : diviser tous les logits par un seul nombre, la **température**, estimé sur des données mises de côté. Un modèle de langage qui dit « je suis sûr » devrait être jugé de la même façon : combien de fois a-t-il raison quand il le dit ?
+
+**En économétrie et en finance.** Une banque a besoin des deux qualités. Le classement choisit les clients. La calibration fixe le taux d'intérêt et les réserves : un risque de défaut annoncé à 2 % qui vaut 4 % double les pertes prévues.
+
+**En Algérie.** Un modèle appris sur des clients d'hier, ou d'un autre pays, garde souvent son classement et perd sa calibration. Avant de tout recommencer, estimez $a$ et $c$ sur quelques centaines de dossiers récents. C'est souvent assez.
+:::
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Question | Outil |
+|:--|:--|
+| le modèle classe-t-il bien ? | courbe ROC, aire, avec son erreur-type |
+| les probabilités sont-elles vraies ? | diagramme, $a$ et $c$ |
+| un seul nombre pour les deux | Brier ou note logarithmique |
+| comparer à « ne rien savoir » | la note de la fréquence générale |
+| quel seuil ? | $\frac{c_{FP}}{c_{FP}+c_{FN}}$ |
+| événement rare | précision et sensibilité, jamais l'exactitude |
+| réparer les probabilités | $a+c\,\hat\eta$, sur de nouvelles données |
+| juger honnêtement | validation croisée, ou échantillon mis de côté |
+
+: {tbl-colwidths="[46,54]"}
+
+::: {.retenir titre="avant de livrer un modèle de prévision"}
+**1.** Juger sur des données non vues. **2.** Donner l'aire **et** le diagramme de calibration. **3.** Comparer à une règle bête : toujours « non », toujours la moyenne. **4.** Demander les coûts, en déduire le seuil. **5.** Vérifier chaque groupe concerné. **6.** Recalibrer quand le monde change.
+:::
+
+**Fin du volume.** Une seule idée a porté sept chapitres : une loi, une droite, un lien. Elle explique un choix, un nombre, une probabilité. Elle s'estime par des régressions répétées. Et elle se juge, sur ses erreurs, sur ses groupes, et sur ce qu'elle annonce. *Modèles mixtes et panels* continue l'histoire, quand une même personne revient plusieurs fois.
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+::: {#exr-cases}
+## Quatre cases
+
+Sur 1 000 clients, 100 font défaut. Un modèle lance 150 alertes, dont 60 justifiées.
+
+1. Remplir les quatre cases.
+2. Calculer sensibilité, spécificité, précision, exactitude.
+3. Quelle exactitude aurait un modèle qui ne dit jamais rien ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $VP=60$, $FP=90$, $FN=40$, $VN=810$. 2. $0{,}60$ ; $0{,}90$ ; $0{,}40$ ; $0{,}87$. 3. $0{,}90$ : mieux, et pourtant inutile.
+:::
+
+::: {#exr-aire7}
+## Une aire à la main
+
+Défauts : $0{,}9$ ; $0{,}5$ ; $0{,}4$. Bons clients : $0{,}6$ ; $0{,}3$ ; $0{,}2$ ; $0{,}1$.
+
+1. Calculer l'aire.
+2. Que devient-elle si l'on met tous les risques au carré ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{4+3+3}{12}=0{,}83$. 2. Rien ne change : l'ordre est le même.
+:::
+
+::: {#exr-notes7}
+## Deux notes
+
+On annonce $0{,}9$ ; $0{,}2$ ; $0{,}6$ ; $0{,}3$. Il arrive : oui, non, non, oui.
+
+1. Calculer la note de Brier.
+2. Calculer la note logarithmique.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{0{,}01+0{,}04+0{,}36+0{,}49}4=0{,}225$. 2. $-\frac{\ln0{,}9+\ln0{,}8+\ln0{,}4+\ln0{,}3}4=0{,}61$. Une pièce de monnaie aurait $0{,}25$ et $0{,}69$ : on fait à peine mieux.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-seuil7}
+## Choisir un seuil
+
+Contrôler un colis coûte 100 DA, qu'il soit honnête ou non. Laisser passer une fraude coûte 4 900 DA.
+
+1. Quel seuil choisir ?
+2. Un colis a un risque de 3 %. Que faire ? Calculer les deux coûts moyens.
+:::
+
+::: {.proof}
+**Corrigé.** 1. On contrôle si $100<4900\,p$, soit $p>2{,}04\ \%$. 2. 100 DA contre $0{,}03\times4900=147$ DA : on contrôle.
+:::
+
+::: {#exr-rare7}
+## Un test excellent, un événement rare
+
+Un détecteur a une sensibilité de 90 % et une spécificité de 95 %. La fraude touche 1 % des opérations.
+
+1. Quelle part des alertes est justifiée ?
+2. Comment l'améliorer sans changer de détecteur ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{0{,}009}{0{,}009+0{,}0495}=15\ \%$. 2. Monter le seuil, ou ne l'appliquer qu'à des opérations déjà suspectes, où la fraude est plus fréquente.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-exactitude}
+## « Notre intelligence artificielle a raison à 99 % »
+
+Une entreprise vend un détecteur de fraude. La fraude touche une opération sur 200.
+
+1. Quelle question poser d'abord ?
+2. Quels chiffres demander ?
+3. Sur quelles données doivent-ils être calculés ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que ferait un détecteur qui dit toujours « non » ? Il aurait raison à 99,5 %.
+2. Sensibilité et précision à un seuil donné, l'aire, et le diagramme de calibration.
+3. Des opérations plus récentes que celles de l'apprentissage, et non rééquilibrées.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-meteo}
+## Toujours 36 %
+
+Un météorologue annonce chaque jour la fréquence moyenne des pluies.
+
+1. Est-il calibré ?
+2. Que vaut son aire ?
+3. Qu'est-ce que cela apprend sur la calibration ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui, parfaitement.
+2. $0{,}5$ : il ne distingue aucun jour d'un autre.
+3. Qu'elle ne suffit pas. Elle garantit l'honnêteté, pas l'utilité.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-croisent}
+## Deux courbes qui se croisent
+
+Le modèle A a une aire de $0{,}82$, le modèle B de $0{,}80$. Mais, pour moins de 5 % de fausses alertes, B détecte 45 % des fraudes et A 30 %. L'équipe ne peut vérifier que 5 % des opérations.
+
+1. Quel modèle choisir ?
+2. Que faut-il retenir de l'aire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. B : seule la partie gauche de la courbe servira.
+2. Elle fait la moyenne de tous les seuils, même de ceux que personne n'utilisera. La décision se prend à **un** seuil.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-gauss7] | Loi normale | L'aire de deux cloches |
+| [-@exr-pente7] | Dérivée | La pente de la courbe ROC |
+| [-@exr-impossible] | Algèbre | Trois égalités impossibles à la fois |
+| [-@exr-confiance] | Étude de fonction | Le prix d'une certitude fausse |
+| [-@exr-gain7] | Coût moyen | Ce que vaut un modèle parfait |
+
+: {tbl-colwidths="[14,28,58]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-gauss7}
+## L'aire de deux cloches
+
+Les scores des refusés suivent $\mathcal N(m_1,\sigma^2)$, ceux des acceptés $\mathcal N(m_0,\sigma^2)$, indépendants.
+
+1. Montrer que l'aire est $\Phi\left(\frac{m_1-m_0}{\sigma\sqrt2}\right)$.
+2. Quel écart entre les moyennes donne une aire de $0{,}79$ ? ($\Phi(0{,}806)=0{,}79$)
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La différence de deux scores suit $\mathcal N(m_1-m_0,2\sigma^2)$ ; l'aire est la probabilité qu'elle soit positive.
+2. $m_1-m_0=0{,}806\sqrt2\,\sigma=1{,}14\,\sigma$ : à peine plus d'un écart-type. Une « bonne » aire laisse deux cloches très mêlées.
+:::
+
+::: {#exr-pente7}
+## La pente de la courbe
+
+Les scores ont pour densités $f_1$ (refusés) et $f_0$ (acceptés).
+
+1. Montrer que la pente de la courbe ROC au seuil $s$ est $\frac{f_1(s)}{f_0(s)}$.
+2. Soit $\pi$ la part de refusés. Montrer que, si le score est calibré, cette pente vaut $\frac s{1-s}\cdot\frac{1-\pi}\pi$.
+3. En déduire que la courbe d'un score calibré est concave.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $S(s)=\int_s^\infty f_1$ et $F(s)=\int_s^\infty f_0$ ; on divise les dérivées.
+2. Par Bayes, $s=\frac{\pi f_1}{\pi f_1+(1-\pi)f_0}$, donc $\frac s{1-s}=\frac\pi{1-\pi}\cdot\frac{f_1}{f_0}$.
+3. Vers la droite, le seuil baisse, donc la pente baisse.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-impossible}
+## Trois égalités impossibles
+
+Soit $\pi$ la fréquence de l'événement dans un groupe, $S$ la sensibilité, $F$ le taux de fausses alertes, $P$ la précision.
+
+1. Montrer que $F=\frac\pi{1-\pi}\cdot\frac{1-P}P\cdot S$.
+2. Deux groupes ont des fréquences $\pi$ différentes. Un score peut-il avoir la même précision, la même sensibilité et le même taux de fausses alertes dans les deux ?
+3. Que conclure pour qui veut un score « juste » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $P=\frac{\pi S}{\pi S+(1-\pi)F}$ ; on isole $F$.
+2. Non, sauf si le score est parfait ($P=1$). Si $P$ et $S$ sont égaux, $F$ dépend de $\pi$.
+3. Il faut **choisir** quelle égalité compte. C'est une décision de société, pas un calcul [@chouldechova2017].
+:::
+
+::: {#exr-confiance}
+## Le prix d'une certitude fausse
+
+Un événement a une probabilité de $0{,}9$. On annonce $q>0{,}9$.
+
+1. Calculer les deux notes moyennes pour $q=0{,}9$, puis $q=0{,}999$.
+2. Que se passe-t-il quand $q\to1$ ?
+3. Laquelle punit le plus l'excès de confiance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Brier : $0{,}090$ et $0{,}0998$. Logarithmique : $0{,}325$ et $0{,}9\times0{,}001+0{,}1\times6{,}91=0{,}692$.
+2. Brier tend vers $0{,}1$ ; la note logarithmique tend vers l'infini.
+3. La logarithmique. Dire « impossible » d'une chose qui arrive y coûte une note infinie.
+:::
+
+```{=latex}
+\Needspace{11\baselineskip}
+```
+
+::: {#exr-gain7}
+## Ce que vaut un modèle parfait
+
+Pour le courtier, une fausse alerte coûte 1 et un refus manqué 4. On a 285 refus et 2 095 accords.
+
+1. Calculer le coût sans modèle, en alertant toujours, puis jamais.
+2. Et celui d'un modèle parfait ?
+3. Le modèle 1 coûte 756. Quelle part du gain possible obtient-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 2 095 et 1 140 : sans modèle, on n'alerte jamais.
+2. Zéro.
+3. $\frac{1140-756}{1140}=34\ \%$. Avec une aire de $0{,}79$, on ne gagne qu'un tiers de ce que l'on pourrait gagner.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une aire de $0{,}5$ correspond à un classement au hasard.
+2. Diviser tous les risques par 2 diminue l'aire.
+3. Un modèle calibré est toujours utile.
+4. La note de Brier est minimale quand on annonce la vraie probabilité.
+5. Le seuil de $0{,}5$ est optimal quand les deux erreurs coûtent autant et que le modèle est calibré.
+6. Rééquilibrer les données améliore les probabilités.
+7. Une forte exactitude prouve un bon modèle.
+8. Une pente de calibration de $0{,}6$ signale un modèle trop sûr de lui.
+
+**Corrigé.** 1. Vrai. 2. Faux : l'ordre ne change pas. 3. Faux : il peut annoncer toujours la moyenne. 4. Vrai, en moyenne. 5. Vrai. 6. Faux : elle les rend trop grandes. 7. Faux : pas si l'événement est rare. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Cinq clients. En défaut : risques annoncés $0{,}7$ et $0{,}5$. Bons clients : $0{,}6$ ; $0{,}4$ ; $0{,}2$.
+
+1. Calculer l'aire. (6 points)
+2. Au seuil $0{,}45$, donner sensibilité, spécificité et précision. (6 points)
+3. Calculer la note de Brier, et la comparer à celle d'une annonce constante de 40 %. (8 points)
+
+**Corrigé.** 1. $\frac{3+2}6=0{,}83$. 2. $1$ ; $\frac23$ ; $\frac23$. 3. $\frac{0{,}09+0{,}25+0{,}36+0{,}16+0{,}04}5=0{,}18$ contre $0{,}4\times0{,}6=0{,}24$ : le modèle apporte quelque chose. Cinq clients ne prouvent pourtant rien.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que la note de Brier moyenne est minimale quand on annonce la vraie probabilité. (3 points)
+2. Démontrer que l'aire sous la courbe ROC est la probabilité de bien ranger un couple. (5 points)
+
+**Exercice 2 (6 points).** Une clinique appelle les patients qui risquent d'oublier leur rendez-vous. Un appel coûte 50 DA, et évite toujours l'oubli. Un oubli coûte 1 000 DA.
+
+1. À partir de quel risque faut-il appeler ? (2 points)
+2. Le modèle a été appris sur des données rééquilibrées à 50 %. En réalité, 10 % des patients oublient. Il annonce 40 % pour M. Ali. Corriger ce risque. (4 points)
+
+**Exercice 3 (6 points).** Sur 1 000 nouveaux dossiers, un modèle a une aire de $0{,}80$, une pente de calibration de $0{,}6$ et une constante de $0$.
+
+1. Décrire ce modèle en deux phrases. (3 points)
+2. Il annonce un risque de 90 %. Quel risque faut-il lire ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-propre] et [théorème @thm-auc].
+
+*Exercice 2.* 1. $50<1000\,p$ : 5 %. 2. Dans l'échantillon, on a gardé tous les oublis et un neuvième des autres : on retire $\ln9$ au logit. $\ln\frac{0{,}4}{0{,}6}-\ln9=-0{,}405-2{,}197=-2{,}60$, soit 6,9 %. On l'appelle quand même.
+
+*Exercice 3.* 1. Il classe bien. Mais il est trop sûr de lui : ses risques élevés sont trop élevés, ses risques faibles trop faibles. 2. $0{,}6\times\ln9=1{,}32$, soit 79 %.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : un seul seuil, deux groupes {.unnumbered}
+
+Le modèle 1 n'utilise pas l'origine des demandeurs. Le courtier alerte au-dessus de 20 %. Voici ce qui arrive aux deux groupes :
+
+| | Blancs | Noirs |
+|:--|:-:|:-:|
+| dossiers | 2 041 | 339 |
+| refusés, en réalité | 9,3 % | 28,3 % |
+| risque moyen annoncé | 10,4 % | 21,5 % |
+| aire | 0,76 | 0,77 |
+| sensibilité | 0,49 | 0,68 |
+| fausses alertes | 0,10 | 0,27 |
+| précision | 0,34 | 0,50 |
+
+: {tbl-colwidths="[44,28,28]"}
+
+1. Le modèle classe-t-il moins bien dans un groupe ? Est-il calibré dans chaque groupe ?
+2. Relier l'écart de calibration au chapitre 3.
+3. Un demandeur noir dont le dossier **sera accepté** a presque trois fois plus de risque de recevoir une fausse alerte. Est-ce parce que le modèle connaît son origine ?
+4. Vérifier la formule de l'[exercice @exr-impossible] pour les blancs, avec $\pi=0{,}0926$, $P=0{,}339$ et $S=0{,}487$.
+5. On propose d'égaliser les fausses alertes, avec un seuil différent par groupe. Que gagne-t-on, que perd-on ?
+6. Ici, le modèle prévoit la décision d'une **banque**. Pourquoi faut-il être encore plus prudent qu'avec un défaut de paiement ?
+
+**Corrigé.**
+
+1. Non : les aires sont égales. Il n'est pas calibré : il annonce trop peu pour les noirs (21,5 contre 28,3) et un peu trop pour les blancs.
+2. C'est l'écart « à dossier égal » : 7 points environ. Un modèle sans l'origine le mélange aux autres variables.
+3. Non : il ne la connaît pas. Les dossiers acceptés des demandeurs noirs ont, en moyenne, plus d'endettement et de retards. Retirer une variable ne rend pas un modèle neutre.
+4. $\frac{0{,}0926}{0{,}9074}\times\frac{0{,}661}{0{,}339}\times0{,}487=0{,}097$ : c'est bien la valeur observée, 10 %.
+5. On répartit mieux les vérifications inutiles. On perd l'égalité de traitement : à risque annoncé égal, deux clients seraient traités différemment. Les fréquences étant différentes, on ne peut pas tout avoir.
+6. La réponse apprise est une décision humaine, peut-être injuste. Le modèle l'imite. S'il servait à **décider** des prêts, il rendrait l'injustice automatique.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/prets.csv"); y <- d$refus; bloc <- rep(1:10, length.out = nrow(d))
+f <- refus ~ dette + historique + pret_valeur + faillite + I(dette <= 0.2) + I(dette > 0.4)
+p <- numeric(nrow(d))
+for (b in 1:10) p[bloc == b] <- predict(glm(f, binomial, d[bloc != b, ]), d[bloc == b, ],
+                                        type = "response")
+bilan <- function(k, s = 0.2) {
+  y <- y[k]; p <- p[k]; n1 <- sum(y); n0 <- sum(1 - y)
+  c(dossiers = length(y), refuses = mean(y), annonce = mean(p),
+    aire = (sum(rank(p)[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0),
+    sensibilite = mean(p[y == 1] > s), fausses_alertes = mean(p[y == 0] > s),
+    precision = mean(y[p > s]))
+}
+r <- cbind(blancs = bilan(d$noir == 0), noirs = bilan(d$noir == 1)); round(r, 3)
+q <- r["refuses", ]; v <- r["precision", ]                       # la formule de l'exercice
+round(q / (1 - q) * (1 - v) / v * r["sensibilite", ], 3)
+#>                   blancs   noirs
+#> dossiers        2041.000 339.000
+#> refuses            0.093   0.283
+#> annonce            0.104   0.215
+#> aire               0.763   0.769
+#> sensibilite        0.487   0.677
+#> fausses_alertes    0.097   0.267
+#> precision          0.339   0.500
+#> blancs  noirs
+#>  0.097  0.267
+```
