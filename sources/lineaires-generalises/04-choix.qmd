@@ -1,0 +1,778 @@
+# Modèles probit et multinomiaux {#sec-choix}
+
+Au début des années 1970, San Francisco construit un métro neuf, le BART. Une question vaut des milliards : **combien de gens le prendront ?** Personne ne l'a encore pris. Aucune donnée n'existe.
+
+Les ingénieurs annoncent 15 % des trajets de travail. Un économiste de Berkeley, Daniel McFadden, procède autrement. Il demande à des habitants comment ils se déplacent **aujourd'hui** : la voiture, le bus, le temps, le prix. Il en tire ce que vaut, pour eux, une minute ou un dollar. Puis il décrit le métro par son temps et son prix, et calcule. Il annonce **6,3 %**. En 1975, on compte : **6,2 %** [@mcfadden2002].
+
+::: {#fig-bart}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=17mm},sobre,width=.5\linewidth,height=60mm]
+\nextgroupplot[ybar,bar width=11mm,xmin=.4,xmax=3.6,ymin=0,ymax=17,xtick={1,2,3},xticklabels={ingénieurs,McFadden,observé},ytick={0,5,10,15},ylabel={part du métro (\%)}]
+\addplot[fill=gray!55,draw=none,bar shift=0pt]coordinates{(1,15)};
+\addplot[fill=bleu,draw=none,bar shift=0pt]coordinates{(2,6.3)};
+\addplot[fill=orange2,draw=none,bar shift=0pt]coordinates{(3,6.2)};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:1,15){15};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:2,6.3){6,3};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:3,6.2){6,2};
+\nextgroupplot[xmin=0,xmax=88,ymin=0,ymax=.66,xtick={0,20,40,60},ytick={0,.2,.4,.6},xlabel={revenu (milliers de dollars)},ylabel={probabilité de choix}]
+\addplot[orange2,line width=1.5pt,domain=2:72,samples=50]{exp(2.0059-.0605*x)/(1+exp(.0425-.0014*x)+exp(2.0059-.0605*x)+exp(.6417-.0368*x))};
+\addplot[bleu,line width=1.5pt,domain=2:72,samples=50]{1/(1+exp(.0425-.0014*x)+exp(2.0059-.0605*x)+exp(.6417-.0368*x))};
+\addplot[encre,line width=1.2pt,domain=2:72,samples=50]{exp(.0425-.0014*x)/(1+exp(.0425-.0014*x)+exp(2.0059-.0605*x)+exp(.6417-.0368*x))};
+\addplot[gray,line width=1.5pt,domain=2:72,samples=50]{exp(.6417-.0368*x)/(1+exp(.0425-.0014*x)+exp(2.0059-.0605*x)+exp(.6417-.0368*x))};
+\node[font=\sffamily\footnotesize,text=orange2,anchor=west]at(axis cs:14,.55){train};
+\node[font=\sffamily\footnotesize,text=gray,anchor=south]at(axis cs:52,.125){bus};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=west]at(axis cs:71,.48){voiture};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:71,.40){avion};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+À gauche : deux prévisions pour le métro de San Francisco, et la réalité. À droite : comment le choix d'un moyen de transport change avec le revenu, d'après 210 voyageurs australiens.
+:::
+
+McFadden recevra le prix Nobel. Plus tard, il dira de sa prévision qu'elle était « juste pour de mauvaises raisons » : deux de ses erreurs s'étaient compensées. Nous verrons pourquoi son modèle est à la fois si utile et si fragile.
+
+L'idée tient en une phrase : **chacun choisit ce qui lui est le plus utile, et nous ne voyons qu'une partie de cette utilité.** Elle donne le probit, le logit, et tous les modèles de choix. Elle est aussi, mot pour mot, la dernière couche des réseaux qui choisissent le mot suivant d'une phrase.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Utilité cachée}\\ce que l'on ne voit pas};
+\node[b](s) at (0,0){\textbf{Deux options}\\probit et logit};
+\node[b](r) at (5,0){\textbf{Plusieurs options}\\le logit de McFadden};
+\node[b](m) at (5,-2.2){\textbf{Lire}\\valeur du temps, effets};
+\node[b](p) at (0,-2.2){\textbf{Le bus bleu}\\une hypothèse forte};
+\node[b](t) at (-5,-2.2){\textbf{Selon la personne}\\le piège du signe};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une seule idée, l'utilité ; puis ce qu'elle permet, et ce qu'elle cache.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="des insectes, des psychologues, un métro"}
+**1927.** Le psychologue Louis Thurstone compare des sensations : on préfère A à B si une valeur cachée est plus grande [@thurstone1927].
+
+**1934.** Chester Bliss étudie des insecticides, et invente le mot **probit** [@bliss1934].
+
+**1960.** Gérard Debreu critique le modèle de choix le plus simple : il traite deux options presque pareilles comme si elles étaient différentes.
+
+**1974.** McFadden relie ce modèle à l'utilité des économistes, et l'applique aux transports [@mcfadden1974].
+
+**1984.** Jerry Hausman et McFadden donnent un test de son hypothèse la plus fragile [@hausmanmcfadden1984].
+
+**2000.** McFadden partage le prix Nobel d'économie avec James Heckman.
+:::
+
+```{=latex}
+\begin{portrait}{de la ferme au métro}{DM}{\textbf{Daniel McFadden}\\né en 1937\\[3pt]Caroline du Nord, Minnesota, Berkeley}\tcblower
+```
+
+Daniel McFadden grandit dans une ferme isolée, sans électricité ni eau courante, mais pleine de livres. Le lycée le suspend pour avoir lancé une pétition. Il part travailler dans la ferme laitière d'un oncle, puis entre à l'université à seize ans, sans diplôme du secondaire. Il y étudie la physique, puis l'économie et la psychologie. À Berkeley, le métro en construction lui offre une expérience rêvée : prévoir, attendre, vérifier. Il cultive aussi la vigne [@nobel_mcfadden; @ubs_mcfadden].
+
+**Dans ce chapitre.** Son modèle, sa valeur du temps, et son test.
+
+```{=latex}
+\end{portrait}
+```
+
+## Une utilité cachée {#sec-latent}
+
+Une personne dit oui ou non. Imaginons derrière sa réponse une grandeur continue $y^*$ : son envie, son intérêt, le risque que voit le banquier. Elle dit oui si $y^*$ dépasse un seuil. Nous voyons la réponse, jamais $y^*$.
+
+::: {#def-latent}
+## Modèle à variable cachée
+
+$$y^*=x'\beta+\varepsilon,\qquad y=1\ \text{ si }\ y^*>0,\qquad y=0\ \text{ sinon.}$$
+Si $\varepsilon$ suit la loi normale $\mathcal N(0,1)$, c'est le modèle **probit**. Si $\varepsilon$ suit la loi logistique, c'est le modèle **logit**.
+:::
+
+::: {#prp-latentproba}
+## De l'utilité à la probabilité
+
+Si la loi de $\varepsilon$ est symétrique, de fonction de répartition $F$, alors $\mathbb P(y=1)=F(x'\beta)$.
+:::
+
+::: {.proof}
+$\mathbb P(\varepsilon>-x'\beta)=1-F(-x'\beta)=F(x'\beta)$, par symétrie. Pour le probit, $F=\Phi$. Pour le logit, $F(t)=\frac{e^t}{1+e^t}$ : c'est le modèle du chapitre 3.
+:::
+
+Pourquoi un écart-type de 1 ? Parce que les données ne peuvent pas le dire.
+
+::: {#prp-echelle}
+## L'échelle est libre
+
+Si $\varepsilon\sim\mathcal N(0,\sigma^2)$, les données ne permettent de connaître que $\frac\beta\sigma$.
+:::
+
+::: {.proof}
+$\mathbb P(y=1)=\mathbb P\left(\frac\varepsilon\sigma>-\frac{x'\beta}\sigma\right)=\Phi\left(x'\frac\beta\sigma\right)$. Les couples $(\beta,\sigma)$ et $(2\beta,2\sigma)$ donnent les mêmes probabilités : aucune donnée ne les sépare.
+:::
+
+Cela éclaire le piège du chapitre 3. Ajouter une bonne variable réduit la partie cachée, donc $\sigma$. Le coefficient $\frac\beta\sigma$ grandit, sans que $\beta$ ait changé.
+
+### Probit ou logit ?
+
+*À la main.* Reprenons le bon dossier du chapitre 3 : dette de 33 %, historique 1, prêt à 80 % de la valeur. Le probit donne $-1{,}558$ pour un demandeur blanc, et $0{,}413$ de plus pour un demandeur noir. La table normale répond :
+$$\Phi(-1{,}558)=6{,}0\ \%,\qquad\Phi(-1{,}145)=12{,}6\ \%.$$
+Le logit donnait $6{,}0\ \%$ et $11{,}6\ \%$. Les coefficients, eux, n'ont rien à voir : $0{,}41$ ici, $0{,}72$ là-bas.
+
+::: {.attention titre="ne comparez pas un probit et un logit par leurs coefficients"}
+La loi logistique est plus large que la loi normale : son écart-type est $\frac\pi{\sqrt3}=1{,}81$. Les coefficients logit sont donc plus grands, en général de 1,6 à 2 fois. On compare les **probabilités**, ou les effets marginaux moyens : ici, $7{,}3$ points pour le logit, $8{,}0$ pour le probit.
+:::
+
+Lequel choisir ? Pour deux options, cela change rarement la conclusion. Le logit se calcule et se lit plus facilement. Le probit devient utile quand la théorie parle déjà de lois normales : un score, une note, deux décisions liées.
+
+## Choisir entre plusieurs options {#sec-mcfadden}
+
+::: {#def-rum}
+## Utilité aléatoire
+
+L'option $j$ a pour la personne $i$ l'utilité $U_{ij}=V_{ij}+\varepsilon_{ij}$. La partie $V_{ij}=x_{ij}'\beta$ dépend de ce que l'on observe : temps, prix. La personne prend l'option dont l'utilité est la plus **grande**.
+:::
+
+Il faut une loi pour les $\varepsilon$. McFadden prend celle qui rend le calcul simple : la loi de Gumbel, $F(t)=\exp(-e^{-t})$, une loi des valeurs extrêmes, en cloche, un peu penchée à droite.
+
+::: {#thm-mcfadden}
+## Le logit de McFadden
+
+Si les $\varepsilon_{ij}$ sont indépendants et de même loi de Gumbel, alors
+$$P_{ij}=\frac{e^{V_{ij}}}{\sum_ke^{V_{ik}}}.$$
+:::
+
+::: {.proof}
+La densité de Gumbel est $e^{-t}\exp(-e^{-t})$. L'option $j$ gagne si $\varepsilon_k<t+V_j-V_k$ pour tout $k\ne j$, quand $\varepsilon_j=t$. Par indépendance,
+$$P_j=\int e^{-t}\exp(-e^{-t})\prod_{k\ne j}\exp\left(-e^{-t}e^{V_k-V_j}\right)dt=\int e^{-t}\exp\left(-e^{-t}S\right)dt,\qquad S=\sum_ke^{V_k-V_j}.$$
+On pose $u=e^{-t}$ : il reste $\int_0^\infty e^{-uS}du=\frac1S$, et $\frac1S=\frac{e^{V_j}}{\sum_ke^{V_k}}$.
+:::
+
+Avec deux options, on retrouve le logit : $P_1=\frac{e^{V_1-V_2}}{1+e^{V_1-V_2}}$. Seules les **différences** d'utilité comptent. Ajouter 10 à toutes les utilités ne change rien.
+
+*À la main.* Un exemple construit : aller de Béjaïa à Alger. Supposons
+$$V=-0{,}6\times\text{heures}-0{,}1\times\frac{\text{prix}}{100\text{ DA}}.$$
+
+| Option | Heures | Prix (DA) | $V$ | $e^V$ | Sans train | Avec train |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| voiture | 3,5 | 2 000 | −4,1 | 0,0166 | 43 % | 23 % |
+| autocar | 5 | 800 | −3,8 | 0,0224 | 57 % | 31 % |
+| train rapide | 4 | 1 000 | −3,4 | 0,0334 | | 46 % |
+
+: {tbl-colwidths="[20,12,14,12,14,14,14]"}
+
+Le train n'existe pas encore, et le modèle lui donne déjà une part. C'est le tour de force de McFadden : on ne met pas un coefficient sur « le train », mais sur **le temps** et sur **le prix**.
+
+::: {#prp-valeur}
+## La valeur du temps
+
+Si $V=\beta_T\times\text{temps}+\beta_P\times\text{prix}+\dots$, la personne accepte de payer $\frac{\beta_T}{\beta_P}$ pour gagner une unité de temps.
+:::
+
+::: {.proof}
+$V$ ne change pas si $\beta_T\,d\text{temps}+\beta_P\,d\text{prix}=0$, donc $\frac{d\text{prix}}{d\text{temps}}=-\frac{\beta_T}{\beta_P}$. Une unité de temps en moins compense une hausse de prix de $\frac{\beta_T}{\beta_P}$.
+:::
+
+Dans l'exemple : $\frac{0{,}6}{0{,}1}\times100=600$ DA par heure. Et l'échelle inconnue $\sigma$ disparaît du rapport : la valeur du temps, elle, est **identifiée**.
+
+## Estimer et lire {#sec-lire4}
+
+::: {#thm-derivees}
+## Score et effets
+
+Soit $y_{ij}=1$ si $i$ choisit $j$. Le maximum de vraisemblance vérifie
+$$\sum_i\sum_j(y_{ij}-\hat P_{ij})\,x_{ij}=0,$$
+et la log-vraisemblance est concave. Les effets d'une utilité sur les probabilités sont
+$$\frac{\partial P_j}{\partial V_j}=P_j(1-P_j),\qquad\frac{\partial P_j}{\partial V_k}=-P_jP_k\quad(k\ne j).$$
+:::
+
+::: {.proof}
+$\ln P_j=V_j-\ln\sum_me^{V_m}$, donc $\frac{\partial\ln P_j}{\partial V_k}=\mathbb 1_{j=k}-P_k$ : on multiplie par $P_j$. Pour le score, $\frac{\partial}{\partial\beta}\sum_jy_{ij}\ln P_{ij}=\sum_jy_{ij}x_{ij}-\sum_kP_{ik}x_{ik}$. La fonction $\ln\sum e^{V_m}$ est convexe, donc $\ell$ est concave.
+:::
+
+Encore (observé − prévu) × variable. C'est l'équation du chapitre 1, avec une ligne par option. Si chaque option a sa constante, les parts prévues sont exactement les parts observées.
+
+Prenons 210 voyageurs entre Sydney, Canberra et Melbourne, en 1987 [@greene_transport; @aer]. Chacun a quatre options.
+
+| Option | Choisie par | Attente (min) | Trajet (min) | Prix ($) |
+|:--|:-:|:-:|:-:|:-:|
+| avion | 58 | 61 | 134 | 85 |
+| train | 63 | 36 | 608 | 51 |
+| bus | 30 | 42 | 629 | 33 |
+| voiture | 59 | 0 | 573 | 21 |
+
+: {tbl-colwidths="[20,20,20,20,20]"}
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/voyages.csv")       # 4 lignes par voyageur, une par mode
+choix <- function(X, y, g) {               # Newton pour le logit de McFadden
+  som <- function(v) ave(v, g, FUN = sum)  # somme sur les options d'une personne
+  b <- rep(0, ncol(X))
+  for (i in 1:15) {
+    P <- exp(drop(X %*% b)); P <- P / som(P)
+    E <- X - apply(P * X, 2, som)          # ecart a la moyenne ponderee des options
+    H <- crossprod(E, P * E); b <- b + solve(H, crossprod(X, y - P))
+  }
+  list(coef = drop(b), var = solve(H), P = P)
+}
+X <- cbind(avion = d$mode == "avion", train = d$mode == "train", bus = d$mode == "bus",
+           attente = d$attente, prix = d$prix, trajet = d$trajet) * 1
+m <- choix(X, d$choisi, d$voyageur); s <- sqrt(diag(m$var))
+round(cbind(coef = m$coef, es = s, z = m$coef / s), 4)
+rapport <- 60 * m$coef["trajet"] / m$coef["prix"]             # dollars par heure
+g <- c(-rapport / m$coef["prix"], 60 / m$coef["prix"]); q <- c("prix", "trajet")
+es <- sqrt(drop(t(g) %*% m$var[q, q] %*% g))
+round(c(valeur_du_temps = unname(rapport), bas = unname(rapport - 1.96 * es),
+        haut = unname(rapport + 1.96 * es)), 1)
+round(100 * tapply(m$P, d$mode, mean), 1)                     # parts prevues
+# probit et logit sur les prets du chapitre 3
+p <- read.csv("donnees/prets.csv")
+f <- refus ~ noir + dette + historique + pret_valeur + faillite
+l <- glm(f, binomial, p); b <- glm(f, binomial("probit"), p)
+round(rbind(logit = coef(l), probit = coef(b), rapport = coef(l) / coef(b)), 2)
+#>            coef     es       z
+#> avion    4.7399 0.8675  5.4636
+#> train    3.9532 0.4686  8.4370
+#> bus      3.3062 0.4583  7.2136
+#> attente -0.0969 0.0103 -9.3683
+#> prix    -0.0139 0.0067 -2.0916
+#> trajet  -0.0040 0.0008 -4.7043
+#> valeur_du_temps             bas            haut
+#>            17.2             0.3            34.1
+#>   avion     bus   train voiture
+#>    27.6    14.3    30.0    28.1
+#>         (Intercept) noir dette historique pret_valeur faillite
+#> logit         -6.56 0.72  4.81       0.27        2.44     1.24
+#> probit        -3.44 0.41  2.42       0.15        1.16     0.72
+#> rapport        1.91 1.75  1.98       1.84        2.10     1.74
+```
+
+Tous les signes sont ceux que l'on attend : on n'aime ni attendre, ni payer, ni voyager longtemps. Une heure de trajet vaut 17 dollars. Mais l'intervalle va de 0 à 34 : le prix est mal estimé, et on divise par lui.
+
+::: {.attention titre="un rapport qui divise par un nombre incertain"}
+Calculez la valeur d'une heure d'**attente** : $60\times\frac{0{,}0969}{0{,}0139}=418$ dollars. Personne ne paie cela. L'attente est presque la même pour tous les voyageurs d'un même mode : elle mesure sans doute autre chose, comme la peine d'aller à l'aéroport. Un modèle bien calculé peut donner un nombre absurde. Il faut le voir, et le dire.
+:::
+
+## Le bus rouge et le bus bleu {#sec-iia}
+
+La moitié d'une ville prend la voiture, l'autre moitié un bus rouge. On ajoute un bus **bleu**, identique au rouge. Que prévoit le modèle ? Trois utilités égales, donc un tiers chacun. La voiture passe de 50 % à 33 %.
+
+C'est absurde. Personne ne vend sa voiture parce qu'on a repeint un bus. La bonne réponse est 50, 25, 25.
+
+::: {#prp-iia}
+## Indépendance des autres options
+
+Dans le logit de McFadden, le rapport $\frac{P_j}{P_k}=e^{V_j-V_k}$ ne dépend d'aucune autre option. Une option nouvelle prend à toutes les autres **la même proportion** de leurs clients.
+:::
+
+::: {.proof}
+Le dénominateur est commun : il disparaît du rapport. Si une option nouvelle a la part $\pi$, les anciennes gardent leurs rapports et se partagent $1-\pi$ : chacune est multipliée par $1-\pi$.
+:::
+
+La faute vient de l'hypothèse « les $\varepsilon_j$ sont indépendants ». Celui qui aime le bus rouge, pour des raisons que l'on ne voit pas, aime aussi le bleu. Reprenez le tableau de Béjaïa : le train enlève 46 % de leurs voyageurs à la voiture **et** à l'autocar. En vrai, il en prendrait sans doute plus à l'autocar.
+
+Trois remèdes existent.
+
+- **Mieux observer.** Plus $V$ explique, moins $\varepsilon$ compte.
+- **Emboîter.** On choisit d'abord « transport en commun » ou « voiture », puis le véhicule : c'est le logit emboîté ([exercice @exr-emboite]).
+- **Lier les $\varepsilon$.** C'est le probit multinomial, avec des erreurs normales corrélées, ou le logit à coefficients aléatoires. On les calcule par simulation.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1974); n = 1_000_000
+
+# 1. Le theoreme de McFadden, verifie par un million de voyageurs
+V = np.array([-4.1, -3.8, -3.4]); noms = ["voiture", "autocar", "train"]
+U = V + rng.gumbel(size=(n, 3))                          # utilite = vue + cachee
+part = np.bincount(U.argmax(1), minlength=3) / n
+formule = np.exp(V) / np.exp(V).sum()
+for a, b, c in zip(noms, part, formule):
+    print("%-8s  simule %.3f   formule %.3f" % (a, b, c))
+
+# 2. Le bus bleu : utilites egales, erreurs normales, correlation r entre les deux bus
+print("correlation   voiture   bus rouge   bus bleu")
+z = rng.normal(size=(n, 4))
+for r in (0, 0.5, 0.9, 0.99):
+    commun = np.sqrt(r) * z[:, 3]
+    U = np.column_stack([z[:, 0], commun + np.sqrt(1 - r) * z[:, 1],
+                         commun + np.sqrt(1 - r) * z[:, 2]])
+    s = np.bincount(U.argmax(1), minlength=3) / n
+    print("%8.2f %11.3f %10.3f %10.3f" % (r, *s))
+
+# 3. La temperature : diviser les utilites avant de choisir
+for T in (0.2, 1, 5):
+    e = np.exp((V - V.max()) / T); print("temperature %3.1f :" % T, (e / e.sum()).round(3))
+#> voiture   simule 0.229   formule 0.229
+#> autocar   simule 0.309   formule 0.309
+#> train     simule 0.462   formule 0.461
+#> correlation   voiture   bus rouge   bus bleu
+#>     0.00       0.333      0.334      0.333
+#>     0.50       0.385      0.308      0.307
+#>     0.90       0.449      0.276      0.276
+#>     0.99       0.483      0.259      0.258
+#> temperature 0.2 : [0.026 0.116 0.858]
+#> temperature 1.0 : [0.229 0.309 0.461]
+#> temperature 5.0 : [0.311 0.331 0.358]
+```
+
+La première partie confirme le théorème. La deuxième montre le remède : quand les deux bus deviennent jumeaux, la voiture remonte vers 50 %.
+
+::: {.application titre="de l'automobile aux modèles de langage"}
+**En économétrie industrielle.** Combien de clients une hausse de prix fait-elle perdre à un modèle de voiture, et à qui ? Steven Berry, James Levinsohn et Ariel Pakes ont répondu en rendant les goûts différents d'une personne à l'autre [@blp1995]. Cette méthode sert à juger des fusions d'entreprises.
+
+**En intelligence artificielle.** La formule de McFadden s'y appelle **softmax**. Un modèle de langage calcule une utilité $V$ pour chaque mot possible, puis tire le mot suivant avec les probabilités $\frac{e^{V_j/T}}{\sum e^{V_k/T}}$. $T$ est la **température** : c'est l'échelle $\sigma$ de ce chapitre. Basse, elle choisit presque toujours le meilleur mot ; haute, elle ose davantage. Et pour tirer un mot, on peut ajouter un bruit de Gumbel et prendre le plus grand : c'est le théorème de 1974, lu à l'envers.
+
+**En Algérie.** Tramway, téléphérique, train rapide : avant de construire, on peut enquêter sur les choix d'aujourd'hui. Un étudiant et un commerçant n'ont pas la même valeur du temps.
+:::
+
+## Quand c'est la personne qui change {#sec-multinomial}
+
+Jusqu'ici, les variables décrivaient les **options**. Le revenu, lui, décrit la **personne** : il est le même pour les quatre lignes. Un coefficient unique disparaîtrait dans la différence des utilités. Il en faut un **par option**.
+
+::: {#def-multinomial}
+## Logit multinomial
+
+$$P_{ij}=\frac{e^{x_i'\beta_j}}{\sum_ke^{x_i'\beta_k}},\qquad\beta_{\text{référence}}=0.$$
+:::
+
+$\beta_j$ se lit **par rapport à la référence** : $\ln\frac{P_j}{P_{\text{réf}}}=x'\beta_j$. Avec la voiture pour référence et le revenu pour seule variable, on trouve :
+
+| | avion | train | bus | voiture |
+|:--|:-:|:-:|:-:|:-:|
+| constante | 0,04 | 2,01 | 0,64 | 0 |
+| revenu (milliers de $) | −0,001 | −0,061 | −0,037 | 0 |
+
+: {tbl-colwidths="[32,17,17,17,17]"}
+
+::: {#prp-signe}
+## Le signe peut tromper
+
+$$\frac{\partial P_j}{\partial x}=P_j\left(\beta_j-\sum_kP_k\beta_k\right).$$
+L'effet a le signe de $\beta_j$ **moins la moyenne** des coefficients, pas celui de $\beta_j$.
+:::
+
+::: {.proof}
+$V_k=x\beta_k$, donc $\frac{\partial P_j}{\partial x}=\sum_k\frac{\partial P_j}{\partial V_k}\beta_k=P_j\beta_j-P_j\sum_kP_k\beta_k$, par le [théorème @thm-derivees].
+:::
+
+*À la main.* Pour un revenu de 5 (avion, train, bus, voiture) : $P=(0{,}114\,;0{,}603\,;0{,}174\,;0{,}110)$. La moyenne des coefficients est
+$$0{,}114\times(-0{,}001)+0{,}603\times(-0{,}061)+0{,}174\times(-0{,}037)=-0{,}043.$$
+Pour le bus : $-0{,}037-(-0{,}043)=+0{,}006$. Le coefficient est négatif, et pourtant la part du bus **augmente** avec le revenu : les plus pauvres qui s'enrichissent quittent le train, et une partie va au bus. Au-delà de 15 000 dollars environ, elle baisse. La figure du début le montrait ; le tableau de coefficients le cachait.
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Situation | Modèle | Ce que l'on lit |
+|:--|:--|:--|
+| oui ou non | logit ou probit | effets en points |
+| options décrites par leur prix, leur durée | logit de McFadden | valeur du temps, option nouvelle |
+| personnes décrites par leur âge, leur revenu | logit multinomial | courbes de probabilité |
+| options qui se ressemblent | emboîté, probit multinomial, goûts aléatoires | reports entre options |
+| réponses ordonnées (faible, moyen, fort) | probit ou logit ordonné | probabilités, seuils |
+| échantillon choisi selon la réponse | mêmes pentes | corriger les constantes |
+
+: {tbl-colwidths="[38,34,28]"}
+
+::: {.retenir titre="avant de croire une prévision de choix"}
+**1.** L'échelle est arbitraire : comparer des probabilités ou des rapports, pas des coefficients. **2.** Seules les différences d'utilité comptent. **3.** Vérifier qu'une valeur du temps est raisonnable, et donner son intervalle. **4.** Chercher les options jumelles. **5.** Avec des variables de la personne, tracer les courbes : le signe peut tromper.
+:::
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+::: {#exr-probit4}
+## Un probit
+
+$\mathbb P(\text{achat})=\Phi(-1+0{,}5x)$, avec $x=1$ si le client a reçu une publicité.
+
+1. Calculer les deux probabilités, puis l'effet en points.
+2. L'effet marginal est $\varphi(x'\beta)\,\beta$, où $\varphi$ est la densité normale. Le calculer pour $x=1$ ($\varphi(0{,}5)=0{,}352$).
+3. Quel coefficient logit attendez-vous, à peu près ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\Phi(-1)=0{,}159$ ; $\Phi(-0{,}5)=0{,}309$ ; 15 points. 2. $0{,}176$. 3. Entre $0{,}8$ et $1$.
+:::
+
+::: {#exr-trois4}
+## Trois options
+
+$V=(1\,;0\,;0{,}5)$.
+
+1. Calculer les trois probabilités.
+2. Que deviennent-elles si l'on ajoute 3 à chaque utilité ? Si on les double ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $e^V=(2{,}718\,;1\,;1{,}649)$, somme $5{,}367$ : $0{,}506$, $0{,}186$, $0{,}307$. 2. Rien ne change. Doublées : $e^V=(7{,}389\,;1\,;2{,}718)$, soit $0{,}665$, $0{,}090$, $0{,}245$ : le choix devient plus net.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-temps4}
+## La valeur du temps
+
+Dans une ville, $V=-0{,}03\times\text{minutes}-0{,}02\times\text{prix en DA}$.
+
+1. Quelle est la valeur d'une heure ?
+2. Un tramway gagne 10 minutes et coûte 20 DA de plus que le bus. Lequel a la plus grande utilité ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\frac{0{,}03}{0{,}02}\times60=90$ DA. 2. $+0{,}30-0{,}40=-0{,}10$ : le bus, de peu. La part du tramway face au bus serait de $\frac1{1+e^{0{,}1}}=47{,}5\ \%$.
+:::
+
+::: {#exr-croise4}
+## Qui perd, qui gagne ?
+
+Parts : voiture 50 %, bus 30 %, train 20 %. Le prix du train augmente de 100 DA ; $\beta_P=-0{,}1$ par 100 DA.
+
+1. Calculer la variation approchée de chaque part.
+2. Vérifier que la somme est nulle.
+:::
+
+::: {.proof}
+**Corrigé.** 1. Train : $-0{,}1\times0{,}2\times0{,}8=-1{,}6$ point. Voiture : $+0{,}1\times0{,}5\times0{,}2=+1{,}0$ point. Bus : $+0{,}6$ point. 2. $-1{,}6+1{,}0+0{,}6=0$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-constantes4}
+## Un échantillon par mode
+
+On interroge autant d'usagers du vélo, du bus et de la voiture. Dans la ville, les vraies parts sont 10 %, 20 % et 70 %. Le modèle donne les constantes $0{,}5$ (vélo) et $0{,}3$ (bus) ; la voiture est la référence.
+
+1. On corrige chaque constante en retirant $\ln\frac{\text{part dans l'échantillon}}{\text{part vraie}}$. Calculer ces trois nombres.
+2. Donner les constantes corrigées, la voiture restant à 0.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $\ln3{,}333=1{,}204$ ; $\ln1{,}667=0{,}511$ ; $\ln0{,}476=-0{,}742$. 2. Vélo : $0{,}5-1{,}204-0{,}742=-1{,}45$. Bus : $0{,}3-0{,}511-0{,}742=-0{,}95$. Les pentes ne changent pas.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-signe4}
+## « Plus on est diplômé, moins on travaille dans le public »
+
+Un logit multinomial explique l'emploi : public, privé, ou sans emploi. La référence est le **privé**. Le coefficient du diplôme est $-0{,}2$ pour « public » et $-0{,}9$ pour « sans emploi ». Un journal titre comme ci-dessus.
+
+1. Que dit exactement le coefficient $-0{,}2$ ?
+2. Avec les parts $(0{,}3\,;0{,}4\,;0{,}3)$, calculer l'effet sur la part du public.
+3. Corriger le titre.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le rapport public/privé baisse avec le diplôme.
+2. Moyenne : $0{,}3\times(-0{,}2)+0{,}3\times(-0{,}9)=-0{,}33$. Effet : $0{,}3\times(-0{,}2+0{,}33)=+0{,}039$. La part du public **augmente**.
+3. « Les diplômés sont moins souvent sans emploi ; ils vont dans le privé, et aussi dans le public. »
+
+Un coefficient compare deux options ; un titre de journal parle d'une part.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tram4}
+## Le nouveau tramway
+
+Une étude prévoit qu'un tramway prendra 20 % des trajets. D'après son logit, la voiture passera de 60 % à 48 %, et le bus de 40 % à 32 %. Le maire annonce : « un automobiliste sur cinq quittera sa voiture ».
+
+1. Quelle propriété du modèle a produit ces chiffres ?
+2. Pourquoi sont-ils sans doute trop optimistes ?
+3. Quelles données permettraient de le savoir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'indépendance des autres options : tous perdent la même proportion, 20 %.
+2. Le tramway ressemble plus au bus qu'à la voiture. Il prendra surtout des usagers du bus.
+3. L'expérience d'une ville comparable, avant et après. Ou une enquête sur les choix de rechange : « si votre bus n'existait pas, que feriez-vous ? »
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-raisons}
+## Juste pour de mauvaises raisons
+
+McFadden avait prévu 14,9 % pour le bus ; on observa 12,2 %. Il avait surestimé la marche jusqu'aux stations, et sous-estimé l'accès en voiture. Pour le métro, il annonçait 6,3 % ; on observa 6,2 %.
+
+1. Une prévision exacte prouve-t-elle que le modèle est juste ?
+2. Que faut-il vérifier, en plus du total ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : deux erreurs peuvent se compenser. Une seule prévision est un seul essai.
+2. Les parties : les autres modes, les accès, les quartiers. Et recommencer ailleurs.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-gumbel] | Calcul de loi | La différence de deux Gumbel |
+| [-@exr-logsomme] | Dérivation | Ce que vaut une option de plus |
+| [-@exr-emboite] | Probabilités en deux temps | Le logit emboîté et le bus bleu |
+| [-@exr-ordonne] | Seuils | Peu, assez, beaucoup |
+| [-@exr-bayes4] | Formule de Bayes | Un échantillon choisi par mode |
+
+: {tbl-colwidths="[14,32,54]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-gumbel}
+## La différence de deux Gumbel
+
+$\varepsilon_1$ et $\varepsilon_2$ sont indépendants, de loi de Gumbel.
+
+1. À l'aide du [théorème @thm-mcfadden], calculer $\mathbb P(\varepsilon_2-\varepsilon_1<t)$.
+2. Reconnaître la loi. Conclure sur le logit à deux options.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est la probabilité que l'option 1 gagne avec $V_1=t$ et $V_2=0$ : $\frac{e^t}{1+e^t}$.
+2. La loi logistique. Le logit du chapitre 3 est donc un choix entre deux utilités à erreurs de Gumbel.
+:::
+
+::: {#exr-logsomme}
+## Ce que vaut une option de plus
+
+On admet que l'utilité moyenne du meilleur choix est $W=\ln\sum_ke^{V_k}$, à une constante près.
+
+1. Montrer que $\frac{\partial W}{\partial V_j}=P_j$. Interpréter.
+2. Dans l'exemple de Béjaïa, calculer le gain de $W$ dû au train.
+3. Le traduire en dinars par voyageur.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{e^{V_j}}{\sum_ke^{V_k}}=P_j$ : améliorer une option profite à ceux qui la prennent.
+2. $\ln\frac{0{,}0166+0{,}0224+0{,}0334}{0{,}0166+0{,}0224}=\ln1{,}857=0{,}62$.
+3. Une utilité de $0{,}1$ vaut 100 DA : le gain est d'environ 620 DA. À comparer au coût de la ligne. L'erreur du bus bleu gonfle ce chiffre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-emboite}
+## Le logit emboîté
+
+On choisit d'abord entre « voiture » (utilité 0) et « bus ». L'utilité du groupe bus est $\lambda\ln\left(e^{V_1/\lambda}+e^{V_2/\lambda}\right)$, avec $0<\lambda\le1$. Les deux bus ont une utilité nulle.
+
+1. Montrer que la part de la voiture est $\frac1{1+2^\lambda}$.
+2. La calculer pour $\lambda=1$, $\lambda=0{,}5$ et $\lambda\to0$.
+3. Que mesure $\lambda$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'utilité du groupe est $\lambda\ln2$, donc $e^{\lambda\ln2}=2^\lambda$.
+2. $\frac13$ ; $0{,}414$ ; $\frac12$.
+3. La **différence** entre les bus. $\lambda=1$ : aussi différents que bus et voiture, c'est le logit simple. $\lambda\to0$ : des jumeaux.
+:::
+
+::: {#exr-ordonne}
+## Peu, assez, beaucoup
+
+Un client se dit peu, assez ou très satisfait. On pose $y^*=x'\beta+\varepsilon$, $\varepsilon\sim\mathcal N(0,1)$, et deux seuils $c_1<c_2$.
+
+1. Écrire les trois probabilités.
+2. Avec $x'\beta=0{,}2$, $c_1=-0{,}8$ et $c_2=1{,}2$, les calculer.
+3. Quand $x'\beta$ augmente, que devient la probabilité du milieu ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\Phi(c_1-x'\beta)$ ; $\Phi(c_2-x'\beta)-\Phi(c_1-x'\beta)$ ; $1-\Phi(c_2-x'\beta)$.
+2. $\Phi(-1)=0{,}159$ ; $\Phi(1)-\Phi(-1)=0{,}683$ ; $0{,}159$.
+3. On ne sait pas d'avance : elle monte, puis descend. Seuls les deux extrêmes ont un sens certain.
+:::
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-bayes4}
+## Un échantillon choisi par mode
+
+On garde chaque voyageur du mode $j$ avec la probabilité $\tau_j$.
+
+1. Montrer que, dans l'échantillon, $P_j$ devient $\frac{e^{V_j+\ln\tau_j}}{\sum_ke^{V_k+\ln\tau_k}}$.
+2. Que faut-il pour que les pentes restent justes ?
+3. L'enquête australienne a interrogé trop peu d'automobilistes. Que peut-on lire dans nos résultats, et que ne peut-on pas lire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par Bayes, $\mathbb P(j\mid\text{gardé})=\frac{\tau_jP_j}{\sum_k\tau_kP_k}$, et l'on écrit $\tau_j=e^{\ln\tau_j}$.
+2. Une constante par option : elle absorbe $\ln\tau_j$.
+3. Les pentes et la valeur du temps. Pas les parts de marché.
+
+Pour les parts, il faudrait connaître les vraies proportions et corriger les constantes.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un coefficient probit est en général plus petit que le coefficient logit de la même variable.
+2. On peut estimer l'écart-type de la partie cachée d'un probit.
+3. Ajouter la même quantité à toutes les utilités change les choix.
+4. La valeur du temps est un rapport de deux coefficients.
+5. Dans le logit de McFadden, une option nouvelle prend plus de clients à l'option qui lui ressemble.
+6. Dans un logit multinomial, un coefficient négatif signifie que la part de l'option baisse.
+7. Les effets d'un changement sur toutes les parts ont une somme nulle.
+8. Le softmax d'un réseau de neurones est la formule de McFadden.
+
+**Corrigé.** 1. Vrai. 2. Faux : seul $\beta/\sigma$ est identifié. 3. Faux : seules les différences comptent. 4. Vrai. 5. Faux : la même proportion à toutes. 6. Faux : elle baisse par rapport à la référence. 7. Vrai : la somme des parts vaut 1. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$V=-1{,}2\times\text{heures}-0{,}02\times\text{prix en DA}$. Bus : 1 h, 30 DA. Taxi : 0,5 h, 150 DA. Marche : 1,5 h, 0 DA.
+
+1. Calculer les trois utilités et les trois parts. (8 points)
+2. Quelle est la valeur d'une heure ? (4 points)
+3. Le bus devient gratuit. Recalculer les parts. Qui perd le plus, en proportion ? (8 points)
+
+**Corrigé.** 1. $V=(-1{,}8\,;-3{,}6\,;-1{,}8)$ ; $e^V=(0{,}165\,;0{,}027\,;0{,}165)$ : 46 %, 8 %, 46 %. 2. $\frac{1{,}2}{0{,}02}=60$ DA. 3. $V_{\text{bus}}=-1{,}2$, $e^V=0{,}301$ : 61 %, 6 %, 33 %. Taxi et marche perdent la même proportion, 28 % : c'est l'hypothèse du modèle, pas une découverte.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la formule du logit de McFadden pour des erreurs de Gumbel indépendantes. (5 points)
+2. En déduire que le rapport de deux probabilités ne dépend pas des autres options. (3 points)
+
+**Exercice 2 (6 points).** Un probit de l'emploi donne : constante $-0{,}8$ ; formation $0{,}5$ (erreur-type $0{,}2$).
+
+1. Calculer les deux probabilités et l'effet en points. ($\Phi(0{,}8)=0{,}788$ ; $\Phi(0{,}3)=0{,}618$) (3 points)
+2. Tester l'effet. Un logit donne $0{,}83$ : les deux modèles se contredisent-ils ? (3 points)
+
+**Exercice 3 (6 points).** Dans une ville, 60 % des gens prennent la voiture et 40 % une ligne de bus. On ouvre une seconde ligne, en tout point pareille.
+
+1. Que prévoit le logit de McFadden ? (3 points)
+2. Que peut-on attendre en réalité ? Proposer un meilleur modèle. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-mcfadden] et [proposition @prp-iia].
+
+*Exercice 2.* 1. $0{,}212$ et $0{,}382$ : 17 points. 2. $z=2{,}5$ : on rejette. Non : $\frac{0{,}83}{0{,}5}=1{,}66$ est le rapport habituel des deux échelles.
+
+*Exercice 3.* 1. Utilités relatives : $1{,}5$, 1, 1. Parts : 43 %, 29 %, 29 %. 2. Environ 60, 20, 20. Un logit emboîté, avec les deux lignes dans un même groupe.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : un train plus rapide {.unnumbered}
+
+On reprend les 210 voyageurs australiens. Un projet réduirait la durée des trajets en train de 40 %. Le logit de McFadden du cours prévoit, **dans cet échantillon** :
+
+| | avion | train | bus | voiture |
+|:--|:-:|:-:|:-:|:-:|
+| aujourd'hui | 27,6 % | 30,0 % | 14,3 % | 28,1 % |
+| train plus rapide | 22,7 % | 44,9 % | 11,0 % | 21,4 % |
+| train gratuit | 24,1 % | 40,8 % | 11,9 % | 23,2 % |
+
+: {tbl-colwidths="[28,18,18,18,18]"}
+
+1. Quel projet attire le plus de monde ? Est-ce cohérent avec une valeur du temps de 17 dollars l'heure, un trajet de 10 heures et un billet moyen de 51 dollars ?
+2. De combien baisse chaque autre mode, en proportion, avec le train rapide ? Qu'est-ce qui étonne ?
+3. Pour tester l'hypothèse du bus bleu, on retire l'avion et les 58 voyageurs qui l'ont pris, puis on recommence. Si l'hypothèse est vraie, que doivent faire les coefficients ?
+4. Les coefficients du prix et du trajet passent de $-0{,}014$ et $-0{,}0040$ à $-0{,}043$ et $-0{,}0164$. La statistique de Hausman et McFadden vaut $36{,}9$ pour 3 degrés de liberté. Conclure.
+5. Que faut-il écrire dans le rapport remis au ministre ?
+
+**Corrigé.**
+
+1. Le train rapide. Il fait gagner $0{,}4\times10=4$ heures, soit environ 68 dollars : plus que le prix du billet.
+2. $-18\ \%$, $-23\ \%$, $-24\ \%$ : presque la même proportion. On attendait que le bus, qui ressemble au train, perde bien plus que la voiture.
+3. Rester à peu près les mêmes : retirer une option ne change pas les rapports entre les autres.
+4. Le seuil à 5 % est $7{,}8$ : on rejette nettement. Sans l'avion, une heure de trajet compte quatre fois plus. Les voyageurs aériens ne ressemblent pas aux autres.
+5. Le sens de l'effet est solide ; les nombres ne le sont pas. L'échantillon contient trop peu d'automobilistes, et l'hypothèse centrale est rejetée. Il faut un modèle emboîté ou à goûts variables, et de nouvelles données, avant de dépenser.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/voyages.csv")
+choix <- function(X, y, g) {
+  som <- function(v) ave(v, g, FUN = sum); b <- rep(0, ncol(X))
+  for (i in 1:15) {
+    P <- exp(drop(X %*% b)); P <- P / som(P); E <- X - apply(P * X, 2, som)
+    H <- crossprod(E, P * E); b <- b + solve(H, crossprod(X, y - P))
+  }
+  list(coef = drop(b), var = solve(H))
+}
+X <- cbind(avion = d$mode == "avion", train = d$mode == "train", bus = d$mode == "bus",
+           attente = d$attente, prix = d$prix, trajet = d$trajet) * 1
+m <- choix(X, d$choisi, d$voyageur)
+parts <- function(X) { P <- exp(drop(X %*% m$coef)); P <- P / ave(P, d$voyageur, FUN = sum)
+  100 * tapply(P, d$mode, mean)[c("avion", "train", "bus", "voiture")] }
+tr <- d$mode == "train"; vite <- gratuit <- X
+vite[tr, "trajet"] <- 0.6 * vite[tr, "trajet"]; gratuit[tr, "prix"] <- 0
+round(rbind(aujourdhui = parts(X), rapide = parts(vite), gratuit = parts(gratuit)), 1)
+# test de Hausman et McFadden : sans l'avion ni ses voyageurs
+aerien <- d$voyageur %in% d$voyageur[d$mode == "avion" & d$choisi == 1]
+k <- !aerien & d$mode != "avion"; m2 <- choix(X[k, -1], d$choisi[k], d$voyageur[k])
+q <- c("attente", "prix", "trajet"); e <- m2$coef[q] - m$coef[q]
+round(rbind(avec_avion = m$coef[q], sans_avion = m2$coef[q]), 4)
+H <- drop(t(e) %*% solve(m2$var[q, q] - m$var[q, q]) %*% e)
+c(H = round(H, 1), p = signif(pchisq(H, 3, lower.tail = FALSE), 2))
+#>            avion train  bus voiture
+#> aujourdhui  27.6  30.0 14.3    28.1
+#> rapide      22.7  44.9 11.0    21.4
+#> gratuit     24.1  40.8 11.9    23.2
+#>            attente    prix  trajet
+#> avec_avion -0.0969 -0.0139 -0.0040
+#> sans_avion -0.0607 -0.0433 -0.0164
+#>        H        p
+#> 3.69e+01 4.80e-08
+```
