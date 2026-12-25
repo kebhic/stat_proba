@@ -1,0 +1,875 @@
+# Expériences randomisées {#sec-experiences}
+
+Malawi, 2004. Des infirmières passent de maison en maison et proposent un test de dépistage du VIH. Presque tout le monde accepte. Mais le résultat n'est prêt que deux à quatre mois plus tard, sous une tente, à deux kilomètres en moyenne [@thornton2008].
+
+Deux personnes sur trois n'iraient pas le chercher. Pourquoi ? La peur, la honte, la distance, le temps perdu ? Les discours ne manquent pas. L'économiste Rebecca Thornton fait autre chose. Chaque personne testée plonge la main dans un sac et tire un jeton. Il porte une somme, de zéro à trois dollars, que l'on touchera **en venant**. Le hasard décide, et tout le monde le voit.
+
+::: {#fig-bons2}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=62mm,xmin=-.6,xmax=5.6,ymin=0,ymax=108,xtick={0,1,2,3,4,5},xticklabels={rien,{moins\\de 0,5},{0,5\\à 1},{1\\à 1,5},{1,5\\à 2},{2\\à 3}},xticklabel style={align=center},xlabel={somme tirée au sort (dollars)},ylabel={venus chercher leur résultat (\%)}]
+\addplot[ybar,bar width=24pt,fill=gray!45,draw=none]coordinates{(0,33.9)};
+\addplot[ybar,bar width=24pt,fill=orangef,draw=none]coordinates{(1,67.3)(2,77.2)(3,84.2)(4,87.0)(5,85.2)};
+\node[font=\small,anchor=south]at(axis cs:0,34){34};
+\node[font=\small,anchor=south]at(axis cs:1,67.5){67};
+\node[font=\small,anchor=south]at(axis cs:2,77.5){77};
+\node[font=\small,anchor=south]at(axis cs:3,84.5){84};
+\node[font=\small,anchor=south]at(axis cs:4,87.3){87};
+\node[font=\small,anchor=south]at(axis cs:5,85.5){85};
+\end{axis}
+\end{tikzpicture}
+```
+
+Part des personnes venues chercher leur résultat, selon la somme tirée. Données de R. Thornton, 2 834 personnes.
+:::
+
+Sans argent, 34 % viennent. Avec moins d'un demi-dollar, 67 %. Une somme minuscule double la présence.
+
+Cette fois, le mot « effet » est permis. Personne n'a choisi son jeton. Les plus motivés n'ont pas eu les plus grosses sommes. Il reste à répondre à quatre questions. **Pourquoi** le hasard suffit-il ? Quelle est la **marge d'erreur** ? Peut-on la **réduire** sans payer davantage ? Et que faire quand les gens **n'obéissent pas** au tirage ?
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Tirer au sort}\\juste en moyenne};
+\node[b](s) at (0,0){\textbf{Neyman}\\la marge d'erreur};
+\node[b](r) at (5,0){\textbf{Fisher}\\et si rien n'agissait ?};
+\node[b](m) at (5,-2.2){\textbf{Gagner en précision}\\blocs, ajustement};
+\node[b](p) at (0,-2.2){\textbf{La désobéissance}\\offrir n'est pas recevoir};
+\node[b](t) at (-5,-2.2){\textbf{Les absents}\\et les voisins};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du tirage parfait à l'expérience réelle.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="le hasard comme instrument"}
+**1884.** Le philosophe Charles Peirce et Joseph Jastrow étudient la sensation de poids. Un jeu de cartes battu décide de l'ordre des essais [@peirce1885].
+
+**1923.** Jerzy Neyman calcule la variance d'une différence entre parcelles tirées au sort [@neyman1923].
+
+**1935.** Ronald Fisher publie *The Design of Experiments* : le tirage au sort suffit à fonder un test [@fisher1935].
+
+**1948.** Le premier grand essai médical tiré au sort paraît : la streptomycine contre la tuberculose [@mrc1948].
+
+**1984.** Howard Bloom tient compte des inscrits qui ne viennent pas [@bloom1984].
+
+**1994.** Guido Imbens et Joshua Angrist disent de **qui** l'on mesure alors l'effet [@imbens1994].
+
+**2019.** Abhijit Banerjee, Esther Duflo et Michael Kremer reçoivent le prix de la Banque de Suède en sciences économiques, pour leurs expériences contre la pauvreté.
+:::
+
+```{=latex}
+\begin{portrait}{l'économiste qui changea la médecine}{ABH}{\textbf{Austin Bradford Hill}\\1897--1991\\[3pt]Londres}\tcblower
+```
+
+Austin Bradford Hill voulait être médecin. En 1917, jeune pilote de guerre, il est renvoyé chez lui avec la tuberculose. La médecine lui est fermée. Pendant sa convalescence, il étudie **l'économie**, seul, sans suivre les cours, et passe le diplôme en 1922. Il entre dans la recherche sur la santé au travail et devient statisticien. En 1937, une revue médicale publie ses leçons de statistique, claires et simples, qui forment des générations de médecins [@rcphill].
+
+En 1946, il fait accepter le tirage au sort dans deux essais : un vaccin contre la coqueluche, puis la streptomycine contre la tuberculose, sa propre maladie [@doll1998]. Le médicament manque ; tirer au sort qui le reçoit est aussi la façon la plus juste de le partager. Plus tard, avec Richard Doll, il montre le rôle du tabac dans le cancer du poumon, **sans** tirage au sort.
+
+**Dans ce chapitre.** Son essai de 1948, dans l'exercice [-@exr-strepto2].
+
+```{=latex}
+\end{portrait}
+```
+
+## Pourquoi tirer au sort {#sec-tirer2}
+
+::: {#def-complete2}
+## Expérience complètement randomisée
+
+Parmi $n$ personnes, on tire au sort les $n_1$ qui seront traitées. Les $\binom n{n_1}$ groupes possibles ont **la même chance**. Les $n_0=n-n_1$ autres forment le groupe témoin.
+:::
+
+Les résultats potentiels $Y_i(0)$ et $Y_i(1)$ sont des nombres **fixes**, attachés à chaque personne. Une seule chose est aléatoire : le tirage. On note $\hat\tau=\bar Y_1-\bar Y_0$ la différence des moyennes observées, et $\bar\tau=\frac1n\sum_i\tau_i$ l'effet moyen sur ces $n$ personnes.
+
+::: {#prp-sansbiais2}
+## Juste en moyenne
+
+Dans une expérience complètement randomisée, $\mathbb E(\hat\tau)=\bar\tau$, quels que soient les résultats potentiels.
+:::
+
+::: {.proof}
+$\hat\tau=\frac1{n_1}\sum D_iY_i(1)-\frac1{n_0}\sum(1-D_i)Y_i(0)$. Or $\mathbb E(D_i)=\frac{n_1}n$ et $\mathbb E(1-D_i)=\frac{n_0}n$. Donc $\mathbb E(\hat\tau)=\frac1n\sum Y_i(1)-\frac1n\sum Y_i(0)$.
+:::
+
+Aucune loi normale, aucun modèle, aucune hypothèse d'effet constant. Rien qu'un sac et des jetons.
+
+*À la main.* Quatre personnes, dont on connaît tout, par miracle. On en traite deux.
+
+| Personne | 1 | 2 | 3 | 4 | moyenne |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $Y(0)$ | 2 | 4 | 6 | 8 | 5 |
+| $Y(1)$ | 5 | 5 | 9 | 9 | 7 |
+| $\tau$ | 3 | 1 | 3 | 1 | **2** |
+
+Il y a six tirages possibles.
+
+| Traités | 1, 2 | 1, 3 | 1, 4 | 2, 3 | 2, 4 | 3, 4 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| $\bar Y_1$ | 5 | 7 | 7 | 7 | 7 | 9 |
+| $\bar Y_0$ | 7 | 6 | 5 | 5 | 4 | 3 |
+| $\hat\tau$ | **−2** | 1 | 2 | 2 | 3 | **6** |
+
+La moyenne des six est $\frac{12}6=2$ : l'effet exact. Mais regardez les deux bouts. Un tirage sur six dit que le traitement **nuit**. Le hasard est juste **en moyenne**. Il n'est pas juste à chaque fois. C'est pourquoi il faut une marge d'erreur.
+
+## La marge d'erreur de Neyman {#sec-neyman2}
+
+On note $S_1^2$, $S_0^2$ et $S_\tau^2$ les variances, avec diviseur $n-1$, des $n$ valeurs $Y_i(1)$, $Y_i(0)$ et $\tau_i$.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#thm-neyman2}
+## Variance d'une différence tirée au sort
+
+$$\mathrm{Var}(\hat\tau)=\frac{S_1^2}{n_1}+\frac{S_0^2}{n_0}-\frac{S_\tau^2}n.$$
+Si $s_1^2$ et $s_0^2$ sont les variances observées dans les deux groupes, $\hat V=\dfrac{s_1^2}{n_1}+\dfrac{s_0^2}{n_0}$ vérifie $\mathbb E(\hat V)\ge\mathrm{Var}(\hat\tau)$, avec égalité si l'effet est le même pour tous.
+:::
+
+::: {.proof}
+Posons $U_i=\frac{Y_i(1)}{n_1}+\frac{Y_i(0)}{n_0}$. Alors $\hat\tau=\sum_iD_iU_i-\frac1{n_0}\sum_iY_i(0)$, et seul le premier terme varie. C'est la somme de $n_1$ valeurs tirées **sans remise** : sa variance est $\frac{n_1n_0}nS_U^2$. Or
+$$S_U^2=\frac{S_1^2}{n_1^2}+\frac{S_0^2}{n_0^2}+\frac{2S_{01}}{n_1n_0},\qquad2S_{01}=S_1^2+S_0^2-S_\tau^2,$$
+où $S_{01}$ est la covariance de $Y(0)$ et $Y(1)$. On multiplie : le coefficient de $S_1^2$ est $\frac{n_0}{n\,n_1}+\frac1n=\frac1{n_1}$, celui de $S_0^2$ est $\frac1{n_0}$, celui de $S_\tau^2$ est $-\frac1n$. Enfin, un échantillon tiré au sort donne $\mathbb E(s_1^2)=S_1^2$ et $\mathbb E(s_0^2)=S_0^2$.
+:::
+
+*À la main.* $S_1^2=\frac{16}3$, $S_0^2=\frac{20}3$, $S_\tau^2=\frac43$. La formule donne $\frac83+\frac{10}3-\frac13=\frac{17}3$. Vérifions sur les six tirages : $\frac{(-4)^2+(-1)^2+0+0+1^2+4^2}6=\frac{34}6=\frac{17}3$. C'est exact.
+
+Le terme $S_\tau^2$ est inconnu, puisque personne n'a les deux résultats. On l'oublie. La marge d'erreur est alors un peu trop **large** : l'erreur va du bon côté. Pour $n$ grand, on utilise $\hat\tau\pm1{,}96\sqrt{\hat V}$ (*admis*).
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/bons.csv")   # une ligne par personne testee
+v <- c("age", "distance", "positif", "venu")
+round(rbind(sans = colMeans(d[d$bon == 0, v], na.rm = TRUE),
+            avec = colMeans(d[d$bon == 1, v], na.rm = TRUE)), 3)
+neyman <- function(y, D) {
+  y1 <- y[D == 1]; y0 <- y[D == 0]
+  e <- mean(y1) - mean(y0); s <- sqrt(var(y1) / length(y1) + var(y0) / length(y0))
+  round(c(n1 = length(y1), n0 = length(y0), effet = e, erreur = s,
+          bas = e - 1.96 * s, haut = e + 1.96 * s), 3)
+}
+neyman(d$venu, d$bon)
+petit <- d[d$montant < 0.5, ]       # rien, ou moins d'un demi-dollar
+neyman(petit$venu, petit$bon)
+grand <- d[d$montant >= 0.5, ]      # parmi les autres : plus de 1,5 dollar, ou moins
+neyman(grand$venu, grand$montant > 1.5)
+#>         age distance positif  venu
+#> sans 32.129    1.959   0.063 0.339
+#> avec 33.734    2.027   0.062 0.789
+#>       n1       n0    effet   erreur      bas     haut
+#> 2211.000  623.000    0.451    0.021    0.410    0.491
+#>      n1      n0   effet  erreur     bas    haut
+#> 560.000 623.000   0.335   0.027   0.281   0.388
+#>      n1      n0   effet  erreur     bas    haut
+#> 881.000 770.000   0.073   0.019   0.036   0.110
+```
+
+Avant le tirage, les deux groupes se ressemblent : même âge à un an et demi près, même distance, même part de tests positifs. Après, tout change. Recevoir quelque chose augmente la présence de 45 points, à 4 près. Une somme de moins d'un demi-dollar suffit à en gagner 33. Ensuite, le gain est maigre : au-delà de $1{,}5$ dollar, la présence ne dépasse que de 7 points celle des sommes moyennes.
+
+L'enseignement est précieux. Si l'obstacle était la peur ou la honte, quelques centimes ne la vaincraient sans doute pas. Pour beaucoup, l'obstacle était petit. Il fallait une petite raison d'y aller aujourd'hui plutôt que demain. Pour les 13 % qui ne viennent à aucun prix, c'est peut-être autre chose.
+
+::: {.attention titre="ne testez pas le tirage"}
+Beaucoup d'articles testent l'égalité des âges, des revenus, des tailles, avec une valeur $p$ par ligne. Mais l'hypothèse testée est vraie **par construction** : c'est le hasard qui a formé les groupes. Avec vingt variables, il y aura en moyenne un $p<0{,}05$. Le tableau d'équilibre sert à autre chose : repérer un tirage **mal fait** ou truqué, et choisir les variables d'ajustement, si possible d'avance.
+:::
+
+## Fisher : et si rien n'agissait ? {#sec-fisher2}
+
+Fisher pose une question plus brutale. Supposons que le traitement ne fasse **rien à personne** : $Y_i(1)=Y_i(0)$ pour tout $i$. Alors le tableau n'a plus de trou ! La personne traitée qui a eu 9 aurait eu 9 sans traitement. On peut donc rejouer tous les tirages.
+
+::: {#prp-exact2}
+## Test exact de Fisher
+
+Sous l'hypothèse « aucun effet sur personne », la loi de $\hat\tau$ est connue : c'est celle que l'on obtient en gardant les $Y_i$ observés et en refaisant le tirage. La valeur
+$$p=\frac{\text{nombre de tirages où }|\hat\tau|\ge|\hat\tau_{\text{obs}}|}{\text{nombre de tirages possibles}}$$
+vérifie $P(p\le\alpha)\le\alpha$ pour tout $\alpha$, sans aucune hypothèse de loi.
+:::
+
+::: {.proof}
+Sous l'hypothèse, les $Y_i$ ne dépendent pas du tirage. Le tirage observé est donc un tirage quelconque parmi $M$ également probables. Rangeons les $M$ valeurs de $|\hat\tau|$ de la plus grande à la plus petite. $p\le\alpha$ exige d'être parmi les $\lfloor\alpha M\rfloor$ premières, ex æquo compris.
+:::
+
+*À la main.* Le sort a désigné 3 et 4. On observe 9 et 9 chez les traités, 2 et 4 chez les témoins : $\hat\tau=6$. Sous l'hypothèse, les quatre nombres sont 2, 4, 9, 9 quoi qu'il arrive. Les six tirages donnent $-6,-1,-1,1,1,6$. Donc $p=\frac26=0{,}33$. L'écart est énorme, et l'on ne peut rien conclure. Avec quatre personnes, **aucun** résultat ne peut convaincre.
+
+Fisher et Neyman ne testent pas la même chose. Fisher : aucun effet, sur personne. Neyman : un effet **moyen** nul, qui peut cacher des gagnants et des perdants. L'exercice [-@exr-croises2] montre la différence. Quand on peut, on donne les deux : la valeur $p$ de Fisher, et l'intervalle de Neyman.
+
+## Gagner en précision {#sec-precision2}
+
+Doubler la précision demande quatre fois plus de monde. Il existe un moyen moins cher : utiliser ce que l'on sait **avant** le tirage.
+
+### Par blocs {.unnumbered}
+
+Revenons aux quatre personnes. Le malheur venait de deux tirages : les deux plus faibles ensemble, ou les deux plus forts. Interdisons-les. On forme deux **blocs**, $\{1,2\}$ et $\{3,4\}$, et l'on tire un traité dans chacun. Il reste quatre tirages, qui donnent $1,2,2,3$. La moyenne est toujours 2. La variance tombe de $5{,}67$ à $0{,}5$.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#thm-blocs2}
+## Tirage par blocs
+
+On découpe les $n$ personnes en blocs, **avant** le tirage. Le bloc $b$, de taille $n_b$, reçoit une expérience complète, d'effet estimé $\hat\tau_b$. Alors $\hat\tau_{\text{blocs}}=\sum_b\frac{n_b}n\hat\tau_b$ est sans biais, et
+$$\mathrm{Var}(\hat\tau_{\text{blocs}})=\sum_b\Big(\frac{n_b}n\Big)^2\mathrm{Var}(\hat\tau_b).$$
+:::
+
+::: {.proof}
+La [proposition @prp-sansbiais2] s'applique dans chaque bloc, et la moyenne pondérée des effets de blocs est $\bar\tau$. Les tirages des blocs sont indépendants : les variances s'ajoutent.
+:::
+
+Seule reste la dispersion **à l'intérieur** des blocs. Des blocs de gens semblables la rendent petite. Le meilleur critère est ce qui prédit le mieux le résultat : la note d'avant, les ventes d'avant, la région. Dans le doute, faites des blocs : au pire, on n'y gagne presque rien. La règle d'usage : « des blocs pour ce que l'on peut, du hasard pour le reste ».
+
+### Par ajustement {.unnumbered}
+
+Si le tirage est déjà fait, on corrige **après**. Soit $X$ une variable mesurée avant le tirage, centrée. On régresse $Y$ sur $D$, $X$ et $D\times X$, et l'on lit le coefficient de $D$.
+
+::: {#thm-ajuster2}
+## Ajuster n'est pas risqué
+
+*(admis)* Pour $n$ grand, cet estimateur est centré sur $\bar\tau$, même si la relation entre $Y$ et $X$ n'est **pas** une droite. Sa variance n'est jamais supérieure à celle de $\hat\tau$. Si $X$ a une corrélation $r$ avec $Y$ dans les deux groupes, elle est multipliée par environ $1-r^2$ [@lin2013].
+:::
+
+Avec $r=0{,}8$, la variance est divisée par $2{,}8$ : la même précision qu'avec presque trois fois plus de monde. Le tout, pour le prix d'un test de niveau en début d'année.
+
+Vérifions sur 100 élèves inventés. On connaît leurs deux résultats. On refait le tirage 20 000 fois.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(2)
+n = 100
+avant = np.sort(rng.normal(10, 3, n))              # note d'avant, rangee
+y0 = 2 + 0.8 * avant + rng.normal(0, 1.8, n)       # note finale sans soutien
+y1 = y0 + 1 + rng.normal(0, 1, n)                  # l'effet varie d'un eleve a l'autre
+x = avant - avant.mean()
+
+def ecart(D):
+    return y1[D].mean() - y0[~D].mean()
+def ajuste(D):                                     # une droite par groupe, lue en x = 0
+    return np.polyfit(x[D], y1[D], 1)[1] - np.polyfit(x[~D], y0[~D], 1)[1]
+def complet():
+    D = np.zeros(n, bool); D[rng.permutation(n)[:50]] = True
+    return D
+def paires():                                      # blocs de deux voisins
+    D = np.zeros(n, bool); D[2 * np.arange(50) + rng.integers(0, 2, 50)] = True
+    return D
+
+print("correlation avant-apres :", round(np.corrcoef(avant, y0)[0, 1], 2))
+print("effet moyen exact       :", round((y1 - y0).mean(), 3))
+R = 20000
+for nom, tirage, calcul in [("tirage complet, ecart ", complet, ecart),
+                            ("tirage complet, ajuste", complet, ajuste),
+                            ("par paires, ecart     ", paires, ecart)]:
+    t = np.array([calcul(tirage()) for _ in range(R)])
+    print(nom, " moyenne", round(t.mean(), 3), " ecart type", round(t.std(), 3),
+          " signe faux", round((t < 0).mean(), 3))
+#> correlation avant-apres : 0.78
+#> effet moyen exact       : 0.855
+#> tirage complet, ecart   moyenne 0.853  ecart type 0.564  signe faux 0.066
+#> tirage complet, ajuste  moyenne 0.853  ecart type 0.367  signe faux 0.009
+#> par paires, ecart       moyenne 0.852  ecart type 0.38  signe faux 0.013
+```
+
+Les trois méthodes tombent en moyenne sur l'effet exact, $0{,}855$. Mais l'écart type passe de $0{,}56$ à $0{,}37$ avec l'ajustement, et à $0{,}38$ avec les paires. Il faudrait 230 élèves, au lieu de 100, pour gagner autant par le nombre. Le risque de conclure à l'envers tombe de 7 % à 1 %.
+
+::: {.attention titre="l'ajustement se choisit avant"}
+Ajuster est permis. **Choisir** l'ajustement qui donne le meilleur $p$ ne l'est pas. Et l'on n'ajuste jamais sur ce qui est mesuré **après** le tirage : le traitement a pu le changer. On écrit donc, avant de commencer, un **protocole** : la question, le résultat principal, la taille, les blocs, l'ajustement. On le dépose, daté, dans un registre public.
+:::
+
+**Combien de personnes ?** La formule est démontrée dans *Statistique inférentielle II*, chapitre 6. Avec deux groupes égaux de $\frac n2$ personnes, une puissance de 80 % et un test à 5 %, il faut $n=\dfrac{4\times2{,}8^2\,\sigma^2}{\delta^2}$ pour détecter un effet $\delta$. L'ajustement multiplie ce nombre par $1-r^2$. Si l'on tire au sort des **villages** ou des **classes**, et non des personnes, il est multiplié par $1+(m-1)\rho$, et c'est souvent beaucoup.
+
+## Quand on n'obéit pas {#sec-late2}
+
+Indonésie, années 1980. Dans le nord de Sumatra, des villages sont tirés au sort. Les enfants y recevront de la vitamine A. Dans les autres, rien. On compte les morts pendant un an [@sommer1986]. Mais, dans les villages choisis, un enfant sur cinq n'a **pas** reçu les capsules : absent, oublié, refusé [@sommerzeger1991].
+
+| | Enfants | Morts | pour mille |
+|:--|:-:|:-:|:-:|
+| villages choisis, capsules reçues | 9 675 | 12 | 1,2 |
+| villages choisis, **pas** de capsules | 2 419 | 34 | **14,1** |
+| villages témoins | 11 588 | 74 | 6,4 |
+
+Trois comparaisons sont tentantes.
+
+- **Ceux qui ont reçu, contre tous les autres.** $1{,}2$ contre $\frac{34+74}{2\,419+11\,588}=7{,}7$ pour mille. La vitamine diviserait la mortalité par six.
+- **Ceux qui ont reçu, contre les témoins.** $1{,}2$ contre $6{,}4$ : par cinq.
+- **Tous les enfants des villages choisis, contre les témoins.** $\frac{46}{12\,094}=3{,}8$ contre $6{,}4$ : une baisse de 40 %.
+
+Les deux premières sont **fausses**. La deuxième ligne du tableau le crie : les enfants non atteints meurent onze fois plus que les autres. Ce n'est pas l'absence d'une capsule. Ce sont sans doute les familles les plus pauvres, les plus lointaines, les enfants déjà malades. Les écarter, c'est retirer les plus fragiles d'un seul côté.
+
+Seule la troisième respecte le tirage. On l'appelle **en intention de traiter** : on compare ce que le sort a décidé, pas ce que les gens ont fait.
+
+::: {#def-itt2}
+## Offrir et recevoir
+
+Soit $Z=1$ si le sort **offre** le traitement, et $D=1$ si la personne le **reçoit**.
+
+- **Effet de l'offre** (intention de traiter) : $\mathrm{ITT}=\mathbb E(Y\mid Z=1)-\mathbb E(Y\mid Z=0)$.
+- **Participants** : les personnes qui le reçoivent si on le leur offre, $D(1)=1$.
+:::
+
+L'effet de l'offre répond au ministre : « que se passe-t-il si je lance ce programme, avec ses oublis et ses refus ? » La mère de famille pose une autre question : « et si mon enfant la prend ? » On peut y répondre aussi.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-bloom2}
+## Effet sur les participants
+
+Supposons :
+
+1. $Z$ est tiré au sort ;
+2. sans offre, **personne** ne reçoit le traitement ;
+3. **exclusion** : l'offre n'agit que par le traitement. Celui qui ne le reçoit pas a le même résultat avec ou sans offre.
+
+Soit $\pi=P(D=1\mid Z=1)>0$. Alors l'effet moyen du traitement sur les participants est
+$$\mathrm{CACE}=\frac{\mathrm{ITT}}\pi=\frac{\mathbb E(Y\mid Z=1)-\mathbb E(Y\mid Z=0)}{P(D=1\mid Z=1)}.$$
+:::
+
+::: {.proof}
+La population se partage en participants, de part $\pi$, et réfractaires, de part $1-\pi$. Le tirage donne les mêmes parts des deux côtés. L'ITT est donc la moyenne $\pi\times(\text{effet de l'offre sur les participants})+(1-\pi)\times(\text{effet de l'offre sur les réfractaires})$. Le second effet est nul, par l'exclusion. Le premier est celui du traitement, puisque les participants le reçoivent avec l'offre et pas sans elle.
+:::
+
+Le sigle CACE vient de l'anglais *complier average causal effect*. La condition 2 dit aussi que les participants sont tous les **traités** : ici, le CACE est l'ATT.
+
+*À la main.* $\mathrm{ITT}=3{,}804-6{,}386=-2{,}582$ pour mille. $\pi=\frac{9\,675}{12\,094}=0{,}80$. Donc $\mathrm{CACE}=-3{,}23$ pour mille. Les participants ont une mortalité de $1{,}24$ ; **sans** vitamine, ils auraient eu $1{,}24+3{,}23=4{,}47$, et non $6{,}39$ : ils étaient plus solides que la moyenne. La baisse est de 72 %, et non de 81 %.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+enfants <- c(recu = 9675, pas_recu = 2419, temoins = 11588)
+morts <- c(recu = 12, pas_recu = 34, temoins = 74)
+round(1000 * morts / enfants, 2)                        # pour mille
+n1 <- 9675 + 2419; n0 <- 11588
+p1 <- (12 + 34) / n1; p0 <- 74 / n0; part <- 9675 / n1
+itt <- p1 - p0; s <- sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+round(1000 * c(ITT = itt, erreur = s, bas = itt - 1.96 * s, haut = itt + 1.96 * s), 2)
+round(c(part = part, CACE = 1000 * itt / part, erreur = 1000 * s / part), 2)
+sans <- 12 / 9675 - itt / part                          # participants, sans vitamine
+round(1000 * c(participants_sans = sans, refractaires = 34 / 2419), 2)
+round(c(baisse_offre = itt / p0, baisse_participants = 12 / 9675 / sans - 1), 2)
+#>     recu pas_recu  temoins
+#>     1.24    14.06     6.39
+#>    ITT erreur    bas   haut
+#>  -2.58   0.93  -4.40  -0.76
+#>   part   CACE erreur
+#>   0.80  -3.23   1.16
+#> participants_sans      refractaires
+#>              4.47             14.06
+#>        baisse_offre baisse_participants
+#>               -0.40               -0.72
+```
+
+Deux réserves. L'erreur est calculée comme si l'on avait tiré des **enfants**. On a tiré des **villages**, 450 en tout : la vraie marge est plus large (section [-@sec-precision2]). Et l'exclusion se discute : l'agent qui passe donner la capsule a peut-être aussi donné un conseil.
+
+Que faire quand des témoins se procurent le traitement par eux-mêmes ? Ce sera le chapitre 5.
+
+## Les absents et les voisins {#sec-absents2}
+
+**Les absents.** À la fin, on ne retrouve pas tout le monde. Si les disparus sont aussi nombreux des deux côtés, et du même genre, on perd de la précision. S'ils sont différents, on perd le **tirage**. Un stage qui marche mal, dont les déçus ne répondent plus au téléphone, paraîtra excellent. Donc : compter les absents de chaque côté, les décrire, et donner les **bornes** du pire et du meilleur cas (exercice [-@exr-absents2]).
+
+**Les voisins.** Un témoin peut profiter du traitement de son voisin, ou en souffrir. L'écart dans le village mélange alors deux effets. On tire au sort des villages entiers, ou des **parts** différentes de traités selon les villages (exercice [-@exr-debord2]).
+
+**Le regard.** Se savoir observé change la conduite. Quand on le peut, la personne ignore son groupe, et celui qui mesure aussi : c'est le **double aveugle**.
+
+**L'ailleurs.** L'expérience dit vrai pour ces gens, ce jour-là. Dix villages volontaires, suivis par une équipe passionnée, ne sont pas le pays.
+
+**La permission.** Tirer au sort n'est juste que si l'on **ignore** vraiment ce qui est meilleur, ou s'il n'y en a pas pour tous. Les personnes doivent savoir et accepter. Un comité doit pouvoir dire non.
+
+::: {.application titre="le sac et les jetons"}
+**En intelligence artificielle.** Les grandes plateformes font des milliers d'expériences par an : c'est le « test A/B ». Un visiteur sur deux voit le nouveau classement. Trois pièges : regarder chaque matin et s'arrêter dès que $p<0{,}05$ ; compter les **clics** au lieu des visiteurs, qui sont l'unité tirée ; et oublier les voisins, quand acheteurs et vendeurs partagent le même marché.
+
+**En économétrie.** Régresser $Y$ sur $D$ donne exactement $\hat\tau$. L'erreur type usuelle suppose des variances égales ; l'erreur type robuste est, à très peu près, celle de Neyman (exercice [-@exr-mco2]). Dans une expérience, c'est le tirage qui justifie la régression, et non l'inverse.
+
+**En Algérie.** Une wilaya a 3 000 demandes pour un microcrédit et de quoi en financer 1 000. Aujourd'hui, on traite les dossiers par ordre d'arrivée, ou selon un avis. Un tirage public parmi les dossiers **recevables** serait plus juste, et il donnerait, deux ans plus tard, la seule mesure solide de ce que le crédit a changé. Le budget manque déjà : l'expérience ne prive personne.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Situation | Outil | À retenir |
+|:--|:--|:--|
+| tirage complet | $\bar Y_1-\bar Y_0$ | juste en moyenne, pas à chaque fois |
+| marge d'erreur | $\frac{s_1^2}{n_1}+\frac{s_0^2}{n_0}$ | un peu trop large, jamais trop étroite en moyenne |
+| « aucun effet sur personne » | refaire le tirage | exact, sans loi |
+| on connaît une variable avant | blocs | la choisir liée au résultat |
+| le tirage est déjà fait | $Y$ sur $D$, $X$, $DX$ | variance multipliée par $1-r^2$ |
+| tous n'ont pas reçu | ITT, puis ITT$/\pi$ | ne jamais écarter les réfractaires |
+| certains ont disparu | bornes | les compter de chaque côté |
+| effets sur les voisins | tirer des groupes | compter des groupes |
+
+: {tbl-colwidths="[32,30,38]"}
+
+::: {.retenir titre="l'expérience honnête"}
+**1.** Le hasard répond de la moyenne, la marge d'erreur répond du hasard. **2.** Écrire le protocole avant. **3.** Des blocs pour ce que l'on connaît. **4.** Analyser comme on a tiré : même unité, mêmes blocs, mêmes personnes. **5.** Offrir n'est pas recevoir : l'ITT d'abord. **6.** Compter les absents.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+::: {#exr-six2}
+## Les six tirages
+
+Quatre élèves. $Y(0)=(10,12,8,10)$ et $Y(1)=(12,12,12,12)$. On en traite deux.
+
+1. Calculer l'effet moyen.
+2. Écrire les six valeurs de $\hat\tau$, leur moyenne et leur variance.
+3. Retrouver la variance par le [théorème @thm-neyman2]. Que vaudrait la variance estimée, en moyenne ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Effets : $2,0,4,2$. Moyenne 2.
+2. $3,1,2,2,3,1$. Moyenne 2, variance $\frac46=0{,}67$.
+3. $S_1^2=0$, $S_0^2=S_\tau^2=\frac83$. $0+\frac43-\frac23=\frac23$. L'estimation vaut en moyenne $\frac43$ : le double.
+
+L'effet varie beaucoup d'un élève à l'autre : c'est là que Neyman est le plus prudent.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-strepto2}
+## La streptomycine, 1948
+
+Dans l'essai de Bradford Hill, 55 malades reçoivent la streptomycine et 52 gardent seulement le lit. Six mois après, 4 et 14 sont morts [@mrc1948].
+
+1. Calculer l'écart, et l'intervalle de Neyman à 95 %.
+2. Pour un mort évité, combien de malades traiter ?
+3. Le médicament manquait en Grande-Bretagne. En quoi cela change-t-il la question morale ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $7{,}3\,\%-26{,}9\,\%=-19{,}7$ points. $\hat V=\frac{0{,}0674}{54}+\frac{0{,}1967}{51}=0{,}0051$, erreur $7{,}1$ points : de $-33{,}7$ à $-5{,}6$.
+2. $\frac1{0{,}197}\approx5$.
+3. On ne prive personne : il n'y en avait pas pour tous. Et l'on ignorait si le produit guérissait.
+
+Le tirage fut tenu dans des enveloppes fermées, pour que le médecin ne puisse pas deviner le groupe avant d'admettre un malade.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxblocs2}
+## Ville et campagne
+
+Une expérience est tirée au sort séparément en ville (60 % des ménages) et à la campagne (40 %). Effets estimés : 4 en ville, avec une erreur de 1 ; 9 à la campagne, avec une erreur de 2.
+
+1. Estimer l'effet moyen et son erreur.
+2. Donner l'intervalle à 95 %.
+3. À la campagne, on a traité 80 % des ménages, et 50 % en ville. Pourquoi ne faut-il pas comparer simplement tous les traités à tous les témoins ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}6\times4+0{,}4\times9=6$ ; variance $0{,}36\times1+0{,}16\times4=1$ : erreur 1.
+2. De 4 à 8.
+3. Les traités seraient surtout ruraux et les témoins surtout urbains : on mesurerait aussi l'écart entre ville et campagne.
+
+Analyser comme on a tiré.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-inscrits2}
+## Les inscrits qui ne viennent pas
+
+On tire au sort 1 000 chômeurs que l'on invite à un stage, et 1 000 que l'on n'invite pas. 40 % des invités viennent. Un an après, le salaire moyen est de 520 chez les invités et de 500 chez les autres. Les 400 stagiaires gagnent 560.
+
+1. Calculer l'ITT et l'effet sur les participants.
+2. Que gagneraient les stagiaires sans le stage ? Que gagnent les invités qui ne sont pas venus ?
+3. L'organisme annonce « $+60$ ». D'où vient ce chiffre, et que mélange-t-il ?
+4. L'erreur de l'ITT est 8. Quelle est, à peu près, celle de l'effet sur les participants ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $+20$ ; $\frac{20}{0{,}4}=+50$.
+2. $560-50=510$. $\frac{520-0{,}4\times560}{0{,}6}=493$.
+3. $560-500$ : l'effet, 50, plus une sélection de 10.
+4. $\frac8{0{,}4}=20$.
+
+L'intervalle va de 11 à 89 : la participation faible coûte cher en précision.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-absents2}
+## Les téléphones muets
+
+200 jeunes formés, 200 témoins. On retrouve 160 formés, dont 80 ont un emploi, et 180 témoins, dont 81 ont un emploi.
+
+1. Calculer l'écart parmi ceux que l'on a retrouvés.
+2. Entre quelles valeurs se trouve l'écart si l'on ne suppose rien sur les absents ?
+3. Vérifier que la largeur de cet intervalle est la somme des deux parts d'absents.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $50\,\%-45\,\%=5$ points.
+2. Formés : de $\frac{80}{200}=40\,\%$ à $\frac{120}{200}=60\,\%$. Témoins : de $40{,}5\,\%$ à $50{,}5\,\%$. Écart : de $-10{,}5$ à $+19{,}5$ points.
+3. $30=20+10$.
+
+Un point d'absents coûte un point d'incertitude, que n'enlève aucune taille d'échantillon.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-equilibre2}
+## Un tirage raté ?
+
+Avant une expérience, on compare les deux groupes sur 20 variables. Pour l'une, la taille du logement, $p=0{,}03$. Un collègue veut annuler et refaire le tirage.
+
+1. Combien de $p<0{,}05$ attend-on ? Avec quelle probabilité en voit-on au moins un, si les 20 tests étaient indépendants ?
+2. L'expérience est-elle biaisée ?
+3. Que faire de cette variable ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un en moyenne ; $1-0{,}95^{20}=64\,\%$.
+2. Non : la méthode est juste en moyenne. Ce tirage-ci a peut-être un petit écart, que la marge d'erreur couvre.
+3. Si elle est liée au résultat, ajuster, en donnant aussi le résultat brut. La prochaine fois, faire des blocs.
+
+Ce qui inquiéterait, ce serait dix variables sur vingt, ou des groupes de tailles imprévues.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-courriel2}
+## « Parmi ceux qui ont ouvert le message »
+
+Un magasin tire au sort 50 000 clients et leur envoie une offre ; 50 000 autres ne reçoivent rien. Le rapport compare les 12 000 clients qui ont **ouvert** le message aux 50 000 témoins : ils achètent deux fois plus.
+
+1. Quel est le défaut ?
+2. Quelle comparaison faut-il faire ?
+3. Peut-on malgré tout estimer l'effet sur ceux qui ouvrent ? Sous quelle hypothèse ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Ouvrir est un choix fait **après** le tirage : ceux qui ouvrent sont les clients fidèles.
+2. Les 50 000 contre les 50 000.
+3. Oui : diviser cet écart par $0{,}24$, si le message non ouvert n'a aucun effet.
+
+Si les deux groupes achètent autant, l'offre n'a servi à rien, malgré le « deux fois plus ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pilote2}
+## Du pilote au pays
+
+Une méthode de lecture est testée dans 20 écoles volontaires, par ses inventeurs. Le tirage est parfait, l'effet grand et net. Le ministère l'étend à 15 000 écoles. Deux ans après, rien n'a bougé.
+
+1. L'expérience était-elle fausse ?
+2. Citer trois différences entre les deux situations.
+3. Quelle expérience aurait mieux préparé la décision ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : elle disait vrai pour ces écoles, avec cette équipe.
+2. Les écoles étaient volontaires ; les formateurs étaient les inventeurs ; le suivi était serré. En grand, le « traitement » n'est plus le même.
+3. Des écoles tirées au sort dans tout le pays, et la méthode appliquée par l'administration elle-même.
+
+Le tirage protège la réponse. Il ne choisit pas la bonne question.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-croises2] | Fisher et Neyman | Un effet sur chacun, et une moyenne nulle |
+| [-@exr-partage2] | Optimisation | Plus de monde là où l'on varie plus |
+| [-@exr-mco2] | Moindres carrés | L'erreur type usuelle croise les groupes |
+| [-@exr-retirer2] | Tirage contraint | Le test doit suivre le tirage |
+| [-@exr-debord2] | Deux étages | Mesurer l'effet sur les voisins |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-croises2}
+## Deux gagnants, deux perdants
+
+$Y(0)=(0,0,1,1)$ et $Y(1)=(1,1,0,0)$. On traite deux personnes sur quatre.
+
+1. L'hypothèse de Fisher est-elle vraie ? Et celle de Neyman ?
+2. Calculer $\hat\tau$ pour les six tirages.
+3. Qu'en conclure sur le pouvoir de ces tests ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Fisher : fausse, le traitement change tout le monde. Neyman : vraie, l'effet moyen est nul.
+2. Toujours 0.
+3. Fondés sur la différence des moyennes, ils ne verront jamais rien.
+
+« Pas de différence en moyenne » ne veut pas dire « ne fait rien ». Il faut regarder par groupes, prévus d'avance.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-partage2}
+## Moitié-moitié ?
+
+On minimise $V=\frac{S_1^2}{n_1}+\frac{S_0^2}{n_0}$ avec $n_1+n_0=n$ fixé.
+
+1. Montrer que $\frac{n_1}{n_0}=\frac{S_1}{S_0}$.
+2. $S_1=20$, $S_0=10$, $n=300$. Comparer au partage égal.
+3. Pourquoi le partage égal reste-t-il un bon choix ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On annule la dérivée par rapport à $n_1$ : $\frac{S_1^2}{n_1^2}=\frac{S_0^2}{n_0^2}$.
+2. 200 et 100 : $V=2+1=3$. Partage égal : $\frac{400}{150}+\frac{100}{150}=3{,}33$. Un dixième de moins.
+3. On ignore les variances avant l'expérience, et la perte est petite.
+
+Un coût différent par personne changerait davantage le partage.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mco2}
+## La régression et ses erreurs
+
+On régresse $Y$ sur une constante et $D$.
+
+1. Montrer que le coefficient de $D$ est $\bar Y_1-\bar Y_0$.
+2. L'erreur type usuelle vient de $s^2\big(\frac1{n_1}+\frac1{n_0}\big)$, où $s^2$ est la variance commune. Montrer que, pour de grands groupes, elle vaut à peu près $\frac{s_1^2}{n_0}+\frac{s_0^2}{n_1}$.
+3. Pour la formation de LaLonde, $s_1=7\,867$, $n_1=185$, $s_0=5\,484$, $n_0=260$. Comparer les deux erreurs.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La droite passe par la moyenne de chaque groupe, qui minimise la somme des carrés de ce groupe.
+2. $s^2\approx\frac{n_1s_1^2+n_0s_0^2}n$ et $\frac1{n_1}+\frac1{n_0}=\frac n{n_1n_0}$ ; le produit est $\frac{s_1^2}{n_0}+\frac{s_0^2}{n_1}$.
+3. Neyman : 671. Usuelle : 633. Elle est trop petite, car le petit groupe est ici le plus dispersé.
+
+L'erreur usuelle divise chaque variance par l'effectif de **l'autre** groupe. Avec $n_1=n_0$, il n'y a plus de différence.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retirer2}
+## Retirer jusqu'à l'équilibre
+
+Quatre personnes, avec $X=(1,2,3,4)$ connu d'avance. On recommence le tirage de deux traités tant que l'écart des moyennes de $X$ dépasse 1 en valeur absolue.
+
+1. Quels tirages restent possibles ?
+2. Reprendre les résultats potentiels de la section [-@sec-tirer2]. Que devient la variance de $\hat\tau$ ?
+3. Quelle est la plus petite valeur $p$ possible avec un test de Fisher à un seul côté ? Quelle erreur fait-on en rejouant les six tirages ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les écarts sont $-2,-1,0,0,1,2$. On garde $\{1,3\},\{1,4\},\{2,3\},\{2,4\}$.
+2. Les mêmes que par blocs : variance $0{,}5$.
+3. $\frac14$. Rejouer les six utiliserait des tirages qui ne pouvaient pas arriver : la loi serait fausse.
+
+Retirer est permis, si la règle est écrite avant et si l'analyse la rejoue.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-debord2}
+## Mesurer les voisins
+
+On tire au sort des villages. Dans les uns, personne n'est traité : le résultat moyen est 50. Dans les autres, on traite une personne sur deux, tirée au sort : les traités ont 70, les non-traités 60.
+
+1. Que donne la comparaison ordinaire, à l'intérieur des villages traités ?
+2. Calculer l'effet sur les voisins, et l'effet total sur un traité.
+3. Quel est l'effet du programme sur le village entier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $70-60=10$.
+2. Voisins : $60-50=10$. Total : $70-50=20$.
+3. $\frac{70+60}2-50=15$ en moyenne par habitant, alors que l'on n'a traité que la moitié.
+
+La comparaison ordinaire oubliait la moitié de l'effet, parce que ses témoins en profitaient.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le tirage au sort rend les deux groupes identiques.
+2. $\hat\tau$ est sans biais même si l'effet varie d'une personne à l'autre.
+3. La variance estimée de Neyman est, en moyenne, trop petite.
+4. Le test de Fisher suppose des données normales.
+5. Des blocs formés selon une variable liée au résultat réduisent la variance.
+6. Il faut écarter de l'analyse les personnes qui n'ont pas suivi leur traitement.
+7. Si 50 % des invités participent, l'effet sur les participants est le double de l'ITT, sous l'exclusion.
+8. Une grande taille corrige le biais dû aux absents.
+
+**Corrigé.** 1. Faux : en moyenne seulement. 2. Vrai. 3. Faux : trop grande, ou exacte. 4. Faux. 5. Vrai. 6. Faux : on casserait le tirage. 7. Vrai, si aucun non-invité ne participe. 8. Faux.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une banque tire au sort 5 000 clients sur 10 000 et leur envoie un message de rappel avant l'échéance. Retards de paiement : 8 % avec message, 10 % sans. 60 % des messages ont été lus.
+
+1. Calculer l'ITT et son intervalle à 95 %. (8 points)
+2. Estimer l'effet sur ceux qui lisent. Écrire l'hypothèse. (6 points)
+3. Le directeur veut comparer les lecteurs aux non-lecteurs. Répondre en trois phrases. (6 points)
+
+**Corrigé.** 1. $-2$ points ; variance $\frac{0{,}08\times0{,}92+0{,}1\times0{,}9}{5\,000}$, erreur $0{,}57$ : de $-3{,}1$ à $-0{,}9$. 2. $\frac{-2}{0{,}6}=-3{,}3$ points, si un message non lu ne change rien. 3. Lire est un choix. Les lecteurs sont plus attentifs à leur compte et paieraient déjà mieux sans message. L'écart mêlerait cette différence à l'effet.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que $\hat\tau$ est sans biais dans une expérience complètement randomisée. (4 points)
+2. Démontrer que l'effet sur les participants est l'ITT divisé par la part de participants. Où sert l'exclusion ? (4 points)
+
+**Exercice 2 (6 points).** 800 commerçants, 400 tirés au sort pour un stage de comptabilité. Tiennent un cahier un an après : 60 % et 50 %.
+
+1. Donner l'écart et son intervalle à 95 %. (3 points)
+2. En réalité, 320 des 400 ont suivi le stage, et aucun témoin. Estimer l'effet sur les participants. (3 points)
+
+**Exercice 3 (6 points).** L'administration veut savoir si un message sur le téléphone fait payer à temps la facture d'eau. Proposer une expérience.
+
+1. L'unité tirée au sort, les blocs, le résultat. (3 points)
+2. Deux dangers, et comment s'en protéger. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Proposition @prp-sansbiais2] et [théorème @thm-bloom2]. L'exclusion annule l'effet de l'offre sur ceux qui ne participent pas.
+
+*Exercice 2.* 1. 10 points ; erreur $\sqrt{\frac{0{,}24+0{,}25}{400}}=3{,}5$ points : de $3{,}1$ à $16{,}9$. 2. $\frac{10}{0{,}8}=12{,}5$ points.
+
+*Exercice 3.* 1. Le compteur, ou l'immeuble si les voisins se parlent ; des blocs selon la commune et les retards passés ; la facture payée à l'échéance, lue dans les registres. 2. Des numéros faux : analyser tous les comptes tirés, en intention de traiter. Des effets de courte durée : suivre plusieurs factures.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la formation, vue par l'expérience {.unnumbered}
+
+On reprend le programme du chapitre 1, avec la seule expérience : 185 hommes formés, 260 refusés au sort [@lalonde1986 ; @dehejia1999].
+
+1. Comparer les deux groupes sur huit variables mesurées avant. Laquelle s'écarte ? Est-ce surprenant ?
+2. Calculer l'effet sur le revenu de 1978, et son intervalle de Neyman.
+3. Calculer la valeur $p$ de Fisher, avec 20 000 tirages refaits.
+4. Ajuster sur les huit variables, avec leurs produits par $D$. L'effet change-t-il ? Et la précision ? Pourquoi si peu ?
+5. Quel est l'effet sur la part des hommes qui ont un revenu ?
+6. En supposant l'effet vrai de $1\,800$ et un écart type de $6\,700$, combien d'hommes aurait-il fallu pour une puissance de 80 % ?
+7. Que ne dit pas cette expérience ?
+
+**Corrigé.**
+
+1. Les hommes sans diplôme : 71 % contre 83 %, $p=0{,}002$. C'est rare pour huit variables. Une explication possible : ces 445 hommes ne sont pas toute l'expérience, mais la partie dont on connaît le revenu de 1974. Une sélection faite **après** le tirage n'a plus toutes ses garanties.
+2. $1\,794$ dollars, de 479 à $3\,109$.
+3. $p=0{,}005$ : une fois sur 200, le hasard seul ferait aussi bien.
+4. L'effet passe à $1\,622$ dollars, et l'erreur de 671 à 643. C'est peu : le passé explique mal le revenu de ces hommes ($R^2=0{,}07$, effet compris).
+5. $+11$ points, de 3 à 20 : le programme a aussi remis des hommes au travail.
+6. $\frac{4\times7{,}84\times6\,700^2}{1\,800^2}\approx435$. L'expérience avait juste la taille qu'il fallait.
+7. Combien de temps dure l'effet ; s'il a pris la place d'autres travailleurs ; ce qu'il serait dans un autre pays ; et si le gain dépasse le coût.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/formation.csv"); d <- d[d$source == "experience", ]
+y <- d$rev78; D <- d$forme
+avant <- c("age", "etudes", "noir", "hispanique", "marie", "sans_diplome", "rev74", "rev75")
+t(sapply(d[avant], function(x) round(c(formes = mean(x[D == 1]), refuses = mean(x[D == 0]),
+                                       p = t.test(x ~ D)$p.value), 3)))
+ecart <- function(y, D) mean(y[D == 1]) - mean(y[D == 0])
+erreur <- function(y, D) sqrt(var(y[D == 1]) / sum(D == 1) + var(y[D == 0]) / sum(D == 0))
+round(c(effet = ecart(y, D), erreur = erreur(y, D)))
+set.seed(1); rejoue <- replicate(20000, ecart(y, sample(D)))
+mean(abs(rejoue) >= abs(ecart(y, D)))
+X <- scale(d[avant], scale = FALSE)
+m <- summary(lm(y ~ D * X))
+round(c(m$coefficients["D", 1:2], r2 = m$r.squared), 2)
+round(100 * c(effet = ecart(y > 0, D), erreur = erreur(y > 0, D)), 1)
+#>                formes  refuses     p
+#> age            25.816   25.054 0.266
+#> etudes         10.346   10.088 0.150
+#> noir            0.843    0.827 0.647
+#> hispanique      0.059    0.108 0.064
+#> marie           0.189    0.154 0.334
+#> sans_diplome    0.708    0.835 0.002
+#> rev74        2095.574 2107.027 0.982
+#> rev75        1532.055 1266.909 0.385
+#>  effet erreur
+#>   1794    671
+#> [1] 0.0047
+#>   Estimate Std. Error         r2
+#>    1621.58     642.65       0.07
+#>  effet erreur
+#>   11.1    4.3
+```
