@@ -1,0 +1,757 @@
+# Régression de Poisson et surdispersion {#sec-comptages}
+
+Pendant la Première Guerre mondiale, une usine anglaise fabrique des obus. On suit 647 ouvrières pendant cinq semaines, et l'on compte leurs accidents [@greenwoodyule1920].
+
+| Accidents | 0 | 1 | 2 | 3 | 4 | 5 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| ouvrières observées | 447 | 132 | 42 | 21 | 3 | 2 |
+| loi de Poisson | 406,3 | 189,0 | 44,0 | 6,8 | 0,8 | 0,1 |
+
+: {tbl-colwidths="[34,11,11,11,11,11,11]"}
+
+La moyenne est de $0{,}465$ accident. Si tous les accidents étaient dus au seul hasard, avec le même risque pour toutes, la loi de Poisson dirait le nombre d'ouvrières de chaque case. Elle en annonce 8 avec trois accidents ou plus. On en trouve **26**. Et il y a aussi trop d'ouvrières **sans** accident.
+
+Ces 26 femmes sont-elles maladroites ? Travaillent-elles sur une machine dangereuse ? Ou un premier accident en provoque-t-il un second ? La question est ancienne, et elle revient partout : assurance, hôpital, brevets, pannes, vols.
+
+::: {#fig-comptages}
+```{=latex}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=18mm},sobre,width=.5\linewidth,height=62mm]
+\nextgroupplot[ymode=log,xmin=-.3,xmax=5.4,ymin=.05,ymax=900,xtick={0,1,2,3,4,5},ytick={.1,1,10,100},yticklabels={{0,1},1,10,100},xlabel={accidents},ylabel={ouvrières}]
+\addplot[bleu,line width=1.3pt,mark=square*,mark size=1.6pt]coordinates{(0,406.3)(1,189)(2,44)(3,6.82)(4,.79)(5,.074)};
+\addplot[orange2,line width=1.3pt,mark=triangle*,mark size=2pt]coordinates{(0,442.9)(1,138.5)(2,44.4)(3,14.3)(4,4.6)(5,1.5)};
+\addplot[only marks,mark=*,mark size=2.6pt,encre]coordinates{(0,447)(1,132)(2,42)(3,21)(4,3)(5,2)};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=east]at(axis cs:4.0,.35){Poisson};
+\node[font=\sffamily\footnotesize,text=orange2,anchor=west]at(axis cs:2.7,60){binomiale négative};
+\nextgroupplot[xmin=0,xmax=11,ymin=0,ymax=100,xtick={0,2,4,6,8,10},ytick={0,25,50,75,100},xlabel={nombre moyen de visites},ylabel={variance}]
+\addplot[bleu,line width=1.3pt,domain=0:11,samples=2]{x};
+\addplot[orange2,line width=1.3pt,domain=0:10.8,samples=40]{x+x*x/1.2066};
+\addplot[only marks,mark=*,mark size=2.4pt,encre]coordinates{(2.85,24.5)(3.67,19.3)(4.13,32.3)(5.26,27.2)(5.24,23.0)(7.25,51.9)(7.94,58.6)(10.11,87.2)};
+\node[font=\sffamily\footnotesize,text=bleu,anchor=south east]at(axis cs:10.8,11){Poisson};
+\end{groupplot}
+\end{tikzpicture}
+```
+
+À gauche : les accidents des 647 ouvrières et deux lois ; l'échelle verticale est logarithmique. À droite : visites chez le médecin de 4 406 Américains âgés, en huit groupes selon la moyenne prévue. La variance n'est pas égale à la moyenne : elle est quatre à neuf fois plus grande.
+:::
+
+Quand la variance dépasse la moyenne, on parle de **surdispersion**. Ce n'est pas l'exception : dans les données économiques, c'est la règle. Le modèle de Poisson donne encore de bons coefficients (chapitre 1). Mais il se croit bien plus sûr qu'il ne l'est.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{L'exposition}\\comparer des taux};
+\node[b](s) at (0,0){\textbf{La surdispersion}\\la voir, la mesurer};
+\node[b](r) at (5,0){\textbf{Les erreurs-types}\\trois façons de corriger};
+\node[b](m) at (5,-2.2){\textbf{Un mélange}\\la loi binomiale négative};
+\node[b](p) at (0,-2.2){\textbf{Prévoir}\\le bonus et le malus};
+\node[b](t) at (-5,-2.2){\textbf{Les zéros}\\deux décisions, deux modèles};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Un même défaut, la surdispersion ; plusieurs remèdes, selon la question posée.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="des obus, des brevets, des médecins"}
+**1920.** Major Greenwood et Udny Yule expliquent les accidents des ouvrières : chacune a **son** risque. Ils obtiennent la loi binomiale négative [@greenwoodyule1920].
+
+**1980.** Halbert White rend les erreurs-types robustes, pour la régression linéaire [@white1980]. L'idée s'étend vite aux comptages.
+
+**1984.** Jerry Hausman, Bronwyn Hall et Zvi Griliches comptent les brevets des entreprises : la régression des comptages entre en économétrie [@hausmanhall1984].
+
+**1986.** John Mullahy sépare « y aller » et « combien de fois » [@mullahy1986].
+
+**1992.** Diane Lambert traite l'excès de zéros, sur des défauts de fabrication [@lambert1992].
+:::
+
+```{=latex}
+\begin{portrait}{dix ans d'école en six mois}{ZG}{\textbf{Zvi Griliches}\\1930–1999\\[3pt]Kaunas, Chicago, Harvard}\tcblower
+```
+
+Zvi Griliches naît en Lituanie. À dix ans, il est enfermé dans le ghetto de Kaunas ; à treize, déporté dans un camp annexe de Dachau. Ses parents meurent ; sa sœur et lui survivent. Après la guerre, un bateau clandestin, un camp d'internement à Chypre, un kibboutz. Il rattrape seul, en six mois, dix ans d'école manqués. À Chicago, sa thèse explique comment le maïs hybride a conquis l'Amérique, État après État : une courbe de Verhulst. Toute sa vie, il mesure ce que l'on dit impossible à mesurer : le progrès technique, la recherche, les brevets [@nerlove_griliches; @harvard_griliches].
+
+**Dans ce chapitre.** La régression des comptages, née des brevets.
+
+```{=latex}
+\end{portrait}
+```
+
+## Compter, mais par rapport à quoi ? {#sec-exposition}
+
+Voici des accidents de navires, selon leur type [@aer].
+
+| Type | Incidents | Mois de service | Pour 1 000 mois |
+|:--|:-:|:-:|:-:|
+| A | 42 | 9 489 | 4,43 |
+| B | 253 | 138 317 | 1,83 |
+
+: {tbl-colwidths="[16,24,30,30]"}
+
+Le type B a six fois plus d'incidents. Est-il dangereux ? Non : il navigue quinze fois plus. Son **taux** est plus faible.
+
+::: {#def-exposition}
+## Exposition et taux
+
+L'**exposition** $t_i$ mesure l'occasion de compter : une durée, une population, une distance. Le **taux** est $\lambda_i=\frac{\mu_i}{t_i}$. On modélise le taux :
+$$\ln\lambda_i=x_i'\beta\quad\Longleftrightarrow\quad\ln\mu_i=\ln t_i+x_i'\beta.$$
+$\ln t_i$ entre dans le modèle avec un coefficient **fixé à 1** : c'est un décalage (en anglais, *offset*).
+:::
+
+::: {#prp-taux}
+## Comparer deux taux
+
+Deux groupes, totaux $S_0$ et $S_1$, expositions $T_0$ et $T_1$. Dans le modèle de Poisson,
+$$\hat\beta_1=\ln\frac{S_1/T_1}{S_0/T_0},\qquad\text{erreur-type}\approx\sqrt{\frac1{S_0}+\frac1{S_1}}.$$
+:::
+
+::: {.proof}
+L'équation $\sum(y_i-\hat\mu_i)=0$, écrite dans chaque groupe, donne $S_g=T_g\hat\lambda_g$. L'erreur-type se calcule comme au chapitre 1 : $\mathrm{Var}(\ln S)\approx\frac1{\mathbb E(S)}$, et $T$ n'est pas aléatoire.
+:::
+
+*À la main.* $\hat\beta_1=\ln\frac{1{,}83}{4{,}43}=-0{,}884$, soit un rapport de $0{,}41$. Erreur-type : $\sqrt{\frac1{42}+\frac1{253}}=0{,}167$. Le type B a, par mois de service, 59 % d'incidents en moins. L'âge et la période jouent aussi : le modèle complet, plus bas, réduit cet écart.
+
+## Voir la surdispersion {#sec-surdispersion}
+
+::: {#def-dispersion}
+## Indice de dispersion
+
+Sans variable explicative, c'est $\frac{s^2}{\bar y}$. Avec un modèle, c'est
+$$\hat\varphi=\frac1{n-p}\sum_i\frac{(y_i-\hat\mu_i)^2}{\hat\mu_i}.$$
+Si la loi de Poisson est vraie, ils sont proches de 1.
+:::
+
+::: {#prp-testdisp}
+## Un test rapide
+
+Si les $y_i$ suivent une même loi de Poisson et si $n$ est grand, $\left(\frac{s^2}{\bar y}-1\right)\sqrt{\frac{n-1}2}$ suit à peu près la loi $\mathcal N(0,1)$. *(Admis.)*
+:::
+
+*À la main*, pour les 647 ouvrières : $\bar y=\frac{301}{647}=0{,}465$ et $s^2=0{,}692$. L'indice vaut $1{,}49$. Le test : $0{,}487\times\sqrt{323}=8{,}8$. Le hasard seul ne donne jamais cela.
+
+D'où vient cet excès ? De tout ce que l'on n'a **pas** observé.
+
+::: {#thm-melange}
+## Des risques différents créent la surdispersion
+
+Chaque personne a son propre risque $\Lambda$, aléatoire, de moyenne $\mu$. Sachant $\Lambda$, le comptage suit la loi de Poisson de moyenne $\Lambda$. Alors
+$$\mathbb E(Y)=\mu,\qquad\mathrm{Var}(Y)=\mu+\mathrm{Var}(\Lambda),\qquad\mathbb P(Y=0)\ge e^{-\mu}.$$
+:::
+
+::: {.proof}
+$\mathbb E(Y)=\mathbb E(\Lambda)$. La variance totale est la moyenne des variances, $\mathbb E(\Lambda)=\mu$, plus la variance des moyennes, $\mathrm{Var}(\Lambda)$. Enfin $\mathbb P(Y=0)=\mathbb E(e^{-\Lambda})\ge e^{-\mathbb E(\Lambda)}$ par l'inégalité de Jensen, car l'exponentielle est convexe.
+:::
+
+Un seul mécanisme explique donc les deux anomalies du début : trop de grands nombres, **et** trop de zéros.
+
+::: {.attention titre="mélange ou contagion ?"}
+Un premier accident peut aussi rendre le suivant plus probable : la peur, la fatigue. C'est une **contagion**. Elle peut conduire exactement à la même loi. Un simple tableau de comptages ne permet pas de choisir entre les deux histoires. Il faut suivre les personnes dans le temps, ou changer leur poste au hasard.
+:::
+
+## Trois erreurs-types {#sec-robuste}
+
+Une assurance privée fait-elle aller plus souvent chez le médecin ? On interroge 4 406 Américains de plus de 65 ans, vers 1987 [@debtrivedi1997 ; données de @aer].
+
+| Assurance privée | Personnes | Visites (total) | Moyenne | Variance |
+|:--|:-:|:-:|:-:|:-:|
+| non | 985 | 4 839 | 4,913 | 37,2 |
+| oui | 3 421 | 20 603 | 6,023 | 47,9 |
+
+: {tbl-colwidths="[24,18,22,18,18]"}
+
+Le rapport des moyennes est $1{,}226$, son logarithme $0{,}204$. *À la main*, deux erreurs-types.
+
+**Selon Poisson** : $\sqrt{\frac1{4839}+\frac1{20603}}=0{,}016$, donc $z=12{,}8$.
+
+**Selon les données** : la méthode delta avec les vraies variances, $\sqrt{\frac{37{,}2}{985\times4{,}913^2}+\frac{47{,}9}{3421\times6{,}023^2}}=0{,}044$, donc $z=4{,}6$.
+
+L'effet reste clair, mais l'incertitude était presque **trois fois** trop petite. Voici la règle générale.
+
+::: {#thm-sandwich}
+## La variance en sandwich
+
+Si la moyenne est bien décrite et les observations indépendantes, l'estimateur du modèle de Poisson à lien logarithme a pour variance approchée
+$$A^{-1}BA^{-1},\qquad A=\sum_i\mu_i\,x_ix_i',\qquad B=\sum_i\mathrm{Var}(y_i)\,x_ix_i'.$$
+On estime $B$ par $\sum_i(y_i-\hat\mu_i)^2x_ix_i'$.
+:::
+
+::: {.proof}
+*(Idée.)* Le score $S(\beta)=\sum(y_i-\mu_i)x_i$ s'annule en $\hat\beta$. On le développe autour de la vraie valeur : $0\approx S(\beta)-A(\hat\beta-\beta)$. Donc $\hat\beta-\beta\approx A^{-1}S(\beta)$. La variance de $S(\beta)$ est $B$, d'où le résultat.
+:::
+
+Trois cas particuliers :
+
+- **Poisson.** $\mathrm{Var}(y_i)=\mu_i$ : alors $B=A$, et il reste $A^{-1}$.
+- **Quasi-Poisson.** $\mathrm{Var}(y_i)=\varphi\mu_i$ : il reste $\varphi A^{-1}$. On multiplie les erreurs-types par $\sqrt{\hat\varphi}$.
+- **Robuste.** On ne suppose rien sur la variance : on garde le sandwich entier.
+
+::: {#prp-memes}
+## Ce qui ne change pas
+
+Poisson, quasi-Poisson et la version robuste ont **les mêmes coefficients**. Seules les erreurs-types diffèrent.
+:::
+
+::: {.proof}
+Les trois résolvent la même équation, $\sum(y_i-\mu_i)x_i=0$.
+:::
+
+## La loi binomiale négative {#sec-binneg}
+
+Greenwood et Yule vont plus loin. Ils donnent une **loi** au risque de chaque ouvrière : la loi gamma, positive et souple.
+
+::: {#thm-binneg}
+## Poisson mélangée par une gamma
+
+Si $\Lambda$ suit une loi gamma de moyenne $\mu$ et de variance $\frac{\mu^2}k$, alors
+$$\mathbb P(Y=y)=\frac{\Gamma(y+k)}{\Gamma(k)\,y!}\left(\frac k{k+\mu}\right)^k\left(\frac\mu{k+\mu}\right)^y,\qquad\mathrm{Var}(Y)=\mu+\frac{\mu^2}k.$$
+C'est la loi **binomiale négative**. Plus $k$ est petit, plus les risques diffèrent ; quand $k\to\infty$, on retrouve Poisson.
+:::
+
+::: {.proof}
+La densité de $\Lambda$ est $\frac{(k/\mu)^k}{\Gamma(k)}\ell^{k-1}e^{-k\ell/\mu}$. Donc
+$$\mathbb P(Y=y)=\frac{(k/\mu)^k}{\Gamma(k)\,y!}\int_0^\infty\ell^{y+k-1}e^{-\ell(1+k/\mu)}d\ell=\frac{(k/\mu)^k}{\Gamma(k)\,y!}\,\frac{\Gamma(y+k)}{(1+k/\mu)^{y+k}},$$
+et l'on réarrange. La variance vient du [théorème @thm-melange].
+:::
+
+*À la main*, pour les ouvrières. On égale les variances : $0{,}692=0{,}465+\frac{0{,}465^2}k$, donc $k=\frac{0{,}2164}{0{,}2267}=0{,}95$. La probabilité de zéro accident est $\left(\frac{0{,}95}{0{,}95+0{,}465}\right)^{0{,}95}=0{,}685$, soit 443 ouvrières. On en a observé 447. Poisson en annonçait 406.
+
+### Prévoir : le bonus et le malus
+
+Une ouvrière a eu trois accidents. Combien en attendre pendant les cinq semaines suivantes ? Trois ? Ce serait oublier la malchance. $0{,}465$, comme tout le monde ? Ce serait oublier son risque propre.
+
+::: {#prp-credibilite}
+## La prévision est une moyenne pondérée
+
+Dans le modèle précédent, après avoir observé $y$, l'espérance du prochain comptage est
+$$\mathbb E(\Lambda\mid y)=\mu\,\frac{y+k}{\mu+k}=\frac\mu{\mu+k}\,y+\frac k{\mu+k}\,\mu.$$
+:::
+
+::: {.proof}
+La loi de $\Lambda$ sachant $y$ est proportionnelle à $\ell^{y+k-1}e^{-\ell(1+k/\mu)}$ : une loi gamma, de moyenne $\frac{y+k}{1+k/\mu}$.
+:::
+
+| Accidents passés | 0 | 1 | 2 | 3 |
+|:--|:-:|:-:|:-:|:-:|
+| accidents attendus | 0,31 | 0,64 | 0,97 | 1,30 |
+
+: {tbl-colwidths="[36,16,16,16,16]"}
+
+Trois accidents passés en annoncent $1{,}3$, pas 3. C'est la régression vers la moyenne. Les assureurs automobiles s'en servent pour calculer le **bonus** et le **malus**.
+
+### Avec R
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+# 1. Les navires : un decalage pour les mois de service
+n <- read.csv("donnees/navires.csv")
+m <- glm(incidents ~ type + construction + periode + offset(log(mois)), quasipoisson, n)
+round(c(type_B = coef(m)[["typeB"]], rapport = exp(coef(m)[["typeB"]]),
+        phi = summary(m)$dispersion), 2)
+# 2. Les visites : un coefficient, trois erreurs-types
+v <- read.csv("donnees/visites.csv")
+p <- glm(visites ~ ., poisson, v); mu <- fitted(p); X <- model.matrix(p)
+A <- solve(crossprod(X, mu * X)); B <- crossprod((v$visites - mu) * X)
+phi <- sum((v$visites - mu)^2 / mu) / p$df.residual
+es <- cbind(poisson = sqrt(diag(A)), quasi = sqrt(phi * diag(A)),
+            robuste = sqrt(diag(A %*% B %*% A)))
+# 3. La loi binomiale negative, par maximum de vraisemblance
+moins_l <- function(t)
+  -sum(dnbinom(v$visites, exp(t[1]), mu = exp(drop(X %*% t[-1])), log = TRUE))
+o <- optim(c(0, coef(p)), moins_l, method = "BFGS", hessian = TRUE,
+           control = list(maxit = 500))
+es_bn <- sqrt(diag(solve(o$hessian)))[-1]
+round(cbind(coef = coef(p), es, coef_bn = o$par[-1], es_bn = es_bn), 3)
+mb <- exp(drop(X %*% o$par[-1])); k <- exp(o$par[1])
+round(c(phi = phi, k = unname(k), logvrais_poisson = as.numeric(logLik(p)),
+        logvrais_bn = -o$value), 2)
+round(c(zeros_observes = sum(v$visites == 0), poisson = sum(dpois(0, mu)),
+        binomiale_negative = sum(dnbinom(0, k, mu = mb))))
+#>  type_B rapport     phi
+#>   -0.54    0.58    1.70
+#>                    coef poisson quasi robuste coef_bn es_bn
+#> (Intercept)       1.029   0.024 0.062   0.065   0.929 0.055
+#> assurance         0.202   0.017 0.044   0.043   0.224 0.040
+#> sante_mauvaise    0.248   0.018 0.046   0.054   0.305 0.048
+#> sante_excellente -0.362   0.030 0.078   0.077  -0.342 0.061
+#> maladies          0.147   0.005 0.012   0.013   0.175 0.012
+#> homme            -0.112   0.013 0.034   0.035  -0.126 0.031
+#> etudes            0.026   0.002 0.005   0.005   0.027 0.004
+#> hopital           0.165   0.006 0.016   0.022   0.218 0.022
+#>              phi                k logvrais_poisson      logvrais_bn
+#>             6.71             1.21        -17971.61        -12170.55
+#>     zeros_observes            poisson binomiale_negative
+#>                683                 47                608
+```
+
+À santé, études et sexe égaux, l'assurance va avec $e^{0{,}20}-1=22\ \%$ de visites en plus. Lisez la ligne « assurance » : $0{,}017$ pour Poisson ; $0{,}044$, $0{,}043$ et $0{,}040$ pour les trois autres. Les trois corrections s'accordent. Le modèle de Poisson est seul, et il a tort.
+
+Laquelle choisir ? Pour un **effet moyen**, la version robuste : elle ne suppose que la moyenne. Pour **prévoir** des probabilités, des zéros ou un risque individuel, la binomiale négative : il faut alors une vraie loi.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1920); n, essais, vraie_moyenne = 300, 4000, 3.0
+
+def poisson(X, y):
+    b = np.array([np.log(y.mean()), 0.0])
+    for _ in range(12):
+        m = np.exp(X @ b); b = b + np.linalg.solve((X * m[:, None]).T @ X, X.T @ (y - m))
+    return b, np.exp(X @ b)
+
+print("Fausses alertes d'un test a 5 %, quand x n'a AUCUN effet")
+print("   k     indice   Poisson   quasi   robuste")
+for k in (np.inf, 10, 3, 1):
+    rejets, indice = np.zeros(3), 0
+    for _ in range(essais):
+        x = rng.normal(size=n); X = np.column_stack([np.ones(n), x])
+        risque = vraie_moyenne * (1 if np.isinf(k) else rng.gamma(k, 1 / k, n))
+        y = rng.poisson(risque, n); b, m = poisson(X, y)
+        A = np.linalg.inv((X * m[:, None]).T @ X); U = X * (y - m)[:, None]
+        phi = ((y - m) ** 2 / m).sum() / (n - 2); indice += phi / essais
+        v = np.array([A[1, 1], phi * A[1, 1], (A @ (U.T @ U) @ A)[1, 1]])
+        rejets += np.abs(b[1]) > 1.96 * np.sqrt(v)
+    print("%5.0f %9.2f %9.1f%% %7.1f%% %8.1f%%" % (k, indice, *(100 * rejets / essais)))
+#> Fausses alertes d'un test a 5 %, quand x n'a AUCUN effet
+#>    k     indice   Poisson   quasi   robuste
+#>   inf      1.00       5.4%     5.5%      5.6%
+#>    10      1.30       9.0%     5.3%      5.6%
+#>     3      1.99      17.0%     5.3%      5.8%
+#>     1      3.97      32.5%     5.2%      6.5%
+```
+
+Avec un indice de 4, le modèle de Poisson annonce un effet **une fois sur trois** alors qu'il n'y en a aucun. Les deux corrections restent près de 5 %.
+
+::: {.application titre="assurance, brevets et réseaux"}
+**En assurance.** La fréquence des sinistres se modélise avec un décalage : la durée du contrat. Puis chaque client apporte son histoire : c'est la formule du bonus et du malus.
+
+**En économie de l'innovation.** Combien de brevets donne un euro de recherche ? Quelques entreprises en déposent des centaines, beaucoup aucun. Le modèle de Poisson robuste est l'outil habituel.
+
+**En intelligence artificielle.** Pour prévoir une demande, beaucoup de réseaux remplacent l'erreur quadratique par une perte de Poisson ou de binomiale négative : la sortie n'est plus un nombre, mais une loi, avec ses zéros et ses pics. C'est utile pour fixer un stock.
+
+**En Algérie.** Comparer les accidents de la route de deux wilayas sans exposition ne veut rien dire. Par habitant ? Par véhicule ? Par kilomètre parcouru ? Chaque choix répond à une question différente. Il faut dire laquelle.
+:::
+
+## Trop de zéros ? {#sec-zeros}
+
+683 personnes n'ont vu aucun médecin. Poisson en prévoit 47, la binomiale négative 608. Le mélange explique presque tout. Mais une question économique demeure : décider d'**aller** chez le médecin, et décider **combien de fois** y retourner, est-ce la même décision ? La première vient du patient. La suite dépend aussi du médecin.
+
+::: {#def-haie}
+## Modèle à haie
+
+1. Un logit pour franchir la haie : $\mathbb P(Y>0)=\pi(x)$.
+2. Une loi de comptage **privée de zéro** pour les autres : $\mathbb P(Y=y\mid Y>0)=\frac{f(y)}{1-f(0)}$.
+:::
+
+::: {#prp-separe}
+## Deux modèles séparés
+
+Si les deux parties n'ont pas de paramètre commun, on les estime séparément.
+:::
+
+::: {.proof}
+$\ell=\sum_{y_i=0}\ln(1-\pi_i)+\sum_{y_i>0}\ln\pi_i+\sum_{y_i>0}\ln\frac{f(y_i)}{1-f(0)}$. Les deux premières sommes sont la vraisemblance d'un logit. La troisième ne contient que le comptage.
+:::
+
+Un cousin existe : le modèle **à excès de zéros**. Il suppose deux sortes de zéros : ceux qui n'auraient jamais pu compter, comme un végétarien à qui l'on demande combien de viande il achète, et ceux qui auraient pu. Il ne faut l'employer que si cette histoire a un sens. Beaucoup de zéros ne la prouvent pas : une moyenne faible ou des risques différents suffisent.
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Situation | Que faire |
+|:--|:--|
+| durées ou populations inégales | décalage $\ln t$ |
+| indice proche de 1 | Poisson |
+| effet moyen, variance inconnue | Poisson, erreurs-types robustes |
+| variance proportionnelle à la moyenne | quasi-Poisson |
+| prévoir une loi, un risque individuel | binomiale négative |
+| deux décisions : oui ou non, puis combien | modèle à haie |
+| deux populations, dont une ne peut pas compter | excès de zéros |
+| observations répétées d'une même personne | *Modèles mixtes et panels* |
+
+: {tbl-colwidths="[52,48]"}
+
+::: {.retenir titre="avant de publier un modèle de comptage"}
+**1.** Chercher l'exposition. **2.** Calculer l'indice de dispersion. **3.** Ne jamais publier les erreurs-types de Poisson toutes nues. **4.** Choisir selon la question : un effet, ou une prévision. **5.** Comparer les zéros prévus et observés. **6.** Ne pas confondre mélange et contagion.
+:::
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+::: {#exr-deuxwilayas}
+## Deux régions
+
+Données construites. Région A : 120 accidents pour 400 000 habitants. Région B : 90 accidents pour 200 000 habitants.
+
+1. Calculer les deux taux pour 100 000 habitants, et leur rapport.
+2. Donner l'erreur-type du logarithme du rapport, et un intervalle à 95 % pour le rapport.
+:::
+
+::: {.proof}
+**Corrigé.** 1. 30 et 45 ; $1{,}5$. 2. $\sqrt{\frac1{120}+\frac1{90}}=0{,}139$ ; $e^{0{,}405\pm0{,}273}=[1{,}14\,;1{,}97]$. La région B a moins d'accidents, mais un taux plus élevé.
+:::
+
+::: {#exr-indice}
+## Un indice
+
+Sur 100 jours, un standard reçoit en moyenne 4 appels urgents, avec une variance de 10.
+
+1. Calculer l'indice de dispersion et le test.
+2. Donner l'erreur-type de la moyenne selon Poisson, puis corrigée.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $2{,}5$ ; $1{,}5\times\sqrt{49{,}5}=10{,}6$ : surdispersion. 2. $\sqrt{\frac4{100}}=0{,}20$ ; $0{,}20\times\sqrt{2{,}5}=0{,}32$, soit $\sqrt{\frac{10}{100}}$.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-bn5}
+## Une binomiale négative
+
+$\mu=4$ et $k=2$.
+
+1. Calculer la variance et la probabilité de zéro.
+2. Comparer à la loi de Poisson de même moyenne.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $4+\frac{16}2=12$ ; $\left(\frac26\right)^2=0{,}111$. 2. Variance 4 ; $e^{-4}=0{,}018$ : six fois moins de zéros.
+:::
+
+::: {#exr-malus}
+## Bonus et malus
+
+Chez un assureur, le nombre de sinistres sur la période a une moyenne de 2 et une variance de 4.
+
+1. Estimer $k$.
+2. Combien de sinistres attendre d'un client qui n'en a eu aucun ? d'un client qui en a eu 5 ?
+:::
+
+::: {.proof}
+**Corrigé.** 1. $k=\frac{\mu^2}{s^2-\mu}=\frac42=2$. 2. $2\times\frac{y+2}4$ : 1 et $3{,}5$. Le premier mérite un bonus de 50 %, le second un malus de 75 %.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-corriger5}
+## Corriger une erreur-type
+
+Un modèle de Poisson donne $\hat\beta=0{,}20$, erreur-type $0{,}05$. On a $\hat\varphi=4$.
+
+1. Corriger l'erreur-type et le test.
+2. Donner l'intervalle à 95 % du rapport des moyennes, avant et après.
+:::
+
+::: {.proof}
+**Corrigé.** 1. $0{,}10$ ; $z$ passe de 4 à 2. 2. $[1{,}11\,;1{,}35]$ puis $[1{,}00\,;1{,}49]$.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-maladroites}
+## Renvoyer les maladroites ?
+
+Le directeur de l'usine d'obus veut renvoyer les 26 ouvrières qui ont eu trois accidents ou plus : elles sont 4 % du personnel, et ont eu 28 % des accidents.
+
+1. Après leur départ, les accidents baisseraient-ils de 28 % ?
+2. Que suppose-t-il sur la cause ?
+3. Que proposer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. D'après le modèle, elles auraient eu ensuite de $1{,}3$ à $1{,}95$ accident chacune, au lieu de 3 à 5. La baisse serait d'environ 12 %, si les remplaçantes n'avaient aucun accident, ce qui est faux.
+2. Que le risque vient des personnes. Il peut venir du poste, de l'horaire, de la machine.
+3. Étudier les postes, faire tourner les équipes, et recompter.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-hopital}
+## Le meilleur hôpital
+
+Un site classe les hôpitaux par nombre de décès. Le plus petit hôpital arrive premier, le grand hôpital universitaire dernier.
+
+1. Quelle erreur saute aux yeux ?
+2. On divise par le nombre de patients. Le classement est-il juste ?
+3. Un petit hôpital a eu 0 décès sur 40 patients. Est-il le plus sûr ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'exposition est oubliée.
+2. Pas encore : les cas graves vont au grand hôpital. Il faut l'état des patients dans le modèle.
+3. On ne sait pas : avec un taux de 2 %, on aurait 0 décès près d'une fois sur deux ($e^{-0{,}8}=0{,}45$). Il faut rapprocher son taux de la moyenne, comme pour le bonus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-zerosvrais}
+## « Il y a trop de zéros, donc deux populations »
+
+Un analyste compte les achats annuels d'un produit : 70 % de zéros, moyenne $0{,}6$. Poisson en prévoit 55 %. Il conclut : « 15 % des clients ne sont pas intéressés ».
+
+1. Quelle autre explication donne autant de zéros ?
+2. Calculer les zéros d'une binomiale négative de $k=0{,}6$.
+3. Comment trancher ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Des clients au risque d'achat différent, sans groupe « jamais ».
+2. $\left(\frac{0{,}6}{1{,}2}\right)^{0{,}6}=0{,}66$ : presque tout l'excès.
+3. Suivre les clients plus longtemps. S'il existe un groupe « jamais », la part des zéros se stabilise ; sinon, elle continue de baisser.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-conditionnel] | Loi conditionnelle | Comparer deux taux avec une pièce |
+| [-@exr-limite5] | Limite | De la binomiale négative à Poisson |
+| [-@exr-zip] | Mélange | Moyenne et variance avec excès de zéros |
+| [-@exr-poidsbn] | Score | Qui compte le plus ? |
+| [-@exr-agreger] | Somme | Des mois ou des années ? |
+
+: {tbl-colwidths="[14,28,58]"}
+
+```{=latex}
+\Needspace{9\baselineskip}
+```
+
+::: {#exr-conditionnel}
+## Comparer deux taux avec une pièce
+
+$Y_0$ et $Y_1$ sont indépendants, de lois de Poisson de moyennes $\lambda_0T_0$ et $\lambda_1T_1$.
+
+1. Montrer que, sachant $Y_0+Y_1=n$, $Y_1$ suit une loi binomiale. Donner son paramètre.
+2. Que vaut-il si $\lambda_0=\lambda_1$ ?
+3. Application : 18 accidents en 60 000 heures, 10 en 20 000 heures. Écrire l'hypothèse à tester.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le quotient des probabilités donne $\binom ny q^y(1-q)^{n-y}$, avec $q=\frac{\lambda_1T_1}{\lambda_0T_0+\lambda_1T_1}$.
+2. $\frac{T_1}{T_0+T_1}$ : la part d'exposition.
+3. $q=0{,}25$, avec 10 succès sur 28. On retrouve un test binomial de *Statistique inférentielle I*, exact même pour de petits nombres.
+:::
+
+::: {#exr-limite5}
+## De la binomiale négative à Poisson
+
+1. Calculer $\lim_{k\to\infty}\left(\frac k{k+\mu}\right)^k$.
+2. Montrer que $\frac{\Gamma(y+k)}{\Gamma(k)(k+\mu)^y}\to1$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\left(1+\frac\mu k\right)^{-k}\to e^{-\mu}$.
+2. C'est $\frac{k(k+1)\cdots(k+y-1)}{(k+\mu)^y}$ : $y$ facteurs en haut et en bas, tous équivalents à $k$.
+3. $\mathbb P(Y=y)\to e^{-\mu}\frac{\mu^y}{y!}$.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-zip}
+## Avec excès de zéros
+
+Avec la probabilité $\pi$, $Y=0$ ; sinon, $Y$ suit la loi de Poisson de moyenne $\mu$.
+
+1. Calculer $\mathbb E(Y)$ et $\mathrm{Var}(Y)$.
+2. Montrer que l'indice de dispersion vaut $1+\pi\mu$.
+3. Que conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbb E(Y)=(1-\pi)\mu$ ; $\mathbb E(Y^2)=(1-\pi)(\mu+\mu^2)$ ; $\mathrm{Var}(Y)=(1-\pi)\mu(1+\pi\mu)$.
+2. On divise.
+3. L'excès de zéros est un cas de surdispersion. Un indice élevé ne dit pas laquelle.
+:::
+
+::: {#exr-poidsbn}
+## Qui compte le plus ?
+
+1. Pour la binomiale négative à lien logarithme et $k$ connu, montrer que le poids du chapitre 2 est $w=\frac\mu{1+\mu/k}$.
+2. Comparer à Poisson quand $\mu$ est grand.
+3. Expliquer pourquoi les coefficients des deux modèles diffèrent un peu.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $V=\mu+\frac{\mu^2}k$ et $g'=\frac1\mu$ : $w=\frac{\mu^2}{\mu+\mu^2/k}$.
+2. Le poids de Poisson grandit sans limite ; celui de la binomiale négative plafonne à $k$.
+3. Poisson écoute surtout les gros consommateurs ; la binomiale négative écoute tout le monde presque également. Si la moyenne est mal décrite, ils ne font pas le même compromis.
+:::
+
+```{=latex}
+\Needspace{10\baselineskip}
+```
+
+::: {#exr-agreger}
+## Des mois ou des années ?
+
+On a 12 comptages mensuels par entreprise, d'exposition égale et de mêmes variables.
+
+1. Montrer que le modèle de Poisson donne les mêmes coefficients avec les 12 mois ou avec leur somme (décalage $\ln12$).
+2. Les 12 mois d'une même entreprise se ressemblent. Que valent les erreurs-types calculées sur les mois comme s'ils étaient indépendants ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le score est $\sum_ix_i\left(\sum_my_{im}-12\,\mu_i\right)$ : il ne dépend que de la somme.
+2. Elles sont trop petites : on croit avoir douze fois plus d'information. Il faut regrouper par entreprise, ou un sandwich par grappes.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un décalage a un coefficient que l'on estime.
+2. La surdispersion rend les coefficients de Poisson inutilisables.
+3. Le quasi-Poisson et Poisson ont les mêmes coefficients.
+4. Dans la loi binomiale négative, un petit $k$ signifie des risques très différents.
+5. Beaucoup de zéros prouvent l'existence de deux populations.
+6. Une personne qui a eu 4 accidents en aura sans doute 4 à la période suivante.
+7. La surdispersion prouve qu'un accident en provoque un autre.
+8. Les erreurs-types robustes supposent que la moyenne est bien décrite.
+
+**Corrigé.** 1. Faux : il est fixé à 1. 2. Faux : ce sont les erreurs-types qui sont fausses. 3. Vrai. 4. Vrai : la variance du risque est $\mu^2/k$. 5. Faux : des risques différents suffisent. 6. Faux : moins, par régression vers la moyenne. 7. Faux : un mélange donne la même loi. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Deux agences notent leurs réclamations pendant 100 jours. Agence 1 : 200 au total, variance 4. Agence 2 : 260 au total, variance $5{,}2$.
+
+1. Calculer les deux indices de dispersion. (5 points)
+2. Tester l'égalité des moyennes selon Poisson. (7 points)
+3. Refaire le test avec l'erreur-type corrigée. Conclure. (8 points)
+
+**Corrigé.** 1. $\frac42=2$ et $\frac{5{,}2}{2{,}6}=2$. 2. $\ln1{,}3=0{,}262$ ; $\sqrt{\frac1{200}+\frac1{260}}=0{,}094$ ; $z=2{,}79$ : on rejette nettement. 3. $0{,}094\times\sqrt2=0{,}133$ ; $z=1{,}97$ : on est juste à la limite de 5 %. La « preuve » du premier test n'en était pas une.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Le risque $\Lambda$ d'un assuré est aléatoire, de moyenne $\mu$. Sachant $\Lambda$, le nombre de sinistres suit la loi de Poisson de moyenne $\Lambda$.
+
+1. Démontrer que $\mathrm{Var}(Y)=\mu+\mathrm{Var}(\Lambda)$. (4 points)
+2. Démontrer que la probabilité de zéro sinistre est au moins $e^{-\mu}$. (4 points)
+
+**Exercice 2 (6 points).** Atelier 1 : 18 accidents en 60 000 heures. Atelier 2 : 10 accidents en 20 000 heures.
+
+1. Calculer les taux pour 1 000 heures et leur rapport. (2 points)
+2. Tester l'égalité des taux. (4 points)
+
+**Exercice 3 (6 points).** Une étude sur 2 000 clients donne $\hat\beta=0{,}12$ pour une publicité, erreur-type de Poisson $0{,}03$, et $\hat\varphi=6{,}3$.
+
+1. Que publier à la place ? (3 points)
+2. L'auteur propose de passer à la binomiale négative « pour avoir un résultat significatif ». Que répondre ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-melange].
+
+*Exercice 2.* 1. $0{,}30$ et $0{,}50$ ; $1{,}67$. 2. $\ln1{,}667=0{,}511$ ; $\sqrt{\frac1{18}+\frac1{10}}=0{,}394$ ; $z=1{,}30$ : on ne rejette pas. Avec si peu d'accidents, on ne pouvait guère conclure.
+
+*Exercice 3.* 1. $0{,}03\times\sqrt{6{,}3}=0{,}075$ ; $z=1{,}6$. L'effet n'est pas établi. 2. On choisit le modèle avant de voir son verdict, d'après la variance et la question posée. Changer de modèle jusqu'au succès, c'est un test multiple caché.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : aller chez le médecin, puis y retourner {.unnumbered}
+
+On reprend les 4 406 personnes âgées. On estime un modèle à haie : un logit pour « au moins une visite », puis une binomiale négative privée de zéro pour le nombre de visites de ceux qui y vont. Voici trois lignes (erreurs-types entre parenthèses) :
+
+| | Au moins une visite (logit) | Nombre, si au moins une |
+|:--|:-:|:-:|
+| assurance privée | 0,747 (0,101) | 0,100 (0,043) |
+| homme | −0,416 (0,088) | −0,068 (0,032) |
+| mauvaise santé | −0,009 (0,161) | 0,316 (0,048) |
+
+: {tbl-colwidths="[30,36,34]"}
+
+1. Traduire les deux coefficients de l'assurance.
+2. Le modèle unique du cours donnait 22 % de visites en plus. Que cachait ce nombre ?
+3. Que dit la ligne « mauvaise santé » ? Proposer une explication.
+4. Dans la seconde colonne, le coefficient porte sur la moyenne $\mu$ de la loi **avant** de lui retirer le zéro. Pourquoi faut-il être prudent en écrivant « 10 % de visites en plus » ?
+5. La log-vraisemblance vaut $-12\,171$ pour la binomiale négative (9 paramètres), et $-12\,088$ pour le modèle à haie (17 paramètres). Comparer par le critère d'Akaike.
+6. Peut-on conclure que l'assurance **fait** aller chez le médecin ?
+
+**Corrigé.**
+
+1. La cote d'avoir vu un médecin est multipliée par $e^{0{,}747}=2{,}1$. Parmi ceux qui y vont, la moyenne $\mu$ est plus grande de $e^{0{,}100}-1=11\ \%$.
+2. Deux effets très inégaux. L'assurance ouvre surtout la **porte** ; elle change peu la suite.
+3. Elle n'agit pas sur la première visite, mais augmente nettement leur nombre. À cet âge, presque tout le monde consulte au moins une fois ; le médecin fait revenir les malades. (Le modèle contient aussi le nombre de maladies chroniques.)
+4. La moyenne observée chez ceux qui y vont est $\frac\mu{1-f(0)}$, et $f(0)$ dépend aussi de $\mu$. L'effet sur le nombre moyen est un peu plus faible.
+5. $2\times9+24\,342=24\,360$ contre $2\times17+24\,176=24\,210$ : le modèle à haie est nettement meilleur.
+6. Non. Ceux qui achètent une assurance privée sont peut-être plus riches, ou plus soucieux de leur santé. Une expérience, tirant l'assurance au sort, répondrait mieux.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+v <- read.csv("donnees/visites.csv"); v$au_moins_une <- as.numeric(v$visites > 0)
+variables <- c("assurance", "sante_mauvaise", "sante_excellente", "maladies", "homme",
+               "etudes", "hopital")
+porte <- glm(reformulate(variables, "au_moins_une"), binomial, v)
+X <- cbind(1, as.matrix(v[variables])); oui <- v$visites > 0
+moins_l <- function(t) {                       # binomiale negative privee de zero
+  m <- exp(drop(X[oui, ] %*% t[-1])); k <- exp(t[1])
+  -sum(dnbinom(v$visites[oui], k, mu = m, log = TRUE) - log(1 - dnbinom(0, k, mu = m)))
+}
+depart <- c(0, coef(glm(v$visites[oui] ~ X[oui, -1], family = poisson)))
+o <- optim(depart, moins_l, method = "BFGS", hessian = TRUE, control = list(maxit = 500))
+r <- cbind(summary(porte)$coef[, 1:2], o$par[-1], sqrt(diag(solve(o$hessian)))[-1])
+colnames(r) <- c("porte", "es", "nombre", "es"); round(r[c(2, 6, 3), ], 3)
+round(c(logvrais_haie = as.numeric(logLik(porte)) - o$value,
+        parametres = length(o$par) + 8), 1)
+#>                 porte    es nombre    es
+#> assurance       0.747 0.101  0.100 0.043
+#> homme          -0.416 0.088 -0.068 0.032
+#> sante_mauvaise -0.009 0.161  0.316 0.048
+#> logvrais_haie    parametres
+#>      -12088.1          17.0
+```
