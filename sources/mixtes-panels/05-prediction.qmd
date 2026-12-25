@@ -1,0 +1,785 @@
+# Prédiction des effets aléatoires {#sec-prediction}
+
+On veut noter 160 lycées en mathématiques. Le budget ne permet de tester que **cinq élèves** par lycée. Quelle note donner à chaque lycée ? La moyenne de ses cinq élèves, bien sûr. Que faire d'autre ?
+
+Mesurons ce que vaut cette note. Nous avons les vraies données du chapitre 1. On tire cinq élèves au hasard, on calcule leur moyenne, puis on regarde la moyenne de **tous les autres** élèves du lycée.
+
+::: {#fig-cinq5}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.8\linewidth,height=72mm,xmin=2,xmax=23,ymin=3,ymax=21,xtick={5,10,15,20},ytick={5,10,15,20},xlabel={moyenne des cinq élèves tirés},ylabel={moyenne des autres élèves}]
+\addplot[only marks,mark=*,mark size=1.3pt,encre!60]coordinates{(6.1,10.1)(14.1,13.4)(6.1,7.8)(14.6,16.8)(15.2,12.9)(13.2,10.8)(11.4,9.4)(18.6,19.9)(14.6,18.6)(19.4,16.4)(10.3,10.5)(8.2,14.8)(14.7,6.9)(7.9,6.8)(20.4,15.5)(14.8,14.3)(20.6,17.6)(16.6,12.4)(9.2,12.4)(16.4,15.3)(8.5,9.4)(11.1,11.1)(14.2,16.8)(13.8,14.0)(9.3,10.2)(14.1,17.3)(12.6,13.5)(14.4,15.0)(9.6,6.2)(10.4,11.2)(7.9,12.8)(15.3,13.2)(17.0,16.4)(6.8,11.9)(10.5,12.0)(16.8,13.5)(3.5,8.6)(19.1,18.4)(5.7,10.0)(9.9,12.9)(11.7,14.6)(17.4,16.8)(10.8,8.9)(18.1,12.7)(13.6,14.4)(10.0,11.7)(10.1,9.1)(20.6,19.6)(15.2,16.5)(12.2,13.4)(9.9,10.5)(18.5,15.1)(13.0,9.1)(20.3,13.9)(9.9,10.4)(9.7,10.5)(15.0,16.2)(16.6,11.3)(12.6,12.0)(16.6,14.4)(8.9,11.2)(16.7,14.1)(10.4,13.0)(16.8,14.3)(9.1,9.4)(10.3,13.1)(14.4,13.1)(9.5,12.3)(11.9,11.4)(12.3,13.6)(15.0,13.7)(4.2,6.0)(8.6,13.9)(8.4,8.4)(12.1,8.8)(20.8,14.0)(13.4,12.1)(13.0,13.9)(14.2,9.6)(19.3,15.0)(13.9,15.5)(12.2,13.3)(14.0,14.3)(13.5,13.8)(9.7,14.8)(9.0,11.4)(4.8,4.3)(14.9,12.8)(10.9,6.4)(11.2,12.2)(16.9,13.1)(13.8,17.4)(18.2,13.3)(19.3,14.9)(8.4,8.6)(12.7,14.7)(8.4,10.4)(15.7,15.7)(12.1,12.9)(13.8,11.7)(8.5,9.7)(7.4,7.0)(19.3,18.4)(11.2,13.2)(7.6,12.4)(10.0,11.9)(7.3,9.5)(14.6,14.5)(19.4,14.6)(5.4,6.0)(12.4,14.1)(16.7,10.8)(9.3,7.9)(12.4,12.6)(16.1,12.3)(15.8,14.5)(12.7,9.5)(9.8,11.3)(4.9,12.0)(17.5,13.7)(13.3,15.3)(20.0,18.3)(10.6,16.7)(10.9,10.4)(13.4,7.8)(15.3,14.8)(11.4,14.4)(13.0,15.1)(16.4,16.5)(8.6,12.3)(9.1,13.5)(15.7,16.3)(14.4,11.3)(15.2,14.2)(3.0,5.4)(4.3,13.8)(15.9,13.2)(13.2,10.6)(16.7,16.5)(12.6,12.9)(9.9,9.4)(8.0,7.2)(5.5,4.0)(14.2,15.4)(17.0,11.3)(11.5,10.3)(9.9,11.1)(16.5,14.5)(18.2,16.7)(4.7,8.9)(22.1,18.5)(12.6,15.0)(10.9,10.1)(8.6,11.7)(17.3,13.2)(16.6,15.1)(11.0,10.3)(16.9,13.0)(8.4,11.7)(7.5,15.5)};
+\addplot[gray,densely dashed,line width=1pt,domain=3:21,samples=2]{x};
+\addplot[bleu,line width=1.7pt,domain=2.5:22,samples=2]{6.15+0.511*x};
+\node[font=\small,gray,anchor=south west]at(axis cs:3,18.6){si l'on se fiait aux cinq élèves};
+\end{axis}
+\end{tikzpicture}
+```
+
+Un tirage. Si la moyenne des cinq élèves était une bonne prévision, les points suivraient la ligne grise. Ils suivent la ligne bleue, deux fois moins inclinée.
+:::
+
+Un lycée qui paraît 6 points au-dessus des autres ne l'est, en moyenne, que de 3. Celui qui paraît catastrophique l'est deux fois moins. Et voici le plus troublant : donner à **tous** les lycées la même note, la moyenne générale, ferait presque aussi bien que de tester cinq élèves dans chacun.
+
+Il existe une bien meilleure réponse. Elle consiste à ne croire les données **qu'à moitié**. Des éleveurs de vaches l'ont découverte, pour choisir des taureaux qui n'ont jamais donné de lait.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Prédire un tirage}\\et non estimer};
+\node[b](s) at (0,0){\textbf{La formule}\\ne croire qu'en partie};
+\node[b](r) at (5,0){\textbf{Henderson}\\tout résoudre d'un coup};
+\node[b](m) at (5,-2.2){\textbf{La parenté}\\apprendre des autres};
+\node[b](p) at (0,-2.2){\textbf{Les classements}\\des rangs très flous};
+\node[b](t) at (-5,-2.2){\textbf{Le nouveau venu}\\prévoir sans données};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Chacun emprunte de l'information à tous.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.reperes titre="des taureaux aux recommandations"}
+**1951.** En Afrique du Sud, l'ingénieur Daniel Krige corrige les teneurs en or mesurées dans quelques forages [@krige1951]. La méthode portera son nom : le **krigeage**.
+
+**1959.** Charles Henderson et ses collègues publient les équations qui donnent à la fois $\hat\beta$ et les effets aléatoires [@henderson1959].
+
+**1962.** L'économètre Arthur Goldberger démontre la formule du meilleur prédicteur linéaire sans biais, en pensant à la prévision [@goldberger1962].
+
+**1979.** Robert Fay et Roger Herriot l'appliquent au revenu de petites localités américaines, où l'enquête ne compte que quelques ménages [@fayherriot1979].
+
+**1991.** Geoffrey Robinson réunit toutes ces découvertes dans un article au titre célèbre : *That BLUP is a good thing* [@robinson1991].
+
+**1996.** Harvey Goldstein et David Spiegelhalter montrent la fragilité des palmarès d'écoles et d'hôpitaux [@goldsteinspiegelhalter1996].
+
+**2001.** Theo Meuwissen, Ben Hayes et Mike Goddard prédisent la valeur d'un animal à partir de son ADN [@meuwissen2001].
+:::
+
+```{=latex}
+\begin{portrait}{le coureur, les vaches et l'exercice de cours}{CH}{\textbf{Charles Henderson}\\1911–1989\\[3pt]Coin (Iowa), Ames,\\Ithaca}\tcblower
+```
+
+Charles Henderson grandit dans une ferme de l'Iowa, entre les vaches, les porcs et les chevaux de trait. À l'université, il participe à un record du monde de relais en salle, en 1932. Pendant la guerre, l'armée lui confie les données d'un laboratoire de nutrition. Il revient étudier la génétique à 35 ans. Un exercice du cours de statistique d'Alexander Mood lui donne l'idée de ses équations. Les preuves viendront plus tard, avec l'aide de Shayle Searle, un Néo-Zélandais qui lui apprend l'algèbre des matrices. À Cornell, il transforme le choix des taureaux laitiers [@vanvleck1998].
+
+**Dans ce chapitre.** Ses équations : un système qui estime les moyennes et prédit les individus.
+
+```{=latex}
+\end{portrait}
+```
+
+## Prédire un tirage {#sec-predire5}
+
+$y=X\beta+Zb+e$. Jusqu'ici, on estimait $\beta$ et les variances. On veut maintenant $b$ : l'effet de **ce** lycée, de **cette** vache, de **ce** client. $b$ est un tirage au hasard, déjà fait, que l'on ne voit pas. On dit **prédire**, et non estimer.
+
+Un exemple tient en une ligne. Dans une population, le vrai niveau d'intelligence a une moyenne de 100 et un écart type de 15. Le test n'est pas parfait : son erreur a un écart type de 5. Un étudiant obtient 130. Quel est son vrai niveau ? Pas 130. Il y a plus de personnes à 125 qui ont eu de la chance que de personnes à 135 qui en ont manqué. La bonne réponse est 127.
+
+::: {#def-blup5}
+## Meilleur prédicteur linéaire sans biais
+
+Un prédicteur $\tilde b=C'y$ de $b$ est **sans biais** si $\mathbb E(\tilde b-b)=0$ quel que soit $\beta$. Le **meilleur** est celui qui rend minimale la variance de l'erreur $\tilde b-b$. On l'appelle BLUP, pour *best linear unbiased prediction*.
+:::
+
+## La formule {#sec-formule5}
+
+::: {#thm-blup5}
+## Le BLUP
+
+Si les variances sont connues, avec $V=ZGZ'+\sigma^2I$ et $\hat\beta$ l'estimateur des moindres carrés généralisés, le meilleur prédicteur est
+$$\tilde b=G\,Z'V^{-1}(y-X\hat\beta).$$
+Si $b$ et $e$ sont normaux et $\beta$ connu, $GZ'V^{-1}(y-X\beta)$ est la moyenne de $b$ sachant $y$.
+:::
+
+::: {.proof}
+Écrivons $y-X\hat\beta=Qy$, avec $Q=I-X(X'V^{-1}X)^{-1}X'V^{-1}$. Comme $QX=0$, $\tilde b$ est sans biais. Tout autre prédicteur linéaire sans biais d'une composante de $b$ s'écrit $\tilde b+d'y$, avec $d'X=0$. Or $\mathrm{Cov}(y,b)=ZG$ et $\mathrm{Cov}(y,\tilde b)=VQ'V^{-1}ZG=QZG$, car $VQ'V^{-1}=Q$. Donc
+$$\mathrm{Cov}(d'y,\tilde b-b)=d'(Q-I)ZG=-d'X(\cdots)=0.$$
+Ajouter $d'y$ ajoute donc sa variance à celle de l'erreur. Enfin, pour des lois normales, la moyenne conditionnelle est $\mathrm{Cov}(b,y)V^{-1}(y-\mathbb E\,y)$.
+:::
+
+Pour un seul facteur, la formule devient limpide.
+
+::: {#prp-k5}
+## Un groupe à la fois
+
+$y_{ij}=\mu+b_i+e_{ij}$. Le BLUP du groupe $i$ est
+$$\tilde b_i=k_i\,(\bar y_i-\hat\mu),\qquad k_i=\frac{n_i\tau^2}{n_i\tau^2+\sigma^2}.$$
+La note prédite, $\hat\mu+\tilde b_i=k_i\,\bar y_i+(1-k_i)\,\hat\mu$, est entre la moyenne du groupe et la moyenne générale.
+:::
+
+::: {.proof}
+$\bar y_i-\mu=b_i+\bar e_i$ résume le groupe. $\mathrm{Cov}(b_i,\bar y_i)=\tau^2$ et $\mathrm{Var}(\bar y_i)=\tau^2+\frac{\sigma^2}{n_i}$. Le coefficient est leur rapport.
+:::
+
+$k_i$ est la **fiabilité** : la part de vrai dans ce que l'on voit. Peu d'observations, ou beaucoup de bruit : $k$ est petit, et l'on reste près de la moyenne générale. Beaucoup d'observations : on croit le groupe.
+
+*À la main.* Le test : $k=\frac{225}{225+25}=0{,}9$, et $100+0{,}9\times30=127$. Les lycées : $\tau^2=8{,}2$, $\sigma^2=39{,}1$. Avec 5 élèves, $k=\frac{41}{41+39{,}1}=0{,}51$. C'est la pente de la ligne bleue. Avec 50 élèves, $k=0{,}91$.
+
+::: {#prp-erreur5}
+## Ce que l'on gagne
+
+Si $\mu$ est connu, l'erreur de $\tilde b_i$ a pour variance $\tau^2(1-k_i)=\frac{\tau^2\sigma^2}{n_i\tau^2+\sigma^2}$. Elle est plus petite que $\frac{\sigma^2}{n_i}$, celle de la moyenne du groupe, et que $\tau^2$, celle de la moyenne générale.
+:::
+
+::: {.proof}
+$\mathrm{Var}(b-k(b+\bar e))=(1-k)^2\tau^2+k^2\frac{\sigma^2}n$. Avec $\frac{\sigma^2}n=\tau^2\frac{1-k}k$, il reste $\tau^2(1-k)\big((1-k)+k\big)$. Et $\tau^2(1-k)=k\,\frac{\sigma^2}n$.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/ecoles.csv"); y <- d$maths; e <- factor(d$ecole)
+essai <- function(q) {                       # q eleves par ecole ; on predit les autres
+  vus <- ave(runif(length(y)), e, FUN = rank) <= q
+  m <- tapply(y[vus], e[vus], mean); autres <- tapply(y[!vus], e[!vus], mean)
+  s2 <- mean(tapply(y[vus], e[vus], var)); tau2 <- max(0, var(m) - s2 / q)
+  k <- q * tau2 / (q * tau2 + s2); mu <- mean(m)
+  c(k = k, moyenne_ecole = mean((m - autres)^2), meme_note = mean((mu - autres)^2),
+    blup = mean((mu + k * (m - mu) - autres)^2), pente = cov(m, autres) / var(m))
+}
+set.seed(1)
+r <- t(sapply(c(3, 5, 8, 12), function(q) rowMeans(replicate(500, essai(q)))))
+rownames(r) <- paste(c(3, 5, 8, 12), "eleves"); round(r, 2)
+#>              k moyenne_ecole meme_note blup pente
+#> 3 eleves  0.39         14.33      9.84 6.58  0.40
+#> 5 eleves  0.52          9.07      9.88 5.38  0.53
+#> 8 eleves  0.64          6.26      9.98 4.48  0.64
+#> 12 eleves 0.72          4.85     10.29 3.99  0.73
+```
+
+Les trois colonnes du milieu sont des erreurs quadratiques moyennes. Avec cinq élèves, la moyenne de l'école fait $9{,}1$, la note unique $9{,}9$, le BLUP $5{,}4$. Il gagne toujours. Et la pente observée est bien égale à $k$, sans qu'on l'ait forcée : la théorie prévoit ce que l'on voit.
+
+## Les équations de Henderson {#sec-henderson5}
+
+La formule du BLUP demande $V^{-1}$, une matrice $n\times n$. Avec un million de vaches, c'est impossible, surtout en 1950. Henderson trouve un détour.
+
+::: {#thm-henderson5}
+## Les équations du modèle mixte
+
+$\hat\beta$ et $\tilde b$ sont la solution d'un seul système :
+$$\begin{pmatrix}X'X&X'Z\\Z'X&Z'Z+\sigma^2G^{-1}\end{pmatrix}\begin{pmatrix}\hat\beta\\\tilde b\end{pmatrix}=\begin{pmatrix}X'y\\Z'y\end{pmatrix}.$$
+:::
+
+::: {.proof}
+La seconde ligne donne $\tilde b=MZ'(y-X\hat\beta)$, avec $M=(Z'Z+\sigma^2G^{-1})^{-1}$. On reporte dans la première : $X'(I-ZMZ')X\hat\beta=X'(I-ZMZ')y$. Or $(I-ZMZ')(ZGZ'+\sigma^2I)=\sigma^2I$ ; en effet,
+$$ZMZ'(ZGZ'+\sigma^2I)=ZM(Z'Z+\sigma^2G^{-1})GZ'=ZGZ'.$$
+Donc $I-ZMZ'=\sigma^2V^{-1}$ : la première ligne est celle des moindres carrés généralisés. Et la même égalité donne $MZ'V=GZ'$, soit $MZ'=GZ'V^{-1}$ : on retrouve le BLUP.
+:::
+
+Regardez le système. Sans le terme $\sigma^2G^{-1}$, ce sont les équations des moindres carrés ordinaires, avec une indicatrice par individu : les effets fixes individuels du chapitre 2. Avec lui, chaque effet est **retenu** vers zéro. C'est une régression *ridge*, dont la pénalité n'est pas choisie au hasard : c'est $\frac{\sigma^2}{\tau^2}$.
+
+*À la main.* Deux groupes : $(10,12)$ et $(20)$, avec $\sigma^2=\tau^2$. Le système est
+$$\begin{pmatrix}3&2&1\\2&3&0\\1&0&2\end{pmatrix}\begin{pmatrix}\mu\\b_1\\b_2\end{pmatrix}=\begin{pmatrix}42\\22\\20\end{pmatrix}.$$
+On trouve $\hat\mu=14{,}86$, $\tilde b_1=-2{,}57$ et $\tilde b_2=2{,}57$. Le premier groupe passe de 11 à $12{,}3$ ; le second, qui n'a qu'une observation, de 20 à $17{,}4$. $\hat\mu$ n'est ni la moyenne des trois nombres (14), ni celle des deux groupes ($15{,}5$).
+
+## Apprendre de la famille {#sec-parente5}
+
+Un taureau ne donne pas de lait. Comment le noter ? Par ses filles. Et une génisse, qui n'a pas encore de lait ni de fille ? Par son père, sa mère, ses demi-sœurs.
+
+Il suffit que $G$ ne soit plus diagonale. Deux animaux partagent une partie de leurs gènes : la moitié pour un parent et son enfant, le quart pour deux demi-sœurs. On écrit $G=\sigma_a^2A$, où $A$ contient ces parentés. Les équations ne changent pas.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+# (nom, pere, mere, lait en tonnes) ; None : inconnu
+troupeau = [("taureau 1", None, None, None), ("taureau 2", None, None, None),
+            ("vache 3", None, None, 7.0), ("fille 4", 0, 2, 9.0), ("fille 5", 0, None, 8.8),
+            ("fille 6", 0, None, 8.6), ("fille 7", 1, 2, 7.2), ("fille 8", 1, None, 6.8),
+            ("genisse 9", 0, 6, None)]
+n = len(troupeau); A = np.zeros((n, n))
+for i, (_, p, m, _) in enumerate(troupeau):                # parentes, dans l'ordre d'age
+    for j in range(i):
+        A[i, j] = A[j, i] = 0.5 * sum(A[j, q] for q in (p, m) if q is not None)
+    A[i, i] = 1 + (0.5 * A[p, m] if p is not None and m is not None else 0)
+mesure = [i for i, a in enumerate(troupeau) if a[3] is not None]
+y = np.array([troupeau[i][3] for i in mesure])
+X = np.ones((len(y), 1)); Z = np.eye(n)[mesure]
+s2a, s2 = 0.5, 1.0     # variances genetique et residuelle
+# equations de Henderson
+M = np.block([[X.T @ X, X.T @ Z], [Z.T @ X, Z.T @ Z + s2 * np.linalg.inv(s2a * A)]])
+C = np.linalg.inv(M); sol = C @ np.concatenate([X.T @ y, Z.T @ y])
+# verification par la formule du BLUP
+Vi = np.linalg.inv(Z @ (s2a * A) @ Z.T + s2 * np.eye(len(y)))
+beta = np.linalg.solve(X.T @ Vi @ X, X.T @ Vi @ y); b = s2a * A @ Z.T @ Vi @ (y - X @ beta)
+print("moyenne", round(sol[0], 2), "| memes resultats :", np.allclose(sol[1:], b))
+for i in np.argsort(-b):
+    fiab = 1 - C[i + 1, i + 1] * s2 / (s2a * A[i, i])
+    lait = troupeau[i][3] or "  -"
+    print(f"{troupeau[i][0]:10s} lait {lait}   valeur {b[i]:+.2f}   fiabilite {fiab:.2f}")
+#> moyenne 7.88 | memes resultats : True
+#> taureau 1  lait   -   valeur +0.43   fiabilite 0.12
+#> fille 5    lait 8.8   valeur +0.41   fiabilite 0.24
+#> fille 6    lait 8.6   valeur +0.35   fiabilite 0.24
+#> fille 4    lait 9.0   valeur +0.31   fiabilite 0.20
+#> genisse 9  lait   -   valeur +0.05   fiabilite 0.03
+#> vache 3    lait 7.0   valeur -0.22   fiabilite 0.26
+#> taureau 2  lait   -   valeur -0.26   fiabilite 0.11
+#> fille 7    lait 7.2   valeur -0.33   fiabilite 0.23
+#> fille 8    lait 6.8   valeur -0.39   fiabilite 0.26
+```
+
+Le taureau 1 n'a jamais donné de lait, et il est le mieux classé : ses trois filles produisent beaucoup. La génisse 9, sans lait ni fille, a déjà une valeur : la moyenne de celles de son père et de sa mère. Mais regardez les fiabilités : avec si peu d'animaux, tout cela reste fragile. Les données sont inventées, mais c'est ainsi que l'on évalue les troupeaux depuis un demi-siècle. Aujourd'hui, $A$ est souvent calculée à partir de l'ADN.
+
+Remplacez « parenté » par « distance » : deux forages proches se ressemblent plus que deux forages lointains. C'est le **krigeage** de Krige. Remplacez-la par une fonction de ressemblance entre deux objets quelconques : ce sont les **processus gaussiens** de l'apprentissage automatique. Une seule formule, trois métiers.
+
+## Les classements {#sec-palmares5}
+
+On a maintenant tous les élèves, entre 14 et 67 par lycée. Peut-on publier un palmarès ?
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/ecoles.csv"); y <- d$maths; e <- factor(d$ecole)
+n <- as.numeric(table(e)); m <- tapply(y, e, mean); J <- length(n); N <- sum(n)
+s2 <- sum((y - m[e])^2) / (N - J)
+tau2 <- (sum(n * (m - mean(y))^2) / (J - 1) - s2) / ((N - sum(n^2) / N) / (J - 1))
+k <- n * tau2 / (n * tau2 + s2); w <- 1 / (tau2 + s2 / n); mu <- sum(w * m) / sum(w)
+blup <- mu + k * (m - mu); erreur <- sqrt(tau2 * (1 - k))
+# incertitude sur les rangs : 10 000 tirages des vraies valeurs, sachant les donnees
+set.seed(1)
+rangs <- replicate(10000, rank(-rnorm(J, blup, erreur)))
+bornes <- apply(rangs, 1, quantile, c(0.025, 0.975)); o <- order(-m)
+t <- data.frame(eleves = n, moyenne = round(m, 1), blup = round(blup, 1),
+                rang_brut = rank(-m), rang_blup = rank(-blup), rang_min = bornes[1, ],
+                rang_max = bornes[2, ], premier = round(100 * rowMeans(rangs == 1)))
+t[o[c(1:4, 10, 80, 151, 158:160)], ]
+c(largeur_moyenne = mean(bornes[2, ] - bornes[1, ]))
+#>      eleves moyenne blup rang_brut rang_blup rang_min rang_max premier
+#> 1433     35    19.7 18.9         1         2        1       10      29
+#> 3427     49    19.7 19.1         2         1        1        8      37
+#> 9198     31    19.1 18.2         3         3        1       17      12
+#> 6469     57    18.5 18.0         4         4        1       14       5
+#> 3039     21    17.0 16.2        10        14        4       60       0
+#> 1946     39    12.9 12.9        80        80       39      116       0
+#> 8800     32     7.3  8.0       151       152      130      158       0
+#> 8367     14     4.6  6.6       158       156      139      160       0
+#> 5762     37     4.3  5.3       159       160      154      160       0
+#> 8854     32     4.2  5.3       160       159      154      160       0
+#> largeur_moyenne
+#>        55.11328
+```
+
+Trois leçons.
+
+1. **Le premier n'est peut-être pas le premier.** Le lycée en tête n'a que 29 % de chances de l'être vraiment. Le deuxième, qui a plus d'élèves, lui passe devant.
+2. **Au milieu, le rang ne veut rien dire.** Le 80^e^ est quelque part entre le 39^e^ et le 116^e^. En moyenne, l'intervalle couvre 55 rangs sur 160.
+3. **Un petit effectif se corrige plus.** Le lycée de 14 élèves remonte de 2 points ; celui de 57 élèves ne perd qu'un demi-point.
+
+::: {.attention titre="les extrêmes sont petits"}
+Rangez des communes selon le taux d'une maladie rare. Les plus touchées sont presque toutes minuscules. Les moins touchées aussi. Ce n'est pas l'air de la campagne : c'est le petit nombre. Avant d'expliquer un palmarès, regardez les effectifs.
+:::
+
+## Le nouveau venu {#sec-nouveau5}
+
+Un lycée ouvre ses portes. Il n'a aucun élève testé : $n=0$, $k=0$, et la prévision est $\hat\mu$. Avec des variables connues, comme le milieu social du quartier, c'est mieux : on prédit $x'\hat\beta$, et l'effet du lycée ne corrige que le **reste**. Un modèle mixte passe ainsi sans rupture de « je ne sais rien de toi » à « je te connais bien ».
+
+C'est aussi la solution des **petits domaines**. Une enquête nationale est précise pour le pays, mais ne compte que douze ménages dans une commune. Fay et Herriot combinent l'enquête locale, juste mais bruitée, avec une régression sur le recensement, stable mais approximative. Le poids est encore $k$.
+
+::: {#prp-selection5}
+## Résistance à la sélection
+
+Si les lois sont normales et les paramètres connus, $\mathbb E(b_i\mid\tilde b_i)=\tilde b_i$. Choisir les groupes dont la prédiction est la plus haute ne crée donc **aucune** déception en moyenne.
+:::
+
+::: {.proof}
+$\tilde b_i=\mathbb E(b_i\mid y)$ est une fonction de $y$. On prend la moyenne à $\tilde b_i$ fixé.
+:::
+
+La moyenne brute n'a pas cette propriété : les « meilleurs » selon elle déçoivent toujours l'année suivante. C'est la **régression vers la moyenne** de Galton. Le BLUP l'a déjà comptée.
+
+::: {.attention titre="ce que le BLUP ne dit pas"}
+**1.** Il suppose que l'effet n'est pas lié aux variables ni à la **taille** du groupe. Si les petits lycées sont vraiment meilleurs, les tirer vers la moyenne les pénalise à tort. **2.** Les BLUP sont moins dispersés que les vrais effets : leur variance est $k\tau^2$. Ne mesurez pas les inégalités entre lycées avec eux. **3.** Ne les réutilisez pas comme variable expliquée d'une seconde régression : mettez la variable dans le premier modèle.
+:::
+
+::: {.application titre="noter sans se faire piéger"}
+**En intelligence artificielle.** Un vecteur appris par client souffre du **démarrage à froid** : rien pour un client nouveau, du bruit pour un client rare. La pénalité vers zéro, ou vers ce que prédisent les caractéristiques du client, est un BLUP. Les plateformes qui classent des produits par « note moyenne » mettent en tête ceux qui n'ont que trois avis ; la version rétrécie ne tombe pas dans ce piège.
+
+**En économétrie.** La valeur ajoutée des enseignants [@chetty2014], la productivité des entreprises, l'effet des juges : on rétrécit, et l'on donne la fiabilité avec la note.
+
+**En Algérie.** Le taux de chômage par commune ne peut pas sortir directement d'une enquête nationale. Un modèle de petits domaines, appuyé sur le recensement, donnerait une carte utilisable, avec ses marges. Il faut dire lesquelles des communes sont surtout **prédites**, et non mesurées.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| But | Réponse |
+|:--|:--|
+| prédire l'effet d'un groupe | $k_i(\bar y_i-\hat\mu)$ |
+| cas général | $GZ'V^{-1}(y-X\hat\beta)$ |
+| beaucoup de données | équations de Henderson |
+| individus apparentés, lieux voisins | $G$ non diagonale |
+| marge d'erreur d'une prédiction | $\tau\sqrt{1-k_i}$, si $\mu$ est bien connu |
+| classer | intervalles sur les rangs |
+| groupe nouveau | $x'\hat\beta$ |
+| mesurer la dispersion des groupes | $\hat\tau^2$, et non la variance des BLUP |
+
+: {tbl-colwidths="[46,54]"}
+
+::: {.retenir titre="ne croire qu'à moitié"}
+**1.** Une moyenne de groupe exagère toujours. **2.** On la croit dans la proportion $k$. **3.** $k$ dépend de l'effectif et du bruit. **4.** Henderson donne tout d'un seul système : c'est une régression *ridge*. **5.** Un palmarès sans intervalles ment. **6.** Un groupe nouveau reçoit la prévision du modèle.
+:::
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+::: {#exr-chauffeurs5}
+## Deux vendeurs
+
+Dans une entreprise, les ventes par jour ont une moyenne de 50 ; $\tau^2=16$ entre vendeurs et $\sigma^2=100$ d'un jour à l'autre. Amine a une moyenne de 62 sur 4 jours ; Sara, de 57 sur 100 jours.
+
+1. Calculer les deux fiabilités.
+2. Prédire le niveau de chacun. Qui est premier ?
+3. Donner les deux marges d'erreur ($1{,}96$ écart type).
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{64}{164}=0{,}39$ ; $\frac{1\,600}{1\,700}=0{,}94$.
+2. $50+0{,}39\times12=54{,}7$ ; $50+0{,}94\times7=56{,}6$. Sara passe devant.
+3. $1{,}96\times4\sqrt{0{,}61}=6{,}1$ ; $1{,}96\times4\sqrt{0{,}059}=1{,}9$.
+
+Amine est peut-être excellent. Il faut attendre pour le savoir.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-filles5}
+## Combien de filles ?
+
+Pour le lait, l'effet d'un taureau sur ses filles a une variance quinze fois plus petite que le reste : $\frac{\sigma^2}{\tau^2}=15$.
+
+1. Combien de filles faut-il pour une fiabilité de $0{,}5$ ? De $0{,}9$ ?
+2. Montrer que passer de $0{,}9$ à $0{,}95$ demande plus de filles que passer de 0 à $0{,}9$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $k=\frac n{n+15}$ : $n=15$ ; $n=9\times15=135$.
+2. $0{,}95$ demande $19\times15=285$ filles : 150 de plus.
+
+La fiabilité monte vite, puis lentement. C'est pourquoi l'on teste beaucoup de jeunes taureaux, avec peu de filles chacun.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-commune5}
+## Une commune
+
+L'enquête donne à une commune 40 % de ménages sans connexion, avec une erreur type de 8 points. Une régression sur le recensement prévoit 28 %. L'écart entre les communes et cette régression a un écart type de 6 points.
+
+1. Calculer $k$ et la prédiction.
+2. Calculer sa marge d'erreur type, et la comparer aux deux sources.
+3. Que publier si l'enquête n'a interrogé personne dans la commune voisine ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{36}{36+64}=0{,}36$ ; $28+0{,}36\times12=32{,}3$ %.
+2. $6\sqrt{0{,}64}=4{,}8$ points, contre 8 et 6.
+3. La régression seule, avec 6 points d'erreur type, en le disant.
+
+Deux sources médiocres en font une correcte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-systeme5}
+## Un petit système
+
+Deux groupes d'une seule observation : 4 et 10. $\frac{\sigma^2}{\tau^2}=2$.
+
+1. Écrire les équations de Henderson.
+2. Les résoudre.
+3. Que deviennent les prédictions si $\frac{\sigma^2}{\tau^2}\to0$ ? Si $\frac{\sigma^2}{\tau^2}\to\infty$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2\mu+b_1+b_2=14$ ; $\mu+3b_1=4$ ; $\mu+3b_2=10$.
+2. Par symétrie, $b_1+b_2=0$, donc $\mu=7$, $b_1=-1$ et $b_2=1$.
+3. $\mp3$ : on croit chaque observation. 0 : on ne croit que la moyenne.
+
+Tous les modèles du livre sont entre ces deux extrêmes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-demisoeurs5}
+## Une demi-sœur
+
+Deux demi-sœurs ont des valeurs $b_1,b_2$ de variance $\sigma_a^2=0{,}5$ et de covariance $\frac14\sigma_a^2$. On observe $y_1=\mu+b_1+e_1$, avec $\sigma^2=1$ et $\mu=7$ connu. $y_1=9{,}4$.
+
+1. Prédire $b_1$.
+2. Prédire $b_2$, sans aucune donnée sur elle.
+3. Quelle est la fiabilité de cette seconde prédiction ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}5}{1{,}5}\times2{,}4=0{,}80$.
+2. $\frac{0{,}125}{1{,}5}\times2{,}4=0{,}20$ : le quart.
+3. $\frac{0{,}125^2/1{,}5}{0{,}5}=0{,}02$.
+
+Une demi-sœur apprend presque rien ; cinquante demi-sœurs, beaucoup.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-injuste5}
+## « C'est injuste ! »
+
+Un directeur de petit lycée proteste : « Nos élèves ont 18 de moyenne, et votre formule affiche $15{,}5$. Vous punissez les petits. »
+
+1. Que lui répondre sur ce que mesure la note affichée ?
+2. Le rétrécissement profite-t-il parfois aux petits lycées ?
+3. Dans quel cas aurait-il raison ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La note affichée ne décrit pas ces élèves-là, mais ce que l'on peut attendre du lycée pour les suivants.
+2. Oui : ceux qui ont une mauvaise moyenne par malchance sont remontés d'autant.
+3. Si les petits lycées sont en moyenne meilleurs. Il faut alors mettre la taille dans le modèle.
+
+Publier les deux nombres, avec l'effectif, évite bien des disputes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prime5}
+## La prime au mérite
+
+Une entreprise récompense chaque année les 5 % de vendeurs qui ont la meilleure moyenne du mois. « Curieusement, ils baissent toujours le mois suivant. La prime les démotive. »
+
+1. Proposer une autre explication.
+2. Comment prévoir l'ampleur de la baisse sans la prime ?
+3. Comment savoir si la prime a un effet ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On a choisi les plus chanceux du mois, en plus des meilleurs.
+2. La moyenne attendue est $\mu+k(\bar y_i-\mu)$.
+3. Donner la prime à la moitié d'entre eux, tirée au sort, et comparer.
+
+La même illusion fait croire que les reproches sont efficaces, car les pires s'améliorent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-carte5}
+## Une carte trop calme
+
+Une agence publie la carte des BLUP du chômage par commune et conclut : « les écarts entre communes sont faibles ».
+
+1. Pourquoi la carte est-elle trop calme ?
+2. Avec $\tau=5$ points et $k=0{,}3$ partout, quel est l'écart type des BLUP ?
+3. Que donner à la place ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les BLUP sont rétrécis : leur variance est $k\tau^2$.
+2. $5\sqrt{0{,}3}=2{,}7$ points : presque deux fois trop petit.
+3. $\hat\tau$, avec son intervalle, pour parler des inégalités. La carte sert à autre chose : deviner chaque commune.
+
+Le meilleur nombre pour chacun ne fait pas le meilleur portrait de l'ensemble.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-pente5] | Covariance | Pourquoi la pente bleue vaut $k$ |
+| [-@exr-ridge5] | Optimisation | BLUP et *ridge* |
+| [-@exr-seconde5] | Atténuation | Ne pas régresser des BLUP |
+| [-@exr-krige5] | Corrélation spatiale | Krigeage avec deux forages |
+| [-@exr-perte5] | Espérance | Une erreur totale plus petite |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pente5}
+## La pente vaut $k$
+
+$\bar y_i$ est la moyenne de $n$ élèves, $\bar y_i^*$ celle d'autres élèves du même lycée.
+
+1. Calculer $\mathrm{Cov}(\bar y_i,\bar y_i^*)$.
+2. En déduire la pente de $\bar y_i^*$ sur $\bar y_i$.
+3. Comment estimer $k$ sans modèle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Seul $b_i$ est commun : $\tau^2$.
+2. $\frac{\tau^2}{\tau^2+\sigma^2/n}=k$.
+3. Couper chaque groupe en deux moitiés, et régresser l'une sur l'autre.
+
+On peut donc vérifier la formule du rétrécissement avec les données seules.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ridge5}
+## BLUP et ridge
+
+1. Montrer que $(\hat\beta,\tilde b)$ minimise $\|y-X\beta-Zb\|^2+\sigma^2\,b'G^{-1}b$.
+2. Si $G=\tau^2I$, reconnaître la pénalité.
+3. Quelle quantité la vraisemblance restreinte du chapitre 4 choisit-elle alors ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On dérive : les deux conditions d'annulation sont les équations de Henderson, et la fonction est convexe.
+2. $\frac{\sigma^2}{\tau^2}\|b\|^2$.
+3. Le rapport $\frac{\sigma^2}{\tau^2}$, sans validation croisée.
+
+$X\beta$ n'est pas pénalisé : on ne rétrécit que ce que l'on considère comme un tirage.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-seconde5}
+## Une seconde régression
+
+Les effets vrais dépendent d'une variable de groupe : $b_i=\gamma z_i+a_i$. On ignore $z$ dans le premier modèle, puis l'on régresse les BLUP $\tilde b_i=k(\bar y_i-\mu)$ sur $z_i$ (centrée).
+
+1. Vers quoi tend la pente ?
+2. Et si l'on régresse les moyennes brutes ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $k\gamma$ : l'effet est écrasé.
+2. $\gamma$ : sans biais, mais il faut pondérer par la précision.
+3. Mettre $z$ dans le premier modèle.
+
+Une prédiction est un résultat, pas une donnée.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-krige5}
+## Deux forages
+
+On veut la teneur $b_0$ en un point. Deux forages sans erreur, $b_1$ et $b_2$, ont avec $b_0$ la corrélation $0{,}6$, et entre eux la corrélation $r$. Tout est centré, de variance 1.
+
+1. Trouver les poids du meilleur prédicteur $w(b_1+b_2)$.
+2. Calculer $w$ et la variance de l'erreur pour $r=0$ et pour $r=0{,}8$.
+3. Où placer le second forage ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $w(1+r)=0{,}6$, donc $w=\frac{0{,}6}{1+r}$.
+2. L'erreur est $1-2\times0{,}6\,w$ : $w=0{,}6$ et $0{,}28$ ; $w=0{,}33$ et $0{,}60$.
+3. Loin du premier, mais près du point : deux forages voisins se répètent.
+
+La redondance se paie ici comme au chapitre 1.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-perte5}
+## L'erreur totale
+
+$J$ groupes de même taille. On compare l'erreur quadratique totale des moyennes brutes et des BLUP, avec $\mu$ connu.
+
+1. Montrer que leur rapport moyen est $k$.
+2. Dans quel cas un groupe **donné** est-il moins bien noté par le BLUP ?
+3. Le résultat suppose les variances connues. Et sinon ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\tau^2(1-k)=k\frac{\sigma^2}n$.
+2. Quand son vrai effet est très loin de 0 : on le tire vers la moyenne à tort.
+3. On les estime. L'effet de Stein (volume *Statistique mathématique*, chapitre 8) assure que le gain total subsiste dès que les groupes sont assez nombreux.
+
+On gagne sur l'ensemble, pas sur chacun.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le BLUP d'un groupe est toujours entre sa moyenne et la moyenne générale (un facteur).
+2. Plus un groupe a d'observations, plus on le rétrécit.
+3. Les équations de Henderson exigent d'inverser $V$.
+4. La variance des BLUP estime $\tau^2$.
+5. Un taureau sans fille ni lait peut avoir une valeur prédite non nulle.
+6. Les groupes extrêmes d'un palmarès brut sont souvent petits.
+7. Pour un groupe nouveau, un effet fixe individuel suffit.
+8. Le BLUP est une régression *ridge* de pénalité $\frac{\sigma^2}{\tau^2}$.
+
+**Corrigé.** 1. Vrai. 2. Faux : moins. 3. Faux : c'est leur intérêt. 4. Faux : elle est plus petite. 5. Vrai : par ses parents ou ses sœurs. 6. Vrai. 7. Faux : il n'existe pas encore. 8. Vrai.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Des livreurs ont un retard moyen de 12 minutes ; $\tau^2=4$, $\sigma^2=36$.
+
+1. Un livreur a un retard moyen de 18 minutes sur 9 livraisons. Le prédire. (6 points)
+2. Donner un intervalle à 95 %. (6 points)
+3. On licencie ceux dont le retard moyen brut dépasse 17 minutes. Qui risque-t-on de licencier à tort ? Proposer une règle. (8 points)
+
+**Corrigé.** 1. $k=\frac{36}{72}=0{,}5$ : 15 minutes. 2. $15\pm1{,}96\times2\sqrt{0{,}5}=15\pm2{,}8$. 3. Les nouveaux, qui ont peu de livraisons. On peut n'agir que si la borne basse de l'intervalle dépasse un seuil, et chercher d'abord la cause du retard.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que le BLUP est le meilleur prédicteur linéaire sans biais. (4 points)
+2. Démontrer que les équations de Henderson donnent $\hat\beta$ et $\tilde b$. (4 points)
+
+**Exercice 2 (6 points).** 40 hôpitaux, taux moyen de complications $8\,\%$, $\tau=2$ points. Pour un hôpital de $n$ patients, l'erreur type est $\frac{27}{\sqrt n}$ points.
+
+1. Calculer $k$ pour $n=50$ et $n=1\,000$. (3 points)
+2. Deux hôpitaux, de ces deux tailles, affichent $4\,\%$. Prédire. Lequel choisir ? (3 points)
+
+**Exercice 3 (6 points).** Une plateforme classe des restaurants par note moyenne. En tête : un restaurant avec deux avis, tous deux à 5.
+
+1. Expliquer. (2 points)
+2. Proposer une formule, avec les quantités à estimer. (4 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-blup5] et [théorème @thm-henderson5].
+
+*Exercice 2.* 1. $\frac{27^2}{50}=14{,}6$ : $k=\frac4{18{,}6}=0{,}22$ ; $\frac{27^2}{1\,000}=0{,}73$ : $k=0{,}85$. 2. $8-0{,}22\times4=7{,}1\,\%$ ; $8-0{,}85\times4=4{,}6\,\%$. Le grand : son bon résultat est probablement réel.
+
+*Exercice 3.* 1. Deux avis varient beaucoup : les extrêmes sont petits. 2. $\hat\mu+\frac n{n+\sigma^2/\tau^2}(\bar y-\hat\mu)$, où $\hat\mu$ est la note moyenne du site, $\sigma^2$ la variance des avis d'un même restaurant et $\tau^2$ la variance entre restaurants.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : dix nuits trop courtes {.unnumbered}
+
+Dix-huit volontaires ne dorment que trois heures par nuit. Chaque jour, on mesure leur temps de réaction, en millisecondes [@belenky2003 ; données de @bates2015]. On a dix jours, numérotés de 0 à 9. Certains s'effondrent, d'autres résistent.
+
+1. Écrire un modèle où chaque personne a son niveau de départ et sa pente.
+2. Comparer 18 droites séparées et 18 droites prédites par le modèle mixte. Lesquelles sont les plus dispersées ? Pourquoi ?
+3. Interpréter $\hat\beta$ et les écarts types des deux effets aléatoires.
+4. Le volontaire 335 semble s'améliorer sans dormir : sa pente séparée est de $-2{,}9$. Que dit le modèle ?
+5. Vraie épreuve : on n'utilise que les premiers jours, et l'on prévoit les suivants. Comparer trois méthodes.
+6. Avec quatre jours seulement, quelle méthode gagne ? Expliquer.
+7. Une compagnie de transport veut repérer les chauffeurs fragiles après deux nuits courtes. Que lui dire ?
+
+**Corrigé.**
+
+1. $y_{ij}=(\beta_0+b_{0i})+(\beta_1+b_{1i})\,j+e_{ij}$.
+2. Les droites séparées : écart type des pentes $6{,}6$, contre $5{,}5$ pour les droites prédites. Une partie de leur dispersion est du bruit.
+3. On part de 251 ms, et l'on perd $10{,}5$ ms par jour. D'une personne à l'autre, l'écart type est de 25 ms au départ et de $5{,}9$ ms par jour pour la pente.
+4. Environ $-0{,}3$ : cette personne résiste très bien, mais rien ne prouve qu'elle s'améliore.
+5. Voir le programme. Avec six jours, l'erreur type de prévision est de 59 ms pour la droite commune, 47 pour les droites séparées, et **42** pour le modèle mixte.
+6. La droite commune, de peu (57 ms contre 60). Avec quatre points, les pentes individuelles sont presque inconnues. Et les deux premiers jours servaient à l'entraînement : le modèle, qui suppose une droite dès le départ, est un peu faux. Le BLUP est le meilleur **si le modèle est juste**.
+7. Que c'est impossible avec si peu de données : on ne verrait que du hasard. Il faut suivre plus longtemps, ou répéter les mesures dans la journée.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/sommeil.csv")
+ajuster <- function(e) {                               # vraisemblance restreinte, puis BLUP
+  id <- factor(e$conducteur); J <- nlevels(id); X <- cbind(1, e$jour); y <- e$temps
+  Z <- do.call(cbind, lapply(levels(id), function(i) X * (id == i)))
+  tri <- function(p) matrix(c(p[2:3], 0, p[4]), 2)
+  V <- function(p) Z %*% kronecker(diag(J), tcrossprod(tri(p))) %*% t(Z) +
+    exp(2 * p[1]) * diag(nrow(e))
+  f <- function(p) { v <- V(p); W <- solve(v); A <- t(X) %*% W %*% X
+    r <- y - X %*% solve(A, t(X) %*% W %*% y)
+    sum(log(diag(chol(v)))) * 2 + log(det(A)) + sum(r * (W %*% r)) }
+  p <- nlminb(c(3.2, 25, 0, 6), f)$par; G <- tcrossprod(tri(p)); W <- solve(V(p))
+  b <- drop(solve(t(X) %*% W %*% X, t(X) %*% W %*% y))
+  u <- kronecker(diag(J), G) %*% t(Z) %*% W %*% (y - X %*% b)            # BLUP
+  list(b = b, G = G, s2 = exp(2 * p[1]), droites = t(b + matrix(u, 2)))
+}
+separees <- function(e)
+  t(sapply(split(e, e$conducteur), function(z) coef(lm(temps ~ jour, z))))
+m <- ajuster(d); s <- separees(d)
+round(c(depart = m$b[1], par_jour = m$b[2], e.t._depart = sqrt(m$G[1, 1]),
+        e.t._pente = sqrt(m$G[2, 2]), residu = sqrt(m$s2)), 1)
+pentes <- cbind(separees = s[, 2], mixtes = m$droites[, 2])
+round(rbind(ecart_type = apply(pentes, 2, sd), pentes[c("335", "308"), ]), 1)
+prevoir <- function(k) { a <- d[d$jour < k, ]; b <- d[d$jour >= k, ]
+  i <- match(b$conducteur, sort(unique(a$conducteur))); g <- coef(lm(temps ~ jour, a))
+  e <- function(M) sqrt(mean((b$temps - M[i, 1] - M[i, 2] * b$jour)^2))
+  c(commune = e(matrix(g, 18, 2, byrow = TRUE)), separees = e(separees(a)),
+    mixte = e(ajuster(a)$droites)) }
+r <- t(sapply(4:6, prevoir)); rownames(r) <- paste(4:6, "jours"); round(r, 1)
+#>      depart    par_jour e.t._depart  e.t._pente      residu
+#>       251.4        10.5        24.7         5.9        25.6
+#>            separees mixtes
+#> ecart_type      6.6    5.5
+#> 335            -2.9   -0.3
+#> 308            21.8   19.7
+#>         commune separees mixte
+#> 4 jours    56.6     71.4  59.7
+#> 5 jours    58.8     57.4  51.1
+#> 6 jours    58.9     47.2  42.4
+```
