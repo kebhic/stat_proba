@@ -1,0 +1,918 @@
+# Graphes causaux et critère d'ajustement {#sec-graphes}
+
+États-Unis, 1991. On connaît le poids de trois millions de nouveau-nés, et l'on sait si leur mère fumait. Les enfants des fumeuses meurent plus souvent dans l'année : 1 235 pour 100 000, contre 805. Rien d'étonnant [@hernandezdiaz2006].
+
+Fumer réduit aussi le poids de naissance. Pour « comparer le comparable », un chercheur soigneux sépare donc les enfants selon leur poids. Parmi les plus petits, moins de 2 500 grammes, il trouve le contraire : les enfants des fumeuses meurent **moins**, de 21 %.
+
+::: {#fig-poids3}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=52mm,xmin=0,xmax=2.1,ymin=.4,ymax=3.6,xtick={0,.5,1,1.5,2},xticklabels={0,{0,5},1,{1,5},2},ytick={1,2,3},yticklabels={{moins de 2\,500 g},{2\,500 g et plus},{tous les enfants}},xlabel={mortalité, fumeuses rapportées aux non-fumeuses}]
+\addplot[xbar,bar width=13pt,fill=bleu,draw=none]coordinates{(.79,1)};
+\addplot[xbar,bar width=13pt,fill=orangef,draw=none]coordinates{(1.80,2)};
+\addplot[xbar,bar width=13pt,fill=gray!45,draw=none]coordinates{(1.55,3)};
+\draw[encre,dashed,line width=.8pt](axis cs:1,.4)--(axis cs:1,3.6);
+\node[font=\small,anchor=west]at(axis cs:1.03,1){0,79};
+\node[font=\small,anchor=west]at(axis cs:1.82,2){1,80};
+\node[font=\small,anchor=west]at(axis cs:1.57,3){1,55};
+\end{axis}
+\end{tikzpicture}
+```
+
+Rapport des mortalités avant un an. À droite du trait, fumer paraît dangereux ; à gauche, protecteur. Chiffres de Hernández-Díaz et coll. (2006).
+:::
+
+Le tabac protégerait donc les bébés fragiles ? On l'a presque écrit, dans les années 1970 [@yerushalmy1971]. Trente ans plus tard, un petit dessin, quatre lettres et cinq flèches, a suffi à montrer l'erreur. Rien n'oblige à croire que le tabac protège quelqu'un. La **séparation** par le poids suffit à créer l'illusion.
+
+Le chapitre 1 disait : comparez des gens semblables. Oui, mais semblables **en quoi** ? Certaines variables doivent être contrôlées. D'autres ne doivent surtout pas l'être. Aucun tableau de chiffres ne les distingue. Il faut dessiner ce que l'on croit savoir.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Dessiner}\\ce que l'on suppose};
+\node[b](s) at (0,0){\textbf{Trois figures}\\chaîne, fourche, collision};
+\node[b](r) at (5,0){\textbf{Lire}\\ouvert ou fermé ?};
+\node[b](m) at (5,-2.2){\textbf{La porte dérobée}\\que contrôler ?};
+\node[b](p) at (0,-2.2){\textbf{Mauvais contrôles}\\six cas à connaître};
+\node[b](t) at (-5,-2.2){\textbf{La porte d'entrée}\\malgré l'invisible};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du dessin à la liste des contrôles.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="des flèches pour penser"}
+**1921.** Sewall Wright relie des variables par des flèches et calcule leurs corrélations le long des chemins [@wright1921].
+
+**1946.** Joseph Berkson montre que les malades d'un hôpital peuvent faire paraître liées deux maladies qui ne le sont pas [@berkson1946].
+
+**1971.** Jacob Yerushalmy publie l'énigme du petit poids [@yerushalmy1971].
+
+**1995.** Judea Pearl donne les règles qui disent, d'après le dessin, ce que l'on peut calculer [@pearl1995].
+
+**1999.** Sander Greenland, Pearl et James Robins les présentent aux épidémiologistes [@greenland1999].
+
+**2006.** L'énigme du petit poids reçoit son dessin [@hernandezdiaz2006].
+
+**2011.** Pearl reçoit le prix Turing, la plus haute distinction de l'informatique.
+:::
+
+```{=latex}
+\begin{portrait}{le généticien aux cochons d'Inde}{SW}{\textbf{Sewall Wright}\\1889--1988\\[3pt]Galesburg, Washington,\\Chicago, Madison}\tcblower
+```
+
+Sewall Wright grandit dans une petite ville de l'Illinois. Son père, économiste, enseigne presque tout et possède une presse, sur laquelle ses fils impriment des poèmes. Wright étudie la couleur du pelage des cochons d'Inde, puis travaille dix ans pour le ministère de l'Agriculture. Il veut que la statistique **interprète**, au lieu de seulement décrire. Il dessine donc des flèches entre les causes et les effets.
+
+En 1925, il explique la production et le prix des porcs avec 510 corrélations, calculées à la main. L'article reste bloqué : un spécialiste des animaux ne devait pas écrire d'économie. Sa méthode est peu suivie pendant quarante ans, car aucun programme ne peut l'appliquer seul : il faut d'abord une hypothèse. Il la défend encore à plus de 90 ans [@crow1994].
+
+**Dans ce chapitre.** Sa règle des chemins, section [-@sec-lire3].
+
+```{=latex}
+\end{portrait}
+```
+
+## Dessiner ce que l'on suppose {#sec-dessiner3}
+
+::: {#def-graphe3}
+## Graphe causal
+
+Un **graphe causal** relie des variables par des flèches. $A\to B$ signifie : changer $A$ peut changer $B$, les autres variables du dessin étant fixées. On ne peut pas revenir à son point de départ en suivant les flèches : le graphe est **sans cycle**. Les **parents** d'une variable sont ses causes directes ; ses **descendants**, tout ce que l'on atteint en suivant les flèches.
+:::
+
+Une flèche dit peu : « il y a **peut-être** un effet ». C'est l'**absence** de flèche qui est une affirmation forte : « il n'y en a **aucun** ». Toute cause commune à deux variables du dessin doit y figurer, même si l'on ne l'a pas mesurée.
+
+Chaque variable est fabriquée par ses parents et par un hasard qui lui est propre. La loi de l'ensemble est donc un produit :
+$$P(x_1,\dots,x_k)=\prod_jP(x_j\mid\text{parents de }x_j).$$
+
+Agir, c'est autre chose qu'observer. **Observer** $D=d$, c'est regarder les gens qui ont $D=d$. **Fixer** $D=d$, c'est couper les flèches qui arrivent sur $D$ et imposer la valeur. On note $P(y\mid\mathrm{do}(d))$ la loi de $Y$ après cette intervention. C'est la loi de $Y(d)$ du chapitre 1. Dans le produit, un seul facteur disparaît :
+$$P(\text{les autres}\mid\mathrm{do}(d))=\prod_{j\ne D}P(x_j\mid\text{parents de }x_j).$$
+
+Un baromètre qui baisse annonce la pluie. Le pousser du doigt ne fait pas pleuvoir. Voilà toute la différence entre $P(y\mid d)$ et $P(y\mid\mathrm{do}(d))$.
+
+## Trois figures {#sec-trois3}
+
+Tout graphe est fait de trois petites figures.
+
+::: {#fig-triples3}
+```{=latex}
+\begin{tikzpicture}[v/.style={circle,draw=encre,line width=.8pt,minimum size=9mm,font=\small,inner sep=0pt},>={Stealth},line width=.9pt]
+\begin{scope}
+\node[v](a)at(0,0){$A$};\node[v,fill=peche](c)at(1.8,0){$C$};\node[v](b)at(3.6,0){$B$};
+\draw[->](a)--(c);\draw[->](c)--(b);
+\node[font=\small,align=center]at(1.8,-1.35){\textbf{Chaîne}\\ouverte ; fixer $C$ \textbf{ferme}};
+\end{scope}
+\begin{scope}[xshift=52mm]
+\node[v](a)at(0,0){$A$};\node[v,fill=peche](c)at(1.8,0){$C$};\node[v](b)at(3.6,0){$B$};
+\draw[->](c)--(a);\draw[->](c)--(b);
+\node[font=\small,align=center]at(1.8,-1.35){\textbf{Fourche}\\ouverte ; fixer $C$ \textbf{ferme}};
+\end{scope}
+\begin{scope}[xshift=104mm]
+\node[v](a)at(0,0){$A$};\node[v,fill=bleu!18](c)at(1.8,0){$C$};\node[v](b)at(3.6,0){$B$};
+\draw[->](a)--(c);\draw[->](b)--(c);
+\node[font=\small,align=center]at(1.8,-1.35){\textbf{Collision}\\fermée ; fixer $C$ \textbf{ouvre}};
+\end{scope}
+\end{tikzpicture}
+```
+
+Les trois façons de passer de $A$ à $B$ par $C$. La troisième se comporte à l'envers des deux autres.
+:::
+
+- **Chaîne.** Le stage donne une compétence, la compétence donne l'emploi. Parmi ceux qui ont la **même** compétence, savoir qui a suivi le stage n'apprend plus rien.
+- **Fourche.** La chaleur fait vendre des glaces et remplit les plages, où l'on se noie. Glaces et noyades montent ensemble. À température égale, le lien disparaît. $C$ est une **cause commune**.
+- **Collision.** Une lampe s'allume si l'un **ou** l'autre des interrupteurs est levé. Les interrupteurs sont indépendants. Mais la lampe est allumée, et le premier est baissé : le second est donc levé. Fixer l'**effet** relie ses causes.
+
+::: {#prp-collision3}
+## Fixer un effet commun crée un lien
+
+Soient $A$ et $B$ indépendantes, centrées, de variance 1, et $C=A+B+\varepsilon$ avec $\varepsilon$ indépendant, de variance $s$. Alors $A$ et $B$ ont une corrélation nulle, et leur corrélation partielle à $C$ fixé vaut
+$$r_{AB\mid C}=-\frac1{1+s}.$$
+:::
+
+::: {.proof}
+$\mathrm{Cov}(A,C)=\mathrm{Cov}(B,C)=1$ et $\mathrm{Var}(C)=2+s$, donc $r_{AC}r_{BC}=\frac1{2+s}$ et $r_{AC}^2=r_{BC}^2=\frac1{2+s}$. La formule de la corrélation partielle donne
+$$r_{AB\mid C}=\frac{0-\frac1{2+s}}{1-\frac1{2+s}}=-\frac1{1+s}.\qedhere$$
+:::
+
+Si $C$ dépend peu de $A$ et $B$ ($s$ grand), l'illusion est faible. S'il en dépend beaucoup, elle est presque totale. Remarquez que l'on « fixe » $C$ de bien des façons : en l'ajoutant dans une régression, en séparant les groupes, ou en ne **voyant** que certains cas. Un hôpital, une liste d'admis, des entreprises survivantes : c'est toujours un $C$ fixé (*Probabilités I*, chapitre 3).
+
+Revenons aux nouveau-nés. Le petit poids a au moins deux causes : le tabac $D$, et une anomalie grave $U$, que l'on n'a pas mesurée. L'anomalie est aussi une cause de décès $Y$.
+
+::: {#fig-dag3}
+```{=latex}
+\begin{tikzpicture}[v/.style={draw=encre,rounded corners=2pt,line width=.8pt,minimum height=8mm,inner xsep=6pt,font=\small},>={Stealth},line width=.9pt]
+\node[v](d)at(0,0){tabac $D$};
+\node[v,fill=bleu!18](c)at(4.2,0){petit poids $C$};
+\node[v](y)at(8.6,0){décès $Y$};
+\node[v,dashed](u)at(6.4,1.7){anomalie $U$};
+\draw[->](d)--(c);\draw[->](c)--(y);\draw[->](u)--(c);\draw[->](u)--(y);
+\draw[->](d)to[bend right=24](y);
+\end{tikzpicture}
+```
+
+Le poids est une collision entre le tabac et l'anomalie. En pointillé, ce que l'on n'a pas mesuré.
+:::
+
+Un enfant est petit. Si sa mère fume, le tabac suffit à l'expliquer. Si elle ne fume pas, il faut une **autre** raison, et cette raison est souvent grave. Parmi les petits, les enfants des non-fumeuses portent donc plus souvent l'anomalie. On compare des enfants de fumeuses à des enfants malades.
+
+*À la main.* Voici un modèle inventé, mais dont les poids ressemblent aux vrais. 2 % des enfants ont l'anomalie. Avec elle, 75 % naissent petits. Sans elle, 5 % si la mère ne fume pas, 10 % si elle fume. Parmi les petits, la part d'enfants portant l'anomalie est
+$$\text{sans tabac : }\frac{0{,}02\times0{,}75}{0{,}02\times0{,}75+0{,}98\times0{,}05}=23\,\%,\qquad\text{avec tabac : }\frac{0{,}015}{0{,}015+0{,}98\times0{,}10}=13\,\%.$$
+
+Le programme ajoute les décès. Le tabac y multiplie le risque par $1{,}4$ pour **chaque** enfant, sans exception.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+m <- expand.grid(tabac = 0:1, anomalie = 0:1, petit = 0:1)
+p_anomalie <- ifelse(m$anomalie == 1, 0.02, 0.98)
+q <- ifelse(m$anomalie == 1, 0.75, ifelse(m$tabac == 1, 0.10, 0.05))   # naitre petit
+m$part <- p_anomalie * ifelse(m$petit == 1, q, 1 - q)                  # a tabac donne
+m$deces <- ifelse(m$anomalie == 1, 0.25, 0.004) * 1.5^m$petit * 1.4^m$tabac
+risque <- function(garder) sapply(0:1, function(t) {
+  g <- garder & m$tabac == t
+  1000 * sum(m$part[g] * m$deces[g]) / sum(m$part[g])                  # pour mille
+})
+r <- rbind(tous = risque(TRUE),
+           petits = risque(m$petit == 1),
+           autres = risque(m$petit == 0),
+           petits_sans_anomalie = risque(m$petit == 1 & m$anomalie == 0),
+           petits_avec_anomalie = risque(m$petit == 1 & m$anomalie == 1))
+r <- cbind(r, r[, 2] / r[, 1]); colnames(r) <- c("non-fumeuse", "fumeuse", "rapport")
+round(r, 2)
+tapply(m$part * m$petit, m$tabac, sum)                                 # part de petits
+#>                      non-fumeuse fumeuse rapport
+#> tous                       10.89   15.39    1.41
+#> petits                     92.48   76.98    0.83
+#> autres                      5.31    7.54    1.42
+#> petits_sans_anomalie        6.00    8.40    1.40
+#> petits_avec_anomalie      375.00  525.00    1.40
+#>     0     1
+#> 0.064 0.113
+```
+
+Le tabac nuit à tous, et il paraît protéger les petits. Séparez **aussi** selon l'anomalie : l'illusion disparaît, le rapport revient à $1{,}4$. Le paradoxe n'est pas dans les bébés. Il est dans la question.
+
+## Lire un graphe {#sec-lire3}
+
+Un **chemin** entre $D$ et $Y$ suit des flèches, dans n'importe quel sens. L'association circule par les chemins **ouverts**.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-dsep3}
+## Chemin ouvert, chemin fermé
+
+Soit $Z$ l'ensemble des variables que l'on fixe. Un chemin est **fermé** par $Z$ s'il contient :
+
+1. une chaîne ou une fourche dont le milieu **est** dans $Z$ ;
+2. ou une collision dont le milieu **n'est pas** dans $Z$, ni aucun de ses descendants.
+
+Si $Z$ ferme tous les chemins entre $A$ et $B$, on dit que $Z$ les **sépare**.
+:::
+
+::: {#thm-separation3}
+## Séparation et indépendance
+
+*(admis)* Si $Z$ sépare $A$ et $B$ dans le graphe, alors $A$ et $B$ sont indépendantes à $Z$ donné.
+:::
+
+Le théorème donne aussi un **contrôle**. Le dessin prédit des indépendances. Si les données les démentent, le dessin est faux. Mais plusieurs dessins peuvent prédire les mêmes : les données peuvent réfuter un graphe, jamais le prouver (exercice [-@exr-equivalents3]).
+
+Quand tout est linéaire, Wright donne même les valeurs.
+
+::: {#prp-wright3}
+## Règle des chemins
+
+Variables de variance 1, relations linéaires, un coefficient par flèche. La corrélation entre deux variables est la somme, sur les chemins **sans collision** qui les relient, des produits des coefficients.
+:::
+
+::: {.proof}
+Cas de trois variables, $D=aZ+e_1$ et $Y=bD+cZ+e_2$, qui montre l'idée. $\mathrm{Cov}(D,Y)=b\,\mathrm{Var}(D)+c\,\mathrm{Cov}(D,Z)=b+ca$. Le premier terme est la flèche $D\to Y$ ; le second, le chemin $D\leftarrow Z\to Y$. Le cas général se démontre de même, en remplaçant chaque variable par ses parents (*admis*).
+:::
+
+*À la main.* L'aisance des parents $Z$ agit sur les études $D$ ($a=0{,}6$) et sur le revenu $Y$ ($c=0{,}5$). Les études agissent sur le revenu ($b=0{,}3$). La corrélation entre études et revenu est $0{,}3+0{,}6\times0{,}5=0{,}6$. La moitié seulement est un effet.
+
+## La porte dérobée {#sec-derobee3}
+
+Pour mesurer l'effet de $D$ sur $Y$, il faut laisser ouverts les chemins qui **sortent** de $D$ et vont à $Y$ en suivant les flèches. Ce sont les effets. Il faut fermer tous les autres. Les plus dangereux commencent par une flèche **vers** $D$. Ils entrent par derrière.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-derobee3}
+## Critère de la porte dérobée
+
+Soit $Z$ un ensemble de variables observées tel que :
+
+1. aucune n'est un descendant de $D$ ;
+2. $Z$ ferme tous les chemins entre $D$ et $Y$ qui commencent par une flèche vers $D$.
+
+Alors, si $P(d\mid z)>0$ partout,
+$$P(y\mid\mathrm{do}(d))=\sum_zP(y\mid d,z)\,P(z).$$
+:::
+
+::: {.proof}
+On démontre le cas où $Z$ est l'ensemble des **parents** de $D$ ; il remplit les deux conditions. (Le cas général est *admis*.) Le produit amputé est le produit complet divisé par le facteur qui manque :
+$$P(\text{tout}\mid\mathrm{do}(d))=\frac{P(\text{tout})}{P(d\mid z)}\quad\text{quand }D=d.$$
+On somme sur les autres variables : $P(y,z\mid\mathrm{do}(d))=\frac{P(y,d,z)}{P(d\mid z)}=P(y\mid d,z)P(z)$. On somme enfin sur $z$.
+:::
+
+C'est exactement la formule par strates du chapitre 1. Le critère dit **quelles** variables rendent vraie l'hypothèse d'ignorabilité. Trois conséquences :
+
+- il n'est pas nécessaire de contrôler toutes les causes de $Y$, ni toutes les causes de $D$ ;
+- plusieurs ensembles $Z$ peuvent convenir ; on prend le mieux mesuré ;
+- si un chemin passe par une variable non mesurée, sans autre barrage, aucun contrôle ne suffit.
+
+**Avec de vraies données.** Arrêter de fumer fait-il grossir ? Une grande enquête américaine a suivi 1 629 fumeurs de 1971 à 1982 [@hernan2020]. Ceux qui ont arrêté ont pris plus de poids. Mais ils étaient aussi plus âgés, et fumaient moins. L'âge, le sexe, l'origine, les études, le sport, le poids de départ, le nombre de cigarettes et les années de tabac sont fixés **avant**, et agissent peut-être sur les deux. Ils ferment les portes que l'on connaît.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/tabac.csv")             # arret = 1 : a cesse de fumer
+v <- c("age", "femme", "cigarettes", "annees", "poids71")
+round(sapply(split(d[v], d$arret), colMeans), 2)
+d$gain <- d$poids82 - d$poids71                # kilos pris en onze ans
+effet <- function(formule) round(summary(lm(formule, d))$coefficients["arret", 1:2], 2)
+avant <- . ~ . + femme + noir + poly(age, 2) + factor(etudes) + factor(sport) +
+  factor(activite) + poly(cigarettes, 2) + poly(annees, 2) + poly(poids71, 2)
+rbind(kilos_brut = effet(gain ~ arret),
+      kilos_ajuste = effet(update(gain ~ arret, avant)),
+      deces_brut = effet(deces ~ arret),
+      deces_ajuste = effet(update(deces ~ arret, avant)))
+#>                0     1
+#> age        42.92 46.70
+#> femme       0.53  0.45
+#> cigarettes 21.18 18.79
+#> annees     24.25 26.61
+#> poids71    70.49 72.63
+#>              Estimate Std. Error
+#> kilos_brut       2.54       0.45
+#> kilos_ajuste     3.46       0.44
+#> deces_brut       0.06       0.02
+#> deces_ajuste     0.00       0.02
+```
+
+Brut : $2{,}5$ kilos. Ajusté : $3{,}5$. L'effet était **caché**, car les plus âgés, qui arrêtent davantage, grossissent moins. La seconde ligne est plus frappante. Ceux qui ont arrêté sont morts **plus** souvent, de 6 points ! À âge et passé égaux, l'écart disparaît. On n'a pas prouvé qu'arrêter est inutile : l'étude est courte, et certains arrêtent **parce qu'ils** se sentent malades. Cette porte-là, le dessin la montre, et rien dans le fichier ne la ferme.
+
+## Les mauvais contrôles {#sec-mauvais3}
+
+« Dans le doute, ajoutez des contrôles. » C'est faux. Voici six cas à connaître [@cinelli2022]. La variable en question est $Z$.
+
+::: {#fig-six3}
+```{=latex}
+\begin{tikzpicture}[v/.style={circle,draw=encre,line width=.7pt,minimum size=6.4mm,font=\footnotesize,inner sep=0pt},ctl/.style={v,fill=peche},cache/.style={v,dashed},>={Stealth},line width=.8pt]
+\begin{scope}[shift={(0,0)}]
+\node[v](d)at(0,0){$D$};\node[v](y)at(3,0){$Y$};\node[ctl](z)at(1.5,1.2){$Z$};
+\draw[->](d)--(y);\draw[->](z)--(d);\draw[->](z)--(y);
+\node[font=\small,align=center]at(1.5,-.95){\textbf{1. Cause commune}\\contrôler};
+\end{scope}
+\begin{scope}[shift={(5.1,0)}]
+\node[v](d)at(0,0){$D$};\node[v](y)at(3,0){$Y$};\node[ctl](z)at(1.5,1.2){$Z$};
+\draw[->](d)--(y);\draw[->](d)--(z);\draw[->](z)--(y);
+\node[font=\small,align=center]at(1.5,-.95){\textbf{2. Intermédiaire}\\ne pas contrôler};
+\end{scope}
+\begin{scope}[shift={(10.2,0)}]
+\node[v](d)at(0,0){$D$};\node[v](y)at(3,0){$Y$};\node[ctl](z)at(1.5,1.2){$Z$};
+\draw[->](d)--(y);\draw[->](d)--(z);\draw[->](y)--(z);
+\node[font=\small,align=center]at(1.5,-.95){\textbf{3. Effet commun}\\ne pas contrôler};
+\end{scope}
+\begin{scope}[shift={(0,-3.6)}]
+\node[v](d)at(0,0){$D$};\node[v](y)at(3,0){$Y$};\node[ctl](z)at(1.5,.75){$Z$};\node[cache](a)at(0,1.5){$A$};\node[cache](b)at(3,1.5){$B$};
+\draw[->](d)--(y);\draw[->](a)--(d);\draw[->](a)--(z);\draw[->](b)--(z);\draw[->](b)--(y);
+\node[font=\small,align=center]at(1.5,-.95){\textbf{4. Collision d'avant}\\ne pas contrôler};
+\end{scope}
+\begin{scope}[shift={(5.1,-3.6)}]
+\node[v](d)at(0,0){$D$};\node[v](y)at(3,0){$Y$};\node[ctl](z)at(0,1.5){$Z$};\node[cache](u)at(2,1.5){$U$};
+\draw[->](d)--(y);\draw[->](z)--(d);\draw[->](u)--(d);\draw[->](u)--(y);
+\node[font=\small,align=center]at(1.5,-.95){\textbf{5. Cause de $D$ seul}\\ne pas contrôler};
+\end{scope}
+\begin{scope}[shift={(10.2,-3.6)}]
+\node[v](d)at(0,0){$D$};\node[v](y)at(3,0){$Y$};\node[ctl](z)at(3,1.5){$Z$};
+\draw[->](d)--(y);\draw[->](z)--(y);
+\node[font=\small,align=center]at(1.5,-.95){\textbf{6. Cause de $Y$ seul}\\utile, sans être nécessaire};
+\end{scope}
+\end{tikzpicture}
+```
+
+Six rôles possibles pour une variable $Z$. En pointillé, ce que l'on n'observe pas.
+:::
+
+Le cas 4 est le plus sournois : $Z$ est mesurée **avant** le traitement, elle est liée à $D$ et à $Y$, et pourtant il ne faut pas y toucher. Le cas 5 surprend aussi : contrôler $Z$ retire la bonne variation de $D$ et ne garde que la mauvaise. Vérifions. L'effet total de $D$ vaut toujours 1.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(3)
+n, R = 200, 4000
+
+def coef(y, *x):                                   # coefficient de la premiere variable
+    X = np.column_stack([*x, np.ones(n)])
+    return np.linalg.lstsq(X, y, rcond=None)[0][0]
+
+def cas(k):
+    e = lambda: rng.normal(size=n)
+    if k == 1: z = e(); d = z + e(); y = d + z + e()
+    if k == 2: d = e(); z = d + e(); y = 0.5 * d + 0.5 * z + e()
+    if k == 3: d = e(); y = d + e(); z = d + y + e()
+    if k == 4: a, b = e(), e(); z = a + b + 0.5 * e(); d = a + e(); y = d + b + e()
+    if k == 5: z, u = e(), e(); d = 2 * z + u + e(); y = d + u + e()
+    if k == 6: z = e(); d = e(); y = d + 2 * z + e()
+    return coef(y, d), coef(y, d, z)
+
+noms = ["1 cause commune", "2 intermediaire", "3 effet commun", "4 collision d'avant",
+        "5 cause de D seul", "6 cause de Y seul"]
+print("                       sans Z          avec Z")
+for k, nom in enumerate(noms, 1):
+    t = np.array([cas(k) for _ in range(R)])
+    m, s = t.mean(0), t.std(0)
+    print(f"{nom:20s} {m[0]:5.2f} ({s[0]:.2f})   {m[1]:5.2f} ({s[1]:.2f})")
+#>                        sans Z          avec Z
+#> 1 cause commune       1.50 (0.06)    1.00 (0.07)
+#> 2 intermediaire       1.00 (0.08)    0.50 (0.10)
+#> 3 effet commun        1.00 (0.07)   -0.00 (0.09)
+#> 4 collision d'avant   1.00 (0.07)    0.71 (0.07)
+#> 5 cause de D seul     1.17 (0.04)    1.50 (0.06)
+#> 6 cause de Y seul     1.01 (0.16)    1.00 (0.07)
+```
+
+Entre parenthèses, l'écart type d'une étude à l'autre. Dans les cas 2, 3 et 4, ajouter $Z$ **détruit** une bonne réponse. Dans le cas 3, un effet de 1 devient 0. Dans le cas 5, le biais de $0{,}17$ passe à $0{,}50$. Dans le cas 6, la réponse était déjà juste ; le contrôle divise l'écart type par plus de deux. Et rien, dans les données, ne signale la faute. Dans les six cas, $Z$ est liée à $D$, à $Y$, ou aux deux.
+
+::: {.attention titre="les autres coefficients ne sont pas des effets"}
+Dans la régression du gain de poids, l'âge et le sport ont aussi un coefficient. Ne les commentez pas comme des effets. Les contrôles ont été choisis pour fermer les portes de **$D$**, pas les leurs. Le coefficient de l'âge, à poids et à années de tabac fixés, n'est qu'un morceau de l'effet de l'âge, mêlé à d'autres chemins [@westreich2013].
+:::
+
+## La porte d'entrée {#sec-entree3}
+
+Une cause commune $U$ n'est pas mesurée. Tout est perdu ? Pas toujours. Supposons que $D$ agisse sur $Y$ **uniquement** par un intermédiaire $M$ que l'on observe, et que $U$ n'agisse pas sur $M$ : $D\to M\to Y$, et $D\leftarrow U\to Y$.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#thm-entree3}
+## Critère de la porte d'entrée
+
+Dans ce graphe, si $P(d,m)>0$ partout,
+$$P(y\mid\mathrm{do}(d))=\sum_mP(m\mid d)\sum_{d'}P(y\mid m,d')\,P(d').$$
+:::
+
+::: {.proof}
+En deux pas. **De $D$ à $M$** : le seul chemin par derrière, $D\leftarrow U\to Y\leftarrow M$, est fermé par la collision $Y$. Donc $P(m\mid\mathrm{do}(d))=P(m\mid d)$. **De $M$ à $Y$** : le chemin par derrière, $M\leftarrow D\leftarrow U\to Y$, est fermé si l'on fixe $D$. Donc $P(y\mid\mathrm{do}(m))=\sum_{d'}P(y\mid m,d')P(d')$. Enfin, $D$ n'agit sur $Y$ que par $M$ : on enchaîne les deux.
+:::
+
+*À la main.* Une campagne $D$ fait installer des compteurs d'eau $M$, qui réduisent le gaspillage. Les quartiers visés diffèrent des autres, d'une façon inconnue. Soit $Y$ une forte baisse de consommation, et la moitié des quartiers visés (chiffres inventés).
+
+| | $P(M=1\mid D)$ | $P(Y=1\mid D,M=0)$ | $P(Y=1\mid D,M=1)$ |
+|:--|:-:|:-:|:-:|
+| $D=0$ | 0,2 | 0,1 | 0,3 |
+| $D=1$ | 0,8 | 0,4 | 0,6 |
+
+L'écart brut est $(0{,}2\times0{,}4+0{,}8\times0{,}6)-(0{,}8\times0{,}1+0{,}2\times0{,}3)=0{,}56-0{,}14=0{,}42$. L'effet de $M$, à $D$ fixé puis moyenné : $\frac{0{,}3+0{,}6}2-\frac{0{,}1+0{,}4}2=0{,}20$. La campagne ajoute $0{,}6$ de compteurs. Son effet est $0{,}6\times0{,}20=0{,}12$. Les $0{,}30$ restants viennent des quartiers.
+
+La méthode est belle, et rare : il faut être sûr qu'**aucun** effet ne passe ailleurs, et que rien de caché n'agit sur $M$.
+
+## Ce que le dessin ne fait pas {#sec-limites3}
+
+- Il ne se trouve pas dans les données. Il vient du métier, de la théorie, du calendrier : une variable de 2010 n'a pas causé celle de 2005.
+- Il ne donne ni la forme des relations, ni la taille des effets.
+- Il suppose qu'il n'y a pas de boucle. Le prix et la quantité se fixent ensemble : il faudra un autre outil (chapitre 5).
+- Il peut être faux. Mais il est **visible**. On peut montrer du doigt la flèche avec laquelle on n'est pas d'accord. C'est sa plus grande qualité.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {.application titre="avant de lancer la régression"}
+**En intelligence artificielle.** Un modèle apprend sur les dossiers de crédit **acceptés**. C'est une collision : dans ce fichier, les clients au revenu faible sont ceux qui avaient autre chose pour eux. Le modèle croit qu'un faible revenu n'est pas grave, et se trompe sur les nouveaux dossiers. De même, l'« importance » d'une variable dans un modèle de prévision ne dit rien de l'effet qu'aurait un changement.
+
+**En économétrie.** On veut le rendement des études. Faut-il contrôler par la profession ? Elle vient **après** les études : c'est le cas 2. Et si le talent agit sur la profession et sur le salaire, c'est aussi une collision. Le coefficient n'est plus ni l'effet total, ni l'effet direct.
+
+**En Algérie.** On étudie l'effet d'une formation sur la survie des micro-entreprises, avec le fichier des entreprises **encore** en activité. Celles qui n'avaient pas reçu de formation et ont tout de même survécu avaient d'autres atouts. La formation paraîtra inutile. Il faut retrouver la liste de départ.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Rôle de $Z$ | Exemple | Que faire |
+|:--|:--|:--|
+| cause commune de $D$ et $Y$ | âge, pour arrêt du tabac et décès | contrôler |
+| sur le trajet $D\to Z\to Y$ | profession, entre études et salaire | ne pas contrôler, pour l'effet total |
+| effet de $D$ et de $Y$ | survie de l'entreprise | ne pas contrôler, ni **sélectionner** |
+| collision d'avant | $Z$ du cas 4 | ne pas contrôler, sauf avec une de ses causes |
+| cause de $D$ seul | loterie, distance | ne pas contrôler ; c'est un instrument (chapitre 5) |
+| cause de $Y$ seul | niveau de départ, dans une expérience | contrôler, pour la précision |
+| cause commune invisible | talent, santé | porte d'entrée, ou chapitres 5 à 8 |
+
+: {tbl-colwidths="[30,34,36]"}
+
+::: {.retenir titre="l'ordre des opérations"}
+**1.** Dessiner, avec les causes invisibles. **2.** Lister les chemins de $D$ à $Y$. **3.** Laisser ceux qui suivent les flèches, fermer les autres. **4.** Chaîne et fourche : fixer ferme. Collision : fixer ouvre. **5.** Rien de ce qui vient après $D$. **6.** Un échantillon trié est déjà un contrôle.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+::: {#exr-chemins3}
+## Tous les chemins
+
+Un graphe a les flèches $Z\to D$, $Z\to Y$, $D\to M$, $M\to Y$, $D\to C$, $Y\to C$.
+
+1. Écrire les trois chemins entre $D$ et $Y$. Lesquels sont ouverts, sans rien fixer ?
+2. Que contrôler pour l'effet total de $D$ ?
+3. Que se passe-t-il si l'on ajoute $M$ ? Et si l'on ajoute $C$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $D\to M\to Y$ : ouvert, c'est l'effet. $D\leftarrow Z\to Y$ : ouvert, à fermer. $D\to C\leftarrow Y$ : fermé.
+2. $Z$, et rien d'autre.
+3. Avec $M$, on ferme l'effet : le coefficient devient nul. Avec $C$, on ouvre un chemin faux.
+
+Trois variables disponibles, une seule utile.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-wright3}
+## La règle de Wright
+
+Variables de variance 1 : $Z\to D$ vaut $0{,}8$, $Z\to Y$ vaut $0{,}5$ et $D\to Y$ vaut $0{,}2$.
+
+1. Calculer les trois corrélations.
+2. Quelle part de la corrélation entre $D$ et $Y$ est un effet ?
+3. Vérifier que $\frac{r_{DY}-r_{DZ}r_{ZY}}{1-r_{DZ}^2}$, le coefficient de $D$ dans la régression avec $Z$, redonne l'effet.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $r_{DZ}=0{,}8$ ; $r_{ZY}=0{,}5+0{,}8\times0{,}2=0{,}66$ ; $r_{DY}=0{,}2+0{,}8\times0{,}5=0{,}6$.
+2. Un tiers.
+3. $\frac{0{,}6-0{,}528}{0{,}36}=0{,}2$.
+
+Fermer la porte dérobée, c'est soustraire son produit.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#exr-strates3}
+## Observer ou fixer
+
+$P(Z=1)=0{,}3$. $P(D=1\mid Z=1)=0{,}8$ et $P(D=1\mid Z=0)=0{,}2$. Voici $P(Y=1\mid D,Z)$ :
+
+| | $Z=0$ | $Z=1$ |
+|:--|:-:|:-:|
+| $D=0$ | 0,1 | 0,4 |
+| $D=1$ | 0,2 | 0,5 |
+
+$Z$ est la seule cause commune.
+
+1. Calculer $P(Y=1\mid\mathrm{do}(D=1))$ et $P(Y=1\mid\mathrm{do}(D=0))$.
+2. Calculer $P(Y=1\mid D=1)$ et $P(Y=1\mid D=0)$.
+3. Dans quelle formule pondère-t-on par $P(z\mid d)$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}7\times0{,}2+0{,}3\times0{,}5=0{,}29$ ; $0{,}7\times0{,}1+0{,}3\times0{,}4=0{,}19$. Effet : $0{,}10$.
+2. $P(Z=1\mid D=1)=\frac{0{,}24}{0{,}38}=0{,}63$, donc $0{,}39$. $P(Z=1\mid D=0)=\frac{0{,}06}{0{,}62}=0{,}10$, donc $0{,}13$. Écart : $0{,}26$.
+3. Quand on **observe**. Quand on fixe, chaque strate garde son poids dans la population.
+
+La même table, deux moyennes : c'est toute la différence entre voir et faire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-des3}
+## Deux dés et une porte
+
+On lance deux dés équilibrés $A$ et $B$. On ne garde que les lancers de somme au moins 10.
+
+1. Lister les cas gardés.
+2. Calculer la moyenne de $B$ quand $A=4$, 5 et 6.
+3. Traduire : un concours admet sur la somme d'une note de mathématiques et d'une note de langue.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(4,6),(5,5),(5,6),(6,4),(6,5),(6,6)$.
+2. $6$ ; $5{,}5$ ; $5$.
+3. Parmi les admis, les meilleurs en mathématiques paraissent plus faibles en langue. Ce n'est pas une loi de l'esprit : c'est la porte.
+
+Les dés, eux, ne se connaissent pas.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-ouvre3}
+## Un contrôle qui ferme et qui ouvre
+
+Flèches : $A\to D$, $A\to Z$, $B\to Z$, $B\to Y$, $Z\to Y$, $D\to Y$.
+
+1. Écrire les chemins de $D$ à $Y$ qui passent par $A$.
+2. $\{Z\}$ suffit-il ? Et $\{A\}$ ? Et $\{Z,B\}$ ?
+3. $A$ n'est pas mesurée. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $D\leftarrow A\to Z\to Y$, ouvert ; $D\leftarrow A\to Z\leftarrow B\to Y$, fermé par la collision $Z$.
+2. $\{Z\}$ : non, il ferme le premier et ouvre le second. $\{A\}$ : oui. $\{Z,B\}$ : oui, $B$ referme ce que $Z$ a ouvert.
+3. Contrôler $Z$ **et** $B$.
+
+« Bon » et « mauvais » contrôle dépendent de la compagnie.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-table23}
+## Une régression, dix histoires
+
+Une étude mesure l'effet d'un vaccin, en contrôlant l'âge, le revenu, le quartier et le diabète. Le journal titre : « Le revenu n'a pas d'effet sur la maladie », car son coefficient est nul.
+
+1. Pourquoi a-t-on mis le revenu dans la régression ?
+2. Par où le revenu peut-il agir sur la maladie ?
+3. Que dit alors le coefficient ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pour fermer une porte dérobée du **vaccin**.
+2. Par le quartier, le diabète, et le vaccin lui-même.
+3. Au mieux, ce qui reste quand ces chemins sont fermés. L'effet total du revenu peut être grand.
+
+Une régression répond à une question à la fois.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-restaurant3}
+## Belle vue, mauvaise cuisine
+
+« Dans cette ville, plus la vue d'un restaurant est belle, moins on y mange bien. » On a noté tous les restaurants ouverts depuis plus de cinq ans.
+
+1. Dessiner le graphe.
+2. Quelle variable est fixée, et comment ?
+3. Quel relevé faudrait-il faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. vue $\to$ survie $\leftarrow$ cuisine.
+2. La survie, par le choix de l'échantillon. Un restaurant sans vue ni cuisine a fermé.
+3. Tous les restaurants à leur **ouverture**.
+
+Peut-être aussi que la vue rend paresseux. Le graphe ne l'interdit pas ; il montre que l'on n'en a pas besoin.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-machine3}
+## Soixante variables
+
+Un analyste mesure l'effet d'une prime sur les ventes. Il donne soixante variables à un algorithme, qui garde les vingt meilleures pour prévoir les ventes. « Ainsi, je n'oublie rien. »
+
+1. Quel type de variable l'algorithme aimera-t-il beaucoup trop ?
+2. Quel type risque-t-il de rejeter à tort ?
+3. À quelle étape l'algorithme peut-il servir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les conséquences : le nombre de clients visités **après** la prime prévoit très bien les ventes. C'est un intermédiaire.
+2. Une cause forte de la prime, liée faiblement aux ventes, qui ouvre pourtant une porte.
+3. Après le dessin : parmi les variables **permises**, il choisit la forme de l'ajustement.
+
+Bien prévoir et bien contrôler sont deux métiers.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-omise3] | Moindres carrés | Le biais de variable omise est un chemin |
+| [-@exr-tester3] | Corrélations | Un dessin que l'on peut réfuter |
+| [-@exr-equivalents3] | Factorisation | Trois dessins, une seule loi |
+| [-@exr-amplifier3] | Variances | Pourquoi le cas 5 aggrave le biais |
+| [-@exr-lineaire3] | Règle des chemins | La porte d'entrée en deux régressions |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-omise3}
+## La variable omise
+
+$Y=\beta D+\gamma Z+\varepsilon$, avec $\varepsilon$ indépendant de $D$ et $Z$. On oublie $Z$.
+
+1. Montrer que la pente de $Y$ sur $D$ tend vers $\beta+\gamma\delta$, où $\delta=\frac{\mathrm{Cov}(D,Z)}{\mathrm{Var}(D)}$.
+2. Quand le biais est-il nul ? Traduire en flèches.
+3. Le talent augmente les études et le salaire. Dans quel sens va le biais ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\mathrm{Cov}(D,Y)}{\mathrm{Var}(D)}=\beta+\gamma\frac{\mathrm{Cov}(D,Z)}{\mathrm{Var}(D)}$.
+2. $\gamma=0$ ou $\delta=0$ : il manque l'une des deux flèches de la fourche.
+3. Vers le haut : deux signes positifs.
+
+Le produit $\gamma\delta$ est le chemin de Wright.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tester3}
+## Un dessin réfutable
+
+On propose $Z\to D\to Y$, sans autre flèche. Sur un grand échantillon, $r_{ZD}=0{,}5$, $r_{DY}=0{,}6$ et $r_{ZY}=0{,}45$.
+
+1. Quelle indépendance le graphe prédit-il ? Et quelle valeur de $r_{ZY}$, si tout est linéaire ?
+2. Que conclure ? Citer deux flèches qui pourraient manquer.
+3. Si l'on avait trouvé $r_{ZY}=0{,}30$, le graphe serait-il prouvé ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $Z$ et $Y$ indépendants à $D$ donné ; $0{,}5\times0{,}6=0{,}30$.
+2. Le graphe est faux. Il manque peut-être $Z\to Y$, ou une cause commune à $D$ et $Y$ : fixer $D$ ouvre alors $Z\to D\leftarrow U\to Y$.
+3. Non : $Z\leftarrow D\to Y$ prédit la même valeur.
+
+Une prédiction vérifiée élimine des concurrents, pas tous.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-equivalents3}
+## Trois dessins, une loi
+
+1. Montrer que $A\to B\to C$, $A\leftarrow B\leftarrow C$ et $A\leftarrow B\to C$ décrivent exactement les mêmes lois de $(A,B,C)$.
+2. Et $A\to B\leftarrow C$ ?
+3. Quelle information, autre que les données, départagerait les trois premiers ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $P(a)P(b\mid a)P(c\mid b)=P(b)P(a\mid b)P(c\mid b)=P(c)P(b\mid c)P(a\mid b)$, par la formule de Bayes. Toutes disent : $A$ et $C$ indépendantes à $B$ donné.
+2. Non : $P(a)P(c)P(b\mid a,c)$ dit que $A$ et $C$ sont indépendantes, sans rien fixer.
+3. Le temps, une expérience sur $B$, ou la connaissance du mécanisme.
+
+La collision est la seule figure que les données peuvent reconnaître.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-amplifier3}
+## Aggraver le biais
+
+$D=aZ+U+e_1$ et $Y=\beta D+U+e_2$, avec $Z,U,e_1,e_2$ indépendantes, de variance 1. $U$ est invisible.
+
+1. Calculer le biais de la pente de $Y$ sur $D$.
+2. Calculer le biais quand on contrôle $Z$.
+3. Vérifier avec la simulation, où $a=2$ et $\beta=1$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\mathrm{Cov}(D,U)}{\mathrm{Var}(D)}=\frac1{a^2+2}$.
+2. À $Z$ fixé, la variance de $D$ n'est plus que 2 : biais $\frac12$.
+3. $1+\frac16=1{,}17$ sans $Z$, et $1{,}5$ avec : c'est bien la ligne 5.
+
+$Z$ apportait une variation de $D$ **propre**. La retirer concentre le poison.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lineaire3}
+## Deux régressions suffisent
+
+$D=U+e_1$, $M=\alpha D+e_2$, $Y=\beta M+\gamma U+e_3$, avec $U,e_1,e_2,e_3$ indépendantes. $U$ est invisible.
+
+1. Que donne la régression de $M$ sur $D$ ?
+2. Que donne le coefficient de $M$ dans la régression de $Y$ sur $M$ et $D$ ?
+3. Retrouver l'effet total de $D$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\alpha$ : $e_2$ est indépendant de $D$.
+2. $\beta$. Le coefficient de $M$ utilise la partie de $M$ que $D$ n'explique pas, c'est-à-dire $e_2$, indépendante de $U$.
+3. $\alpha\beta$.
+
+On contourne l'invisible sans jamais le voir.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'absence de flèche est une hypothèse plus forte que sa présence.
+2. Fixer le milieu d'une fourche ouvre le chemin.
+3. Deux causes indépendantes d'un même effet restent indépendantes quand on fixe l'effet.
+4. Toute variable mesurée avant le traitement est un bon contrôle.
+5. Il faut contrôler toutes les causes de $Y$.
+6. $P(y\mid d)=P(y\mid\mathrm{do}(d))$ si $D$ est tiré au sort.
+7. Étudier les seuls survivants, c'est contrôler la survie.
+8. Des données assez nombreuses permettent toujours de trouver le bon graphe.
+
+**Corrigé.** 1. Vrai. 2. Faux : ferme. 3. Faux. 4. Faux : la collision d'avant. 5. Faux : fermer les portes suffit. 6. Vrai : aucune flèche n'entre dans $D$. 7. Vrai. 8. Faux : des graphes différents donnent la même loi.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une publicité $D$ agit sur l'achat $Y$ en faisant visiter le site $M$. Le revenu $Z$ agit sur le fait de voir la publicité et sur l'achat.
+
+1. Dessiner le graphe. Que faut-il contrôler ? Que ne faut-il pas contrôler ? (6 points)
+2. La moitié des gens sont aisés ; 70 % d'entre eux ont vu la publicité, contre 30 % des autres. Achats : aisés, 30 % avec publicité et 25 % sans ; autres, 10 % et 5 %. Calculer l'écart brut et l'effet. (8 points)
+3. On ne garde que les visiteurs du site. Qu'arrive-t-il ? (6 points)
+
+**Corrigé.** 1. $Z\to D$, $Z\to Y$, $D\to M\to Y$. Contrôler $Z$, pas $M$. 2. Avec publicité : $0{,}7\times30+0{,}3\times10=24\,\%$ ; sans : $0{,}3\times25+0{,}7\times5=11\,\%$. Écart 13 points ; effet 5. 3. On fixe $M$ : on ferme l'effet. De plus, si un intérêt caché pousse à visiter et à acheter, $M$ est une collision : ceux qui viennent sans publicité étaient déjà intéressés, et la publicité paraîtrait nuisible.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la formule d'ajustement quand $Z$ est l'ensemble des parents de $D$. (4 points)
+2. Démontrer que $r_{AB\mid C}=-\frac1{1+s}$ pour une collision. (4 points)
+
+**Exercice 2 (6 points).** $D\to M\to Y$ et $D\leftarrow U\to Y$, $U$ invisible, $P(D=1)=0{,}5$. $P(M=1\mid D)$ vaut $0{,}6$ si $D=1$ et $0{,}1$ sinon. $P(Y=1\mid D,M)$ : $0{,}2$ et $0{,}4$ pour $D=0$ ($M=0$, puis 1) ; $0{,}3$ et $0{,}5$ pour $D=1$.
+
+1. Calculer l'écart brut. (2 points)
+2. Calculer l'effet par la porte d'entrée. (4 points)
+
+**Exercice 3 (6 points).** Dire si le contrôle proposé est bon, en dessinant le graphe. (2 points par question)
+
+1. Effet du tabagisme sur le cancer, à quantité de goudron égale dans les poumons.
+2. Effet de la taille des classes sur les notes, à revenu des parents égal.
+3. Effet du sport sur la tension, parmi les patients d'un service de cardiologie.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-derobee3] et [proposition @prp-collision3].
+
+*Exercice 2.* 1. $0{,}4\times0{,}3+0{,}6\times0{,}5-(0{,}9\times0{,}2+0{,}1\times0{,}4)=0{,}42-0{,}22=0{,}20$. 2. Effet de $M$ : $\frac{0{,}4+0{,}5}2-\frac{0{,}2+0{,}3}2=0{,}20$. Effet de $D$ : $0{,}5\times0{,}20=0{,}10$.
+
+*Exercice 3.* 1. Mauvais : le goudron est sur le trajet. 2. Bon : le revenu choisit l'école et agit sur les notes. 3. Mauvais : on n'entre dans ce service que pour une raison, la tension ou une autre maladie du cœur. C'est une collision, si le sport agit aussi sur ces maladies.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : Berkeley, avec des flèches {.unnumbered}
+
+Le chapitre 3 de *Probabilités I* a étudié les admissions de 1973 à l'université de Berkeley. 45 % des hommes sont admis, contre 30 % des femmes. Dans chaque département, l'écart disparaît presque. Affaire classée ? Dessinons. $S$ est le sexe, $K$ le département demandé, $Y$ l'admission.
+
+1. Dessiner $S\to K\to Y$ et $S\to Y$. Quel est le rôle de $K$ ?
+2. Que mesure l'écart brut ? Que mesure l'écart à département égal ?
+3. Calculer les deux avec les données.
+4. Un talent $U$, invisible, agit sur le choix du département et sur l'admission. Quel est maintenant le rôle de $K$ ? Quel chemin s'ouvre à $K$ fixé ?
+5. On invente un monde où l'université retire 5 points de chance à **toute** femme. Les femmes ne tentent un département difficile que si elles sont fortes : 90 % des fortes, 50 % des autres. Chez les hommes, 30 % dans les deux cas. L'admission vaut $0{,}5$ dans un département facile et $0{,}1$ dans un difficile, plus $0{,}3$ si l'on est fort. La moitié des gens sont forts. Calculer l'écart à département égal.
+6. Que peut-on conclure des données de Berkeley sur la discrimination ? Que faudrait-il savoir de plus ?
+
+**Corrigé.**
+
+1. $K$ est un intermédiaire.
+2. L'effet **total** du sexe, y compris par le choix du département ; et, si rien n'est caché, l'effet **direct**, celui de l'examinateur.
+3. $-14$ points en tout. À département égal, $+4$ points en faveur des femmes, en pondérant par l'ensemble des candidats.
+4. $K$ devient aussi une collision : $S\to K\leftarrow U\to Y$ s'ouvre.
+5. Dans le département difficile, l'écart est de $-1$ point au lieu de $-5$ : les femmes présentes y sont plus fortes, et cela **cache** la discrimination. Dans le facile, il est de $-15$ : elle paraît triple.
+6. Rien de sûr. L'écart à département égal est l'effet direct seulement si aucun talent caché n'a guidé le choix. Il faudrait les dossiers, ou une expérience : envoyer deux fois le même dossier, avec un prénom d'homme, puis de femme.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+a <- UCBAdmissions                                   # admission x sexe x departement
+taux <- a["Admitted", , ] / apply(a, 2:3, sum)
+total <- rowSums(a["Admitted", , ]) / rowSums(apply(a, 2:3, sum))
+poids <- apply(a, 3, sum) / sum(a)
+round(100 * c(brut = total[["Female"]] - total[["Male"]],
+              a_departement_egal = sum(poids * (taux["Female", ] - taux["Male", ]))), 1)
+g <- expand.grid(femme = 0:1, fort = 0:1, difficile = 0:1)    # le monde invente
+h <- ifelse(g$femme == 0, 0.3, ifelse(g$fort == 1, 0.9, 0.5)) # tenter le difficile
+g$p <- 0.5 * ifelse(g$difficile == 1, h, 1 - h)
+g$admis <- ifelse(g$difficile == 1, 0.1, 0.5) + 0.3 * g$fort - 0.05 * g$femme
+moyenne <- function(x) with(g, tapply(x * p, list(femme, difficile), sum) /
+                              tapply(p, list(femme, difficile), sum))
+fort <- moyenne(g$fort); admis <- moyenne(g$admis)
+dimnames(fort) <- dimnames(admis) <- list(c("hommes", "femmes"), c("facile", "difficile"))
+round(100 * fort, 1)                                          # part de forts
+round(100 * rbind(admis, ecart = admis[2, ] - admis[1, ]), 1)
+#>               brut a_departement_egal
+#>              -14.2                4.3
+#>        facile difficile
+#> hommes   50.0      50.0
+#> femmes   16.7      64.3
+#>        facile difficile
+#> hommes     65      25.0
+#> femmes     50      24.3
+#> ecart     -15      -0.7
+```
