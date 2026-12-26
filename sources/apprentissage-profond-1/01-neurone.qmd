@@ -1,0 +1,1418 @@
+# Du modèle logit au neurone {#sec-neurone1}
+
+Juillet 1958, à Washington. La marine américaine montre une machine de cinq tonnes. On lui donne des cartes perforées. Certaines sont marquées à gauche, les autres à droite. Personne ne lui a dit ce que veut dire « gauche ». Au début, elle répond n'importe quoi. Chaque fois qu'elle se trompe, on le lui dit. Après cinquante cartes, elle ne se trompe presque plus [@cornellrosenblatt].
+
+::: {#fig-cartes1}
+```{=latex}
+\begin{tikzpicture}
+\draw[encre,line width=.7pt,rounded corners=1.5pt,fill=white](0.00,0)rectangle++(5,3);
+\fill[gray!30](0.125,2.875)circle(.6pt);
+\fill[gray!30](0.375,2.875)circle(.6pt);
+\fill[gray!30](0.625,2.875)circle(.6pt);
+\fill[gray!30](0.875,2.875)circle(.6pt);
+\fill[gray!30](1.125,2.875)circle(.6pt);
+\fill[gray!30](1.375,2.875)circle(.6pt);
+\fill[gray!30](1.625,2.875)circle(.6pt);
+\fill[gray!30](1.875,2.875)circle(.6pt);
+\fill[gray!30](2.125,2.875)circle(.6pt);
+\fill[gray!30](2.375,2.875)circle(.6pt);
+\fill[gray!30](2.625,2.875)circle(.6pt);
+\fill[gray!30](2.875,2.875)circle(.6pt);
+\fill[gray!30](3.125,2.875)circle(.6pt);
+\fill[gray!30](3.375,2.875)circle(.6pt);
+\fill[gray!30](3.625,2.875)circle(.6pt);
+\fill[gray!30](3.875,2.875)circle(.6pt);
+\fill[gray!30](4.125,2.875)circle(.6pt);
+\fill[gray!30](4.375,2.875)circle(.6pt);
+\fill[gray!30](4.625,2.875)circle(.6pt);
+\fill[gray!30](4.875,2.875)circle(.6pt);
+\fill[gray!30](0.125,2.625)circle(.6pt);
+\fill[gray!30](0.375,2.625)circle(.6pt);
+\fill[gray!30](0.625,2.625)circle(.6pt);
+\fill[gray!30](0.875,2.625)circle(.6pt);
+\fill[gray!30](1.125,2.625)circle(.6pt);
+\fill[gray!30](1.375,2.625)circle(.6pt);
+\fill[gray!30](1.625,2.625)circle(.6pt);
+\fill[gray!30](1.875,2.625)circle(.6pt);
+\fill[gray!30](2.125,2.625)circle(.6pt);
+\fill[gray!30](2.375,2.625)circle(.6pt);
+\fill[gray!30](2.625,2.625)circle(.6pt);
+\fill[gray!30](2.875,2.625)circle(.6pt);
+\fill[gray!30](3.125,2.625)circle(.6pt);
+\fill[gray!30](3.375,2.625)circle(.6pt);
+\fill[gray!30](3.625,2.625)circle(.6pt);
+\fill[gray!30](3.875,2.625)circle(.6pt);
+\fill[gray!30](4.125,2.625)circle(.6pt);
+\fill[gray!30](4.375,2.625)circle(.6pt);
+\fill[gray!30](4.625,2.625)circle(.6pt);
+\fill[gray!30](4.875,2.625)circle(.6pt);
+\fill[gray!30](0.125,2.375)circle(.6pt);
+\fill[gray!30](0.375,2.375)circle(.6pt);
+\fill[gray!30](0.625,2.375)circle(.6pt);
+\fill[gray!30](0.875,2.375)circle(.6pt);
+\fill[gray!30](1.125,2.375)circle(.6pt);
+\fill[gray!30](1.375,2.375)circle(.6pt);
+\fill[gray!30](1.625,2.375)circle(.6pt);
+\fill[gray!30](1.875,2.375)circle(.6pt);
+\fill[gray!30](2.125,2.375)circle(.6pt);
+\fill[gray!30](2.375,2.375)circle(.6pt);
+\fill[gray!30](2.625,2.375)circle(.6pt);
+\fill[gray!30](2.875,2.375)circle(.6pt);
+\fill[gray!30](3.125,2.375)circle(.6pt);
+\fill[gray!30](3.375,2.375)circle(.6pt);
+\fill[gray!30](3.625,2.375)circle(.6pt);
+\fill[gray!30](3.875,2.375)circle(.6pt);
+\fill[gray!30](4.125,2.375)circle(.6pt);
+\fill[gray!30](4.375,2.375)circle(.6pt);
+\fill[gray!30](4.625,2.375)circle(.6pt);
+\fill[gray!30](4.875,2.375)circle(.6pt);
+\fill[gray!30](0.125,2.125)circle(.6pt);
+\fill[gray!30](0.375,2.125)circle(.6pt);
+\fill[gray!30](0.625,2.125)circle(.6pt);
+\fill[gray!30](0.875,2.125)circle(.6pt);
+\fill[gray!30](1.125,2.125)circle(.6pt);
+\fill[gray!30](1.375,2.125)circle(.6pt);
+\fill[gray!30](1.625,2.125)circle(.6pt);
+\fill[gray!30](1.875,2.125)circle(.6pt);
+\fill[gray!30](2.125,2.125)circle(.6pt);
+\fill[gray!30](2.375,2.125)circle(.6pt);
+\fill[gray!30](2.625,2.125)circle(.6pt);
+\fill[gray!30](2.875,2.125)circle(.6pt);
+\fill[gray!30](3.125,2.125)circle(.6pt);
+\fill[gray!30](3.375,2.125)circle(.6pt);
+\fill[gray!30](3.625,2.125)circle(.6pt);
+\fill[gray!30](3.875,2.125)circle(.6pt);
+\fill[gray!30](4.125,2.125)circle(.6pt);
+\fill[gray!30](4.375,2.125)circle(.6pt);
+\fill[gray!30](4.625,2.125)circle(.6pt);
+\fill[gray!30](4.875,2.125)circle(.6pt);
+\fill[encre](0.065,1.785)rectangle++(.12,.18);
+\fill[gray!30](0.375,1.875)circle(.6pt);
+\fill[gray!30](0.625,1.875)circle(.6pt);
+\fill[encre](0.815,1.785)rectangle++(.12,.18);
+\fill[gray!30](1.125,1.875)circle(.6pt);
+\fill[gray!30](1.375,1.875)circle(.6pt);
+\fill[gray!30](1.625,1.875)circle(.6pt);
+\fill[gray!30](1.875,1.875)circle(.6pt);
+\fill[gray!30](2.125,1.875)circle(.6pt);
+\fill[gray!30](2.375,1.875)circle(.6pt);
+\fill[gray!30](2.625,1.875)circle(.6pt);
+\fill[gray!30](2.875,1.875)circle(.6pt);
+\fill[gray!30](3.125,1.875)circle(.6pt);
+\fill[gray!30](3.375,1.875)circle(.6pt);
+\fill[gray!30](3.625,1.875)circle(.6pt);
+\fill[gray!30](3.875,1.875)circle(.6pt);
+\fill[gray!30](4.125,1.875)circle(.6pt);
+\fill[gray!30](4.375,1.875)circle(.6pt);
+\fill[gray!30](4.625,1.875)circle(.6pt);
+\fill[gray!30](4.875,1.875)circle(.6pt);
+\fill[encre](0.065,1.535)rectangle++(.12,.18);
+\fill[gray!30](0.375,1.625)circle(.6pt);
+\fill[gray!30](0.625,1.625)circle(.6pt);
+\fill[gray!30](0.875,1.625)circle(.6pt);
+\fill[gray!30](1.125,1.625)circle(.6pt);
+\fill[gray!30](1.375,1.625)circle(.6pt);
+\fill[gray!30](1.625,1.625)circle(.6pt);
+\fill[gray!30](1.875,1.625)circle(.6pt);
+\fill[gray!30](2.125,1.625)circle(.6pt);
+\fill[gray!30](2.375,1.625)circle(.6pt);
+\fill[gray!30](2.625,1.625)circle(.6pt);
+\fill[gray!30](2.875,1.625)circle(.6pt);
+\fill[gray!30](3.125,1.625)circle(.6pt);
+\fill[gray!30](3.375,1.625)circle(.6pt);
+\fill[gray!30](3.625,1.625)circle(.6pt);
+\fill[gray!30](3.875,1.625)circle(.6pt);
+\fill[gray!30](4.125,1.625)circle(.6pt);
+\fill[gray!30](4.375,1.625)circle(.6pt);
+\fill[gray!30](4.625,1.625)circle(.6pt);
+\fill[gray!30](4.875,1.625)circle(.6pt);
+\fill[encre](0.065,1.285)rectangle++(.12,.18);
+\fill[encre](0.315,1.285)rectangle++(.12,.18);
+\fill[gray!30](0.625,1.375)circle(.6pt);
+\fill[gray!30](0.875,1.375)circle(.6pt);
+\fill[gray!30](1.125,1.375)circle(.6pt);
+\fill[gray!30](1.375,1.375)circle(.6pt);
+\fill[gray!30](1.625,1.375)circle(.6pt);
+\fill[gray!30](1.875,1.375)circle(.6pt);
+\fill[gray!30](2.125,1.375)circle(.6pt);
+\fill[gray!30](2.375,1.375)circle(.6pt);
+\fill[gray!30](2.625,1.375)circle(.6pt);
+\fill[gray!30](2.875,1.375)circle(.6pt);
+\fill[gray!30](3.125,1.375)circle(.6pt);
+\fill[gray!30](3.375,1.375)circle(.6pt);
+\fill[gray!30](3.625,1.375)circle(.6pt);
+\fill[gray!30](3.875,1.375)circle(.6pt);
+\fill[gray!30](4.125,1.375)circle(.6pt);
+\fill[gray!30](4.375,1.375)circle(.6pt);
+\fill[gray!30](4.625,1.375)circle(.6pt);
+\fill[gray!30](4.875,1.375)circle(.6pt);
+\fill[gray!30](0.125,1.125)circle(.6pt);
+\fill[gray!30](0.375,1.125)circle(.6pt);
+\fill[gray!30](0.625,1.125)circle(.6pt);
+\fill[gray!30](0.875,1.125)circle(.6pt);
+\fill[gray!30](1.125,1.125)circle(.6pt);
+\fill[gray!30](1.375,1.125)circle(.6pt);
+\fill[gray!30](1.625,1.125)circle(.6pt);
+\fill[gray!30](1.875,1.125)circle(.6pt);
+\fill[gray!30](2.125,1.125)circle(.6pt);
+\fill[gray!30](2.375,1.125)circle(.6pt);
+\fill[gray!30](2.625,1.125)circle(.6pt);
+\fill[gray!30](2.875,1.125)circle(.6pt);
+\fill[gray!30](3.125,1.125)circle(.6pt);
+\fill[gray!30](3.375,1.125)circle(.6pt);
+\fill[gray!30](3.625,1.125)circle(.6pt);
+\fill[gray!30](3.875,1.125)circle(.6pt);
+\fill[gray!30](4.125,1.125)circle(.6pt);
+\fill[gray!30](4.375,1.125)circle(.6pt);
+\fill[gray!30](4.625,1.125)circle(.6pt);
+\fill[gray!30](4.875,1.125)circle(.6pt);
+\fill[gray!30](0.125,0.875)circle(.6pt);
+\fill[gray!30](0.375,0.875)circle(.6pt);
+\fill[gray!30](0.625,0.875)circle(.6pt);
+\fill[gray!30](0.875,0.875)circle(.6pt);
+\fill[gray!30](1.125,0.875)circle(.6pt);
+\fill[gray!30](1.375,0.875)circle(.6pt);
+\fill[gray!30](1.625,0.875)circle(.6pt);
+\fill[gray!30](1.875,0.875)circle(.6pt);
+\fill[gray!30](2.125,0.875)circle(.6pt);
+\fill[gray!30](2.375,0.875)circle(.6pt);
+\fill[gray!30](2.625,0.875)circle(.6pt);
+\fill[gray!30](2.875,0.875)circle(.6pt);
+\fill[gray!30](3.125,0.875)circle(.6pt);
+\fill[gray!30](3.375,0.875)circle(.6pt);
+\fill[gray!30](3.625,0.875)circle(.6pt);
+\fill[gray!30](3.875,0.875)circle(.6pt);
+\fill[gray!30](4.125,0.875)circle(.6pt);
+\fill[gray!30](4.375,0.875)circle(.6pt);
+\fill[gray!30](4.625,0.875)circle(.6pt);
+\fill[gray!30](4.875,0.875)circle(.6pt);
+\fill[gray!30](0.125,0.625)circle(.6pt);
+\fill[gray!30](0.375,0.625)circle(.6pt);
+\fill[gray!30](0.625,0.625)circle(.6pt);
+\fill[gray!30](0.875,0.625)circle(.6pt);
+\fill[gray!30](1.125,0.625)circle(.6pt);
+\fill[gray!30](1.375,0.625)circle(.6pt);
+\fill[gray!30](1.625,0.625)circle(.6pt);
+\fill[gray!30](1.875,0.625)circle(.6pt);
+\fill[gray!30](2.125,0.625)circle(.6pt);
+\fill[gray!30](2.375,0.625)circle(.6pt);
+\fill[gray!30](2.625,0.625)circle(.6pt);
+\fill[gray!30](2.875,0.625)circle(.6pt);
+\fill[gray!30](3.125,0.625)circle(.6pt);
+\fill[gray!30](3.375,0.625)circle(.6pt);
+\fill[gray!30](3.625,0.625)circle(.6pt);
+\fill[gray!30](3.875,0.625)circle(.6pt);
+\fill[gray!30](4.125,0.625)circle(.6pt);
+\fill[gray!30](4.375,0.625)circle(.6pt);
+\fill[gray!30](4.625,0.625)circle(.6pt);
+\fill[gray!30](4.875,0.625)circle(.6pt);
+\fill[gray!30](0.125,0.375)circle(.6pt);
+\fill[gray!30](0.375,0.375)circle(.6pt);
+\fill[gray!30](0.625,0.375)circle(.6pt);
+\fill[gray!30](0.875,0.375)circle(.6pt);
+\fill[gray!30](1.125,0.375)circle(.6pt);
+\fill[gray!30](1.375,0.375)circle(.6pt);
+\fill[gray!30](1.625,0.375)circle(.6pt);
+\fill[gray!30](1.875,0.375)circle(.6pt);
+\fill[gray!30](2.125,0.375)circle(.6pt);
+\fill[gray!30](2.375,0.375)circle(.6pt);
+\fill[gray!30](2.625,0.375)circle(.6pt);
+\fill[gray!30](2.875,0.375)circle(.6pt);
+\fill[gray!30](3.125,0.375)circle(.6pt);
+\fill[gray!30](3.375,0.375)circle(.6pt);
+\fill[gray!30](3.625,0.375)circle(.6pt);
+\fill[gray!30](3.875,0.375)circle(.6pt);
+\fill[gray!30](4.125,0.375)circle(.6pt);
+\fill[gray!30](4.375,0.375)circle(.6pt);
+\fill[gray!30](4.625,0.375)circle(.6pt);
+\fill[gray!30](4.875,0.375)circle(.6pt);
+\fill[gray!30](0.125,0.125)circle(.6pt);
+\fill[encre](0.315,0.035)rectangle++(.12,.18);
+\fill[gray!30](0.625,0.125)circle(.6pt);
+\fill[gray!30](0.875,0.125)circle(.6pt);
+\fill[gray!30](1.125,0.125)circle(.6pt);
+\fill[gray!30](1.375,0.125)circle(.6pt);
+\fill[gray!30](1.625,0.125)circle(.6pt);
+\fill[gray!30](1.875,0.125)circle(.6pt);
+\fill[gray!30](2.125,0.125)circle(.6pt);
+\fill[gray!30](2.375,0.125)circle(.6pt);
+\fill[gray!30](2.625,0.125)circle(.6pt);
+\fill[gray!30](2.875,0.125)circle(.6pt);
+\fill[gray!30](3.125,0.125)circle(.6pt);
+\fill[gray!30](3.375,0.125)circle(.6pt);
+\fill[gray!30](3.625,0.125)circle(.6pt);
+\fill[gray!30](3.875,0.125)circle(.6pt);
+\fill[gray!30](4.125,0.125)circle(.6pt);
+\fill[gray!30](4.375,0.125)circle(.6pt);
+\fill[gray!30](4.625,0.125)circle(.6pt);
+\fill[gray!30](4.875,0.125)circle(.6pt);
+\node[font=\small]at(2.50,-.4){gauche};
+\draw[encre,line width=.7pt,rounded corners=1.5pt,fill=white](6.20,0)rectangle++(5,3);
+\fill[gray!30](6.325,2.875)circle(.6pt);
+\fill[gray!30](6.575,2.875)circle(.6pt);
+\fill[gray!30](6.825,2.875)circle(.6pt);
+\fill[gray!30](7.075,2.875)circle(.6pt);
+\fill[gray!30](7.325,2.875)circle(.6pt);
+\fill[gray!30](7.575,2.875)circle(.6pt);
+\fill[gray!30](7.825,2.875)circle(.6pt);
+\fill[gray!30](8.075,2.875)circle(.6pt);
+\fill[gray!30](8.325,2.875)circle(.6pt);
+\fill[gray!30](8.575,2.875)circle(.6pt);
+\fill[gray!30](8.825,2.875)circle(.6pt);
+\fill[gray!30](9.075,2.875)circle(.6pt);
+\fill[gray!30](9.325,2.875)circle(.6pt);
+\fill[gray!30](9.575,2.875)circle(.6pt);
+\fill[gray!30](9.825,2.875)circle(.6pt);
+\fill[gray!30](10.075,2.875)circle(.6pt);
+\fill[gray!30](10.325,2.875)circle(.6pt);
+\fill[gray!30](10.575,2.875)circle(.6pt);
+\fill[gray!30](10.825,2.875)circle(.6pt);
+\fill[gray!30](11.075,2.875)circle(.6pt);
+\fill[gray!30](6.325,2.625)circle(.6pt);
+\fill[gray!30](6.575,2.625)circle(.6pt);
+\fill[gray!30](6.825,2.625)circle(.6pt);
+\fill[gray!30](7.075,2.625)circle(.6pt);
+\fill[gray!30](7.325,2.625)circle(.6pt);
+\fill[gray!30](7.575,2.625)circle(.6pt);
+\fill[gray!30](7.825,2.625)circle(.6pt);
+\fill[gray!30](8.075,2.625)circle(.6pt);
+\fill[gray!30](8.325,2.625)circle(.6pt);
+\fill[gray!30](8.575,2.625)circle(.6pt);
+\fill[gray!30](8.825,2.625)circle(.6pt);
+\fill[gray!30](9.075,2.625)circle(.6pt);
+\fill[gray!30](9.325,2.625)circle(.6pt);
+\fill[gray!30](9.575,2.625)circle(.6pt);
+\fill[gray!30](9.825,2.625)circle(.6pt);
+\fill[gray!30](10.075,2.625)circle(.6pt);
+\fill[gray!30](10.325,2.625)circle(.6pt);
+\fill[gray!30](10.575,2.625)circle(.6pt);
+\fill[gray!30](10.825,2.625)circle(.6pt);
+\fill[gray!30](11.075,2.625)circle(.6pt);
+\fill[gray!30](6.325,2.375)circle(.6pt);
+\fill[gray!30](6.575,2.375)circle(.6pt);
+\fill[gray!30](6.825,2.375)circle(.6pt);
+\fill[gray!30](7.075,2.375)circle(.6pt);
+\fill[gray!30](7.325,2.375)circle(.6pt);
+\fill[gray!30](7.575,2.375)circle(.6pt);
+\fill[gray!30](7.825,2.375)circle(.6pt);
+\fill[gray!30](8.075,2.375)circle(.6pt);
+\fill[gray!30](8.325,2.375)circle(.6pt);
+\fill[gray!30](8.575,2.375)circle(.6pt);
+\fill[gray!30](8.825,2.375)circle(.6pt);
+\fill[gray!30](9.075,2.375)circle(.6pt);
+\fill[gray!30](9.325,2.375)circle(.6pt);
+\fill[gray!30](9.575,2.375)circle(.6pt);
+\fill[gray!30](9.825,2.375)circle(.6pt);
+\fill[gray!30](10.075,2.375)circle(.6pt);
+\fill[gray!30](10.325,2.375)circle(.6pt);
+\fill[gray!30](10.575,2.375)circle(.6pt);
+\fill[gray!30](10.825,2.375)circle(.6pt);
+\fill[gray!30](11.075,2.375)circle(.6pt);
+\fill[gray!30](6.325,2.125)circle(.6pt);
+\fill[gray!30](6.575,2.125)circle(.6pt);
+\fill[gray!30](6.825,2.125)circle(.6pt);
+\fill[gray!30](7.075,2.125)circle(.6pt);
+\fill[gray!30](7.325,2.125)circle(.6pt);
+\fill[gray!30](7.575,2.125)circle(.6pt);
+\fill[gray!30](7.825,2.125)circle(.6pt);
+\fill[gray!30](8.075,2.125)circle(.6pt);
+\fill[gray!30](8.325,2.125)circle(.6pt);
+\fill[gray!30](8.575,2.125)circle(.6pt);
+\fill[gray!30](8.825,2.125)circle(.6pt);
+\fill[gray!30](9.075,2.125)circle(.6pt);
+\fill[gray!30](9.325,2.125)circle(.6pt);
+\fill[gray!30](9.575,2.125)circle(.6pt);
+\fill[gray!30](9.825,2.125)circle(.6pt);
+\fill[gray!30](10.075,2.125)circle(.6pt);
+\fill[gray!30](10.325,2.125)circle(.6pt);
+\fill[gray!30](10.575,2.125)circle(.6pt);
+\fill[gray!30](10.825,2.125)circle(.6pt);
+\fill[encre](11.015,2.035)rectangle++(.12,.18);
+\fill[gray!30](6.325,1.875)circle(.6pt);
+\fill[gray!30](6.575,1.875)circle(.6pt);
+\fill[gray!30](6.825,1.875)circle(.6pt);
+\fill[gray!30](7.075,1.875)circle(.6pt);
+\fill[gray!30](7.325,1.875)circle(.6pt);
+\fill[gray!30](7.575,1.875)circle(.6pt);
+\fill[gray!30](7.825,1.875)circle(.6pt);
+\fill[gray!30](8.075,1.875)circle(.6pt);
+\fill[gray!30](8.325,1.875)circle(.6pt);
+\fill[gray!30](8.575,1.875)circle(.6pt);
+\fill[gray!30](8.825,1.875)circle(.6pt);
+\fill[gray!30](9.075,1.875)circle(.6pt);
+\fill[gray!30](9.325,1.875)circle(.6pt);
+\fill[gray!30](9.575,1.875)circle(.6pt);
+\fill[gray!30](9.825,1.875)circle(.6pt);
+\fill[gray!30](10.075,1.875)circle(.6pt);
+\fill[gray!30](10.325,1.875)circle(.6pt);
+\fill[gray!30](10.575,1.875)circle(.6pt);
+\fill[gray!30](10.825,1.875)circle(.6pt);
+\fill[encre](11.015,1.785)rectangle++(.12,.18);
+\fill[gray!30](6.325,1.625)circle(.6pt);
+\fill[gray!30](6.575,1.625)circle(.6pt);
+\fill[gray!30](6.825,1.625)circle(.6pt);
+\fill[gray!30](7.075,1.625)circle(.6pt);
+\fill[gray!30](7.325,1.625)circle(.6pt);
+\fill[gray!30](7.575,1.625)circle(.6pt);
+\fill[gray!30](7.825,1.625)circle(.6pt);
+\fill[gray!30](8.075,1.625)circle(.6pt);
+\fill[gray!30](8.325,1.625)circle(.6pt);
+\fill[gray!30](8.575,1.625)circle(.6pt);
+\fill[gray!30](8.825,1.625)circle(.6pt);
+\fill[gray!30](9.075,1.625)circle(.6pt);
+\fill[gray!30](9.325,1.625)circle(.6pt);
+\fill[gray!30](9.575,1.625)circle(.6pt);
+\fill[gray!30](9.825,1.625)circle(.6pt);
+\fill[gray!30](10.075,1.625)circle(.6pt);
+\fill[gray!30](10.325,1.625)circle(.6pt);
+\fill[gray!30](10.575,1.625)circle(.6pt);
+\fill[gray!30](10.825,1.625)circle(.6pt);
+\fill[gray!30](11.075,1.625)circle(.6pt);
+\fill[gray!30](6.325,1.375)circle(.6pt);
+\fill[gray!30](6.575,1.375)circle(.6pt);
+\fill[gray!30](6.825,1.375)circle(.6pt);
+\fill[gray!30](7.075,1.375)circle(.6pt);
+\fill[gray!30](7.325,1.375)circle(.6pt);
+\fill[gray!30](7.575,1.375)circle(.6pt);
+\fill[gray!30](7.825,1.375)circle(.6pt);
+\fill[gray!30](8.075,1.375)circle(.6pt);
+\fill[gray!30](8.325,1.375)circle(.6pt);
+\fill[gray!30](8.575,1.375)circle(.6pt);
+\fill[gray!30](8.825,1.375)circle(.6pt);
+\fill[gray!30](9.075,1.375)circle(.6pt);
+\fill[gray!30](9.325,1.375)circle(.6pt);
+\fill[gray!30](9.575,1.375)circle(.6pt);
+\fill[gray!30](9.825,1.375)circle(.6pt);
+\fill[gray!30](10.075,1.375)circle(.6pt);
+\fill[gray!30](10.325,1.375)circle(.6pt);
+\fill[gray!30](10.575,1.375)circle(.6pt);
+\fill[gray!30](10.825,1.375)circle(.6pt);
+\fill[gray!30](11.075,1.375)circle(.6pt);
+\fill[gray!30](6.325,1.125)circle(.6pt);
+\fill[gray!30](6.575,1.125)circle(.6pt);
+\fill[gray!30](6.825,1.125)circle(.6pt);
+\fill[gray!30](7.075,1.125)circle(.6pt);
+\fill[gray!30](7.325,1.125)circle(.6pt);
+\fill[gray!30](7.575,1.125)circle(.6pt);
+\fill[gray!30](7.825,1.125)circle(.6pt);
+\fill[gray!30](8.075,1.125)circle(.6pt);
+\fill[gray!30](8.325,1.125)circle(.6pt);
+\fill[gray!30](8.575,1.125)circle(.6pt);
+\fill[gray!30](8.825,1.125)circle(.6pt);
+\fill[gray!30](9.075,1.125)circle(.6pt);
+\fill[gray!30](9.325,1.125)circle(.6pt);
+\fill[encre](9.515,1.035)rectangle++(.12,.18);
+\fill[gray!30](9.825,1.125)circle(.6pt);
+\fill[gray!30](10.075,1.125)circle(.6pt);
+\fill[gray!30](10.325,1.125)circle(.6pt);
+\fill[gray!30](10.575,1.125)circle(.6pt);
+\fill[encre](10.765,1.035)rectangle++(.12,.18);
+\fill[gray!30](11.075,1.125)circle(.6pt);
+\fill[gray!30](6.325,0.875)circle(.6pt);
+\fill[gray!30](6.575,0.875)circle(.6pt);
+\fill[gray!30](6.825,0.875)circle(.6pt);
+\fill[gray!30](7.075,0.875)circle(.6pt);
+\fill[gray!30](7.325,0.875)circle(.6pt);
+\fill[gray!30](7.575,0.875)circle(.6pt);
+\fill[gray!30](7.825,0.875)circle(.6pt);
+\fill[gray!30](8.075,0.875)circle(.6pt);
+\fill[gray!30](8.325,0.875)circle(.6pt);
+\fill[gray!30](8.575,0.875)circle(.6pt);
+\fill[gray!30](8.825,0.875)circle(.6pt);
+\fill[gray!30](9.075,0.875)circle(.6pt);
+\fill[encre](9.265,0.785)rectangle++(.12,.18);
+\fill[gray!30](9.575,0.875)circle(.6pt);
+\fill[gray!30](9.825,0.875)circle(.6pt);
+\fill[gray!30](10.075,0.875)circle(.6pt);
+\fill[gray!30](10.325,0.875)circle(.6pt);
+\fill[gray!30](10.575,0.875)circle(.6pt);
+\fill[gray!30](10.825,0.875)circle(.6pt);
+\fill[encre](11.015,0.785)rectangle++(.12,.18);
+\fill[gray!30](6.325,0.625)circle(.6pt);
+\fill[gray!30](6.575,0.625)circle(.6pt);
+\fill[gray!30](6.825,0.625)circle(.6pt);
+\fill[gray!30](7.075,0.625)circle(.6pt);
+\fill[gray!30](7.325,0.625)circle(.6pt);
+\fill[gray!30](7.575,0.625)circle(.6pt);
+\fill[gray!30](7.825,0.625)circle(.6pt);
+\fill[gray!30](8.075,0.625)circle(.6pt);
+\fill[gray!30](8.325,0.625)circle(.6pt);
+\fill[gray!30](8.575,0.625)circle(.6pt);
+\fill[gray!30](8.825,0.625)circle(.6pt);
+\fill[gray!30](9.075,0.625)circle(.6pt);
+\fill[gray!30](9.325,0.625)circle(.6pt);
+\fill[gray!30](9.575,0.625)circle(.6pt);
+\fill[gray!30](9.825,0.625)circle(.6pt);
+\fill[gray!30](10.075,0.625)circle(.6pt);
+\fill[gray!30](10.325,0.625)circle(.6pt);
+\fill[gray!30](10.575,0.625)circle(.6pt);
+\fill[gray!30](10.825,0.625)circle(.6pt);
+\fill[gray!30](11.075,0.625)circle(.6pt);
+\fill[gray!30](6.325,0.375)circle(.6pt);
+\fill[gray!30](6.575,0.375)circle(.6pt);
+\fill[gray!30](6.825,0.375)circle(.6pt);
+\fill[gray!30](7.075,0.375)circle(.6pt);
+\fill[gray!30](7.325,0.375)circle(.6pt);
+\fill[gray!30](7.575,0.375)circle(.6pt);
+\fill[gray!30](7.825,0.375)circle(.6pt);
+\fill[gray!30](8.075,0.375)circle(.6pt);
+\fill[gray!30](8.325,0.375)circle(.6pt);
+\fill[gray!30](8.575,0.375)circle(.6pt);
+\fill[gray!30](8.825,0.375)circle(.6pt);
+\fill[gray!30](9.075,0.375)circle(.6pt);
+\fill[gray!30](9.325,0.375)circle(.6pt);
+\fill[gray!30](9.575,0.375)circle(.6pt);
+\fill[gray!30](9.825,0.375)circle(.6pt);
+\fill[gray!30](10.075,0.375)circle(.6pt);
+\fill[gray!30](10.325,0.375)circle(.6pt);
+\fill[gray!30](10.575,0.375)circle(.6pt);
+\fill[gray!30](10.825,0.375)circle(.6pt);
+\fill[gray!30](11.075,0.375)circle(.6pt);
+\fill[gray!30](6.325,0.125)circle(.6pt);
+\fill[gray!30](6.575,0.125)circle(.6pt);
+\fill[gray!30](6.825,0.125)circle(.6pt);
+\fill[gray!30](7.075,0.125)circle(.6pt);
+\fill[gray!30](7.325,0.125)circle(.6pt);
+\fill[gray!30](7.575,0.125)circle(.6pt);
+\fill[gray!30](7.825,0.125)circle(.6pt);
+\fill[gray!30](8.075,0.125)circle(.6pt);
+\fill[gray!30](8.325,0.125)circle(.6pt);
+\fill[gray!30](8.575,0.125)circle(.6pt);
+\fill[gray!30](8.825,0.125)circle(.6pt);
+\fill[gray!30](9.075,0.125)circle(.6pt);
+\fill[gray!30](9.325,0.125)circle(.6pt);
+\fill[gray!30](9.575,0.125)circle(.6pt);
+\fill[gray!30](9.825,0.125)circle(.6pt);
+\fill[gray!30](10.075,0.125)circle(.6pt);
+\fill[gray!30](10.325,0.125)circle(.6pt);
+\fill[gray!30](10.575,0.125)circle(.6pt);
+\fill[gray!30](10.825,0.125)circle(.6pt);
+\fill[gray!30](11.075,0.125)circle(.6pt);
+\node[font=\small]at(8.70,-.4){droite};
+\end{tikzpicture}
+```
+
+Deux cartes : six trous à gauche, ou six trous à droite. Pour la machine, une carte est une liste de 240 zéros et uns.
+:::
+
+Les journaux annoncent un cerveau électronique. Ce n'en est pas un. C'est une **somme pesée** et une règle pour corriger les poids. Un économètre reconnaît la somme : c'est celle du modèle logit. La nouveauté est ailleurs, dans la façon d'apprendre : **un cas à la fois, en se trompant**.
+
+Ce chapitre construit cette machine, refait l'expérience, puis la rend plus prudente. À la fin, le neurone et le modèle logit seront un seul objet. Et l'on verra ce qu'un neurone seul ne pourra jamais faire.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le neurone}\\somme, puis courbe};
+\node[b](s) at (0,0){\textbf{Se tromper}\\la règle du perceptron};
+\node[b](r) at (5,0){\textbf{La limite}\\une seule droite};
+\node[b](m) at (5,-2.2){\textbf{Douter}\\le neurone logit};
+\node[b](p) at (0,-2.2){\textbf{Descendre}\\la pente, pas à pas};
+\node[b](t) at (-5,-2.2){\textbf{Dix neurones}\\une couche de sortie};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une machine qui tranche à une machine qui doute.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="la première saison des neurones"}
+**1943.** Warren McCulloch et Walter Pitts décrivent un neurone par une somme et un seuil [@mcculloch1943].
+
+**1951.** Herbert Robbins et Sutton Monro montrent comment chercher un zéro avec des mesures bruitées, une à la fois [@robbins1951].
+
+**1958.** Frank Rosenblatt publie le *perceptron*, un neurone qui apprend de ses erreurs [@rosenblatt1958].
+
+**1963.** Albert Novikoff donne une preuve courte : si une droite existe, le perceptron la trouve [@novikoff1963].
+
+**1969.** Marvin Minsky et Seymour Papert publient les limites d'un neurone seul [@minsky1969]. L'enthousiasme retombe.
+:::
+
+```{=latex}
+\begin{portrait}{le psychologue qui avait raison trop tôt}{FR}{\textbf{Frank Rosenblatt}\\1928--1971\\[3pt]New Rochelle, Ithaca,\\Buffalo}\tcblower
+```
+
+Il n'est ni mathématicien ni ingénieur. Il étudie la psychologie à l'université Cornell. Une question l'occupe : comment un cerveau reconnaît-il ce qu'il n'a jamais vu ? Il imagine un modèle, le simule sur un gros ordinateur, puis construit une vraie machine, le *Mark I*. Elle est aujourd'hui dans un musée, à Washington.
+
+En 1958, la presse promet une machine qui marchera, parlera et aura conscience d'elle-même. La promesse est trop belle. Dix ans plus tard, un livre montre ce que son neurone ne sait pas faire, et l'on se détourne de lui. Il meurt en 1971, dans un accident de bateau, le jour de ses 43 ans [@cornellrosenblatt]. Il n'aura pas vu les réseaux d'aujourd'hui, qui sont faits de millions de ses neurones.
+
+**Dans ce chapitre.** Sa règle et ses cartes, section [-@sec-perceptron1].
+
+```{=latex}
+\end{portrait}
+```
+
+## Le neurone {#sec-definition1}
+
+::: {#def-neurone1}
+## Neurone
+
+Un **neurone** reçoit $p$ nombres $x_1,\dots,x_p$. Il calcule une somme pesée, le **score**
+$$s=b+w_1x_1+\dots+w_px_p,$$
+puis il applique une fonction $\varphi$, l'**activation**. Il rend $\varphi(s)$. Les $w_j$ sont les **poids**, et $b$ est le **biais**.
+:::
+
+::: {#fig-neurone1}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},n/.style={draw=encre,circle,line width=.7pt,minimum size=9mm,font=\small,fill=white}]
+\node[n](a) at (0,1.5){$x_1$};\node[n](b) at (0,0){$x_2$};\node[n](c) at (0,-1.5){$1$};
+\node[n,fill=peche,minimum size=15mm](s) at (4.2,0){$s$};
+\node[n,fill=bleu!10,minimum size=15mm](f) at (7.6,0){$\varphi(s)$};
+\draw[->,line width=1.6pt](a)--node[above,sloped,font=\small]{$w_1$}(s);\draw[->,line width=.7pt](b)--node[above,font=\small,pos=.42]{$w_2$}(s);\draw[->,line width=1pt](c)--node[below,sloped,font=\small]{$b$}(s);
+\draw[->](s)--(f);\draw[->](f)--(9.9,0)node[right,font=\small]{réponse};
+\node[font=\small]at(0,-2.6){entrées};\node[font=\small]at(4.2,-2.6){somme pesée};\node[font=\small]at(7.6,-2.6){activation};
+\end{tikzpicture}
+```
+
+Un neurone. Un trait épais est un grand poids.
+:::
+
+Selon la courbe $\varphi$, ce même objet porte trois noms connus.
+
+| Activation $\varphi(s)$ | Nom | Où l'a-t-on déjà vu ? |
+|:--|:--|:--|
+| $s$ | neurone linéaire | régression linéaire |
+| 1 si $s>0$, 0 sinon | perceptron | classifieur linéaire |
+| $\dfrac1{1+e^{-s}}$ | neurone logistique | **modèle logit** |
+
+Les deux métiers parlent de la même chose, avec d'autres mots.
+
+| L'économètre dit | L'informaticien dit |
+|:--|:--|
+| coefficient, constante | poids, biais |
+| estimer, ajuster | entraîner, apprendre |
+| moins la log-vraisemblance | perte, entropie croisée |
+| échantillon | jeu d'entraînement |
+| un passage sur les données | une époque |
+
+## Apprendre de ses erreurs {#sec-perceptron1}
+
+On code la réponse par $y=\pm1$, et l'on range la constante parmi les entrées : $x=(1,x_1,\dots,x_p)$. Le score est $w^\top x$, et l'on répond son signe.
+
+::: {#def-perceptron1}
+## Règle du perceptron
+
+On part de $w=0$. On regarde les cas un par un. Si $y\,w^\top x>0$, la réponse est bonne : on ne touche à rien. Sinon, on corrige :
+$$w\leftarrow w+y\,x.$$
+:::
+
+Pourquoi cela marche-t-il ? Après la correction, le score de ce cas devient $w^\top x+y\lVert x\rVert^2$ : il a bougé **du bon côté**.
+
+*À la main.* Trois cas, avec la constante : $(1\,;2)$ de classe $+$, $(1\,;-1)$ de classe $-$, $(1\,;0)$ de classe $-$.
+
+| Cas | Score | Bonne réponse ? | Nouveaux poids |
+|:--|--:|:-:|:-:|
+| $(1\,;2)$, $+$ | 0 | non | $(1\,;2)$ |
+| $(1\,;-1)$, $-$ | $-1$ | oui | $(1\,;2)$ |
+| $(1\,;0)$, $-$ | 1 | non | $(0\,;2)$ |
+| $(1\,;2)$, $+$ | 4 | oui | $(0\,;2)$ |
+| $(1\,;-1)$, $-$ | $-2$ | oui | $(0\,;2)$ |
+| $(1\,;0)$, $-$ | 0 | non | $(-1\,;2)$ |
+
+Au tour suivant, les trois réponses sont bonnes. On a fini, en trois corrections. La règle apprise est : « $+$ si $x>0{,}5$ ».
+
+Est-on sûr que cela s'arrête toujours ?
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-novikoff1}
+## Le perceptron finit d'apprendre
+
+On suppose que $\lVert x_i\rVert\le R$ pour tous les cas, et qu'il existe un vecteur $u$ de longueur 1 qui sépare les classes avec une **marge** $\gamma>0$ : $y_i\,u^\top x_i\ge\gamma$ pour tout $i$. Alors le perceptron fait au plus
+$$\frac{R^2}{\gamma^2}$$
+corrections, dans quelque ordre que l'on présente les cas.
+:::
+
+::: {.proof}
+Soit $w_k$ les poids après $k$ corrections. On suit deux quantités.
+
+*L'accord avec $u$ grandit vite.* $u^\top w_{k+1}=u^\top w_k+y\,u^\top x\ge u^\top w_k+\gamma$. Donc $u^\top w_k\ge k\gamma$.
+
+*La longueur grandit lentement.* On ne corrige que si $y\,w_k^\top x\le0$. Donc $\lVert w_{k+1}\rVert^2=\lVert w_k\rVert^2+2y\,w_k^\top x+\lVert x\rVert^2\le\lVert w_k\rVert^2+R^2$, et $\lVert w_k\rVert^2\le kR^2$.
+
+Or $u^\top w_k\le\lVert w_k\rVert$. Ainsi $k\gamma\le\sqrt k\,R$, d'où $k\le\frac{R^2}{\gamma^2}$.
+:::
+
+Le nombre de variables n'apparaît pas dans la borne ! Seule compte la marge, comparée à la taille des données. C'est une première réponse à une grande question : comment une machine à un million de poids peut-elle apprendre avec peu d'exemples ?
+
+Refaisons l'expérience de 1958. Les cartes sont construites : 12 lignes, 20 colonnes, six trous au hasard dans la partie gauche ou dans la partie droite. On les présente une à une. Chaque carte est **nouvelle** : la machine ne la reverra jamais.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1958)
+
+def carte():                                        # six trous, a gauche ou a droite
+    trous = np.zeros((12, 20)); droite = rng.integers(2)
+    k = rng.choice(96, 6, replace=False)            # 12 lignes, 8 colonnes de ce cote
+    trous[k // 8, k % 8 + 12 * droite] = 1
+    return trous.ravel(), 2 * droite - 1
+
+w = np.zeros(240); erreurs = []
+for t in range(1, 401):
+    x, y = carte()
+    if y * (w @ x) <= 0: w += y * x; erreurs.append(t)
+erreurs = np.array(erreurs)
+for a, b in ((1, 10), (11, 25), (26, 50), (51, 100), (101, 200), (201, 400)):
+    print(f"cartes {a:3d} a {b:3d} : {((erreurs >= a) & (erreurs <= b)).sum()} erreurs")
+juste = np.mean([y * (w @ x) > 0 for x, y in (carte() for _ in range(5000))])
+print(f"sur 5000 cartes nouvelles : {100 * juste:.1f} % de bonnes reponses")
+print("poids moyens, colonnes de gauche, du milieu, de droite :",
+      [round(float(v), 2) for v in (w.reshape(12, 20)[:, :8].mean(),
+       w.reshape(12, 20)[:, 8:12].mean(), w.reshape(12, 20)[:, 12:].mean())])
+#> cartes   1 a  10 : 5 erreurs
+#> cartes  11 a  25 : 3 erreurs
+#> cartes  26 a  50 : 4 erreurs
+#> cartes  51 a 100 : 1 erreurs
+#> cartes 101 a 200 : 2 erreurs
+#> cartes 201 a 400 : 1 erreurs
+#> sur 5000 cartes nouvelles : 99.0 % de bonnes reponses
+#> poids moyens, colonnes de gauche, du milieu, de droite : [-0.5, 0.0, 0.5]
+```
+
+Douze erreurs sur les cinquante premières cartes, puis quatre sur les 350 suivantes. Sur des cartes nouvelles, 99 % de bonnes réponses. C'est à peu près le récit de 1958.
+
+Regardez les poids. Ils sont négatifs à gauche, positifs à droite, nuls au milieu. Personne ne les a écrits. La machine a **trouvé** la gauche et la droite, sous la forme de 240 nombres.
+
+## Ce qu'une droite ne sait pas faire {#sec-limite1}
+
+Le théorème a une condition : qu'une séparation **existe**. Voici un problème minuscule où elle n'existe pas. Un client est contrôlé s'il paie en espèces **ou** s'il est nouveau, mais pas les deux.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-ou1}
+## Le « ou exclusif »
+
+Aucun neurone à seuil ne donne 0 en $(0,0)$ et $(1,1)$, et 1 en $(1,0)$ et $(0,1)$.
+:::
+
+::: {.proof}
+Il faudrait $b\le0$, $b+w_1>0$, $b+w_2>0$ et $b+w_1+w_2\le0$. On additionne les deux inégalités du milieu : $2b+w_1+w_2>0$, donc $b+w_1+w_2>-b\ge0$. C'est contraire à la dernière.
+:::
+
+::: {#fig-ou1}
+```{=latex}
+\begin{tikzpicture}
+\begin{scope}
+\draw[encre](-.4,0)--(3.2,0);\draw[encre](0,-.4)--(0,3.2);
+\foreach \X/\Y in {0/0,2.4/2.4}\draw[encre,fill=white,line width=1pt](\X,\Y)circle(4pt);
+\foreach \X/\Y in {2.4/0,0/2.4}\fill[orange2](\X,\Y)circle(4.5pt);
+\draw[gray,dashed](-.4,1.6)--(3.2,.6);\draw[gray,dashed](.7,-.4)--(1.8,3.2);
+\node[font=\small]at(1.3,-.9){une droite : impossible};
+\end{scope}
+\begin{scope}[xshift=5.6cm]
+\fill[peche](-.4,1.6)--(1.6,-.4)--(3.2,-.4)--(3.2,.4)--(.4,3.2)--(-.4,3.2)--cycle;
+\draw[encre](-.4,0)--(3.2,0);\draw[encre](0,-.4)--(0,3.2);
+\foreach \X/\Y in {0/0,2.4/2.4}\draw[encre,fill=white,line width=1pt](\X,\Y)circle(4pt);
+\foreach \X/\Y in {2.4/0,0/2.4}\fill[orange2](\X,\Y)circle(4.5pt);
+\draw[bleu,line width=1.2pt](-.4,1.6)--(1.6,-.4);\draw[bleu,line width=1.2pt](.4,3.2)--(3.2,.4);
+\node[font=\small]at(1.3,-.9){deux droites : facile};
+\end{scope}
+\end{tikzpicture}
+```
+
+Les points pleins doivent être séparés des points vides. Une droite ne suffit pas. La bande entre deux droites suffit.
+:::
+
+Deux neurones tracent deux droites. Un troisième combine leurs réponses. *À la main*, avec des seuils :
+$$h_1=1_{x_1+x_2>0{,}5},\qquad h_2=1_{x_1+x_2>1{,}5},\qquad\text{réponse}=1_{h_1-h_2>0{,}5}.$$
+
+| $x_1,x_2$ | $h_1$ | $h_2$ | $h_1-h_2$ | Réponse |
+|:-:|:-:|:-:|:-:|:-:|
+| $0,0$ | 0 | 0 | 0 | 0 |
+| $1,0$ ou $0,1$ | 1 | 0 | 1 | **1** |
+| $1,1$ | 1 | 1 | 0 | 0 |
+
+Trois neurones en **deux étages** réussissent là où un seul échoue. C'est tout le programme de ce livre. Mais comment **apprendre** les poids de l'étage caché ? En 1969, on ne savait pas. La règle du perceptron a besoin de connaître la bonne réponse de chaque neurone, et personne ne connaît la bonne réponse de $h_1$. Il faudra une pente, et donc une courbe sans marche. C'est l'objet de la suite.
+
+## Un neurone qui doute {#sec-logit1}
+
+Le perceptron tranche : oui ou non. Il n'apprend rien d'une bonne réponse donnée de justesse. Et si les classes se mélangent, il corrige sans fin. Remplaçons la marche par la courbe logistique :
+$$p=\sigma(s)=\frac1{1+e^{-s}},\qquad s=w^\top x.$$
+On code $y=0$ ou 1, et l'on mesure la perte par la surprise, l'**entropie croisée** :
+$$\ell(w)=-y\ln p-(1-y)\ln(1-p).$$
+C'est moins la log-vraisemblance du modèle logit. Rien n'est nouveau, sauf la façon de la lire.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-pente1}
+## La pente d'un neurone
+
+Pour un cas $(x,y)$,
+$$\nabla\ell(w)=(p-y)\,x,\qquad\nabla^2\ell(w)=p(1-p)\,xx^\top.$$
+La perte est convexe. Elle n'a pas de faux creux.
+:::
+
+::: {.proof}
+On écrit $\ell=\ln(1+e^s)-ys$. La dérivée en $s$ est $\frac{e^s}{1+e^s}-y=p-y$. Comme $s=w^\top x$, on multiplie par $x$. La dérivée de $p$ en $s$ est $p(1-p)$, d'où la seconde formule. Pour tout $v$, $v^\top\nabla^2\ell\,v=p(1-p)(v^\top x)^2\ge0$.
+:::
+
+Descendre la pente, c'est faire $w\leftarrow w+\eta\,(y-p)\,x$. Comparez avec Rosenblatt :
+
+| Perceptron | $w\leftarrow w+y\,x$ | seulement en cas d'erreur |
+|:--|:--|:--|
+| Neurone logistique | $w\leftarrow w+\eta\,(y-p)\,x$ | toujours, à la mesure de l'**étonnement** |
+
+: {tbl-colwidths="[27,33,40]"}
+
+Si $y=1$ et $p=0{,}99$, on ne bouge presque pas. Si $p=0{,}01$, on corrige à plein. Le nombre $\eta$ est le **pas**.
+
+*À la main.* Reprenons les trois cas de tout à l'heure, avec $y=1,0,0$. On part de $w=0$ : $p=0{,}5$ partout, et la perte moyenne vaut $\ln2=0{,}693$. La moyenne des $(y-p)x$ est
+$$\tfrac13\big[0{,}5\,(1\,;2)-0{,}5\,(1\,;-1)-0{,}5\,(1\,;0)\big]=(-0{,}167\,;0{,}5).$$
+Avec $\eta=1$, c'est le nouveau $w$. Les scores deviennent $0{,}833$, $-0{,}667$ et $-0{,}167$, et la perte tombe à $0{,}463$. Un seul pas a fait un tiers du chemin jusqu'à zéro. (Ces trois cas sont séparables : la perte n'a pas de minimum, comme on l'a vu dans *Apprentissage statistique I*, chapitre 4.)
+
+## Descendre {#sec-descendre1}
+
+On veut minimiser la perte moyenne $L(w)=\frac1n\sum_i\ell_i(w)$. Un économètre utilise Newton : à chaque tour, il inverse une matrice $p\times p$. Avec dix variables, c'est parfait. Avec un million de poids, c'est impossible. La **descente de gradient** ne demande que la pente :
+$$w_{t+1}=w_t-\eta\,\nabla L(w_t).$$
+
+Quel pas choisir ? Trop petit, on n'avance pas. Trop grand, on saute par-dessus la vallée. La réponse dépend de la **courbure** : $L$ est dite **$\beta$-lisse** si sa courbure ne dépasse $\beta$ dans aucune direction.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-descente1}
+## Vitesse de la descente
+
+Soit $L$ convexe et $\beta$-lisse, avec un minimum en $w^\star$. Si $\eta\le\frac1\beta$, alors pour tout $t\ge1$,
+$$L(w_t)-L(w^\star)\le\frac{\lVert w_0-w^\star\rVert^2}{2\eta t}.$$
+Pour un neurone logistique, $\beta=\frac14\lambda_{\max}\big(\frac1nX^\top X\big)$ convient.
+:::
+
+::: {.proof}
+Notons $g=\nabla L(w_t)$. La courbure est au plus $\beta$, donc $L(w_{t+1})\le L(w_t)-\eta\lVert g\rVert^2+\frac{\beta\eta^2}2\lVert g\rVert^2\le L(w_t)-\frac\eta2\lVert g\rVert^2$. La perte baisse à chaque pas.
+
+Par convexité, $L(w_t)\le L(w^\star)+g^\top(w_t-w^\star)$. On reporte :
+$$L(w_{t+1})-L(w^\star)\le g^\top(w_t-w^\star)-\frac\eta2\lVert g\rVert^2=\frac1{2\eta}\big(\lVert w_t-w^\star\rVert^2-\lVert w_{t+1}-w^\star\rVert^2\big).$$
+On additionne sur $t$ : tout se simplifie, et la somme est au plus $\frac{\lVert w_0-w^\star\rVert^2}{2\eta}$. La perte baissant, le dernier écart est plus petit que la moyenne.
+
+Enfin $p(1-p)\le\frac14$, donc $\nabla^2L\preceq\frac1{4n}X^\top X$.
+:::
+
+**Un cas à la fois.** Pour un seul pas, il faut lire les $n$ cas. Avec un milliard de cas, c'est trop. On fait comme Rosenblatt : on tire **un** cas $i$, et l'on suit sa pente à lui.
+
+::: {#prp-sgd1}
+## Une pente bruitée, mais juste en moyenne
+
+Si $i$ est tiré au hasard uniformément, $E\big[\nabla\ell_i(w)\big]=\nabla L(w)$.
+:::
+
+::: {.proof}
+$E[\nabla\ell_i(w)]=\sum_i\frac1n\nabla\ell_i(w)$, et c'est la définition de $\nabla L(w)$.
+:::
+
+C'est un sondage de la pente. On l'appelle **descente stochastique**. Souvent, on tire un petit **paquet** de 32 ou 64 cas : la pente est moins bruitée, et le calcul est aussi rapide. Avec un pas fixe, on arrive vite près du minimum, puis on tourne autour, car le bruit ne s'éteint pas. Robbins et Monro avaient la solution dès 1951 : diminuer le pas peu à peu.
+
+Voyons-le sur 10 000 travailleurs américains [@evans1999]. Fument-ils ? On connaît l'âge, les études, le sexe, et si leur lieu de travail **interdit** de fumer. On compare Newton (la fonction `glm`), la descente, et la descente stochastique.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/fumeurs.csv"); y <- d$fume; n <- nrow(d)
+X <- with(d, cbind(interdit, age, age2 = age^2, etudes, femme))
+A <- cbind(constante = 1, scale(X)); m <- glm(y ~ A - 1, family = binomial)
+L <- function(w) { s <- drop(A %*% w); mean(log1p(exp(s)) - y * s) }
+print(round(rbind(poids = setNames(coef(m), colnames(A))), 2))
+print(round(c(perte = L(coef(m)), sans_variable = L(c(qlogis(mean(y)), rep(0, 5)))), 4))
+courbure <- function(M) max(eigen(crossprod(M) / n)$values) / 4
+print(signif(c(pas_reduit = 1 / courbure(A), pas_brut = 1 / courbure(cbind(1, X))), 2))
+
+ecart <- function(w) L(w) - L(coef(m))
+w <- rep(0, 6); e <- numeric(1000)                       # tous les cas a chaque pas
+for (t in 1:1000) { w <- w + 2 * drop(crossprod(A, y - plogis(drop(A %*% w)))) / n
+  e[t] <- ecart(w) }
+print(signif(c(pas_1 = e[1], pas_10 = e[10], pas_100 = e[100], pas_1000 = e[1000]), 2))
+set.seed(1951)
+for (cas in c("fixe", "decroissant")) { w <- rep(0, 6); t <- 0; e <- numeric(3)
+  for (epoque in 1:3) { for (i in sample(n)) { t <- t + 1     # un seul cas a chaque pas
+      eta <- if (cas == "fixe") 0.05 else 0.05 / (1 + t / 500)
+      w <- w + eta * (y[i] - plogis(sum(A[i, ] * w))) * A[i, ] }
+    e[epoque] <- ecart(w) }
+  cat(sprintf("%-12s", cas), signif(e, 2), "\n") }
+#>       constante interdit  age  age2 etudes femme
+#> poids     -1.21    -0.13 0.68 -0.78  -0.47 -0.07
+#>         perte sans_variable
+#>        0.5297        0.5537
+#> pas_reduit   pas_brut
+#>    2.0e+00    1.1e-06
+#>    pas_1   pas_10  pas_100 pas_1000
+#>  5.0e-02  1.2e-03  4.8e-04  9.1e-08
+#> fixe         0.0077 0.02 0.029
+#> decroissant  0.0016 0.00094 0.00085
+```
+
+**Le modèle.** L'âge compte le plus, avec une forme en cloche. Les études font baisser la probabilité de fumer. L'interdiction aussi, un peu. La perte passe de $0{,}554$ à $0{,}530$ : ces variables disent quelque chose, mais peu.
+
+**Le pas.** Avec des entrées réduites, on peut prendre $\eta=2$. Avec les entrées brutes, où l'âge au carré dépasse 1 000, le plus grand pas sûr est d'un **millionième**. Il faudrait des millions d'étapes. Voilà pourquoi on réduit les variables.
+
+**La descente.** Après 10 pas, l'écart au minimum est de $0{,}001$. Après 1 000, il est invisible.
+
+**Un cas à la fois.** Avec un pas fixe de $0{,}05$, on tourne autour du minimum, et l'écart ne descend pas : $0{,}008$, puis $0{,}02$, puis $0{,}03$. Avec un pas qui diminue, on est à $0{,}0016$ après **une seule lecture** du fichier, et l'on continue de s'approcher. Une lecture du fichier, c'est le prix d'un seul pas de la descente complète, qui n'en était alors qu'à $0{,}05$.
+
+## Dix neurones pour dix chiffres {#sec-softmax1}
+
+Avec $K$ classes, on met $K$ neurones côte à côte. Chacun a ses poids $w_k$ et son score $s_k=w_k^\top x$. On transforme les scores en probabilités :
+
+::: {#def-softmax1}
+## Softmax
+
+$$p_k=\frac{e^{s_k}}{\sum_{l=1}^Ke^{s_l}},\qquad\ell=-\ln p_y,$$
+où $y$ est la vraie classe.
+:::
+
+C'est le modèle logit multinomial. La pente garde la même forme, « prédit moins observé », pour chaque neurone :
+
+::: {#prp-softmax1}
+## La pente de la couche
+
+Soit $y_k=1$ si la vraie classe est $k$, et 0 sinon. Alors $\nabla_{w_k}\ell=(p_k-y_k)\,x$.
+:::
+
+::: {.proof}
+$\ell=\ln\sum_le^{s_l}-s_y$. La dérivée en $s_k$ est $\frac{e^{s_k}}{\sum_le^{s_l}}-y_k=p_k-y_k$. On multiplie par $x$.
+:::
+
+*À la main.* Trois scores : 2, 1, 0. Les exponentielles valent $7{,}39$ ; $2{,}72$ ; 1. Leur somme est $11{,}11$. Les probabilités sont $0{,}665$ ; $0{,}245$ ; $0{,}090$. Si la vraie classe est la deuxième, la perte vaut $-\ln0{,}245=1{,}41$. Les pentes des scores sont $0{,}665$ ; $-0{,}755$ ; $0{,}090$ : on baisse le premier, on monte beaucoup le deuxième, on baisse un peu le troisième. Leur somme est nulle.
+
+Voici dix neurones sur les 1 797 chiffres écrits à la main du volume précédent [@alpaydin1998], avec 64 entrées. On apprend sur 1 200 images, par paquets de 30.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1986)
+d = np.loadtxt("donnees/chiffres.csv", delimiter=","); d = d[rng.permutation(len(d))]
+X = np.column_stack([np.ones(len(d)), d[:, 1:] / 16]); Y = np.eye(10)[d[:, 0].astype(int)]
+app, test = slice(0, 1200), slice(1200, None)
+
+def softmax(S):
+    E = np.exp(S - S.max(1, keepdims=True))           # evite les nombres enormes
+    return E / E.sum(1, keepdims=True)
+def bilan(W, a):
+    P = softmax(X[a] @ W)
+    return -np.log((P * Y[a]).sum(1)).mean(), 100 * np.mean(P.argmax(1) != Y[a].argmax(1))
+
+W = np.zeros((65, 10))                                # dix neurones, 65 poids chacun
+print("epoque   perte   erreur (%)   perte test   erreur test (%)")
+for epoque in range(1, 101):
+    for i in np.array_split(rng.permutation(1200), 40):
+        W -= 0.5 * X[i].T @ (softmax(X[i] @ W) - Y[i]) / len(i)
+    if epoque in (1, 3, 10, 30, 100):
+        (a, b), (c, e) = bilan(W, app), bilan(W, test)
+        print(f"{epoque:4d} {a:10.3f} {b:9.1f} {c:13.3f} {e:13.1f}")
+#> epoque   perte   erreur (%)   perte test   erreur test (%)
+#>    1      0.734       9.0         0.722           8.4
+#>    3      0.372       6.3         0.359           5.9
+#>   10      0.196       3.7         0.194           3.7
+#>   30      0.116       2.5         0.126           2.7
+#>  100      0.056       0.8         0.098           2.2
+```
+
+Dix neurones lisent correctement presque 98 % des chiffres nouveaux. Au volume précédent, une régression sur les mêmes points faisait 6 % d'erreurs avec 1 000 images. La courbe logistique, la bonne perte et 200 images de plus font la différence.
+
+Entre 30 et 100 époques, la perte apprise est divisée par deux, et celle du test baisse encore un peu. Mais l'écart entre les deux se creuse : $0{,}056$ contre $0{,}098$. Le chapitre 5 surveillera cet écart. (Les mêmes personnes ont écrit les deux paquets d'images. Sur une écriture inconnue, l'erreur serait plus grande.)
+
+::: {.attention titre="un neurone n'est pas une cellule"}
+Le mot « neurone » est une image. Une vraie cellule du cerveau envoie des impulsions dans le temps, avec une chimie compliquée. Le nôtre fait une addition et une courbe. De même, « la machine a appris » veut dire : « ses poids ont baissé la perte ». Elle n'a rien compris. En 1958, les journaux ont pris l'image pour la chose, et la déception a été à la mesure de la promesse. Il est utile de s'en souvenir aujourd'hui.
+:::
+
+::: {.application titre="le même objet, trois métiers"}
+**En intelligence artificielle.** Le dernier étage de presque tous les grands modèles de langue est exactement celui de cette section : une couche de neurones et un softmax. Ses classes sont les mots possibles, par dizaines de milliers. La perte est l'entropie croisée. Seules les entrées sont devenues plus savantes : elles sont fabriquées par les étages précédents.
+
+**En économétrie.** Quand les données arrivent en continu (des transactions, des prix), on ne réestime pas tout chaque nuit. On fait un petit pas à chaque nouveau cas. Le modèle suit le monde s'il change. L'erreur type, elle, se perd en route : la descente donne un point, pas un intervalle. Pour un effet à publier, on garde `glm`.
+
+**En Algérie.** Une compagnie d'électricité veut prévoir les coupures par quartier, avec des relevés toutes les dix minutes : des centaines de millions de lignes. Un neurone, appris par paquets, tient sur un ordinateur de bureau. C'est le **premier** modèle à essayer. S'il suffit, il ne faut pas en construire un plus grand.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| deux classes séparables | perceptron | au plus $R^2/\gamma^2$ corrections |
+| classes mélangées, probabilité utile | neurone logistique | pente $(p-y)x$ |
+| peu de poids, un effet à publier | Newton, `glm` | donne aussi les erreurs types |
+| beaucoup de poids | descente de gradient | pas au plus $1/\beta$ |
+| beaucoup de cas | descente stochastique, par paquets | diminuer le pas à la fin |
+| entrées d'échelles différentes | les réduire d'abord | sinon le pas est minuscule |
+| plusieurs classes | softmax | un neurone par classe |
+| frontière qui n'est pas droite | un étage caché | chapitre 2 |
+
+: {tbl-colwidths="[34,32,34]"}
+
+::: {.retenir titre="une somme, une courbe, une correction"}
+**1.** Un neurone est une somme pesée suivie d'une courbe. **2.** Avec la courbe logistique, c'est le modèle logit. **3.** Le perceptron ne corrige que ses erreurs ; il s'arrête si une séparation existe. **4.** Le neurone logistique corrige à la mesure de son étonnement : $(y-p)x$. **5.** La courbure fixe le pas ; réduire les entrées l'agrandit. **6.** Un cas tiré au hasard donne une pente juste en moyenne. **7.** Un neurone seul ne trace qu'une frontière droite.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-reponse1}
+## La réponse d'un neurone
+
+$b=-1$, $w=(0{,}5\,;2)$ et $x=(2\,;0{,}3)$.
+
+1. Calculer le score.
+2. Calculer la réponse avec les trois activations du cours.
+3. De combien faut-il augmenter $x_2$ pour que la probabilité atteigne $0{,}9$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $s=-1+1+0{,}6=0{,}6$.
+2. $0{,}6$ ; 1 ; $\sigma(0{,}6)=0{,}646$.
+3. $\ln\frac{0{,}9}{0{,}1}=2{,}197$. Il manque $1{,}597$, soit $\frac{1{,}597}2=0{,}80$ de plus sur $x_2$.
+
+Les trois métiers lisent le même score, chacun à sa façon.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-corrections1}
+## Le perceptron à la main
+
+Avec la constante : $A=(1,1,1)$ de classe $+$, $B=(1,-1,0)$ de classe $-$, $C=(1,0,-1)$ de classe $-$.
+
+1. Appliquer la règle dans l'ordre $A,B,C,A,B,C$.
+2. Combien de corrections ?
+3. Avec $u=\frac1{\sqrt5}(0,2,1)$, calculer la borne de Novikoff.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $A$ : score 0, $w=(1,1,1)$. $B$ : score 0, $w=(0,2,1)$. $C$ : score $-1$, juste. $A$ : 3, juste. $B$ : $-2$, juste. $C$ : $-1$, juste.
+2. Deux.
+3. $R^2=3$. Les marges sont $\frac3{\sqrt5},\frac2{\sqrt5},\frac1{\sqrt5}$ : $\gamma^2=\frac15$. La borne vaut 15.
+
+La borne est large. Elle dit surtout que le nombre de corrections est **fini**.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pas1}
+## Un pas
+
+Un client $x=(1\,;2)$ a $y=1$. On part de $w=(0\,;0)$, avec $\eta=1$.
+
+1. Calculer $p$ et la perte.
+2. Faire un pas. Recalculer.
+3. Refaire le calcul avec $y=0$. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $p=0{,}5$ ; perte $0{,}693$.
+2. $w=(0{,}5\,;1)$ ; $s=2{,}5$ ; $p=0{,}924$ ; perte $0{,}079$.
+3. $w=(-0{,}5\,;-1)$ ; $p=0{,}076$ ; même perte.
+
+Un seul cas bouge beaucoup les poids quand le pas est grand. Le suivant pourra tout défaire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trois1}
+## Trois classes
+
+Les scores sont $1,1,0$, et la vraie classe est la troisième.
+
+1. Calculer les probabilités.
+2. Calculer la perte et les pentes des scores.
+3. On ajoute 5 à tous les scores. Qu'est-ce qui change ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e+e+1=6{,}44$ : $0{,}422$ ; $0{,}422$ ; $0{,}155$.
+2. $-\ln0{,}155=1{,}86$. Pentes : $0{,}422$ ; $0{,}422$ ; $-0{,}845$.
+3. Rien : le facteur $e^5$ se simplifie.
+
+Une classe de trop : en économétrie, on fixe les poids d'une classe à zéro. Ici, on les laisse libres, et cela ne gêne pas la prédiction.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-courbure1}
+## Le bon pas
+
+$\frac1nX^\top X$ a la plus grande valeur propre 8.
+
+1. Quel pas prendre pour un neurone logistique ?
+2. Une variable, presque seule responsable de cette valeur, passe des mètres aux centimètres. Que devient le pas ?
+3. Combien de pas de plus faudra-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\beta=2$ : $\eta\le0{,}5$.
+2. La valeur propre est multipliée par environ $10^4$ : $\eta\le0{,}00005$.
+3. La borne est en $\frac1{\eta t}$ : dix mille fois plus pour les autres directions.
+
+Réduire les variables n'est pas une manie. C'est ce qui rend la descente possible.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-reussite1}
+## 75,5 % de réussite
+
+Le neurone des fumeurs donne 75,5 % de bonnes réponses. Et 24,2 % des gens fument.
+
+1. Que penser de ce chiffre ?
+2. La perte passe de $0{,}554$ à $0{,}530$. Que dit-elle de plus ?
+3. Le poids de l'interdiction est négatif. Prouve-t-il que l'interdiction fait arrêter de fumer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Dire « personne ne fume » donne 75,8 % : un peu **mieux** ! Seuls 253 travailleurs sur 10 000 dépassent une probabilité de 50 %.
+2. Les probabilités ont changé selon les gens, et dans le bon sens. Le neurone sait qui fume **plus souvent**.
+3. Non. Les entreprises qui interdisent emploient peut-être d'autres personnes, et les fumeurs les évitent.
+
+Le nombre de bonnes réponses est muet quand une classe domine. On regarde la perte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ordre1}
+## L'ordre des cas
+
+Un étudiant applique la descente stochastique à un fichier trié : d'abord tous les refus, puis tous les accords. Le modèle final dit « accord » à tout le monde.
+
+1. Que s'est-il passé ?
+2. Quelle hypothèse est violée ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pendant toute la seconde moitié, chaque pas pousse vers « accord ». Les poids ont oublié le début.
+2. Le cas doit être tiré **au hasard**. Ici, la pente n'est plus juste en moyenne.
+3. Mélanger le fichier avant chaque époque.
+
+Une seule ligne de code, et l'une des erreurs les plus fréquentes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-journal1}
+## Le cerveau électronique
+
+Un journal écrit : « Cette machine a compris la différence entre la gauche et la droite. »
+
+1. Qu'a-t-elle vraiment dans ses poids ?
+2. Que répondra-t-elle à une carte percée au milieu ?
+3. Proposer une phrase juste.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Des nombres négatifs à gauche, positifs à droite.
+2. Les poids du milieu sont nuls : son score est 0. Elle n'a rien à dire.
+3. « Après une quinzaine d'erreurs corrigées, cette machine classe presque toutes les cartes du même genre. »
+
+« Du même genre » est la partie importante de la phrase.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-charniere1] | Gradient | Le perceptron est aussi une descente |
+| [-@exr-moyenne1] | Équation au minimum | Un neurone est juste en moyenne |
+| [-@exr-binaire1] | Algèbre | Softmax à deux classes |
+| [-@exr-tangente1] | Dérivée | Une autre courbe, la même frontière |
+| [-@exr-robbins1] | Moyenne mobile | Pourquoi un pas en $1/t$ |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-charniere1}
+## Le perceptron est une descente
+
+On prend la perte $\ell(w)=\max(0,-y\,w^\top x)$, avec $y=\pm1$.
+
+1. Quand est-elle nulle ? Que mesure-t-elle sinon ?
+2. Calculer sa pente quand $y\,w^\top x<0$.
+3. Retrouver la règle de Rosenblatt.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Quand la réponse est bonne. Sinon, elle mesure de combien le score est du mauvais côté.
+2. $-y\,x$.
+3. Un pas de taille 1 donne $w\leftarrow w+y\,x$. En $s=0$, la perte a un coin : on choisit de corriger.
+
+En changeant la perte, on change la machine. L'algorithme reste le même.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moyenne1}
+## Juste en moyenne
+
+Le neurone logistique a une constante, et $w^\star$ minimise la perte.
+
+1. Écrire l'équation $\nabla L(w^\star)=0$ pour la constante.
+2. En déduire que la moyenne des $p_i$ est la part des $y_i=1$.
+3. Que dit l'équation pour une variable $x_j$ égale à 0 ou 1 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_i(p_i-y_i)=0$.
+2. $\bar p=\bar y$.
+3. $\sum_{i:x_{ij}=1}(p_i-y_i)=0$ : la moyenne est juste aussi dans ce groupe.
+
+C'est vrai sur les données apprises, au minimum exact. Une descente arrêtée trop tôt ne le garantit pas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-binaire1}
+## Deux classes, un seul neurone
+
+On prend $K=2$ dans le softmax.
+
+1. Montrer que $p_1=\sigma(s_1-s_2)$.
+2. Quel est le neurone équivalent ?
+3. Montrer que l'on peut ajouter un même vecteur à tous les $w_k$ sans rien changer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{e^{s_1}}{e^{s_1}+e^{s_2}}=\frac1{1+e^{-(s_1-s_2)}}$.
+2. Un neurone logistique de poids $w_1-w_2$.
+3. Tous les scores augmentent du même nombre $v^\top x$, qui se simplifie.
+
+Le minimum n'est pas unique, mais la prédiction l'est.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tangente1}
+## Une autre courbe
+
+On prend $\varphi(s)=\tanh(s)=\frac{e^s-e^{-s}}{e^s+e^{-s}}$, à valeurs dans $]-1,1[$.
+
+1. Montrer que $\tanh(s)=2\sigma(2s)-1$.
+2. Montrer que $\varphi'(s)=1-\varphi(s)^2$.
+3. La frontière « réponse au milieu » change-t-elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2\,\frac{e^{2s}}{1+e^{2s}}-1=\frac{e^{2s}-1}{e^{2s}+1}$, et l'on divise par $e^s$ en haut et en bas.
+2. On dérive le quotient : $\frac{(e^s+e^{-s})^2-(e^s-e^{-s})^2}{(e^s+e^{-s})^2}$.
+3. Non : c'est toujours $s=0$, une droite.
+
+Changer la courbe ne courbe pas la frontière. Pour cela, il faut des étages.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-robbins1}
+## Un pas en $1/t$
+
+On veut minimiser $E\big[\frac12(w-Y)^2\big]$, en tirant un $Y_t$ à chaque pas : $w_t=w_{t-1}-\eta_t(w_{t-1}-Y_t)$, avec $w_0=0$.
+
+1. Montrer qu'avec $\eta_t=\frac1t$, $w_t$ est la moyenne $\bar Y_t$.
+2. Avec $\eta$ fixe, trouver la variance limite de $w_t$, si $Y$ a la variance $\sigma^2$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $w_t=\frac{t-1}tw_{t-1}+\frac1tY_t$ : c'est la mise à jour d'une moyenne.
+2. $V=(1-\eta)^2V+\eta^2\sigma^2$, donc $V=\frac{\eta\sigma^2}{2-\eta}$.
+3. Avec un pas fixe, l'erreur ne descend jamais sous ce plancher. Avec $\frac1t$, elle tend vers 0.
+
+La moyenne empirique est une descente stochastique. Vous en faites depuis le premier cours.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un neurone logistique et un modèle logit donnent les mêmes probabilités.
+2. Le perceptron modifie ses poids à chaque cas.
+3. Si les classes ne sont pas séparables, le perceptron s'arrête quand même.
+4. La borne de Novikoff dépend du nombre de variables.
+5. La perte d'un neurone logistique peut avoir plusieurs creux de hauteurs différentes.
+6. Un pas trop grand peut faire monter la perte.
+7. La pente calculée sur un cas tiré au hasard est juste en moyenne.
+8. Un neurone peut calculer le « ou exclusif » avec une activation bien choisie et croissante.
+
+**Corrigé.** 1. Vrai, au minimum de la même perte. 2. Faux : seulement en cas d'erreur. 3. Faux : il corrige sans fin. 4. Faux : seulement de $R$ et $\gamma$. 5. Faux : elle est convexe. 6. Vrai. 7. Vrai. 8. Faux : la frontière reste une droite.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Deux cas, avec la constante : $(1\,;1)$ avec $y=1$, et $(1\,;-1)$ avec $y=0$. On part de $w=(0\,;0)$.
+
+1. Calculer la perte moyenne et sa pente. (6 points)
+2. Faire un pas avec $\eta=2$. Calculer la nouvelle perte. (7 points)
+3. Calculer $\beta$. Le pas $\eta=2$ respecte-t-il le théorème ? Quel est le plus grand pas permis ? (7 points)
+
+**Corrigé.** 1. $\ln2=0{,}693$. Pente : $\frac12\big[-0{,}5(1\,;1)+0{,}5(1\,;-1)\big]=(0\,;-0{,}5)$. 2. $w=(0\,;1)$. Les scores sont 1 et $-1$ : perte $\ln(1+e^{-1})=0{,}313$. 3. $\frac1nX^\top X=I$ : $\beta=\frac14$, et le plus grand pas permis est 4. Donc oui.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Démontrer que le perceptron fait au plus $\frac{R^2}{\gamma^2}$ corrections.
+
+**Exercice 2 (6 points).**
+
+1. Établir la pente de l'entropie croisée d'un neurone logistique. (3 points)
+2. Un cas a $x=(1\,;3)$, $y=0$ et $p=0{,}8$. Faire un pas avec $\eta=0{,}1$ à partir de $w=(0{,}2\,;0{,}4)$. (3 points)
+
+**Exercice 3 (6 points).** Une banque reçoit 5 millions de transactions par jour et veut repérer les fraudes, avec 200 variables.
+
+1. Newton, descente ou descente stochastique ? Justifier. (3 points)
+2. Une transaction sur 10 000 est une fraude. Quel piège, et quelle mesure choisir ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-novikoff1].
+
+*Exercice 2.* 1. [Proposition @prp-pente1]. 2. $w-0{,}1\times0{,}8\,(1\,;3)=(0{,}12\,;0{,}16)$. Le score passe de $1{,}4$ à $0{,}6$.
+
+*Exercice 3.* 1. Descente stochastique par paquets : un passage suffit presque, et l'on continue chaque jour avec les nouveaux cas. 2. « Jamais de fraude » a raison dans 99,99 % des cas. On regarde la perte, et la part de fraudes parmi les alertes.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : un neurone à la Bourse {.unnumbered}
+
+Un ami vous dit : « Avec l'intelligence artificielle, on peut prédire la Bourse. » On a l'indice Dow Jones, jour après jour, de 1980 à 2012. On veut prédire si l'indice **monte** demain, avec les variations des cinq derniers jours. On apprend sur les 4 000 premiers jours, et l'on juge sur les suivants.
+
+1. Écrire le neurone. Combien de poids ?
+2. Pourquoi couper dans l'ordre du temps, et non au hasard ?
+3. Quelle est la perte du neurone sur la seconde période ? Et celle d'une machine qui donne toujours la part de hausses du passé ?
+4. Le neurone a-t-il raison plus d'une fois sur deux ? La différence est-elle plus grande que le hasard ?
+5. On entraîne plus longtemps. Que devient la perte apprise ? Et l'autre ?
+6. Un second neurone doit prédire si demain sera **agité** (une variation, en valeur absolue, plus grande que la médiane du passé), avec les tailles des cinq dernières variations. Que constate-t-on ?
+7. Que répondre à l'ami ?
+
+**Corrigé.**
+
+1. $p=\sigma(b+w_1r_{t}+\dots+w_5r_{t-4})$ : six poids.
+2. En mélangeant, on prédirait mardi en connaissant mercredi. C'est la troisième fuite d'*Apprentissage statistique I*, chapitre 3.
+3. $0{,}6930$ dans les deux cas. C'est $\ln2=0{,}6931$, la perte d'une pièce de monnaie, à un dix-millième près.
+4. $51{,}0$ % contre $50{,}8$ % pour « toujours la hausse ». Avec 4 604 jours, l'erreur type est $\frac{0{,}5}{\sqrt{4\,604}}=0{,}7$ point. La différence ne veut rien dire.
+5. Rien ne change. La perte est convexe, et l'on était déjà au minimum. Plus de calcul ne crée pas d'information.
+6. La perte tombe à $0{,}673$, contre $0{,}693$, et l'on a raison $56{,}9$ % du temps, contre 45 %. Les jours agités se suivent. On ne sait pas **où** ira l'indice, mais on sait un peu **combien** il bougera.
+7. « Avec le passé des prix, un neurone ne prédit pas le sens. S'il existait une règle aussi simple, tout le monde l'utiliserait, et elle disparaîtrait. Mais il prédit un peu le risque, et le risque est utile : c'est lui qui fixe les réserves d'une banque. » Un réseau plus grand mérite un essai, contre **ce** témoin.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/dowjones.csv"); r <- 100 * diff(log(d$indice))
+passe <- embed(r, 6); a <- seq_len(nrow(passe)) <= 4000           # colonne 1 : demain
+entrainer <- function(X, y, pas) { w <- rep(0, ncol(X))
+  for (t in 1:pas) w <- w + 1 * drop(crossprod(X, y - plogis(drop(X %*% w)))) / nrow(X)
+  w }
+perte <- function(p, y) -mean(ifelse(y == 1, log(p), log(1 - p)))
+essai <- function(nom, X, y) {
+  Z <- cbind(1, scale(X, colMeans(X[a, ]), apply(X[a, ], 2, sd)))
+  for (pas in c(20, 2000)) { w <- entrainer(Z[a, ], y[a], pas); p <- plogis(drop(Z %*% w))
+    cat(sprintf("%-8s %4d pas : perte apprise %.4f, nouvelle %.4f, reussite %.1f %%\n",
+      nom, pas, perte(p[a], y[a]), perte(p[!a], y[!a]),
+      100 * mean((p[!a] > 0.5) == y[!a]))) }
+  cat(sprintf("%-8s constante : perte nouvelle %.4f, reussite %.1f %%\n", nom,
+    perte(rep(mean(y[a]), sum(!a)), y[!a]), 100 * mean((mean(y[a]) > 0.5) == y[!a]))) }
+essai("hausse", passe[, -1], as.integer(passe[, 1] > 0))
+seuil <- median(abs(passe[a, 1]))
+essai("agitee", abs(passe[, -1]), as.integer(abs(passe[, 1]) > seuil))
+cat("jours nouveaux :", sum(!a), "\n")
+#> hausse     20 pas : perte apprise 0.6924, nouvelle 0.6930, reussite 51.0 %
+#> hausse   2000 pas : perte apprise 0.6924, nouvelle 0.6930, reussite 50.9 %
+#> hausse   constante : perte nouvelle 0.6930, reussite 50.8 %
+#> agitee     20 pas : perte apprise 0.6856, nouvelle 0.6728, reussite 56.9 %
+#> agitee   2000 pas : perte apprise 0.6856, nouvelle 0.6728, reussite 56.8 %
+#> agitee   constante : perte nouvelle 0.6931, reussite 45.0 %
+#> jours nouveaux : 4604
+```
