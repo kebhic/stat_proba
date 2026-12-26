@@ -1,0 +1,1006 @@
+# Analyse de sensibilité {#sec-sensibilite}
+
+Londres, 1956. Richard Doll et Austin Bradford Hill suivent les médecins britanniques depuis plus de quatre ans. Ils comptent les morts par cancer du poumon. Chez les non-fumeurs, 7 pour 100 000 chaque année. Chez les gros fumeurs, 166 [@burney1959]. L'affaire semble entendue.
+
+::: {#fig-doll8}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,ybar,width=.8\linewidth,height=58mm,bar width=13mm,xmin=.4,xmax=4.6,ymin=0,ymax=190,xtick={1,2,3,4},xticklabels={{non-fumeurs},{petits fumeurs},{fumeurs moyens},{gros fumeurs}},ytick={0,50,100,150},ylabel={morts pour 100 000, par an},nodes near coords,every node near coord/.append style={font=\small,encre}]
+\addplot[fill=bleu,draw=none]coordinates{(1,7)(2,47)(3,86)(4,166)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Morts par cancer du poumon chez les médecins britanniques, selon la quantité fumée. Taux corrigés de l'âge.
+:::
+
+Elle ne l'est pas. Un homme proteste, et c'est l'un des plus grands statisticiens du siècle. Ronald Fisher rappelle que personne n'a tiré au sort qui fumera. Il propose une autre histoire : un **gène** donnerait à la fois l'envie de fumer et le cancer [@fisher1958tabac]. Les vrais jumeaux ont d'ailleurs des habitudes plus proches que les faux. Alors la cigarette serait innocente.
+
+Que répondre ? On ne peut pas contrôler un gène que l'on ne connaît pas. Les sept chapitres précédents se terminent tous ainsi : « à condition qu'il n'y ait rien de caché ». Et il y a toujours quelque chose de caché.
+
+En 1959, Jerome Cornfield change la question. Il ne demande plus *y a-t-il* une cause cachée. Il demande **de quelle taille** elle devrait être. Ce dernier chapitre apprend à répondre.
+
+::: {#fig-carte8}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le risque}\\l'écran de Cornfield};
+\node[b](s) at (0,0){\textbf{Les paires}\\une pièce truquée};
+\node[b](r) at (5,0){\textbf{La régression}\\la variable oubliée};
+\node[b](m) at (5,-2.2){\textbf{Sans hypothèse}\\le pire des cas};
+\node[b](p) at (0,-2.2){\textbf{Le témoin}\\un effet impossible};
+\node[b](t) at (-5,-2.2){\textbf{Décider}\\grand, mais plausible ?};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Mesurer la taille de ce que l'on ne voit pas.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="combien faudrait-il se tromper ?"}
+**1958.** Fisher défend l'hypothèse du gène dans la revue *Nature* [@fisher1958tabac]. La même année, Hammond et Horn publient le suivi de 187 783 Américains [@hammond1958].
+
+**1959.** Cornfield et cinq collègues répondent : une cause cachée devrait être au moins neuf fois plus fréquente chez les fumeurs [@cornfield1959].
+
+**1987.** Paul Rosenbaum étend l'idée aux paires et aux tests [@rosenbaum1987].
+
+**1990.** Charles Manski demande ce que disent les données **sans aucune** hypothèse [@manski1990].
+
+**2012.** On connaît maintenant un gène du genre de celui de Fisher. On mesure sa force [@vanderweele2012].
+
+**2017.** Tyler VanderWeele et Peng Ding résument tout en un nombre, la « E-valeur » [@vanderweele2017].
+
+**2020.** Carlos Cinelli et Chad Hazlett font de même pour la régression [@cinelli2020].
+:::
+
+```{=latex}
+\begin{portrait}{l'historien qui comptait}{JC}{\textbf{Jerome Cornfield}\\1912--1979\\[3pt]Washington, Bethesda,\\Pittsburgh}\tcblower
+```
+
+Jerome Cornfield a un diplôme d'histoire. En 1935, il entre comme statisticien au bureau américain des statistiques du travail. Il y révise l'indice des prix, dessine des sondages, et aide à introduire dans l'administration l'analyse entrées-sorties, chère aux économistes. Puis, en 1947, il passe à la santé publique.
+
+Là, il montre comment tirer un risque relatif d'une enquête qui part des malades, ce qui n'allait pas de soi. Les épidémiologistes s'en servent toujours. Ses élèves se rappellent un maître patient et très drôle. Et un fumeur de pipe [@asa2020] : le défenseur des chiffres contre la cigarette n'était pas un ennemi du tabac.
+
+**Dans ce chapitre.** Son inégalité, section [-@sec-ecran8].
+
+```{=latex}
+\end{portrait}
+```
+
+## L'écran de Cornfield {#sec-ecran8}
+
+Soit $D=1$ pour un fumeur, $Y=1$ pour un malade. On observe un **risque relatif**
+$$R=\frac{P(Y=1\mid D=1)}{P(Y=1\mid D=0)}.$$
+
+::: {#def-deux8}
+## Les deux forces d'une cause cachée
+
+Soit $U$ une cause cachée, présente ($U=1$) ou absente ($U=0$).
+
+- Sa force sur le **traitement** est $\beta=\dfrac{P(U=1\mid D=1)}{P(U=1\mid D=0)}$ : combien de fois elle est plus fréquente chez les traités.
+- Sa force sur le **résultat** est $\gamma=\dfrac{P(Y=1\mid U=1)}{P(Y=1\mid U=0)}$ : par combien elle multiplie le risque.
+:::
+
+On suppose $\beta>1$ et $\gamma>1$. Imaginons que le tabac ne fasse **rien**. Alors tout le risque relatif observé vient de $U$. Jusqu'où peut-il monter ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-ecran8}
+## Ce qu'une cause cachée peut fabriquer
+
+Si le traitement n'a aucun effet, et si $U$ est la seule cause cachée, alors
+$$R\le\frac{\beta\gamma}{\beta+\gamma-1}.$$
+En particulier, $R<\beta$ et $R<\gamma$ : c'est l'inégalité de Cornfield.
+:::
+
+::: {.proof}
+Soit $r$ le risque quand $U=0$, et $p_1$, $p_0$ les fréquences de $U$ chez les traités et les autres, avec $p_0=p_1/\beta$. Sans effet du traitement, le risque des traités est $r(1-p_1)+r\gamma p_1=r\big(1+(\gamma-1)p_1\big)$. De même pour les autres. Donc
+$$R=\frac{1+(\gamma-1)p_1}{1+(\gamma-1)p_1/\beta}.$$
+Cette fraction augmente avec $p_1$, car $\beta>1$. Son maximum est en $p_1=1$ :
+$$\frac{\gamma}{1+(\gamma-1)/\beta}=\frac{\beta\gamma}{\beta+\gamma-1}.$$
+Enfin $\frac{\beta\gamma}{\beta+\gamma-1}<\beta$, puisque $\gamma<\beta+\gamma-1$. Même calcul pour $\gamma$.
+:::
+
+Le résultat reste vrai si $U$ prend plus de deux valeurs, ou s'il y a plusieurs causes cachées [@ding2016] (*admis*).
+
+Relisez la fin du théorème. Pour fabriquer un risque multiplié par 9, il faut une cause **au moins 9 fois** plus fréquente chez les fumeurs, **et** qui multiplie le risque par **plus de 9**. Un petit défaut caché ne peut pas produire un grand effet apparent.
+
+::: {#prp-evaleur8}
+## La E-valeur
+
+Si les deux forces sont égales, il faut qu'elles atteignent
+$$E=R+\sqrt{R(R-1)}$$
+pour fabriquer à elles seules un risque relatif $R>1$.
+:::
+
+::: {.proof}
+On pose $\beta=\gamma=E$. L'égalité $\frac{E^2}{2E-1}=R$ donne $E^2-2RE+R=0$, dont la racine supérieure à 1 est $R+\sqrt{R^2-R}$.
+:::
+
+*À la main.* Chez Hammond et Horn, 397 fumeurs sur 78 954 meurent d'un cancer du poumon, contre 51 non-fumeurs sur 108 829.
+
+1. Les risques sont $\frac{397}{78\,954}=5{,}03$ et $\frac{51}{108\,829}=0{,}469$ pour mille. Donc $R=10{,}73$.
+2. $E=10{,}73+\sqrt{10{,}73\times9{,}73}=10{,}73+10{,}22=20{,}9$.
+
+Le gène de Fisher devrait donc être 21 fois plus fréquent chez les fumeurs, et multiplier le cancer par 21.
+
+::: {#fig-ecran8}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=66mm,xmin=0,xmax=62,ymin=0,ymax=62,xtick={0,10.73,20.9,40,60},xticklabels={0,{10,7},{20,9},40,60},ytick={0,10.73,20.9,40,60},yticklabels={0,{10,7},{20,9},40,60},xlabel={$\beta$ : force sur le tabac},ylabel={$\gamma$ : force sur le cancer}]
+\addplot[draw=none,fill=peche,domain=12.77:62,samples=80]{10.73*(x-1)/(x-10.73)}|-(axis cs:12.77,62)--cycle;
+\addplot[orangef,line width=1.4pt,domain=12.77:62,samples=80]{10.73*(x-1)/(x-10.73)};
+\draw[encre,dashed,line width=.6pt](axis cs:10.73,0)--(axis cs:10.73,62);
+\draw[encre,dashed,line width=.6pt](axis cs:0,10.73)--(axis cs:62,10.73);
+\fill[bleu](axis cs:20.95,20.95)circle[radius=2.8pt];
+\node[font=\small,anchor=south west]at(axis cs:21.5,21){E-valeur};
+\fill[encre](axis cs:1.3,1.3)circle[radius=2.8pt];
+\node[font=\small,anchor=south west,fill=white,inner sep=1.5pt]at(axis cs:2,2.4){le gène connu};
+\node[font=\small,align=center]at(axis cs:44,40){causes capables\\de tout expliquer};
+\end{axis}
+\end{tikzpicture}
+```
+
+Quelles causes cachées pourraient fabriquer un risque relatif de 10,73 ? Seulement celles de la zone colorée. En bas à gauche, le gène trouvé un demi-siècle plus tard.
+:::
+
+Fisher avait-il tort de penser à un gène ? Non. En 2008, plusieurs équipes en trouvent un, sur le chromosome 15, lié à la fois à la dépendance à la nicotine et au cancer du poumon. Mais chaque copie multiplie la cote du cancer par $1{,}3$ environ, et son lien avec le nombre de cigarettes est faible [@vanderweele2012]. Il y avait bien une cause cachée. Elle était **trop petite**.
+
+Le calcul se fait en quatre lignes. On l'applique aussi à la borne basse de l'intervalle, car elle est plus prudente.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```r
+malades <- c(fumeurs = 397, autres = 51); total <- c(78954, 108829)
+risque <- malades / total; R <- unname(risque[1] / risque[2])
+e <- sqrt(sum(1 / malades - 1 / total))                  # erreur de log(R)
+bornes <- R * exp(c(bas = -1.96, haut = 1.96) * e)
+E <- function(R) { R <- ifelse(R < 1, 1 / R, R); R + sqrt(R * (R - 1)) }
+round(1e5 * risque, 1)
+round(c(R = R, bornes, E = E(R), E_bas = E(unname(bornes[1]))), 2)
+ecran <- function(b, g) b * g / (b + g - 1)              # maximum fabrique
+f <- c(1.3, 2, 5, 10, 21)
+round(outer(setNames(f, f), setNames(f, f), ecran), 2)
+#> fumeurs  autres
+#>   502.8    46.9
+#>     R   bas  haut     E E_bas
+#> 10.73  8.02 14.36 20.95 15.52
+#>      1.3    2    5   10    21
+#> 1.3 1.06 1.13 1.23 1.26  1.28
+#> 2   1.13 1.33 1.67 1.82  1.91
+#> 5   1.23 1.67 2.78 3.57  4.20
+#> 10  1.26 1.82 3.57 5.26  7.00
+#> 21  1.28 1.91 4.20 7.00 10.76
+```
+
+Lisez le tableau. Deux forces de 2 fabriquent au plus un risque de $1{,}33$. Deux forces de 5, au plus $2{,}78$. L'écran est **mince** : une cause cachée ordinaire explique un petit effet, jamais un grand.
+
+## Des paires et une pièce truquée {#sec-paires8}
+
+Beaucoup d'études comparent des **paires**. Chaque traité a son jumeau, qui lui ressemble en tout ce que l'on a mesuré. S'il n'y a rien de caché, lequel des deux est traité ? C'est pile ou face. Et si quelque chose est caché, la pièce est **truquée**.
+
+::: {#def-gamma8}
+## La force du trucage
+
+On dit que le biais caché est **au plus $\Gamma$** si, dans chaque paire, la probabilité que ce soit l'un plutôt que l'autre qui soit traité est comprise entre
+$$\frac1{1+\Gamma}\quad\text{et}\quad\frac\Gamma{1+\Gamma}.$$
+:::
+
+Avec $\Gamma=1$, la pièce est juste. Avec $\Gamma=2$, une personne peut avoir **deux fois** plus de chances d'être traitée que son jumeau, à cause d'une chose que l'on n'a pas vue.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-rosenbaum8}
+## La pire valeur p
+
+On observe $n$ paires sans égalité, dont $s$ où le traité a le résultat le plus grand. Si le traitement n'a aucun effet, et si le biais caché est au plus $\Gamma$, alors
+$$P(S\ge s)\le P\big(B\ge s\big),\qquad B\sim\mathcal B\Big(n,\frac\Gamma{1+\Gamma}\Big).$$
+:::
+
+::: {.proof}
+Sans effet, les deux résultats d'une paire sont fixés : ils auraient été les mêmes, quel que soit le traité. Le traité est donc « le plus grand » avec une probabilité $\pi_i\le\frac\Gamma{1+\Gamma}$, indépendamment d'une paire à l'autre. Tirons $V_i$ uniforme sur $[0,1]$. Alors $S$ a la loi de $\sum\mathbf 1(V_i\le\pi_i)$, qui ne dépasse jamais $\sum\mathbf 1\big(V_i\le\frac\Gamma{1+\Gamma}\big)$, de loi $\mathcal B\big(n,\frac\Gamma{1+\Gamma}\big)$.
+:::
+
+On augmente $\Gamma$ jusqu'à ce que la conclusion tombe. Le $\Gamma$ où la pire valeur p atteint $0{,}05$ mesure la **solidité** de l'étude.
+
+Voici un exemple devenu classique. Oklahoma, 1978. Des ouvriers fabriquent des batteries, au milieu du plomb. En rapportent-ils à la maison, sur leurs vêtements ? On mesure le plomb dans le sang de 33 de leurs enfants. À chacun, on associe un enfant du même âge et du même quartier [@morton1982]. La médiane est de 34 chez les premiers et de 16 chez les seconds.
+
+*À la main.* L'enfant d'ouvrier a plus de plomb dans 28 paires, moins dans 4, autant dans une. Avec $\Gamma=2$, on compare 28 succès sur 32 à une pièce qui tombe du bon côté deux fois sur trois. On attend $21{,}3$ succès, avec un écart type $\sqrt{32\times\frac23\times\frac13}=2{,}67$. On est à $2{,}5$ écarts types : la conclusion tient.
+
+Le test des signes oublie la **taille** des écarts. Le test de Wilcoxon (*Statistique inférentielle II*) additionne les rangs des écarts positifs. La même idée s'applique : au pire, chaque rang $q_i$ est gagné avec la probabilité $k=\frac\Gamma{1+\Gamma}$. La somme a pour moyenne $k\sum q_i$ et pour variance $k(1-k)\sum q_i^2$.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+p <- read.csv("donnees/plomb.csv")
+d <- p$expose - p$temoin
+print(c(plus = sum(d > 0), moins = sum(d < 0), egal = sum(d == 0)))
+q <- rank(abs(d)); q[d == 0] <- 0; W <- sum(q[d > 0])
+pire <- function(G) { k <- G / (1 + G); n <- sum(d != 0)
+  c(signes = pbinom(sum(d > 0) - 1, n, k, lower.tail = FALSE),
+    wilcoxon = pnorm((W - k * sum(q)) / sqrt(k * (1 - k) * sum(q^2)), lower.tail = FALSE)) }
+G <- c(1, 2, 3, 4, 5, 6)
+round(sapply(setNames(G, G), pire), 4)
+limite <- function(t) uniroot(function(G) pire(G)[t] - 0.05, c(1, 20))$root
+round(c(signes = limite("signes"), wilcoxon = limite("wilcoxon")), 2)
+#>  plus moins  egal
+#>    28     4     1
+#>          1      2      3      4      5      6
+#> signes   0 0.0070 0.0698 0.2044 0.3641 0.5103
+#> wilcoxon 0 0.0018 0.0136 0.0388 0.0740 0.1150
+#>   signes wilcoxon
+#>     2.79     4.34
+```
+
+Pour effacer la conclusion, il faudrait une cause cachée qui multiplie par plus de $4{,}3$ les chances d'être « enfant d'ouvrier », entre deux enfants du même âge et du même quartier, **et** qui prédise presque parfaitement le plomb. C'est difficile à imaginer. Les valeurs de Wilcoxon sont exactement celles que publie Rosenbaum.
+
+Remarquez aussi que le choix du test compte. Les mêmes 33 paires résistent jusqu'à $2{,}8$ avec les signes, et jusqu'à $4{,}3$ avec les rangs. Le second utilise le fait que les écarts positifs sont **grands**.
+
+## La variable oubliée {#sec-regression8}
+
+En économétrie, on ajuste une régression. Une variable cachée $Z$ manque. On connaît la formule du biais depuis *Régression linéaire*. Mais elle contient deux coefficients dont on ne sait rien, et qui dépendent de l'unité de $Z$. Une variable cachée n'a pas d'unité. On l'écrit donc autrement.
+
+::: {#def-partiel8}
+## $R^2$ partiel
+
+Le $R^2$ partiel de $Z$ avec $Y$, à $D$ et $X$ donnés, est la part de ce qui **reste** à expliquer dans $Y$, une fois $D$ et $X$ utilisés, que $Z$ explique. On le note $R^2_Y$. On note de même $R^2_D$ celui de $Z$ avec $D$, à $X$ donné.
+:::
+
+Les deux sont entre 0 et 1, sans unité.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-ovb8}
+## Le biais, sans unités
+
+Soit $\hat\tau$ le coefficient de $D$ sans $Z$, $\widehat{\mathrm{se}}$ son erreur type, $\nu$ ses degrés de liberté, et $\hat\tau_Z$ le coefficient que l'on aurait trouvé avec $Z$. Alors
+$$|\hat\tau-\hat\tau_Z|=\widehat{\mathrm{se}}\;\sqrt\nu\;\sqrt{\frac{R^2_Y\,R^2_D}{1-R^2_D}}.$$
+:::
+
+::: {.proof}
+Notons $\tilde D$, $\tilde Z$ les résidus de $D$ et $Z$ sur $X$. Puis $Y^\perp$ et $Z^\perp$ ceux de $Y$ et $Z$ sur $D$ **et** $X$. La formule de la variable oubliée donne $\hat\tau-\hat\tau_Z=\hat\gamma\hat\delta$, où, par le théorème de Frisch, Waugh et Lovell,
+$$|\hat\gamma|=\sqrt{R^2_Y}\,\frac{\lVert Y^\perp\rVert}{\lVert Z^\perp\rVert},\qquad|\hat\delta|=\sqrt{R^2_D}\,\frac{\lVert\tilde Z\rVert}{\lVert\tilde D\rVert}.$$
+Or $\lVert Z^\perp\rVert=\lVert\tilde Z\rVert\sqrt{1-R^2_D}$, et $\widehat{\mathrm{se}}=\frac{\lVert Y^\perp\rVert}{\sqrt\nu\,\lVert\tilde D\rVert}$. On multiplie.
+:::
+
+Tout est connu, sauf deux nombres entre 0 et 1. Il ne faut même pas les données : un tableau d'article suffit.
+
+::: {#prp-rv8}
+## Valeur de robustesse
+
+Posons $f=|t|/\sqrt\nu$, où $t=\hat\tau/\widehat{\mathrm{se}}$. Une variable cachée dont les deux $R^2$ partiels sont égaux annule $\hat\tau$ s'ils valent
+$$\mathrm{RV}=\tfrac12\Big(\sqrt{f^4+4f^2}-f^2\Big).$$
+Si les deux sont plus petits que $\mathrm{RV}$, elle ne peut pas l'annuler.
+:::
+
+::: {.proof}
+Le biais vaut $|\hat\tau|$ si $\frac{R^2_YR^2_D}{1-R^2_D}=f^2$. Avec $R^2_Y=R^2_D=r$, on a $r^2+f^2r-f^2=0$, dont la racine positive est RV. Le biais augmente avec chacun des deux $R^2$, d'où la seconde phrase.
+:::
+
+*À la main.* Arrêter de fumer fait-il grossir ? Une régression sur 1 566 personnes donne $+3{,}34$ kg, avec $t=7{,}66$ et $\nu=1554$. Alors $f=\frac{7{,}66}{\sqrt{1554}}=0{,}194$, $f^2=0{,}0378$, et
+$$\mathrm{RV}=\tfrac12\big(\sqrt{0{,}00143+0{,}1510}-0{,}0378\big)=0{,}176.$$
+Une cause cachée devrait expliquer 18 % de ce qui reste de l'arrêt **et** 18 % de ce qui reste du poids.
+
+Est-ce beaucoup ? Un nombre seul ne le dit pas. On le compare à ce que l'on a **vu**. L'âge, le poids de départ, le sexe : que faisaient-ils ? On imagine une variable cachée 1, 2 ou 3 fois plus forte que la plus forte des variables observées. Une formule de Cinelli et Hazlett donne alors les deux $R^2$ (*admis*).
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/tabac.csv"); d$prise <- d$poids82 - d$poids71
+d <- d[!is.na(d$prise), ]
+X <- "femme + age + noir + etudes + sport + activite + cigarettes + annees + poids71"
+my <- lm(as.formula(paste("prise ~ arret + I(age^2) +", X)), d)
+md <- lm(as.formula(paste("arret ~ I(age^2) +", X)), d)
+s <- unname(coef(summary(my))["arret", ]); nu <- my$df.residual
+rv <- function(f) (sqrt(f^4 + 4 * f^2) - f^2) / 2
+f <- abs(s[3]) / sqrt(nu)
+print(round(c(effet = s[[1]], erreur = s[[2]], t = s[[3]], RV = rv(f),
+        RV_5pc = rv(f - qt(0.975, nu - 1) / sqrt(nu - 1))), 3))
+r2 <- function(m, v) 1 - deviance(m) / deviance(update(m, paste(". ~ . -", v)))
+repere <- function(v, k) {              # cachee, k fois plus forte que v
+  a <- r2(md, v); b <- r2(my, v)
+  D <- k * a / (1 - a); h <- k * a^2 / ((1 - k * a) * (1 - a))
+  Y <- min(1, (sqrt(k) + sqrt(h))^2 / (1 - h) * b / (1 - b))
+  c(k = k, R2_D = D, R2_Y = Y, reste = s[[1]] - s[[2]] * sqrt(nu * Y * D / (1 - D)))
+}
+v <- c(age = "age - I(age^2)", femme = "femme", tabac = "cigarettes - annees",
+       poids = "poids71", origine = "noir")
+round(t(sapply(v, repere, k = 1)), 3)
+round(t(sapply(1:4, function(k) repere(v["age"], k))), 3)
+#>  effet erreur      t     RV RV_5pc
+#>  3.341  0.436  7.658  0.176  0.134
+#>         k  R2_D  R2_Y reste
+#> age     1 0.015 0.052 2.850
+#> femme   1 0.009 0.008 3.199
+#> tabac   1 0.023 0.001 3.244
+#> poids   1 0.001 0.040 3.228
+#> origine 1 0.010 0.000 3.307
+#>      k  R2_D  R2_Y reste
+#> [1,] 1 0.015 0.052 2.850
+#> [2,] 2 0.031 0.104 2.350
+#> [3,] 3 0.046 0.156 1.842
+#> [4,] 4 0.062 0.208 1.326
+```
+
+::: {#fig-contour8}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=62mm,xmin=0,xmax=.4,ymin=0,ymax=.4,xtick={0,.1,.176,.3,.4},xticklabels={0,{0,1},{0,18},{0,3},{0,4}},ytick={0,.1,.176,.3,.4},yticklabels={0,{0,1},{0,18},{0,3},{0,4}},xlabel={$R^2_D$ : part de l'arrêt expliquée},ylabel={$R^2_Y$ : part du poids}]
+\addplot[draw=none,fill=peche,domain=.0863:.4,samples=80]{.0378*(1-x)/x}|-(axis cs:.0863,.4)--cycle;
+\addplot[orangef,line width=1.4pt,domain=.0863:.4,samples=80]{.0378*(1-x)/x};
+\fill[bleu](axis cs:.176,.176)circle[radius=2.8pt];
+\node[font=\small,anchor=south west]at(axis cs:.182,.182){valeur de robustesse};
+\fill[encre](axis cs:0.015,0.052)circle[radius=2.2pt];
+\fill[encre](axis cs:0.009,0.008)circle[radius=2.2pt];
+\fill[encre](axis cs:0.023,0.001)circle[radius=2.2pt];
+\fill[encre](axis cs:0.001,0.04)circle[radius=2.2pt];
+\fill[encre](axis cs:0.01,0.0005)circle[radius=2.2pt];
+\node[font=\small,anchor=west]at(axis cs:.019,.06){âge};\node[font=\small,anchor=west]at(axis cs:.028,.012){tabac};
+\node[font=\small,align=center]at(axis cs:.32,.31){l'effet s'annule,\\ou change de signe};
+\end{axis}
+\end{tikzpicture}
+```
+
+Quelle variable cachée annulerait la prise de poids ? Les points noirs sont les variables observées. Elles sont toutes loin de la frontière.
+:::
+
+La plus menaçante des variables observées est l'âge. Une cause cachée aussi forte que lui ramènerait l'effet de $3{,}3$ à $2{,}9$ kg. Quatre fois plus forte, à $1{,}3$ kg. Pour effacer la prise de poids, il faut donc une chose qui pèse bien plus que l'âge, qui agit sur l'arrêt et sur le poids, et que personne n'a remarquée. L'effet paraît solide. Sa **taille** exacte l'est moins.
+
+Notez la seconde valeur, $0{,}134$. C'est la force qui suffit pour que l'intervalle touche 0. Elle est toujours plus petite, et plus prudente.
+
+::: {.attention titre="plus de données ne guérit pas"}
+Un grand fichier réduit l'erreur type, et l'intervalle devient minuscule. Mais le **biais** ne bouge pas. Dans la formule du théorème, $\widehat{\mathrm{se}}\sqrt\nu$ ne dépend presque pas de $n$. Avec dix millions d'observations, on est simplement très sûr d'une réponse fausse. La valeur de robustesse, elle, ne s'améliore pas avec la taille du fichier. Regardez-la surtout quand $t$ est impressionnant.
+:::
+
+Vérifions-le. Dans un monde inventé, le traitement n'a **aucun** effet, et une cause cachée explique 5 % de chaque côté. On vérifie aussi l'écran de Cornfield sur un million de mondes tirés au hasard.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(8)
+
+m = 1_000_000                                    # mondes sans effet du traitement
+p1, p0 = rng.random(m), rng.random(m)
+p1, p0 = np.maximum(p1, p0), np.minimum(p1, p0)  # U plus frequente chez les traites
+g = np.exp(rng.uniform(0, 4, m)); b = p1 / p0
+R = (1 + (g - 1) * p1) / (1 + (g - 1) * p0)
+ecran = b * g / (b + g - 1)
+print("ecran depasse :", int(np.sum(R > ecran * (1 + 1e-12))), "fois sur", m)
+print("plus proche approche :", round(float((R / ecran).max()), 4))
+
+a = np.sqrt(0.05 / 0.95)                         # U explique 5 % de D et 5 % de Y
+print("      n   coefficient   erreur   conclut a tort")
+for n in (100, 1000, 10000, 100000):
+    faux, tau, err = 0, [], []
+    essais = 200 if n == 100000 else 1000
+    for _ in range(essais):
+        u = rng.normal(size=n); d = a * u + rng.normal(size=n)
+        y = a * u + rng.normal(size=n)
+        d -= d.mean(); y -= y.mean(); t = d @ y / (d @ d)
+        s = np.sqrt(np.sum((y - t * d)**2) / (n - 2) / (d @ d))
+        faux += abs(t) > 1.96 * s; tau.append(t); err.append(s)
+    print(f"{n:7d} {np.mean(tau):10.3f} {np.mean(err):10.4f} {faux / essais:12.2f}")
+#> ecran depasse : 0 fois sur 1000000
+#> plus proche approche : 1.0
+#>       n   coefficient   erreur   conclut a tort
+#>     100      0.056     0.1013         0.08
+#>    1000      0.052     0.0316         0.39
+#>   10000      0.050     0.0100         1.00
+#>  100000      0.050     0.0032         1.00
+```
+
+Sur un million de mondes sans effet, l'écran n'est jamais dépassé, et il est parfois atteint : la borne est la meilleure possible.
+
+La seconde partie est plus inquiétante. Le coefficient vaut toujours $0{,}05$, alors que l'effet est nul. Avec 100 personnes, on se trompe 8 fois sur 100, à peine plus que prévu. Avec 10 000, on se trompe **toujours**. Le grand fichier n'a pas créé l'erreur. Il l'a rendue certaine.
+
+## Sans aucune hypothèse {#sec-bornes8}
+
+On peut aller au bout de l'honnêteté. Que disent les données si l'on ne suppose **rien** sur ce qui est caché ?
+
+Le résultat $Y$ est compris entre $a$ et $b$ : entre 0 et 1 pour une probabilité. Pour les traités, on connaît $Y(1)$, et pas $Y(0)$. Alors on met le pire, puis le meilleur.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-manski8}
+## Bornes de Manski
+
+Soit $\pi=P(D=1)$, $m_1=\mathbb E(Y\mid D=1)$ et $m_0=\mathbb E(Y\mid D=0)$. Si $a\le Y\le b$, l'effet moyen est compris entre
+$$\pi(m_1-b)+(1-\pi)(a-m_0)\quad\text{et}\quad\pi(m_1-a)+(1-\pi)(b-m_0).$$
+La distance entre ces bornes est **toujours** $b-a$.
+:::
+
+::: {.proof}
+$\mathrm{ATE}=\pi\big(m_1-\mathbb E(Y(0)\mid D=1)\big)+(1-\pi)\big(\mathbb E(Y(1)\mid D=0)-m_0\big)$. Les deux moyennes inconnues sont entre $a$ et $b$, et toutes les valeurs sont possibles. On prend les extrêmes. La différence des bornes est $\pi(b-a)+(1-\pi)(b-a)=b-a$.
+:::
+
+*À la main.* Prendre au moins 5 kg : c'est arrivé à $43{,}9$ % de ceux qui ont arrêté (403 personnes) et à $30{,}4$ % des autres (1 163). Ici $\pi=0{,}257$, $a=0$, $b=1$.
+
+- Borne basse : $0{,}257\times(0{,}439-1)+0{,}743\times(0-0{,}304)=-0{,}370$.
+- Borne haute : $0{,}257\times0{,}439+0{,}743\times(1-0{,}304)=+0{,}630$.
+
+L'effet est entre $-37$ et $+63$ points. L'intervalle a pour largeur 1, et il contient toujours 0. Les données seules **ne donnent jamais le signe** d'un effet.
+
+C'est décevant, et c'est très utile. On voit ce qui vient des données, et ce qui vient des hypothèses. On peut ensuite en ajouter une, et regarder ce qu'elle rapporte. Si l'on admet que l'arrêt du tabac ne fait maigrir **personne**, la borne basse devient 0 : l'effet est entre 0 et $+63$. Une hypothèse de plus, et l'on resserre encore. Chacun voit le prix de chaque pas.
+
+## Le témoin négatif {#sec-temoin8}
+
+Dernière idée, la plus simple. On cherche un effet **là où il ne peut pas y en avoir**. Si l'on en trouve un, c'est que quelque chose est caché.
+
+::: {#def-negatif8}
+## Témoin négatif
+
+Un résultat $W$ est un **témoin négatif** si le traitement ne peut pas agir sur $W$, mais que les causes cachées que l'on craint agissent sur $W$ comme sur $Y$ [@lipsitch2010].
+:::
+
+On en a déjà rencontré. Au chapitre 4, on a cherché l'effet de la formation sur des hommes qui ne l'avaient pas reçue. Au chapitre 6, un effet **avant** la loi. Au chapitre 7, un saut de l'âge au seuil.
+
+Autre exemple : un médicament du cœur semble « protéger » aussi des accidents de la route. Il est surtout pris par des gens prudents. Le témoin ne corrige rien, mais il sonne l'alarme.
+
+Son silence, en revanche, rassure peu. Il ne dit quelque chose que si la cause redoutée agirait vraiment sur $W$.
+
+Essayons sur le tabac. Ces gens ont arrêté de fumer après 1971. Peuvent-ils avoir changé ainsi leur poids **de** 1971 ? Non. On refait donc la régression avec le poids de **départ** comme résultat.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/tabac.csv"); d$prise <- d$poids82 - d$poids71
+d <- d[!is.na(d$prise), ]
+X <- "femme + age + I(age^2) + noir + etudes + sport + activite + cigarettes + annees"
+effet <- function(y, reste = "") round(coef(summary(lm(as.formula(
+  paste(y, "~ arret +", X, reste)), d)))["arret", c(1, 2, 3)], 2)
+rbind(prise_de_poids = effet("prise", "+ poids71"), poids_de_1971 = effet("poids71"))
+m <- tapply(d$prise >= 5, d$arret, mean); p <- mean(d$arret)       # bornes de Manski
+round(c(ecart = m[[2]] - m[[1]], basse = p * (m[[2]] - 1) - (1 - p) * m[[1]],
+        haute = p * m[[2]] + (1 - p) * (1 - m[[1]])), 3)
+#>                Estimate Std. Error t value
+#> prise_de_poids     3.34       0.44    7.66
+#> poids_de_1971      1.06       0.82    1.30
+#>  ecart  basse  haute
+#>  0.135 -0.370  0.630
+```
+
+Le témoin est presque silencieux : $1{,}06$ kg, pour une erreur de $0{,}82$. On ne voit pas de différence nette avant l'arrêt. Presque, seulement : un écart de $2{,}5$ kg resterait dans l'intervalle. Et le témoin ignore ce qui aurait pu changer **après** 1971, comme une maladie qui fait à la fois arrêter de fumer et maigrir.
+
+## Décider {#sec-decider8}
+
+L'analyse de sensibilité ne dit jamais « c'est vrai ». Elle remplace une question sans réponse par une question que l'on peut **discuter**.
+
+- Avant : « y a-t-il une cause cachée ? » Oui, toujours.
+- Après : « connaissez-vous une cause **au moins aussi forte** que ceci ? » À vous de la nommer.
+
+La charge de la preuve change de camp. Celui qui doute doit proposer quelque chose de précis. Fisher a proposé un gène. Cornfield a calculé la taille que ce gène devrait avoir. Et l'on a pu, plus tard, aller voir.
+
+::: {.attention titre="un grand nombre n'est pas une preuve"}
+Une E-valeur de 3 semble rassurante. Elle ne l'est pas si une cause de force 3 est **banale** dans le domaine. L'âge multiplie souvent un risque de maladie par bien plus que 3 ! S'il n'a pas été contrôlé, une E-valeur de 10 ne vaut rien. Comparez toujours aux variables connues. Et rappelez-vous qu'une E-valeur ne parle que de causes cachées. Elle ignore les erreurs de mesure, les données perdues, et les chercheurs qui ne publient que ce qui leur plaît.
+:::
+
+::: {.application titre="la taille de l'invisible"}
+**En intelligence artificielle.** Une banque entraîne un modèle sur les clients qu'elle a **acceptés**. Le conseiller, lui, avait vu le client : son allure, son récit. Rien de cela n'est dans le fichier. Avant d'utiliser le modèle pour décider, on demande : de quelle force devrait être ce que le conseiller savait, pour que le modèle se trompe de décision ? C'est un calcul de ce chapitre.
+
+**En économétrie.** La valeur de robustesse se calcule avec $t$ et $\nu$ : on peut donc la calculer pour les **articles des autres**, à partir de leurs tableaux. Un bon rapport donne le coefficient, l'erreur, la RV, et un repère tiré d'une variable observée.
+
+**En Algérie.** On compare les entreprises qui ont reçu un crédit aidé à celles qui n'en ont pas eu. Elles réussissent mieux. Mais ceux qui demandent un crédit sont plus décidés, et mieux entourés. On ne mesurera jamais la volonté. On peut calculer, en revanche, combien elle devrait peser, en la comparant au diplôme ou à l'expérience, qui sont dans les dossiers.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes8}
+
+| Situation | Outil | Ce que l'on annonce |
+|:--|:--|:--|
+| risque relatif | $\frac{\beta\gamma}{\beta+\gamma-1}$, E-valeur | la force égale qui efface tout |
+| paires | pièce truquée, $\Gamma$ | le $\Gamma$ où p atteint 0,05 |
+| régression | biais en $R^2$ partiels, RV | RV, et un repère observé |
+| résultat borné | bornes de Manski | ce que disent les données seules |
+| soupçon précis | témoin négatif | un effet là où il n'y en a pas |
+
+: {tbl-colwidths="[24,38,38]"}
+
+::: {.retenir titre="mesurer son ignorance"}
+**1.** Il y a toujours une cause cachée. **2.** Demander sa taille, pas son existence. **3.** Une petite cause ne fabrique pas un grand effet. **4.** Comparer à ce que l'on a observé. **5.** Un fichier plus gros ne retire aucun biais. **6.** Dire à voix haute ce que l'on suppose.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices8}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-evaleur8}
+## Trois E-valeurs
+
+1. Calculer la E-valeur pour $R=2$, puis pour $R=1{,}5$.
+2. Un vaccin divise un risque par deux : $R=0{,}5$. Que faire ?
+3. L'intervalle du premier est $[1{,}2\,;\,3{,}3]$. Quelle E-valeur annoncer en plus ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2+\sqrt2=3{,}41$ ; $1{,}5+\sqrt{0{,}75}=2{,}37$.
+2. Échanger les groupes : $\frac1{0{,}5}=2$, donc $3{,}41$ aussi.
+3. Celle de la borne la plus proche de 1 : $1{,}2+\sqrt{0{,}24}=1{,}69$.
+
+La seconde est bien plus modeste. C'est elle qui compte pour dire « il y a un effet ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ecran8}
+## Une cause que l'on soupçonne
+
+Un risque relatif observé vaut 3. On craint une cause cachée, présente chez 60 % des exposés et 20 % des autres, qui multiplie le risque par 5.
+
+1. Donner $\beta$ et $\gamma$, et le maximum qu'elles peuvent fabriquer.
+2. Calculer le risque relatif qu'elle fabrique **exactement**, sans effet de l'exposition.
+3. Que reste-t-il, au moins, de l'effet ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\beta=3$, $\gamma=5$ : $\frac{15}7=2{,}14$.
+2. $\frac{1+4\times0{,}6}{1+4\times0{,}2}=\frac{3{,}4}{1{,}8}=1{,}89$.
+3. Au moins $\frac3{2{,}14}=1{,}4$ ; avec les fréquences données, $\frac3{1{,}89}=1{,}59$.
+
+Une cause très forte n'explique qu'une partie de l'effet.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-signes8}
+## Dix paires
+
+Dans 9 paires sur 10, le salarié formé gagne plus que son jumeau.
+
+1. Calculer la valeur p avec $\Gamma=1$.
+2. La pire valeur p avec $\Gamma=2$.
+3. On trouve $0{,}046$ pour $\Gamma=1{,}5$. Que conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{10+1}{2^{10}}=0{,}011$.
+2. $10\big(\frac23\big)^9\frac13+\big(\frac23\big)^{10}=\frac{5120+1024}{59\,049}=0{,}104$.
+3. La conclusion tient jusqu'à $\Gamma\approx1{,}5$ seulement.
+
+Il suffit que la motivation multiplie par $1{,}6$ les chances de se former pour tout perdre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rv8}
+## Lire un tableau d'article
+
+Un article donne $t=4$ avec $\nu=400$.
+
+1. Calculer $f$ et la valeur de robustesse.
+2. La variable observée la plus forte explique 5 % de chaque côté. Quelle part de l'effet une cause cachée égale effacerait-elle ?
+3. Même question avec $t=4$ et $\nu=40\,000$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $f=\frac4{20}=0{,}2$ ; $\mathrm{RV}=\frac12(\sqrt{0{,}0016+0{,}16}-0{,}04)=0{,}181$.
+2. $\frac1f\sqrt{\frac{0{,}05^2}{0{,}95}}=\frac{0{,}0513}{0{,}2}=0{,}26$ : un quart.
+3. $f=0{,}02$ et $\mathrm{RV}=0{,}0198$. La même cause vaut $\frac{0{,}0513}{0{,}02}=2{,}6$ fois l'effet : il change de signe.
+
+Le même $t$ est solide dans un petit fichier et fragile dans un grand.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-manski8}
+## Le pire et le meilleur
+
+La moitié des 1 000 chômeurs d'une ville suit un stage. 70 % des stagiaires trouvent un emploi, contre 50 % des autres.
+
+1. Donner les bornes de $\mathbb E\,Y(1)$ et de $\mathbb E\,Y(0)$.
+2. En déduire celles de l'effet moyen, et leur distance.
+3. On admet que le stage ne nuit à personne. Que deviennent-elles ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathbb E\,Y(1)$ est entre $0{,}35$ et $0{,}85$ ; $\mathbb E\,Y(0)$ entre $0{,}25$ et $0{,}75$.
+2. De $0{,}35-0{,}75=-0{,}40$ à $0{,}85-0{,}25=0{,}60$. Distance 1.
+3. De 0 à $0{,}60$.
+
+L'écart observé, $0{,}20$, est au milieu d'un grand brouillard.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nutrition8}
+## Le jus de légumes
+
+Une étude trouve que les buveurs de jus de légumes ont $1{,}3$ fois plus de chances d'être en bonne santé. Intervalle : $[1{,}05\,;\,1{,}6]$.
+
+1. Calculer les E-valeurs du chiffre et de la borne basse.
+2. Citer une cause cachée de cette force.
+3. Un titre de presse annonce « prouvé ». Répondre en une phrase.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1{,}3+\sqrt{0{,}39}=1{,}92$ ; $1{,}05+\sqrt{0{,}0525}=1{,}28$.
+2. Le revenu, le sport, le fait de ne pas fumer.
+3. Un petit avantage de revenu chez les buveurs de jus suffirait à fabriquer ce résultat.
+
+Les petits effets des études d'alimentation vivent tous dans cette zone.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jumeaux8}
+## Les jumeaux de Fisher
+
+Fisher remarque que les vrais jumeaux se ressemblent plus que les faux par leurs habitudes de tabac.
+
+1. Qu'est-ce que cela montre ?
+2. Laquelle des deux forces de la [définition @def-deux8] reste à démontrer ?
+3. Quelle comparaison entre vrais jumeaux trancherait la question ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que des gènes, ou une enfance plus semblable, jouent sur l'envie de fumer.
+2. $\gamma$, l'effet de ces gènes sur le cancer. Et il faudrait que $\beta$ soit au moins de 10, ce que l'observation ne dit pas.
+3. Des paires dont **un seul** fume : même gène, tabac différent. On compte lequel meurt d'un cancer.
+
+Il faut les deux forces à la fois. L'une sans l'autre ne fabrique rien.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-million8}
+## « Nous avons un million de clients »
+
+Une entreprise trouve que ses clients abonnés dépensent 2 % de plus, avec $t=30$ et un million de lignes. « Avec un tel $t$, aucun doute. »
+
+1. Calculer $f$ et la valeur de robustesse.
+2. Que dit $t=30$, et que ne dit-il pas ?
+3. Proposer un témoin négatif.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $f=\frac{30}{1000}=0{,}03$ et $\mathrm{RV}=0{,}0296$ : 3 % de chaque côté suffisent.
+2. L'écart n'est pas un hasard d'échantillon. Il ne dit pas d'où il vient.
+3. La dépense **avant** l'abonnement : il ne peut pas l'avoir changée.
+
+Les bons clients s'abonnent. C'est presque sûrement une partie de l'histoire.
+:::
+
+## Exercices complémentaires {#sec-complementaires8}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-infini8] | Limites | Une force infinie ne suffit pas |
+| [-@exr-cible8] | Rapports | Ne pas effacer, seulement réduire |
+| [-@exr-logit8] | Logit | D'où vient $\Gamma$ |
+| [-@exr-signe8] | Biais | Dans quel sens se trompe-t-on ? |
+| [-@exr-corriger8] | Différences | Quand le témoin peut corriger |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-infini8}
+## Une cause certaine
+
+Une cause cachée est **toujours** mortelle, ou presque : $\gamma\to\infty$.
+
+1. Vers quoi tend le maximum du [théorème @thm-ecran8] ?
+2. Retrouver l'inégalité de Cornfield.
+3. $R=9$, et la cause est 6 fois plus fréquente chez les fumeurs. Peut-elle tout expliquer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\beta\gamma}{\beta+\gamma-1}\to\beta$.
+2. Ce maximum augmente avec $\gamma$ : il reste toujours sous $\beta$. Par symétrie, sous $\gamma$.
+3. Non, quelle que soit sa force sur le cancer.
+
+La plus faible des deux forces fait le plafond.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cible8}
+## Réduire sans effacer
+
+On observe $R=2{,}5$. On demande la force égale qui ramènerait l'effet vrai à $R'=1{,}5$.
+
+1. On admet que l'effet vrai est au moins $R$ divisé par l'écran. Écrire la condition.
+2. En déduire $E$.
+3. Comparer à la force qui efface tout.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{E^2}{2E-1}=\frac{R}{R'}=\frac53$.
+2. $\frac53+\sqrt{\frac53\times\frac23}=1{,}67+1{,}05=2{,}72$.
+3. $2{,}5+\sqrt{3{,}75}=4{,}44$.
+
+Un effet peut être bien réel et surestimé. C'est même le cas le plus fréquent.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#exr-logit8}
+## D'où vient la pièce truquée
+
+Chaque personne est traitée avec la probabilité $e$, où $\ln\frac e{1-e}=\kappa(x)+\lambda u$, et $u\in[0,1]$ est caché. Les tirages sont indépendants. Une paire a le même $x$, et une seule personne traitée.
+
+1. Montrer que la première est la traitée avec la probabilité $\frac{e^{\lambda u_1}}{e^{\lambda u_1}+e^{\lambda u_2}}$.
+2. En déduire $\Gamma$.
+3. Pourquoi $\kappa(x)$ a-t-il disparu ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{e_1(1-e_2)}{e_1(1-e_2)+(1-e_1)e_2}$, que l'on divise par $(1-e_1)(1-e_2)$ : on trouve les cotes $e^{\kappa+\lambda u_1}$ et $e^{\kappa+\lambda u_2}$.
+2. Le rapport des deux cotes est $e^{\lambda(u_1-u_2)}$, entre $e^{-\lambda}$ et $e^\lambda$ : $\Gamma=e^\lambda$.
+3. Il est commun aux deux. C'est l'intérêt d'apparier : ce que l'on a vu s'annule.
+
+Il ne reste dans $\Gamma$ que l'invisible.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-signe8}
+## Dans quel sens ?
+
+Avec les notations du [théorème @thm-ovb8], $\hat\tau-\hat\tau_Z=\hat\gamma\hat\delta$.
+
+1. Le talent augmente le salaire, et pousse à étudier. Le rendement des études est-il surestimé ?
+2. Les malades graves reçoivent plus souvent le nouveau remède. Que devient l'effet du remède sur la survie ?
+3. Pourquoi le sens suffit-il parfois à conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui : $\hat\gamma>0$ et $\hat\delta>0$.
+2. $Z$, la gravité, réduit la survie et augmente $D$ : biais négatif. Le remède paraît moins bon qu'il n'est.
+3. Si l'on trouve un effet positif **malgré** un biais négatif, l'effet vrai est encore plus grand.
+
+Connaître le signe du biais vaut souvent mieux que connaître sa taille.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-corriger8}
+## Quand le témoin corrige
+
+$Y=\tau D+\alpha U+e$ et $W=\alpha'U+e'$, avec des bruits indépendants de $D$ et de $U$. On régresse $Y$ puis $W$ sur $D$.
+
+1. Donner les deux coefficients, en notant $\delta=\frac{\mathrm{Cov}(D,U)}{\mathrm{Var}(D)}$.
+2. Que vaut leur différence si $\alpha=\alpha'$ ?
+3. Si $W$ est le résultat d'**avant**, quelle méthode retrouve-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\tau+\alpha\delta$ et $\alpha'\delta$.
+2. $\tau$, exactement.
+3. La différence de différences du chapitre 6. $\alpha=\alpha'$ est l'hypothèse des tendances parallèles.
+
+Le témoin alerte toujours. Il ne corrige que si la cause cachée pèse autant sur les deux.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque8}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une cause cachée 2 fois plus fréquente chez les traités peut fabriquer un risque relatif de 5.
+2. Une E-valeur élevée prouve que l'effet existe.
+3. Avec $\Gamma=1$, on retrouve le test ordinaire.
+4. La valeur de robustesse se calcule sans les données.
+5. Multiplier par cent la taille du fichier divise le biais par dix.
+6. Les bornes de Manski contiennent toujours 0.
+7. Un témoin négatif silencieux prouve l'absence de cause cachée.
+8. Il faut comparer la force cachée à celle des variables observées.
+
+**Corrigé.** 1. Faux : le maximum est sous 2. 2. Faux : elle dit la force qu'il faudrait. 3. Vrai. 4. Vrai : $t$ et $\nu$ suffisent. 5. Faux : il ne bouge pas. 6. Vrai. 7. Faux : il peut être sourd à cette cause. 8. Vrai.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une étude suit 2 000 salariés de nuit et 2 000 de jour. Après dix ans, 120 des premiers et 60 des seconds ont eu un accident cardiaque.
+
+1. Calculer $R$ et sa E-valeur. (6 points)
+2. 50 % des salariés de nuit fument, contre 25 % des autres. Le tabac multiplie le risque par 2. Quel risque relatif fabrique-t-il ? Que reste-t-il ? (8 points)
+3. Proposer un témoin négatif. (6 points)
+
+**Corrigé.** 1. $R=2$, $E=3{,}41$. 2. $\frac{1+0{,}5}{1+0{,}25}=1{,}2$ ; il reste $\frac2{1{,}2}=1{,}67$. 3. Les accidents cardiaques **avant** l'embauche de nuit, ou une maladie sans lien avec le sommeil, mais liée au tabac et au revenu.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que $R\le\frac{\beta\gamma}{\beta+\gamma-1}$ sans effet du traitement. (5 points)
+2. En déduire la E-valeur. (3 points)
+
+**Exercice 2 (6 points).** Une régression donne $\hat\tau=0{,}10$, $\widehat{\mathrm{se}}=0{,}02$ et $\nu=2500$.
+
+1. Calculer $f$ et la valeur de robustesse. (3 points)
+2. Une cause cachée a $R^2_D=0{,}04$ et $R^2_Y=0{,}06$. Que reste-t-il de l'effet, au pire ? (3 points)
+
+**Exercice 3 (6 points).** Sur 50 paires, le traité a le meilleur résultat dans 38.
+
+1. Avec l'approximation normale, tester pour $\Gamma=1$ et pour $\Gamma=2$. (4 points)
+2. Comment présenter ce résultat à un ministre, en une phrase ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-ecran8] et [proposition @prp-evaleur8].
+
+*Exercice 2.* 1. $f=\frac5{50}=0{,}1$ ; $\mathrm{RV}=\frac12(\sqrt{0{,}0001+0{,}04}-0{,}01)=0{,}095$. 2. $\sqrt{\frac{0{,}06\times0{,}04}{0{,}96}}=0{,}05$ ; biais $0{,}02\times50\times0{,}05=0{,}05$. Il reste $0{,}05$ : la moitié.
+
+*Exercice 3.* 1. $\Gamma=1$ : moyenne 25, écart type $3{,}54$, $z=3{,}68$. $\Gamma=2$ : moyenne $33{,}3$, écart type $3{,}33$, $z=1{,}40$ : la valeur p dépasse $0{,}05$. 2. « Le résultat est net, sauf si une chose que nous n'avons pas mesurée doublait les chances d'être aidé. »
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le talent caché {.unnumbered}
+
+Le chapitre 5 a laissé une question ouverte. Une année d'études semble rapporter 7 % de salaire. Mais les plus doués étudient plus longtemps. Le talent efface-t-il ce chiffre ? Le fichier de David Card [@card1995] contient un test de quotient intellectuel, $Q$, pour 2 061 hommes sur 3 010.
+
+1. Sur ces 2 061 hommes, estimer le rendement des études **sans** $Q$, puis **avec** $Q$.
+2. Calculer la valeur de robustesse du premier chiffre.
+3. Calculer les deux $R^2$ partiels de $Q$. Vérifier le [théorème @thm-ovb8] sur ces nombres.
+4. On garde $Q$ dans le modèle. Le test mesure mal le talent : il reste une part cachée. Combien resterait-il du rendement si elle était 1, 2 ou 3 fois plus forte que $Q$ ?
+5. L'instrument du chapitre 5 donnait $0{,}13$, donc plus que $0{,}07$. Le talent caché peut-il expliquer cet écart ?
+6. Pour qui manque $Q$ ? Pourquoi s'en méfier ?
+7. Rédiger une conclusion de trois lignes pour un journal.
+
+**Corrigé.**
+
+1. $0{,}076$ sans le test, $0{,}069$ avec. Le talent mesuré n'emporte que $0{,}007$.
+2. $t=16{,}6$ et $\mathrm{RV}=0{,}31$ : il faudrait expliquer 31 % des études et 31 % du salaire, une fois le reste pris en compte.
+3. $R^2_D=0{,}13$, $R^2_Y=0{,}007$. La formule donne un biais de $0{,}0066$, et c'est exactement l'écart observé. $Q$ pèse sur les études, et très peu sur le salaire.
+4. $0{,}060$, puis $0{,}049$, puis $0{,}034$. Même trois fois plus forte que $Q$, une part cachée laisse un effet positif, mais elle le divise par deux.
+5. Non. Le talent fait **surestimer** le rendement ordinaire : en l'enlevant, on descend. L'instrument, lui, monte. Il faut une autre raison : une première étape faible, une entorse à l'exclusion, un effet plus grand chez ceux que l'université proche a poussés, ou des années d'études mal mesurées.
+6. Pour des hommes moins instruits ($11{,}8$ années contre $13{,}9$), plus souvent noirs (43 % contre 14 %) et du Sud. Le résultat ne parle que de ceux qui ont passé le test.
+7. « Une année d'études de plus va avec un salaire plus élevé de 7 % environ. Le talent mesuré n'en explique qu'un dixième. Un talent caché bien plus fort que lui réduirait ce gain, sans l'effacer. »
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/universite.csv"); manque <- is.na(d$qi)
+round(rbind(avec_test = colMeans(d[!manque, c("etudes", "logsalaire", "noir", "sud")]),
+            sans_test = colMeans(d[manque, c("etudes", "logsalaire", "noir", "sud")])), 2)
+d <- d[!manque, ]
+X <- "experience + I(experience^2) + noir + sud + urbain"
+regr <- function(y, x) lm(as.formula(paste(y, "~", x)), d)
+sans <- regr("logsalaire", paste("etudes +", X)); avec <- update(sans, . ~ . + qi)
+s <- coef(summary(sans))["etudes", ]; nu <- sans$df.residual
+a <- coef(summary(avec))["etudes", ]
+rv <- function(f) (sqrt(f^4 + 4 * f^2) - f^2) / 2
+round(c(sans = s[[1]], avec = a[[1]], t = s[[3]], RV = rv(s[[3]] / sqrt(nu))), 4)
+r2 <- function(m, v) { t <- coef(summary(m))[v, 3]; t^2 / (t^2 + m$df.residual) }
+R2D <- r2(regr("etudes", paste("qi +", X)), "qi"); R2Y <- r2(avec, "qi")
+round(c(R2_D = R2D, R2_Y = R2Y, biais_formule = s[[2]] * sqrt(nu * R2Y * R2D / (1 - R2D)),
+        biais_observe = s[[1]] - a[[1]]), 4)
+reste <- function(k) {                  # part cachee, k fois plus forte que qi
+  D <- k * R2D / (1 - R2D); h <- k * R2D^2 / ((1 - k * R2D) * (1 - R2D))
+  Y <- (sqrt(k) + sqrt(h))^2 / (1 - h) * R2Y / (1 - R2Y)
+  c(k = k, R2_D = D, R2_Y = Y,
+    reste = a[[1]] - a[[2]] * sqrt(avec$df.residual * Y * D / (1 - D)))
+}
+round(t(sapply(1:3, reste)), 4)
+#>           etudes logsalaire noir  sud
+#> avec_test  13.92       6.34 0.14 0.34
+#> sans_test  11.83       6.10 0.43 0.54
+#>    sans    avec       t      RV
+#>  0.0758  0.0693 16.6341  0.3058
+#>          R2_D          R2_Y biais_formule biais_observe
+#>        0.1297        0.0068        0.0066        0.0066
+#>      k   R2_D   R2_Y  reste
+#> [1,] 1 0.1491 0.0092 0.0604
+#> [2,] 2 0.2981 0.0195 0.0492
+#> [3,] 3 0.4472 0.0315 0.0340
+```
+
+```{=latex}
+\clearpage
+```
+
+## Le chemin parcouru {.unnumbered}
+
+Ce livre est parti d'une question d'enfant : **que se serait-il passé, sinon ?** Il en a tiré huit leçons.
+
+1. Un effet compare deux vies, dont une seule est vécue. Le reste est une comparaison de personnes, et il faut la justifier.
+2. Le hasard est le meilleur des justificateurs. Quand on peut tirer au sort, on tire au sort.
+3. Un dessin dit ce que l'on suppose. Contrôler plus n'est pas toujours contrôler mieux.
+4. Comparer des gens comparables demande de montrer qu'ils le sont.
+5. Un petit hasard, venu d'ailleurs, peut remplacer le grand. Mais il faut le défendre, et il ne parle que de ceux qu'il a poussés.
+6. Le temps aide, si les autres montrent ce qu'il aurait fait.
+7. Une règle arbitraire est une expérience. Il faut regarder son bord, et s'assurer que personne n'y a triché.
+8. Ce que l'on ne voit pas existe. On peut en mesurer la taille.
+
+Un même fil relie ces chapitres. Une méthode ne crée jamais de la causalité. Elle **échange** une hypothèse impossible contre une hypothèse que l'on peut discuter. Le bon statisticien n'est pas celui qui a la méthode la plus savante. C'est celui qui écrit son hypothèse en français, en une phrase, avant son résultat. Et qui dit ensuite combien il faudrait se tromper pour que tout s'écroule.
