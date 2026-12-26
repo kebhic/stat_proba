@@ -63,7 +63,7 @@ local function catalogue()
     h[#h+1] = '<section class="collection" id="'..S(c.id)..'"><header><h2>'..T(c.nom)..'</h2><p>'..T(c.resume)..'</p></header><ul>'
     for _, v in ipairs(c.volumes) do
       local e = S(v.etat)
-      h[#h+1] = '<li class="'..e..'" data-etat="'..e..'" data-niveau="'..S(v.niveau)..'"><i aria-hidden="true"></i><a href="'..url(S(v.id))..'">'..T(v.titre)..'</a><span class="sujet">'..T(v.sujet)..'</span><span class="niv">'..S(v.niveau)..'</span><span class="etat">'..ETAT[e]..'</span></li>'
+      h[#h+1] = '<li class="'..e..'" data-etat="'..e..'" data-niveau="'..S(v.niveau)..'"><i aria-hidden="true"></i><a href="'..url(S(v.id))..'">'..T(v.titre)..'</a><span class="sujet">'..T(v.sujet)..'</span><span class="niv">'..S(v.niveau)..'</span><span class="etat">'..(v.ailleurs and "Dans "..S(v.ailleurs.site) or ETAT[e])..'</span></li>'
     end
     h[#h+1] = '</ul></section>'
   end
@@ -83,12 +83,13 @@ local function volume(d)
   if not v then error("Volume inconnu : "..tostring(id)) end
   local e = S(v.etat)
   local h = {'<p class="fil"><a href="'..rac()..'manuels/index.html">Manuels</a> / <a href="'..rac()..'manuels/index.html#'..S(v.coll.id)..'">'..T(v.coll.nom)..'</a></p>'}
-  h[#h+1] = '<dl class="carton"><div><dt>Niveau</dt><dd>'..S(v.niveau)..'</dd></div><div><dt>État</dt><dd>'..ETAT[e]..'</dd></div><div><dt>Langages</dt><dd>R et Python</dd></div>'
+  h[#h+1] = '<dl class="carton"><div><dt>Niveau</dt><dd>'..S(v.niveau)..'</dd></div><div><dt>État</dt><dd>'..(v.ailleurs and "Dans "..S(v.ailleurs.site) or ETAT[e])..'</dd></div><div><dt>Langages</dt><dd>R et Python</dd></div>'
   if v.pages then h[#h+1] = '<div><dt>Pages</dt><dd>'..S(v.pages)..'</dd></div>' end
   h[#h+1] = '</dl>'
   if v.pdf then h[#h+1] = '<p><a class="action" href="'..rac()..'telechargements/'..S(v.pdf)..'">'..(e == "disponible" and "Ouvrir le manuel (PDF)" or "Lire les chapitres parus (PDF)")..'</a></p>' end
   h[#h+1] = '<div class="deux-tiers"><section><h2>Programme</h2>'
-  if e == "prevu" then h[#h+1] = '<p class="note">Ce volume n’est pas encore rédigé. Le programme peut changer.</p>' end
+  if v.ailleurs then h[#h+1] = '<p>Ce sujet s’écrit dans une autre bibliothèque : <a class="action" href="'..S(v.ailleurs.adresse)..'">Ouvrir '..T(v.ailleurs.site)..'</a></p><p class="note">Le programme ci-dessous était le plan de départ ; il est développé là-bas.</p>'
+  elseif e == "prevu" then h[#h+1] = '<p class="note">Ce volume n’est pas encore rédigé. Le programme peut changer.</p>' end
   if e == "preparation" then h[#h+1] = '<p class="note">Volume en cours de rédaction. Les chapitres parus sont en bleu.</p>' end
   h[#h+1] = '<ol class="programme">'
   local parus = tonumber(S(v.chapitres_parus)) or 0
