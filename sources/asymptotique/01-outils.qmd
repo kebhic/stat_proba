@@ -1,0 +1,839 @@
+# Outils : Slutsky et méthode delta {#sec-outils}
+
+À quel âge professionnel gagne-t-on le plus ? On prend 534 salariés. Le salaire monte avec l'expérience, puis redescend un peu. On ajuste une parabole. Son sommet est à
+$$-\frac{\hat\beta_1}{2\hat\beta_2}=-\frac{0{,}0349}{2\times(-0{,}000536)}=32{,}6\ \text{ans}.$$
+
+Le logiciel donne l'erreur type de $\hat\beta_1$, et celle de $\hat\beta_2$. Il ne donne pas celle du **sommet**. Or c'est le sommet qui nous intéresse.
+
+::: {#fig-sommet}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.88\linewidth,height=56mm,xmin=0,xmax=58,ymin=-.02,ymax=.72,ytick={0,.2,.4,.6},xlabel={expérience, en années},ylabel={gain, en log}]
+\addplot[name path=a,draw=none]coordinates{(26.7,-.02)(26.7,.72)};\addplot[name path=b,draw=none]coordinates{(38.5,-.02)(38.5,.72)};
+\addplot[peche]fill between[of=a and b];
+\addplot[bleu,line width=1.3pt,domain=0:56,samples=80]{.0349403*x-.00053624*x^2};
+\addplot[orange2,line width=1pt,dashed]coordinates{(32.6,-.02)(32.6,.569)};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:32.6,.6){sommet : 32,6 ans};
+\end{axis}\end{tikzpicture}
+```
+
+Le salaire selon l'expérience, à études égales. Bande claire : une marge à 95 % pour le sommet. D'où vient-elle ?
+:::
+
+Une élasticité, un multiplicateur, un seuil, un rapport de risques : l'économiste calcule sans cesse **à partir** d'estimations. Chaque fois, l'erreur traverse le calcul. Ce chapitre suit son chemin.
+
+Deux idées suffisent. Remplacer une quantité inconnue par une bonne estimation ne change pas la loi limite : c'est Slutsky. Et, de près, toute courbe lisse est une droite : c'est la méthode delta. *Probabilités II* les a vues pour un seul nombre. Il nous les faut pour des vecteurs, avec leurs preuves, et surtout avec leurs **limites**.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Converger}\\deux façons};
+\node[b](s) at (0,0){\textbf{Slutsky}\\remplacer sans risque};
+\node[b](r) at (5,0){\textbf{Les ordres}\\ce que l'on néglige};
+\node[b](m) at (5,-2.2){\textbf{Delta}\\une courbe est une droite};
+\node[b](p) at (0,-2.2){\textbf{La panne}\\pente nulle, rapport fou};
+\node[b](t) at (-5,-2.2){\textbf{Fieller}\\une marge honnête};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du théorème central limite à la marge d'un calcul.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="l'erreur traverse le calcul"}
+**1925.** Evgeny Slutsky définit avec soin ce que veut dire « tendre vers » quand le hasard s'en mêle [@slutsky1925].
+
+**1935.** Joseph Doob démontre la méthode delta. Les astronomes et les biologistes l'utilisaient déjà, sans preuve [@doob1935; @verhoef2012].
+
+**1943.** Henry Mann et Abraham Wald traitent toute fonction continue, et inventent les notations $O_P$ et $o_P$ [@mannwald1943].
+
+**1954.** Edgar Fieller donne la marge exacte d'un rapport. Elle peut être infinie [@fieller1954].
+
+**1997.** Jean-Marie Dufour montre que ce n'est pas un défaut : pour certains problèmes, toute marge honnête **doit** parfois être infinie [@dufour1997].
+
+**1998.** Aad van der Vaart écrit le manuel que tout le monde utilise [@vandervaart1998].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme interdit d'université}{ES}{\textbf{Evgeny Slutsky}\\1880--1948\\[3pt]Kiev, Munich, Moscou}\tcblower
+```
+
+Étudiant en mathématiques à Kiev, il manifeste. On le renvoie en 1902, avec interdiction d'étudier dans toute la Russie. Il part à Munich apprendre la mécanique, pour laquelle il n'a aucun don. Il y lit surtout de l'économie [@senetaslutsky].
+
+Il revient, étudie le droit, puis enseigne. En 1915, il publie une théorie du consommateur : quand un prix monte, il faut séparer l'effet du prix et l'effet du revenu. Personne ne la remarque. On la redécouvrira vingt ans plus tard, et tous les étudiants en économie apprennent aujourd'hui « l'équation de Slutsky ».
+
+En 1926, il entre à Moscou dans un institut qui étudie la conjoncture. L'institut est fermé en 1930. Slutsky se tourne vers la météorologie, puis vers les mathématiques pures. Un économiste et un probabiliste, dans le même homme.
+
+**Dans ce chapitre.** Son lemme, celui qui permet de remplacer $\sigma$ par $s$.
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux façons de converger {#sec-converger}
+
+Les vecteurs $X_1,X_2,\dots$ sont aléatoires. $|x|$ est la longueur du vecteur $x$.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#def-modes}
+## En probabilité, en loi
+
+$X_n$ converge **en probabilité** vers $X$ si, pour tout $\varepsilon>0$, $P(|X_n-X|>\varepsilon)\to0$.
+
+$X_n$ converge **en loi** vers $X$ si, pour toute fonction $f$ continue et bornée, $E f(X_n)\to E f(X)$. On note $X_n\Rightarrow X$.
+:::
+
+La première dit que les **valeurs** se rapprochent. La seconde, que les **histogrammes** se ressemblent. Une moyenne converge en probabilité vers $m$ : c'est la loi des grands nombres. L'erreur grossie, $\sqrt n(\bar X_n-m)$, ne se rapproche de rien, mais son histogramme se fige : c'est le théorème central limite.
+
+La première entraîne la seconde. L'inverse est faux, sauf si la limite est une constante *(admis)*. Il suffit de vérifier la définition pour des $f$ bornées et **lipschitziennes**, c'est-à-dire telles que $|f(x)-f(y)|\le L|x-y|$ *(admis)*. Pour les vecteurs, on peut aussi regarder toutes les combinaisons $t'X_n$, une par une *(admis)*.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-image}
+## Fonction continue
+
+Si $g$ est continue, et si $X_n\Rightarrow X$, alors $g(X_n)\Rightarrow g(X)$. De même en probabilité, vers une constante.
+:::
+
+::: {.proof}
+*En loi.* Soit $f$ continue et bornée. Alors $f\circ g$ l'est aussi. Donc $E f(g(X_n))\to E f(g(X))$. C'est la définition.
+
+*En probabilité.* Si $X_n\to c$, et si $\varepsilon>0$, il existe $\delta$ tel que $|x-c|\le\delta$ entraîne $|g(x)-g(c)|\le\varepsilon$. Donc $P(|g(X_n)-g(c)|>\varepsilon)\le P(|X_n-c|>\delta)\to0$.
+:::
+
+*Exemple.* Si $\sqrt n(\bar X-m)/\sigma\Rightarrow Z$ normal, alors $n(\bar X-m)^2/\sigma^2\Rightarrow Z^2$, une loi $\chi^2_1$.
+
+## Slutsky : remplacer sans risque {#sec-slutsky}
+
+Le théorème central limite contient $\sigma$, que personne ne connaît. On met $s$ à la place. A-t-on le droit ?
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-slutsky}
+## Slutsky
+
+Si $X_n\Rightarrow X$, et si $Y_n$ converge en probabilité vers une **constante** $c$, alors le couple $(X_n,Y_n)\Rightarrow(X,c)$. En conséquence,
+$$X_n+Y_n\Rightarrow X+c,\qquad Y_nX_n\Rightarrow cX,\qquad Y_n^{-1}X_n\Rightarrow c^{-1}X,$$
+la dernière si $c$ est un nombre non nul, ou une matrice inversible.
+:::
+
+::: {.proof}
+Soit $f$ bornée par $K$, et lipschitzienne de constante $L$. On coupe l'écart en deux :
+$$|Ef(X_n,Y_n)-Ef(X,c)|\le E|f(X_n,Y_n)-f(X_n,c)|+|Ef(X_n,c)-Ef(X,c)|.$$
+Le second terme tend vers 0, car $x\mapsto f(x,c)$ est continue et bornée. Pour le premier, si $|Y_n-c|\le\varepsilon$, l'écart est au plus $L\varepsilon$ ; sinon, au plus $2K$. Il est donc au plus $L\varepsilon+2K\,P(|Y_n-c|>\varepsilon)$, qui tend vers $L\varepsilon$. Et $\varepsilon$ est aussi petit que l'on veut.
+
+Les conséquences viennent du [théorème @thm-image] : somme, produit et quotient sont continus.
+:::
+
+**L'usage de tous les jours.** Avec $X_n=\sqrt n(\bar X-m)/\sigma$ et $Y_n=\sigma/s\to1$, on trouve $\sqrt n(\bar X-m)/s\Rightarrow\mathcal N(0,1)$. Aucune loi normale dans les données. Il suffit d'une variance finie.
+
+**Le piège.** La limite de $Y_n$ doit être une constante. Si $X_n\Rightarrow X$ et $Y_n\Rightarrow Y$, on ne sait **rien** de $X_n+Y_n$. Prenez $Y_n=-X_n$ : la somme est nulle.
+
+Et « à la limite », est-ce vrai pour $n=30$ ? Comptons.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1925); R = 100_000
+def couverture(tirer, m, n):                      # la marge a 95 % contient-elle m ?
+    d = 0
+    for _ in range(10):
+        x = tirer((R // 10, n)); t = n**0.5 * (x.mean(1) - m) / x.std(1, ddof=1)
+        d += np.mean(np.abs(t) < 1.96) / 10
+    return float(round(100 * d, 1))
+lois = {"uniforme": (lambda s: rng.random(s), 0.5),
+        "exponentielle": (lambda s: rng.exponential(size=s), 1.0),
+        "log-normale (s = 1.5)": (lambda s: rng.lognormal(0, 1.5, s), np.exp(1.125))}
+print("n =", [10, 30, 100, 1000])
+for nom, (f, m) in lois.items():
+    print(f"{nom:22s}", [couverture(f, m, n) for n in (10, 30, 100, 1000)])
+#> n = [10, 30, 100, 1000]
+#> uniforme               [91.7, 94.0, 94.8, 95.0]
+#> exponentielle          [87.1, 91.7, 93.9, 95.0]
+#> log-normale (s = 1.5)  [68.5, 77.8, 84.8, 91.8]
+```
+
+Pour une loi uniforme, trente données suffisent. Pour une loi exponentielle, il en faut une centaine. Pour une loi log-normale très étalée, comme les revenus ou les tailles d'entreprises, la marge « à 95 % » ne contient la vraie moyenne que 78 fois sur 100 avec $n=30$, et encore 92 fois sur 100 avec **mille** données.
+
+Le théorème est vrai dans les trois cas. Il ne dit pas quand.
+
+## Ce que l'on néglige {#sec-ordres}
+
+Pour écrire des preuves courtes, il faut un langage pour les petits restes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-ordres}
+## Petit o, grand O
+
+$X_n=o_P(1)$ veut dire que $X_n$ tend vers 0 en probabilité. $X_n=O_P(1)$ veut dire que $X_n$ reste **borné en probabilité** : pour tout $\varepsilon>0$, il existe $K$ tel que $P(|X_n|>K)\le\varepsilon$ pour tout $n$ assez grand.
+
+$X_n=o_P(r_n)$ veut dire $X_n/r_n=o_P(1)$, et de même pour $O_P$.
+:::
+
+Tout ce qui converge en loi est $O_P(1)$. Donc $\bar X-m=O_P(n^{-1/2})$ : l'erreur d'une moyenne est de l'ordre de $\frac1{\sqrt n}$. Les règles sont celles du bon sens :
+$$o_P(1)+o_P(1)=o_P(1),\qquad O_P(1)\,o_P(1)=o_P(1),\qquad O_P(1)\,O_P(1)=O_P(1).$$
+
+Avec ce langage, Slutsky s'écrit en un mot : $X_n+o_P(1)$ a la même loi limite que $X_n$. **Un reste qui tend vers zéro n'a pas d'importance.** Presque toutes les preuves de ce livre consistent à montrer qu'un reste est $o_P(1)$.
+
+## La méthode delta {#sec-delta1}
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-delta1}
+## Méthode delta, pour un vecteur
+
+Soit $\hat\theta$ un vecteur tel que $\sqrt n(\hat\theta-\theta)\Rightarrow\mathcal N(0,\Sigma)$, et $g$ une fonction dérivable en $\theta$, de gradient $G=\nabla g(\theta)$. Alors
+$$\sqrt n\,\big(g(\hat\theta)-g(\theta)\big)\Rightarrow\mathcal N\big(0,\;G'\Sigma G\big).$$
+:::
+
+::: {.proof}
+Dérivable veut dire : $g(t)-g(\theta)=G'(t-\theta)+|t-\theta|\,\rho(t)$, où $\rho(t)\to0=\rho(\theta)$ quand $t\to\theta$. On remplace $t$ par $\hat\theta$, et l'on multiplie par $\sqrt n$ :
+$$\sqrt n\big(g(\hat\theta)-g(\theta)\big)=G'\sqrt n(\hat\theta-\theta)+\underbrace{\sqrt n|\hat\theta-\theta|}_{O_P(1)}\;\underbrace{\rho(\hat\theta)}_{o_P(1)}.$$
+$\hat\theta-\theta=O_P(n^{-1/2})$ tend vers 0, donc $\rho(\hat\theta)=o_P(1)$, par le [théorème @thm-image]. Le dernier produit est $o_P(1)$, et l'on applique Slutsky. Enfin, $G'\mathcal N(0,\Sigma)$ est $\mathcal N(0,G'\Sigma G)$.
+:::
+
+En pratique : si $\hat\theta$ a pour matrice de covariance $V$, l'erreur type de $g(\hat\theta)$ est $\sqrt{G'VG}$, avec $G$ calculé en $\hat\theta$. Remplacer $\theta$ par $\hat\theta$ dans $G$ et $V$ est permis : c'est encore Slutsky.
+
+**Le rapport.** $g(a,b)=\frac ab=r$. Le gradient est $\big(\frac1b,-\frac a{b^2}\big)=\frac1b(1,-r)$. Donc
+$$\operatorname{Var}\Big(\frac{\hat a}{\hat b}\Big)\approx\frac1{b^2}\big(v_a-2r\,c_{ab}+r^2v_b\big).$$
+
+*À la main.* $\hat a=6$, d'erreur type 1. $\hat b=3$, d'erreur type $0{,}5$. Sans covariance. Le rapport est 2. Sa variance est $\frac19(1+4\times0{,}25)=0{,}222$, et son erreur type, $0{,}47$. La marge va de $1{,}08$ à $2{,}92$.
+
+## Quand la méthode tombe en panne {#sec-panne}
+
+La preuve dit : de près, la courbe est une droite. Deux choses peuvent mal tourner.
+
+**Première panne : la droite est plate.** Si $G=0$, le théorème donne une variance nulle. Il ne ment pas, il ne dit rien : l'erreur est plus petite que $\frac1{\sqrt n}$. Il faut regarder l'ordre suivant.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-second}
+## Méthode delta au second ordre
+
+Si $\sqrt n(\hat\theta-\theta)\Rightarrow\mathcal N(0,\sigma^2)$, avec $g'(\theta)=0$ et $g$ deux fois dérivable en $\theta$, alors
+$$n\,\big(g(\hat\theta)-g(\theta)\big)\Rightarrow\frac{g''(\theta)}2\,\sigma^2\,\chi^2_1.$$
+:::
+
+::: {.proof}
+La formule de Taylor donne $g(\hat\theta)-g(\theta)=\frac12g''(\theta)(\hat\theta-\theta)^2+o_P\big((\hat\theta-\theta)^2\big)$. On multiplie par $n$. $n(\hat\theta-\theta)^2\Rightarrow\sigma^2\chi^2_1$, et le reste est $o_P(1)$.
+:::
+
+L'erreur est en $\frac1n$, d'un seul côté, et pas normale du tout.
+
+**Seconde panne : la courbe est trop raide.** Le rapport $\frac ab$ explose quand $b$ approche de zéro. Si $\hat b$ est à deux erreurs types de zéro, la vraie valeur peut être très petite. Alors $\frac ab$ peut être immense, dans les deux sens. Une marge symétrique n'a plus aucun sens.
+
+Edgar Fieller a trouvé un détour. On ne regarde plus $\frac{\hat a}{\hat b}$, mais $\hat a-r\hat b$, pour chaque valeur possible de $r$.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-fieller}
+## L'ensemble de Fieller
+
+Soit $(\hat a,\hat b)$ de loi normale, de moyenne $(a,b)$ et de covariance connue, et $r=\frac ab$. L'ensemble
+$$\mathcal F=\Big\{t:\ (\hat a-t\hat b)^2\le z^2\,(v_a-2t\,c_{ab}+t^2v_b)\Big\},\qquad z=1{,}96,$$
+contient $r$ avec une probabilité de $95$ %, **quelle que soit** la valeur de $b\ne0$. Il est borné si et seulement si $\hat b^2>z^2v_b$, c'est-à-dire si $\hat b$ est significativement différent de zéro.
+:::
+
+::: {.proof}
+$\hat a-r\hat b$ est normal, de moyenne $a-rb=0$ et de variance $v_a-2r\,c_{ab}+r^2v_b$. Son carré, divisé par sa variance, suit une loi $\chi^2_1$. Donc $r\in\mathcal F$ avec une probabilité de $95$ %.
+
+L'inégalité s'écrit $At^2-2Bt+C\le0$, avec $A=\hat b^2-z^2v_b$, $B=\hat a\hat b-z^2c_{ab}$ et $C=\hat a^2-z^2v_a$. Si $A>0$, c'est l'intervalle entre les racines ; il y en a, car $t=\hat a/\hat b$ est dans $\mathcal F$. Si $A<0$, l'inégalité est vraie pour tout $t$ assez grand : l'ensemble n'est pas borné.
+:::
+
+*À la main.* On reprend l'exemple, avec $z^2=3{,}84$. $A=9-0{,}96=8{,}04$ ; $B=18$ ; $C=36-3{,}84=32{,}16$. Les racines sont $\frac{18\pm\sqrt{324-258{,}6}}{8{,}04}$ : de $1{,}23$ à $3{,}24$. La méthode delta donnait de $1{,}08$ à $2{,}92$. Ici, l'écart est modeste. Il est **dissymétrique** : le rapport peut être bien plus grand, pas bien plus petit.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1954); R = 200_000; z = 1.96; r = 2.0   # vrai rapport : 2
+print("b / erreur type   delta   largeur mediane   Fieller   marges infinies")
+for b in (10, 5, 3, 2, 1):                          # erreurs types : 1 ; correlation 0
+    A = r * b + rng.normal(size=R); B = b + rng.normal(size=R); q = A / B
+    s = np.sqrt(1 + q**2) / np.abs(B)                 # erreur type par la methode delta
+    d = np.mean(np.abs(q - r) < z * s)
+    f = np.mean((A - r * B)**2 < z**2 * (1 + r**2))        # r est-il dans l'ensemble ?
+    print(f"{b:8d}        {100 * d:8.1f} {2 * z * np.median(s):12.2f} {100 * f:14.1f}"
+          f" {100 * np.mean(np.abs(B) < z):12.1f} %")
+#> b / erreur type   delta   largeur mediane   Fieller   marges infinies
+#>       10            95.1         0.88           95.1          0.0 %
+#>        5            94.0         1.75           94.9          0.1 %
+#>        3            92.0         2.91           95.1         14.9 %
+#>        2            90.0         4.33           95.1         48.3 %
+#>        1            84.1         7.64           95.0         82.9 %
+```
+
+Quand le dénominateur est à dix erreurs types de zéro, les deux méthodes se valent. À trois, la marge delta tient 92 % au lieu de 95. À une seule, 84 %.
+
+Fieller tient ses 95 % partout. À quel prix ? Quand le dénominateur est à deux erreurs types de zéro, sa marge est infinie une fois sur deux. **C'est la bonne réponse.** Si l'on ne sait pas distinguer $b$ de zéro, on ne sait pas borner $\frac ab$. Une méthode qui donnerait toujours un intervalle fini mentirait forcément : c'est le théorème de Dufour.
+
+## Le sommet du salaire {#sec-sommet}
+
+Voici les outils, livrés dans `delta.R`. Le gradient est calculé par différences : la fonction accepte n'importe quel calcul.
+
+```r
+# Marges d'une fonction de coefficients, avec R de base (volume Theorie asymptotique)
+pente <- function(g, b) sapply(seq_along(b), function(j) {         # gradient de g en b
+  e <- replace(0 * b, j, 1e-5 * max(1, abs(b[j])))
+  (g(b + e) - g(b - e)) / (2 * sum(e)) })
+delta <- function(g, b, V, z = qnorm(0.975)) {   # b : estimations ; V : leurs covariances
+  s <- sqrt(sum(pente(g, b) * (V %*% pente(g, b))))
+  c(valeur = g(b), se = s, bas = g(b) - z * s, haut = g(b) + z * s) }
+fieller <- function(a, b, V, z = qnorm(0.975)) {   # marge du rapport a / b
+  A <- b^2 - z^2 * V[2, 2]; B <- a * b - z^2 * V[1, 2]; C <- a^2 - z^2 * V[1, 1]
+  D <- B^2 - A * C                            # les r tels que A r^2 - 2 B r + C <= 0
+  if (A > 0) c(bas = (B - sqrt(D)) / A, haut = (B + sqrt(D)) / A)
+  else if (D > 0) c("jusqu'a" = (B + sqrt(D)) / A, "puis apres" = (B - sqrt(D)) / A)
+  else c(bas = -Inf, haut = Inf) }
+```
+
+```{=latex}
+\medskip
+```
+
+Les données viennent d'une enquête américaine de 1985 [@berndt1991]. On cherche le sommet pour tous, puis pour deux groupes plus petits.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("delta.R"); d <- read.csv("donnees/salaires_1985.csv")
+sommet <- function(b) -b[1] / (2 * b[2])
+marges <- function(d, nom) {
+  m <- lm(log(salaire) ~ etudes + experience + I(experience^2), d)
+  b <- unname(coef(m)[3:4]); V <- unname(vcov(m)[3:4, 3:4])
+  cat(nom, ": n =", nrow(d), "  t du carre =", round(b[2] / sqrt(V[2, 2]), 1), "\n")
+  print(round(delta(sommet, b, V), 1))
+  J <- diag(c(-1, 2)); print(round(fieller(-b[1], 2 * b[2], J %*% V %*% J), 1)) }
+marges(d, "Tous"); marges(d[d$sexe == "femme", ], "Femmes")
+marges(d[d$syndicat == "oui", ], "Syndiques")
+set.seed(1985); s <- replicate(2000, { e <- d[sample(nrow(d), replace = TRUE), ]
+  sommet(coef(lm(log(salaire) ~ etudes + experience + I(experience^2), e))[3:4]) })
+cat("bootstrap, tous :", round(quantile(s, c(0.025, 0.975)), 1), "\n")
+#> Tous : n = 534   t du carre = -4.3
+#> valeur     se    bas   haut
+#>   32.6    3.0   26.7   38.5
+#>  bas haut
+#> 28.2 42.7
+#> Femmes : n = 245   t du carre = -2.3
+#> valeur     se    bas   haut
+#>   33.4    5.8   22.0   44.9
+#>   bas  haut
+#>  26.5 107.3
+#> Syndiques : n = 96   t du carre = -4.2
+#> valeur     se    bas   haut
+#>   24.7    1.7   21.5   28.0
+#>  bas haut
+#> 21.5 28.9
+#> bootstrap, tous : 27.9 43.1
+```
+
+**Pour tous.** Le sommet est à $32{,}6$ ans. Delta donne de $26{,}7$ à $38{,}5$ ; Fieller, de $28{,}2$ à $42{,}7$ ; le bootstrap, de $27{,}9$ à $43{,}1$. Le bootstrap, qui ne suppose aucune formule, est du côté de Fieller. La vraie marge penche vers la droite.
+
+**Pour les femmes.** Le coefficient du carré n'a plus qu'un $t$ de $-2{,}3$. Delta annonce encore, sans sourciller, de 22 à 45 ans. Fieller dit : de 26 à **107** ans. Autrement dit, on sait que le salaire monte longtemps. On ne sait pas s'il redescend.
+
+**Pour les syndiqués**, il n'y a que 96 personnes, mais la courbure est nette, $t=-4{,}2$, et les deux marges se ressemblent. Ce n'est pas la taille de l'échantillon qui compte ici : c'est la solidité du dénominateur.
+
+::: {.attention titre="« à la limite » n'est pas une date"}
+**1.** Aucun théorème de ce chapitre ne dit à partir de quel $n$ il est vrai. On simule. **2.** Slutsky demande une limite **constante**. Avec une marche au hasard, elle ne l'est pas, et la loi change. **3.** Ne divisez pas par une estimation proche de zéro. **4.** Une marge symétrique autour d'un rapport est suspecte. **5.** Le choix de la forme compte : une marge calculée sur $\ln r$, puis retournée, n'est pas la même que sur $r$. **6.** Les covariances comptent. $\hat\beta_1$ et $\hat\beta_2$ sont très liés : oublier $c_{ab}$ fausse tout.
+:::
+
+::: {.application titre="l'incertitude de tout ce que l'on calcule"}
+**En intelligence artificielle.** Un modèle annonce une probabilité, un gain, un rapport de coûts. La méthode delta donne une marge à toute sortie dérivable, avec le même gradient que celui de l'apprentissage. Et le second ordre a un sens connu : à un minimum, la pente est nulle, et la perte ne dépasse son minimum que de l'ordre de $\frac1n$.
+
+**En économétrie.** Élasticités, effets de long terme $\frac\beta{1-\varphi}$, points de retournement, prix d'un bien écologique dans un modèle de choix : tous sont des **rapports**. La règle est simple. Si le dénominateur a une statistique $t$ de plus de 5, delta suffit. Au-dessous, Fieller. Avec un instrument faible, c'est le même problème, sous un autre nom.
+
+**En Algérie.** De combien l'investissement hors hydrocarbures augmente-t-il, à long terme, quand la dépense publique monte de 1 % ? C'est un $\frac\beta{1-\varphi}$, estimé sur trente ou quarante années. $\varphi$ est souvent proche de 1, et $1-\varphi$ est donc proche de zéro. Une marge étroite et symétrique serait fausse. L'ensemble de Fieller dirait la vérité : elle est peut-être décevante, mais elle est utile.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| $\sigma$ inconnu | Slutsky | mettre $s$ à la place |
+| un reste gêne | montrer qu'il est $o_P(1)$ | l'oublier |
+| marge d'un calcul lisse | delta | $\sqrt{G'VG}$ |
+| pente nulle | second ordre | erreur en $\frac1n$, loi $\chi^2$ |
+| rapport, dénominateur sûr | delta | $\lvert t\rvert$ plus grand que 5 |
+| rapport, dénominateur douteux | Fieller | marge parfois infinie |
+| « $n$ est-il assez grand ? » | simuler | compter les succès |
+
+: {tbl-colwidths="[34,32,34]"}
+
+::: {.retenir titre="de près, tout est droit ; mais il faut être près"}
+**1.** En probabilité, les valeurs se rapprochent ; en loi, les histogrammes. **2.** On peut remplacer une constante inconnue par une bonne estimation. **3.** Un reste qui tend vers zéro ne change pas la loi limite. **4.** L'erreur type d'un calcul est $\sqrt{G'VG}$. **5.** Si la pente est nulle, l'erreur est en $\frac1n$, et n'est plus normale. **6.** Un rapport dont le dénominateur est douteux n'a pas de marge symétrique. **7.** Une marge infinie n'est pas un échec : elle dit que les données ne savent pas.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-log1}
+## Un logarithme
+
+$\hat\theta=50$, d'erreur type 4.
+
+1. Donner l'erreur type de $\ln\hat\theta$.
+2. En déduire une marge à 95 % pour $\theta$, en passant par le logarithme.
+3. La comparer à la marge directe.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac4{50}=0{,}08$.
+2. $\ln50\pm0{,}157$, soit de $42{,}7$ à $58{,}5$.
+3. De $42{,}2$ à $57{,}8$ : presque la même, mais l'autre n'est pas symétrique.
+
+Les deux sont justes « à la limite ». Le logarithme a un avantage : il ne donne jamais de borne négative.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-longterme1}
+## L'effet de long terme
+
+$y_t=\varphi y_{t-1}+\beta x_t+\dots$ On estime $\hat\beta=0{,}3$ (erreur type $0{,}1$) et $\hat\varphi=0{,}6$ (erreur type $0{,}1$), de covariance $-0{,}005$.
+
+1. Calculer l'effet de long terme $g=\frac\beta{1-\varphi}$ et son gradient.
+2. Calculer son erreur type.
+3. Que vaudrait-elle si l'on oubliait la covariance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}75$ ; $G=\big(\frac1{0{,}4},\frac{0{,}3}{0{,}16}\big)=(2{,}5\,;1{,}875)$.
+2. $6{,}25\times0{,}01+3{,}516\times0{,}01-2\times4{,}6875\times0{,}005=0{,}0508$ : $0{,}225$.
+3. $\sqrt{0{,}0977}=0{,}313$.
+
+Ici, l'oubli gonfle la marge de 39 %. Avec une covariance positive, il la réduirait.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-fiel1}
+## Un rapport douteux
+
+$\hat a=4$ et $\hat b=2$, d'erreurs types 1 et 1, sans covariance. On prend $z=2$.
+
+1. Donner la marge delta de $\frac ab$.
+2. Calculer $A$, $B$ et $C$ de Fieller.
+3. Quel est l'ensemble ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Rapport 2, variance $\frac14(1+4)=1{,}25$ : $2\pm2{,}24$.
+2. $A=4-4=0$ ; $B=8$ ; $C=16-4=12$.
+3. $-16t+12\le0$, soit $t\ge0{,}75$. Pas de borne supérieure.
+
+Le dénominateur est juste à la limite. On sait que le rapport dépasse $0{,}75$. C'est tout.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plat1}
+## Au sommet
+
+Une proportion $p$ est estimée par $f$ sur $n=100$ essais. On s'intéresse à $g(p)=p(1-p)$, la variance d'un oui ou non.
+
+1. Donner l'erreur type de $g(f)$ si $p=0{,}2$.
+2. Et si $p=0{,}5$ ?
+3. Donner la loi limite dans ce cas.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $g'=1-2p=0{,}6$ ; $0{,}6\times0{,}04=0{,}024$.
+2. Zéro, selon la formule.
+3. $g''=-2$ et $\sigma^2=\frac14$ : $100\,(g(f)-\frac14)\Rightarrow-\frac14\chi^2_1$. L'erreur moyenne est de $-0{,}0025$, toujours négative.
+
+À un sommet, on ne peut que descendre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ordres1}
+## Des ordres
+
+$\bar X-m=O_P(n^{-1/2})$ et $s-\sigma=O_P(n^{-1/2})$.
+
+1. Quel est l'ordre de $(\bar X-m)^2$ ?
+2. Et de $\sqrt n(\bar X-m)(s-\sigma)$ ?
+3. En déduire que la variance calculée autour de $\bar X$ et celle autour de $m$ ont la même loi limite.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $O_P(n^{-1})$.
+2. $O_P(1)\times O_P(n^{-1/2})=O_P(n^{-1/2})$, donc $o_P(1)$.
+3. Leur différence est exactement $(\bar X-m)^2$. Multipliée par $\sqrt n$, elle est $O_P(n^{-1/2})=o_P(1)$.
+
+Ne pas connaître $m$ ne coûte rien, à cet ordre.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-infini1}
+## Une marge infinie
+
+Un rapport écrit : « le point de retournement est à 33 ans, avec une marge de 26 à 107 ans ». Le directeur demande de refaire le calcul.
+
+1. Y a-t-il une erreur ?
+2. Que dit la borne de 107 ans ?
+3. Quelle phrase écrire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : c'est la marge de Fieller.
+2. Que les données ne prouvent presque pas que le salaire redescende.
+3. « Le salaire monte pendant au moins 26 ans. Nous ne savons pas s'il baisse ensuite. »
+
+La marge delta, de 22 à 45 ans, aurait plu au directeur. Elle aurait été fausse.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-couverture1}
+## Cent entreprises
+
+Le chiffre d'affaires de 100 entreprises suit une loi très étalée. On calcule $\bar x\pm1{,}96\frac s{\sqrt{100}}$ et l'on annonce 95 %.
+
+1. Quel théorème utilise-t-on ?
+2. La probabilité réelle est-elle de 95 % ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le théorème central limite et Slutsky.
+2. Non : une simulation du chapitre donne 85 % pour une loi de ce genre.
+3. Travailler sur le logarithme, ou grouper les plus grandes entreprises à part.
+
+Le théorème est juste. C'est $n=100$ qui n'est pas « grand ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-choix1}
+## Deux formes, deux marges
+
+Un étudiant calcule la marge d'un rapport $r$, puis celle de $\frac1r$. La seconde n'est pas l'inverse de la première.
+
+1. S'est-il trompé ?
+2. Laquelle croire ?
+3. Fieller a-t-il ce défaut ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. La méthode delta remplace chaque courbe par **sa** tangente, et ce n'est pas la même.
+2. Quand elles sont très différentes, aucune : $n$ est trop petit.
+3. Non : $t\in\mathcal F$ pour $\frac ab$ équivaut à $\frac1t$ dans l'ensemble de $\frac ba$.
+
+Deux marges très différentes pour la même question : c'est un signal d'alarme gratuit.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-somme1] | Contre-exemple | Slutsky sans constante |
+| [-@exr-stab1] | Équation différentielle | Une marge qui ne dépend plus de $\theta$ |
+| [-@exr-moments1] | Espérance | Un rapport sans moyenne |
+| [-@exr-correl1] | Delta | La corrélation de Fisher |
+| [-@exr-biais1] | Second ordre | Le biais d'un calcul |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-somme1}
+## Sans la constante
+
+$X_n=Z$ et $Y_n=\pm Z$, avec $Z$ normal centré réduit.
+
+1. Quelle est la loi limite de $X_n$, et de $Y_n$, selon le signe ?
+2. Calculer la loi de $X_n+Y_n$ dans les deux cas.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Toujours $\mathcal N(0,1)$.
+2. $\mathcal N(0,4)$ avec $+$ ; zéro avec $-$.
+3. Les lois de $X_n$ et de $Y_n$ ne suffisent pas : il faut la loi du **couple**.
+
+Une constante n'a pas de lien avec le reste. C'est pourquoi Slutsky marche.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-stab1}
+## Stabiliser la variance
+
+$\sqrt n(\hat\theta-\theta)\Rightarrow\mathcal N(0,\sigma^2(\theta))$. On cherche $g$ telle que la variance limite de $g(\hat\theta)$ soit 1.
+
+1. Quelle équation $g$ vérifie-t-elle ?
+2. La résoudre pour un comptage de Poisson, où $\sigma^2(\theta)=\theta$.
+3. Et pour un écart type, où $\sigma^2(\theta)=\frac{\theta^2}2$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $g'(\theta)\,\sigma(\theta)=1$, soit $g=\int\frac{d\theta}{\sigma(\theta)}$.
+2. $g=2\sqrt\theta$.
+3. $g=\sqrt2\,\ln\theta$.
+
+On sait maintenant pourquoi l'on prend la racine d'un comptage et le logarithme d'un écart type.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moments1}
+## Un rapport sans moyenne
+
+$\hat a$ et $\hat b$ sont normaux et indépendants, et $\hat b$ a une densité non nulle en 0.
+
+1. Montrer que $E\left|\frac{\hat a}{\hat b}\right|=\infty$.
+2. La méthode delta donne pourtant une variance finie. Est-ce contradictoire ?
+3. Que faut-il éviter dans une simulation ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Près de 0, $\int\frac{db}{|b|}$ diverge.
+2. Non. La loi **limite** a une variance finie. Le rapport, à $n$ fixé, n'en a pas. Converger en loi ne dit rien des moments.
+3. Calculer la moyenne ou l'écart type des rapports simulés. On regarde les quantiles.
+
+« Variance asymptotique » et « limite des variances » sont deux choses différentes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-correl1}
+## La transformation de Fisher
+
+Pour un couple normal, $\sqrt n(\hat r-r)\Rightarrow\mathcal N\big(0,(1-r^2)^2\big)$ *(admis)*.
+
+1. Trouver $g$ qui stabilise la variance.
+2. Avec $\hat r=0{,}8$ et $n=28$, donner la marge de $r$ en passant par $g$, avec $\frac1{\sqrt{n-3}}$ comme erreur type.
+3. Comparer à la marge directe.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\int\frac{dr}{1-r^2}=\frac12\ln\frac{1+r}{1-r}$.
+2. $1{,}099\pm0{,}392$, soit de $0{,}707$ à $1{,}491$ ; en retournant, de $0{,}61$ à $0{,}90$.
+3. $0{,}8\pm1{,}96\times\frac{0{,}36}{\sqrt{28}}=0{,}8\pm0{,}13$ : de $0{,}67$ à $0{,}93$.
+
+La première penche du bon côté : il y a plus de place vers 0 que vers 1.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-biais1}
+## Le biais d'un calcul
+
+$\hat\theta$ est sans biais, de variance $\frac{\sigma^2}n$, et $g$ est lisse.
+
+1. Avec Taylor à l'ordre 2, montrer que $E\,g(\hat\theta)-g(\theta)\approx\frac{g''(\theta)\sigma^2}{2n}$.
+2. Calculer pour $g(\theta)=\frac1\theta$, $\theta=2$, $\sigma=1$ et $n=25$.
+3. Le comparer à l'erreur type.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $E(\hat\theta-\theta)=0$ et $E(\hat\theta-\theta)^2=\frac{\sigma^2}n$.
+2. $g''=\frac2{\theta^3}=0{,}25$ : biais $\frac{0{,}25}{50}=0{,}005$.
+3. $\frac1{\theta^2}\frac\sigma{\sqrt n}=0{,}05$ : dix fois plus.
+
+Le biais est en $\frac1n$, l'erreur type en $\frac1{\sqrt n}$ : on néglige le premier. Le chapitre 7 montrera comment le corriger.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Converger en probabilité entraîne converger en loi.
+2. Si $X_n\Rightarrow X$ et $Y_n\Rightarrow Y$, alors $X_n+Y_n\Rightarrow X+Y$.
+3. $O_P(1)\times o_P(1)=o_P(1)$.
+4. La méthode delta exige que les données soient normales.
+5. Si $g'(\theta)=0$, alors $g(\hat\theta)=g(\theta)$ exactement.
+6. Une marge de Fieller peut être infinie.
+7. Avec $n=30$, le théorème central limite est toujours une bonne approximation.
+8. L'erreur type d'un rapport dépend de la covariance des deux estimations.
+
+**Corrigé.** 1. Vrai. 2. Faux : il faut le couple, ou une limite constante. 3. Vrai. 4. Faux : seulement un estimateur asymptotiquement normal. 5. Faux : l'erreur est en $\frac1n$. 6. Vrai. 7. Faux : 78 % au lieu de 95 % pour une loi très étalée. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On estime $\hat a=10$ (erreur type 2) et $\hat b=5$ (erreur type 1), de covariance 1.
+
+1. Donner l'erreur type de $\hat a\,\hat b$. (6 points)
+2. Donner l'erreur type de $\frac{\hat a}{\hat b}$. (7 points)
+3. Calculer l'ensemble de Fieller avec $z=2$. (7 points)
+
+**Corrigé.** 1. $G=(5\,;10)$ : $25\times4+100\times1+2\times50\times1=300$, soit $17{,}3$. 2. $r=2$ : $\frac1{25}(4-4+4)=0{,}16$, soit $0{,}4$. 3. $A=25-4=21$ ; $B=50-4=46$ ; $C=100-16=84$. $\frac{46\pm\sqrt{2116-1764}}{21}=\frac{46\pm18{,}8}{21}$ : de $1{,}30$ à $3{,}08$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème de Slutsky, puis la méthode delta pour un vecteur.
+
+**Exercice 2 (6 points).** On observe $n$ durées, de loi exponentielle de moyenne $\theta$. On rappelle que la variance est $\theta^2$.
+
+1. Donner la loi limite de $\sqrt n(\bar x-\theta)$, puis de $\sqrt n(\ln\bar x-\ln\theta)$. (3 points)
+2. En déduire une marge pour $\theta$ qui ne demande aucune estimation de la variance. (3 points)
+
+**Exercice 3 (6 points).** On simule 200 000 fois un rapport dont le dénominateur est à une erreur type de zéro. La marge delta contient la vraie valeur 84 fois sur 100. Celle de Fieller, 95 fois, mais elle est infinie 83 fois sur 100.
+
+1. Un collègue préfère delta : « au moins, elle donne une réponse ». Que répondre ? (3 points)
+2. Que faut-il faire pour obtenir une marge utile ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-slutsky] et [théorème @thm-delta1].
+
+*Exercice 2.* 1. $\mathcal N(0,\theta^2)$ ; $g'=\frac1\theta$, donc $\mathcal N(0,1)$. 2. $\ln\bar x\pm\frac{1{,}96}{\sqrt n}$, soit de $\bar x\,e^{-1{,}96/\sqrt n}$ à $\bar x\,e^{1{,}96/\sqrt n}$.
+
+*Exercice 3.* 1. Elle annonce 95 % et tient 84 %. Elle répond donc avec assurance à une question que les données ne tranchent pas. 2. Aucun calcul n'y changera rien. Il faut plus de données, ou une question qui ne divise pas par $b$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : combien de croissance pour arrêter le chômage ? {.unnumbered}
+
+La loi d'Okun relie la variation du chômage à la croissance : $\Delta u=a+b\,g+\varepsilon$, avec $b<0$. La croissance qui laisse le chômage stable est $c=-\frac{4a}b$, en % par an. C'est un rapport.
+
+On utilise les données trimestrielles des États-Unis, de 1957 à 2005, puis trois périodes : avant 1974, de 1974 à 1989, et depuis 1990.
+
+1. Écrire le gradient de $c$ par rapport à $(a,b)$.
+2. Lire la marge de $c$ sur toute la période. Est-elle utile ?
+3. Comparer les marges delta et Fieller. Pourquoi sont-elles si proches ici ?
+4. Lire $c$ dans les trois périodes. A-t-elle baissé ?
+5. Tester la différence entre la première et la dernière période, en les supposant indépendantes.
+6. On a utilisé les erreurs types ordinaires. Quelle hypothèse cachent-elles ?
+7. Que dire à un ministre qui veut un objectif de croissance ?
+
+**Corrigé.**
+
+1. $\big(-\frac4b\,;\frac{4a}{b^2}\big)$.
+2. $3{,}43$ % par an, de $2{,}91$ à $3{,}95$. Oui : on sait qu'il faut environ 3 à 4 % de croissance.
+3. Le dénominateur a un $t$ de $-13{,}7$. Il est très loin de zéro : la courbe est presque droite dans toute la zone utile.
+4. $4{,}07$, puis $3{,}12$, puis $3{,}03$. Elle semble avoir perdu un point.
+5. $\frac{4{,}07-3{,}03}{\sqrt{0{,}51^2+0{,}44^2}}=\frac{1{,}04}{0{,}67}=1{,}5$. Pas significatif au seuil de 5 %. La baisse est vraisemblable, pas prouvée. *Séries temporelles II* arrivait à la même prudence par un autre chemin.
+6. Une variance constante des erreurs, et aucune corrélation dans le temps. Le chapitre 2 donne des erreurs types qui s'en passent.
+7. « Depuis 1990, il faut entre 2 et 4 % de croissance pour que le chômage ne monte pas. Viser 2 % est un pari. » Un seul chiffre serait trompeur.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+source("delta.R"); u <- read.csv("donnees/monnaie_usa.csv")
+p <- read.csv("donnees/pib_usa.csv")
+du <- diff(u$chomage); date <- u$trimestre[-1]; an <- as.numeric(substr(date, 1, 4))
+g <- (100 * diff(log(p$pib)))[match(date, p$trimestre[-1])]
+besoin <- function(b) -4 * b[1] / b[2]
+for (k in list(an < 1974, an >= 1974 & an < 1990, an >= 1990, an > 0)) {
+  m <- lm(du[k] ~ g[k]); b <- unname(coef(m)); V <- unname(vcov(m))
+  J <- diag(c(-4, 1))
+  cat(range(an[k]), " b =", round(b[2], 2), "  t =", round(b[2] / sqrt(V[2, 2]), 1),
+      "  delta :", round(delta(besoin, b, V), 2), "  Fieller :",
+      round(fieller(-4 * b[1], b[2], J %*% V %*% J), 2), "\n") }
+#> 1957 1973  b = -0.26   t = -8.2   delta : 4.07 0.51 3.07 5.07   Fieller : 3.05 5.11
+#> 1974 1989  b = -0.32   t = -9.1   delta : 3.12 0.44 2.26 3.98   Fieller : 2.24 4
+#> 1990 2005  b = -0.22   t = -4.9   delta : 3.03 0.44 2.17 3.9   Fieller : 2.09 3.97
+#> 1957 2005  b = -0.28   t = -13.7   delta : 3.43 0.26 2.91 3.95   Fieller : 2.91 3.95
+```
