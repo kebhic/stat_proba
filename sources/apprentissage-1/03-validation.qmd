@@ -1,0 +1,874 @@
+# Validation croisée {#sec-validation3}
+
+En 2002, deux statisticiens relisent des articles de médecine qui font rêver. On mesure des milliers de gènes sur quelques dizaines de malades. On garde les plus parlants. Et l'on classe les tumeurs **sans une seule erreur**, vérification comprise [@ambroise2002].
+
+Christophe Ambroise et Geoffrey McLachlan regardent la vérification de près. On avait choisi les gènes sur **tous** les malades. Puis on avait mis un malade de côté, et on l'avait prédit. Trop tard : il avait déjà voté.
+
+Refaisons l'expérience avec un ordinateur. Cinquante personnes, 5 000 gènes, et un diagnostic tiré à **pile ou face**. Rien n'est lié à rien. Un modèle honnête se trompe une fois sur deux.
+
+::: {#fig-fuite3}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.88\linewidth,height=60mm,xmin=-2,xmax=84,ymin=0,ymax=96,xtick={0,20,40,50,60,80},ytick=\empty,xlabel={erreur annoncée (\%)},ylabel={nombre d'expériences}]
+\fill[gray!60](axis cs:0.2,0)rectangle(axis cs:3.8,17);
+\fill[gray!60](axis cs:4.2,0)rectangle(axis cs:7.8,90);
+\fill[gray!60](axis cs:8.2,0)rectangle(axis cs:11.8,72);
+\fill[gray!60](axis cs:12.2,0)rectangle(axis cs:15.8,16);
+\fill[gray!60](axis cs:16.2,0)rectangle(axis cs:19.8,5);
+\fill[bleu](axis cs:24.2,0)rectangle(axis cs:27.8,3);
+\fill[bleu](axis cs:28.2,0)rectangle(axis cs:31.8,4);
+\fill[bleu](axis cs:32.2,0)rectangle(axis cs:35.8,6);
+\fill[bleu](axis cs:36.2,0)rectangle(axis cs:39.8,9);
+\fill[bleu](axis cs:40.2,0)rectangle(axis cs:43.8,19);
+\fill[bleu](axis cs:44.2,0)rectangle(axis cs:47.8,23);
+\fill[bleu](axis cs:48.2,0)rectangle(axis cs:51.8,29);
+\fill[bleu](axis cs:52.2,0)rectangle(axis cs:55.8,34);
+\fill[bleu](axis cs:56.2,0)rectangle(axis cs:59.8,25);
+\fill[bleu](axis cs:60.2,0)rectangle(axis cs:63.8,22);
+\fill[bleu](axis cs:64.2,0)rectangle(axis cs:67.8,13);
+\fill[bleu](axis cs:68.2,0)rectangle(axis cs:71.8,6);
+\fill[bleu](axis cs:72.2,0)rectangle(axis cs:75.8,4);
+\fill[bleu](axis cs:76.2,0)rectangle(axis cs:79.8,2);
+\fill[bleu](axis cs:80.2,0)rectangle(axis cs:83.8,1);
+\draw[encre,dashed,line width=.9pt](axis cs:50,0)--(axis cs:50,96);
+\node[font=\small,anchor=south west,align=left]at(axis cs:13,55){gènes choisis\\avant};
+\node[font=\small,anchor=south west,align=left,bleu]at(axis cs:62,38){gènes choisis\\à chaque fois};
+\end{axis}
+\end{tikzpicture}
+```
+
+La même méthode, sur les mêmes données de pur hasard, vérifiée de deux façons. 200 expériences. La vraie erreur est de 50 %.
+:::
+
+Une vérification mal faite annonce **7 % d'erreurs** là où il n'y a rien à trouver. Vingt ans plus tard, le même genre de faute a été relevé dans 294 études, de 17 domaines [@kapoor2023]. Une fois corrigés, les modèles savants qui prédisaient si bien les guerres civiles ne faisaient pas mieux qu'une vieille régression logistique.
+
+Ce chapitre apprend à vérifier. Le principe tient en une phrase : **celui qui juge ne doit rien avoir vu**. L'appliquer jusqu'au bout est plus difficile qu'il n'y paraît.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Garder à part}\\un juge neuf};
+\node[b](s) at (0,0){\textbf{Croiser}\\chacun juge à son tour};
+\node[b](r) at (5,0){\textbf{Un à la fois}\\une formule suffit};
+\node[b](m) at (5,-2.2){\textbf{Combien de plis ?}\\biais et hasard};
+\node[b](p) at (0,-2.2){\textbf{Les fuites}\\cinq façons de tricher};
+\node[b](t) at (-5,-2.2){\textbf{Choisir et juger}\\deux tours, pas un};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Juger sans avoir vu.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="juger sur du neuf"}
+**1931.** Selmer Larson essaie ses équations sur un second groupe [@larson1931].
+
+**1968.** Frederick Mosteller et John Tukey décrivent la validation croisée : on met chacun de côté, à son tour [@mosteller1968].
+
+**1974.** Mervyn Stone en fait une théorie, et distingue **choisir** et **juger** [@stone1974]. Seymour Geisser arrive à la même idée [@geisser1975].
+
+**1979.** Gene Golub, Michael Heath et Grace Wahba trouvent un raccourci de calcul [@golub1979].
+
+**2002.** Ambroise et McLachlan montrent le piège des gènes [@ambroise2002].
+
+**2023.** Sayash Kapoor et Arvind Narayanan comptent les dégâts dans toutes les sciences [@kapoor2023].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui inventait les mots}{JT}{\textbf{John Tukey}\\1915--2000\\[3pt]New Bedford, Princeton,\\Bell Labs}\tcblower
+```
+
+John Tukey n'est presque pas allé à l'école : ses parents, enseignants, l'instruisent à la maison. Il étudie d'abord la chimie, puis passe aux mathématiques [@mactutortukey]. La guerre le met en face de vraies données. Il ne les quittera plus.
+
+Il partage sa vie entre l'université de Princeton et les laboratoires Bell. Il aime les danses folkloriques et les romans policiers. Il aime surtout fabriquer des mots : le *bit* des informaticiens est de lui [@princetontukey], la boîte à moustaches aussi. Il appelle *jackknife*, couteau de poche, une méthode qui retire une observation à la fois : elle sert à tout, sans être parfaite pour rien.
+
+**Dans ce chapitre.** Retirer une observation à la fois, section [-@sec-un3].
+
+```{=latex}
+\end{portrait}
+```
+
+## Garder à part {#sec-part3}
+
+Le plus simple d'abord. On coupe le fichier en deux. La première partie sert à **apprendre**. La seconde, le **test**, sert à juger, une seule fois.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-test3}
+## Ce que vaut un test
+
+Soit $f$ un classifieur construit sans regarder le test, de risque $R$, et $\hat R$ son taux d'erreur sur $m$ cas de test indépendants. Alors $\mathbb E\hat R=R$, et
+$$P\big(|\hat R-R|\ge t\big)\le2e^{-2mt^2}.$$
+Si l'on essaie $M$ classifieurs sur le **même** test, la probabilité que l'un d'eux s'écarte de plus de $t$ est au plus $2Me^{-2mt^2}$.
+:::
+
+::: {.proof}
+$f$ est fixé quand on ouvre le test : $\hat R$ est la moyenne de $m$ variables indépendantes, à valeurs dans $[0,1]$, d'espérance $R$. L'inégalité est celle de Hoeffding (*Probabilités II*). Pour $M$ classifieurs, on additionne les probabilités.
+:::
+
+*À la main.* Avec $m=200$, on cherche $t$ tel que $2Me^{-400t^2}=0{,}05$.
+
+- Un seul modèle : $t=\sqrt{\frac{\ln40}{400}}=0{,}096$.
+- Cent modèles : $t=\sqrt{\frac{\ln4\,000}{400}}=0{,}144$.
+
+Le prix d'un essai de plus est faible : un logarithme. Mais la marge est large au départ. Avec 200 cas, une différence de 5 points entre deux modèles ne prouve rien.
+
+C'est la faiblesse de la méthode. Les cas du test sont perdus pour l'apprentissage. Quand on a peu de données, on ne peut pas se le permettre.
+
+## Croiser {#sec-croiser3}
+
+L'idée de Mosteller et Tukey : tout le monde apprend, et tout le monde juge, mais **jamais en même temps**.
+
+::: {#def-croisee3}
+## Validation croisée à $K$ plis
+
+On partage les $n$ cas, au hasard, en $K$ groupes de même taille, les **plis**. Pour chaque pli $k$, on apprend sur les $K-1$ autres, et l'on prédit les cas du pli. On note $\hat f^{(-k)}$ le modèle obtenu. L'erreur croisée est
+$$\mathrm{VC}_K=\frac1n\sum_{k=1}^K\ \sum_{i\in\text{pli }k}\ell\big(Y_i,\hat f^{(-k)}(X_i)\big).$$
+Avec $K=n$, on retire un cas à la fois.
+:::
+
+::: {#fig-plis3}
+```{=latex}
+\begin{tikzpicture}[x=17mm,y=7mm]
+\foreach \l in {1,...,5}{\foreach \c in {1,...,5}{\ifnum\l=\c \fill[bleu](\c,-\l)rectangle(\c+.94,-\l+.8);\node[white,font=\small]at(\c+.47,-\l+.4){juge};\else \fill[gray!30](\c,-\l)rectangle(\c+.94,-\l+.8);\node[font=\small]at(\c+.47,-\l+.4){apprend};\fi}\node[font=\small,anchor=east]at(.85,-\l+.4){tour \l};}
+\end{tikzpicture}
+```
+
+Cinq plis, cinq tours. Chaque cas est jugé exactement une fois, par un modèle qui ne l'a pas vu.
+:::
+
+Que mesure-t-on ainsi ? Pas tout à fait ce que l'on croit.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-taille3}
+## L'erreur d'un modèle un peu plus petit
+
+Si les cas sont indépendants et de même loi, $\mathbb E\,\mathrm{VC}_K$ est le risque moyen d'un modèle appris sur $n-\frac nK$ cas.
+:::
+
+::: {.proof}
+Pour $i$ dans le pli $k$, $\hat f^{(-k)}$ est appris sur $n-\frac nK$ cas indépendants de $(X_i,Y_i)$. L'espérance de la perte est donc le risque moyen à cette taille. On fait la moyenne sur $i$.
+:::
+
+La validation croisée est ainsi un peu **pessimiste** : elle juge un modèle qui a eu moins de données que le modèle final. *À la main*, pour une régression à $p=10$ variables normales, $n=50$ et $\sigma^2=1$ : le [théorème @thm-double2] donne le risque $1+\frac{10}{n'-11}$ avec $n'$ cas.
+
+| | $K=2$ | $K=5$ | $K=10$ | $K=50$ | modèle final |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| taille $n'$ | 25 | 40 | 45 | 49 | 50 |
+| risque | 1,71 | 1,34 | 1,29 | 1,26 | 1,26 |
+
+Avec deux plis, on se trompe d'un tiers. Avec dix, de 3 %.
+
+## Un à la fois {#sec-un3}
+
+Avec $K=n$, il faut ajuster $n$ modèles. Pour les moindres carrés, un seul suffit.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-levier3}
+## Retirer un cas sans rien recalculer
+
+On ajuste $\hat Y=HY$ par moindres carrés. Soit $h_i=H_{ii}$ le levier du cas $i$. La prédiction de $Y_i$ par le modèle ajusté **sans** le cas $i$ a pour erreur
+$$Y_i-\hat Y_i^{(-i)}=\frac{Y_i-\hat Y_i}{1-h_i}.$$
+:::
+
+::: {.proof}
+Remplaçons $Y_i$ par $z=\hat Y_i^{(-i)}$ dans les données, et réajustons sur les $n$ cas. Le modèle sans $i$ rend minimale la somme des carrés des autres, et il passe exactement par $z$ au point $i$ : il est donc aussi le meilleur sur les $n$ cas modifiés. Sa valeur en $i$ est $z=\sum_{j\ne i}H_{ij}Y_j+h_iz=\hat Y_i-h_iY_i+h_iz$. Donc $Y_i-z=Y_i-\hat Y_i+h_i(Y_i-z)$, d'où le résultat.
+:::
+
+Un cas isolé, de levier proche de 1, attire le modèle à lui. Son résidu est petit, et sa vraie erreur est grande. La formule le dévoile.
+
+*À la main.* Quatre points : $x=0,1,2,3$ et $y=1,3,2,6$. La droite est $0{,}9+1{,}4x$. Les leviers sont $\frac14+\frac{(x-1{,}5)^2}5$.
+
+| $x$ | 0 | 1 | 2 | 3 | moyenne des carrés |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| résidu | 0,1 | 0,7 | −1,7 | 0,9 | 1,05 |
+| levier | 0,7 | 0,3 | 0,3 | 0,7 | |
+| erreur croisée | 0,33 | 1,00 | −2,43 | 3,00 | **4,00** |
+
+L'erreur est quatre fois plus grande qu'elle ne paraissait. Et la constante $\bar y=3$ ? Ses résidus sont $-2,0,-1,3$, avec un levier de $\frac14$ partout. Erreur d'ajustement $3{,}5$, erreur croisée $\frac{3{,}5}{0{,}75^2}=6{,}2$. La droite gagne, mais de bien moins loin qu'en apparence.
+
+Si l'on remplace chaque levier par leur moyenne $\frac{\mathrm{tr}(H)}n$, on obtient la **validation croisée généralisée** :
+$$\mathrm{VCG}=\frac{\frac1n\sum(Y_i-\hat Y_i)^2}{\big(1-\mathrm{tr}(H)/n\big)^2}.$$
+Elle n'a besoin ni de $\sigma^2$, ni des leviers. Reprenons l'ozone de New York.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+d <- na.omit(airquality[, c("Ozone", "Temp")]); n <- nrow(d)
+mesures <- function(k) {
+  m <- lm(Ozone ~ poly(Temp, k, raw = TRUE), d); e <- resid(m); h <- hatvalues(m)
+  boucle <- sapply(1:n, function(i) {              # n ajustements, pour verifier
+    a <- lm(Ozone ~ poly(Temp, k, raw = TRUE), d[-i, ]); d$Ozone[i] - predict(a, d[i, ]) })
+  set.seed(1); dix <- mean(replicate(50, { p <- sample(rep(1:10, length.out = n))
+    mean(unlist(lapply(1:10, function(j) {
+      a <- lm(Ozone ~ poly(Temp, k, raw = TRUE), d[p != j, ])
+      (d$Ozone[p == j] - predict(a, d[p == j, ]))^2 }))) }))
+  c(ajustement = mean(e^2), boucle = mean(boucle^2), formule = mean((e / (1 - h))^2),
+    generalisee = mean(e^2) / (1 - (k + 1) / n)^2, dix_plis = dix) }
+r <- sapply(1:6, mesures); colnames(r) <- 1:6; round(sqrt(r), 2)
+#>                 1     2     3     4     5     6
+#> ajustement  23.51 22.17 22.06 21.40 21.38 21.38
+#> boucle      23.84 22.67 22.74 21.98 22.03 22.13
+#> formule     23.84 22.67 22.74 21.98 22.03 22.13
+#> generalisee 23.92 22.76 22.85 22.37 22.55 22.75
+#> dix_plis    23.86 22.71 22.76 22.00 22.06 22.18
+```
+
+La **boucle** et la **formule** donnent le même nombre, à toutes les décimales : 116 ajustements, ou un seul. Les dix plis disent la même chose, à peu près. L'erreur croisée est la plus petite au degré 4, et le degré 6 ne fait qu'ajouter du hasard.
+
+Au chapitre 2, avec 30 jours, le degré 2 gagnait. Avec 116, on peut se permettre un peu plus de souplesse. Mais regardez les chiffres : de $22{,}7$ à $22{,}0$, le gain est mince. L'encadré plus bas dira quoi en penser.
+
+## Combien de plis ? {#sec-combien3}
+
+Peu de plis : on juge un modèle trop petit. Beaucoup de plis : on ajuste beaucoup de modèles, et ils se ressemblent tous. L'habitude est de prendre **5 ou 10**, et de recommencer avec d'autres tirages. Un calcul dans un monde connu montre pourquoi, et montre autre chose.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(5)
+n, p, B = 50, 10, 2000
+
+def ajuste(X, y): return np.linalg.lstsq(X, y, rcond=None)[0]
+def croisee(X, y, K):                                  # moyenne et erreur type naive
+    pli = rng.permutation(n) % K; c = np.empty(n)
+    for k in range(K):
+        a = pli != k; c[~a] = (y[~a] - X[~a] @ ajuste(X[a], y[a]))**2
+    return c.mean(), c.std(ddof=1) / np.sqrt(n)
+
+plis = (2, 5, 10, 50); vc = np.empty((B, len(plis), 2)); vrai = np.empty(B)
+for b in range(B):
+    X = rng.normal(size=(n, p)); y = X[:, 0] + rng.normal(size=n)
+    w = ajuste(X, y); w[0] -= 1; vrai[b] = 1 + w @ w   # risque exact de CE modele
+    vc[b] = [croisee(X, y, K) for K in plis]
+print("risque du modele final : moyenne", round(vrai.mean(), 2))
+print("  K  moyenne  ecart type  correlation avec le vrai  intervalle a 95 %")
+for j, K in enumerate(plis):
+    m, s = vc[:, j, 0], vc[:, j, 1]
+    print(f"{K:3d} {m.mean():8.2f} {m.std():11.2f} {np.corrcoef(m, vrai)[0, 1]:16.2f}"
+          f" {np.mean(np.abs(m - vrai) < 1.96 * s):24.2f}")
+#> risque du modele final : moyenne 1.26
+#>   K  moyenne  ecart type  correlation avec le vrai  intervalle a 95 %
+#>   2     1.70        0.54            -0.02                     0.70
+#>   5     1.35        0.34            -0.00                     0.85
+#>  10     1.29        0.31            -0.02                     0.85
+#>  50     1.26        0.28            -0.02                     0.86
+```
+
+Lisons colonne par colonne.
+
+- La **moyenne** suit la [proposition @prp-taille3] : $1{,}70$ ; $1{,}35$ ; $1{,}29$ ; $1{,}26$. Plus il y a de plis, moins on est pessimiste.
+- L'**écart type** est grand : $0{,}3$ pour un risque de $1{,}26$. Avec 50 cas, l'erreur d'un modèle se connaît à 25 % près. Aucune façon de couper n'y change grand-chose.
+- La **corrélation** surprend : elle est nulle. La validation croisée ne dit pas si **votre** modèle, appris sur **vos** 50 cas, est un bon ou un mauvais tirage. Elle dit ce que vaut la **méthode** à cette taille [@batescv2024].
+- L'**intervalle** ordinaire, calculé comme si les $n$ erreurs étaient indépendantes, ne contient la vérité que 85 fois sur 100, au lieu de 95. Annoncez-le avec prudence.
+
+::: {.attention titre="le plus petit chiffre n'est pas le meilleur modèle"}
+On compare vingt modèles, et les erreurs croisées vont de $11{,}0$ à $11{,}3$. Prendre le minimum, c'est suivre le hasard. Une règle prudente : calculer l'erreur type des plis, et choisir le modèle le **plus simple** dont l'erreur est à moins d'une erreur type du minimum. On perd rarement, et l'on explique mieux.
+:::
+
+## Cinq façons de tricher sans le vouloir {#sec-fuites3}
+
+On dit qu'il y a une **fuite** quand le juge a vu, même un peu, ce qu'il juge.
+
+**1. Choisir avant de croiser.** C'est l'histoire des gènes. Tout ce qui regarde les $Y$ doit être refait **dans** chaque tour : le choix des variables, celui du modèle, le retrait des points gênants.
+
+**2. Des jumeaux dans deux plis.** Deux radios du même malade, deux années de la même entreprise. Si l'une apprend et l'autre juge, le modèle n'a qu'à **reconnaître**. On met tout le groupe dans le même pli.
+
+**3. Lire l'avenir.** Avec des données datées, un tirage au hasard fait prédire mardi en connaissant lundi et mercredi. Dans la vraie vie, on ne connaît pas mercredi. On apprend sur le passé, on juge sur la suite.
+
+**4. Préparer sur tout le fichier.** Centrer, combler les trous, réduire : ces calculs utilisent les cas du test. L'effet est souvent faible. Il ne coûte rien de l'éviter.
+
+**5. Une variable qui connaît la réponse.** « Prend un antibiotique » prédit très bien la pneumonie. Mais au moment de décider, on ne le sait pas encore. Pour chaque variable, demandez : **quand** la connaît-on ?
+
+Commençons par le code de la première figure. La différence entre les deux méthodes tient en une ligne.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(2002)
+n, genes, garde = 50, 5000, 10
+
+def choisir(X, y):                                     # les 10 genes les plus separants
+    e = np.abs(X[y == 1].mean(0) - X[y == 0].mean(0)) / X.std(0)
+    return np.argsort(-e)[:garde]
+def classer(X, y, Z):                                  # la moyenne la plus proche
+    a, b = X[y == 0].mean(0), X[y == 1].mean(0)
+    return (((Z - b)**2).sum(1) < ((Z - a)**2).sum(1)).astype(int)
+
+def erreurs():
+    X = rng.normal(size=(n, genes)); y = rng.permutation(np.arange(n) % 2)
+    pli = rng.permutation(n) % 10; avant = choisir(X, y); faux = np.zeros(2)
+    for k in range(10):
+        a, t = pli != k, pli == k
+        for j, g in enumerate((avant, choisir(X[a], y[a]))):        # dehors, dedans
+            faux[j] += np.sum(classer(X[a][:, g], y[a], X[t][:, g]) != y[t])
+    return 100 * faux / n
+r = np.array([erreurs() for _ in range(200)])
+print("genes choisis avant      : erreur", r[:, 0].mean().round(1), "%")
+print("genes choisis a chaque pli : erreur", r[:, 1].mean().round(1), "%")
+c = np.arange(0, 85, 4)
+print(np.vstack([c[:-1], np.histogram(r[:, 0], c)[0], np.histogram(r[:, 1], c)[0]]))
+#> genes choisis avant      : erreur 7.0 %
+#> genes choisis a chaque pli : erreur 51.6 %
+#> [[ 0  4  8 12 16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76 80]
+#>  [17 90 72 16  5  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0]
+#>  [ 0  0  0  0  0  0  3  4  6  9 19 23 29 34 25 22 13  6  4  2  1]]
+```
+
+Passons aux jumeaux, avec de vraies données. On a pesé 50 poussins tous les deux jours pendant trois semaines. On veut prédire le poids. Deux méthodes : une régression sur l'âge, et la copie du cas le plus ressemblant (même poussin si possible, âge le plus proche). On vérifie de deux façons : en tirant au sort les **pesées**, puis en tirant au sort les **poussins**.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+d <- as.data.frame(ChickWeight)                          # fichier fourni avec R
+d$Chick <- as.integer(as.character(d$Chick))
+regression <- function(a, t) predict(lm(weight ~ Time + I(Time^2), a), t)
+copie <- function(a, t) sapply(seq_len(nrow(t)), function(i)
+  a$weight[which.min(abs(a$Time - t$Time[i]) + 1000 * (a$Chick != t$Chick[i]))])
+croisee <- function(methode, pli) { p <- numeric(nrow(d))
+  for (k in 1:10) p[pli == k] <- methode(d[pli != k, ], d[pli == k, ])
+  sqrt(mean((d$weight - p)^2)) }
+set.seed(4)
+un <- function(b) { u <- unique(d$Chick)
+  pesees <- sample(rep(1:10, length.out = nrow(d)))
+  poussins <- setNames(sample(rep(1:10, length.out = 50)), u)[as.character(d$Chick)]
+  c(regr_pesees = croisee(regression, pesees), copie_pesees = croisee(copie, pesees),
+    regr_poussins = croisee(regression, poussins),
+    copie_poussins = croisee(copie, poussins)) }
+round(rowMeans(sapply(1:10, un)), 1)
+#>    regr_pesees   copie_pesees  regr_poussins copie_poussins
+#>           38.7           18.4           39.1           40.8
+```
+
+En tirant les pesées au hasard, la copie gagne de loin : 18 grammes d'erreur, contre 39. En tirant les poussins, elle **perd** : 41 contre 39. On ne change ni les données, ni les méthodes. On change seulement la question.
+
+La première coupe demande : « saurai-je compléter la courbe d'un poussin que je connais ? » La seconde : « saurai-je prédire un **nouveau** poussin ? » Les deux questions sont légitimes. Mais si l'on pose la seconde et que l'on calcule la première, on choisit la mauvaise méthode, et l'on annonce une erreur deux fois trop petite.
+
+## Choisir et juger {#sec-imbriquee3}
+
+On croise pour **choisir** le meilleur de vingt réglages. L'erreur croisée du gagnant est-elle son erreur ? Non : on l'a choisi parce qu'elle était petite. C'est le chapitre 2 qui recommence.
+
+::: {#def-imbriquee3}
+## Validation croisée imbriquée
+
+À chaque tour **extérieur**, on met un pli de côté. Sur le reste, on fait toute une validation croisée **intérieure** pour choisir le réglage, puis on apprend avec lui. On juge sur le pli mis de côté.
+:::
+
+Ce que l'on juge ainsi n'est pas un réglage. C'est la **méthode entière**, choix compris. Sudhir Varma et Richard Simon montrent, sur du hasard pur, que l'oubli du second tour peut faire annoncer moins de 30 % d'erreurs là où il y en a 50 [@varma2006].
+
+Le chemin complet d'un projet est donc celui-ci.
+
+1. Enfermer un test, et ne plus y penser.
+2. Sur le reste, croiser pour choisir.
+3. Réapprendre le gagnant sur tout le reste.
+4. Ouvrir le test, une seule fois. Publier le chiffre, quel qu'il soit.
+
+::: {.application titre="qui a déjà vu l'examen ?"}
+**En intelligence artificielle.** Un modèle de langue a lu une bonne partie d'Internet. Les questions des examens publics y sont, avec leurs réponses. Un bon score peut mesurer la mémoire, et non l'intelligence. On parle de **contamination**. Les concurrents d'un tournoi de prévision, eux, sont jugés sur un fichier que personne n'a vu, même après des centaines d'essais.
+
+**En économétrie.** Pour prédire l'inflation, on refait le film : on se place en 2005, on apprend sur le passé, on prédit 2006 ; puis on avance d'un an. Attention aux **révisions** : le chiffre du PIB connu aujourd'hui n'est pas celui que l'on connaissait à l'époque. Se servir du chiffre corrigé, c'est lire l'avenir.
+
+**En Algérie.** Un modèle prédit la réussite des étudiants avec le dossier de plusieurs années. Les redoublants y figurent deux fois. Les étudiants d'une même section partagent les mêmes enseignants. Si l'on veut servir pour l'année **prochaine**, on juge sur une année entière. Si l'on veut servir pour une autre université, on juge sur une université entière. La question décide de la coupe.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Situation | Coupe | Précaution |
+|:--|:--|:--|
+| beaucoup de données | test à part | une seule ouverture |
+| peu de données | 5 ou 10 plis, répétés | un peu pessimiste |
+| moindres carrés | un à la fois, $\frac{e_i}{1-h_i}$ | un seul ajustement |
+| plusieurs lignes par personne | plis de personnes | jamais de lignes |
+| données datées | passé, puis suite | jamais au hasard |
+| réglages à choisir | imbriquée | juger la méthode entière |
+
+: {tbl-colwidths="[32,36,32]"}
+
+::: {.retenir titre="le juge n'a rien vu"}
+**1.** Juger sur des cas que rien n'a touchés. **2.** Tout ce qui regarde la réponse se refait à chaque tour. **3.** Couper comme la vraie vie coupera : par personne, par date, par lieu. **4.** Entre deux modèles proches, le plus simple. **5.** Choisir et juger sont deux travaux. **6.** Un résultat trop beau est d'abord une fuite.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-test3}
+## Un test de 400 cas
+
+Un classifieur fait 40 erreurs sur un test de 400 cas.
+
+1. Donner son erreur et un intervalle à 95 %, avec l'approximation normale.
+2. Un autre fait 32 erreurs sur 400 **autres** cas. Est-il meilleur ?
+3. Combien de cas pour une marge de 1 point ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}10\pm1{,}96\sqrt{\frac{0{,}09}{400}}=0{,}10\pm0{,}029$.
+2. Écart $0{,}02$, erreur type $\sqrt{\frac{0{,}09}{400}+\frac{0{,}0736}{400}}=0{,}020$ : on ne peut pas le dire.
+3. $m=\frac{1{,}96^2\times0{,}09}{0{,}01^2}=3\,457$.
+
+Quatre cents cas semblent beaucoup. Ils ne séparent pas 8 % de 10 %.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-leviers3}
+## Trois leviers
+
+Dans une régression, trois cas ont le même résidu, 2. Leurs leviers sont $0{,}05$, $0{,}2$ et $0{,}8$.
+
+1. Calculer leurs erreurs croisées.
+2. Lequel commande le plus la droite ?
+3. Que vaut le levier d'un point par lequel la droite passe forcément ? Que devient la formule ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2{,}1$ ; $2{,}5$ ; $10$.
+2. Le troisième : sans lui, la droite se tromperait de 10.
+3. Levier 1, résidu 0 : on ne peut plus rien dire. Sans ce point, le modèle n'est pas défini en ce lieu.
+
+Un petit résidu n'est pas toujours un bon signe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pessimiste3}
+## Le pessimisme
+
+Régression à $p=20$ variables normales, $n=100$, $\sigma^2=1$.
+
+1. Calculer le risque du modèle final.
+2. Que mesure la validation à 5 plis ? À 10 plis ?
+3. Ce biais gêne-t-il pour **choisir** entre deux modèles ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1+\frac{20}{79}=1{,}25$.
+2. $n'=80$ : $1+\frac{20}{59}=1{,}34$. $n'=90$ : $1+\frac{20}{69}=1{,}29$.
+3. Un peu : il pénalise davantage le modèle le plus gros.
+
+On se trompe du bon côté : le modèle final fera un peu mieux que promis.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regle3}
+## Une erreur type
+
+Erreurs par pli de deux modèles. A, 12 variables : 10, 12, 9, 14, 10. B, 3 variables : 11, 11, 10, 13, 11.
+
+1. Calculer les deux moyennes.
+2. Calculer l'erreur type de A.
+3. Que choisit la règle prudente ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 11 et $11{,}2$.
+2. Écart type $\sqrt{\frac{1+1+4+9+1}4}=2$, erreur type $\frac2{\sqrt5}=0{,}89$.
+3. B : $11{,}2<11+0{,}89$, et il a quatre fois moins de variables.
+
+Avec les écarts **pli par pli** ($+1,-1,+1,-1,+1$), on voit encore mieux que rien ne les sépare.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-generalisee3}
+## Sans les leviers
+
+Un lissage a une erreur d'ajustement de 4, avec $n=50$ et $\mathrm{tr}(H)=10$.
+
+1. Calculer la validation généralisée.
+2. Calculer la correction de Mallows avec $\sigma^2=5$.
+3. Laquelle utiliser si $\sigma^2$ est inconnu ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac4{0{,}8^2}=6{,}25$.
+2. $4+\frac{2\times10\times5}{50}=6$.
+3. La première.
+
+Les deux disent presque la même chose, comme le montre l'exercice [-@exr-mallows3].
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-radios3}
+## Cent mille radios
+
+Un réseau lit des radios des poumons, avec 100 000 images de 30 000 malades. On tire au hasard 10 % des images pour le test. Exactitude : 95 %. Dans un autre hôpital : 78 %.
+
+1. Quelle fuite soupçonner d'abord ?
+2. Comment refaire la coupe ?
+3. Pourquoi l'autre hôpital peut-il **rester** plus bas, même après correction ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le même malade est des deux côtés.
+2. Tirer au sort des malades, et mettre toutes leurs images dans la même partie.
+3. L'appareil, le cadrage, la fréquence de la maladie y sont différents. Pour le savoir, il faut garder un hôpital entier à part.
+
+La bonne coupe dépend de la promesse que l'on veut faire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bourse3}
+## La bourse au hasard
+
+Un étudiant prédit le cours de demain. Il croise en 10 plis tirés au hasard parmi 2 500 jours, avec comme variables la moyenne des 5 jours **autour** de chaque date. L'erreur est minuscule.
+
+1. Citer deux fuites.
+2. Proposer une vérification correcte.
+3. Quel adversaire simple prendre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La moyenne utilise les jours suivants. Et les plis au hasard entourent chaque jour de ses voisins.
+2. Des variables calculées sur le passé seulement ; apprendre jusqu'à une date, juger sur les mois suivants, puis avancer.
+3. « Demain comme aujourd'hui ».
+
+S'il battait vraiment cet adversaire, il ne ferait pas un mémoire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trous3}
+## Boucher les trous
+
+Il manque 20 % des revenus. On les remplace par la moyenne de tout le fichier, puis on croise.
+
+1. Y a-t-il une fuite ?
+2. Est-elle grave ?
+3. Et si l'on bouche avec une régression qui utilise $Y$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui : la moyenne contient les cas du pli jugé.
+2. Presque pas : chaque cas y pèse $\frac1n$.
+3. Très grave : la réponse passe dans les variables. C'est le cas des gènes.
+
+Une fuite se mesure à ce qu'elle dit de $Y$.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-constante3] | Levier | La moyenne, un cas à la fois |
+| [-@exr-voisins3] | Levier | Les voisins, sans soi-même |
+| [-@exr-majorite3] | Dénombrement | Quand retirer un cas change tout |
+| [-@exr-mallows3] | Développement | Mallows et la validation généralisée |
+| [-@exr-cout3] | Calcul | Combien de modèles à ajuster ? |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-constante3}
+## La moyenne, un cas à la fois
+
+On prédit $Y$ par la moyenne de l'échantillon.
+
+1. Donner le levier de chaque cas.
+2. Montrer que l'erreur croisée vaut $\frac n{n-1}s^2$, où $s^2=\frac1{n-1}\sum(Y_i-\bar Y)^2$.
+3. Quelle est son espérance ? La comparer au risque du modèle final.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1n$.
+2. $\frac1n\sum\frac{(Y_i-\bar Y)^2}{(1-1/n)^2}=\frac n{(n-1)^2}\sum(Y_i-\bar Y)^2$.
+3. $\frac{n\sigma^2}{n-1}=\sigma^2\big(1+\frac1{n-1}\big)$, contre $\sigma^2\big(1+\frac1n\big)$.
+
+C'est exactement le risque d'une moyenne de $n-1$ cas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-voisins3}
+## Les voisins, sans soi-même
+
+On répond la moyenne des $k$ plus proches voisins, soi-même compris, avec $k\ge2$.
+
+1. Donner le levier.
+2. Montrer directement que l'erreur, quand on répond la moyenne des $k-1$ **autres**, est $\frac{Y_i-\hat Y_i}{1-1/k}$.
+3. Est-ce la validation croisée des $k$ voisins ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1k$.
+2. $\hat Y_i=\frac{Y_i+(k-1)a}k$, où $a$ est la moyenne des autres. Donc $Y_i-\hat Y_i=\frac{k-1}k(Y_i-a)$.
+3. Presque : c'est celle de $k-1$ voisins.
+
+La formule des leviers dépasse les moindres carrés, à condition de bien lire ce qu'elle calcule.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-majorite3}
+## Le pire des cas
+
+Un fichier contient 50 oui et 50 non, sans variable utile. La méthode répond la classe majoritaire de l'échantillon d'apprentissage.
+
+1. Quel est le vrai risque ?
+2. Calculer l'erreur croisée quand on retire un cas à la fois.
+3. Que se passe-t-il avec 10 plis tirés au hasard ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac12$.
+2. On retire un oui : il reste 49 oui et 50 non, on répond non. Erreur. De même pour un non. L'erreur croisée est de **100 %**.
+3. Les plis sont rarement équilibrés, et le même effet existe, plus faible : l'erreur dépasse 50 %.
+
+Si l'on voit une erreur bien pire que le hasard, on ne renverse pas le modèle. On cherche le défaut de la coupe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mallows3}
+## Deux corrections
+
+Soit $A$ l'erreur d'ajustement et $u=\frac{\mathrm{tr}(H)}n$, petit.
+
+1. Développer $\frac A{(1-u)^2}$ au premier ordre.
+2. Comparer à la correction de Mallows $A+2u\sigma^2$.
+3. Quand diffèrent-elles beaucoup ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $A+2uA$.
+2. C'est la même formule, où $\sigma^2$ est estimé par $A$.
+3. Quand $u$ approche 1 : la validation généralisée explose, et punit beaucoup plus les très gros modèles.
+
+Elle interdit donc le voisinage du sommet, vu au chapitre 2.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cout3}
+## Combien d'ajustements ?
+
+On règle un modèle qui a 20 réglages possibles.
+
+1. Combien d'ajustements pour choisir par 10 plis, puis réapprendre ?
+2. Combien pour une validation imbriquée, avec 5 plis extérieurs ?
+3. Un ajustement dure 30 secondes. Convertir.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $10\times20+1=201$.
+2. $5\times201=1\,005$, plus 201 pour le modèle final : $1\,206$.
+3. 1 h 40, et 10 heures.
+
+L'honnêteté a un prix. Les tours sont indépendants : on les fait en parallèle.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. On peut rouvrir le test après avoir amélioré le modèle.
+2. La validation à 10 plis est, en moyenne, légèrement pessimiste.
+3. Pour les moindres carrés, retirer un cas à la fois demande $n$ ajustements.
+4. On peut choisir les variables sur tout le fichier, puis croiser.
+5. Deux mesures du même malade doivent être dans le même pli.
+6. Avec des données datées, on tire les plis au hasard.
+7. L'erreur croisée du meilleur de 50 modèles est trop belle.
+8. La validation imbriquée juge la méthode, choix compris.
+
+**Corrigé.** 1. Faux : il devient un outil de choix. 2. Vrai : elle juge un modèle appris sur 90 % des cas. 3. Faux : la formule des leviers suffit. 4. Faux : c'est la fuite des gènes. 5. Vrai. 6. Faux : on apprend sur le passé. 7. Vrai. 8. Vrai.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Trois points : $x=-1,0,1$ et $y=0,3,3$.
+
+1. Ajuster la droite, et donner résidus et leviers. (7 points)
+2. Calculer l'erreur croisée, un cas à la fois. (7 points)
+3. Vérifier le cas $x=1$ en ajustant la droite sur les deux autres points. (6 points)
+
+**Corrigé.** 1. Moyenne 2, pente $\frac{3}{2}=1{,}5$. Valeurs $0{,}5$ ; 2 ; $3{,}5$. Résidus $-0{,}5$ ; 1 ; $-0{,}5$. Leviers $\frac13+\frac{x^2}2$ : $\frac56,\frac13,\frac56$. 2. $-3$ ; $1{,}5$ ; $-3$. Moyenne des carrés $\frac{9+2{,}25+9}3=6{,}75$, contre $0{,}5$ à l'ajustement. 3. La droite par $(-1,0)$ et $(0,3)$ donne 6 en $x=1$ : l'erreur est $3-6=-3$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la formule $Y_i-\hat Y_i^{(-i)}=\frac{Y_i-\hat Y_i}{1-h_i}$. (5 points)
+2. Pourquoi un résidu est-il plus petit qu'une vraie erreur de prévision ? (3 points)
+
+**Exercice 2 (6 points).** On compare 50 modèles sur un test de 1 000 cas.
+
+1. Trouver $t$ tel que, avec 95 % de chances, aucun des 50 taux d'erreur ne s'écarte du vrai de plus de $t$. (3 points)
+2. Le meilleur a 12 % d'erreurs sur ce test. Que peut-on affirmer ? (3 points)
+
+**Exercice 3 (6 points).** Une banque veut un score de crédit pour **2027**. Elle a les dossiers de 2018 à 2026, avec parfois plusieurs prêts par client.
+
+1. Proposer une coupe. (3 points)
+2. La variable « nombre de lettres de relance » améliore beaucoup le modèle. Qu'en penser ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-levier3]. Comme $0<1-h_i<1$, la division agrandit le résidu : le cas $i$ a attiré le modèle vers lui.
+
+*Exercice 2.* 1. $t=\sqrt{\frac{\ln2\,000}{2\,000}}=0{,}062$. 2. Que son vrai taux est au plus de $12+6{,}2=18{,}2$ %. Et que $12$ % est sans doute un peu trop beau.
+
+*Exercice 3.* 1. Apprendre sur 2018–2024, choisir sur 2025, juger sur 2026, et retirer du jugement les clients déjà vus. 2. Une relance arrive **après** le retard : la variable connaît la réponse. Au moment d'accorder le prêt, elle n'existe pas.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : prévoir les passagers {.unnumbered}
+
+Le fichier `AirPassengers` donne le nombre mensuel de passagers des lignes aériennes internationales, de 1949 à 1960. On veut prévoir **l'année suivante**. Trois méthodes :
+
+- **voisins** : la moyenne des deux mois connus les plus proches dans le temps ;
+- **régression** : sur le logarithme, une tendance et un effet pour chaque mois ;
+- **répétition** : le même mois de l'année d'avant, multiplié par la croissance de l'année d'avant.
+
+1. Croiser les deux premières en 10 plis tirés au hasard. Laquelle gagne ?
+2. Pourquoi la troisième ne se croise-t-elle pas ainsi ?
+3. Refaire le film : pour chaque année de 1952 à 1960, apprendre sur les années précédentes et prédire les douze mois.
+4. Comparer les deux jugements. Lequel croire ?
+5. La régression résiste mieux que les voisins. Que sait-elle de plus ?
+6. Laquelle des trois utiliser pour 1961 ? Avec quelle erreur annoncée ?
+7. Que faudrait-il faire si l'on essayait 30 méthodes au lieu de 3 ?
+
+**Corrigé.**
+
+1. La régression, $5{,}2$ %, devant les voisins, $6{,}3$ %. Les deux paraissent bonnes.
+2. Elle a besoin des 24 mois qui précèdent, complets. Un pli tiré au hasard y fait des trous.
+3. Voir le second tableau.
+4. Les voisins passent de $6{,}3$ % à $19{,}3$ % : trois fois plus. Dans les plis au hasard, le mois à prédire était entre deux mois connus. Dans le film, il n'y a plus de voisin **après**. C'est le film qu'il faut croire : il ressemble à l'usage.
+5. La forme de l'année (un pic en été) et la croissance régulière. Les voisins ne savent que recopier les deux derniers mois, un automne pour prédire un été.
+6. La régression et la répétition font jeu égal : $6{,}1$ % et $6{,}2$ %. On peut prendre la plus simple, ou la moyenne des deux. On annonce 6 %, en disant que certaines années dépassent 10 %. Neuf années ne permettent pas de les départager.
+7. Garder 1959 et 1960 à part. Choisir sur le film de 1952 à 1958, puis juger le gagnant une seule fois.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+y <- as.numeric(AirPassengers); t <- seq_along(y)
+d <- data.frame(t, y, mois = factor(rep(1:12, 12)), an = rep(1949:1960, each = 12))
+voisins <- function(a, b) sapply(b$t, function(s) mean(a$y[order(abs(a$t - s))[1:2]]))
+regression <- function(a, b) exp(predict(lm(log(y) ~ t + mois, a), b))
+repetition <- function(a, b) { n <- nrow(a)
+  u <- a$y[(n - 11):n]; v <- a$y[(n - 23):(n - 12)]; u * sum(u) / sum(v) }
+erreur <- function(p, v) 100 * mean(abs(p / v - 1))                    # en %
+set.seed(1)
+hasard <- replicate(50, { pli <- sample(rep(1:10, length.out = 144))
+  sapply(list(voisins = voisins, regression = regression), function(f) { p <- numeric(144)
+    for (k in 1:10) p[pli == k] <- f(d[pli != k, ], d[pli == k, ]); erreur(p, y) }) })
+print(round(rowMeans(hasard), 1))
+film <- sapply(1952:1960, function(A) { a <- d[d$an < A, ]; b <- d[d$an == A, ]
+  sapply(list(voisins = voisins, regression = regression, repetition = repetition),
+         function(f) erreur(f(a, b), b$y)) })
+colnames(film) <- 1952:1960; print(round(film, 1))
+round(rowMeans(film), 1)
+#>    voisins regression
+#>        6.3        5.2
+#>            1952 1953 1954 1955 1956 1957 1958 1959 1960
+#> voisins    19.9 17.7 19.0 22.5 20.1 20.0 14.6 22.8 17.6
+#> regression  3.4  4.0 10.4  3.1  2.4  3.4 12.0  8.7  7.8
+#> repetition  5.5  5.7  8.0 10.6  2.8  3.1  8.7  8.0  3.0
+#>    voisins regression repetition
+#>       19.3        6.1        6.2
+```
