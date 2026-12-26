@@ -1,0 +1,898 @@
+# Modèles VAR et réponses impulsionnelles {#sec-var}
+
+Janvier 1974. En un mois, le prix du pétrole dépasse son ancien record de 22 %. Un ministre pose trois questions simples. Les prix vont-ils monter, et de combien ? La production va-t-elle baisser, et quand ? Et cela durera combien de temps ?
+
+::: {#fig-petrole}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=\linewidth,height=50mm,xmin=1960,xmax=2005,ymin=0,ymax=32,xtick={1960,1965,...,2005},x tick label style={/pgf/number format/1000 sep={}},ylabel={hausse, en \%}]
+\addplot[ybar,bar width=1.1pt,fill=orange2,draw=orange2]coordinates{(1961.25,1)(1966.42,1)(1966.75,1)(1967.58,1)(1968.50,1)(1969.17,4)(1969.25,1)(1970.92,6)(1971.00,1)(1973.17,1)(1973.25,2)(1973.33,4)(1973.42,3)(1973.50,1)(1973.67,6)(1973.83,4)(1973.92,5)(1974.00,22)(1974.08,13)(1974.50,11)(1974.83,2)(1975.25,1)(1975.33,1)(1975.42,9)(1975.75,1)(1975.83,1)(1975.92,1)(1976.75,1)(1977.08,4)(1977.67,1)(1977.75,1)(1977.83,2)(1977.92,2)(1978.17,1)(1978.42,1)(1978.50,1)(1978.67,1)(1978.83,1)(1978.92,1)(1979.00,1)(1979.08,2)(1979.17,1)(1979.25,1)(1979.33,3)(1979.42,6)(1979.50,4)(1979.58,4)(1979.67,10)(1979.75,3)(1979.83,3)(1979.92,5)(1980.00,9)(1980.17,2)(1980.25,2)(1980.33,1)(1980.42,2)(1980.58,3)(1980.67,1)(1980.75,1)(1980.83,4)(1980.92,5)(1981.00,11)(1981.08,20)(1987.25,2)(1987.33,3)(1987.42,3)(1987.50,6)(1987.58,2)(1989.17,5)(1989.25,9)(1989.33,1)(1989.50,1)(1990.00,7)(1990.08,1)(1990.58,16)(1990.67,21)(1990.75,30)(1994.50,6)(1996.17,3)(1996.25,14)(1996.67,2)(1996.75,7)(1997.00,2)(1999.25,11)(1999.33,11)(1999.42,3)(1999.50,10)(1999.58,7)(1999.67,15)(1999.83,2)(1999.92,6)(2000.00,2)(2000.08,16)(2000.17,4)(2000.42,3)(2000.67,8)(2000.83,1)(2002.67,1)(2003.00,11)(2003.08,11)(2004.17,2)(2004.25,2)(2004.33,8)(2004.58,12)(2004.75,17)};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:1974,22.6){1974};\node[font=\sffamily\footnotesize,anchor=east]at(axis cs:1990.3,29){1990};
+\end{axis}\end{tikzpicture}
+```
+
+Les chocs pétroliers aux États-Unis, mois par mois : de combien le prix du pétrole dépasse ses plus hauts niveaux récents, et zéro sinon [@stockwatson2007].
+:::
+
+Une série seule ne répond pas. Il faut le pétrole, les prix et la production **ensemble**. Et l'on ne sait pas d'avance qui agit sur qui. Le pétrole fait monter les prix. Mais une économie en plein essor fait aussi monter le pétrole.
+
+Avant 1980, on décidait à l'avance : telle variable est une cause, telle autre un effet. Christopher Sims proposa l'inverse. Laisser **chaque** série dépendre du passé de **toutes** les séries. Puis regarder. C'est le modèle VAR.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Écrire}\\tout dépend du passé};
+\node[b](s) at (0,0){\textbf{Stable ?}\\les racines de $A$};
+\node[b](r) at (5,0){\textbf{Estimer}\\une ligne à la fois};
+\node[b](m) at (5,-2.2){\textbf{Précéder}\\la règle de Granger};
+\node[b](p) at (0,-2.2){\textbf{Le choc}\\suivre une onde};
+\node[b](t) at (-5,-2.2){\textbf{Le pétrole}\\avant et après 1986};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une écriture à une réponse, et à ses limites.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="laisser parler les données"}
+**1969.** Clive Granger propose un sens mesurable au mot « cause » : ce qui aide à prévoir [@granger1969].
+
+**1980.** Christopher Sims critique les grands modèles, et leurs hypothèses « incroyables ». Il propose le VAR [@sims1980].
+
+**1983.** James Hamilton remarque que presque toutes les récessions américaines d'après-guerre ont suivi une forte hausse du pétrole [@hamilton1983].
+
+**1992.** Une énigme : dans les données, une hausse du taux d'intérêt semble **annoncer** plus d'inflation [@sims1992].
+
+**2009.** Lutz Kilian montre que tous les chocs pétroliers ne se ressemblent pas [@kilian2009].
+
+**2026.** Les États-Unis exportent maintenant du pétrole, et l'effet d'un choc y a changé [@kanzig2026].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui refusait l'incroyable}{CS}{\textbf{Christopher Sims}\\1942--2026\\[3pt]Harvard, Minnesota,\\Princeton}\tcblower
+```
+
+Il étudie les mathématiques, et son premier travail porte sur la théorie de l'information. Des ingénieurs lui conseillent de les rejoindre. Il choisit l'économie. Au Minnesota, il passe vingt ans avec des collègues qui, comme lui, doutent des grands modèles de l'époque.
+
+Ces modèles ont des centaines d'équations. Pour les estimer, on suppose que telle variable n'entre pas dans telle équation. Qui le sait vraiment ? Personne, dit Sims. En 1980, il propose de laisser toutes les variables dans toutes les équations. On lui reproche un modèle « sans théorie ». Il répond que l'on doit au moins **savoir** où l'on met de la théorie.
+
+Il jouait du trombone et au rugby. Vers soixante ans, il apprit à monter à cheval, et acheta un cheval [@simsnobel]. Il partagea le prix Nobel de 2011.
+
+**Dans ce chapitre.** Tout le chapitre est à lui, et surtout la section [-@sec-choc].
+
+```{=latex}
+\end{portrait}
+```
+
+## Écrire {#sec-ecrire}
+
+On observe $k$ séries. À la date $t$, on les range dans une colonne $Y_t$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-var}
+## Modèle VAR(p)
+
+$$Y_t=c+A_1Y_{t-1}+\dots+A_pY_{t-p}+u_t.$$
+$c$ est une colonne de $k$ constantes. Chaque $A_l$ est une matrice $k\times k$. Les **innovations** $u_t$ sont de moyenne nulle, de matrice de covariance $\Sigma$ inversible, et sans lien d'une date à l'autre.
+:::
+
+La case $(i,j)$ de $A_l$ dit comment la série $j$, il y a $l$ dates, agit sur la série $i$ aujourd'hui. Il y a $k$ équations, et $k(kp+1)$ coefficients. Avec 3 séries et 12 retards, cela fait 111. Le modèle est généreux. Il est aussi gourmand.
+
+*À la main.* Deux séries, un retard, pas de constante :
+$$A=\begin{pmatrix}0{,}5&0{,}2\\0{,}3&0{,}4\end{pmatrix}.$$
+Aujourd'hui, $Y_t=(10\,;0)$. Demain, on prévoit $AY_t=(5\,;3)$. Après-demain, $A(5\,;3)=(3{,}1\,;2{,}7)$. La première série baisse. La seconde, partie de zéro, a été **entraînée**.
+
+## Stable ? {#sec-stable}
+
+Un AR(1) est stable si son coefficient est plus petit que 1 en valeur absolue. Pour une matrice, que veut dire « plus petit que 1 » ?
+
+On ramène d'abord $p$ retards à un seul. On empile $\mathcal Y_t=(Y_t,Y_{t-1},\dots,Y_{t-p+1})$. Alors $\mathcal Y_t$ suit un VAR(1), avec la matrice **compagnon**
+$$F=\begin{pmatrix}A_1&A_2&\cdots&A_p\\I&0&\cdots&0\\&\ddots&&\vdots\\0&\cdots&I&0\end{pmatrix}.$$
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-stable}
+## Stabilité, et mémoire des chocs
+
+Si toutes les valeurs propres de $F$ sont de module strictement inférieur à 1, le VAR a une solution stationnaire, et une seule :
+$$Y_t=\mu+\sum_{h=0}^\infty\Psi_h\,u_{t-h},\qquad\Psi_0=I,\qquad\Psi_h=\sum_{l=1}^{\min(h,p)}A_l\,\Psi_{h-l},$$
+avec $\mu=(I-A_1-\dots-A_p)^{-1}c$. Pour un VAR(1), $\Psi_h=A^h$.
+:::
+
+::: {.proof}
+On écrit la preuve pour un VAR(1) ; le cas général est le même avec $F$. La matrice $I-A$ est inversible, car 1 n'est pas valeur propre de $A$. On pose $Z_t=Y_t-\mu$ : $Z_t=AZ_{t-1}+u_t$. On remplace $H$ fois :
+$$Z_t=\sum_{h=0}^{H-1}A^hu_{t-h}+A^HZ_{t-H}.$$
+Si les valeurs propres sont de module inférieur à 1, $A^H$ tend vers 0 à une vitesse géométrique *(résultat d'algèbre, admis)* [@lutkepohl2005]. La série converge en moyenne quadratique, et le dernier terme disparaît si $Z$ est stationnaire. Donc la solution est unique. Pour la récurrence, on reporte $\sum_h\Psi_hu_{t-h}$ dans l'équation, et l'on compare les termes en $u_{t-h}$.
+:::
+
+*À la main.* Pour notre matrice $A$, la somme des valeurs propres est la trace, $0{,}9$, et leur produit le déterminant, $0{,}5\times0{,}4-0{,}2\times0{,}3=0{,}14$. Elles valent $\frac{0{,}9\pm\sqrt{0{,}81-0{,}56}}2$, soit $0{,}7$ et $0{,}2$. Le système est stable. À la longue, un choc s'éteint comme $0{,}7^h$.
+
+Attention : regarder la diagonale ne suffit pas. Avec $0{,}5$ sur la diagonale et $0{,}6$ ailleurs, les valeurs propres sont $1{,}1$ et $-0{,}1$. Chaque série, seule, paraît sage. Ensemble, elles s'emballent.
+
+## Estimer {#sec-estimer}
+
+On a $k$ équations, et leurs erreurs sont liées. Faut-il les estimer ensemble ? En général, oui. Ici, non, et c'est une chance.
+
+On range les données : $Y$ a une ligne par date, et $Z$ contient la constante et les retards. Le modèle s'écrit $Y=ZB+U$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-mco}
+## Une régression par équation suffit
+
+L'estimateur des moindres carrés $\hat B=(Z^\top Z)^{-1}Z^\top Y$, calculé équation par équation, minimise
+$$Q(B)=\operatorname{tr}\big(\Sigma^{-1}(Y-ZB)^\top(Y-ZB)\big),$$
+**quelle que soit** la matrice $\Sigma$. Si les innovations sont normales, c'est donc le maximum de vraisemblance, à premières valeurs fixées.
+:::
+
+::: {.proof}
+Soit $\hat U=Y-Z\hat B$. Comme $Z^\top\hat U=0$,
+$$(Y-ZB)^\top(Y-ZB)=\hat U^\top\hat U+(\hat B-B)^\top Z^\top Z(\hat B-B).$$
+Le second terme, $M$, est symétrique et positif. Alors $\operatorname{tr}(\Sigma^{-1}M)=\operatorname{tr}(\Sigma^{-1/2}M\Sigma^{-1/2})\ge0$, et il est nul en $B=\hat B$.
+
+Pour la vraisemblance normale, le logarithme vaut $-\frac n2\ln|\Sigma|-\frac12Q(B)$, à une constante près. Pour chaque $\Sigma$, le meilleur $B$ est $\hat B$. C'est donc aussi le meilleur pour le $\Sigma$ estimé.
+:::
+
+La raison : toutes les équations ont les **mêmes** variables à droite. Si l'on en retire une ici ou là, le résultat tombe.
+
+**Combien de retards ?** On compare des critères, comme pour un ARMA, avec $n$ dates communes à tous les modèles :
+$$\text{AIC}(p)=\ln|\hat\Sigma_p|+\frac{2\,k(kp+1)}n,\qquad\text{BIC}(p)=\ln|\hat\Sigma_p|+\frac{\ln n\;k(kp+1)}n.$$
+Le BIC punit davantage. Il choisit des modèles courts.
+
+## Précéder {#sec-granger}
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-granger}
+## Cause au sens de Granger
+
+La série $j$ **cause au sens de Granger** la série $i$ si son passé améliore la prévision de $i$, une fois connu le passé de toutes les autres. Dans un VAR, elle ne la cause pas si la case $(i,j)$ de $A_1,\dots,A_p$ est nulle partout.
+:::
+
+On teste ces $p$ zéros avec un test de Fisher ordinaire : une régression avec, une régression sans.
+
+Le mot « cause » est trompeur. Les cartes de vœux arrivent avant la nouvelle année, et permettent de la prévoir. Elles ne la provoquent pas. Granger mesure qui **précède**, utilement.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-deux}
+## Deux séries, ou trois
+
+Avec **deux** séries, si 2 ne cause pas 1, alors un choc $u_2$ n'a d'effet sur la série 1 à aucune date. Avec trois séries, c'est faux.
+:::
+
+::: {.proof}
+Avec deux séries, chaque $A_l$ a un zéro en haut à droite : elle est triangulaire inférieure. Produits et sommes de telles matrices le sont aussi, donc $\Psi_h$ a un zéro au même endroit, par récurrence.
+
+Avec trois séries, 2 peut agir sur 3, puis 3 sur 1. Exemple : dans un VAR(1) où les seules cases non nulles sont $A_{32}=A_{13}=1$, on a $A_{12}=0$, mais $(A^2)_{12}=A_{13}A_{32}=1$.
+:::
+
+## Le choc {#sec-choc}
+
+Voici la question du ministre. Une série reçoit un choc aujourd'hui, un seul. Que deviennent les autres ? Le théorème [-@thm-stable] répond presque : l'effet de $u_t$ sur $Y_{t+h}$ est $\Psi_h$.
+
+Mais les innovations sont **liées**. Le mois où le pétrole surprend, les prix surprennent aussi. « Un choc sur le pétrole, toutes choses égales par ailleurs » n'existe pas dans les données. Il faut donc écrire $u_t=P\varepsilon_t$, où les **chocs** $\varepsilon_t$ sont sans lien entre eux, de variance 1. Cela demande $PP^\top=\Sigma$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-cholesky}
+## Il faut choisir
+
+1. Si $PP^\top=\Sigma$ et si $Q$ est une rotation ($QQ^\top=I$), alors $PQ$ convient aussi. Les données ne peuvent pas trancher.
+2. Il existe un seul $P$ triangulaire inférieur, de diagonale positive. C'est le facteur de **Cholesky**.
+:::
+
+::: {.proof}
+*Point 1.* $(PQ)(PQ)^\top=PQQ^\top P^\top=\Sigma$. Et la loi normale des $u_t$ ne dépend que de $\Sigma$.
+
+*Point 2.* On calcule colonne par colonne. $P_{11}=\sqrt{\Sigma_{11}}$, puis $P_{i1}=\Sigma_{i1}/P_{11}$. On retire ce que la première colonne explique : $\Sigma-P_{\cdot1}P_{\cdot1}^\top$ a une première ligne nulle, et le reste est encore défini positif. On recommence. Chaque étape n'a qu'une solution.
+:::
+
+Choisir Cholesky, c'est choisir un **ordre**. La première série ne réagit aux autres chocs qu'à la date suivante. La dernière réagit à tous, tout de suite. Cet ordre n'est pas une technique. C'est la **théorie** du modèle, et il faut la défendre.
+
+Les **réponses impulsionnelles** sont les cases des matrices $\Theta_h=\Psi_hP$. La case $(i,j)$ est l'effet, après $h$ dates, d'un choc $\varepsilon_j$ d'un écart type sur la série $i$.
+
+*À la main.* Avec la matrice $A$ ci-dessus et $\Sigma=\begin{pmatrix}4&2\\2&5\end{pmatrix}$ : $P_{11}=2$, $P_{21}=\frac22=1$, $P_{22}=\sqrt{5-1}=2$.
+$$\Theta_0=P=\begin{pmatrix}2&0\\1&2\end{pmatrix},\qquad\Theta_1=AP=\begin{pmatrix}1{,}2&0{,}4\\1{,}0&0{,}8\end{pmatrix}.$$
+Un choc sur la série 1 la fait monter de 2, et la série 2 de 1, le jour même. Le lendemain, il reste $1{,}2$ et $1{,}0$.
+
+**Qui explique quoi ?** L'erreur de prévision à deux dates est $\Theta_0\varepsilon_{t+2}+\Theta_1\varepsilon_{t+1}$. Les chocs étant sans lien, sa variance est une somme de carrés. Pour la série 2 : $1^2+1{,}0^2=2$ vient du choc 1, et $2^2+0{,}8^2=4{,}64$ du choc 2. Le choc 1 explique donc $\frac2{6{,}64}=30$ % de l'incertitude. C'est la **décomposition de la variance**.
+
+Vérifions, et changeons l'ordre.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+A = np.array([[0.5, 0.2], [0.3, 0.4]]); S = np.array([[4.0, 2.0], [2.0, 5.0]])
+print("valeurs propres :", np.linalg.eigvals(A).round(2))
+print("prevision apres (10, 0) :", (A @ [10, 0]).round(2), (A @ A @ [10, 0]).round(2))
+P = np.linalg.cholesky(S); print("P =", P.tolist())
+R = [np.linalg.matrix_power(A, h) @ P for h in range(9)]        # les reponses
+for h in (0, 1, 2, 8): print(f"horizon {h} :", R[h].round(2).tolist())
+part = sum(M**2 for M in R[:2])
+print("parts, 2 dates :", (part / part.sum(1)[:, None]).round(2).tolist())
+Q = np.linalg.cholesky(S[::-1, ::-1])[::-1, ::-1]               # l'autre ordre
+print("autre ordre, date 0 :", Q.round(2).tolist(),
+      " meme S :", np.allclose(Q @ Q.T, S))
+#> valeurs propres : [0.7+0.j 0.2+0.j]
+#> prevision apres (10, 0) : [5. 3.] [3.1 2.7]
+#> P = [[2.0, 0.0], [1.0, 2.0]]
+#> horizon 0 : [[2.0, 0.0], [1.0, 2.0]]
+#> horizon 1 : [[1.2, 0.4], [1.0, 0.8]]
+#> horizon 2 : [[0.8, 0.36], [0.76, 0.44]]
+#> horizon 8 : [[0.09, 0.05], [0.09, 0.05]]
+#> parts, 2 dates : [[0.97, 0.03], [0.3, 0.7]]
+#> autre ordre, date 0 : [[1.79, 0.89], [0.0, 2.24]]  meme S : True
+```
+
+Tout est conforme. Regardez les deux dernières lignes. Dans l'autre ordre, le choc de la série 2 agit tout de suite sur la série 1 : $0{,}89$ au lieu de 0. Les deux matrices ont le même $\Sigma$. Les données sont d'accord avec les deux.
+
+## Le pétrole {#sec-petrole}
+
+Voici trois outils, livrés dans `var.R`. Ils serviront dans tout le volume.
+
+```r
+# Trois outils pour les modeles VAR, avec R de base (volume Series temporelles II)
+estimer_var <- function(Y, p) {                     # Y : une ligne par date
+  k <- ncol(Y); E <- embed(as.matrix(Y), p + 1)
+  y <- E[, 1:k]; Z <- cbind(1, E[, -(1:k)])        # la constante, puis les retards 1 a p
+  B <- solve(crossprod(Z), crossprod(Z, y)); U <- y - Z %*% B
+  colnames(U) <- colnames(Y)
+  A <- lapply(1:p, function(l) t(B[1 + (l - 1) * k + 1:k, , drop = FALSE]))
+  list(A = A, c = B[1, ], B = B, U = U, S = crossprod(U) / (nrow(y) - ncol(Z)),
+       y = y, Z = Z, k = k, p = p) }
+
+reponses <- function(m, H, P = t(chol(m$S))) {     # reponses[i, j, h + 1] : i au choc j
+  Psi <- list(diag(m$k))
+  for (h in 1:H) Psi[[h + 1]] <-
+    Reduce(`+`, lapply(1:min(h, m$p), function(l) m$A[[l]] %*% Psi[[h - l + 1]]))
+  R <- sapply(Psi, function(M) M %*% P, simplify = "array")
+  dimnames(R) <- list(colnames(m$U), colnames(m$U), 0:H); R }
+
+granger <- function(m, de, vers) {                  # les retards de "de" servent-ils ?
+  nom <- colnames(m$U); j <- match(de, nom); y <- m$y[, match(vers, nom)]
+  sans <- 1 + (1:m$p - 1) * m$k + j; ddl <- nrow(m$Z) - ncol(m$Z)
+  s1 <- sum(lm.fit(m$Z, y)$residuals^2); s0 <- sum(lm.fit(m$Z[, -sans], y)$residuals^2)
+  F <- (s0 - s1) / m$p / (s1 / ddl)
+  c(F = F, p = pf(F, m$p, ddl, lower.tail = FALSE)) }
+```
+
+```{=latex}
+\medskip
+```
+
+On prend trois séries mensuelles, dans cet **ordre** : le choc pétrolier, la hausse des prix, la croissance de la production industrielle. Mettre le pétrole en premier suppose ceci : dans le mois, le pétrole ne réagit ni aux prix, ni à la production américaine. C'est défendable pour un prix décidé, à cette époque, surtout ailleurs. Ce n'est pas certain.
+
+On regarde deux périodes : 1960–1985, puis 1986–2004. Pourquoi couper là ? En 1986, le prix du pétrole s'effondre, et le marché change de règles. Mais couper est un choix. On donne donc aussi le résultat d'ensemble.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("var.R"); d <- read.csv("donnees/petrole_usa.csv")
+Y <- with(d, cbind(petrole = petrole[-1], prix = 100 * diff(log(prix)),
+                   production = 100 * diff(log(production)))); mois <- d$mois[-1]
+avant <- Y[mois >= "1960-01" & mois <= "1985-12", ]
+apres <- Y[mois >= "1986-01", ]; T <- nrow(avant)
+critere <- sapply(c(1:4, 6, 9, 12), function(p) {           # memes dates pour tous
+  m <- estimer_var(avant[(13 - p):T, ], p); n <- nrow(m$y)
+  ld <- log(det(crossprod(m$U) / n))
+  c(p = p, AIC = ld + 2 * (9 * p + 3) / n, BIC = ld + log(n) * (9 * p + 3) / n) })
+print(round(critere, 2))
+m <- estimer_var(avant, 12)
+cat("coefficients :", length(m$B), " dates :", nrow(m$y), "\n")
+F <- rbind(do.call(cbind, m$A), diag(36)[1:33, ])           # la matrice compagnon
+cat("plus grande racine :", round(max(Mod(eigen(F)$values)), 3), "\n")
+for (e in list(avant, apres, Y[mois >= "1960-01", ])) for (v in c("prix", "production"))
+  cat(sprintf("petrole -> %-11s n = %d  p = %.3f\n", v, nrow(e),
+              granger(estimer_var(e, 12), "petrole", v)["p"]))
+#>      [,1]  [,2]  [,3]  [,4]  [,5]  [,6]  [,7]
+#> p    1.00  2.00  3.00  4.00  6.00  9.00 12.00
+#> AIC -1.82 -1.94 -1.94 -1.94 -1.97 -2.03 -2.05
+#> BIC -1.67 -1.68 -1.57 -1.46 -1.27 -0.99 -0.68
+#> coefficients : 111  dates : 300
+#> plus grande racine : 0.961
+#> petrole -> prix        n = 312  p = 0.024
+#> petrole -> production  n = 312  p = 0.014
+#> petrole -> prix        n = 228  p = 0.934
+#> petrole -> production  n = 228  p = 0.283
+#> petrole -> prix        n = 540  p = 0.288
+#> petrole -> production  n = 540  p = 0.354
+```
+
+**Les retards.** Le BIC choisit 2, l'AIC va jusqu'au bout, 12. On garde 12, une année : un choc pétrolier met des mois à traverser l'économie. Cela coûte 111 coefficients pour 300 dates.
+
+**La stabilité.** La plus grande racine est de $0{,}961$. Les chocs s'éteignent, lentement.
+
+**Qui précède qui ?** Avant 1986, le pétrole aide à prévoir les prix ($p=0{,}024$) et la production ($p=0{,}014$). Après, plus rien : $0{,}93$ et $0{,}28$. Et sur toute la période, on ne verrait rien non plus : $0{,}29$ et $0{,}35$. Mélanger deux époques efface celle où il se passait quelque chose. Mais prudence : nous avons choisi la date de coupure, et regardé six tests.
+
+Suivons maintenant le choc. On le met à **dix points** : le pétrole dépasse son record de 10 %. Les réponses sont additionnées mois après mois, pour lire l'effet sur le **niveau** des prix et de la production.
+
+Une réponse sans marge ne vaut rien. On rejoue donc l'histoire 500 fois : on tire au hasard des innovations parmi celles observées, on fabrique une nouvelle histoire, on réestime tout. C'est le *bootstrap*. La bande contient 90 % des réponses.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("var.R"); d <- read.csv("donnees/petrole_usa.csv")
+Y <- with(d, cbind(petrole = petrole[-1], prix = 100 * diff(log(prix)),
+                   production = 100 * diff(log(production)))); mois <- d$mois[-1]
+choc10 <- function(m, H = 36) {                     # niveaux, apres un choc de 10 points
+  R <- reponses(m, H)[, "petrole", ]; 10 / R["petrole", 1] * t(apply(R, 1, cumsum)) }
+bandes <- function(Y, p, B = 500) {                  # on rejoue l'histoire B fois
+  m <- estimer_var(Y, p); r <- choc10(m); S <- array(0, c(dim(r), B))
+  for (b in 1:B) { U <- scale(m$U, scale = FALSE)[sample(nrow(m$U), nrow(Y), TRUE), ]
+    X <- as.matrix(Y); for (t in (p + 1):nrow(Y))
+      X[t, ] <- m$c + U[t, ] +
+        Reduce(`+`, lapply(1:p, function(l) m$A[[l]] %*% X[t - l, ]))
+    S[, , b] <- choc10(estimer_var(X, p)) }
+  list(r = r, bas = apply(S, 1:2, quantile, 0.05),
+       haut = apply(S, 1:2, quantile, 0.95)) }
+set.seed(1973); h <- c(0, 6, 12, 18, 24, 36) + 1
+for (e in c("1960-1985", "1986-2004")) { i <- substr(mois, 1, 4)
+  b <- bandes(Y[i >= substr(e, 1, 4) & i <= substr(e, 6, 9), ], 12)
+  cat(e, "\n"); for (v in 2:3) { cat(" ", rownames(b$r)[v], "\n")
+    print(round(rbind(mois = h - 1, reponse = b$r[v, h], bas = b$bas[v, h],
+                      haut = b$haut[v, h]), 1)) } }
+#> 1960-1985
+#>   prix
+#>            0   6   12   18   24   36
+#> mois     0.0 6.0 12.0 18.0 24.0 36.0
+#> reponse  0.0 0.8  1.0  1.0  1.0  1.0
+#> bas     -0.1 0.3  0.0 -0.3 -0.7 -1.0
+#> haut     0.2 1.3  1.9  2.3  2.7  3.2
+#>   production
+#>            0    6   12   18   24   36
+#> mois     0.0  6.0 12.0 18.0 24.0 36.0
+#> reponse  0.2  1.1 -1.3 -2.1 -1.4 -1.4
+#> bas     -0.2 -0.3 -3.2 -3.8 -3.0 -3.2
+#> haut     0.7  2.6  0.6 -0.4  0.2  0.5
+#> 1986-2004
+#>   prix
+#>           0   6   12   18   24   36
+#> mois    0.0 6.0 12.0 18.0 24.0 36.0
+#> reponse 0.2 0.2  0.2  0.2  0.2  0.2
+#> bas     0.1 0.0 -0.2 -0.2 -0.3 -0.3
+#> haut    0.3 0.4  0.6  0.7  0.7  0.8
+#>   production
+#>            0    6   12   18   24   36
+#> mois     0.0  6.0 12.0 18.0 24.0 36.0
+#> reponse  0.1 -0.7 -0.4 -0.5 -0.6 -0.7
+#> bas     -0.1 -1.3 -1.4 -1.7 -1.9 -2.1
+#> haut     0.2 -0.1  0.6  0.7  0.6  0.7
+```
+
+::: {#fig-irf}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=a,width=.52\linewidth,height=52mm,xmin=0,xmax=36,ymin=-2,ymax=4,xtick={0,12,24,36},title={\sffamily\small\bfseries Les prix},xlabel={mois après le choc},ylabel={\%}]
+\addplot[name path=ha,draw=none,forget plot]coordinates{(0,0.166) (1,0.309) (2,0.501) (3,0.646) (4,0.863) (5,1.115) (6,1.255) (7,1.467) (8,1.618) (9,1.727) (10,1.694) (11,1.776) (12,1.888) (13,2.009) (14,2.027) (15,2.122) (16,2.2) (17,2.216) (18,2.313) (19,2.365) (20,2.427) (21,2.436) (22,2.457) (23,2.559) (24,2.673) (25,2.73) (26,2.782) (27,2.84) (28,2.855) (29,2.901) (30,2.947) (31,2.996) (32,3.029) (33,3.077) (34,3.13) (35,3.182) (36,3.22)};\addplot[name path=ba,draw=none,forget plot]coordinates{(0,-0.053) (1,-0.03) (2,0.039) (3,0.056) (4,0.132) (5,0.274) (6,0.289) (7,0.395) (8,0.426) (9,0.383) (10,0.214) (11,0.134) (12,0.043) (13,0.03) (14,-0.056) (15,-0.161) (16,-0.213) (17,-0.226) (18,-0.255) (19,-0.317) (20,-0.394) (21,-0.502) (22,-0.597) (23,-0.642) (24,-0.666) (25,-0.696) (26,-0.755) (27,-0.787) (28,-0.821) (29,-0.836) (30,-0.888) (31,-0.944) (32,-0.98) (33,-0.998) (34,-1.011) (35,-1.028) (36,-1.05)};\addplot[bleu!18]fill between[of=ha and ba];
+\addplot[encre,line width=.5pt]coordinates{(0,0)(36,0)};\addplot[bleu,line width=1.5pt]coordinates{(0,0.047) (1,0.131) (2,0.252) (3,0.329) (4,0.482) (5,0.679) (6,0.751) (7,0.918) (8,1.014) (9,1.05) (10,0.954) (11,0.953) (12,0.958) (13,0.991) (14,0.984) (15,0.979) (16,0.993) (17,0.997) (18,1.031) (19,1.022) (20,1.009) (21,0.963) (22,0.956) (23,0.96) (24,0.981) (25,0.99) (26,0.994) (27,1.002) (28,1.001) (29,1.0) (30,0.98) (31,0.97) (32,0.959) (33,0.962) (34,0.967) (35,0.975) (36,0.977)};
+\end{axis}
+\begin{axis}[sobre,name=b,at={($(a.south east)+(16mm,0)$)},width=.52\linewidth,height=52mm,xmin=0,xmax=36,ymin=-5,ymax=4,xtick={0,12,24,36},title={\sffamily\small\bfseries La production},xlabel={mois après le choc},ylabel={\%}]
+\addplot[name path=hb,draw=none,forget plot]coordinates{(0,0.699) (1,1.161) (2,1.398) (3,2.033) (4,2.195) (5,2.272) (6,2.555) (7,2.233) (8,2.258) (9,2.069) (10,1.549) (11,0.676) (12,0.6) (13,0.409) (14,0.256) (15,-0.002) (16,-0.089) (17,-0.25) (18,-0.397) (19,-0.377) (20,-0.307) (21,-0.171) (22,0.02) (23,0.243) (24,0.237) (25,0.325) (26,0.425) (27,0.444) (28,0.467) (29,0.432) (30,0.483) (31,0.481) (32,0.521) (33,0.523) (34,0.518) (35,0.465) (36,0.469)};\addplot[name path=bb,draw=none,forget plot]coordinates{(0,-0.232) (1,-0.208) (2,-0.381) (3,-0.062) (4,-0.177) (5,-0.37) (6,-0.26) (7,-0.727) (8,-0.928) (9,-1.158) (10,-1.818) (11,-2.88) (12,-3.155) (13,-3.22) (14,-3.373) (15,-3.6) (16,-3.613) (17,-3.7) (18,-3.807) (19,-3.665) (20,-3.5) (21,-3.394) (22,-3.298) (23,-3.124) (24,-2.97) (25,-2.918) (26,-2.836) (27,-2.952) (28,-2.978) (29,-3.012) (30,-3.025) (31,-3.096) (32,-3.101) (33,-3.162) (34,-3.163) (35,-3.177) (36,-3.246)};\addplot[bleu!18]fill between[of=hb and bb];
+\addplot[encre,line width=.5pt]coordinates{(0,0)(36,0)};\addplot[bleu,line width=1.5pt]coordinates{(0,0.18) (1,0.405) (2,0.449) (3,0.849) (4,0.913) (5,0.91) (6,1.11) (7,0.732) (8,0.652) (9,0.454) (10,-0.099) (11,-1.145) (12,-1.311) (13,-1.433) (14,-1.592) (15,-1.848) (16,-1.855) (17,-1.964) (18,-2.115) (19,-2.035) (20,-1.953) (21,-1.84) (22,-1.721) (23,-1.481) (24,-1.352) (25,-1.224) (26,-1.186) (27,-1.201) (28,-1.245) (29,-1.281) (30,-1.281) (31,-1.3) (32,-1.291) (33,-1.327) (34,-1.357) (35,-1.402) (36,-1.425)};
+\end{axis}
+\end{tikzpicture}
+```
+
+Après un choc pétrolier de 10 points, 1960–1985. Écart en % par rapport à ce qui se serait passé. La bande contient 90 % des histoires rejouées.
+:::
+
+**Le ministre a ses réponses, pour 1960–1985.** Les prix montent d'environ 1 %, surtout pendant les six premiers mois. La production baisse de 2 % au bout d'un an et demi. Elle ne baisse pas tout de suite : elle monte même un peu d'abord, sans que ce soit net.
+
+**Avec quelle certitude ?** Deux points seulement sont nets : les prix à six mois (de $0{,}3$ à $1{,}3$), et la production à dix-huit mois (de $-3{,}8$ à $-0{,}4$). Au-delà, la bande contient zéro.
+
+**Après 1986**, les prix prennent $0{,}2$ %, cinq fois moins. La production baisse de $0{,}7$ % à six mois, puis l'on ne sait plus. L'économie dépense moins d'énergie, et la banque centrale a changé. Une étude de 2026 suit ce déclin décennie par décennie, et trouve même un effet **positif** quand le pays devient exportateur [@kanzig2026].
+
+::: {.attention titre="ce qu'un VAR ne dit pas"}
+**1.** Il ne trouve pas les causes tout seul. L'ordre des séries est une hypothèse, et une autre hypothèse donne d'autres réponses. **2.** Une variable oubliée fausse tout : le choc « pétrole » peut cacher une demande mondiale forte. **3.** « Non significatif » ne veut pas dire « nul ». Regardez la largeur de la bande. **4.** Le modèle suppose des coefficients fixes. Ici, ils ne le sont pas. **5.** Des séries sans niveau stable demandent d'autres outils : ce sera le chapitre 2.
+:::
+
+::: {.application titre="des séries qui se parlent"}
+**En intelligence artificielle.** Les réseaux qui prévoient des centaines de séries à la fois ont le même problème : trop de coefficients. Beaucoup de modèles récents renoncent même à lier les séries entre elles, et prévoient chacune à part, avec des poids communs. Le VAR rappelle que la question « qui agit sur qui » a un prix, en données.
+
+**En économétrie.** Les banques centrales utilisent des VAR pour suivre un choc de taux, de change ou d'énergie. Avec sept variables, on freine les coefficients par une loi *a priori*. Pour identifier les chocs, on préfère aujourd'hui des informations **extérieures** au modèle : une annonce de l'OPEP, une surprise le jour d'une décision.
+
+**En Algérie.** Pour un pays importateur, une hausse du pétrole est une facture. Pour l'Algérie, c'est une **recette**. Le signe attendu change, et le chemin aussi : pétrole, recettes budgétaires, dépenses publiques, importations, prix. L'ordre de Cholesky est ici facile à défendre pour le premier maillon : le prix mondial ne dépend guère de l'économie algérienne. Mais cent trimestres et cinq variables ne supportent que deux ou trois retards.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| plusieurs séries stables | VAR(p) | $k(kp+1)$ coefficients |
+| estimer | moindres carrés, ligne à ligne | mêmes variables partout |
+| choisir $p$ | AIC, BIC | AIC plus long, BIC plus court |
+| vérifier la stabilité | valeurs propres de $F$ | toutes de module inférieur à 1 |
+| qui aide à prévoir qui ? | test de Granger | précéder n'est pas causer |
+| suivre un choc | Cholesky, $\Psi_hP$ | l'ordre est une hypothèse |
+| donner une marge | *bootstrap* des innovations | une bande, toujours |
+| qui explique l'incertitude ? | décomposition de la variance | dépend de l'ordre aussi |
+
+: {tbl-colwidths="[32,33,35]"}
+
+::: {.retenir titre="tout dépend de tout, mais pas du futur"}
+**1.** Un VAR fait dépendre chaque série du passé de toutes. **2.** Il est stable si les valeurs propres de la matrice compagnon sont de module inférieur à 1. **3.** Les moindres carrés, équation par équation, suffisent. **4.** Granger teste la prévision, pas la cause. **5.** Pour parler d'un choc, il faut une hypothèse de plus : l'ordre. **6.** Une réponse se donne avec sa bande. **7.** L'effet d'un choc peut changer d'une époque à l'autre.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prevoir1}
+## Prévoir à deux
+
+$A=\begin{pmatrix}0{,}6&0\\0{,}5&0{,}2\end{pmatrix}$, sans constante, et $Y_t=(4\,;0)$.
+
+1. Prévoir les deux dates suivantes.
+2. Le système est-il stable ?
+3. Qui cause qui, au sens de Granger ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(2{,}4\,;2)$, puis $(1{,}44\,;1{,}6)$.
+2. Matrice triangulaire : les valeurs propres sont $0{,}6$ et $0{,}2$. Oui.
+3. La série 1 cause la 2 ($0{,}5\ne0$). La 2 ne cause pas la 1.
+
+La série 2 monte pendant que la 1 baisse : elle suit avec retard.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ensemble1}
+## Sages seules, folles ensemble
+
+$A=\begin{pmatrix}0{,}5&a\\a&0{,}5\end{pmatrix}$.
+
+1. Trouver les valeurs propres.
+2. Pour quels $a$ le système est-il stable ?
+3. Que se passe-t-il à $a=0{,}5$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}5+a$ et $0{,}5-a$, avec les vecteurs $(1\,;1)$ et $(1\,;-1)$.
+2. $|a|<0{,}5$.
+3. Une valeur propre vaut 1. La somme des deux séries est une marche au hasard ; leur différence oublie tout.
+
+Deux séries qui dérivent, et dont l'écart est stable : c'est le chapitre 2.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-chol1}
+## Cholesky
+
+$\Sigma=\begin{pmatrix}9&3\\3&5\end{pmatrix}$.
+
+1. Trouver $P$.
+2. Quelle est la corrélation des innovations ?
+3. Dans l'autre ordre, quel est l'effet immédiat du choc de la série 2 sur la série 1 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $P_{11}=3$, $P_{21}=1$, $P_{22}=\sqrt{5-1}=2$.
+2. $\frac3{\sqrt{45}}=0{,}45$.
+3. $\frac3{\sqrt5}=1{,}34$, au lieu de 0.
+
+L'ordre décide à qui l'on attribue ce qui est commun.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-part1}
+## La part de chacun
+
+Avec le $P$ précédent et $A=\begin{pmatrix}0{,}5&0\\0{,}5&0{,}5\end{pmatrix}$.
+
+1. Calculer $\Theta_1$.
+2. Quelle est la variance de l'erreur de prévision à deux dates de la série 2 ?
+3. Quelle part vient du choc 1 ? Et à une date ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $AP=\begin{pmatrix}1{,}5&0\\2&1\end{pmatrix}$.
+2. $(1+4)+(4+1)=10$.
+3. 50 %, contre $\frac15=20$ % à une date.
+
+Plus on regarde loin, plus les autres comptent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-compte1}
+## Compter
+
+1. Combien de coefficients dans un VAR à 3 séries et 12 retards ?
+2. À 7 séries et 4 retards ?
+3. On a 25 ans de trimestres. Combien d'observations par coefficient, dans le second cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $3\times37=111$.
+2. $7\times29=203$.
+3. $96\times7=672$ nombres, soit $3{,}3$ par coefficient.
+
+À ce prix, un VAR décrit surtout le hasard. On enlève des séries, ou l'on freine.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-parapluies1}
+## Les parapluies
+
+Les ventes de parapluies « causent au sens de Granger » la pluie du lendemain, avec $p=0{,}001$.
+
+1. Est-ce une erreur de calcul ?
+2. Quelle variable manque ?
+3. Que deviendrait le test avec elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : les ventes aident à prévoir la pluie.
+2. Les prévisions de la météo, que les acheteurs ont lues.
+3. Les ventes n'ajouteraient plus rien.
+
+Granger répond à « qui savait ? », pas à « qui agit ? ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ordre1}
+## Deux ordres, deux histoires
+
+Dans l'ordre (taux, change), un choc de taux fait bouger le change tout de suite. Dans l'ordre (change, taux), l'effet immédiat est nul. La corrélation des innovations est de $0{,}6$.
+
+1. Pourquoi l'effet immédiat est-il nul dans le second cas ?
+2. Et si la corrélation était de $0{,}02$ ?
+3. Comment choisir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On l'a **supposé** : la première série ne réagit pas dans la période.
+2. L'ordre ne changerait presque rien.
+3. Avec une raison économique, ou une information extérieure. Et l'on montre les deux.
+
+On regarde toujours la matrice des corrélations avant de discuter de l'ordre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bande1}
+## Une bande très large
+
+La réponse de la production après deux ans est de $-1{,}4$ %, avec une bande de $-3{,}0$ à $+0{,}2$.
+
+1. Peut-on dire que l'effet est nul ?
+2. Peut-on dire qu'il est de $-1{,}4$ % ?
+3. Que dire à un ministre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Une baisse de 3 % est aussi compatible avec les données.
+2. Non plus.
+3. « Sans doute une baisse, d'un ordre de 0 à 3 %. Ces données ne permettent pas mieux. »
+
+Une réponse honnête a souvent deux bouts.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-long1] | Matrice inverse | L'effet total d'un choc |
+| [-@exr-erreur1] | Covariance | L'incertitude d'une prévision |
+| [-@exr-cache1] | Polynômes de retards | Une série d'un VAR est un ARMA |
+| [-@exr-rotation1] | Rotation | Une infinité de chocs possibles |
+| [-@exr-restreint1] | Moindres carrés | Quand une ligne à la fois ne suffit plus |
+
+: {tbl-colwidths="[14,28,58]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-long1}
+## L'effet total
+
+Un VAR(1) stable.
+
+1. Montrer que $\sum_{h\ge0}A^h=(I-A)^{-1}$.
+2. Calculer pour la matrice $A$ du cours.
+3. Une innovation de 1 sur la série 1 seule : quel est l'effet additionné sur la série 2 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(I-A)\sum_{h=0}^HA^h=I-A^{H+1}\to I$.
+2. $I-A=\begin{pmatrix}0{,}5&-0{,}2\\-0{,}3&0{,}6\end{pmatrix}$, de déterminant $0{,}24$. L'inverse est $\begin{pmatrix}2{,}5&0{,}83\\1{,}25&2{,}08\end{pmatrix}$.
+3. $1{,}25$.
+
+C'est l'inverse de Leontief, avec le temps à la place des branches.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-erreur1}
+## L'incertitude d'une prévision
+
+1. Montrer que l'erreur de prévision à $h$ dates est $\sum_{l=0}^{h-1}\Psi_lu_{t+h-l}$.
+2. En déduire sa covariance.
+3. La calculer à deux dates, pour l'exemple du cours.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les $u$ passés sont connus, les futurs ont une prévision nulle.
+2. $\sum_{l=0}^{h-1}\Psi_l\Sigma\Psi_l^\top$.
+3. $\Sigma+A\Sigma A^\top=\begin{pmatrix}5{,}6&3{,}52\\3{,}52&6{,}64\end{pmatrix}$. On retrouve $6{,}64$.
+
+Cette covariance ne dépend pas de l'ordre. Seul son partage en dépend.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cache1}
+## Un ARMA caché
+
+$Y_t=AY_{t-1}+u_t$, avec deux séries. On note $L$ le retard.
+
+1. Montrer que $\det(I-AL)\,Y_t=\operatorname{adj}(I-AL)\,u_t$, où $\operatorname{adj}$ est la matrice des cofacteurs transposée.
+2. Écrire le membre de gauche pour la matrice du cours.
+3. Quel modèle suit chaque série, prise seule ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(I-AL)Y_t=u_t$, et $\operatorname{adj}(M)M=\det(M)I$.
+2. $(1-0{,}9L+0{,}14L^2)Y_t=(1-0{,}7L)(1-0{,}2L)Y_t$.
+3. À droite, des termes en $u_t$ et $u_{t-1}$ : un ARMA(2,1) au plus.
+
+Voilà d'où viennent les parties MA : ce sont les autres séries, qu'on n'a pas regardées.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rotation1}
+## Une infinité de réponses
+
+$\Sigma=I$, deux séries, et $P=\begin{pmatrix}\cos a&-\sin a\\\sin a&\cos a\end{pmatrix}$.
+
+1. Vérifier que $PP^\top=\Sigma$ pour tout $a$.
+2. Quel est l'effet immédiat du choc 1 sur la série 2 ?
+3. On sait que le choc 1 fait monter les deux séries. Que peut-on dire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est une rotation.
+2. $\sin a$ : tout est possible entre $-1$ et 1.
+3. $\cos a>0$ et $\sin a>0$ : $a$ est entre 0 et $90°$. L'effet est entre 0 et 1.
+
+On remplace un ordre par des **signes**. L'hypothèse est plus faible, la réponse aussi : un intervalle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-restreint1}
+## Quand il faut estimer ensemble
+
+Deux équations : $y_1=xb+u_1$ et $y_2=u_2$, où $u_1$ et $u_2$ sont liés, avec $E(u_1\mid u_2)=\rho u_2$.
+
+1. Les deux équations ont-elles les mêmes variables ?
+2. Proposer un meilleur estimateur de $b$ que les moindres carrés de $y_1$ sur $x$.
+3. Que gagne-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : $x$ manque dans la seconde.
+2. $y_2=u_2$ est observé. On régresse $y_1$ sur $x$ **et** $y_2$.
+3. La variance du bruit passe de $\sigma_1^2$ à $\sigma_1^2(1-r^2)$, où $r$ est la corrélation des erreurs.
+
+C'est l'idée des régressions apparemment sans lien. Dans un VAR complet, ce gain est nul.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Dans un VAR, chaque équation contient les mêmes variables à droite.
+2. Il faut estimer toutes les équations ensemble, car les erreurs sont liées.
+3. Si chaque coefficient diagonal est plus petit que 1, le système est stable.
+4. Si 2 cause 1 au sens de Granger, agir sur 2 change 1.
+5. Le BIC choisit souvent moins de retards que l'AIC.
+6. Les réponses impulsionnelles dépendent de l'ordre des séries.
+7. Si les innovations ne sont pas corrélées, l'ordre ne compte pas.
+8. Un effet non significatif est un effet nul.
+
+**Corrigé.** 1. Vrai. 2. Faux : le théorème [-@thm-mco]. 3. Faux : il faut regarder les valeurs propres. 4. Faux : précéder n'est pas agir. 5. Vrai : il punit davantage. 6. Vrai, en général. 7. Vrai : $\Sigma$ est diagonale. 8. Faux : regarder la bande.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$Y_t=AY_{t-1}+u_t$, avec $A=\begin{pmatrix}0{,}4&0\\0{,}6&0{,}5\end{pmatrix}$ et $\Sigma=\begin{pmatrix}4&2\\2&2\end{pmatrix}$.
+
+1. Le système est-il stable ? Qui cause qui, au sens de Granger ? (5 points)
+2. Calculer $P$, puis $\Theta_1$. (8 points)
+3. Quelle part de l'incertitude à deux dates de la série 2 vient du choc 1 ? (7 points)
+
+**Corrigé.** 1. Valeurs propres $0{,}4$ et $0{,}5$ : stable. La série 1 cause la 2, et non l'inverse. 2. $P=\begin{pmatrix}2&0\\1&1\end{pmatrix}$ et $\Theta_1=\begin{pmatrix}0{,}8&0\\1{,}7&0{,}5\end{pmatrix}$. 3. $\frac{1+2{,}89}{1+2{,}89+1+0{,}25}=\frac{3{,}89}{5{,}14}=76$ %.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème qui permet d'estimer un VAR équation par équation. Où sert l'hypothèse des mêmes variables ?
+
+**Exercice 2 (6 points).** Un AR(2), vu comme un VAR à une seule série : $y_t=0{,}5y_{t-1}+0{,}24y_{t-2}+u_t$.
+
+1. Écrire la matrice compagnon, et ses valeurs propres. (3 points)
+2. Calculer $\Psi_1$, $\Psi_2$ et $\Psi_3$. (3 points)
+
+**Exercice 3 (6 points).** Un mémoire estime un VAR à 6 variables et 4 retards, sur 60 trimestres. Il conclut : « le prix du pétrole cause l'inflation au sens de Granger ($p=0{,}04$). Donc l'État doit subventionner l'énergie. »
+
+1. Combien de coefficients par équation, pour combien de dates ? (2 points)
+2. Critiquer le « donc ». (2 points)
+3. Le mémoire a testé les 30 couples de variables. Que penser de $0{,}04$ ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-mco]. Les mêmes $Z$ dans toutes les équations permettent d'écrire $Y=ZB+U$ avec une seule matrice $Z$, et donc la décomposition.
+
+*Exercice 2.* 1. $F=\begin{pmatrix}0{,}5&0{,}24\\1&0\end{pmatrix}$ : $r^2-0{,}5r-0{,}24=0$, soit $0{,}8$ et $-0{,}3$. Stable. 2. $0{,}5$ ; $0{,}25+0{,}24=0{,}49$ ; $0{,}245+0{,}12=0{,}365$.
+
+*Exercice 3.* 1. 25 coefficients pour 56 dates. 2. Précéder n'est pas causer, et le modèle ne contient pas la subvention : il ne dit rien de son effet. 3. Sans aucun lien, on attend $30\times0{,}05=1{,}5$ résultat aussi petit. Celui-ci ne prouve rien.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la banque centrale et son énigme {.unnumbered}
+
+Trois séries trimestrielles américaines, de 1960 à 2000 : l'inflation (en % par an), le chômage (%), et le taux d'intérêt de la banque centrale (%). C'est l'exemple de James Stock et Mark Watson [@stockwatson2001]. On estime un VAR(4), dans cet ordre.
+
+1. Que suppose l'ordre (inflation, chômage, taux) ? Est-ce raisonnable ?
+2. Lire le tableau des tests de Granger. Qu'en conclure ?
+3. La banque relève son taux d'un point, par surprise. Suivre le chômage.
+4. Suivre l'inflation. Où est l'énigme ?
+5. Proposer une explication.
+6. Lire la décomposition de la variance à trois ans. Le chômage est-il gouverné par la banque ?
+7. On met le taux en premier. Qu'est-ce qui change ? Conclure.
+
+**Corrigé.**
+
+1. Dans le trimestre, un choc de taux n'agit ni sur l'inflation, ni sur le chômage ; la banque, elle, les voit et réagit. C'est raisonnable : une décision met des mois à agir.
+2. Tous les tests sont sous 5 %. Chaque série aide à prévoir les deux autres. Le taux aide à prévoir l'inflation ($0{,}003$), et la banque réagit aux deux ($0{,}000$).
+3. Rien d'abord, puis une hausse, au plus haut vers deux ans : $+0{,}13$ point. Elle s'efface en six ans. C'est ce que l'on attend.
+4. L'inflation **monte** : $+0{,}13$ après six mois, $+0{,}16$ après un an. Elle ne baisse qu'après deux ans. Une banque qui freine ferait monter les prix ? C'est l'**énigme des prix**, vue par Sims en 1992.
+5. La banque sait des choses que le modèle ignore : une hausse des matières premières, par exemple. Elle relève son taux **parce qu'elle** voit venir l'inflation. Le modèle croit à une surprise ; ce n'en était pas une. Quand on ajoute un indice des matières premières, l'énigme diminue souvent.
+6. Non : 14 % de l'incertitude du chômage vient des chocs de taux, 33 % de l'inflation, 53 % de lui-même. Les **surprises** de la banque comptent peu. Sa règle habituelle, elle, est dans les coefficients.
+7. L'énigme s'aggrave : $+0{,}24$ le jour même, $+0{,}45$ après un an. Et le chômage baisse d'abord. Cet ordre attribue à la banque ce qu'elle ne fait que suivre. L'ordre compte, et les données ne diront pas lequel est bon.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("var.R"); d <- read.csv("donnees/monnaie_usa.csv")
+Y <- cbind(inflation = c(NA, 400 * diff(log(d$prix))),
+           chomage = d$chomage, taux = d$taux)
+a <- substr(d$trimestre, 1, 4); Y <- Y[a >= "1960" & a <= "2000", ]
+m <- estimer_var(Y, 4); n <- colnames(Y)
+cat("p-valeurs de Granger, de la colonne vers la ligne\n")
+print(round(sapply(n, function(de) sapply(n, function(vers)
+  if (de == vers) NA else granger(m, de, vers)[["p"]])), 3))
+R <- reponses(m, 24); R1 <- R[, "taux", ] / R["taux", "taux", 1]
+print(round(R1[, c(1, 3, 5, 9, 13, 17, 25)], 2))
+part <- apply(R[, , 1:13]^2, 1:2, sum); print(round(100 * part / rowSums(part)))
+ordre <- c("taux", "inflation", "chomage"); m2 <- estimer_var(Y[, ordre], 4)
+R2 <- reponses(m2, 24)[, "taux", ]
+print(round((R2 / R2["taux", 1])[, c(1, 3, 5, 9, 13)], 2))
+#> p-valeurs de Granger, de la colonne vers la ligne
+#>           inflation chomage  taux
+#> inflation        NA   0.023 0.003
+#> chomage       0.034      NA 0.045
+#> taux          0.000   0.000    NA
+#>           0    2    4     8    12    16    24
+#> inflation 0 0.13 0.16 -0.03 -0.10 -0.11 -0.09
+#> chomage   0 0.04 0.07  0.13  0.11  0.07  0.01
+#> taux      1 0.26 0.42  0.15  0.06  0.02 -0.02
+#>           inflation chomage taux
+#> inflation        82      15    3
+#> chomage          33      53   14
+#> taux             26      47   27
+#>               0     2     4    8   12
+#> taux       1.00  0.49  0.67 0.33 0.18
+#> inflation  0.24  0.38  0.45 0.15 0.01
+#> chomage   -0.08 -0.10 -0.03 0.15 0.18
+```
