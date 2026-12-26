@@ -1,0 +1,2817 @@
+# k plus proches voisins {#sec-voisins5}
+
+Un agent immobilier doit estimer une maison. Il n'écrit pas d'équation. Il cherche dans ses ventes passées trois maisons **qui lui ressemblent**, et fait la moyenne de leurs prix.
+
+Imitons-le. À Windsor, au Canada, on connaît 546 maisons vendues en 1987, avec 11 caractéristiques [@anglin1996]. En voici une : un terrain de 2 835 pieds carrés, 2 chambres, 1 salle de bains. Quelles sont ses trois voisines ? L'ordinateur calcule 546 distances et répond.
+
+::: {#fig-maison5}
+```{=latex}
+\begin{tikzpicture}
+\fill[gray!45](11.31,2.35)circle(1pt);
+\fill[gray!45](6.50,1.57)circle(1pt);
+\fill[gray!45](4.06,2.69)circle(1pt);
+\fill[gray!45](6.92,2.59)circle(1pt);
+\fill[gray!45](6.19,2.36)circle(1pt);
+\fill[gray!45](6.92,2.52)circle(1pt);
+\fill[gray!45](8.58,2.54)circle(1pt);
+\fill[gray!45](10.40,2.39)circle(1pt);
+\fill[gray!45](3.90,1.81)circle(1pt);
+\fill[gray!45](0.52,2.36)circle(1pt);
+\fill[gray!45](3.59,2.50)circle(1pt);
+\fill[gray!45](5.46,1.71)circle(1pt);
+\fill[gray!45](4.38,1.67)circle(1pt);
+\fill[gray!45](4.68,2.59)circle(1pt);
+\fill[gray!45](9.62,3.51)circle(1pt);
+\fill[gray!45](5.07,1.07)circle(1pt);
+\fill[gray!45](6.46,1.60)circle(1pt);
+\fill[gray!45](8.54,2.62)circle(1pt);
+\fill[gray!45](7.83,3.49)circle(1pt);
+\fill[gray!45](6.50,2.45)circle(1pt);
+\fill[gray!45](6.33,1.46)circle(1pt);
+\fill[gray!45](9.00,1.93)circle(1pt);
+\fill[gray!45](3.90,1.60)circle(1pt);
+\fill[gray!45](5.98,1.61)circle(1pt);
+\fill[gray!45](9.00,1.89)circle(1pt);
+\fill[gray!45](3.90,2.59)circle(1pt);
+\fill[gray!45](7.80,2.54)circle(1pt);
+\fill[gray!45](5.20,1.83)circle(1pt);
+\fill[gray!45](5.20,3.17)circle(1pt);
+\fill[gray!45](6.50,1.80)circle(1pt);
+\fill[gray!45](7.80,1.64)circle(1pt);
+\fill[gray!45](7.80,1.50)circle(1pt);
+\fill[gray!45](6.58,1.78)circle(1pt);
+\fill[gray!45](9.54,2.76)circle(1pt);
+\fill[gray!45](10.14,3.26)circle(1pt);
+\fill[gray!45](4.29,1.76)circle(1pt);
+\fill[gray!45](5.84,2.45)circle(1pt);
+\fill[gray!45](7.85,2.67)circle(1pt);
+\fill[gray!45](8.16,3.51)circle(1pt);
+\fill[gray!45](1.30,1.56)circle(1pt);
+\fill[gray!45](1.72,2.71)circle(1pt);
+\fill[gray!45](4.00,1.78)circle(1pt);
+\fill[gray!45](4.13,2.64)circle(1pt);
+\fill[gray!45](9.00,3.55)circle(1pt);
+\fill[gray!45](4.81,2.52)circle(1pt);
+\fill[gray!45](9.88,4.37)circle(1pt);
+\fill[gray!45](6.76,3.58)circle(1pt);
+\fill[gray!45](6.60,2.36)circle(1pt);
+\fill[gray!45](5.54,2.72)circle(1pt);
+\fill[gray!45](5.51,1.65)circle(1pt);
+\fill[gray!45](2.34,2.54)circle(1pt);
+\fill[gray!45](7.54,2.38)circle(1pt);
+\fill[gray!45](2.34,2.65)circle(1pt);
+\fill[gray!45](6.81,1.60)circle(1pt);
+\fill[gray!45](8.45,1.88)circle(1pt);
+\fill[gray!45](7.23,1.59)circle(1pt);
+\fill[gray!45](8.63,2.58)circle(1pt);
+\fill[gray!45](10.40,3.35)circle(1pt);
+\fill[gray!45](10.40,2.60)circle(1pt);
+\fill[gray!45](9.20,2.40)circle(1pt);
+\fill[gray!45](2.60,1.55)circle(1pt);
+\fill[gray!45](6.75,2.67)circle(1pt);
+\fill[gray!45](6.75,1.82)circle(1pt);
+\fill[gray!45](4.29,2.58)circle(1pt);
+\fill[gray!45](0.87,1.90)circle(1pt);
+\fill[gray!45](2.54,2.41)circle(1pt);
+\fill[gray!45](4.45,2.72)circle(1pt);
+\fill[gray!45](4.37,2.39)circle(1pt);
+\fill[gray!45](0.39,2.77)circle(1pt);
+\fill[gray!45](4.37,3.46)circle(1pt);
+\fill[gray!45](4.37,1.75)circle(1pt);
+\fill[gray!45](7.12,2.78)circle(1pt);
+\fill[gray!45](4.52,1.84)circle(1pt);
+\fill[gray!45](5.59,2.69)circle(1pt);
+\fill[gray!45](4.52,2.34)circle(1pt);
+\fill[gray!45](5.93,1.64)circle(1pt);
+\fill[gray!45](11.31,1.50)circle(1pt);
+\fill[gray!45](4.29,2.40)circle(1pt);
+\fill[gray!45](3.90,1.56)circle(1pt);
+\fill[gray!45](4.13,1.87)circle(1pt);
+\fill[gray!45](11.44,3.22)circle(1pt);
+\fill[gray!45](5.20,1.60)circle(1pt);
+\fill[gray!45](7.80,2.55)circle(1pt);
+\fill[gray!45](4.68,2.72)circle(1pt);
+\fill[gray!45](7.33,2.77)circle(1pt);
+\fill[gray!45](5.20,3.50)circle(1pt);
+\fill[gray!45](9.08,2.41)circle(1pt);
+\fill[gray!45](8.06,1.72)circle(1pt);
+\fill[gray!45](5.77,1.80)circle(1pt);
+\fill[gray!45](5.67,2.33)circle(1pt);
+\fill[gray!45](3.90,2.64)circle(1pt);
+\fill[gray!45](5.85,1.64)circle(1pt);
+\fill[gray!45](9.30,2.59)circle(1pt);
+\fill[gray!45](7.80,1.78)circle(1pt);
+\fill[gray!45](9.10,2.63)circle(1pt);
+\fill[gray!45](7.18,3.41)circle(1pt);
+\fill[gray!45](5.72,3.43)circle(1pt);
+\fill[gray!45](5.88,2.41)circle(1pt);
+\fill[gray!45](6.50,2.55)circle(1pt);
+\fill[gray!45](7.28,2.37)circle(1pt);
+\fill[gray!45](7.54,1.69)circle(1pt);
+\fill[gray!45](7.54,1.72)circle(1pt);
+\fill[gray!45](8.68,2.68)circle(1pt);
+\fill[gray!45](6.81,1.65)circle(1pt);
+\fill[gray!45](7.18,3.17)circle(1pt);
+\fill[gray!45](11.60,2.56)circle(1pt);
+\fill[gray!45](7.96,2.41)circle(1pt);
+\fill[gray!45](8.06,2.67)circle(1pt);
+\fill[gray!45](8.68,1.65)circle(1pt);
+\fill[gray!45](6.11,2.49)circle(1pt);
+\fill[gray!45](8.84,2.75)circle(1pt);
+\fill[gray!45](6.11,2.50)circle(1pt);
+\fill[gray!45](5.88,2.48)circle(1pt);
+\fill[gray!45](7.46,2.48)circle(1pt);
+\fill[gray!45](3.87,1.69)circle(1pt);
+\fill[gray!45](5.85,2.35)circle(1pt);
+\fill[gray!45](3.90,2.57)circle(1pt);
+\fill[gray!45](2.99,2.75)circle(1pt);
+\fill[gray!45](7.80,3.43)circle(1pt);
+\fill[gray!45](7.80,1.82)circle(1pt);
+\fill[gray!45](7.80,2.76)circle(1pt);
+\fill[gray!45](7.80,1.86)circle(1pt);
+\fill[gray!45](1.75,2.67)circle(1pt);
+\fill[gray!45](7.80,2.70)circle(1pt);
+\fill[gray!45](8.58,4.40)circle(1pt);
+\fill[gray!45](8.06,3.28)circle(1pt);
+\fill[gray!45](5.07,2.54)circle(1pt);
+\fill[gray!45](3.90,2.47)circle(1pt);
+\fill[gray!45](5.46,1.59)circle(1pt);
+\fill[gray!45](5.46,2.58)circle(1pt);
+\fill[gray!45](5.85,2.46)circle(1pt);
+\fill[gray!45](2.89,3.46)circle(1pt);
+\fill[gray!45](3.78,2.59)circle(1pt);
+\fill[gray!45](3.24,3.21)circle(1pt);
+\fill[gray!45](1.05,4.22)circle(1pt);
+\fill[gray!45](6.42,2.50)circle(1pt);
+\fill[gray!45](4.32,2.65)circle(1pt);
+\fill[gray!45](3.67,2.35)circle(1pt);
+\fill[gray!45](1.65,2.39)circle(1pt);
+\fill[gray!45](4.21,2.56)circle(1pt);
+\fill[gray!45](6.70,2.50)circle(1pt);
+\fill[gray!45](4.97,2.63)circle(1pt);
+\fill[gray!45](3.38,2.47)circle(1pt);
+\fill[gray!45](3.08,1.55)circle(1pt);
+\fill[gray!45](4.16,2.76)circle(1pt);
+\fill[gray!45](5.54,1.58)circle(1pt);
+\fill[gray!45](1.17,2.38)circle(1pt);
+\fill[gray!45](2.42,2.44)circle(1pt);
+\fill[gray!45](7.33,2.47)circle(1pt);
+\fill[gray!45](3.99,2.42)circle(1pt);
+\fill[gray!45](5.54,2.57)circle(1pt);
+\fill[gray!45](10.14,3.61)circle(1pt);
+\fill[gray!45](4.99,3.22)circle(1pt);
+\fill[gray!45](4.37,2.51)circle(1pt);
+\fill[gray!45](5.62,3.48)circle(1pt);
+\fill[gray!45](7.57,1.88)circle(1pt);
+\fill[gray!45](6.47,2.79)circle(1pt);
+\fill[gray!45](7.38,2.38)circle(1pt);
+\fill[gray!45](5.23,2.57)circle(1pt);
+\fill[gray!45](4.99,4.43)circle(1pt);
+\fill[gray!45](4.99,1.49)circle(1pt);
+\fill[gray!45](10.39,2.59)circle(1pt);
+\fill[gray!45](5.15,3.24)circle(1pt);
+\fill[gray!45](5.10,3.53)circle(1pt);
+\fill[gray!45](5.54,2.76)circle(1pt);
+\fill[gray!45](5.54,1.72)circle(1pt);
+\fill[gray!45](5.15,2.31)circle(1pt);
+\fill[gray!45](5.10,2.34)circle(1pt);
+\fill[gray!45](4.37,1.66)circle(1pt);
+\fill[gray!45](5.55,1.87)circle(1pt);
+\fill[gray!45](6.40,2.42)circle(1pt);
+\fill[gray!45](7.41,2.63)circle(1pt);
+\fill[gray!45](6.32,1.65)circle(1pt);
+\fill[gray!45](5.38,2.44)circle(1pt);
+\fill[gray!45](5.46,2.65)circle(1pt);
+\fill[gray!45](2.65,4.16)circle(1pt);
+\fill[gray!45](5.15,2.49)circle(1pt);
+\fill[gray!45](4.37,3.53)circle(1pt);
+\fill[gray!45](4.65,1.70)circle(1pt);
+\fill[gray!45](6.50,3.54)circle(1pt);
+\fill[gray!45](2.15,2.56)circle(1pt);
+\fill[gray!45](7.41,1.54)circle(1pt);
+\fill[gray!45](5.30,1.67)circle(1pt);
+\fill[gray!45](6.40,2.73)circle(1pt);
+\fill[gray!45](2.96,1.73)circle(1pt);
+\fill[gray!45](3.12,1.92)circle(1pt);
+\fill[gray!45](3.12,2.31)circle(1pt);
+\fill[gray!45](4.37,2.47)circle(1pt);
+\fill[gray!45](5.20,3.53)circle(1pt);
+\fill[gray!45](5.54,1.79)circle(1pt);
+\fill[gray!45](4.29,2.58)circle(1pt);
+\fill[gray!45](5.96,3.48)circle(1pt);
+\fill[gray!45](5.23,2.73)circle(1pt);
+\fill[gray!45](4.21,2.64)circle(1pt);
+\fill[gray!45](3.90,3.42)circle(1pt);
+\fill[gray!45](7.02,2.58)circle(1pt);
+\fill[gray!45](3.42,3.48)circle(1pt);
+\fill[gray!45](4.52,3.32)circle(1pt);
+\fill[gray!45](3.38,2.63)circle(1pt);
+\fill[gray!45](6.02,1.76)circle(1pt);
+\fill[gray!45](4.38,1.84)circle(1pt);
+\fill[gray!45](5.59,2.54)circle(1pt);
+\fill[gray!45](8.32,3.17)circle(1pt);
+\fill[gray!45](6.11,2.57)circle(1pt);
+\fill[gray!45](6.42,1.02)circle(1pt);
+\fill[gray!45](3.90,1.77)circle(1pt);
+\fill[gray!45](7.42,3.47)circle(1pt);
+\fill[gray!45](5.54,3.35)circle(1pt);
+\fill[gray!45](5.46,5.03)circle(1pt);
+\fill[gray!45](3.90,1.81)circle(1pt);
+\fill[gray!45](3.90,3.20)circle(1pt);
+\fill[gray!45](3.35,3.58)circle(1pt);
+\fill[gray!45](3.90,1.88)circle(1pt);
+\fill[gray!45](8.50,2.77)circle(1pt);
+\fill[gray!45](5.59,1.53)circle(1pt);
+\fill[gray!45](6.42,2.37)circle(1pt);
+\fill[gray!45](3.67,1.89)circle(1pt);
+\fill[gray!45](5.15,1.65)circle(1pt);
+\fill[gray!45](5.20,1.59)circle(1pt);
+\fill[gray!45](5.07,2.49)circle(1pt);
+\fill[gray!45](5.07,2.63)circle(1pt);
+\fill[gray!45](5.25,1.54)circle(1pt);
+\fill[gray!45](8.06,2.54)circle(1pt);
+\fill[gray!45](7.44,3.48)circle(1pt);
+\fill[gray!45](5.07,2.66)circle(1pt);
+\fill[gray!45](7.57,3.17)circle(1pt);
+\fill[gray!45](8.06,1.85)circle(1pt);
+\fill[gray!45](5.56,1.67)circle(1pt);
+\fill[gray!45](10.14,3.37)circle(1pt);
+\fill[gray!45](5.56,3.43)circle(1pt);
+\fill[gray!45](5.56,1.59)circle(1pt);
+\fill[gray!45](6.60,1.89)circle(1pt);
+\fill[gray!45](5.56,1.56)circle(1pt);
+\fill[gray!45](5.56,1.72)circle(1pt);
+\fill[gray!45](10.76,1.54)circle(1pt);
+\fill[gray!45](5.46,1.76)circle(1pt);
+\fill[gray!45](5.46,1.89)circle(1pt);
+\fill[gray!45](8.14,3.58)circle(1pt);
+\fill[gray!45](5.56,2.37)circle(1pt);
+\fill[gray!45](8.84,1.76)circle(1pt);
+\fill[gray!45](7.83,3.59)circle(1pt);
+\fill[gray!45](6.76,1.56)circle(1pt);
+\fill[gray!45](5.56,2.51)circle(1pt);
+\fill[gray!45](10.87,2.65)circle(1pt);
+\fill[gray!45](6.50,2.66)circle(1pt);
+\fill[gray!45](6.40,2.53)circle(1pt);
+\fill[gray!45](11.60,2.62)circle(1pt);
+\fill[gray!45](11.26,1.78)circle(1pt);
+\fill[gray!45](7.80,3.33)circle(1pt);
+\fill[gray!45](6.76,2.62)circle(1pt);
+\fill[gray!45](2.73,2.59)circle(1pt);
+\fill[gray!45](4.84,1.79)circle(1pt);
+\fill[gray!45](4.59,1.71)circle(1pt);
+\fill[gray!45](6.50,2.47)circle(1pt);
+\fill[gray!45](6.50,2.52)circle(1pt);
+\fill[gray!45](4.08,1.90)circle(1pt);
+\fill[gray!45](6.60,1.55)circle(1pt);
+\fill[gray!45](6.60,1.53)circle(1pt);
+\fill[gray!45](4.38,1.47)circle(1pt);
+\fill[gray!45](11.44,1.87)circle(1pt);
+\fill[gray!45](4.21,2.78)circle(1pt);
+\fill[gray!45](10.27,1.57)circle(1pt);
+\fill[gray!45](6.60,1.59)circle(1pt);
+\fill[gray!45](6.71,1.56)circle(1pt);
+\fill[gray!45](6.60,1.75)circle(1pt);
+\fill[gray!45](6.71,2.54)circle(1pt);
+\fill[gray!45](11.18,2.70)circle(1pt);
+\fill[gray!45](11.40,1.56)circle(1pt);
+\fill[gray!45](4.99,3.58)circle(1pt);
+\fill[gray!45](11.18,1.68)circle(1pt);
+\fill[gray!45](10.14,2.70)circle(1pt);
+\fill[gray!45](9.09,3.54)circle(1pt);
+\fill[gray!45](3.90,2.75)circle(1pt);
+\fill[gray!45](10.40,2.55)circle(1pt);
+\fill[gray!45](9.10,2.60)circle(1pt);
+\fill[gray!45](9.10,2.58)circle(1pt);
+\fill[gray!45](11.25,3.25)circle(1pt);
+\fill[gray!45](9.62,2.55)circle(1pt);
+\fill[gray!45](10.40,2.75)circle(1pt);
+\fill[gray!45](6.11,1.90)circle(1pt);
+\fill[gray!45](6.24,2.32)circle(1pt);
+\fill[gray!45](3.82,2.63)circle(1pt);
+\fill[gray!45](3.90,2.47)circle(1pt);
+\fill[gray!45](10.40,2.38)circle(1pt);
+\fill[gray!45](7.80,2.38)circle(1pt);
+\fill[gray!45](6.11,2.69)circle(1pt);
+\fill[gray!45](6.84,2.77)circle(1pt);
+\fill[gray!45](6.62,2.56)circle(1pt);
+\fill[gray!45](6.71,2.49)circle(1pt);
+\fill[gray!45](6.50,2.55)circle(1pt);
+\fill[gray!45](7.28,5.26)circle(1pt);
+\fill[gray!45](11.05,2.67)circle(1pt);
+\fill[gray!45](6.50,2.34)circle(1pt);
+\fill[gray!45](9.15,2.41)circle(1pt);
+\fill[gray!45](9.88,2.73)circle(1pt);
+\fill[gray!45](3.51,2.55)circle(1pt);
+\fill[gray!45](9.45,2.63)circle(1pt);
+\fill[gray!45](4.94,2.68)circle(1pt);
+\fill[gray!45](3.59,2.62)circle(1pt);
+\fill[gray!45](6.08,2.66)circle(1pt);
+\fill[gray!45](3.56,1.72)circle(1pt);
+\fill[gray!45](9.93,1.57)circle(1pt);
+\fill[gray!45](5.23,1.55)circle(1pt);
+\fill[gray!45](5.15,1.94)circle(1pt);
+\fill[gray!45](5.46,2.32)circle(1pt);
+\fill[gray!45](5.25,1.79)circle(1pt);
+\fill[gray!45](9.93,2.73)circle(1pt);
+\fill[gray!45](9.88,3.27)circle(1pt);
+\fill[gray!45](5.25,2.33)circle(1pt);
+\fill[gray!45](10.04,2.50)circle(1pt);
+\fill[gray!45](5.25,2.47)circle(1pt);
+\fill[gray!45](6.63,1.68)circle(1pt);
+\fill[gray!45](5.25,2.52)circle(1pt);
+\fill[gray!45](7.54,3.61)circle(1pt);
+\fill[gray!45](10.97,1.52)circle(1pt);
+\fill[gray!45](10.40,3.61)circle(1pt);
+\fill[gray!45](7.33,2.33)circle(1pt);
+\fill[gray!45](10.14,1.91)circle(1pt);
+\fill[gray!45](7.33,2.47)circle(1pt);
+\fill[gray!45](8.62,1.81)circle(1pt);
+\fill[gray!45](5.98,2.31)circle(1pt);
+\fill[gray!45](10.14,4.22)circle(1pt);
+\fill[gray!45](2.33,2.64)circle(1pt);
+\fill[gray!45](1.68,2.61)circle(1pt);
+\fill[gray!45](1.68,2.70)circle(1pt);
+\fill[gray!45](1.68,2.38)circle(1pt);
+\fill[gray!45](2.89,2.50)circle(1pt);
+\fill[gray!45](1.17,2.60)circle(1pt);
+\fill[gray!45](1.68,2.32)circle(1pt);
+\fill[gray!45](2.01,2.71)circle(1pt);
+\fill[gray!45](3.53,2.51)circle(1pt);
+\fill[gray!45](1.34,2.43)circle(1pt);
+\fill[gray!45](1.76,1.57)circle(1pt);
+\fill[gray!45](1.68,3.47)circle(1pt);
+\fill[gray!45](1.68,2.33)circle(1pt);
+\fill[gray!45](3.35,2.43)circle(1pt);
+\fill[gray!45](9.07,3.31)circle(1pt);
+\fill[gray!45](10.40,2.43)circle(1pt);
+\fill[gray!45](10.27,3.51)circle(1pt);
+\fill[gray!45](10.40,2.59)circle(1pt);
+\fill[gray!45](10.92,2.74)circle(1pt);
+\fill[gray!45](6.50,1.80)circle(1pt);
+\fill[gray!45](8.79,2.45)circle(1pt);
+\fill[gray!45](8.79,3.32)circle(1pt);
+\fill[gray!45](11.39,2.37)circle(1pt);
+\fill[gray!45](11.39,1.58)circle(1pt);
+\fill[gray!45](6.63,1.75)circle(1pt);
+\fill[gray!45](10.66,1.81)circle(1pt);
+\fill[gray!45](11.66,2.45)circle(1pt);
+\fill[gray!45](7.80,2.48)circle(1pt);
+\fill[gray!45](8.89,2.70)circle(1pt);
+\fill[gray!45](11.56,2.77)circle(1pt);
+\fill[gray!45](8.58,1.50)circle(1pt);
+\fill[gray!45](6.60,2.34)circle(1pt);
+\fill[gray!45](8.18,2.67)circle(1pt);
+\fill[gray!45](8.52,3.40)circle(1pt);
+\fill[gray!45](8.97,3.36)circle(1pt);
+\fill[gray!45](9.13,2.61)circle(1pt);
+\fill[gray!45](5.42,1.82)circle(1pt);
+\fill[gray!45](9.49,2.34)circle(1pt);
+\fill[gray!45](9.10,2.77)circle(1pt);
+\fill[gray!45](11.18,2.77)circle(1pt);
+\fill[gray!45](8.58,2.51)circle(1pt);
+\fill[gray!45](8.58,2.54)circle(1pt);
+\fill[bleu](3.51,2.45)circle(3pt);
+\fill[bleu](3.42,3.40)circle(3pt);
+\fill[bleu](3.53,2.65)circle(3pt);
+\fill[orange2](4.37,1.70)circle(3pt);
+\fill[orange2](4.59,1.70)circle(3pt);
+\fill[orange2](5.20,1.70)circle(3pt);
+\draw[encre,line width=1.4pt](3.47,1.70)circle(4pt);
+\draw[encre](0,.4)--(11.8,.4);\draw[encre](0,.4)--(0,5.4);
+\node[font=\footnotesize,below]at(1.30,.35){2000};
+\node[font=\footnotesize,below]at(3.90,.35){3000};
+\node[font=\footnotesize,below]at(6.50,.35){4000};
+\node[font=\footnotesize,below]at(9.10,.35){5000};
+
+\node[font=\footnotesize,left]at(-.05,0.85){1};
+\node[font=\footnotesize,left]at(-.05,1.70){2};
+\node[font=\footnotesize,left]at(-.05,2.55){3};
+\node[font=\footnotesize,left]at(-.05,3.40){4};
+\node[font=\footnotesize,left]at(-.05,4.25){5};
+\node[font=\footnotesize,left]at(-.05,5.10){6};
+\node[font=\small]at(5.9,-.45){surface du terrain (pieds carrés)};\node[font=\small,rotate=90]at(-.75,2.9){chambres};
+\end{tikzpicture}
+```
+
+La maison à estimer (cercle noir), et deux listes de trois voisines. En bleu, avec les nombres tels quels. En orange, avec toutes les variables à la même échelle. Les points sont un peu décalés, pour rester visibles.
+:::
+
+La liste bleue contient des maisons de 3 et 4 chambres, dont deux ont 2 salles de bains. Pourquoi ? Un terrain se compte en **milliers**, les chambres en **unités**. L'ordinateur n'a regardé que le terrain. Sa moyenne : 61 500 dollars. La liste orange met tout à la même échelle : 37 167 dollars. La maison s'est vendue **43 000**.
+
+Cet exemple est choisi pour être parlant. La section [-@sec-distance5] fait le compte sur les 546 maisons. La méthode tient en une phrase, mais tout est dans un mot : **ressembler**.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Imiter}\\la moyenne des voisins};
+\node[b](s) at (0,0){\textbf{Un seul voisin}\\au pire, deux fois l'erreur};
+\node[b](r) at (5,0){\textbf{Combien ?}\\ni trop, ni trop peu};
+\node[b](m) at (5,-2.2){\textbf{Trop de variables}\\tout le monde est loin};
+\node[b](p) at (0,-2.2){\textbf{La bonne distance}\\définir « ressembler »};
+\node[b](t) at (-5,-2.2){\textbf{Les données réelles}\\maisons, chiffres, Soleil};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'un voisin à beaucoup, et de peu de variables à trop.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="regarder autour de soi"}
+**1951.** Evelyn Fix et Joseph Hodges classent un cas d'après ses voisins, dans un rapport pour l'armée de l'air américaine [@fix1951].
+
+**1961.** Richard Bellman parle de la « malédiction de la dimension » [@bellman1961].
+
+**1967.** Thomas Cover et Peter Hart montrent qu'un seul voisin fait au pire deux fois l'erreur minimale [@coverhart1967].
+
+**1969.** Edward Lorenz cherche dans le passé des jumeaux du temps qu'il fait [@lorenz1969].
+
+**1977.** Charles Stone démontre que la méthode finit toujours par trouver, quelle que soit la loi [@stone1977].
+
+**1999.** Kevin Beyer et ses collègues demandent : quand le mot « voisin » a-t-il un sens [@beyer1999] ?
+:::
+
+```{=latex}
+\begin{portrait}{celle qui faisait les calculs}{EF}{\textbf{Evelyn Fix}\\1904--1965\\[3pt]Duluth, Berkeley,\\Bangkok}\tcblower
+```
+
+Elle étudie les mathématiques au Minnesota et enseigne au lycée. En 1939, elle vient suivre un cours d'été à Berkeley. Elle y revient l'année suivante, et y reste. Pendant la guerre, au laboratoire de Jerzy Neyman, elle calcule des plans d'opérations et des chances de succès. Tout se fait à la main, sur des machines de bureau, avec l'aide d'étudiants [@berkeleyfix].
+
+Elle passe sa thèse en 1948, à 44 ans. Trois ans plus tard, elle écrit avec Hodges un rapport technique : classer sans supposer de loi, en regardant les voisins. Ils ne le publient jamais. Une revue l'imprimera en 1989, avec un commentaire [@silverman1989]. En 1952, elle enseigne la statistique à Bangkok, à des stagiaires de onze pays d'Asie. Elle meurt en 1965, deux heures après le banquet d'un grand congrès qu'elle avait aidé à recevoir.
+
+**Dans ce chapitre.** Sa règle, dès la section [-@sec-regle5].
+
+```{=latex}
+\end{portrait}
+```
+
+## Imiter ses voisins {#sec-regle5}
+
+::: {#def-voisins5}
+## Les $k$ plus proches voisins
+
+Soit $(x_1,y_1),\dots,(x_n,y_n)$ les cas connus, et une distance. Pour un nouveau cas $x$, on cherche les $k$ cas connus les plus proches. Pour un nombre, on répond la **moyenne** de leurs $y$. Pour une classe, on répond la classe la plus **fréquente** parmi eux.
+:::
+
+Il n'y a rien à apprendre. Le modèle, c'est le fichier lui-même. Tout le travail se fait au moment de répondre.
+
+*À la main.* On veut estimer un logement de 100 m² et 3 pièces. On connaît :
+
+| Logement | Surface | Pièces | Prix (millions DA) |
+|:--|--:|--:|--:|
+| A | 101 | 6 | 30 |
+| B | 110 | 3 | 18 |
+| C | 92 | 4 | 20 |
+
+Avec les nombres tels quels, les distances sont $\sqrt{1^2+3^2}=3{,}2$ pour A, $10$ pour B, et $\sqrt{8^2+1^2}=8{,}1$ pour C. La plus proche est A : 30 millions. Or A a deux fois trop de pièces.
+
+Divisons chaque variable par son écart type, disons 40 m² et 1 pièce. Les distances deviennent $\sqrt{0{,}025^2+3^2}=3{,}0$ ; $0{,}25$ ; et $\sqrt{0{,}2^2+1^2}=1{,}02$. La plus proche est B : 18 millions. Avec $k=2$, on répond $\frac{18+20}2=19$. (Exemple construit.)
+
+La méthode n'a pas de formule, mais elle a une **unité**. Si l'on passe des mètres aux centimètres, les voisins changent. Une régression, elle, donne la même prédiction dans toutes les unités.
+
+## Que vaut un seul voisin ? {#sec-coverhart5}
+
+La règle la plus naïve recopie la réponse du voisin le plus proche. Elle est étonnamment bonne.
+
+Notons $\eta(x)=P(Y=1\mid X=x)$. Le meilleur prédicteur possible se trompe en $x$ avec la probabilité $r(x)=\min\big(\eta(x),1-\eta(x)\big)$, et en moyenne $R^\star=E\,r(X)$ (chapitre 1).
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-coverhart5}
+## Un voisin, deux fois l'erreur minimale
+
+Deux classes, et $\eta$ continue. Quand $n\to\infty$, l'erreur du plus proche voisin tend vers $R_1=E\big[2\eta(X)(1-\eta(X))\big]$, et
+$$R^\star\le R_1\le2R^\star(1-R^\star)\le2R^\star.$$
+:::
+
+::: {.proof}
+Quand $n$ grandit, le voisin le plus proche $x'$ s'approche de $x$ *(admis)*. À la limite, $x$ et $x'$ ont la même probabilité $\eta$ d'être de classe 1, et leurs réponses sont indépendantes. On se trompe si elles diffèrent : probabilité $2\eta(1-\eta)$.
+
+Or $\eta(1-\eta)=r(1-r)$. Donc $R_1=2E[r]-2E[r^2]$. Comme $E[r^2]\ge(E\,r)^2$, on a $R_1\le2R^\star-2R^{\star2}$. Enfin $r\le\frac12$ donne $2r(1-r)\ge r$, donc $R_1\ge R^\star$.
+:::
+
+*À la main.* Si le meilleur médecin possible se trompe dans 5 % des cas, la copie du dossier le plus ressemblant se trompe dans $2\times0{,}05\times0{,}95=9{,}5$ % des cas au plus. La **moitié** de l'information est dans un seul dossier. À une condition, cachée dans « quand $n\to\infty$ » : que le voisin soit vraiment proche.
+
+## Combien de voisins ? {#sec-combien5}
+
+Un voisin, c'est bruité. Mille voisins, ce ne sont plus des voisins. Voici le prix des maisons selon le seul terrain, avec 1, 20 et 300 voisins.
+
+::: {#fig-troisk5}
+```{=latex}
+\begin{tikzpicture}
+\fill[gray!45](1.57,0.76)circle(.8pt);
+\fill[gray!45](0.90,0.69)circle(.8pt);
+\fill[gray!45](0.56,0.89)circle(.8pt);
+\fill[gray!45](1.85,1.09)circle(.8pt);
+\fill[gray!45](1.75,1.10)circle(.8pt);
+\fill[gray!45](0.96,1.19)circle(.8pt);
+\fill[gray!45](0.86,1.19)circle(.8pt);
+\fill[gray!45](0.96,1.24)circle(.8pt);
+\fill[gray!45](1.19,1.51)circle(.8pt);
+\fill[gray!45](1.44,1.59)circle(.8pt);
+\fill[gray!45](2.05,1.62)circle(.8pt);
+\fill[gray!45](0.54,0.55)circle(.8pt);
+\fill[gray!45](0.07,0.49)circle(.8pt);
+\fill[gray!45](0.50,0.65)circle(.8pt);
+\fill[gray!45](0.76,0.67)circle(.8pt);
+\fill[gray!45](0.61,0.68)circle(.8pt);
+\fill[gray!45](0.65,0.73)circle(.8pt);
+\fill[gray!45](1.33,0.73)circle(.8pt);
+\fill[gray!45](0.70,0.81)circle(.8pt);
+\fill[gray!45](0.89,0.81)circle(.8pt);
+\fill[gray!45](1.18,0.87)circle(.8pt);
+\fill[gray!45](1.08,1.19)circle(.8pt);
+\fill[gray!45](0.90,0.68)circle(.8pt);
+\fill[gray!45](0.88,0.68)circle(.8pt);
+\fill[gray!45](1.25,0.76)circle(.8pt);
+\fill[gray!45](0.54,0.76)circle(.8pt);
+\fill[gray!45](0.83,0.78)circle(.8pt);
+\fill[gray!45](1.25,0.79)circle(.8pt);
+\fill[gray!45](0.54,0.80)circle(.8pt);
+\fill[gray!45](1.08,0.81)circle(.8pt);
+\fill[gray!45](0.72,0.81)circle(.8pt);
+\fill[gray!45](0.72,0.86)circle(.8pt);
+\fill[gray!45](0.90,0.88)circle(.8pt);
+\fill[gray!45](1.08,0.93)circle(.8pt);
+\fill[gray!45](1.75,1.10)circle(.8pt);
+\fill[gray!45](1.08,1.10)circle(.8pt);
+\fill[gray!45](0.91,1.11)circle(.8pt);
+\fill[gray!45](1.32,1.21)circle(.8pt);
+\fill[gray!45](1.40,1.48)circle(.8pt);
+\fill[gray!45](0.59,0.98)circle(.8pt);
+\fill[gray!45](0.81,1.20)circle(.8pt);
+\fill[gray!45](1.09,1.26)circle(.8pt);
+\fill[gray!45](1.13,1.48)circle(.8pt);
+\fill[gray!45](2.55,1.66)circle(.8pt);
+\fill[gray!45](0.18,0.68)circle(.8pt);
+\fill[gray!45](0.24,0.79)circle(.8pt);
+\fill[gray!45](0.55,0.74)circle(.8pt);
+\fill[gray!45](0.57,0.77)circle(.8pt);
+\fill[gray!45](1.25,0.86)circle(.8pt);
+\fill[gray!45](0.67,0.99)circle(.8pt);
+\fill[gray!45](1.37,0.99)circle(.8pt);
+\fill[gray!45](0.94,1.03)circle(.8pt);
+\fill[gray!45](2.76,1.22)circle(.8pt);
+\fill[gray!45](0.91,1.71)circle(.8pt);
+\fill[gray!45](0.77,0.68)circle(.8pt);
+\fill[gray!45](0.76,0.45)circle(.8pt);
+\fill[gray!45](0.32,0.45)circle(.8pt);
+\fill[gray!45](2.07,1.01)circle(.8pt);
+\fill[gray!45](1.04,0.64)circle(.8pt);
+\fill[gray!45](0.32,0.54)circle(.8pt);
+\fill[gray!45](0.94,0.86)circle(.8pt);
+\fill[gray!45](1.17,0.86)circle(.8pt);
+\fill[gray!45](1.00,0.94)circle(.8pt);
+\fill[gray!45](1.20,0.97)circle(.8pt);
+\fill[gray!45](1.44,1.01)circle(.8pt);
+\fill[gray!45](1.44,1.08)circle(.8pt);
+\fill[gray!45](1.27,1.08)circle(.8pt);
+\fill[gray!45](1.62,1.21)circle(.8pt);
+\fill[gray!45](0.36,0.85)circle(.8pt);
+\fill[gray!45](0.93,1.26)circle(.8pt);
+\fill[gray!45](0.93,0.81)circle(.8pt);
+\fill[gray!45](0.59,0.92)circle(.8pt);
+\fill[gray!45](0.12,0.58)circle(.8pt);
+\fill[gray!45](0.35,0.61)circle(.8pt);
+\fill[gray!45](0.62,0.63)circle(.8pt);
+\fill[gray!45](0.60,0.65)circle(.8pt);
+\fill[gray!45](0.05,0.81)circle(.8pt);
+\fill[gray!45](0.60,0.85)circle(.8pt);
+\fill[gray!45](0.60,0.99)circle(.8pt);
+\fill[gray!45](1.75,1.15)circle(.8pt);
+\fill[gray!45](0.99,0.90)circle(.8pt);
+\fill[gray!45](0.63,0.63)circle(.8pt);
+\fill[gray!45](0.77,0.90)circle(.8pt);
+\fill[gray!45](0.63,0.77)circle(.8pt);
+\fill[gray!45](0.82,1.00)circle(.8pt);
+\fill[gray!45](1.79,1.03)circle(.8pt);
+\fill[gray!45](1.57,1.08)circle(.8pt);
+\fill[gray!45](0.59,1.40)circle(.8pt);
+\fill[gray!45](0.54,0.63)circle(.8pt);
+\fill[gray!45](0.57,0.79)circle(.8pt);
+\fill[gray!45](1.64,0.85)circle(.8pt);
+\fill[gray!45](1.58,1.04)circle(.8pt);
+\fill[gray!45](2.13,2.93)circle(.8pt);
+\fill[gray!45](2.52,2.30)circle(.8pt);
+\fill[gray!45](2.36,2.22)circle(.8pt);
+\fill[gray!45](1.91,0.70)circle(.8pt);
+\fill[gray!45](2.43,0.97)circle(.8pt);
+\fill[gray!45](2.43,1.08)circle(.8pt);
+\fill[gray!45](0.72,0.63)circle(.8pt);
+\fill[gray!45](0.48,0.77)circle(.8pt);
+\fill[gray!45](1.08,1.03)circle(.8pt);
+\fill[gray!45](0.65,1.42)circle(.8pt);
+\fill[gray!45](1.02,2.25)circle(.8pt);
+\fill[gray!45](0.72,2.38)circle(.8pt);
+\fill[gray!45](1.26,1.04)circle(.8pt);
+\fill[gray!45](1.12,0.77)circle(.8pt);
+\fill[gray!45](0.80,0.86)circle(.8pt);
+\fill[gray!45](0.78,1.05)circle(.8pt);
+\fill[gray!45](0.54,1.31)circle(.8pt);
+\fill[gray!45](0.81,1.14)circle(.8pt);
+\fill[gray!45](1.29,0.77)circle(.8pt);
+\fill[gray!45](1.08,0.84)circle(.8pt);
+\fill[gray!45](1.26,1.66)circle(.8pt);
+\fill[gray!45](0.99,1.35)circle(.8pt);
+\fill[gray!45](1.81,1.35)circle(.8pt);
+\fill[gray!45](0.79,1.53)circle(.8pt);
+\fill[gray!45](0.81,1.67)circle(.8pt);
+\fill[gray!45](0.90,1.70)circle(.8pt);
+\fill[gray!45](1.01,1.92)circle(.8pt);
+\fill[gray!45](1.92,2.09)circle(.8pt);
+\fill[gray!45](1.04,1.11)circle(.8pt);
+\fill[gray!45](3.24,1.44)circle(.8pt);
+\fill[gray!45](1.04,0.67)circle(.8pt);
+\fill[gray!45](1.20,1.07)circle(.8pt);
+\fill[gray!45](0.94,1.26)circle(.8pt);
+\fill[gray!45](0.99,1.71)circle(.8pt);
+\fill[gray!45](1.61,2.11)circle(.8pt);
+\fill[gray!45](2.63,2.20)circle(.8pt);
+\fill[gray!45](1.10,2.22)circle(.8pt);
+\fill[gray!45](1.12,2.29)circle(.8pt);
+\fill[gray!45](1.20,0.63)circle(.8pt);
+\fill[gray!45](0.85,0.80)circle(.8pt);
+\fill[gray!45](1.22,0.90)circle(.8pt);
+\fill[gray!45](0.85,0.91)circle(.8pt);
+\fill[gray!45](0.81,1.17)circle(.8pt);
+\fill[gray!45](1.62,1.62)circle(.8pt);
+\fill[gray!45](1.03,0.83)circle(.8pt);
+\fill[gray!45](2.23,0.63)circle(.8pt);
+\fill[gray!45](0.54,0.48)circle(.8pt);
+\fill[gray!45](0.81,0.77)circle(.8pt);
+\fill[gray!45](0.54,1.01)circle(.8pt);
+\fill[gray!45](0.41,0.72)circle(.8pt);
+\fill[gray!45](1.08,0.92)circle(.8pt);
+\fill[gray!45](1.08,0.92)circle(.8pt);
+\fill[gray!45](1.08,1.03)circle(.8pt);
+\fill[gray!45](1.08,0.79)circle(.8pt);
+\fill[gray!45](0.24,1.10)circle(.8pt);
+\fill[gray!45](1.08,1.12)circle(.8pt);
+\fill[gray!45](1.19,1.44)circle(.8pt);
+\fill[gray!45](1.12,0.90)circle(.8pt);
+\fill[gray!45](0.70,1.08)circle(.8pt);
+\fill[gray!45](0.54,0.64)circle(.8pt);
+\fill[gray!45](0.76,0.67)circle(.8pt);
+\fill[gray!45](0.76,0.76)circle(.8pt);
+\fill[gray!45](0.81,0.86)circle(.8pt);
+\fill[gray!45](0.40,1.08)circle(.8pt);
+\fill[gray!45](0.52,1.08)circle(.8pt);
+\fill[gray!45](0.45,1.08)circle(.8pt);
+\fill[gray!45](0.15,1.12)circle(.8pt);
+\fill[gray!45](0.89,1.13)circle(.8pt);
+\fill[gray!45](0.60,1.15)circle(.8pt);
+\fill[gray!45](1.62,2.34)circle(.8pt);
+\fill[gray!45](0.51,0.45)circle(.8pt);
+\fill[gray!45](0.23,0.90)circle(.8pt);
+\fill[gray!45](0.58,0.95)circle(.8pt);
+\fill[gray!45](0.93,1.12)circle(.8pt);
+\fill[gray!45](0.69,1.32)circle(.8pt);
+\fill[gray!45](0.47,0.68)circle(.8pt);
+\fill[gray!45](0.43,0.83)circle(.8pt);
+\fill[gray!45](0.58,0.86)circle(.8pt);
+\fill[gray!45](0.77,0.94)circle(.8pt);
+\fill[gray!45](0.16,0.58)circle(.8pt);
+\fill[gray!45](0.33,0.68)circle(.8pt);
+\fill[gray!45](1.02,0.83)circle(.8pt);
+\fill[gray!45](0.55,0.90)circle(.8pt);
+\fill[gray!45](0.77,1.03)circle(.8pt);
+\fill[gray!45](1.40,1.26)circle(.8pt);
+\fill[gray!45](0.69,1.26)circle(.8pt);
+\fill[gray!45](0.60,1.34)circle(.8pt);
+\fill[gray!45](0.78,0.76)circle(.8pt);
+\fill[gray!45](1.05,1.08)circle(.8pt);
+\fill[gray!45](0.90,0.90)circle(.8pt);
+\fill[gray!45](1.02,1.04)circle(.8pt);
+\fill[gray!45](0.72,1.15)circle(.8pt);
+\fill[gray!45](0.69,0.50)circle(.8pt);
+\fill[gray!45](0.69,0.97)circle(.8pt);
+\fill[gray!45](1.44,0.80)circle(.8pt);
+\fill[gray!45](0.71,0.85)circle(.8pt);
+\fill[gray!45](2.13,0.90)circle(.8pt);
+\fill[gray!45](0.71,1.03)circle(.8pt);
+\fill[gray!45](0.77,1.21)circle(.8pt);
+\fill[gray!45](0.77,0.94)circle(.8pt);
+\fill[gray!45](0.71,0.76)circle(.8pt);
+\fill[gray!45](0.71,1.03)circle(.8pt);
+\fill[gray!45](0.60,0.59)circle(.8pt);
+\fill[gray!45](0.77,0.62)circle(.8pt);
+\fill[gray!45](0.89,0.72)circle(.8pt);
+\fill[gray!45](1.03,0.73)circle(.8pt);
+\fill[gray!45](0.87,0.84)circle(.8pt);
+\fill[gray!45](0.75,0.94)circle(.8pt);
+\fill[gray!45](0.76,0.95)circle(.8pt);
+\fill[gray!45](0.37,0.97)circle(.8pt);
+\fill[gray!45](0.71,0.90)circle(.8pt);
+\fill[gray!45](0.60,1.00)circle(.8pt);
+\fill[gray!45](0.64,1.01)circle(.8pt);
+\fill[gray!45](0.90,1.08)circle(.8pt);
+\fill[gray!45](0.30,1.08)circle(.8pt);
+\fill[gray!45](1.03,1.25)circle(.8pt);
+\fill[gray!45](0.73,1.30)circle(.8pt);
+\fill[gray!45](0.89,1.66)circle(.8pt);
+\fill[gray!45](0.41,0.73)circle(.8pt);
+\fill[gray!45](0.43,0.76)circle(.8pt);
+\fill[gray!45](0.43,0.86)circle(.8pt);
+\fill[gray!45](0.60,0.94)circle(.8pt);
+\fill[gray!45](0.72,1.12)circle(.8pt);
+\fill[gray!45](0.77,0.74)circle(.8pt);
+\fill[gray!45](1.62,2.49)circle(.8pt);
+\fill[gray!45](0.59,0.76)circle(.8pt);
+\fill[gray!45](0.83,0.85)circle(.8pt);
+\fill[gray!45](0.72,1.16)circle(.8pt);
+\fill[gray!45](0.58,0.83)circle(.8pt);
+\fill[gray!45](0.54,1.04)circle(.8pt);
+\fill[gray!45](0.97,1.26)circle(.8pt);
+\fill[gray!45](0.47,1.41)circle(.8pt);
+\fill[gray!45](0.63,1.57)circle(.8pt);
+\fill[gray!45](0.47,1.27)circle(.8pt);
+\fill[gray!45](0.83,1.01)circle(.8pt);
+\fill[gray!45](0.61,0.86)circle(.8pt);
+\fill[gray!45](1.74,1.22)circle(.8pt);
+\fill[gray!45](0.77,1.42)circle(.8pt);
+\fill[gray!45](1.15,1.44)circle(.8pt);
+\fill[gray!45](1.84,1.57)circle(.8pt);
+\fill[gray!45](0.85,0.45)circle(.8pt);
+\fill[gray!45](0.89,0.58)circle(.8pt);
+\fill[gray!45](0.54,0.65)circle(.8pt);
+\fill[gray!45](1.03,0.76)circle(.8pt);
+\fill[gray!45](0.77,0.77)circle(.8pt);
+\fill[gray!45](0.76,0.90)circle(.8pt);
+\fill[gray!45](0.54,0.47)circle(.8pt);
+\fill[gray!45](0.54,0.54)circle(.8pt);
+\fill[gray!45](0.46,0.61)circle(.8pt);
+\fill[gray!45](0.54,0.94)circle(.8pt);
+\fill[gray!45](1.18,1.26)circle(.8pt);
+\fill[gray!45](0.77,0.49)circle(.8pt);
+\fill[gray!45](0.89,0.58)circle(.8pt);
+\fill[gray!45](0.51,0.67)circle(.8pt);
+\fill[gray!45](0.71,0.68)circle(.8pt);
+\fill[gray!45](1.84,0.76)circle(.8pt);
+\fill[gray!45](0.72,0.80)circle(.8pt);
+\fill[gray!45](0.70,0.81)circle(.8pt);
+\fill[gray!45](0.70,0.87)circle(.8pt);
+\fill[gray!45](0.73,0.94)circle(.8pt);
+\fill[gray!45](1.95,0.97)circle(.8pt);
+\fill[gray!45](1.12,1.08)circle(.8pt);
+\fill[gray!45](1.03,1.10)circle(.8pt);
+\fill[gray!45](0.70,1.16)circle(.8pt);
+\fill[gray!45](1.05,1.28)circle(.8pt);
+\fill[gray!45](1.12,1.36)circle(.8pt);
+\fill[gray!45](0.77,0.60)circle(.8pt);
+\fill[gray!45](1.62,0.74)circle(.8pt);
+\fill[gray!45](1.40,0.74)circle(.8pt);
+\fill[gray!45](0.77,0.83)circle(.8pt);
+\fill[gray!45](0.77,0.87)circle(.8pt);
+\fill[gray!45](0.91,0.88)circle(.8pt);
+\fill[gray!45](0.77,0.90)circle(.8pt);
+\fill[gray!45](0.77,0.92)circle(.8pt);
+\fill[gray!45](1.49,0.94)circle(.8pt);
+\fill[gray!45](0.76,0.94)circle(.8pt);
+\fill[gray!45](0.76,0.97)circle(.8pt);
+\fill[gray!45](1.13,1.06)circle(.8pt);
+\fill[gray!45](0.77,1.08)circle(.8pt);
+\fill[gray!45](1.22,1.13)circle(.8pt);
+\fill[gray!45](1.08,1.15)circle(.8pt);
+\fill[gray!45](0.94,1.17)circle(.8pt);
+\fill[gray!45](0.77,1.17)circle(.8pt);
+\fill[gray!45](1.50,1.19)circle(.8pt);
+\fill[gray!45](1.73,1.26)circle(.8pt);
+\fill[gray!45](0.90,1.18)circle(.8pt);
+\fill[gray!45](0.89,1.03)circle(.8pt);
+\fill[gray!45](1.61,0.94)circle(.8pt);
+\fill[gray!45](1.56,0.97)circle(.8pt);
+\fill[gray!45](1.08,1.34)circle(.8pt);
+\fill[gray!45](0.94,1.62)circle(.8pt);
+\fill[gray!45](1.89,0.81)circle(.8pt);
+\fill[gray!45](2.70,0.81)circle(.8pt);
+\fill[gray!45](0.38,1.17)circle(.8pt);
+\fill[gray!45](2.03,0.99)circle(.8pt);
+\fill[gray!45](1.78,1.12)circle(.8pt);
+\fill[gray!45](0.67,0.54)circle(.8pt);
+\fill[gray!45](0.64,0.61)circle(.8pt);
+\fill[gray!45](0.90,0.68)circle(.8pt);
+\fill[gray!45](0.90,0.70)circle(.8pt);
+\fill[gray!45](0.56,0.81)circle(.8pt);
+\fill[gray!45](0.91,0.85)circle(.8pt);
+\fill[gray!45](0.91,0.85)circle(.8pt);
+\fill[gray!45](0.61,0.88)circle(.8pt);
+\fill[gray!45](1.58,0.90)circle(.8pt);
+\fill[gray!45](0.58,0.90)circle(.8pt);
+\fill[gray!45](1.42,0.95)circle(.8pt);
+\fill[gray!45](0.91,0.95)circle(.8pt);
+\fill[gray!45](0.93,0.99)circle(.8pt);
+\fill[gray!45](2.37,1.01)circle(.8pt);
+\fill[gray!45](0.91,1.05)circle(.8pt);
+\fill[gray!45](0.93,1.07)circle(.8pt);
+\fill[gray!45](1.55,1.08)circle(.8pt);
+\fill[gray!45](1.58,1.15)circle(.8pt);
+\fill[gray!45](2.94,1.21)circle(.8pt);
+\fill[gray!45](0.69,1.23)circle(.8pt);
+\fill[gray!45](1.55,1.26)circle(.8pt);
+\fill[gray!45](2.20,1.30)circle(.8pt);
+\fill[gray!45](1.40,1.03)circle(.8pt);
+\fill[gray!45](1.26,1.26)circle(.8pt);
+\fill[gray!45](0.54,1.26)circle(.8pt);
+\fill[gray!45](1.44,1.35)circle(.8pt);
+\fill[gray!45](1.78,1.38)circle(.8pt);
+\fill[gray!45](1.70,1.40)circle(.8pt);
+\fill[gray!45](1.26,1.44)circle(.8pt);
+\fill[gray!45](1.26,1.48)circle(.8pt);
+\fill[gray!45](1.56,1.49)circle(.8pt);
+\fill[gray!45](1.33,1.49)circle(.8pt);
+\fill[gray!45](1.44,1.51)circle(.8pt);
+\fill[gray!45](1.75,1.59)circle(.8pt);
+\fill[gray!45](2.43,1.67)circle(.8pt);
+\fill[gray!45](1.62,1.76)circle(.8pt);
+\fill[gray!45](2.23,1.77)circle(.8pt);
+\fill[gray!45](2.66,1.78)circle(.8pt);
+\fill[gray!45](2.66,1.82)circle(.8pt);
+\fill[gray!45](1.79,1.98)circle(.8pt);
+\fill[gray!45](1.98,2.08)circle(.8pt);
+\fill[gray!45](2.65,2.16)circle(.8pt);
+\fill[gray!45](2.04,2.23)circle(.8pt);
+\fill[gray!45](2.69,3.15)circle(.8pt);
+\fill[gray!45](2.11,0.90)circle(.8pt);
+\fill[gray!45](0.85,0.99)circle(.8pt);
+\fill[gray!45](1.98,1.08)circle(.8pt);
+\fill[gray!45](2.26,1.10)circle(.8pt);
+\fill[gray!45](2.14,1.91)circle(.8pt);
+\fill[gray!45](2.16,2.79)circle(.8pt);
+\fill[gray!45](2.38,2.54)circle(.8pt);
+\fill[gray!45](0.86,1.12)circle(.8pt);
+\fill[gray!45](0.53,1.26)circle(.8pt);
+\fill[gray!45](0.54,1.31)circle(.8pt);
+\fill[gray!45](3.24,1.44)circle(.8pt);
+\fill[gray!45](1.44,1.44)circle(.8pt);
+\fill[gray!45](1.08,1.58)circle(.8pt);
+\fill[gray!45](0.85,0.88)circle(.8pt);
+\fill[gray!45](0.95,0.94)circle(.8pt);
+\fill[gray!45](0.92,1.07)circle(.8pt);
+\fill[gray!45](0.93,1.08)circle(.8pt);
+\fill[gray!45](0.90,1.15)circle(.8pt);
+\fill[gray!45](3.01,1.16)circle(.8pt);
+\fill[gray!45](1.98,1.23)circle(.8pt);
+\fill[gray!45](2.33,1.41)circle(.8pt);
+\fill[gray!45](1.91,1.55)circle(.8pt);
+\fill[gray!45](1.01,1.56)circle(.8pt);
+\fill[gray!45](3.16,1.35)circle(.8pt);
+\fill[gray!45](1.66,1.40)circle(.8pt);
+\fill[gray!45](1.77,1.71)circle(.8pt);
+\fill[gray!45](3.81,1.75)circle(.8pt);
+\fill[gray!45](1.84,1.93)circle(.8pt);
+\fill[gray!45](1.84,2.34)circle(.8pt);
+\fill[gray!45](2.55,2.61)circle(.8pt);
+\fill[gray!45](3.05,3.15)circle(.8pt);
+\fill[gray!45](3.31,1.30)circle(.8pt);
+\fill[gray!45](2.70,2.05)circle(.8pt);
+\fill[gray!45](2.32,2.16)circle(.8pt);
+\fill[gray!45](1.66,1.42)circle(.8pt);
+\fill[gray!45](1.75,1.48)circle(.8pt);
+\fill[gray!45](1.77,1.53)circle(.8pt);
+\fill[gray!45](1.75,1.81)circle(.8pt);
+\fill[gray!45](1.81,2.20)circle(.8pt);
+\fill[gray!45](1.77,2.28)circle(.8pt);
+\fill[gray!45](1.82,2.39)circle(.8pt);
+\fill[gray!45](1.53,2.52)circle(.8pt);
+\fill[gray!45](2.13,3.42)circle(.8pt);
+\fill[gray!45](2.04,1.51)circle(.8pt);
+\fill[gray!45](0.90,1.75)circle(.8pt);
+\fill[gray!45](2.70,1.86)circle(.8pt);
+\fill[gray!45](1.82,2.02)circle(.8pt);
+\fill[gray!45](2.01,1.34)circle(.8pt);
+\fill[gray!45](1.84,1.40)circle(.8pt);
+\fill[gray!45](1.94,1.42)circle(.8pt);
+\fill[gray!45](3.59,1.51)circle(.8pt);
+\fill[gray!45](1.99,1.53)circle(.8pt);
+\fill[gray!45](1.81,1.53)circle(.8pt);
+\fill[gray!45](2.34,1.55)circle(.8pt);
+\fill[gray!45](2.92,1.56)circle(.8pt);
+\fill[gray!45](3.24,1.70)circle(.8pt);
+\fill[gray!45](1.27,1.73)circle(.8pt);
+\fill[gray!45](2.14,1.91)circle(.8pt);
+\fill[gray!45](1.84,1.30)circle(.8pt);
+\fill[gray!45](2.05,1.34)circle(.8pt);
+\fill[gray!45](1.88,1.39)circle(.8pt);
+\fill[gray!45](1.86,1.45)circle(.8pt);
+\fill[gray!45](1.98,1.49)circle(.8pt);
+\fill[gray!45](2.06,1.53)circle(.8pt);
+\fill[gray!45](2.13,1.66)circle(.8pt);
+\fill[gray!45](2.27,1.37)circle(.8pt);
+\fill[gray!45](1.92,1.39)circle(.8pt);
+\fill[gray!45](1.75,1.44)circle(.8pt);
+\fill[gray!45](1.84,1.44)circle(.8pt);
+\fill[gray!45](1.94,1.55)circle(.8pt);
+\fill[gray!45](1.84,1.57)circle(.8pt);
+\fill[gray!45](1.77,1.57)circle(.8pt);
+\fill[gray!45](1.84,1.60)circle(.8pt);
+\fill[gray!45](1.84,1.62)circle(.8pt);
+\fill[gray!45](2.70,1.62)circle(.8pt);
+\fill[gray!45](1.80,1.71)circle(.8pt);
+\fill[gray!45](1.75,2.02)circle(.8pt);
+\fill[gray!45](1.37,0.57)circle(.8pt);
+\fill[gray!45](0.49,0.94)circle(.8pt);
+\fill[gray!45](1.76,1.62)circle(.8pt);
+\fill[gray!45](3.48,1.80)circle(.8pt);
+\fill[gray!45](1.89,1.65)circle(.8pt);
+\fill[gray!45](2.16,3.14)circle(.8pt);
+\fill[gray!45](1.62,1.70)circle(.8pt);
+\fill[gray!45](3.15,1.22)circle(.8pt);
+\fill[gray!45](1.31,1.44)circle(.8pt);
+\fill[gray!45](0.68,1.10)circle(.8pt);
+\fill[gray!45](0.50,1.13)circle(.8pt);
+\fill[gray!45](0.84,1.18)circle(.8pt);
+\fill[gray!45](0.49,1.19)circle(.8pt);
+\fill[gray!45](1.38,0.89)circle(.8pt);
+\fill[gray!45](0.72,0.90)circle(.8pt);
+\fill[gray!45](0.71,0.96)circle(.8pt);
+\fill[gray!45](0.76,1.05)circle(.8pt);
+\fill[gray!45](0.73,1.16)circle(.8pt);
+\fill[gray!45](1.38,1.17)circle(.8pt);
+\fill[gray!45](1.63,1.24)circle(.8pt);
+\fill[gray!45](3.57,1.31)circle(.8pt);
+\fill[gray!45](2.48,1.35)circle(.8pt);
+\fill[gray!45](1.37,1.35)circle(.8pt);
+\fill[gray!45](2.27,2.38)circle(.8pt);
+\fill[gray!45](0.73,1.08)circle(.8pt);
+\fill[gray!45](1.39,1.17)circle(.8pt);
+\fill[gray!45](1.93,1.24)circle(.8pt);
+\fill[gray!45](0.73,0.93)circle(.8pt);
+\fill[gray!45](0.92,1.03)circle(.8pt);
+\fill[gray!45](0.73,1.17)circle(.8pt);
+\fill[gray!45](1.04,1.43)circle(.8pt);
+\fill[gray!45](1.52,1.30)circle(.8pt);
+\fill[gray!45](3.58,1.89)circle(.8pt);
+\fill[gray!45](2.15,2.07)circle(.8pt);
+\fill[gray!45](1.44,2.16)circle(.8pt);
+\fill[gray!45](1.02,1.04)circle(.8pt);
+\fill[gray!45](1.40,1.21)circle(.8pt);
+\fill[gray!45](1.02,1.21)circle(.8pt);
+\fill[gray!45](1.19,1.24)circle(.8pt);
+\fill[gray!45](1.66,1.31)circle(.8pt);
+\fill[gray!45](2.33,1.32)circle(.8pt);
+\fill[gray!45](1.64,1.35)circle(.8pt);
+\fill[gray!45](0.83,1.35)circle(.8pt);
+\fill[gray!45](1.40,1.43)circle(.8pt);
+\fill[gray!45](1.62,2.18)circle(.8pt);
+\fill[gray!45](0.32,0.80)circle(.8pt);
+\fill[gray!45](0.23,0.85)circle(.8pt);
+\fill[gray!45](0.23,0.86)circle(.8pt);
+\fill[gray!45](0.23,0.88)circle(.8pt);
+\fill[gray!45](0.40,0.88)circle(.8pt);
+\fill[gray!45](0.16,0.88)circle(.8pt);
+\fill[gray!45](0.23,0.89)circle(.8pt);
+\fill[gray!45](0.28,0.94)circle(.8pt);
+\fill[gray!45](0.49,0.97)circle(.8pt);
+\fill[gray!45](0.19,0.99)circle(.8pt);
+\fill[gray!45](0.24,0.99)circle(.8pt);
+\fill[gray!45](0.23,1.01)circle(.8pt);
+\fill[gray!45](0.23,1.08)circle(.8pt);
+\fill[gray!45](0.46,1.09)circle(.8pt);
+\fill[gray!45](2.88,0.90)circle(.8pt);
+\fill[gray!45](1.26,1.17)circle(.8pt);
+\fill[gray!45](1.86,1.67)circle(.8pt);
+\fill[gray!45](1.71,1.53)circle(.8pt);
+\fill[gray!45](3.19,1.11)circle(.8pt);
+\fill[gray!45](1.44,1.59)circle(.8pt);
+\fill[gray!45](1.42,1.58)circle(.8pt);
+\fill[gray!45](1.44,1.60)circle(.8pt);
+\fill[gray!45](1.62,1.61)circle(.8pt);
+\fill[gray!45](1.51,1.71)circle(.8pt);
+\fill[gray!45](1.84,1.72)circle(.8pt);
+\fill[gray!45](0.90,0.93)circle(.8pt);
+\fill[gray!45](1.22,1.13)circle(.8pt);
+\fill[gray!45](1.22,2.13)circle(.8pt);
+\fill[gray!45](2.36,0.77)circle(.8pt);
+\fill[gray!45](2.38,0.79)circle(.8pt);
+\fill[gray!45](1.58,0.85)circle(.8pt);
+\fill[gray!45](1.58,0.90)circle(.8pt);
+\fill[gray!45](4.12,0.90)circle(.8pt);
+\fill[gray!45](1.63,0.95)circle(.8pt);
+\fill[gray!45](0.92,0.95)circle(.8pt);
+\fill[gray!45](2.48,0.97)circle(.8pt);
+\fill[gray!45](1.48,1.05)circle(.8pt);
+\fill[gray!45](1.61,1.06)circle(.8pt);
+\fill[gray!45](1.08,1.08)circle(.8pt);
+\fill[gray!45](1.23,1.13)circle(.8pt);
+\fill[gray!45](2.43,1.15)circle(.8pt);
+\fill[gray!45](2.48,1.17)circle(.8pt);
+\fill[gray!45](1.78,1.22)circle(.8pt);
+\fill[gray!45](2.38,1.23)circle(.8pt);
+\fill[gray!45](1.88,1.26)circle(.8pt);
+\fill[gray!45](1.60,1.27)circle(.8pt);
+\fill[gray!45](2.39,1.29)circle(.8pt);
+\fill[gray!45](1.19,1.29)circle(.8pt);
+\fill[gray!45](2.99,1.35)circle(.8pt);
+\fill[gray!45](2.53,1.35)circle(.8pt);
+\fill[gray!45](2.47,1.57)circle(.8pt);
+\fill[gray!45](0.91,1.15)circle(.8pt);
+\fill[gray!45](1.13,1.26)circle(.8pt);
+\fill[gray!45](1.18,0.85)circle(.8pt);
+\fill[gray!45](1.24,1.13)circle(.8pt);
+\fill[gray!45](1.26,1.19)circle(.8pt);
+\fill[gray!45](1.64,1.06)circle(.8pt);
+\fill[gray!45](0.75,0.95)circle(.8pt);
+\fill[gray!45](1.62,1.71)circle(.8pt);
+\fill[gray!45](1.62,1.74)circle(.8pt);
+\fill[gray!45](1.71,1.82)circle(.8pt);
+\fill[gray!45](1.62,1.84)circle(.8pt);
+\fill[gray!45](2.22,1.85)circle(.8pt);
+\fill[gray!45](1.62,1.89)circle(.8pt);
+\fill[gray!45](1.62,1.94)circle(.8pt);
+\fill[gray!45](1.62,1.98)circle(.8pt);
+\fill[gray!45](1.62,2.03)circle(.8pt);
+\fill[gray!45](2.15,2.16)circle(.8pt);
+\fill[gray!45](1.31,1.89)circle(.8pt);
+\fill[gray!45](1.74,1.91)circle(.8pt);
+\fill[gray!45](1.62,1.93)circle(.8pt);
+\fill[gray!45](1.62,1.94)circle(.8pt);
+\fill[gray!45](1.62,2.05)circle(.8pt);
+\fill[gray!45](1.98,2.16)circle(.8pt);
+\fill[gray!45](4.10,1.26)circle(.8pt);
+\fill[gray!45](2.23,1.28)circle(.8pt);
+\fill[gray!45](1.26,1.48)circle(.8pt);
+\fill[gray!45](1.55,1.48)circle(.8pt);
+\fill[gray!45](1.62,1.48)circle(.8pt);
+\fill[gray!45](1.19,1.49)circle(.8pt);
+\fill[gray!45](1.80,1.51)circle(.8pt);
+\fill[gray!45](2.10,1.53)circle(.8pt);
+\fill[gray!45](1.81,1.53)circle(.8pt);
+\fill[gray!45](1.19,1.65)circle(.8pt);
+\fill[gray!45](1.62,1.69)circle(.8pt);
+\fill[gray!45](1.62,1.85)circle(.8pt);
+\fill[gray!45](1.62,1.89)circle(.8pt);
+\fill[gray!45](1.62,1.89)circle(.8pt);
+\draw[bleu,line width=.6pt](0.07,0.49)--(0.10,0.58)--(0.12,0.58)--(0.15,1.12)--(0.17,0.68)--(0.20,0.99)--(0.23,0.90)--(0.25,0.99)--(0.28,0.94)--(0.30,1.08)--(0.33,0.45)--(0.35,0.61)--(0.38,1.17)--(0.40,1.08)--(0.43,0.76)--(0.46,1.08)--(0.48,0.77)--(0.51,0.45)--(0.53,1.26)--(0.56,0.89)--(0.58,0.95)--(0.61,0.68)--(0.63,0.61)--(0.66,0.99)--(0.69,1.32)--(0.71,0.85)--(0.74,1.30)--(0.76,0.45)--(0.79,1.05)--(0.81,1.67)--(0.84,1.18)--(0.87,1.12)--(0.89,0.58)--(0.92,1.07)--(0.94,0.86)--(0.97,1.26)--(0.99,1.35)--(1.02,2.25)--(1.04,0.64)--(1.07,0.81)--(1.10,2.22)--(1.12,0.77)--(1.15,1.44)--(1.17,0.86)--(1.20,0.97)--(1.22,0.90)--(1.25,0.76)--(1.27,1.08)--(1.30,1.44)--(1.33,1.21)--(1.35,0.99)--(1.38,0.89)--(1.40,1.48)--(1.43,0.95)--(1.45,1.59)--(1.48,1.05)--(1.50,1.19)--(1.53,2.52)--(1.56,1.49)--(1.58,1.04)--(1.61,2.11)--(1.63,1.24)--(1.66,1.40)--(1.68,1.40)--(1.71,1.53)--(1.74,1.22)--(1.76,1.62)--(1.79,1.12)--(1.81,1.35)--(1.84,1.93)--(1.86,1.67)--(1.89,0.81)--(1.91,1.39)--(1.94,1.42)--(1.97,0.97)--(1.99,1.53)--(2.02,1.34)--(2.04,1.51)--(2.07,1.53)--(2.09,1.53)--(2.12,1.66)--(2.14,1.91)--(2.17,2.79)--(2.20,1.30)--(2.22,1.85)--(2.25,1.10)--(2.27,1.37)--(2.30,2.16)--(2.32,2.16)--(2.35,2.22)--(2.37,2.54)--(2.40,1.29)--(2.43,0.97)--(2.45,0.97)--(2.48,1.57)--(2.50,2.30)--(2.53,1.35)--(2.55,1.66)--(2.58,1.66)--(2.60,2.20)--(2.63,2.20)--(2.66,1.78)--(2.68,3.15)--(2.71,0.81)--(2.73,1.22)--(2.76,1.22)--(2.78,1.22)--(2.81,1.22)--(2.84,0.90)--(2.86,0.90)--(2.89,0.90)--(2.91,1.56)--(2.94,1.21)--(2.96,1.21)--(2.99,1.35)--(3.01,1.16)--(3.04,3.15)--(3.07,3.15)--(3.09,3.15)--(3.12,1.22)--(3.14,1.22)--(3.17,1.35)--(3.19,1.11)--(3.22,1.44)--(3.24,1.44)--(3.27,1.44)--(3.30,1.30)--(3.32,1.30)--(3.35,1.30)--(3.37,1.30)--(3.40,1.80)--(3.42,1.80)--(3.45,1.80)--(3.47,1.80)--(3.50,1.80)--(3.53,1.31)--(3.55,1.31)--(3.58,1.89)--(3.60,1.51)--(3.63,1.51)--(3.65,1.51)--(3.68,1.51)--(3.71,1.75)--(3.73,1.75)--(3.76,1.75)--(3.78,1.75)--(3.81,1.75)--(3.83,1.75)--(3.86,1.75)--(3.88,1.75)--(3.91,1.75)--(3.94,1.75)--(3.96,1.26)--(3.99,1.26)--(4.01,1.26)--(4.04,1.26)--(4.06,1.26)--(4.09,1.26)--(4.11,0.90)--(4.14,0.90);
+\draw[encre](0.00,0)--++(4.3,0);\draw[encre](0.00,0)--++(0,3.6);\node[font=\small]at(2.10,-.45){$k=1$};
+\fill[gray!45](6.47,0.76)circle(.8pt);
+\fill[gray!45](5.80,0.69)circle(.8pt);
+\fill[gray!45](5.46,0.89)circle(.8pt);
+\fill[gray!45](6.75,1.09)circle(.8pt);
+\fill[gray!45](6.65,1.10)circle(.8pt);
+\fill[gray!45](5.86,1.19)circle(.8pt);
+\fill[gray!45](5.76,1.19)circle(.8pt);
+\fill[gray!45](5.86,1.24)circle(.8pt);
+\fill[gray!45](6.09,1.51)circle(.8pt);
+\fill[gray!45](6.34,1.59)circle(.8pt);
+\fill[gray!45](6.95,1.62)circle(.8pt);
+\fill[gray!45](5.44,0.55)circle(.8pt);
+\fill[gray!45](4.97,0.49)circle(.8pt);
+\fill[gray!45](5.40,0.65)circle(.8pt);
+\fill[gray!45](5.66,0.67)circle(.8pt);
+\fill[gray!45](5.51,0.68)circle(.8pt);
+\fill[gray!45](5.55,0.73)circle(.8pt);
+\fill[gray!45](6.23,0.73)circle(.8pt);
+\fill[gray!45](5.60,0.81)circle(.8pt);
+\fill[gray!45](5.79,0.81)circle(.8pt);
+\fill[gray!45](6.08,0.87)circle(.8pt);
+\fill[gray!45](5.98,1.19)circle(.8pt);
+\fill[gray!45](5.80,0.68)circle(.8pt);
+\fill[gray!45](5.78,0.68)circle(.8pt);
+\fill[gray!45](6.15,0.76)circle(.8pt);
+\fill[gray!45](5.44,0.76)circle(.8pt);
+\fill[gray!45](5.73,0.78)circle(.8pt);
+\fill[gray!45](6.15,0.79)circle(.8pt);
+\fill[gray!45](5.44,0.80)circle(.8pt);
+\fill[gray!45](5.98,0.81)circle(.8pt);
+\fill[gray!45](5.62,0.81)circle(.8pt);
+\fill[gray!45](5.62,0.86)circle(.8pt);
+\fill[gray!45](5.80,0.88)circle(.8pt);
+\fill[gray!45](5.98,0.93)circle(.8pt);
+\fill[gray!45](6.65,1.10)circle(.8pt);
+\fill[gray!45](5.98,1.10)circle(.8pt);
+\fill[gray!45](5.81,1.11)circle(.8pt);
+\fill[gray!45](6.22,1.21)circle(.8pt);
+\fill[gray!45](6.30,1.48)circle(.8pt);
+\fill[gray!45](5.49,0.98)circle(.8pt);
+\fill[gray!45](5.71,1.20)circle(.8pt);
+\fill[gray!45](5.99,1.26)circle(.8pt);
+\fill[gray!45](6.03,1.48)circle(.8pt);
+\fill[gray!45](7.45,1.66)circle(.8pt);
+\fill[gray!45](5.08,0.68)circle(.8pt);
+\fill[gray!45](5.14,0.79)circle(.8pt);
+\fill[gray!45](5.45,0.74)circle(.8pt);
+\fill[gray!45](5.47,0.77)circle(.8pt);
+\fill[gray!45](6.15,0.86)circle(.8pt);
+\fill[gray!45](5.57,0.99)circle(.8pt);
+\fill[gray!45](6.27,0.99)circle(.8pt);
+\fill[gray!45](5.84,1.03)circle(.8pt);
+\fill[gray!45](7.66,1.22)circle(.8pt);
+\fill[gray!45](5.81,1.71)circle(.8pt);
+\fill[gray!45](5.67,0.68)circle(.8pt);
+\fill[gray!45](5.66,0.45)circle(.8pt);
+\fill[gray!45](5.22,0.45)circle(.8pt);
+\fill[gray!45](6.97,1.01)circle(.8pt);
+\fill[gray!45](5.94,0.64)circle(.8pt);
+\fill[gray!45](5.22,0.54)circle(.8pt);
+\fill[gray!45](5.84,0.86)circle(.8pt);
+\fill[gray!45](6.07,0.86)circle(.8pt);
+\fill[gray!45](5.90,0.94)circle(.8pt);
+\fill[gray!45](6.10,0.97)circle(.8pt);
+\fill[gray!45](6.34,1.01)circle(.8pt);
+\fill[gray!45](6.34,1.08)circle(.8pt);
+\fill[gray!45](6.17,1.08)circle(.8pt);
+\fill[gray!45](6.52,1.21)circle(.8pt);
+\fill[gray!45](5.26,0.85)circle(.8pt);
+\fill[gray!45](5.83,1.26)circle(.8pt);
+\fill[gray!45](5.83,0.81)circle(.8pt);
+\fill[gray!45](5.49,0.92)circle(.8pt);
+\fill[gray!45](5.02,0.58)circle(.8pt);
+\fill[gray!45](5.25,0.61)circle(.8pt);
+\fill[gray!45](5.52,0.63)circle(.8pt);
+\fill[gray!45](5.50,0.65)circle(.8pt);
+\fill[gray!45](4.95,0.81)circle(.8pt);
+\fill[gray!45](5.50,0.85)circle(.8pt);
+\fill[gray!45](5.50,0.99)circle(.8pt);
+\fill[gray!45](6.65,1.15)circle(.8pt);
+\fill[gray!45](5.89,0.90)circle(.8pt);
+\fill[gray!45](5.53,0.63)circle(.8pt);
+\fill[gray!45](5.67,0.90)circle(.8pt);
+\fill[gray!45](5.53,0.77)circle(.8pt);
+\fill[gray!45](5.72,1.00)circle(.8pt);
+\fill[gray!45](6.69,1.03)circle(.8pt);
+\fill[gray!45](6.47,1.08)circle(.8pt);
+\fill[gray!45](5.49,1.40)circle(.8pt);
+\fill[gray!45](5.44,0.63)circle(.8pt);
+\fill[gray!45](5.47,0.79)circle(.8pt);
+\fill[gray!45](6.54,0.85)circle(.8pt);
+\fill[gray!45](6.48,1.04)circle(.8pt);
+\fill[gray!45](7.03,2.93)circle(.8pt);
+\fill[gray!45](7.42,2.30)circle(.8pt);
+\fill[gray!45](7.26,2.22)circle(.8pt);
+\fill[gray!45](6.81,0.70)circle(.8pt);
+\fill[gray!45](7.33,0.97)circle(.8pt);
+\fill[gray!45](7.33,1.08)circle(.8pt);
+\fill[gray!45](5.62,0.63)circle(.8pt);
+\fill[gray!45](5.38,0.77)circle(.8pt);
+\fill[gray!45](5.98,1.03)circle(.8pt);
+\fill[gray!45](5.55,1.42)circle(.8pt);
+\fill[gray!45](5.92,2.25)circle(.8pt);
+\fill[gray!45](5.62,2.38)circle(.8pt);
+\fill[gray!45](6.16,1.04)circle(.8pt);
+\fill[gray!45](6.02,0.77)circle(.8pt);
+\fill[gray!45](5.70,0.86)circle(.8pt);
+\fill[gray!45](5.68,1.05)circle(.8pt);
+\fill[gray!45](5.44,1.31)circle(.8pt);
+\fill[gray!45](5.71,1.14)circle(.8pt);
+\fill[gray!45](6.19,0.77)circle(.8pt);
+\fill[gray!45](5.98,0.84)circle(.8pt);
+\fill[gray!45](6.16,1.66)circle(.8pt);
+\fill[gray!45](5.89,1.35)circle(.8pt);
+\fill[gray!45](6.71,1.35)circle(.8pt);
+\fill[gray!45](5.69,1.53)circle(.8pt);
+\fill[gray!45](5.71,1.67)circle(.8pt);
+\fill[gray!45](5.80,1.70)circle(.8pt);
+\fill[gray!45](5.91,1.92)circle(.8pt);
+\fill[gray!45](6.82,2.09)circle(.8pt);
+\fill[gray!45](5.94,1.11)circle(.8pt);
+\fill[gray!45](8.14,1.44)circle(.8pt);
+\fill[gray!45](5.94,0.67)circle(.8pt);
+\fill[gray!45](6.10,1.07)circle(.8pt);
+\fill[gray!45](5.84,1.26)circle(.8pt);
+\fill[gray!45](5.89,1.71)circle(.8pt);
+\fill[gray!45](6.51,2.11)circle(.8pt);
+\fill[gray!45](7.53,2.20)circle(.8pt);
+\fill[gray!45](6.00,2.22)circle(.8pt);
+\fill[gray!45](6.02,2.29)circle(.8pt);
+\fill[gray!45](6.10,0.63)circle(.8pt);
+\fill[gray!45](5.75,0.80)circle(.8pt);
+\fill[gray!45](6.12,0.90)circle(.8pt);
+\fill[gray!45](5.75,0.91)circle(.8pt);
+\fill[gray!45](5.71,1.17)circle(.8pt);
+\fill[gray!45](6.52,1.62)circle(.8pt);
+\fill[gray!45](5.93,0.83)circle(.8pt);
+\fill[gray!45](7.13,0.63)circle(.8pt);
+\fill[gray!45](5.44,0.48)circle(.8pt);
+\fill[gray!45](5.71,0.77)circle(.8pt);
+\fill[gray!45](5.44,1.01)circle(.8pt);
+\fill[gray!45](5.31,0.72)circle(.8pt);
+\fill[gray!45](5.98,0.92)circle(.8pt);
+\fill[gray!45](5.98,0.92)circle(.8pt);
+\fill[gray!45](5.98,1.03)circle(.8pt);
+\fill[gray!45](5.98,0.79)circle(.8pt);
+\fill[gray!45](5.14,1.10)circle(.8pt);
+\fill[gray!45](5.98,1.12)circle(.8pt);
+\fill[gray!45](6.09,1.44)circle(.8pt);
+\fill[gray!45](6.02,0.90)circle(.8pt);
+\fill[gray!45](5.60,1.08)circle(.8pt);
+\fill[gray!45](5.44,0.64)circle(.8pt);
+\fill[gray!45](5.66,0.67)circle(.8pt);
+\fill[gray!45](5.66,0.76)circle(.8pt);
+\fill[gray!45](5.71,0.86)circle(.8pt);
+\fill[gray!45](5.30,1.08)circle(.8pt);
+\fill[gray!45](5.42,1.08)circle(.8pt);
+\fill[gray!45](5.35,1.08)circle(.8pt);
+\fill[gray!45](5.05,1.12)circle(.8pt);
+\fill[gray!45](5.79,1.13)circle(.8pt);
+\fill[gray!45](5.50,1.15)circle(.8pt);
+\fill[gray!45](6.52,2.34)circle(.8pt);
+\fill[gray!45](5.41,0.45)circle(.8pt);
+\fill[gray!45](5.13,0.90)circle(.8pt);
+\fill[gray!45](5.48,0.95)circle(.8pt);
+\fill[gray!45](5.83,1.12)circle(.8pt);
+\fill[gray!45](5.59,1.32)circle(.8pt);
+\fill[gray!45](5.37,0.68)circle(.8pt);
+\fill[gray!45](5.33,0.83)circle(.8pt);
+\fill[gray!45](5.48,0.86)circle(.8pt);
+\fill[gray!45](5.67,0.94)circle(.8pt);
+\fill[gray!45](5.06,0.58)circle(.8pt);
+\fill[gray!45](5.23,0.68)circle(.8pt);
+\fill[gray!45](5.92,0.83)circle(.8pt);
+\fill[gray!45](5.45,0.90)circle(.8pt);
+\fill[gray!45](5.67,1.03)circle(.8pt);
+\fill[gray!45](6.30,1.26)circle(.8pt);
+\fill[gray!45](5.59,1.26)circle(.8pt);
+\fill[gray!45](5.50,1.34)circle(.8pt);
+\fill[gray!45](5.68,0.76)circle(.8pt);
+\fill[gray!45](5.95,1.08)circle(.8pt);
+\fill[gray!45](5.80,0.90)circle(.8pt);
+\fill[gray!45](5.92,1.04)circle(.8pt);
+\fill[gray!45](5.62,1.15)circle(.8pt);
+\fill[gray!45](5.59,0.50)circle(.8pt);
+\fill[gray!45](5.59,0.97)circle(.8pt);
+\fill[gray!45](6.34,0.80)circle(.8pt);
+\fill[gray!45](5.61,0.85)circle(.8pt);
+\fill[gray!45](7.03,0.90)circle(.8pt);
+\fill[gray!45](5.61,1.03)circle(.8pt);
+\fill[gray!45](5.67,1.21)circle(.8pt);
+\fill[gray!45](5.67,0.94)circle(.8pt);
+\fill[gray!45](5.61,0.76)circle(.8pt);
+\fill[gray!45](5.61,1.03)circle(.8pt);
+\fill[gray!45](5.50,0.59)circle(.8pt);
+\fill[gray!45](5.67,0.62)circle(.8pt);
+\fill[gray!45](5.79,0.72)circle(.8pt);
+\fill[gray!45](5.93,0.73)circle(.8pt);
+\fill[gray!45](5.77,0.84)circle(.8pt);
+\fill[gray!45](5.65,0.94)circle(.8pt);
+\fill[gray!45](5.66,0.95)circle(.8pt);
+\fill[gray!45](5.27,0.97)circle(.8pt);
+\fill[gray!45](5.61,0.90)circle(.8pt);
+\fill[gray!45](5.50,1.00)circle(.8pt);
+\fill[gray!45](5.54,1.01)circle(.8pt);
+\fill[gray!45](5.80,1.08)circle(.8pt);
+\fill[gray!45](5.20,1.08)circle(.8pt);
+\fill[gray!45](5.93,1.25)circle(.8pt);
+\fill[gray!45](5.63,1.30)circle(.8pt);
+\fill[gray!45](5.79,1.66)circle(.8pt);
+\fill[gray!45](5.31,0.73)circle(.8pt);
+\fill[gray!45](5.33,0.76)circle(.8pt);
+\fill[gray!45](5.33,0.86)circle(.8pt);
+\fill[gray!45](5.50,0.94)circle(.8pt);
+\fill[gray!45](5.62,1.12)circle(.8pt);
+\fill[gray!45](5.67,0.74)circle(.8pt);
+\fill[gray!45](6.52,2.49)circle(.8pt);
+\fill[gray!45](5.49,0.76)circle(.8pt);
+\fill[gray!45](5.73,0.85)circle(.8pt);
+\fill[gray!45](5.62,1.16)circle(.8pt);
+\fill[gray!45](5.48,0.83)circle(.8pt);
+\fill[gray!45](5.44,1.04)circle(.8pt);
+\fill[gray!45](5.87,1.26)circle(.8pt);
+\fill[gray!45](5.37,1.41)circle(.8pt);
+\fill[gray!45](5.53,1.57)circle(.8pt);
+\fill[gray!45](5.37,1.27)circle(.8pt);
+\fill[gray!45](5.73,1.01)circle(.8pt);
+\fill[gray!45](5.51,0.86)circle(.8pt);
+\fill[gray!45](6.64,1.22)circle(.8pt);
+\fill[gray!45](5.67,1.42)circle(.8pt);
+\fill[gray!45](6.05,1.44)circle(.8pt);
+\fill[gray!45](6.74,1.57)circle(.8pt);
+\fill[gray!45](5.75,0.45)circle(.8pt);
+\fill[gray!45](5.79,0.58)circle(.8pt);
+\fill[gray!45](5.44,0.65)circle(.8pt);
+\fill[gray!45](5.93,0.76)circle(.8pt);
+\fill[gray!45](5.67,0.77)circle(.8pt);
+\fill[gray!45](5.66,0.90)circle(.8pt);
+\fill[gray!45](5.44,0.47)circle(.8pt);
+\fill[gray!45](5.44,0.54)circle(.8pt);
+\fill[gray!45](5.36,0.61)circle(.8pt);
+\fill[gray!45](5.44,0.94)circle(.8pt);
+\fill[gray!45](6.08,1.26)circle(.8pt);
+\fill[gray!45](5.67,0.49)circle(.8pt);
+\fill[gray!45](5.79,0.58)circle(.8pt);
+\fill[gray!45](5.41,0.67)circle(.8pt);
+\fill[gray!45](5.61,0.68)circle(.8pt);
+\fill[gray!45](6.74,0.76)circle(.8pt);
+\fill[gray!45](5.62,0.80)circle(.8pt);
+\fill[gray!45](5.60,0.81)circle(.8pt);
+\fill[gray!45](5.60,0.87)circle(.8pt);
+\fill[gray!45](5.63,0.94)circle(.8pt);
+\fill[gray!45](6.85,0.97)circle(.8pt);
+\fill[gray!45](6.02,1.08)circle(.8pt);
+\fill[gray!45](5.93,1.10)circle(.8pt);
+\fill[gray!45](5.60,1.16)circle(.8pt);
+\fill[gray!45](5.95,1.28)circle(.8pt);
+\fill[gray!45](6.02,1.36)circle(.8pt);
+\fill[gray!45](5.67,0.60)circle(.8pt);
+\fill[gray!45](6.52,0.74)circle(.8pt);
+\fill[gray!45](6.30,0.74)circle(.8pt);
+\fill[gray!45](5.67,0.83)circle(.8pt);
+\fill[gray!45](5.67,0.87)circle(.8pt);
+\fill[gray!45](5.81,0.88)circle(.8pt);
+\fill[gray!45](5.67,0.90)circle(.8pt);
+\fill[gray!45](5.67,0.92)circle(.8pt);
+\fill[gray!45](6.39,0.94)circle(.8pt);
+\fill[gray!45](5.66,0.94)circle(.8pt);
+\fill[gray!45](5.66,0.97)circle(.8pt);
+\fill[gray!45](6.03,1.06)circle(.8pt);
+\fill[gray!45](5.67,1.08)circle(.8pt);
+\fill[gray!45](6.12,1.13)circle(.8pt);
+\fill[gray!45](5.98,1.15)circle(.8pt);
+\fill[gray!45](5.84,1.17)circle(.8pt);
+\fill[gray!45](5.67,1.17)circle(.8pt);
+\fill[gray!45](6.40,1.19)circle(.8pt);
+\fill[gray!45](6.63,1.26)circle(.8pt);
+\fill[gray!45](5.80,1.18)circle(.8pt);
+\fill[gray!45](5.79,1.03)circle(.8pt);
+\fill[gray!45](6.51,0.94)circle(.8pt);
+\fill[gray!45](6.46,0.97)circle(.8pt);
+\fill[gray!45](5.98,1.34)circle(.8pt);
+\fill[gray!45](5.84,1.62)circle(.8pt);
+\fill[gray!45](6.79,0.81)circle(.8pt);
+\fill[gray!45](7.60,0.81)circle(.8pt);
+\fill[gray!45](5.28,1.17)circle(.8pt);
+\fill[gray!45](6.93,0.99)circle(.8pt);
+\fill[gray!45](6.68,1.12)circle(.8pt);
+\fill[gray!45](5.57,0.54)circle(.8pt);
+\fill[gray!45](5.54,0.61)circle(.8pt);
+\fill[gray!45](5.80,0.68)circle(.8pt);
+\fill[gray!45](5.80,0.70)circle(.8pt);
+\fill[gray!45](5.46,0.81)circle(.8pt);
+\fill[gray!45](5.81,0.85)circle(.8pt);
+\fill[gray!45](5.81,0.85)circle(.8pt);
+\fill[gray!45](5.51,0.88)circle(.8pt);
+\fill[gray!45](6.48,0.90)circle(.8pt);
+\fill[gray!45](5.48,0.90)circle(.8pt);
+\fill[gray!45](6.32,0.95)circle(.8pt);
+\fill[gray!45](5.81,0.95)circle(.8pt);
+\fill[gray!45](5.83,0.99)circle(.8pt);
+\fill[gray!45](7.27,1.01)circle(.8pt);
+\fill[gray!45](5.81,1.05)circle(.8pt);
+\fill[gray!45](5.83,1.07)circle(.8pt);
+\fill[gray!45](6.45,1.08)circle(.8pt);
+\fill[gray!45](6.48,1.15)circle(.8pt);
+\fill[gray!45](7.84,1.21)circle(.8pt);
+\fill[gray!45](5.59,1.23)circle(.8pt);
+\fill[gray!45](6.45,1.26)circle(.8pt);
+\fill[gray!45](7.10,1.30)circle(.8pt);
+\fill[gray!45](6.30,1.03)circle(.8pt);
+\fill[gray!45](6.16,1.26)circle(.8pt);
+\fill[gray!45](5.44,1.26)circle(.8pt);
+\fill[gray!45](6.34,1.35)circle(.8pt);
+\fill[gray!45](6.68,1.38)circle(.8pt);
+\fill[gray!45](6.60,1.40)circle(.8pt);
+\fill[gray!45](6.16,1.44)circle(.8pt);
+\fill[gray!45](6.16,1.48)circle(.8pt);
+\fill[gray!45](6.46,1.49)circle(.8pt);
+\fill[gray!45](6.23,1.49)circle(.8pt);
+\fill[gray!45](6.34,1.51)circle(.8pt);
+\fill[gray!45](6.65,1.59)circle(.8pt);
+\fill[gray!45](7.33,1.67)circle(.8pt);
+\fill[gray!45](6.52,1.76)circle(.8pt);
+\fill[gray!45](7.13,1.77)circle(.8pt);
+\fill[gray!45](7.56,1.78)circle(.8pt);
+\fill[gray!45](7.56,1.82)circle(.8pt);
+\fill[gray!45](6.69,1.98)circle(.8pt);
+\fill[gray!45](6.88,2.08)circle(.8pt);
+\fill[gray!45](7.55,2.16)circle(.8pt);
+\fill[gray!45](6.94,2.23)circle(.8pt);
+\fill[gray!45](7.59,3.15)circle(.8pt);
+\fill[gray!45](7.01,0.90)circle(.8pt);
+\fill[gray!45](5.75,0.99)circle(.8pt);
+\fill[gray!45](6.88,1.08)circle(.8pt);
+\fill[gray!45](7.16,1.10)circle(.8pt);
+\fill[gray!45](7.04,1.91)circle(.8pt);
+\fill[gray!45](7.06,2.79)circle(.8pt);
+\fill[gray!45](7.28,2.54)circle(.8pt);
+\fill[gray!45](5.76,1.12)circle(.8pt);
+\fill[gray!45](5.43,1.26)circle(.8pt);
+\fill[gray!45](5.44,1.31)circle(.8pt);
+\fill[gray!45](8.14,1.44)circle(.8pt);
+\fill[gray!45](6.34,1.44)circle(.8pt);
+\fill[gray!45](5.98,1.58)circle(.8pt);
+\fill[gray!45](5.75,0.88)circle(.8pt);
+\fill[gray!45](5.85,0.94)circle(.8pt);
+\fill[gray!45](5.82,1.07)circle(.8pt);
+\fill[gray!45](5.83,1.08)circle(.8pt);
+\fill[gray!45](5.80,1.15)circle(.8pt);
+\fill[gray!45](7.91,1.16)circle(.8pt);
+\fill[gray!45](6.88,1.23)circle(.8pt);
+\fill[gray!45](7.23,1.41)circle(.8pt);
+\fill[gray!45](6.81,1.55)circle(.8pt);
+\fill[gray!45](5.91,1.56)circle(.8pt);
+\fill[gray!45](8.06,1.35)circle(.8pt);
+\fill[gray!45](6.56,1.40)circle(.8pt);
+\fill[gray!45](6.67,1.71)circle(.8pt);
+\fill[gray!45](8.71,1.75)circle(.8pt);
+\fill[gray!45](6.74,1.93)circle(.8pt);
+\fill[gray!45](6.74,2.34)circle(.8pt);
+\fill[gray!45](7.45,2.61)circle(.8pt);
+\fill[gray!45](7.95,3.15)circle(.8pt);
+\fill[gray!45](8.21,1.30)circle(.8pt);
+\fill[gray!45](7.60,2.05)circle(.8pt);
+\fill[gray!45](7.22,2.16)circle(.8pt);
+\fill[gray!45](6.56,1.42)circle(.8pt);
+\fill[gray!45](6.65,1.48)circle(.8pt);
+\fill[gray!45](6.67,1.53)circle(.8pt);
+\fill[gray!45](6.65,1.81)circle(.8pt);
+\fill[gray!45](6.71,2.20)circle(.8pt);
+\fill[gray!45](6.67,2.28)circle(.8pt);
+\fill[gray!45](6.72,2.39)circle(.8pt);
+\fill[gray!45](6.43,2.52)circle(.8pt);
+\fill[gray!45](7.03,3.42)circle(.8pt);
+\fill[gray!45](6.94,1.51)circle(.8pt);
+\fill[gray!45](5.80,1.75)circle(.8pt);
+\fill[gray!45](7.60,1.86)circle(.8pt);
+\fill[gray!45](6.72,2.02)circle(.8pt);
+\fill[gray!45](6.91,1.34)circle(.8pt);
+\fill[gray!45](6.74,1.40)circle(.8pt);
+\fill[gray!45](6.84,1.42)circle(.8pt);
+\fill[gray!45](8.49,1.51)circle(.8pt);
+\fill[gray!45](6.89,1.53)circle(.8pt);
+\fill[gray!45](6.71,1.53)circle(.8pt);
+\fill[gray!45](7.24,1.55)circle(.8pt);
+\fill[gray!45](7.82,1.56)circle(.8pt);
+\fill[gray!45](8.14,1.70)circle(.8pt);
+\fill[gray!45](6.17,1.73)circle(.8pt);
+\fill[gray!45](7.04,1.91)circle(.8pt);
+\fill[gray!45](6.74,1.30)circle(.8pt);
+\fill[gray!45](6.95,1.34)circle(.8pt);
+\fill[gray!45](6.78,1.39)circle(.8pt);
+\fill[gray!45](6.76,1.45)circle(.8pt);
+\fill[gray!45](6.88,1.49)circle(.8pt);
+\fill[gray!45](6.96,1.53)circle(.8pt);
+\fill[gray!45](7.03,1.66)circle(.8pt);
+\fill[gray!45](7.17,1.37)circle(.8pt);
+\fill[gray!45](6.82,1.39)circle(.8pt);
+\fill[gray!45](6.65,1.44)circle(.8pt);
+\fill[gray!45](6.74,1.44)circle(.8pt);
+\fill[gray!45](6.84,1.55)circle(.8pt);
+\fill[gray!45](6.74,1.57)circle(.8pt);
+\fill[gray!45](6.67,1.57)circle(.8pt);
+\fill[gray!45](6.74,1.60)circle(.8pt);
+\fill[gray!45](6.74,1.62)circle(.8pt);
+\fill[gray!45](7.60,1.62)circle(.8pt);
+\fill[gray!45](6.70,1.71)circle(.8pt);
+\fill[gray!45](6.65,2.02)circle(.8pt);
+\fill[gray!45](6.27,0.57)circle(.8pt);
+\fill[gray!45](5.39,0.94)circle(.8pt);
+\fill[gray!45](6.66,1.62)circle(.8pt);
+\fill[gray!45](8.38,1.80)circle(.8pt);
+\fill[gray!45](6.79,1.65)circle(.8pt);
+\fill[gray!45](7.06,3.14)circle(.8pt);
+\fill[gray!45](6.52,1.70)circle(.8pt);
+\fill[gray!45](8.05,1.22)circle(.8pt);
+\fill[gray!45](6.21,1.44)circle(.8pt);
+\fill[gray!45](5.58,1.10)circle(.8pt);
+\fill[gray!45](5.40,1.13)circle(.8pt);
+\fill[gray!45](5.74,1.18)circle(.8pt);
+\fill[gray!45](5.39,1.19)circle(.8pt);
+\fill[gray!45](6.28,0.89)circle(.8pt);
+\fill[gray!45](5.62,0.90)circle(.8pt);
+\fill[gray!45](5.61,0.96)circle(.8pt);
+\fill[gray!45](5.66,1.05)circle(.8pt);
+\fill[gray!45](5.63,1.16)circle(.8pt);
+\fill[gray!45](6.28,1.17)circle(.8pt);
+\fill[gray!45](6.53,1.24)circle(.8pt);
+\fill[gray!45](8.47,1.31)circle(.8pt);
+\fill[gray!45](7.38,1.35)circle(.8pt);
+\fill[gray!45](6.27,1.35)circle(.8pt);
+\fill[gray!45](7.17,2.38)circle(.8pt);
+\fill[gray!45](5.63,1.08)circle(.8pt);
+\fill[gray!45](6.29,1.17)circle(.8pt);
+\fill[gray!45](6.83,1.24)circle(.8pt);
+\fill[gray!45](5.63,0.93)circle(.8pt);
+\fill[gray!45](5.82,1.03)circle(.8pt);
+\fill[gray!45](5.63,1.17)circle(.8pt);
+\fill[gray!45](5.94,1.43)circle(.8pt);
+\fill[gray!45](6.42,1.30)circle(.8pt);
+\fill[gray!45](8.48,1.89)circle(.8pt);
+\fill[gray!45](7.05,2.07)circle(.8pt);
+\fill[gray!45](6.34,2.16)circle(.8pt);
+\fill[gray!45](5.92,1.04)circle(.8pt);
+\fill[gray!45](6.30,1.21)circle(.8pt);
+\fill[gray!45](5.92,1.21)circle(.8pt);
+\fill[gray!45](6.09,1.24)circle(.8pt);
+\fill[gray!45](6.56,1.31)circle(.8pt);
+\fill[gray!45](7.23,1.32)circle(.8pt);
+\fill[gray!45](6.54,1.35)circle(.8pt);
+\fill[gray!45](5.73,1.35)circle(.8pt);
+\fill[gray!45](6.30,1.43)circle(.8pt);
+\fill[gray!45](6.52,2.18)circle(.8pt);
+\fill[gray!45](5.22,0.80)circle(.8pt);
+\fill[gray!45](5.13,0.85)circle(.8pt);
+\fill[gray!45](5.13,0.86)circle(.8pt);
+\fill[gray!45](5.13,0.88)circle(.8pt);
+\fill[gray!45](5.30,0.88)circle(.8pt);
+\fill[gray!45](5.06,0.88)circle(.8pt);
+\fill[gray!45](5.13,0.89)circle(.8pt);
+\fill[gray!45](5.18,0.94)circle(.8pt);
+\fill[gray!45](5.39,0.97)circle(.8pt);
+\fill[gray!45](5.09,0.99)circle(.8pt);
+\fill[gray!45](5.14,0.99)circle(.8pt);
+\fill[gray!45](5.13,1.01)circle(.8pt);
+\fill[gray!45](5.13,1.08)circle(.8pt);
+\fill[gray!45](5.36,1.09)circle(.8pt);
+\fill[gray!45](7.78,0.90)circle(.8pt);
+\fill[gray!45](6.16,1.17)circle(.8pt);
+\fill[gray!45](6.76,1.67)circle(.8pt);
+\fill[gray!45](6.61,1.53)circle(.8pt);
+\fill[gray!45](8.09,1.11)circle(.8pt);
+\fill[gray!45](6.34,1.59)circle(.8pt);
+\fill[gray!45](6.32,1.58)circle(.8pt);
+\fill[gray!45](6.34,1.60)circle(.8pt);
+\fill[gray!45](6.52,1.61)circle(.8pt);
+\fill[gray!45](6.41,1.71)circle(.8pt);
+\fill[gray!45](6.74,1.72)circle(.8pt);
+\fill[gray!45](5.80,0.93)circle(.8pt);
+\fill[gray!45](6.12,1.13)circle(.8pt);
+\fill[gray!45](6.12,2.13)circle(.8pt);
+\fill[gray!45](7.26,0.77)circle(.8pt);
+\fill[gray!45](7.28,0.79)circle(.8pt);
+\fill[gray!45](6.48,0.85)circle(.8pt);
+\fill[gray!45](6.48,0.90)circle(.8pt);
+\fill[gray!45](9.02,0.90)circle(.8pt);
+\fill[gray!45](6.53,0.95)circle(.8pt);
+\fill[gray!45](5.82,0.95)circle(.8pt);
+\fill[gray!45](7.38,0.97)circle(.8pt);
+\fill[gray!45](6.38,1.05)circle(.8pt);
+\fill[gray!45](6.51,1.06)circle(.8pt);
+\fill[gray!45](5.98,1.08)circle(.8pt);
+\fill[gray!45](6.13,1.13)circle(.8pt);
+\fill[gray!45](7.33,1.15)circle(.8pt);
+\fill[gray!45](7.38,1.17)circle(.8pt);
+\fill[gray!45](6.68,1.22)circle(.8pt);
+\fill[gray!45](7.28,1.23)circle(.8pt);
+\fill[gray!45](6.78,1.26)circle(.8pt);
+\fill[gray!45](6.50,1.27)circle(.8pt);
+\fill[gray!45](7.29,1.29)circle(.8pt);
+\fill[gray!45](6.09,1.29)circle(.8pt);
+\fill[gray!45](7.89,1.35)circle(.8pt);
+\fill[gray!45](7.43,1.35)circle(.8pt);
+\fill[gray!45](7.37,1.57)circle(.8pt);
+\fill[gray!45](5.81,1.15)circle(.8pt);
+\fill[gray!45](6.03,1.26)circle(.8pt);
+\fill[gray!45](6.08,0.85)circle(.8pt);
+\fill[gray!45](6.14,1.13)circle(.8pt);
+\fill[gray!45](6.16,1.19)circle(.8pt);
+\fill[gray!45](6.54,1.06)circle(.8pt);
+\fill[gray!45](5.65,0.95)circle(.8pt);
+\fill[gray!45](6.52,1.71)circle(.8pt);
+\fill[gray!45](6.52,1.74)circle(.8pt);
+\fill[gray!45](6.61,1.82)circle(.8pt);
+\fill[gray!45](6.52,1.84)circle(.8pt);
+\fill[gray!45](7.12,1.85)circle(.8pt);
+\fill[gray!45](6.52,1.89)circle(.8pt);
+\fill[gray!45](6.52,1.94)circle(.8pt);
+\fill[gray!45](6.52,1.98)circle(.8pt);
+\fill[gray!45](6.52,2.03)circle(.8pt);
+\fill[gray!45](7.05,2.16)circle(.8pt);
+\fill[gray!45](6.21,1.89)circle(.8pt);
+\fill[gray!45](6.64,1.91)circle(.8pt);
+\fill[gray!45](6.52,1.93)circle(.8pt);
+\fill[gray!45](6.52,1.94)circle(.8pt);
+\fill[gray!45](6.52,2.05)circle(.8pt);
+\fill[gray!45](6.88,2.16)circle(.8pt);
+\fill[gray!45](9.00,1.26)circle(.8pt);
+\fill[gray!45](7.13,1.28)circle(.8pt);
+\fill[gray!45](6.16,1.48)circle(.8pt);
+\fill[gray!45](6.45,1.48)circle(.8pt);
+\fill[gray!45](6.52,1.48)circle(.8pt);
+\fill[gray!45](6.09,1.49)circle(.8pt);
+\fill[gray!45](6.70,1.51)circle(.8pt);
+\fill[gray!45](7.00,1.53)circle(.8pt);
+\fill[gray!45](6.71,1.53)circle(.8pt);
+\fill[gray!45](6.09,1.65)circle(.8pt);
+\fill[gray!45](6.52,1.69)circle(.8pt);
+\fill[gray!45](6.52,1.85)circle(.8pt);
+\fill[gray!45](6.52,1.89)circle(.8pt);
+\fill[gray!45](6.52,1.89)circle(.8pt);
+\draw[bleu,line width=1pt](4.97,0.87)--(5.00,0.87)--(5.02,0.87)--(5.05,0.87)--(5.07,0.87)--(5.10,0.87)--(5.13,0.87)--(5.15,0.85)--(5.18,0.86)--(5.20,0.87)--(5.23,0.85)--(5.25,0.84)--(5.28,0.82)--(5.30,0.88)--(5.33,0.93)--(5.36,0.89)--(5.38,0.91)--(5.41,0.89)--(5.43,0.84)--(5.46,0.82)--(5.48,0.92)--(5.51,0.91)--(5.53,0.88)--(5.56,0.97)--(5.59,0.94)--(5.61,0.99)--(5.64,1.02)--(5.66,0.83)--(5.69,0.95)--(5.71,1.02)--(5.74,1.01)--(5.77,0.91)--(5.79,0.98)--(5.82,1.05)--(5.84,1.11)--(5.87,1.19)--(5.89,1.20)--(5.92,1.17)--(5.94,1.06)--(5.97,1.06)--(6.00,1.16)--(6.02,1.20)--(6.05,1.32)--(6.07,1.23)--(6.10,1.21)--(6.12,1.15)--(6.15,1.21)--(6.17,1.22)--(6.20,1.23)--(6.23,1.25)--(6.25,1.17)--(6.28,1.18)--(6.30,1.16)--(6.33,1.30)--(6.35,1.29)--(6.38,1.39)--(6.40,1.35)--(6.43,1.25)--(6.46,1.25)--(6.48,1.30)--(6.51,1.71)--(6.53,1.61)--(6.56,1.50)--(6.58,1.44)--(6.61,1.49)--(6.64,1.54)--(6.66,1.51)--(6.69,1.59)--(6.71,1.69)--(6.74,1.62)--(6.76,1.55)--(6.79,1.43)--(6.81,1.41)--(6.84,1.43)--(6.87,1.45)--(6.89,1.49)--(6.92,1.44)--(6.94,1.63)--(6.97,1.73)--(6.99,1.85)--(7.02,1.84)--(7.04,1.82)--(7.07,1.78)--(7.10,1.85)--(7.12,1.91)--(7.15,1.75)--(7.17,1.63)--(7.20,1.45)--(7.22,1.44)--(7.25,1.42)--(7.27,1.44)--(7.30,1.43)--(7.33,1.39)--(7.35,1.46)--(7.38,1.46)--(7.40,1.50)--(7.43,1.58)--(7.45,1.68)--(7.48,1.71)--(7.50,1.69)--(7.53,1.69)--(7.56,1.68)--(7.58,1.71)--(7.61,1.69)--(7.63,1.69)--(7.66,1.71)--(7.68,1.80)--(7.71,1.80)--(7.74,1.74)--(7.76,1.74)--(7.79,1.67)--(7.81,1.66)--(7.84,1.62)--(7.86,1.60)--(7.89,1.57)--(7.91,1.57)--(7.94,1.57)--(7.97,1.57)--(7.99,1.57)--(8.02,1.57)--(8.04,1.49)--(8.07,1.47)--(8.09,1.47)--(8.12,1.47)--(8.14,1.47)--(8.17,1.46)--(8.20,1.46)--(8.22,1.46)--(8.25,1.46)--(8.27,1.46)--(8.30,1.46)--(8.32,1.48)--(8.35,1.47)--(8.37,1.47)--(8.40,1.47)--(8.43,1.47)--(8.45,1.51)--(8.48,1.56)--(8.50,1.56)--(8.53,1.56)--(8.55,1.56)--(8.58,1.56)--(8.61,1.56)--(8.63,1.56)--(8.66,1.56)--(8.68,1.56)--(8.71,1.56)--(8.73,1.56)--(8.76,1.56)--(8.78,1.56)--(8.81,1.56)--(8.84,1.56)--(8.86,1.56)--(8.89,1.56)--(8.91,1.57)--(8.94,1.57)--(8.96,1.57)--(8.99,1.57)--(9.01,1.57)--(9.04,1.64);
+\draw[encre](4.90,0)--++(4.3,0);\draw[encre](4.90,0)--++(0,3.6);\node[font=\small]at(7.00,-.45){$k=20$};
+\fill[gray!45](11.37,0.76)circle(.8pt);
+\fill[gray!45](10.70,0.69)circle(.8pt);
+\fill[gray!45](10.36,0.89)circle(.8pt);
+\fill[gray!45](11.65,1.09)circle(.8pt);
+\fill[gray!45](11.55,1.10)circle(.8pt);
+\fill[gray!45](10.76,1.19)circle(.8pt);
+\fill[gray!45](10.66,1.19)circle(.8pt);
+\fill[gray!45](10.76,1.24)circle(.8pt);
+\fill[gray!45](10.99,1.51)circle(.8pt);
+\fill[gray!45](11.24,1.59)circle(.8pt);
+\fill[gray!45](11.85,1.62)circle(.8pt);
+\fill[gray!45](10.34,0.55)circle(.8pt);
+\fill[gray!45](9.87,0.49)circle(.8pt);
+\fill[gray!45](10.30,0.65)circle(.8pt);
+\fill[gray!45](10.56,0.67)circle(.8pt);
+\fill[gray!45](10.41,0.68)circle(.8pt);
+\fill[gray!45](10.45,0.73)circle(.8pt);
+\fill[gray!45](11.13,0.73)circle(.8pt);
+\fill[gray!45](10.50,0.81)circle(.8pt);
+\fill[gray!45](10.69,0.81)circle(.8pt);
+\fill[gray!45](10.98,0.87)circle(.8pt);
+\fill[gray!45](10.88,1.19)circle(.8pt);
+\fill[gray!45](10.70,0.68)circle(.8pt);
+\fill[gray!45](10.68,0.68)circle(.8pt);
+\fill[gray!45](11.05,0.76)circle(.8pt);
+\fill[gray!45](10.34,0.76)circle(.8pt);
+\fill[gray!45](10.63,0.78)circle(.8pt);
+\fill[gray!45](11.05,0.79)circle(.8pt);
+\fill[gray!45](10.34,0.80)circle(.8pt);
+\fill[gray!45](10.88,0.81)circle(.8pt);
+\fill[gray!45](10.52,0.81)circle(.8pt);
+\fill[gray!45](10.52,0.86)circle(.8pt);
+\fill[gray!45](10.70,0.88)circle(.8pt);
+\fill[gray!45](10.88,0.93)circle(.8pt);
+\fill[gray!45](11.55,1.10)circle(.8pt);
+\fill[gray!45](10.88,1.10)circle(.8pt);
+\fill[gray!45](10.71,1.11)circle(.8pt);
+\fill[gray!45](11.12,1.21)circle(.8pt);
+\fill[gray!45](11.20,1.48)circle(.8pt);
+\fill[gray!45](10.39,0.98)circle(.8pt);
+\fill[gray!45](10.61,1.20)circle(.8pt);
+\fill[gray!45](10.89,1.26)circle(.8pt);
+\fill[gray!45](10.93,1.48)circle(.8pt);
+\fill[gray!45](12.35,1.66)circle(.8pt);
+\fill[gray!45](9.98,0.68)circle(.8pt);
+\fill[gray!45](10.04,0.79)circle(.8pt);
+\fill[gray!45](10.35,0.74)circle(.8pt);
+\fill[gray!45](10.37,0.77)circle(.8pt);
+\fill[gray!45](11.05,0.86)circle(.8pt);
+\fill[gray!45](10.47,0.99)circle(.8pt);
+\fill[gray!45](11.17,0.99)circle(.8pt);
+\fill[gray!45](10.74,1.03)circle(.8pt);
+\fill[gray!45](12.56,1.22)circle(.8pt);
+\fill[gray!45](10.71,1.71)circle(.8pt);
+\fill[gray!45](10.57,0.68)circle(.8pt);
+\fill[gray!45](10.56,0.45)circle(.8pt);
+\fill[gray!45](10.12,0.45)circle(.8pt);
+\fill[gray!45](11.87,1.01)circle(.8pt);
+\fill[gray!45](10.84,0.64)circle(.8pt);
+\fill[gray!45](10.12,0.54)circle(.8pt);
+\fill[gray!45](10.74,0.86)circle(.8pt);
+\fill[gray!45](10.97,0.86)circle(.8pt);
+\fill[gray!45](10.80,0.94)circle(.8pt);
+\fill[gray!45](11.00,0.97)circle(.8pt);
+\fill[gray!45](11.24,1.01)circle(.8pt);
+\fill[gray!45](11.24,1.08)circle(.8pt);
+\fill[gray!45](11.07,1.08)circle(.8pt);
+\fill[gray!45](11.42,1.21)circle(.8pt);
+\fill[gray!45](10.16,0.85)circle(.8pt);
+\fill[gray!45](10.73,1.26)circle(.8pt);
+\fill[gray!45](10.73,0.81)circle(.8pt);
+\fill[gray!45](10.39,0.92)circle(.8pt);
+\fill[gray!45](9.92,0.58)circle(.8pt);
+\fill[gray!45](10.15,0.61)circle(.8pt);
+\fill[gray!45](10.42,0.63)circle(.8pt);
+\fill[gray!45](10.40,0.65)circle(.8pt);
+\fill[gray!45](9.85,0.81)circle(.8pt);
+\fill[gray!45](10.40,0.85)circle(.8pt);
+\fill[gray!45](10.40,0.99)circle(.8pt);
+\fill[gray!45](11.55,1.15)circle(.8pt);
+\fill[gray!45](10.79,0.90)circle(.8pt);
+\fill[gray!45](10.43,0.63)circle(.8pt);
+\fill[gray!45](10.57,0.90)circle(.8pt);
+\fill[gray!45](10.43,0.77)circle(.8pt);
+\fill[gray!45](10.62,1.00)circle(.8pt);
+\fill[gray!45](11.59,1.03)circle(.8pt);
+\fill[gray!45](11.37,1.08)circle(.8pt);
+\fill[gray!45](10.39,1.40)circle(.8pt);
+\fill[gray!45](10.34,0.63)circle(.8pt);
+\fill[gray!45](10.37,0.79)circle(.8pt);
+\fill[gray!45](11.44,0.85)circle(.8pt);
+\fill[gray!45](11.38,1.04)circle(.8pt);
+\fill[gray!45](11.93,2.93)circle(.8pt);
+\fill[gray!45](12.32,2.30)circle(.8pt);
+\fill[gray!45](12.16,2.22)circle(.8pt);
+\fill[gray!45](11.71,0.70)circle(.8pt);
+\fill[gray!45](12.23,0.97)circle(.8pt);
+\fill[gray!45](12.23,1.08)circle(.8pt);
+\fill[gray!45](10.52,0.63)circle(.8pt);
+\fill[gray!45](10.28,0.77)circle(.8pt);
+\fill[gray!45](10.88,1.03)circle(.8pt);
+\fill[gray!45](10.45,1.42)circle(.8pt);
+\fill[gray!45](10.82,2.25)circle(.8pt);
+\fill[gray!45](10.52,2.38)circle(.8pt);
+\fill[gray!45](11.06,1.04)circle(.8pt);
+\fill[gray!45](10.92,0.77)circle(.8pt);
+\fill[gray!45](10.60,0.86)circle(.8pt);
+\fill[gray!45](10.58,1.05)circle(.8pt);
+\fill[gray!45](10.34,1.31)circle(.8pt);
+\fill[gray!45](10.61,1.14)circle(.8pt);
+\fill[gray!45](11.09,0.77)circle(.8pt);
+\fill[gray!45](10.88,0.84)circle(.8pt);
+\fill[gray!45](11.06,1.66)circle(.8pt);
+\fill[gray!45](10.79,1.35)circle(.8pt);
+\fill[gray!45](11.61,1.35)circle(.8pt);
+\fill[gray!45](10.59,1.53)circle(.8pt);
+\fill[gray!45](10.61,1.67)circle(.8pt);
+\fill[gray!45](10.70,1.70)circle(.8pt);
+\fill[gray!45](10.81,1.92)circle(.8pt);
+\fill[gray!45](11.72,2.09)circle(.8pt);
+\fill[gray!45](10.84,1.11)circle(.8pt);
+\fill[gray!45](13.04,1.44)circle(.8pt);
+\fill[gray!45](10.84,0.67)circle(.8pt);
+\fill[gray!45](11.00,1.07)circle(.8pt);
+\fill[gray!45](10.74,1.26)circle(.8pt);
+\fill[gray!45](10.79,1.71)circle(.8pt);
+\fill[gray!45](11.41,2.11)circle(.8pt);
+\fill[gray!45](12.43,2.20)circle(.8pt);
+\fill[gray!45](10.90,2.22)circle(.8pt);
+\fill[gray!45](10.92,2.29)circle(.8pt);
+\fill[gray!45](11.00,0.63)circle(.8pt);
+\fill[gray!45](10.65,0.80)circle(.8pt);
+\fill[gray!45](11.02,0.90)circle(.8pt);
+\fill[gray!45](10.65,0.91)circle(.8pt);
+\fill[gray!45](10.61,1.17)circle(.8pt);
+\fill[gray!45](11.42,1.62)circle(.8pt);
+\fill[gray!45](10.83,0.83)circle(.8pt);
+\fill[gray!45](12.03,0.63)circle(.8pt);
+\fill[gray!45](10.34,0.48)circle(.8pt);
+\fill[gray!45](10.61,0.77)circle(.8pt);
+\fill[gray!45](10.34,1.01)circle(.8pt);
+\fill[gray!45](10.21,0.72)circle(.8pt);
+\fill[gray!45](10.88,0.92)circle(.8pt);
+\fill[gray!45](10.88,0.92)circle(.8pt);
+\fill[gray!45](10.88,1.03)circle(.8pt);
+\fill[gray!45](10.88,0.79)circle(.8pt);
+\fill[gray!45](10.04,1.10)circle(.8pt);
+\fill[gray!45](10.88,1.12)circle(.8pt);
+\fill[gray!45](10.99,1.44)circle(.8pt);
+\fill[gray!45](10.92,0.90)circle(.8pt);
+\fill[gray!45](10.50,1.08)circle(.8pt);
+\fill[gray!45](10.34,0.64)circle(.8pt);
+\fill[gray!45](10.56,0.67)circle(.8pt);
+\fill[gray!45](10.56,0.76)circle(.8pt);
+\fill[gray!45](10.61,0.86)circle(.8pt);
+\fill[gray!45](10.20,1.08)circle(.8pt);
+\fill[gray!45](10.32,1.08)circle(.8pt);
+\fill[gray!45](10.25,1.08)circle(.8pt);
+\fill[gray!45](9.95,1.12)circle(.8pt);
+\fill[gray!45](10.69,1.13)circle(.8pt);
+\fill[gray!45](10.40,1.15)circle(.8pt);
+\fill[gray!45](11.42,2.34)circle(.8pt);
+\fill[gray!45](10.31,0.45)circle(.8pt);
+\fill[gray!45](10.03,0.90)circle(.8pt);
+\fill[gray!45](10.38,0.95)circle(.8pt);
+\fill[gray!45](10.73,1.12)circle(.8pt);
+\fill[gray!45](10.49,1.32)circle(.8pt);
+\fill[gray!45](10.27,0.68)circle(.8pt);
+\fill[gray!45](10.23,0.83)circle(.8pt);
+\fill[gray!45](10.38,0.86)circle(.8pt);
+\fill[gray!45](10.57,0.94)circle(.8pt);
+\fill[gray!45](9.96,0.58)circle(.8pt);
+\fill[gray!45](10.13,0.68)circle(.8pt);
+\fill[gray!45](10.82,0.83)circle(.8pt);
+\fill[gray!45](10.35,0.90)circle(.8pt);
+\fill[gray!45](10.57,1.03)circle(.8pt);
+\fill[gray!45](11.20,1.26)circle(.8pt);
+\fill[gray!45](10.49,1.26)circle(.8pt);
+\fill[gray!45](10.40,1.34)circle(.8pt);
+\fill[gray!45](10.58,0.76)circle(.8pt);
+\fill[gray!45](10.85,1.08)circle(.8pt);
+\fill[gray!45](10.70,0.90)circle(.8pt);
+\fill[gray!45](10.82,1.04)circle(.8pt);
+\fill[gray!45](10.52,1.15)circle(.8pt);
+\fill[gray!45](10.49,0.50)circle(.8pt);
+\fill[gray!45](10.49,0.97)circle(.8pt);
+\fill[gray!45](11.24,0.80)circle(.8pt);
+\fill[gray!45](10.51,0.85)circle(.8pt);
+\fill[gray!45](11.93,0.90)circle(.8pt);
+\fill[gray!45](10.51,1.03)circle(.8pt);
+\fill[gray!45](10.57,1.21)circle(.8pt);
+\fill[gray!45](10.57,0.94)circle(.8pt);
+\fill[gray!45](10.51,0.76)circle(.8pt);
+\fill[gray!45](10.51,1.03)circle(.8pt);
+\fill[gray!45](10.40,0.59)circle(.8pt);
+\fill[gray!45](10.57,0.62)circle(.8pt);
+\fill[gray!45](10.69,0.72)circle(.8pt);
+\fill[gray!45](10.83,0.73)circle(.8pt);
+\fill[gray!45](10.67,0.84)circle(.8pt);
+\fill[gray!45](10.55,0.94)circle(.8pt);
+\fill[gray!45](10.56,0.95)circle(.8pt);
+\fill[gray!45](10.17,0.97)circle(.8pt);
+\fill[gray!45](10.51,0.90)circle(.8pt);
+\fill[gray!45](10.40,1.00)circle(.8pt);
+\fill[gray!45](10.44,1.01)circle(.8pt);
+\fill[gray!45](10.70,1.08)circle(.8pt);
+\fill[gray!45](10.10,1.08)circle(.8pt);
+\fill[gray!45](10.83,1.25)circle(.8pt);
+\fill[gray!45](10.53,1.30)circle(.8pt);
+\fill[gray!45](10.69,1.66)circle(.8pt);
+\fill[gray!45](10.21,0.73)circle(.8pt);
+\fill[gray!45](10.23,0.76)circle(.8pt);
+\fill[gray!45](10.23,0.86)circle(.8pt);
+\fill[gray!45](10.40,0.94)circle(.8pt);
+\fill[gray!45](10.52,1.12)circle(.8pt);
+\fill[gray!45](10.57,0.74)circle(.8pt);
+\fill[gray!45](11.42,2.49)circle(.8pt);
+\fill[gray!45](10.39,0.76)circle(.8pt);
+\fill[gray!45](10.63,0.85)circle(.8pt);
+\fill[gray!45](10.52,1.16)circle(.8pt);
+\fill[gray!45](10.38,0.83)circle(.8pt);
+\fill[gray!45](10.34,1.04)circle(.8pt);
+\fill[gray!45](10.77,1.26)circle(.8pt);
+\fill[gray!45](10.27,1.41)circle(.8pt);
+\fill[gray!45](10.43,1.57)circle(.8pt);
+\fill[gray!45](10.27,1.27)circle(.8pt);
+\fill[gray!45](10.63,1.01)circle(.8pt);
+\fill[gray!45](10.41,0.86)circle(.8pt);
+\fill[gray!45](11.54,1.22)circle(.8pt);
+\fill[gray!45](10.57,1.42)circle(.8pt);
+\fill[gray!45](10.95,1.44)circle(.8pt);
+\fill[gray!45](11.64,1.57)circle(.8pt);
+\fill[gray!45](10.65,0.45)circle(.8pt);
+\fill[gray!45](10.69,0.58)circle(.8pt);
+\fill[gray!45](10.34,0.65)circle(.8pt);
+\fill[gray!45](10.83,0.76)circle(.8pt);
+\fill[gray!45](10.57,0.77)circle(.8pt);
+\fill[gray!45](10.56,0.90)circle(.8pt);
+\fill[gray!45](10.34,0.47)circle(.8pt);
+\fill[gray!45](10.34,0.54)circle(.8pt);
+\fill[gray!45](10.26,0.61)circle(.8pt);
+\fill[gray!45](10.34,0.94)circle(.8pt);
+\fill[gray!45](10.98,1.26)circle(.8pt);
+\fill[gray!45](10.57,0.49)circle(.8pt);
+\fill[gray!45](10.69,0.58)circle(.8pt);
+\fill[gray!45](10.31,0.67)circle(.8pt);
+\fill[gray!45](10.51,0.68)circle(.8pt);
+\fill[gray!45](11.64,0.76)circle(.8pt);
+\fill[gray!45](10.52,0.80)circle(.8pt);
+\fill[gray!45](10.50,0.81)circle(.8pt);
+\fill[gray!45](10.50,0.87)circle(.8pt);
+\fill[gray!45](10.53,0.94)circle(.8pt);
+\fill[gray!45](11.75,0.97)circle(.8pt);
+\fill[gray!45](10.92,1.08)circle(.8pt);
+\fill[gray!45](10.83,1.10)circle(.8pt);
+\fill[gray!45](10.50,1.16)circle(.8pt);
+\fill[gray!45](10.85,1.28)circle(.8pt);
+\fill[gray!45](10.92,1.36)circle(.8pt);
+\fill[gray!45](10.57,0.60)circle(.8pt);
+\fill[gray!45](11.42,0.74)circle(.8pt);
+\fill[gray!45](11.20,0.74)circle(.8pt);
+\fill[gray!45](10.57,0.83)circle(.8pt);
+\fill[gray!45](10.57,0.87)circle(.8pt);
+\fill[gray!45](10.71,0.88)circle(.8pt);
+\fill[gray!45](10.57,0.90)circle(.8pt);
+\fill[gray!45](10.57,0.92)circle(.8pt);
+\fill[gray!45](11.29,0.94)circle(.8pt);
+\fill[gray!45](10.56,0.94)circle(.8pt);
+\fill[gray!45](10.56,0.97)circle(.8pt);
+\fill[gray!45](10.93,1.06)circle(.8pt);
+\fill[gray!45](10.57,1.08)circle(.8pt);
+\fill[gray!45](11.02,1.13)circle(.8pt);
+\fill[gray!45](10.88,1.15)circle(.8pt);
+\fill[gray!45](10.74,1.17)circle(.8pt);
+\fill[gray!45](10.57,1.17)circle(.8pt);
+\fill[gray!45](11.30,1.19)circle(.8pt);
+\fill[gray!45](11.53,1.26)circle(.8pt);
+\fill[gray!45](10.70,1.18)circle(.8pt);
+\fill[gray!45](10.69,1.03)circle(.8pt);
+\fill[gray!45](11.41,0.94)circle(.8pt);
+\fill[gray!45](11.36,0.97)circle(.8pt);
+\fill[gray!45](10.88,1.34)circle(.8pt);
+\fill[gray!45](10.74,1.62)circle(.8pt);
+\fill[gray!45](11.69,0.81)circle(.8pt);
+\fill[gray!45](12.50,0.81)circle(.8pt);
+\fill[gray!45](10.18,1.17)circle(.8pt);
+\fill[gray!45](11.83,0.99)circle(.8pt);
+\fill[gray!45](11.58,1.12)circle(.8pt);
+\fill[gray!45](10.47,0.54)circle(.8pt);
+\fill[gray!45](10.44,0.61)circle(.8pt);
+\fill[gray!45](10.70,0.68)circle(.8pt);
+\fill[gray!45](10.70,0.70)circle(.8pt);
+\fill[gray!45](10.36,0.81)circle(.8pt);
+\fill[gray!45](10.71,0.85)circle(.8pt);
+\fill[gray!45](10.71,0.85)circle(.8pt);
+\fill[gray!45](10.41,0.88)circle(.8pt);
+\fill[gray!45](11.38,0.90)circle(.8pt);
+\fill[gray!45](10.38,0.90)circle(.8pt);
+\fill[gray!45](11.22,0.95)circle(.8pt);
+\fill[gray!45](10.71,0.95)circle(.8pt);
+\fill[gray!45](10.73,0.99)circle(.8pt);
+\fill[gray!45](12.17,1.01)circle(.8pt);
+\fill[gray!45](10.71,1.05)circle(.8pt);
+\fill[gray!45](10.73,1.07)circle(.8pt);
+\fill[gray!45](11.35,1.08)circle(.8pt);
+\fill[gray!45](11.38,1.15)circle(.8pt);
+\fill[gray!45](12.74,1.21)circle(.8pt);
+\fill[gray!45](10.49,1.23)circle(.8pt);
+\fill[gray!45](11.35,1.26)circle(.8pt);
+\fill[gray!45](12.00,1.30)circle(.8pt);
+\fill[gray!45](11.20,1.03)circle(.8pt);
+\fill[gray!45](11.06,1.26)circle(.8pt);
+\fill[gray!45](10.34,1.26)circle(.8pt);
+\fill[gray!45](11.24,1.35)circle(.8pt);
+\fill[gray!45](11.58,1.38)circle(.8pt);
+\fill[gray!45](11.50,1.40)circle(.8pt);
+\fill[gray!45](11.06,1.44)circle(.8pt);
+\fill[gray!45](11.06,1.48)circle(.8pt);
+\fill[gray!45](11.36,1.49)circle(.8pt);
+\fill[gray!45](11.13,1.49)circle(.8pt);
+\fill[gray!45](11.24,1.51)circle(.8pt);
+\fill[gray!45](11.55,1.59)circle(.8pt);
+\fill[gray!45](12.23,1.67)circle(.8pt);
+\fill[gray!45](11.42,1.76)circle(.8pt);
+\fill[gray!45](12.03,1.77)circle(.8pt);
+\fill[gray!45](12.46,1.78)circle(.8pt);
+\fill[gray!45](12.46,1.82)circle(.8pt);
+\fill[gray!45](11.59,1.98)circle(.8pt);
+\fill[gray!45](11.78,2.08)circle(.8pt);
+\fill[gray!45](12.46,2.16)circle(.8pt);
+\fill[gray!45](11.84,2.23)circle(.8pt);
+\fill[gray!45](12.49,3.15)circle(.8pt);
+\fill[gray!45](11.91,0.90)circle(.8pt);
+\fill[gray!45](10.65,0.99)circle(.8pt);
+\fill[gray!45](11.78,1.08)circle(.8pt);
+\fill[gray!45](12.06,1.10)circle(.8pt);
+\fill[gray!45](11.94,1.91)circle(.8pt);
+\fill[gray!45](11.96,2.79)circle(.8pt);
+\fill[gray!45](12.18,2.54)circle(.8pt);
+\fill[gray!45](10.66,1.12)circle(.8pt);
+\fill[gray!45](10.33,1.26)circle(.8pt);
+\fill[gray!45](10.34,1.31)circle(.8pt);
+\fill[gray!45](13.04,1.44)circle(.8pt);
+\fill[gray!45](11.24,1.44)circle(.8pt);
+\fill[gray!45](10.88,1.58)circle(.8pt);
+\fill[gray!45](10.65,0.88)circle(.8pt);
+\fill[gray!45](10.75,0.94)circle(.8pt);
+\fill[gray!45](10.72,1.07)circle(.8pt);
+\fill[gray!45](10.73,1.08)circle(.8pt);
+\fill[gray!45](10.70,1.15)circle(.8pt);
+\fill[gray!45](12.81,1.16)circle(.8pt);
+\fill[gray!45](11.78,1.23)circle(.8pt);
+\fill[gray!45](12.13,1.41)circle(.8pt);
+\fill[gray!45](11.71,1.55)circle(.8pt);
+\fill[gray!45](10.81,1.56)circle(.8pt);
+\fill[gray!45](12.96,1.35)circle(.8pt);
+\fill[gray!45](11.46,1.40)circle(.8pt);
+\fill[gray!45](11.57,1.71)circle(.8pt);
+\fill[gray!45](13.61,1.75)circle(.8pt);
+\fill[gray!45](11.64,1.93)circle(.8pt);
+\fill[gray!45](11.64,2.34)circle(.8pt);
+\fill[gray!45](12.35,2.61)circle(.8pt);
+\fill[gray!45](12.85,3.15)circle(.8pt);
+\fill[gray!45](13.11,1.30)circle(.8pt);
+\fill[gray!45](12.50,2.05)circle(.8pt);
+\fill[gray!45](12.12,2.16)circle(.8pt);
+\fill[gray!45](11.46,1.42)circle(.8pt);
+\fill[gray!45](11.55,1.48)circle(.8pt);
+\fill[gray!45](11.57,1.53)circle(.8pt);
+\fill[gray!45](11.55,1.81)circle(.8pt);
+\fill[gray!45](11.61,2.20)circle(.8pt);
+\fill[gray!45](11.57,2.28)circle(.8pt);
+\fill[gray!45](11.62,2.39)circle(.8pt);
+\fill[gray!45](11.33,2.52)circle(.8pt);
+\fill[gray!45](11.93,3.42)circle(.8pt);
+\fill[gray!45](11.84,1.51)circle(.8pt);
+\fill[gray!45](10.70,1.75)circle(.8pt);
+\fill[gray!45](12.50,1.86)circle(.8pt);
+\fill[gray!45](11.62,2.02)circle(.8pt);
+\fill[gray!45](11.81,1.34)circle(.8pt);
+\fill[gray!45](11.64,1.40)circle(.8pt);
+\fill[gray!45](11.74,1.42)circle(.8pt);
+\fill[gray!45](13.39,1.51)circle(.8pt);
+\fill[gray!45](11.79,1.53)circle(.8pt);
+\fill[gray!45](11.61,1.53)circle(.8pt);
+\fill[gray!45](12.14,1.55)circle(.8pt);
+\fill[gray!45](12.72,1.56)circle(.8pt);
+\fill[gray!45](13.04,1.70)circle(.8pt);
+\fill[gray!45](11.07,1.73)circle(.8pt);
+\fill[gray!45](11.94,1.91)circle(.8pt);
+\fill[gray!45](11.64,1.30)circle(.8pt);
+\fill[gray!45](11.85,1.34)circle(.8pt);
+\fill[gray!45](11.68,1.39)circle(.8pt);
+\fill[gray!45](11.66,1.45)circle(.8pt);
+\fill[gray!45](11.78,1.49)circle(.8pt);
+\fill[gray!45](11.86,1.53)circle(.8pt);
+\fill[gray!45](11.93,1.66)circle(.8pt);
+\fill[gray!45](12.07,1.37)circle(.8pt);
+\fill[gray!45](11.72,1.39)circle(.8pt);
+\fill[gray!45](11.55,1.44)circle(.8pt);
+\fill[gray!45](11.64,1.44)circle(.8pt);
+\fill[gray!45](11.74,1.55)circle(.8pt);
+\fill[gray!45](11.64,1.57)circle(.8pt);
+\fill[gray!45](11.57,1.57)circle(.8pt);
+\fill[gray!45](11.64,1.60)circle(.8pt);
+\fill[gray!45](11.64,1.62)circle(.8pt);
+\fill[gray!45](12.50,1.62)circle(.8pt);
+\fill[gray!45](11.60,1.71)circle(.8pt);
+\fill[gray!45](11.55,2.02)circle(.8pt);
+\fill[gray!45](11.17,0.57)circle(.8pt);
+\fill[gray!45](10.29,0.94)circle(.8pt);
+\fill[gray!45](11.56,1.62)circle(.8pt);
+\fill[gray!45](13.28,1.80)circle(.8pt);
+\fill[gray!45](11.69,1.65)circle(.8pt);
+\fill[gray!45](11.96,3.14)circle(.8pt);
+\fill[gray!45](11.42,1.70)circle(.8pt);
+\fill[gray!45](12.95,1.22)circle(.8pt);
+\fill[gray!45](11.11,1.44)circle(.8pt);
+\fill[gray!45](10.48,1.10)circle(.8pt);
+\fill[gray!45](10.30,1.13)circle(.8pt);
+\fill[gray!45](10.64,1.18)circle(.8pt);
+\fill[gray!45](10.29,1.19)circle(.8pt);
+\fill[gray!45](11.18,0.89)circle(.8pt);
+\fill[gray!45](10.52,0.90)circle(.8pt);
+\fill[gray!45](10.51,0.96)circle(.8pt);
+\fill[gray!45](10.56,1.05)circle(.8pt);
+\fill[gray!45](10.53,1.16)circle(.8pt);
+\fill[gray!45](11.18,1.17)circle(.8pt);
+\fill[gray!45](11.43,1.24)circle(.8pt);
+\fill[gray!45](13.37,1.31)circle(.8pt);
+\fill[gray!45](12.28,1.35)circle(.8pt);
+\fill[gray!45](11.17,1.35)circle(.8pt);
+\fill[gray!45](12.07,2.38)circle(.8pt);
+\fill[gray!45](10.53,1.08)circle(.8pt);
+\fill[gray!45](11.19,1.17)circle(.8pt);
+\fill[gray!45](11.73,1.24)circle(.8pt);
+\fill[gray!45](10.53,0.93)circle(.8pt);
+\fill[gray!45](10.72,1.03)circle(.8pt);
+\fill[gray!45](10.53,1.17)circle(.8pt);
+\fill[gray!45](10.84,1.43)circle(.8pt);
+\fill[gray!45](11.32,1.30)circle(.8pt);
+\fill[gray!45](13.38,1.89)circle(.8pt);
+\fill[gray!45](11.95,2.07)circle(.8pt);
+\fill[gray!45](11.24,2.16)circle(.8pt);
+\fill[gray!45](10.82,1.04)circle(.8pt);
+\fill[gray!45](11.20,1.21)circle(.8pt);
+\fill[gray!45](10.82,1.21)circle(.8pt);
+\fill[gray!45](10.99,1.24)circle(.8pt);
+\fill[gray!45](11.46,1.31)circle(.8pt);
+\fill[gray!45](12.13,1.32)circle(.8pt);
+\fill[gray!45](11.44,1.35)circle(.8pt);
+\fill[gray!45](10.63,1.35)circle(.8pt);
+\fill[gray!45](11.20,1.43)circle(.8pt);
+\fill[gray!45](11.42,2.18)circle(.8pt);
+\fill[gray!45](10.12,0.80)circle(.8pt);
+\fill[gray!45](10.03,0.85)circle(.8pt);
+\fill[gray!45](10.03,0.86)circle(.8pt);
+\fill[gray!45](10.03,0.88)circle(.8pt);
+\fill[gray!45](10.20,0.88)circle(.8pt);
+\fill[gray!45](9.96,0.88)circle(.8pt);
+\fill[gray!45](10.03,0.89)circle(.8pt);
+\fill[gray!45](10.08,0.94)circle(.8pt);
+\fill[gray!45](10.29,0.97)circle(.8pt);
+\fill[gray!45](9.99,0.99)circle(.8pt);
+\fill[gray!45](10.04,0.99)circle(.8pt);
+\fill[gray!45](10.03,1.01)circle(.8pt);
+\fill[gray!45](10.03,1.08)circle(.8pt);
+\fill[gray!45](10.26,1.09)circle(.8pt);
+\fill[gray!45](12.68,0.90)circle(.8pt);
+\fill[gray!45](11.06,1.17)circle(.8pt);
+\fill[gray!45](11.66,1.67)circle(.8pt);
+\fill[gray!45](11.51,1.53)circle(.8pt);
+\fill[gray!45](12.99,1.11)circle(.8pt);
+\fill[gray!45](11.24,1.59)circle(.8pt);
+\fill[gray!45](11.22,1.58)circle(.8pt);
+\fill[gray!45](11.24,1.60)circle(.8pt);
+\fill[gray!45](11.42,1.61)circle(.8pt);
+\fill[gray!45](11.31,1.71)circle(.8pt);
+\fill[gray!45](11.64,1.72)circle(.8pt);
+\fill[gray!45](10.70,0.93)circle(.8pt);
+\fill[gray!45](11.02,1.13)circle(.8pt);
+\fill[gray!45](11.02,2.13)circle(.8pt);
+\fill[gray!45](12.16,0.77)circle(.8pt);
+\fill[gray!45](12.18,0.79)circle(.8pt);
+\fill[gray!45](11.38,0.85)circle(.8pt);
+\fill[gray!45](11.38,0.90)circle(.8pt);
+\fill[gray!45](13.92,0.90)circle(.8pt);
+\fill[gray!45](11.43,0.95)circle(.8pt);
+\fill[gray!45](10.72,0.95)circle(.8pt);
+\fill[gray!45](12.28,0.97)circle(.8pt);
+\fill[gray!45](11.28,1.05)circle(.8pt);
+\fill[gray!45](11.41,1.06)circle(.8pt);
+\fill[gray!45](10.88,1.08)circle(.8pt);
+\fill[gray!45](11.03,1.13)circle(.8pt);
+\fill[gray!45](12.23,1.15)circle(.8pt);
+\fill[gray!45](12.28,1.17)circle(.8pt);
+\fill[gray!45](11.58,1.22)circle(.8pt);
+\fill[gray!45](12.18,1.23)circle(.8pt);
+\fill[gray!45](11.68,1.26)circle(.8pt);
+\fill[gray!45](11.40,1.27)circle(.8pt);
+\fill[gray!45](12.19,1.29)circle(.8pt);
+\fill[gray!45](10.99,1.29)circle(.8pt);
+\fill[gray!45](12.79,1.35)circle(.8pt);
+\fill[gray!45](12.33,1.35)circle(.8pt);
+\fill[gray!45](12.27,1.57)circle(.8pt);
+\fill[gray!45](10.71,1.15)circle(.8pt);
+\fill[gray!45](10.93,1.26)circle(.8pt);
+\fill[gray!45](10.98,0.85)circle(.8pt);
+\fill[gray!45](11.04,1.13)circle(.8pt);
+\fill[gray!45](11.06,1.19)circle(.8pt);
+\fill[gray!45](11.44,1.06)circle(.8pt);
+\fill[gray!45](10.55,0.95)circle(.8pt);
+\fill[gray!45](11.42,1.71)circle(.8pt);
+\fill[gray!45](11.42,1.74)circle(.8pt);
+\fill[gray!45](11.51,1.82)circle(.8pt);
+\fill[gray!45](11.42,1.84)circle(.8pt);
+\fill[gray!45](12.02,1.85)circle(.8pt);
+\fill[gray!45](11.42,1.89)circle(.8pt);
+\fill[gray!45](11.42,1.94)circle(.8pt);
+\fill[gray!45](11.42,1.98)circle(.8pt);
+\fill[gray!45](11.42,2.03)circle(.8pt);
+\fill[gray!45](11.95,2.16)circle(.8pt);
+\fill[gray!45](11.11,1.89)circle(.8pt);
+\fill[gray!45](11.54,1.91)circle(.8pt);
+\fill[gray!45](11.42,1.93)circle(.8pt);
+\fill[gray!45](11.42,1.94)circle(.8pt);
+\fill[gray!45](11.42,2.05)circle(.8pt);
+\fill[gray!45](11.78,2.16)circle(.8pt);
+\fill[gray!45](13.90,1.26)circle(.8pt);
+\fill[gray!45](12.03,1.28)circle(.8pt);
+\fill[gray!45](11.06,1.48)circle(.8pt);
+\fill[gray!45](11.35,1.48)circle(.8pt);
+\fill[gray!45](11.42,1.48)circle(.8pt);
+\fill[gray!45](10.99,1.49)circle(.8pt);
+\fill[gray!45](11.60,1.51)circle(.8pt);
+\fill[gray!45](11.90,1.53)circle(.8pt);
+\fill[gray!45](11.61,1.53)circle(.8pt);
+\fill[gray!45](10.99,1.65)circle(.8pt);
+\fill[gray!45](11.42,1.69)circle(.8pt);
+\fill[gray!45](11.42,1.85)circle(.8pt);
+\fill[gray!45](11.42,1.89)circle(.8pt);
+\fill[gray!45](11.42,1.89)circle(.8pt);
+\draw[bleu,line width=1pt](9.87,1.00)--(9.90,1.00)--(9.92,1.00)--(9.95,1.00)--(9.97,1.00)--(10.00,1.00)--(10.03,1.00)--(10.05,1.00)--(10.08,1.00)--(10.10,1.00)--(10.13,1.00)--(10.15,1.00)--(10.18,1.00)--(10.20,1.00)--(10.23,1.00)--(10.26,1.00)--(10.28,1.00)--(10.31,1.00)--(10.33,1.00)--(10.36,1.00)--(10.38,1.00)--(10.41,1.00)--(10.43,1.00)--(10.46,1.00)--(10.49,1.00)--(10.51,1.00)--(10.54,1.01)--(10.56,1.01)--(10.59,1.02)--(10.61,1.02)--(10.64,1.02)--(10.67,1.03)--(10.69,1.03)--(10.72,1.03)--(10.74,1.04)--(10.77,1.05)--(10.79,1.05)--(10.82,1.06)--(10.84,1.07)--(10.87,1.07)--(10.90,1.09)--(10.92,1.15)--(10.95,1.16)--(10.97,1.16)--(11.00,1.17)--(11.02,1.17)--(11.05,1.20)--(11.07,1.22)--(11.10,1.24)--(11.13,1.25)--(11.15,1.26)--(11.18,1.28)--(11.20,1.28)--(11.23,1.29)--(11.25,1.30)--(11.28,1.31)--(11.30,1.34)--(11.33,1.34)--(11.36,1.34)--(11.38,1.35)--(11.41,1.35)--(11.43,1.36)--(11.46,1.37)--(11.48,1.37)--(11.51,1.38)--(11.54,1.39)--(11.56,1.39)--(11.59,1.40)--(11.61,1.41)--(11.64,1.41)--(11.66,1.41)--(11.69,1.41)--(11.71,1.42)--(11.74,1.41)--(11.77,1.42)--(11.79,1.42)--(11.82,1.42)--(11.84,1.42)--(11.87,1.42)--(11.89,1.42)--(11.92,1.43)--(11.94,1.43)--(11.97,1.43)--(12.00,1.43)--(12.02,1.43)--(12.05,1.43)--(12.07,1.43)--(12.10,1.43)--(12.12,1.43)--(12.15,1.43)--(12.17,1.43)--(12.20,1.43)--(12.23,1.43)--(12.25,1.43)--(12.28,1.43)--(12.30,1.43)--(12.33,1.43)--(12.35,1.43)--(12.38,1.43)--(12.40,1.43)--(12.43,1.44)--(12.46,1.44)--(12.48,1.44)--(12.51,1.44)--(12.53,1.44)--(12.56,1.44)--(12.58,1.44)--(12.61,1.44)--(12.64,1.44)--(12.66,1.44)--(12.69,1.44)--(12.71,1.44)--(12.74,1.44)--(12.76,1.44)--(12.79,1.44)--(12.81,1.44)--(12.84,1.44)--(12.87,1.44)--(12.89,1.44)--(12.92,1.44)--(12.94,1.44)--(12.97,1.44)--(12.99,1.44)--(13.02,1.44)--(13.04,1.44)--(13.07,1.44)--(13.10,1.44)--(13.12,1.44)--(13.15,1.44)--(13.17,1.44)--(13.20,1.44)--(13.22,1.44)--(13.25,1.44)--(13.27,1.44)--(13.30,1.44)--(13.33,1.44)--(13.35,1.44)--(13.38,1.44)--(13.40,1.44)--(13.43,1.44)--(13.45,1.44)--(13.48,1.44)--(13.51,1.44)--(13.53,1.44)--(13.56,1.44)--(13.58,1.44)--(13.61,1.44)--(13.63,1.44)--(13.66,1.44)--(13.68,1.44)--(13.71,1.44)--(13.74,1.44)--(13.76,1.44)--(13.79,1.44)--(13.81,1.44)--(13.84,1.44)--(13.86,1.44)--(13.89,1.44)--(13.91,1.44)--(13.94,1.44);
+\draw[encre](9.80,0)--++(4.3,0);\draw[encre](9.80,0)--++(0,3.6);\node[font=\small]at(11.90,-.45){$k=300$};
+\end{tikzpicture}
+```
+
+Prix selon la surface du terrain. À gauche, on suit chaque hasard. À droite, on ne voit presque plus rien. Au milieu, la courbe monte, puis se couche.
+:::
+
+C'est le compromis du chapitre 2. Ici, on peut le calculer entièrement. Une fonction est **$L$-lipschitzienne** si elle ne varie pas plus vite que $L$ : $|m(x)-m(x')|\le L\lVert x-x'\rVert$.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {#thm-vitesse5}
+## Bruit, distance et dimension
+
+$Y=m(X)+\varepsilon$, où $m$ est $L$-lipschitzienne et $\varepsilon$ de variance $\sigma^2$, indépendant de $X$. Les $X_i$ sont uniformes dans le cube $[0,1]^d$, $d\ge2$, avec la distance du plus grand écart, et $k$ divise $n$. Alors, en tout point $x$ du cube,
+$$E\big(\hat m_k(x)-m(x)\big)^2\le\underbrace{\frac{\sigma^2}k}_{\text{bruit}}+\underbrace{L^2\Big(\frac kn\Big)^{2/d}}_{\text{distance}}.$$
+:::
+
+::: {.proof}
+*Le bruit.* Les $X_i$ étant fixés, la moyenne de $k$ erreurs indépendantes a la variance $\frac{\sigma^2}k$.
+
+*Un voisin parmi $N$.* Soit $D$ la distance de $x$ au plus proche de $N$ points. Même dans un coin du cube, un point tombe à moins de $r\le1$ de $x$ avec une probabilité au moins $r^d$. Donc $P(D>r)\le(1-r^d)^N\le e^{-Nr^d}$. Cette borne est la loi de $(T/N)^{1/d}$, où $T$ est exponentielle de moyenne 1. Donc $E\,D^2\le N^{-2/d}\,E\,T^{2/d}\le N^{-2/d}$, car $E\,T^{2/d}\le(E\,T)^{2/d}=1$ quand $\frac2d\le1$.
+
+*$k$ voisins parmi $n$.* On coupe les $n$ points en $k$ paquets de $\frac nk$. Dans chacun, on prend le point le plus proche de $x$. Ces $k$ points sont en tout au moins aussi loin que les $k$ plus proches. Donc $E\big[\frac1k\sum_{\text{voisins}}D_i^2\big]\le\big(\frac nk\big)^{-2/d}$. Le carré du biais est au plus $\big(\frac Lk\sum D_i\big)^2\le\frac{L^2}k\sum D_i^2$. On additionne.
+:::
+
+Le premier terme baisse avec $k$, le second monte. À l'équilibre, $k$ est de l'ordre de $n^{2/(d+2)}$, et l'erreur de l'ordre de $n^{-2/(d+2)}$.
+
+*À la main.* On veut une erreur quadratique de l'ordre de $0{,}01$, avec $\sigma=L=1$. Il faut $n^{-2/(d+2)}=0{,}01$, donc $n=10^{d+2}$ :
+
+| Variables $d$ | 2 | 4 | 6 | 10 |
+|:--|--:|--:|--:|--:|
+| Cas nécessaires | dix mille | un million | cent millions | mille milliards |
+
+Une variable de plus, et il faut **dix fois** plus de données. Voilà la malédiction.
+
+Le théorème de Stone dit pourtant que tout finit bien : si $k\to\infty$ et $\frac kn\to0$, l'erreur tend vers l'erreur minimale, pour **toute** loi [@stone1977] *(admis)*. Les deux résultats sont vrais. Le premier dit où l'on va, le second à quelle vitesse.
+
+## Trop de variables {#sec-malediction5}
+
+Pourquoi est-ce si lent ? Parce que l'espace est vide. Pour attraper 1 % des points d'un cube, il faut un petit cube de côté $0{,}01^{1/d}$. En dimension 2, c'est $0{,}10$. En dimension 10, $0{,}63$ : pour voir 1 % des voisins, on parcourt plus de la moitié de **chaque** variable. Ces voisins-là n'ont plus rien de proche.
+
+Pire : tout le monde devient équidistant.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-distances5}
+## Toutes les distances se ressemblent
+
+Soit $x$ et $X_1,\dots,X_n$ des points dont les $d$ coordonnées sont tirées au hasard, indépendantes et de même loi. Soit $\mu>0$ et $v$ la moyenne et la variance de l'écart au carré sur une coordonnée. Alors, pour tout $\epsilon>0$,
+$$P\Big(\text{il existe }i:\ \Big|\frac{\lVert X_i-x\rVert^2}{d}-\mu\Big|>\epsilon\Big)\le\frac{nv}{d\,\epsilon^2}.$$
+À $n$ fixé, quand $d\to\infty$, le rapport entre la plus petite et la plus grande distance tend vers 1.
+:::
+
+::: {.proof}
+$\lVert X_i-x\rVert^2$ est une somme de $d$ termes indépendants, de moyenne $\mu$ et de variance $v$. On applique l'inégalité de Bienaymé-Tchebychev à leur moyenne, et l'on additionne sur les $n$ points. Quand la borne tend vers 0, toutes les distances valent à peu près $\sqrt{d\mu}$.
+:::
+
+*À la main.* Pour des coordonnées uniformes sur $[0,1]$, $\mu=\frac16$ et $v=\frac7{180}$. Avec $d=1\,000$, le carré d'une distance vaut $166{,}7$, à $\sqrt{1\,000\times\frac7{180}}=6{,}2$ près. La distance elle-même vaut $12{,}9$, à 2 % près. Le plus proche voisin est à peine plus proche que n'importe qui.
+
+Alors, faut-il abandonner nos chiffres manuscrits, avec leurs 64 variables ? Regardons.
+
+::: {#fig-rapport5}
+```{=latex}
+\begin{tikzpicture}
+\draw[encre](0,0)--(10.4,0);\draw[encre](0,0)--(0,4.4);
+\draw[encre](0.00,0)--++(0,-.08);\node[font=\footnotesize,below]at(0.00,-.08){1};
+\draw[encre](1.11,0)--++(0,-.08);\node[font=\footnotesize,below]at(1.11,-.08){2};
+\draw[encre](2.59,0)--++(0,-.08);\node[font=\footnotesize,below]at(2.59,-.08){5};
+\draw[encre](3.70,0)--++(0,-.08);\node[font=\footnotesize,below]at(3.70,-.08){10};
+\draw[encre](4.81,0)--++(0,-.08);\node[font=\footnotesize,below]at(4.81,-.08){20};
+\draw[encre](6.68,0)--++(0,-.08);\node[font=\footnotesize,below]at(6.68,-.08){64};
+\draw[encre](8.51,0)--++(0,-.08);\node[font=\footnotesize,below]at(8.51,-.08){200};
+\draw[encre](9.99,0)--++(0,-.08);\node[font=\footnotesize,below]at(9.99,-.08){500};
+\draw[encre](0,0.00)--++(-.08,0);\node[font=\footnotesize,left]at(-.08,0.00){0};
+\draw[encre](0,2.00)--++(-.08,0);\node[font=\footnotesize,left]at(-.08,2.00){0{,}5};
+\draw[encre](0,4.00)--++(-.08,0);\node[font=\footnotesize,left]at(-.08,4.00){1};
+\draw[gray,dashed](0,4)--(10.2,4);\draw[orange2,line width=1.2pt](0.00,0.00)--(1.11,0.09)--(1.77,0.29)--(2.59,0.72)--(3.34,1.24)--(3.99,1.70)--(4.81,2.21)--(5.71,2.66)--(6.68,3.03)--(7.69,3.30)--(8.87,3.52)--(9.99,3.66);
+\fill[bleu](6.68,1.36)circle(3pt)node[right,font=\small,text=encre]{\ vrais chiffres};\draw[bleu,line width=1pt,fill=white](6.68,2.71)circle(3pt)node[right,font=\small,text=encre,yshift=-2mm]{\ points mélangés};
+\node[font=\small,anchor=east]at(4.1,2.35){points au hasard};\node[font=\small]at(5.2,-.85){nombre de variables (échelle logarithmique)};
+\end{tikzpicture}
+```
+
+Distance au plus proche voisin, divisée par la distance moyenne, pour 1 797 points. Près de 0, le voisin est vraiment proche. Près de 1, il est aussi loin que les autres.
+:::
+
+Pour 64 variables tirées au hasard, le rapport est de $0{,}76$. Pour les vrais chiffres : $0{,}34$, comme s'il n'y avait que **8 ou 9** variables. Le point du dessous d'un trait noir est souvent noir. Les 64 nombres ne sont pas libres. Si l'on mélange chaque point de l'image entre les 1 797 images, on garde les mêmes 64 lois, mais on casse les liens. Le rapport remonte à $0{,}68$.
+
+Ce qui compte n'est donc pas le nombre de colonnes du fichier. C'est le nombre de directions dans lesquelles les données **bougent vraiment**.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1951)
+d = np.loadtxt("donnees/chiffres.csv", delimiter=","); y = d[:, 0].astype(int)
+X = d[:, 1:] / 16; code = np.eye(10)
+
+def distances(Z):
+    c = (Z**2).sum(1)
+    return np.sqrt(np.maximum(c[:, None] + c - 2 * Z @ Z.T, 0))
+def rapport(Z):                                  # voisin le plus proche / moyenne
+    D = distances(Z); m = D.sum(1) / (len(Z) - 1); np.fill_diagonal(D, np.inf)
+    return np.mean(D.min(1) / m)
+
+melange = np.column_stack([rng.permutation(c) for c in X.T])
+print(f"hasard {rapport(rng.random(X.shape)):.2f}   melange {rapport(melange):.2f}"
+      f"   chiffres {rapport(X):.2f}")
+
+D = distances(X); ks = (1, 3, 5, 10, 20, 50)
+print("   n " + "".join(f"  k={k:<3d}" for k in ks))
+for n in (100, 300, 1000):
+    r = []
+    for _ in range(10):
+        i = rng.permutation(len(y)); a, t = i[:n], i[n:]
+        ordre = np.argsort(D[np.ix_(t, a)], axis=1)
+        votes = [code[y[a][ordre[:, :k]]].sum(1).argmax(1) for k in ks]
+        r.append([100 * np.mean(v != y[t]) for v in votes])
+    print(f"{n:4d} " + "".join(f"{v:7.1f}" for v in np.mean(r, axis=0)))
+#> hasard 0.76   melange 0.68   chiffres 0.34
+#>    n   k=1    k=3    k=5    k=10   k=20   k=50
+#>  100     8.7   12.5   14.8   20.5   33.5   64.7
+#>  300     4.0    4.5    5.4    7.1    9.6   17.5
+#> 1000     1.5    1.6    1.9    2.5    3.7    6.7
+```
+
+Avec 1 000 images, copier l'image la plus proche donne $1{,}5$ % d'erreurs. Au chapitre 4, la régression sur les mêmes 64 points s'arrêtait à 6 %, et celle avec tous les produits descendait à $1{,}1$ %. Une règle d'une ligne fait presque aussi bien que 2 144 variables.
+
+Le meilleur nombre de voisins est **un**. Il y a peu de bruit : un 3 bien écrit est un 3. Dans ce cas, le terme $\frac{\sigma^2}k$ ne coûte rien, et seule la distance compte. Avec 100 images, il n'y a que dix exemples par chiffre : en prenant 50 voisins, on appelle forcément 40 intrus.
+
+Rappelons la réserve du chapitre 4 : les mêmes mains ont écrit les deux côtés de la coupe. Les voisins en profitent plus que les autres, car ils reconnaissent une écriture.
+
+## La bonne distance {#sec-distance5}
+
+Revenons aux 546 maisons. Comparons trois méthodes, en validation croisée : les voisins avec les nombres tels quels, les voisins à la même échelle, et une régression. On prédit le logarithme du prix. L'erreur est l'écart moyen avec le prix de vente, en %. Ensuite, on ajoute des variables **inutiles**, tirées au hasard, pour voir qui résiste.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/maisons.csv"); X <- as.matrix(d[, -1]); y <- log(d$prix)
+n <- nrow(d); set.seed(1996); P <- replicate(5, sample(rep(1:10, length.out = n)))
+voisins <- function(A, ya, B, k) {               # moyenne des k plus proches
+  D <- outer(rowSums(B^2), rowSums(A^2), "+") - 2 * B %*% t(A)
+  apply(D, 1, function(r) mean(ya[order(r)[1:k]])) }
+droite <- function(A, ya, B) drop(cbind(1, B) %*% qr.coef(qr(cbind(1, A)), ya))
+erreur <- function(X, k, echelle = TRUE) mean(apply(P, 2, function(plis) {
+  h <- numeric(n)
+  for (j in 1:10) { a <- plis != j; Z <- X
+    if (echelle) Z <- scale(X, colMeans(X[a, ]), apply(X[a, ], 2, sd))
+    h[!a] <- if (k == 0) droite(Z[a, ], y[a], Z[!a, ])
+             else voisins(Z[a, ], y[a], Z[!a, ], k) }
+  100 * mean(abs(exp(h - y) - 1)) }))
+ks <- c(1, 3, 5, 10, 20, 50, 200)
+print(round(rbind(brut = sapply(ks, function(k) erreur(X, k, FALSE)),
+                  echelle = sapply(ks, function(k) erreur(X, k)), k = ks), 1))
+inutiles <- c(0, 10, 50, 200)
+bruit <- matrix(rnorm(n * 200), n)
+avec <- function(m) if (m == 0) X else cbind(X, bruit[, 1:m])
+round(rbind(voisins = sapply(inutiles, function(m) erreur(avec(m), 10)),
+            regression = sapply(inutiles, function(m) erreur(avec(m), 0)),
+            inutiles = inutiles), 1)
+#>         [,1] [,2] [,3] [,4] [,5] [,6]  [,7]
+#> brut    29.4 24.5 24.1 23.9 24.0 24.4  24.2
+#> echelle 22.2 18.8 18.5 18.2 17.7 18.0  21.5
+#> k        1.0  3.0  5.0 10.0 20.0 50.0 200.0
+#>            [,1] [,2] [,3]  [,4]
+#> voisins    18.2 18.5 21.7  25.8
+#> regression 17.2 17.3 18.1  22.1
+#> inutiles    0.0 10.0 50.0 200.0
+```
+
+Le premier tableau donne la leçon de l'agent immobilier. Avec les nombres tels quels, on se trompe de 24 % en moyenne. À la même échelle, de 18 %. Un quart de l'erreur venait d'un problème d'**unités**.
+
+Un seul voisin fait 22 %, vingt voisins $17{,}7$ % : contrairement aux chiffres, un prix est bruité, et la moyenne aide. Avec 200 voisins, on remonte.
+
+Le second tableau est moins flatteur. La régression, avec 12 coefficients, fait $17{,}2$ %. Les voisins font à peine moins bien, mais ne gagnent pas : l'effet des caractéristiques sur le logarithme du prix est presque droit. Et ils craignent l'inutile. Avec 50 variables de hasard, ils perdent $3{,}5$ points, la régression moins de 1. Une régression peut donner un poids presque nul à une variable vide. Les voisins, eux, comptent toutes les variables à égalité. Avec 200, tout le monde souffre : c'est le chapitre 2.
+
+::: {.attention titre="le modèle, c'est le fichier"}
+Une régression se résume à quelques coefficients. On peut les publier. Les plus proches voisins, eux, **emportent toutes les données**. Donner le modèle d'un hôpital, c'est donner ses dossiers. Avec $k=1$, on peut même faire réciter au modèle la réponse d'un patient connu : il suffit de lui présenter ses caractéristiques. Enlever les noms ne suffit pas. En Algérie, la loi 18-07 de 2018 protège les données personnelles : un tel modèle y est soumis comme le fichier.
+:::
+
+::: {.application titre="ressembler, encore et toujours"}
+**En intelligence artificielle.** Un réseau transforme une phrase, une photo ou une chanson en une liste de quelques centaines de nombres, faite pour que les choses semblables soient proches. Il ne reste qu'à chercher les voisins. Ainsi marchent les moteurs de recommandation, et les assistants qui retrouvent le bon document avant de répondre. Le réseau apprend la **distance** ; Evelyn Fix fait le reste.
+
+**En économétrie.** L'appariement, dans *Inférence causale*, compare chaque personne traitée à la personne non traitée qui lui ressemble le plus : c'est un plus proche voisin, et il souffre du même mal. Avec beaucoup de variables, le jumeau n'existe plus. Le score de propension ramène tout à **une** variable.
+
+**En Algérie.** Pour estimer un logement, on dispose surtout d'annonces. Trois précautions : un prix **demandé** n'est pas un prix payé ; deux annonces du même appartement ne sont pas deux voisins ; et l'adresse doit compter dans la distance, car à Béjaïa, deux rues peuvent changer le prix.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| variables d'unités différentes | diviser par l'écart type | sinon, une seule commande |
+| peu de bruit, beaucoup de cas | $k$ petit | un voisin suffit presque |
+| beaucoup de bruit | $k$ plus grand | choisir $k$ en croisant |
+| beaucoup de variables inutiles | en garder peu, ou changer de méthode | chaque inutile éloigne les vrais voisins |
+| variables très liées entre elles | voisins, malgré le nombre | compter les directions, pas les colonnes |
+| cas hors du passé | ni voisins, ni confiance | on ne sort jamais des réponses vues |
+| données confidentielles | éviter de livrer le modèle | il contient le fichier |
+
+: {tbl-colwidths="[31,33,36]"}
+
+::: {.retenir titre="dis-moi qui sont tes voisins"}
+**1.** On répond la moyenne, ou la majorité, des cas les plus ressemblants. **2.** La distance est une décision, et l'unité en fait partie. **3.** Un seul voisin fait au pire deux fois l'erreur minimale, s'il est proche. **4.** $k$ règle le compromis entre bruit et distance. **5.** Chaque variable de plus demande bien plus de données. **6.** Ce qui compte, ce sont les directions où les données bougent vraiment.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vote5}
+## Voter sur une droite
+
+On connaît cinq cas : $x=1,2,4,7,9$, de classes $+,+,-,-,+$.
+
+1. Classer $x=3{,}2$ avec $k=1$, $k=3$ et $k=5$.
+2. Pourquoi prend-on souvent $k$ impair ?
+3. Avec $k=1$, on enlève chaque cas à son tour et on le prédit. Combien d'erreurs ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Distances : $2{,}2$ ; $1{,}2$ ; $0{,}8$ ; $3{,}8$ ; $5{,}8$. $k=1$ : $-$. $k=3$ : $-,+,+$, donc $+$. $k=5$ : $+$, trois voix contre deux.
+2. Pour éviter les égalités, avec deux classes.
+3. $1$ copie $2$ et $2$ copie $1$ : juste. $4$ copie $2$, $7$ copie $9$, $9$ copie $7$ : faux. Trois erreurs sur cinq.
+
+Avec $k=5$, on répond toujours $+$ : on ne regarde plus $x$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-borne5}
+## La borne de Cover et Hart
+
+Dans une population, $\eta$ vaut 0 pour la moitié des gens, et $0{,}2$ pour les autres.
+
+1. Calculer $R^\star$.
+2. Calculer $R_1$.
+3. Comparer à la borne.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac12\times0+\frac12\times0{,}2=0{,}10$.
+2. $\frac12\times2\times0{,}2\times0{,}8=0{,}16$.
+3. $2\times0{,}1\times0{,}9=0{,}18$ : la borne tient.
+
+L'égalité a lieu quand $r(x)$ est le même partout.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-optimal5}
+## Le meilleur $k$
+
+On prend $\sigma=L=1$ et $n=10\,000$ dans le [théorème @thm-vitesse5].
+
+1. Trouver le $k$ qui minimise la borne pour $d=2$. Que vaut-elle ?
+2. Même question pour $d=4$.
+3. Commenter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1k+\frac k{10\,000}$ est minimale pour $k=100$ : $0{,}02$.
+2. $\frac1k+\sqrt{\frac k{10\,000}}$ : la dérivée s'annule pour $k^{3/2}=200$, soit $k\approx34$. La borne vaut $0{,}029+0{,}058=0{,}088$.
+3. Deux variables de plus : quatre fois plus d'erreur, et moins de voisins, car ils sont trop loin.
+
+Le bon $k$ dépend de $n$ **et** de $d$. On le choisit en croisant.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cube5}
+## Le petit cube
+
+Des points sont uniformes dans $[0,1]^d$. On veut un petit cube qui en contient 10 %.
+
+1. Quel est son côté pour $d=1$, $d=3$ et $d=20$ ?
+2. Quelle part des points est à moins de $0{,}05$ d'un bord, pour $d=20$ ?
+3. Qu'en conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}1^{1/d}$ : $0{,}10$ ; $0{,}46$ ; $0{,}89$.
+2. $1-0{,}9^{20}=0{,}88$.
+3. En grande dimension, presque tout le monde est au bord. Prédire devient extrapoler.
+
+L'intuition du plan ne vaut plus rien en dimension 20.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-liberte5}
+## Combien de paramètres ?
+
+$\hat y=Sy$, où la ligne $i$ de $S$ contient $\frac1k$ pour chacun des $k$ voisins de $i$, **lui compris**.
+
+1. Que vaut la trace de $S$ ?
+2. Le chapitre 2 mesure l'optimisme par $\frac{2\sigma^2}n\operatorname{tr}S$. Le calculer.
+3. Calculer les deux pour 546 maisons, $k=10$ et $\sigma^2=0{,}04$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $n\times\frac1k$.
+2. $\frac{2\sigma^2}k$.
+3. $54{,}6$ paramètres, et $0{,}008$.
+
+Les voisins ont l'air de n'avoir qu'un réglage, $k$. Ils se comportent comme $\frac nk$ paramètres. Avec $k=1$, il y en a autant que de cas.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-zero5}
+## Zéro faute
+
+Un étudiant annonce : « Mon modèle à un voisin fait 0 % d'erreur sur mes 2 000 clients. »
+
+1. Pourquoi est-ce certain d'avance ?
+2. Que doit-il calculer ?
+3. Son fichier contient des clients saisis deux fois. Que se passe-t-il alors en validation croisée ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le plus proche voisin d'un client du fichier est lui-même.
+2. L'erreur croisée, ou l'erreur en enlevant chaque client à son tour.
+3. Le double est de l'autre côté de la coupe : le modèle copie encore la réponse. C'est la première fuite du chapitre 3.
+
+Avec les voisins, un doublon est la pire des fuites.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-villa5}
+## La villa de 900 m²
+
+On estime une villa de 900 m². La plus grande du fichier fait 300 m² et s'est vendue 60 millions.
+
+1. Quelle est la plus grande réponse possible ?
+2. Que ferait une régression ?
+3. Que doit faire un logiciel honnête ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 60 millions, au mieux : une moyenne ne dépasse jamais le maximum.
+2. Elle prolongerait la droite, à tort ou à raison.
+3. Afficher la distance des voisins, et prévenir quand elle est anormale.
+
+La distance au voisin est une mesure gratuite de la confiance que l'on peut avoir.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-client5}
+## Expliquer à un client
+
+Une banque refuse un crédit, car 8 des 10 clients les plus proches n'ont pas remboursé.
+
+1. Que peut-on dire au client ?
+2. Que ne peut-on pas dire ?
+3. L'adresse est dans la distance. Quel est le danger ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. « Dix clients vous ressemblent, huit n'ont pas remboursé. » C'est clair.
+2. Quelle variable a pesé, ni ce qu'il faudrait changer.
+3. Juger quelqu'un sur son quartier. La ressemblance reproduit les injustices du passé.
+
+Une explication simple n'est pas forcément une explication juste.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-poids5] | Moindres carrés | Les plus proches comptent plus |
+| [-@exr-classes5] | Cauchy-Schwarz | Cover et Hart à $M$ classes |
+| [-@exr-bord5] | Statistiques d'ordre | Au bord, on se trompe toujours du même côté |
+| [-@exr-correlation5] | Algèbre | Distance et corrélation |
+| [-@exr-deuxsigma5] | Risque | Un seul voisin ne suffit jamais tout à fait |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids5}
+## Les plus proches comptent plus
+
+On donne à chaque cas un poids $w_i=K\big(\frac{x_i-x}h\big)$, qui baisse avec la distance.
+
+1. Trouver le $a$ qui minimise $\sum_iw_i(y_i-a)^2$.
+2. Retrouver les $k$ plus proches voisins.
+3. Que se passe-t-il pour $h\to0$ et $h\to\infty$, avec $K(u)=e^{-u^2/2}$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $a=\frac{\sum w_iy_i}{\sum w_i}$.
+2. $w_i=1$ pour les $k$ plus proches, et 0 pour les autres.
+3. $h\to0$ : le plus proche voisin. $h\to\infty$ : la moyenne générale.
+
+C'est l'estimateur de Nadaraya et Watson (1964). Le réglage $h$ remplace $k$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-classes5}
+## Cover et Hart à $M$ classes
+
+En $x$, les probabilités des $M$ classes sont $\eta_1\ge\eta_2\ge\dots$, et $r=1-\eta_1$.
+
+1. Montrer que l'erreur limite d'un voisin est $1-\sum_j\eta_j^2$.
+2. Montrer que $\sum_{j\ge2}\eta_j^2\ge\frac{r^2}{M-1}$.
+3. En déduire $R_1\le R^\star\big(2-\frac M{M-1}R^\star\big)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les deux réponses sont égales avec la probabilité $\sum_j\eta_j^2$.
+2. Cauchy-Schwarz : $r^2=\big(\sum_{j\ge2}\eta_j\big)^2\le(M-1)\sum_{j\ge2}\eta_j^2$.
+3. $1-(1-r)^2-\frac{r^2}{M-1}=2r-\frac M{M-1}r^2$. On prend l'espérance, avec $E\,r^2\ge R^{\star2}$.
+
+Pour $M=2$, on retrouve le théorème. Pour dix chiffres, la borne est presque $2R^\star$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bord5}
+## Au bord
+
+$X_1,\dots,X_n$ sont uniformes sur $[0,1]$, et $Y=X$, sans bruit. On prédit en $x=0$ avec $k$ voisins.
+
+1. Que vaut la $i$-ème plus petite valeur, en moyenne ?
+2. En déduire l'espérance de la prédiction.
+3. Calculer pour $n=99$ et $k=9$. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac i{n+1}$ (*Probabilités*, statistiques d'ordre).
+2. $\frac1k\sum_{i\le k}\frac i{n+1}=\frac{k+1}{2(n+1)}$.
+3. $0{,}05$ au lieu de 0 : au bord, tous les voisins sont du même côté. On peut ajuster une petite droite sur les voisins, au lieu d'une moyenne.
+
+Au milieu, les erreurs des deux côtés se compensent. Au bord, jamais.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-correlation5}
+## Distance et corrélation
+
+Deux séries $x$ et $z$ de longueur $T$ sont réduites : moyenne 0, variance 1 (en divisant par $T$).
+
+1. Montrer que $\lVert x-z\rVert^2=2T(1-\rho)$, où $\rho$ est leur corrélation.
+2. Quelle distance donne $\rho=1$ ? $\rho=-1$ ?
+3. Quand vaut-il mieux ne **pas** réduire les séries ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\lVert x\rVert^2+\lVert z\rVert^2-2x^\top z=T+T-2T\rho$.
+2. $0$, et $2\sqrt T$.
+3. Quand le niveau compte : deux pays dont le PIB a la même forme n'ont pas la même richesse.
+
+Chercher les séries les plus proches, ou les plus corrélées, c'est la même chose après réduction.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxsigma5}
+## Le prix du voisin unique
+
+$Y=m(X)+\varepsilon$, avec un bruit de variance $\sigma^2$. Le voisin est infiniment proche.
+
+1. Quelle est l'erreur quadratique de la règle à un voisin sur un nouveau cas ?
+2. Et avec $k$ voisins, tous infiniment proches ?
+3. Avec quel $k$ perd-on moins de 5 % sur le minimum ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $E(\varepsilon-\varepsilon')^2=2\sigma^2$, le double du minimum $\sigma^2$.
+2. $\sigma^2\big(1+\frac1k\big)$.
+3. $k\ge20$.
+
+C'est la version « nombre » du théorème de Cover et Hart : un voisin, deux fois l'erreur.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La méthode des voisins ne change pas si l'on passe des mètres aux centimètres.
+2. Avec $k=1$, l'erreur d'apprentissage est nulle si aucun cas n'est en double.
+3. Avec $k=n$, la prédiction ne dépend plus de $x$.
+4. Un voisin fait à la limite au plus deux fois l'erreur minimale.
+5. Augmenter $k$ augmente la variance.
+6. En grande dimension, le plus proche voisin est très proche.
+7. Les plus proches voisins peuvent prédire un prix jamais vu, plus haut que tous les autres.
+8. Ajouter une variable inutile peut dégrader la prédiction.
+
+**Corrigé.** 1. Faux, si une seule variable change d'unité. 2. Vrai : chacun est son propre voisin. 3. Vrai : c'est la moyenne. 4. Vrai. 5. Faux : elle vaut $\sigma^2/k$. 6. Faux : il est presque aussi loin que les autres. 7. Faux : une moyenne ne dépasse pas le maximum. 8. Vrai : elle éloigne les vrais voisins.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On connaît quatre points : $A(0,0)$, $B(1,0)$, $C(0,2)$, $D(3,3)$, avec $y=2,\ 4,\ 6,\ 12$.
+
+1. Prédire en $(1\,;1{,}2)$ avec $k=1$, 2 et 3. (6 points)
+2. La seconde variable est maintenant comptée en dixièmes : on la multiplie par 10. Refaire le calcul. (6 points)
+3. Calculer l'erreur quadratique moyenne en enlevant chaque point à son tour, avec $k=1$ et les unités de départ. (8 points)
+
+**Corrigé.** 1. Carrés des distances : $A$ $2{,}44$ ; $B$ $1{,}44$ ; $C$ $1{,}64$ ; $D$ $7{,}24$. Réponses : 4 ; 5 ; 4. 2. $A$ 145 ; $B$ 144 ; $C$ 65 ; $D$ 328. Réponses : 6 ; 5 ; 4. La première a changé. 3. $A$ copie $B$, $B$ copie $A$, $C$ copie $A$, $D$ copie $C$. Erreurs : 2 ; 2 ; 4 ; 6. Moyenne des carrés : $\frac{4+4+16+36}4=15$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** $Y=m(X)+\varepsilon$, avec $m$ $L$-lipschitzienne. On prédit en $x$ par la moyenne de $k$ voisins, tous à une distance au plus $h$.
+
+1. Montrer que l'erreur quadratique est au plus $\frac{\sigma^2}k+L^2h^2$. (4 points)
+2. On admet $h^2=\big(\frac kn\big)^{2/d}$. Trouver l'ordre de grandeur du meilleur $k$ et de l'erreur. (4 points)
+
+**Exercice 2 (6 points).** $\eta(X)$ est uniforme sur $[0,1]$.
+
+1. Calculer $R^\star$. (2 points)
+2. Calculer $R_1$, et vérifier la borne. (4 points)
+
+**Exercice 3 (6 points).** Une banque a 500 clients et 40 variables, dont beaucoup sans intérêt. Elle propose les 5 plus proches voisins.
+
+1. Quels sont les deux dangers ? (3 points)
+2. Proposer une démarche. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* 1. Variance $\frac{\sigma^2}k$ ; biais au plus $Lh$. 2. On égalise $\frac1k$ et $\big(\frac kn\big)^{2/d}$ : $k\sim n^{2/(d+2)}$, erreur $\sim n^{-2/(d+2)}$.
+
+*Exercice 2.* 1. $E\min(\eta,1-\eta)=\frac14$. 2. $2\big(\frac12-\frac13\big)=\frac13$. La borne vaut $2\times\frac14\times\frac34=0{,}375$ : elle tient.
+
+*Exercice 3.* 1. Les unités, et les variables inutiles qui éloignent les vrais voisins. 2. Réduire les variables à la même échelle, dans chaque pli ; en choisir peu, dans chaque pli aussi ; choisir $k$ en croisant ; comparer à un modèle logit freiné.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : chercher un jumeau dans le passé {.unnumbered}
+
+En 1969, Edward Lorenz cherche dans cinq ans de cartes du ciel deux jours presque identiques. Si le passé s'est déjà produit, il suffit de lire la suite. Il en trouve beaucoup de médiocres, et **aucun** vraiment bon [@lorenz1969].
+
+Essayons avec une série plus simple : le nombre annuel de taches du Soleil, de 1700 à 1988. Pour prédire l'année $t$, on regarde les $m$ dernières années. On cherche dans le passé les $k$ périodes de $m$ années les plus proches, et l'on répond la moyenne de ce qui a suivi. On travaille sur la racine carrée du nombre de taches. On prédit chaque année de 1900 à 1988, avec le seul passé.
+
+1. Quelle est l'erreur de la règle « comme l'an dernier » ?
+2. Comparer $m=1$ et $m=5$. Pourquoi une seule année ne suffit-elle pas ?
+3. Pour $m=5$, comment l'erreur change-t-elle avec $k$ ? Pourquoi peu de voisins ?
+4. Pourquoi $m=12$ fait-il moins bien que $m=5$ ?
+5. Comparer à une autorégression (*Séries temporelles I*). Qui gagne ?
+6. L'année 1957 est la plus forte de la série. Que répondent les voisins ? Pourquoi ne pouvaient-ils pas trouver ?
+7. On a regardé vingt-cinq couples $(m,k)$ sur les mêmes années. Que faire pour annoncer une erreur honnête ?
+
+**Corrigé.**
+
+1. $28{,}9$ taches.
+2. Avec $m=1$, on ne fait pas mieux que l'an dernier. Le nombre 50 peut être sur la montée ou sur la descente : il faut le passé récent pour le savoir. Avec $m=5$, on descend vers 19.
+3. Elle monte : $18{,}7$ pour $k=1$, $27{,}7$ pour $k=20$. Le cycle dure environ onze ans. En 200 ans, on n'a vu qu'une vingtaine de fois la même phase. Le vingtième voisin n'est déjà plus un jumeau.
+4. On cherche en dimension 12, avec 200 points. C'est la malédiction : personne n'est proche.
+5. L'autorégression gagne : $16{,}1$ avec neuf années. Elle résume tout le passé par dix coefficients. Sa forme droite convient assez bien à cette série.
+6. Les voisins disent 143, l'autorégression 207, et le Soleil 190. Avant 1957, le record était 154. Une moyenne du passé ne peut pas dépasser le passé. C'est le même mur que pour la villa de 900 m².
+7. Choisir $(m,k)$ sur une première période, puis juger sur la suivante, avec une origine mobile (chapitre 3). L'erreur de $18{,}7$ est le meilleur de vingt-cinq essais : elle est un peu flatteuse. Celle de l'autorégression aussi, qui est la meilleure de cinq.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/taches.csv"); s <- sqrt(d$taches); fin <- nrow(d)
+debut <- which(d$annee == 1900)
+jumeaux <- function(t, m, k) {                    # n'utilise que le passe de t
+  W <- embed(s[1:(t - 1)], m + 1)                 # colonne 1 : la suite ; puis le passe
+  ecart <- colSums((t(W[, -1, drop = FALSE]) - s[(t - 1):(t - m)])^2)
+  mean(W[order(ecart)[1:k], 1])^2 }
+auto <- function(t, m) { W <- embed(s[1:(t - 1)], m + 1)
+  sum(qr.coef(qr(cbind(1, W[, -1])), W[, 1]) * c(1, s[(t - 1):(t - m)]))^2 }
+rmse <- function(f) sqrt(mean((sapply(debut:fin, f) - d$taches[debut:fin])^2))
+print(round(c(an_dernier = rmse(function(t) d$taches[t - 1])), 1))
+ks <- c(1, 3, 5, 10, 20); ms <- c(1, 3, 5, 9, 12)
+r <- t(sapply(ms, function(m) c(sapply(ks, function(k)
+  rmse(function(t) jumeaux(t, m, k))), rmse(function(t) auto(t, m)))))
+dimnames(r) <- list(paste0("m=", ms), c(paste0("k=", ks), "autoreg"))
+print(round(r, 1))
+t <- which(d$annee == 1957)
+print(round(c(vrai = d$taches[t], record_avant = max(d$taches[1:(t - 1)]),
+              jumeaux = jumeaux(t, 5, 3), autoreg = auto(t, 9))))
+#> an_dernier
+#>       28.9
+#>       k=1  k=3  k=5 k=10 k=20 autoreg
+#> m=1  34.6 29.0 28.6 29.8 30.4    28.2
+#> m=3  23.4 19.4 20.5 22.5 26.1    19.1
+#> m=5  18.7 19.6 20.4 21.7 27.7    19.2
+#> m=9  26.0 20.4 22.3 24.6 27.0    16.1
+#> m=12 22.8 23.0 24.0 25.4 26.5    16.4
+#>         vrai record_avant      jumeaux      autoreg
+#>          190          154          143          207
+```
