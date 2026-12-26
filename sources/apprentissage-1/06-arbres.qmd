@@ -1,0 +1,2004 @@
+# Arbres et forêts aléatoires {#sec-arbres6}
+
+Un malade arrive avec un infarctus. Va-t-il survivre trente jours ? À San Diego, on a suivi 215 malades, avec 19 mesures chacun [@ams2014]. Le médecin n'a pas le temps de résoudre une équation. Il lui faut **quelques questions**, dans l'ordre.
+
+En 1984, quatre statisticiens lui en donnent trois [@breiman1984].
+
+::: {#fig-infarctus6}
+```{=latex}
+\begin{tikzpicture}[q/.style={draw=encre,line width=.7pt,fill=white,align=center,rounded corners=2pt,minimum height=11mm,font=\small,inner sep=5pt},m/.style={q,fill=peche},v/.style={q,fill=bleu!10},e/.style={font=\footnotesize,fill=white,inner sep=1.5pt},>={Stealth}]
+\node[q](a) at (0,0){tension minimale au-dessus de 91 ?\\215 malades, 37 morts};
+\node[m](b) at (-5,-2.1){\textbf{danger}\\20 malades, 14 morts};
+\node[q](c) at (2.6,-2.1){âge au-dessus de 62,5 ans ?\\195 malades, 23 morts};
+\node[v](d) at (-1.6,-4.2){\textbf{pas de danger}\\104 malades, 2 morts};
+\node[q](f) at (5,-4.2){pouls trop rapide ?\\91 malades, 21 morts};
+\node[v](g) at (2.2,-6.3){\textbf{pas de danger}\\63 malades, 7 morts};
+\node[m](h) at (6.8,-6.3){\textbf{danger}\\28 malades, 14 morts};
+\draw[->](a)--node[e]{non}(b);\draw[->](a)--node[e]{oui}(c);\draw[->](c)--node[e]{non}(d);\draw[->](c)--node[e]{oui}(f);\draw[->](f)--node[e]{non}(g);\draw[->](f)--node[e]{oui}(h);
+\end{tikzpicture}
+```
+
+L'arbre des infarctus, d'après l'ouvrage de 1984. On part du haut, et l'on suit les réponses. (La tension est en millimètres de mercure.)
+:::
+
+Trois questions, sur 19 mesures. L'âge ne compte que si la tension est bonne. Le pouls ne compte que pour les plus âgés. Une régression aurait du mal à le dire. Dans la dernière case, 14 malades sur 28 sont morts, et l'on répond « danger » : oublier un mourant coûte plus cher que surveiller un malade pour rien. C'est le chapitre 1.
+
+Personne n'a choisi ces questions : l'ordinateur les a **trouvées**. Ce chapitre explique comment. Puis il montre le défaut de l'arbre : changez quelques malades, et l'arbre change. Le remède est inattendu. On garde le défaut, et l'on fait voter cent arbres.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Couper}\\la meilleure question};
+\node[b](s) at (0,0){\textbf{S'arrêter}\\grand ou petit arbre};
+\node[b](r) at (5,0){\textbf{Trembler}\\l'arbre est instable};
+\node[b](m) at (5,-2.2){\textbf{Voter}\\la moyenne des arbres};
+\node[b](p) at (0,-2.2){\textbf{Se distinguer}\\des arbres différents};
+\node[b](t) at (-5,-2.2){\textbf{La limite}\\le passé est un plafond};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une question à un arbre, et d'un arbre à une forêt.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="de la question à la forêt"}
+**1963.** James Morgan et John Sonquist, à l'université du Michigan, découpent une population question par question [@morgan1963].
+
+**1984.** Leo Breiman, Jerome Friedman, Richard Olshen et Charles Stone publient *CART* [@breiman1984].
+
+**1995.** Tin Kam Ho fait voter des arbres qui ne voient pas les mêmes variables, pour lire des chiffres manuscrits [@ho1995].
+
+**1996.** Breiman fait voter des arbres nourris de tirages différents : le *bagging* [@breiman1996].
+
+**2001.** Il réunit les deux idées : la forêt aléatoire [@breiman2001rf].
+
+**2015.** Erwan Scornet, Gérard Biau et Jean-Philippe Vert démontrent que la forêt de Breiman trouve la bonne réponse, dans des modèles additifs [@scornet2015].
+:::
+
+```{=latex}
+\begin{portrait}{il quitte l'université pour les vrais problèmes}{LB}{\textbf{Leo Breiman}\\1928--2005\\[3pt]New York, Los Angeles,\\Berkeley}\tcblower
+```
+
+Son père est tailleur, sa mère tient la maison. Il devient spécialiste des probabilités, et obtient un poste à vie à l'université de Los Angeles. Pendant un congé, il part au Liberia compter les écoliers : vingt équipes vont à pied, de village en village. Puis il démissionne. Il ne veut plus d'abstraction [@inmemoriambreiman].
+
+Il devient consultant pendant de longues années : trafic routier, pollution, prévision. Les données sont sales et les questions urgentes. C'est là qu'il apprend à préférer ce qui **prédit** à ce qui est élégant. Il revient à l'université en 1980, à Berkeley. Il prend sa retraite en 1993, et publie les forêts aléatoires à 73 ans.
+
+**Dans ce chapitre.** Son arbre, section [-@sec-couper6]. Sa forêt, section [-@sec-distinguer6].
+
+```{=latex}
+\end{portrait}
+```
+
+## Couper {#sec-couper6}
+
+::: {#def-arbre6}
+## Arbre de décision
+
+Un **arbre** pose une question à la fois, de la forme « $x_j\le s$ ? ». Chaque cas descend jusqu'à une **feuille**. On y répond la moyenne des $y$ des cas connus de cette feuille, ou la classe la plus fréquente.
+:::
+
+Quelle question poser ? Celle qui rend les deux groupes les plus **purs**. Pour un nombre, un groupe est pur si ses $y$ se ressemblent : on mesure la variance. Pour deux classes, on mesure l'**indice de Gini** $g=2p(1-p)$, où $p$ est la part de la classe 1. C'est la probabilité que deux cas tirés dans le groupe aient des réponses différentes.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-gain6}
+## Ce que rapporte une question
+
+On coupe $n$ cas en deux groupes, de tailles $n_G$ et $n_D$, de moyennes $\bar y_G$ et $\bar y_D$. La somme des carrés autour des moyennes baisse exactement de
+$$\frac{n_Gn_D}n\,(\bar y_G-\bar y_D)^2.$$
+Pour deux classes, l'indice de Gini moyen baisse de $2\,\dfrac{n_Gn_D}{n^2}\,(p_G-p_D)^2$. Une question ne fait donc **jamais** monter l'impureté.
+:::
+
+::: {.proof}
+La somme des carrés autour de $\bar y$ se partage en deux : à l'intérieur des groupes, et entre eux. La partie « entre » vaut $n_G(\bar y_G-\bar y)^2+n_D(\bar y_D-\bar y)^2$. Avec $\bar y=\frac{n_G\bar y_G+n_D\bar y_D}n$, on a $\bar y_G-\bar y=\frac{n_D}n(\bar y_G-\bar y_D)$ et $\bar y_D-\bar y=\frac{n_G}n(\bar y_D-\bar y_G)$. La somme vaut $\frac{n_Gn_D^2+n_Dn_G^2}{n^2}(\bar y_G-\bar y_D)^2$, d'où le résultat.
+
+Pour deux classes, on code $y=0$ ou 1. La variance d'un groupe est $p(1-p)$, la moitié de son indice de Gini. On divise par $n$ et l'on multiplie par 2.
+:::
+
+*À la main.* Le *Titanic* portait 2 201 personnes, et 711 ont survécu [@dawson1995]. Une question sur le sexe ou une question sur la classe ?
+
+| Question | Groupe 1 | Survie | Groupe 2 | Survie | Baisse de Gini |
+|:--|--:|--:|--:|--:|--:|
+| une femme ? | 470 | 73 % | 1 731 | 21 % | **0,091** |
+| en première classe ? | 325 | 62 % | 1 876 | 27 % | 0,032 |
+| un enfant ? | 109 | 52 % | 2 092 | 31 % | 0,004 |
+
+Pour la première ligne : $2\times\frac{470\times1\,731}{2\,201^2}\times(0{,}732-0{,}212)^2=0{,}091$. Le sexe gagne. On recommence dans chaque groupe. Parmi les femmes, la meilleure question est la troisième classe : 46 % de survie, contre 93 % pour les autres.
+
+L'arbre est **glouton**. Il prend la meilleure question tout de suite, sans se demander si une autre, moins bonne aujourd'hui, ouvrirait mieux la suite.
+
+Revenons aux 546 maisons du chapitre 5. Le programme essaie toutes les variables et tous les seuils, avec au moins 30 maisons par groupe. Puis il recommence 200 fois, sur des fichiers retirés au hasard avec remise, et note la première question.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/maisons.csv"); n <- nrow(d)
+coupe <- function(x, y) {                  # la meilleure question sur une variable
+  o <- order(x); x <- x[o]; y <- y[o]; n <- length(y); g <- seq_len(n - 1)
+  G <- cumsum(y)[g] / g; D <- (sum(y) - cumsum(y)[g]) / (n - g)
+  gain <- g * (n - g) / n * (G - D)^2                       # le theoreme
+  gain[x[-1] == x[-n] | g < 30 | n - g < 30] <- 0
+  k <- which.max(gain); c(gain[k], (x[k] + x[k + 1]) / 2) }
+meilleure <- function(d) { r <- sapply(d[-1], coupe, y = d$prix)
+  j <- which.max(r[1, ]); list(v = colnames(r)[j], s = r[2, j]) }
+pousse <- function(d, reste, titre = "tous", marge = "") {
+  cat(sprintf("%s%s : %d maisons, %.0f dollars\n", marge, titre, nrow(d), mean(d$prix)))
+  if (reste > 0) { m <- meilleure(d); marge <- paste0(marge, "   ")
+    pousse(d[d[[m$v]] <= m$s, ], reste - 1, paste(m$v, "<=", m$s), marge)
+    pousse(d[d[[m$v]] > m$s, ], reste - 1, paste(m$v, ">", m$s), marge) } }
+pousse(d, 2)
+set.seed(1984)
+r <- replicate(200, { b <- d[sample(n, replace = TRUE), ]; m <- meilleure(b)
+  c(m$v, m$s, meilleure(b[b[[m$v]] <= m$s, ])$v) })
+print(table(premiere = r[1, ])); print(table(deuxieme = r[3, ]))
+quantile(as.numeric(r[2, r[1, ] == "terrain"]), c(0.1, 0.5, 0.9))
+#> tous : 546 maisons, 68122 dollars
+#>    terrain <= 5954 : 362 maisons, 57639 dollars
+#>       bains <= 1.5 : 294 maisons, 54004 dollars
+#>       bains > 1.5 : 68 maisons, 73356 dollars
+#>    terrain > 5954 : 184 maisons, 88745 dollars
+#>       bains <= 1.5 : 108 maisons, 76894 dollars
+#>       bains > 1.5 : 76 maisons, 105587 dollars
+#> premiere
+#>   bains    clim terrain
+#>      17       2     181
+#> deuxieme
+#>    bains chambres     clim   etages   garage  soussol  terrain
+#>       81        4       16        7        3        1       88
+#>    10%    50%    90%
+#> 4535.0 5930.0 5992.5
+```
+
+L'arbre se lit comme une phrase. Un terrain de plus de 5 954 pieds carrés et deux salles de bains : 105 587 dollars en moyenne.
+
+Puis on secoue le fichier. La première variable reste presque toujours le terrain, mais son seuil va de 4 535 à 5 993 (de 10 % à 90 % des tirages). Pour les petites maisons, la deuxième question est un tirage au sort : le terrain encore 88 fois, les salles de bains 81 fois, et cinq autres variables pour le reste. L'arbre que nous venons de lire est **un** arbre parmi d'autres.
+
+## S'arrêter, ou pas {#sec-arreter6}
+
+Si l'on coupe jusqu'au bout, chaque feuille contient un seul cas. L'erreur d'apprentissage est nulle. On a appris le hasard : c'est un plus proche voisin, avec des cases au lieu de distances. Si l'on s'arrête trop tôt, on rate l'essentiel.
+
+L'idée naturelle est d'arrêter quand une question ne rapporte presque rien. Elle est mauvaise. Prenez quatre groupes égaux, où la réponse est 1 si **une seule** des deux conditions est vraie :
+
+| | $x_2=0$ | $x_2=1$ |
+|:--|:-:|:-:|
+| $x_1=0$ | 0 | 1 |
+| $x_1=1$ | 1 | 0 |
+
+La première question, quelle qu'elle soit, rapporte **zéro**. Deux questions donnent la vérité. Il faut donc laisser pousser l'arbre, puis le **tailler**.
+
+::: {#def-elagage6}
+## Tailler un arbre
+
+Pour un arbre $T$, d'erreur d'apprentissage $R(T)$ et de $|T|$ feuilles, on cherche le sous-arbre qui minimise
+$$R(T)+\alpha\,|T|.$$
+Le nombre $\alpha\ge0$ est le prix d'une feuille. On le choisit par validation croisée.
+:::
+
+C'est le frein du chapitre 4, avec les feuilles à la place des coefficients. Plus simplement, on peut imposer une taille minimale aux feuilles, et la choisir en croisant.
+
+## Un arbre tremble {#sec-trembler6}
+
+Même bien taillé, l'arbre a deux défauts. Il avance par **marches**, alors que le monde monte en pente. Et il est **instable** : si la première question change, tout ce qui est en dessous change.
+
+Les deux ont le même remède : faire la moyenne.
+
+::: {#fig-marches6}
+```{=latex}
+\begin{tikzpicture}
+\fill[gray!45](2.26,0.92)circle(.8pt);
+\fill[gray!45](1.30,0.85)circle(.8pt);
+\fill[gray!45](0.81,1.09)circle(.8pt);
+\fill[gray!45](2.68,1.33)circle(.8pt);
+\fill[gray!45](2.53,1.34)circle(.8pt);
+\fill[gray!45](1.38,1.45)circle(.8pt);
+\fill[gray!45](1.24,1.45)circle(.8pt);
+\fill[gray!45](1.38,1.52)circle(.8pt);
+\fill[gray!45](1.72,1.84)circle(.8pt);
+\fill[gray!45](2.08,1.95)circle(.8pt);
+\fill[gray!45](2.96,1.98)circle(.8pt);
+\fill[gray!45](0.78,0.67)circle(.8pt);
+\fill[gray!45](0.10,0.59)circle(.8pt);
+\fill[gray!45](0.72,0.79)circle(.8pt);
+\fill[gray!45](1.09,0.81)circle(.8pt);
+\fill[gray!45](0.88,0.83)circle(.8pt);
+\fill[gray!45](0.94,0.89)circle(.8pt);
+\fill[gray!45](1.92,0.90)circle(.8pt);
+\fill[gray!45](1.01,0.99)circle(.8pt);
+\fill[gray!45](1.29,0.99)circle(.8pt);
+\fill[gray!45](1.71,1.07)circle(.8pt);
+\fill[gray!45](1.57,1.45)circle(.8pt);
+\fill[gray!45](1.30,0.83)circle(.8pt);
+\fill[gray!45](1.27,0.84)circle(.8pt);
+\fill[gray!45](1.80,0.92)circle(.8pt);
+\fill[gray!45](0.78,0.93)circle(.8pt);
+\fill[gray!45](1.20,0.96)circle(.8pt);
+\fill[gray!45](1.80,0.97)circle(.8pt);
+\fill[gray!45](0.78,0.98)circle(.8pt);
+\fill[gray!45](1.56,0.99)circle(.8pt);
+\fill[gray!45](1.04,0.99)circle(.8pt);
+\fill[gray!45](1.04,1.06)circle(.8pt);
+\fill[gray!45](1.30,1.08)circle(.8pt);
+\fill[gray!45](1.56,1.13)circle(.8pt);
+\fill[gray!45](2.53,1.34)circle(.8pt);
+\fill[gray!45](1.56,1.34)circle(.8pt);
+\fill[gray!45](1.32,1.36)circle(.8pt);
+\fill[gray!45](1.91,1.47)circle(.8pt);
+\fill[gray!45](2.03,1.80)circle(.8pt);
+\fill[gray!45](0.86,1.20)circle(.8pt);
+\fill[gray!45](1.17,1.46)circle(.8pt);
+\fill[gray!45](1.57,1.54)circle(.8pt);
+\fill[gray!45](1.63,1.80)circle(.8pt);
+\fill[gray!45](3.68,2.02)circle(.8pt);
+\fill[gray!45](0.26,0.84)circle(.8pt);
+\fill[gray!45](0.34,0.97)circle(.8pt);
+\fill[gray!45](0.80,0.90)circle(.8pt);
+\fill[gray!45](0.83,0.95)circle(.8pt);
+\fill[gray!45](1.80,1.06)circle(.8pt);
+\fill[gray!45](0.96,1.21)circle(.8pt);
+\fill[gray!45](1.98,1.21)circle(.8pt);
+\fill[gray!45](1.35,1.25)circle(.8pt);
+\fill[gray!45](3.99,1.50)circle(.8pt);
+\fill[gray!45](1.32,2.09)circle(.8pt);
+\fill[gray!45](1.11,0.84)circle(.8pt);
+\fill[gray!45](1.10,0.55)circle(.8pt);
+\fill[gray!45](0.47,0.56)circle(.8pt);
+\fill[gray!45](3.00,1.23)circle(.8pt);
+\fill[gray!45](1.51,0.78)circle(.8pt);
+\fill[gray!45](0.47,0.66)circle(.8pt);
+\fill[gray!45](1.36,1.06)circle(.8pt);
+\fill[gray!45](1.69,1.06)circle(.8pt);
+\fill[gray!45](1.45,1.14)circle(.8pt);
+\fill[gray!45](1.73,1.19)circle(.8pt);
+\fill[gray!45](2.08,1.23)circle(.8pt);
+\fill[gray!45](2.08,1.32)circle(.8pt);
+\fill[gray!45](1.84,1.32)circle(.8pt);
+\fill[gray!45](2.34,1.47)circle(.8pt);
+\fill[gray!45](0.52,1.03)circle(.8pt);
+\fill[gray!45](1.35,1.54)circle(.8pt);
+\fill[gray!45](1.35,0.99)circle(.8pt);
+\fill[gray!45](0.86,1.12)circle(.8pt);
+\fill[gray!45](0.17,0.71)circle(.8pt);
+\fill[gray!45](0.51,0.75)circle(.8pt);
+\fill[gray!45](0.89,0.77)circle(.8pt);
+\fill[gray!45](0.87,0.79)circle(.8pt);
+\fill[gray!45](0.08,0.99)circle(.8pt);
+\fill[gray!45](0.87,1.03)circle(.8pt);
+\fill[gray!45](0.87,1.21)circle(.8pt);
+\fill[gray!45](2.53,1.41)circle(.8pt);
+\fill[gray!45](1.42,1.10)circle(.8pt);
+\fill[gray!45](0.90,0.77)circle(.8pt);
+\fill[gray!45](1.12,1.10)circle(.8pt);
+\fill[gray!45](0.90,0.95)circle(.8pt);
+\fill[gray!45](1.19,1.22)circle(.8pt);
+\fill[gray!45](2.59,1.25)circle(.8pt);
+\fill[gray!45](2.26,1.32)circle(.8pt);
+\fill[gray!45](0.86,1.72)circle(.8pt);
+\fill[gray!45](0.78,0.77)circle(.8pt);
+\fill[gray!45](0.83,0.97)circle(.8pt);
+\fill[gray!45](2.37,1.03)circle(.8pt);
+\fill[gray!45](2.29,1.28)circle(.8pt);
+\fill[gray!45](3.08,3.59)circle(.8pt);
+\fill[gray!45](3.64,2.82)circle(.8pt);
+\fill[gray!45](3.41,2.72)circle(.8pt);
+\fill[gray!45](2.76,0.86)circle(.8pt);
+\fill[gray!45](3.51,1.19)circle(.8pt);
+\fill[gray!45](3.51,1.32)circle(.8pt);
+\fill[gray!45](1.04,0.77)circle(.8pt);
+\fill[gray!45](0.69,0.95)circle(.8pt);
+\fill[gray!45](1.56,1.25)circle(.8pt);
+\fill[gray!45](0.94,1.74)circle(.8pt);
+\fill[gray!45](1.47,2.75)circle(.8pt);
+\fill[gray!45](1.04,2.90)circle(.8pt);
+\fill[gray!45](1.82,1.28)circle(.8pt);
+\fill[gray!45](1.61,0.95)circle(.8pt);
+\fill[gray!45](1.15,1.06)circle(.8pt);
+\fill[gray!45](1.13,1.29)circle(.8pt);
+\fill[gray!45](0.78,1.61)circle(.8pt);
+\fill[gray!45](1.17,1.40)circle(.8pt);
+\fill[gray!45](1.86,0.95)circle(.8pt);
+\fill[gray!45](1.56,1.02)circle(.8pt);
+\fill[gray!45](1.82,2.02)circle(.8pt);
+\fill[gray!45](1.44,1.65)circle(.8pt);
+\fill[gray!45](2.62,1.65)circle(.8pt);
+\fill[gray!45](1.14,1.87)circle(.8pt);
+\fill[gray!45](1.18,2.05)circle(.8pt);
+\fill[gray!45](1.30,2.08)circle(.8pt);
+\fill[gray!45](1.46,2.34)circle(.8pt);
+\fill[gray!45](2.78,2.55)circle(.8pt);
+\fill[gray!45](1.51,1.35)circle(.8pt);
+\fill[gray!45](4.68,1.76)circle(.8pt);
+\fill[gray!45](1.51,0.81)circle(.8pt);
+\fill[gray!45](1.74,1.31)circle(.8pt);
+\fill[gray!45](1.36,1.54)circle(.8pt);
+\fill[gray!45](1.44,2.09)circle(.8pt);
+\fill[gray!45](2.32,2.57)circle(.8pt);
+\fill[gray!45](3.80,2.69)circle(.8pt);
+\fill[gray!45](1.59,2.72)circle(.8pt);
+\fill[gray!45](1.61,2.79)circle(.8pt);
+\fill[gray!45](1.74,0.77)circle(.8pt);
+\fill[gray!45](1.22,0.98)circle(.8pt);
+\fill[gray!45](1.77,1.10)circle(.8pt);
+\fill[gray!45](1.22,1.11)circle(.8pt);
+\fill[gray!45](1.18,1.43)circle(.8pt);
+\fill[gray!45](2.34,1.98)circle(.8pt);
+\fill[gray!45](1.49,1.01)circle(.8pt);
+\fill[gray!45](3.22,0.77)circle(.8pt);
+\fill[gray!45](0.77,0.58)circle(.8pt);
+\fill[gray!45](1.17,0.95)circle(.8pt);
+\fill[gray!45](0.78,1.23)circle(.8pt);
+\fill[gray!45](0.60,0.88)circle(.8pt);
+\fill[gray!45](1.56,1.12)circle(.8pt);
+\fill[gray!45](1.56,1.12)circle(.8pt);
+\fill[gray!45](1.56,1.26)circle(.8pt);
+\fill[gray!45](1.56,0.97)circle(.8pt);
+\fill[gray!45](0.35,1.34)circle(.8pt);
+\fill[gray!45](1.56,1.36)circle(.8pt);
+\fill[gray!45](1.72,1.76)circle(.8pt);
+\fill[gray!45](1.61,1.10)circle(.8pt);
+\fill[gray!45](1.01,1.32)circle(.8pt);
+\fill[gray!45](0.78,0.78)circle(.8pt);
+\fill[gray!45](1.09,0.81)circle(.8pt);
+\fill[gray!45](1.09,0.92)circle(.8pt);
+\fill[gray!45](1.17,1.06)circle(.8pt);
+\fill[gray!45](0.58,1.32)circle(.8pt);
+\fill[gray!45](0.76,1.32)circle(.8pt);
+\fill[gray!45](0.65,1.32)circle(.8pt);
+\fill[gray!45](0.21,1.36)circle(.8pt);
+\fill[gray!45](1.28,1.39)circle(.8pt);
+\fill[gray!45](0.86,1.41)circle(.8pt);
+\fill[gray!45](2.34,2.86)circle(.8pt);
+\fill[gray!45](0.73,0.55)circle(.8pt);
+\fill[gray!45](0.33,1.10)circle(.8pt);
+\fill[gray!45](0.84,1.16)circle(.8pt);
+\fill[gray!45](1.34,1.36)circle(.8pt);
+\fill[gray!45](0.99,1.62)circle(.8pt);
+\fill[gray!45](0.68,0.84)circle(.8pt);
+\fill[gray!45](0.62,1.01)circle(.8pt);
+\fill[gray!45](0.83,1.06)circle(.8pt);
+\fill[gray!45](1.11,1.16)circle(.8pt);
+\fill[gray!45](0.23,0.70)circle(.8pt);
+\fill[gray!45](0.48,0.84)circle(.8pt);
+\fill[gray!45](1.47,1.01)circle(.8pt);
+\fill[gray!45](0.80,1.10)circle(.8pt);
+\fill[gray!45](1.11,1.26)circle(.8pt);
+\fill[gray!45](2.03,1.54)circle(.8pt);
+\fill[gray!45](1.00,1.54)circle(.8pt);
+\fill[gray!45](0.87,1.64)circle(.8pt);
+\fill[gray!45](1.12,0.92)circle(.8pt);
+\fill[gray!45](1.51,1.32)circle(.8pt);
+\fill[gray!45](1.29,1.10)circle(.8pt);
+\fill[gray!45](1.48,1.28)circle(.8pt);
+\fill[gray!45](1.05,1.41)circle(.8pt);
+\fill[gray!45](1.00,0.62)circle(.8pt);
+\fill[gray!45](1.00,1.19)circle(.8pt);
+\fill[gray!45](2.08,0.98)circle(.8pt);
+\fill[gray!45](1.03,1.03)circle(.8pt);
+\fill[gray!45](3.08,1.10)circle(.8pt);
+\fill[gray!45](1.02,1.26)circle(.8pt);
+\fill[gray!45](1.11,1.47)circle(.8pt);
+\fill[gray!45](1.11,1.16)circle(.8pt);
+\fill[gray!45](1.03,0.92)circle(.8pt);
+\fill[gray!45](1.02,1.26)circle(.8pt);
+\fill[gray!45](0.87,0.73)circle(.8pt);
+\fill[gray!45](1.11,0.76)circle(.8pt);
+\fill[gray!45](1.28,0.88)circle(.8pt);
+\fill[gray!45](1.48,0.89)circle(.8pt);
+\fill[gray!45](1.26,1.02)circle(.8pt);
+\fill[gray!45](1.08,1.14)circle(.8pt);
+\fill[gray!45](1.09,1.17)circle(.8pt);
+\fill[gray!45](0.53,1.19)circle(.8pt);
+\fill[gray!45](1.03,1.10)circle(.8pt);
+\fill[gray!45](0.87,1.22)circle(.8pt);
+\fill[gray!45](0.93,1.23)circle(.8pt);
+\fill[gray!45](1.30,1.32)circle(.8pt);
+\fill[gray!45](0.43,1.32)circle(.8pt);
+\fill[gray!45](1.48,1.53)circle(.8pt);
+\fill[gray!45](1.06,1.58)circle(.8pt);
+\fill[gray!45](1.28,2.03)circle(.8pt);
+\fill[gray!45](0.59,0.89)circle(.8pt);
+\fill[gray!45](0.62,0.92)circle(.8pt);
+\fill[gray!45](0.62,1.05)circle(.8pt);
+\fill[gray!45](0.87,1.14)circle(.8pt);
+\fill[gray!45](1.04,1.36)circle(.8pt);
+\fill[gray!45](1.11,0.90)circle(.8pt);
+\fill[gray!45](2.34,3.04)circle(.8pt);
+\fill[gray!45](0.86,0.92)circle(.8pt);
+\fill[gray!45](1.19,1.03)circle(.8pt);
+\fill[gray!45](1.05,1.42)circle(.8pt);
+\fill[gray!45](0.84,1.01)circle(.8pt);
+\fill[gray!45](0.78,1.28)circle(.8pt);
+\fill[gray!45](1.40,1.54)circle(.8pt);
+\fill[gray!45](0.68,1.73)circle(.8pt);
+\fill[gray!45](0.90,1.92)circle(.8pt);
+\fill[gray!45](0.68,1.56)circle(.8pt);
+\fill[gray!45](1.20,1.23)circle(.8pt);
+\fill[gray!45](0.88,1.06)circle(.8pt);
+\fill[gray!45](2.51,1.50)circle(.8pt);
+\fill[gray!45](1.12,1.74)circle(.8pt);
+\fill[gray!45](1.66,1.76)circle(.8pt);
+\fill[gray!45](2.66,1.91)circle(.8pt);
+\fill[gray!45](1.22,0.55)circle(.8pt);
+\fill[gray!45](1.28,0.71)circle(.8pt);
+\fill[gray!45](0.78,0.79)circle(.8pt);
+\fill[gray!45](1.48,0.93)circle(.8pt);
+\fill[gray!45](1.11,0.95)circle(.8pt);
+\fill[gray!45](1.09,1.10)circle(.8pt);
+\fill[gray!45](0.78,0.57)circle(.8pt);
+\fill[gray!45](0.78,0.66)circle(.8pt);
+\fill[gray!45](0.67,0.75)circle(.8pt);
+\fill[gray!45](0.78,1.14)circle(.8pt);
+\fill[gray!45](1.70,1.54)circle(.8pt);
+\fill[gray!45](1.12,0.59)circle(.8pt);
+\fill[gray!45](1.28,0.71)circle(.8pt);
+\fill[gray!45](0.73,0.82)circle(.8pt);
+\fill[gray!45](1.03,0.84)circle(.8pt);
+\fill[gray!45](2.66,0.92)circle(.8pt);
+\fill[gray!45](1.04,0.98)circle(.8pt);
+\fill[gray!45](1.01,0.99)circle(.8pt);
+\fill[gray!45](1.01,1.07)circle(.8pt);
+\fill[gray!45](1.05,1.14)circle(.8pt);
+\fill[gray!45](2.82,1.19)circle(.8pt);
+\fill[gray!45](1.61,1.32)circle(.8pt);
+\fill[gray!45](1.49,1.34)circle(.8pt);
+\fill[gray!45](1.01,1.42)circle(.8pt);
+\fill[gray!45](1.51,1.56)circle(.8pt);
+\fill[gray!45](1.61,1.66)circle(.8pt);
+\fill[gray!45](1.11,0.74)circle(.8pt);
+\fill[gray!45](2.34,0.90)circle(.8pt);
+\fill[gray!45](2.03,0.90)circle(.8pt);
+\fill[gray!45](1.11,1.02)circle(.8pt);
+\fill[gray!45](1.11,1.07)circle(.8pt);
+\fill[gray!45](1.32,1.08)circle(.8pt);
+\fill[gray!45](1.11,1.10)circle(.8pt);
+\fill[gray!45](1.11,1.12)circle(.8pt);
+\fill[gray!45](2.15,1.16)circle(.8pt);
+\fill[gray!45](1.09,1.16)circle(.8pt);
+\fill[gray!45](1.09,1.19)circle(.8pt);
+\fill[gray!45](1.63,1.30)circle(.8pt);
+\fill[gray!45](1.11,1.32)circle(.8pt);
+\fill[gray!45](1.77,1.39)circle(.8pt);
+\fill[gray!45](1.57,1.41)circle(.8pt);
+\fill[gray!45](1.35,1.43)circle(.8pt);
+\fill[gray!45](1.11,1.43)circle(.8pt);
+\fill[gray!45](2.17,1.45)circle(.8pt);
+\fill[gray!45](2.50,1.54)circle(.8pt);
+\fill[gray!45](1.30,1.44)circle(.8pt);
+\fill[gray!45](1.28,1.25)circle(.8pt);
+\fill[gray!45](2.32,1.14)circle(.8pt);
+\fill[gray!45](2.25,1.19)circle(.8pt);
+\fill[gray!45](1.56,1.64)circle(.8pt);
+\fill[gray!45](1.35,1.98)circle(.8pt);
+\fill[gray!45](2.73,0.99)circle(.8pt);
+\fill[gray!45](3.90,0.99)circle(.8pt);
+\fill[gray!45](0.55,1.43)circle(.8pt);
+\fill[gray!45](2.94,1.21)circle(.8pt);
+\fill[gray!45](2.57,1.36)circle(.8pt);
+\fill[gray!45](0.97,0.66)circle(.8pt);
+\fill[gray!45](0.92,0.75)circle(.8pt);
+\fill[gray!45](1.30,0.84)circle(.8pt);
+\fill[gray!45](1.30,0.86)circle(.8pt);
+\fill[gray!45](0.82,0.99)circle(.8pt);
+\fill[gray!45](1.32,1.03)circle(.8pt);
+\fill[gray!45](1.32,1.04)circle(.8pt);
+\fill[gray!45](0.88,1.08)circle(.8pt);
+\fill[gray!45](2.29,1.10)circle(.8pt);
+\fill[gray!45](0.84,1.10)circle(.8pt);
+\fill[gray!45](2.05,1.16)circle(.8pt);
+\fill[gray!45](1.32,1.17)circle(.8pt);
+\fill[gray!45](1.34,1.21)circle(.8pt);
+\fill[gray!45](3.42,1.23)circle(.8pt);
+\fill[gray!45](1.32,1.29)circle(.8pt);
+\fill[gray!45](1.34,1.31)circle(.8pt);
+\fill[gray!45](2.24,1.32)circle(.8pt);
+\fill[gray!45](2.28,1.41)circle(.8pt);
+\fill[gray!45](4.25,1.47)circle(.8pt);
+\fill[gray!45](1.00,1.50)circle(.8pt);
+\fill[gray!45](2.24,1.54)circle(.8pt);
+\fill[gray!45](3.17,1.58)circle(.8pt);
+\fill[gray!45](2.03,1.26)circle(.8pt);
+\fill[gray!45](1.82,1.54)circle(.8pt);
+\fill[gray!45](0.78,1.54)circle(.8pt);
+\fill[gray!45](2.08,1.65)circle(.8pt);
+\fill[gray!45](2.57,1.69)circle(.8pt);
+\fill[gray!45](2.45,1.72)circle(.8pt);
+\fill[gray!45](1.82,1.76)circle(.8pt);
+\fill[gray!45](1.82,1.80)circle(.8pt);
+\fill[gray!45](2.25,1.83)circle(.8pt);
+\fill[gray!45](1.92,1.83)circle(.8pt);
+\fill[gray!45](2.08,1.85)circle(.8pt);
+\fill[gray!45](2.52,1.95)circle(.8pt);
+\fill[gray!45](3.51,2.05)circle(.8pt);
+\fill[gray!45](2.34,2.16)circle(.8pt);
+\fill[gray!45](3.22,2.17)circle(.8pt);
+\fill[gray!45](3.84,2.18)circle(.8pt);
+\fill[gray!45](3.84,2.22)circle(.8pt);
+\fill[gray!45](2.59,2.42)circle(.8pt);
+\fill[gray!45](2.86,2.54)circle(.8pt);
+\fill[gray!45](3.83,2.64)circle(.8pt);
+\fill[gray!45](2.94,2.73)circle(.8pt);
+\fill[gray!45](3.88,3.85)circle(.8pt);
+\fill[gray!45](3.04,1.10)circle(.8pt);
+\fill[gray!45](1.22,1.21)circle(.8pt);
+\fill[gray!45](2.86,1.32)circle(.8pt);
+\fill[gray!45](3.26,1.34)circle(.8pt);
+\fill[gray!45](3.09,2.33)circle(.8pt);
+\fill[gray!45](3.12,3.41)circle(.8pt);
+\fill[gray!45](3.43,3.10)circle(.8pt);
+\fill[gray!45](1.25,1.38)circle(.8pt);
+\fill[gray!45](0.76,1.54)circle(.8pt);
+\fill[gray!45](0.78,1.61)circle(.8pt);
+\fill[gray!45](4.68,1.76)circle(.8pt);
+\fill[gray!45](2.08,1.76)circle(.8pt);
+\fill[gray!45](1.56,1.94)circle(.8pt);
+\fill[gray!45](1.22,1.08)circle(.8pt);
+\fill[gray!45](1.37,1.14)circle(.8pt);
+\fill[gray!45](1.32,1.31)circle(.8pt);
+\fill[gray!45](1.34,1.32)circle(.8pt);
+\fill[gray!45](1.30,1.41)circle(.8pt);
+\fill[gray!45](4.35,1.42)circle(.8pt);
+\fill[gray!45](2.86,1.51)circle(.8pt);
+\fill[gray!45](3.37,1.73)circle(.8pt);
+\fill[gray!45](2.76,1.89)circle(.8pt);
+\fill[gray!45](1.46,1.91)circle(.8pt);
+\fill[gray!45](4.56,1.65)circle(.8pt);
+\fill[gray!45](2.39,1.72)circle(.8pt);
+\fill[gray!45](2.56,2.09)circle(.8pt);
+\fill[gray!45](5.51,2.13)circle(.8pt);
+\fill[gray!45](2.65,2.35)circle(.8pt);
+\fill[gray!45](2.65,2.86)circle(.8pt);
+\fill[gray!45](3.68,3.19)circle(.8pt);
+\fill[gray!45](4.40,3.85)circle(.8pt);
+\fill[gray!45](4.78,1.58)circle(.8pt);
+\fill[gray!45](3.90,2.51)circle(.8pt);
+\fill[gray!45](3.35,2.64)circle(.8pt);
+\fill[gray!45](2.39,1.74)circle(.8pt);
+\fill[gray!45](2.53,1.80)circle(.8pt);
+\fill[gray!45](2.56,1.87)circle(.8pt);
+\fill[gray!45](2.53,2.21)circle(.8pt);
+\fill[gray!45](2.62,2.68)circle(.8pt);
+\fill[gray!45](2.56,2.78)circle(.8pt);
+\fill[gray!45](2.63,2.93)circle(.8pt);
+\fill[gray!45](2.21,3.08)circle(.8pt);
+\fill[gray!45](3.08,4.18)circle(.8pt);
+\fill[gray!45](2.94,1.85)circle(.8pt);
+\fill[gray!45](1.30,2.13)circle(.8pt);
+\fill[gray!45](3.90,2.28)circle(.8pt);
+\fill[gray!45](2.63,2.47)circle(.8pt);
+\fill[gray!45](2.90,1.64)circle(.8pt);
+\fill[gray!45](2.65,1.72)circle(.8pt);
+\fill[gray!45](2.81,1.74)circle(.8pt);
+\fill[gray!45](5.18,1.85)circle(.8pt);
+\fill[gray!45](2.87,1.87)circle(.8pt);
+\fill[gray!45](2.62,1.87)circle(.8pt);
+\fill[gray!45](3.38,1.89)circle(.8pt);
+\fill[gray!45](4.22,1.91)circle(.8pt);
+\fill[gray!45](4.68,2.08)circle(.8pt);
+\fill[gray!45](1.83,2.11)circle(.8pt);
+\fill[gray!45](3.09,2.33)circle(.8pt);
+\fill[gray!45](2.65,1.58)circle(.8pt);
+\fill[gray!45](2.96,1.64)circle(.8pt);
+\fill[gray!45](2.71,1.69)circle(.8pt);
+\fill[gray!45](2.68,1.78)circle(.8pt);
+\fill[gray!45](2.86,1.82)circle(.8pt);
+\fill[gray!45](2.98,1.87)circle(.8pt);
+\fill[gray!45](3.07,2.03)circle(.8pt);
+\fill[gray!45](3.28,1.67)circle(.8pt);
+\fill[gray!45](2.77,1.70)circle(.8pt);
+\fill[gray!45](2.53,1.76)circle(.8pt);
+\fill[gray!45](2.65,1.76)circle(.8pt);
+\fill[gray!45](2.81,1.89)circle(.8pt);
+\fill[gray!45](2.65,1.91)circle(.8pt);
+\fill[gray!45](2.56,1.92)circle(.8pt);
+\fill[gray!45](2.65,1.96)circle(.8pt);
+\fill[gray!45](2.65,1.98)circle(.8pt);
+\fill[gray!45](3.90,1.98)circle(.8pt);
+\fill[gray!45](2.60,2.09)circle(.8pt);
+\fill[gray!45](2.53,2.46)circle(.8pt);
+\fill[gray!45](1.98,0.70)circle(.8pt);
+\fill[gray!45](0.70,1.14)circle(.8pt);
+\fill[gray!45](2.55,1.98)circle(.8pt);
+\fill[gray!45](5.03,2.20)circle(.8pt);
+\fill[gray!45](2.73,2.02)circle(.8pt);
+\fill[gray!45](3.12,3.84)circle(.8pt);
+\fill[gray!45](2.34,2.08)circle(.8pt);
+\fill[gray!45](4.54,1.50)circle(.8pt);
+\fill[gray!45](1.89,1.76)circle(.8pt);
+\fill[gray!45](0.99,1.34)circle(.8pt);
+\fill[gray!45](0.72,1.38)circle(.8pt);
+\fill[gray!45](1.22,1.44)circle(.8pt);
+\fill[gray!45](0.71,1.45)circle(.8pt);
+\fill[gray!45](1.99,1.09)circle(.8pt);
+\fill[gray!45](1.05,1.10)circle(.8pt);
+\fill[gray!45](1.03,1.18)circle(.8pt);
+\fill[gray!45](1.09,1.29)circle(.8pt);
+\fill[gray!45](1.05,1.42)circle(.8pt);
+\fill[gray!45](1.99,1.43)circle(.8pt);
+\fill[gray!45](2.36,1.52)circle(.8pt);
+\fill[gray!45](5.15,1.61)circle(.8pt);
+\fill[gray!45](3.59,1.65)circle(.8pt);
+\fill[gray!45](1.98,1.65)circle(.8pt);
+\fill[gray!45](3.28,2.90)circle(.8pt);
+\fill[gray!45](1.05,1.32)circle(.8pt);
+\fill[gray!45](2.01,1.43)circle(.8pt);
+\fill[gray!45](2.79,1.52)circle(.8pt);
+\fill[gray!45](1.05,1.14)circle(.8pt);
+\fill[gray!45](1.33,1.25)circle(.8pt);
+\fill[gray!45](1.05,1.43)circle(.8pt);
+\fill[gray!45](1.51,1.75)circle(.8pt);
+\fill[gray!45](2.19,1.59)circle(.8pt);
+\fill[gray!45](5.17,2.31)circle(.8pt);
+\fill[gray!45](3.11,2.53)circle(.8pt);
+\fill[gray!45](2.08,2.64)circle(.8pt);
+\fill[gray!45](1.47,1.28)circle(.8pt);
+\fill[gray!45](2.03,1.47)circle(.8pt);
+\fill[gray!45](1.47,1.47)circle(.8pt);
+\fill[gray!45](1.72,1.52)circle(.8pt);
+\fill[gray!45](2.39,1.61)circle(.8pt);
+\fill[gray!45](3.37,1.62)circle(.8pt);
+\fill[gray!45](2.37,1.65)circle(.8pt);
+\fill[gray!45](1.20,1.65)circle(.8pt);
+\fill[gray!45](2.03,1.75)circle(.8pt);
+\fill[gray!45](2.34,2.66)circle(.8pt);
+\fill[gray!45](0.47,0.98)circle(.8pt);
+\fill[gray!45](0.34,1.03)circle(.8pt);
+\fill[gray!45](0.34,1.05)circle(.8pt);
+\fill[gray!45](0.34,1.08)circle(.8pt);
+\fill[gray!45](0.58,1.08)circle(.8pt);
+\fill[gray!45](0.23,1.08)circle(.8pt);
+\fill[gray!45](0.34,1.09)circle(.8pt);
+\fill[gray!45](0.40,1.14)circle(.8pt);
+\fill[gray!45](0.71,1.19)circle(.8pt);
+\fill[gray!45](0.27,1.21)circle(.8pt);
+\fill[gray!45](0.35,1.21)circle(.8pt);
+\fill[gray!45](0.34,1.23)circle(.8pt);
+\fill[gray!45](0.34,1.32)circle(.8pt);
+\fill[gray!45](0.67,1.33)circle(.8pt);
+\fill[gray!45](4.16,1.10)circle(.8pt);
+\fill[gray!45](1.81,1.43)circle(.8pt);
+\fill[gray!45](2.69,2.05)circle(.8pt);
+\fill[gray!45](2.47,1.87)circle(.8pt);
+\fill[gray!45](4.61,1.35)circle(.8pt);
+\fill[gray!45](2.08,1.95)circle(.8pt);
+\fill[gray!45](2.05,1.94)circle(.8pt);
+\fill[gray!45](2.08,1.96)circle(.8pt);
+\fill[gray!45](2.34,1.97)circle(.8pt);
+\fill[gray!45](2.18,2.09)circle(.8pt);
+\fill[gray!45](2.65,2.10)circle(.8pt);
+\fill[gray!45](1.30,1.13)circle(.8pt);
+\fill[gray!45](1.76,1.38)circle(.8pt);
+\fill[gray!45](1.76,2.61)circle(.8pt);
+\fill[gray!45](3.41,0.94)circle(.8pt);
+\fill[gray!45](3.43,0.97)circle(.8pt);
+\fill[gray!45](2.28,1.03)circle(.8pt);
+\fill[gray!45](2.28,1.10)circle(.8pt);
+\fill[gray!45](5.95,1.10)circle(.8pt);
+\fill[gray!45](2.35,1.17)circle(.8pt);
+\fill[gray!45](1.33,1.17)circle(.8pt);
+\fill[gray!45](3.59,1.19)circle(.8pt);
+\fill[gray!45](2.13,1.29)circle(.8pt);
+\fill[gray!45](2.33,1.30)circle(.8pt);
+\fill[gray!45](1.56,1.32)circle(.8pt);
+\fill[gray!45](1.78,1.38)circle(.8pt);
+\fill[gray!45](3.51,1.41)circle(.8pt);
+\fill[gray!45](3.59,1.43)circle(.8pt);
+\fill[gray!45](2.57,1.49)circle(.8pt);
+\fill[gray!45](3.43,1.51)circle(.8pt);
+\fill[gray!45](2.71,1.54)circle(.8pt);
+\fill[gray!45](2.31,1.55)circle(.8pt);
+\fill[gray!45](3.46,1.57)circle(.8pt);
+\fill[gray!45](1.72,1.58)circle(.8pt);
+\fill[gray!45](4.32,1.65)circle(.8pt);
+\fill[gray!45](3.65,1.65)circle(.8pt);
+\fill[gray!45](3.57,1.91)circle(.8pt);
+\fill[gray!45](1.32,1.41)circle(.8pt);
+\fill[gray!45](1.64,1.54)circle(.8pt);
+\fill[gray!45](1.70,1.04)circle(.8pt);
+\fill[gray!45](1.79,1.38)circle(.8pt);
+\fill[gray!45](1.83,1.45)circle(.8pt);
+\fill[gray!45](2.37,1.30)circle(.8pt);
+\fill[gray!45](1.08,1.17)circle(.8pt);
+\fill[gray!45](2.34,2.09)circle(.8pt);
+\fill[gray!45](2.34,2.12)circle(.8pt);
+\fill[gray!45](2.46,2.22)circle(.8pt);
+\fill[gray!45](2.34,2.24)circle(.8pt);
+\fill[gray!45](3.21,2.27)circle(.8pt);
+\fill[gray!45](2.34,2.31)circle(.8pt);
+\fill[gray!45](2.34,2.38)circle(.8pt);
+\fill[gray!45](2.34,2.42)circle(.8pt);
+\fill[gray!45](2.34,2.49)circle(.8pt);
+\fill[gray!45](3.11,2.64)circle(.8pt);
+\fill[gray!45](1.90,2.31)circle(.8pt);
+\fill[gray!45](2.51,2.33)circle(.8pt);
+\fill[gray!45](2.34,2.36)circle(.8pt);
+\fill[gray!45](2.34,2.38)circle(.8pt);
+\fill[gray!45](2.34,2.50)circle(.8pt);
+\fill[gray!45](2.86,2.64)circle(.8pt);
+\fill[gray!45](5.93,1.54)circle(.8pt);
+\fill[gray!45](3.22,1.56)circle(.8pt);
+\fill[gray!45](1.82,1.80)circle(.8pt);
+\fill[gray!45](2.24,1.80)circle(.8pt);
+\fill[gray!45](2.34,1.81)circle(.8pt);
+\fill[gray!45](1.72,1.83)circle(.8pt);
+\fill[gray!45](2.60,1.85)circle(.8pt);
+\fill[gray!45](3.03,1.87)circle(.8pt);
+\fill[gray!45](2.61,1.87)circle(.8pt);
+\fill[gray!45](1.72,2.01)circle(.8pt);
+\fill[gray!45](2.34,2.07)circle(.8pt);
+\fill[gray!45](2.34,2.27)circle(.8pt);
+\fill[gray!45](2.34,2.31)circle(.8pt);
+\fill[gray!45](2.34,2.31)circle(.8pt);
+\draw[bleu,line width=1pt](0.10,1.01)--(0.53,1.01)--(0.53,1.16)--(0.72,1.16)--(0.72,1.02)--(0.85,1.02)--(0.85,1.11)--(0.93,1.11)--(0.93,1.17)--(1.05,1.17)--(1.05,1.31)--(1.09,1.31)--(1.09,1.04)--(1.13,1.04)--(1.13,1.32)--(1.22,1.32)--(1.22,1.10)--(1.31,1.10)--(1.31,1.28)--(1.35,1.28)--(1.35,1.56)--(1.48,1.56)--(1.48,1.26)--(1.58,1.26)--(1.58,1.61)--(1.73,1.61)--(1.73,1.31)--(1.82,1.31)--(1.82,1.49)--(2.08,1.49)--(2.08,1.58)--(2.32,1.58)--(2.32,2.16)--(2.35,2.16)--(2.35,1.66)--(2.53,1.66)--(2.53,1.84)--(2.60,1.84)--(2.60,2.10)--(2.66,2.10)--(2.66,1.62)--(2.85,1.62)--(2.85,1.80)--(3.06,1.80)--(3.06,2.42)--(3.25,2.42)--(3.25,1.73)--(3.62,1.73)--(3.62,2.24)--(4.20,2.24)--(4.20,1.96)--(5.98,1.96);
+\draw[encre](0.00,0)--++(6.1,0);\draw[encre](0.00,0)--++(0,4.3);\node[font=\small]at(3.00,-.4){un arbre};
+\fill[gray!45](9.26,0.92)circle(.8pt);
+\fill[gray!45](8.30,0.85)circle(.8pt);
+\fill[gray!45](7.81,1.09)circle(.8pt);
+\fill[gray!45](9.68,1.33)circle(.8pt);
+\fill[gray!45](9.53,1.34)circle(.8pt);
+\fill[gray!45](8.38,1.45)circle(.8pt);
+\fill[gray!45](8.24,1.45)circle(.8pt);
+\fill[gray!45](8.38,1.52)circle(.8pt);
+\fill[gray!45](8.72,1.84)circle(.8pt);
+\fill[gray!45](9.08,1.95)circle(.8pt);
+\fill[gray!45](9.96,1.98)circle(.8pt);
+\fill[gray!45](7.78,0.67)circle(.8pt);
+\fill[gray!45](7.10,0.59)circle(.8pt);
+\fill[gray!45](7.72,0.79)circle(.8pt);
+\fill[gray!45](8.09,0.81)circle(.8pt);
+\fill[gray!45](7.88,0.83)circle(.8pt);
+\fill[gray!45](7.94,0.89)circle(.8pt);
+\fill[gray!45](8.92,0.90)circle(.8pt);
+\fill[gray!45](8.01,0.99)circle(.8pt);
+\fill[gray!45](8.29,0.99)circle(.8pt);
+\fill[gray!45](8.71,1.07)circle(.8pt);
+\fill[gray!45](8.57,1.45)circle(.8pt);
+\fill[gray!45](8.30,0.83)circle(.8pt);
+\fill[gray!45](8.27,0.84)circle(.8pt);
+\fill[gray!45](8.80,0.92)circle(.8pt);
+\fill[gray!45](7.78,0.93)circle(.8pt);
+\fill[gray!45](8.20,0.96)circle(.8pt);
+\fill[gray!45](8.80,0.97)circle(.8pt);
+\fill[gray!45](7.78,0.98)circle(.8pt);
+\fill[gray!45](8.56,0.99)circle(.8pt);
+\fill[gray!45](8.04,0.99)circle(.8pt);
+\fill[gray!45](8.04,1.06)circle(.8pt);
+\fill[gray!45](8.30,1.08)circle(.8pt);
+\fill[gray!45](8.56,1.13)circle(.8pt);
+\fill[gray!45](9.53,1.34)circle(.8pt);
+\fill[gray!45](8.56,1.34)circle(.8pt);
+\fill[gray!45](8.32,1.36)circle(.8pt);
+\fill[gray!45](8.91,1.47)circle(.8pt);
+\fill[gray!45](9.03,1.80)circle(.8pt);
+\fill[gray!45](7.86,1.20)circle(.8pt);
+\fill[gray!45](8.17,1.46)circle(.8pt);
+\fill[gray!45](8.57,1.54)circle(.8pt);
+\fill[gray!45](8.63,1.80)circle(.8pt);
+\fill[gray!45](10.68,2.02)circle(.8pt);
+\fill[gray!45](7.26,0.84)circle(.8pt);
+\fill[gray!45](7.34,0.97)circle(.8pt);
+\fill[gray!45](7.80,0.90)circle(.8pt);
+\fill[gray!45](7.83,0.95)circle(.8pt);
+\fill[gray!45](8.80,1.06)circle(.8pt);
+\fill[gray!45](7.96,1.21)circle(.8pt);
+\fill[gray!45](8.98,1.21)circle(.8pt);
+\fill[gray!45](8.35,1.25)circle(.8pt);
+\fill[gray!45](10.99,1.50)circle(.8pt);
+\fill[gray!45](8.32,2.09)circle(.8pt);
+\fill[gray!45](8.11,0.84)circle(.8pt);
+\fill[gray!45](8.10,0.55)circle(.8pt);
+\fill[gray!45](7.47,0.56)circle(.8pt);
+\fill[gray!45](10.00,1.23)circle(.8pt);
+\fill[gray!45](8.51,0.78)circle(.8pt);
+\fill[gray!45](7.47,0.66)circle(.8pt);
+\fill[gray!45](8.36,1.06)circle(.8pt);
+\fill[gray!45](8.69,1.06)circle(.8pt);
+\fill[gray!45](8.45,1.14)circle(.8pt);
+\fill[gray!45](8.73,1.19)circle(.8pt);
+\fill[gray!45](9.08,1.23)circle(.8pt);
+\fill[gray!45](9.08,1.32)circle(.8pt);
+\fill[gray!45](8.84,1.32)circle(.8pt);
+\fill[gray!45](9.34,1.47)circle(.8pt);
+\fill[gray!45](7.52,1.03)circle(.8pt);
+\fill[gray!45](8.35,1.54)circle(.8pt);
+\fill[gray!45](8.35,0.99)circle(.8pt);
+\fill[gray!45](7.86,1.12)circle(.8pt);
+\fill[gray!45](7.17,0.71)circle(.8pt);
+\fill[gray!45](7.51,0.75)circle(.8pt);
+\fill[gray!45](7.89,0.77)circle(.8pt);
+\fill[gray!45](7.87,0.79)circle(.8pt);
+\fill[gray!45](7.08,0.99)circle(.8pt);
+\fill[gray!45](7.87,1.03)circle(.8pt);
+\fill[gray!45](7.87,1.21)circle(.8pt);
+\fill[gray!45](9.53,1.41)circle(.8pt);
+\fill[gray!45](8.42,1.10)circle(.8pt);
+\fill[gray!45](7.90,0.77)circle(.8pt);
+\fill[gray!45](8.12,1.10)circle(.8pt);
+\fill[gray!45](7.90,0.95)circle(.8pt);
+\fill[gray!45](8.19,1.22)circle(.8pt);
+\fill[gray!45](9.59,1.25)circle(.8pt);
+\fill[gray!45](9.26,1.32)circle(.8pt);
+\fill[gray!45](7.86,1.72)circle(.8pt);
+\fill[gray!45](7.78,0.77)circle(.8pt);
+\fill[gray!45](7.83,0.97)circle(.8pt);
+\fill[gray!45](9.37,1.03)circle(.8pt);
+\fill[gray!45](9.29,1.28)circle(.8pt);
+\fill[gray!45](10.08,3.59)circle(.8pt);
+\fill[gray!45](10.64,2.82)circle(.8pt);
+\fill[gray!45](10.41,2.72)circle(.8pt);
+\fill[gray!45](9.76,0.86)circle(.8pt);
+\fill[gray!45](10.51,1.19)circle(.8pt);
+\fill[gray!45](10.51,1.32)circle(.8pt);
+\fill[gray!45](8.04,0.77)circle(.8pt);
+\fill[gray!45](7.69,0.95)circle(.8pt);
+\fill[gray!45](8.56,1.25)circle(.8pt);
+\fill[gray!45](7.94,1.74)circle(.8pt);
+\fill[gray!45](8.47,2.75)circle(.8pt);
+\fill[gray!45](8.04,2.90)circle(.8pt);
+\fill[gray!45](8.82,1.28)circle(.8pt);
+\fill[gray!45](8.61,0.95)circle(.8pt);
+\fill[gray!45](8.15,1.06)circle(.8pt);
+\fill[gray!45](8.13,1.29)circle(.8pt);
+\fill[gray!45](7.78,1.61)circle(.8pt);
+\fill[gray!45](8.17,1.40)circle(.8pt);
+\fill[gray!45](8.86,0.95)circle(.8pt);
+\fill[gray!45](8.56,1.02)circle(.8pt);
+\fill[gray!45](8.82,2.02)circle(.8pt);
+\fill[gray!45](8.44,1.65)circle(.8pt);
+\fill[gray!45](9.62,1.65)circle(.8pt);
+\fill[gray!45](8.14,1.87)circle(.8pt);
+\fill[gray!45](8.18,2.05)circle(.8pt);
+\fill[gray!45](8.30,2.08)circle(.8pt);
+\fill[gray!45](8.46,2.34)circle(.8pt);
+\fill[gray!45](9.78,2.55)circle(.8pt);
+\fill[gray!45](8.51,1.35)circle(.8pt);
+\fill[gray!45](11.68,1.76)circle(.8pt);
+\fill[gray!45](8.51,0.81)circle(.8pt);
+\fill[gray!45](8.74,1.31)circle(.8pt);
+\fill[gray!45](8.36,1.54)circle(.8pt);
+\fill[gray!45](8.44,2.09)circle(.8pt);
+\fill[gray!45](9.32,2.57)circle(.8pt);
+\fill[gray!45](10.80,2.69)circle(.8pt);
+\fill[gray!45](8.59,2.72)circle(.8pt);
+\fill[gray!45](8.61,2.79)circle(.8pt);
+\fill[gray!45](8.74,0.77)circle(.8pt);
+\fill[gray!45](8.22,0.98)circle(.8pt);
+\fill[gray!45](8.77,1.10)circle(.8pt);
+\fill[gray!45](8.22,1.11)circle(.8pt);
+\fill[gray!45](8.18,1.43)circle(.8pt);
+\fill[gray!45](9.34,1.98)circle(.8pt);
+\fill[gray!45](8.49,1.01)circle(.8pt);
+\fill[gray!45](10.22,0.77)circle(.8pt);
+\fill[gray!45](7.77,0.58)circle(.8pt);
+\fill[gray!45](8.17,0.95)circle(.8pt);
+\fill[gray!45](7.78,1.23)circle(.8pt);
+\fill[gray!45](7.60,0.88)circle(.8pt);
+\fill[gray!45](8.56,1.12)circle(.8pt);
+\fill[gray!45](8.56,1.12)circle(.8pt);
+\fill[gray!45](8.56,1.26)circle(.8pt);
+\fill[gray!45](8.56,0.97)circle(.8pt);
+\fill[gray!45](7.35,1.34)circle(.8pt);
+\fill[gray!45](8.56,1.36)circle(.8pt);
+\fill[gray!45](8.72,1.76)circle(.8pt);
+\fill[gray!45](8.61,1.10)circle(.8pt);
+\fill[gray!45](8.01,1.32)circle(.8pt);
+\fill[gray!45](7.78,0.78)circle(.8pt);
+\fill[gray!45](8.09,0.81)circle(.8pt);
+\fill[gray!45](8.09,0.92)circle(.8pt);
+\fill[gray!45](8.17,1.06)circle(.8pt);
+\fill[gray!45](7.58,1.32)circle(.8pt);
+\fill[gray!45](7.76,1.32)circle(.8pt);
+\fill[gray!45](7.65,1.32)circle(.8pt);
+\fill[gray!45](7.21,1.36)circle(.8pt);
+\fill[gray!45](8.28,1.39)circle(.8pt);
+\fill[gray!45](7.86,1.41)circle(.8pt);
+\fill[gray!45](9.34,2.86)circle(.8pt);
+\fill[gray!45](7.73,0.55)circle(.8pt);
+\fill[gray!45](7.33,1.10)circle(.8pt);
+\fill[gray!45](7.84,1.16)circle(.8pt);
+\fill[gray!45](8.34,1.36)circle(.8pt);
+\fill[gray!45](7.99,1.62)circle(.8pt);
+\fill[gray!45](7.68,0.84)circle(.8pt);
+\fill[gray!45](7.62,1.01)circle(.8pt);
+\fill[gray!45](7.83,1.06)circle(.8pt);
+\fill[gray!45](8.11,1.16)circle(.8pt);
+\fill[gray!45](7.23,0.70)circle(.8pt);
+\fill[gray!45](7.48,0.84)circle(.8pt);
+\fill[gray!45](8.47,1.01)circle(.8pt);
+\fill[gray!45](7.80,1.10)circle(.8pt);
+\fill[gray!45](8.11,1.26)circle(.8pt);
+\fill[gray!45](9.03,1.54)circle(.8pt);
+\fill[gray!45](8.00,1.54)circle(.8pt);
+\fill[gray!45](7.87,1.64)circle(.8pt);
+\fill[gray!45](8.12,0.92)circle(.8pt);
+\fill[gray!45](8.51,1.32)circle(.8pt);
+\fill[gray!45](8.29,1.10)circle(.8pt);
+\fill[gray!45](8.48,1.28)circle(.8pt);
+\fill[gray!45](8.05,1.41)circle(.8pt);
+\fill[gray!45](8.00,0.62)circle(.8pt);
+\fill[gray!45](8.00,1.19)circle(.8pt);
+\fill[gray!45](9.08,0.98)circle(.8pt);
+\fill[gray!45](8.03,1.03)circle(.8pt);
+\fill[gray!45](10.08,1.10)circle(.8pt);
+\fill[gray!45](8.02,1.26)circle(.8pt);
+\fill[gray!45](8.11,1.47)circle(.8pt);
+\fill[gray!45](8.11,1.16)circle(.8pt);
+\fill[gray!45](8.03,0.92)circle(.8pt);
+\fill[gray!45](8.02,1.26)circle(.8pt);
+\fill[gray!45](7.87,0.73)circle(.8pt);
+\fill[gray!45](8.11,0.76)circle(.8pt);
+\fill[gray!45](8.28,0.88)circle(.8pt);
+\fill[gray!45](8.48,0.89)circle(.8pt);
+\fill[gray!45](8.26,1.02)circle(.8pt);
+\fill[gray!45](8.08,1.14)circle(.8pt);
+\fill[gray!45](8.09,1.17)circle(.8pt);
+\fill[gray!45](7.53,1.19)circle(.8pt);
+\fill[gray!45](8.03,1.10)circle(.8pt);
+\fill[gray!45](7.87,1.22)circle(.8pt);
+\fill[gray!45](7.93,1.23)circle(.8pt);
+\fill[gray!45](8.30,1.32)circle(.8pt);
+\fill[gray!45](7.43,1.32)circle(.8pt);
+\fill[gray!45](8.48,1.53)circle(.8pt);
+\fill[gray!45](8.06,1.58)circle(.8pt);
+\fill[gray!45](8.28,2.03)circle(.8pt);
+\fill[gray!45](7.59,0.89)circle(.8pt);
+\fill[gray!45](7.62,0.92)circle(.8pt);
+\fill[gray!45](7.62,1.05)circle(.8pt);
+\fill[gray!45](7.87,1.14)circle(.8pt);
+\fill[gray!45](8.04,1.36)circle(.8pt);
+\fill[gray!45](8.11,0.90)circle(.8pt);
+\fill[gray!45](9.34,3.04)circle(.8pt);
+\fill[gray!45](7.86,0.92)circle(.8pt);
+\fill[gray!45](8.19,1.03)circle(.8pt);
+\fill[gray!45](8.05,1.42)circle(.8pt);
+\fill[gray!45](7.84,1.01)circle(.8pt);
+\fill[gray!45](7.78,1.28)circle(.8pt);
+\fill[gray!45](8.40,1.54)circle(.8pt);
+\fill[gray!45](7.68,1.73)circle(.8pt);
+\fill[gray!45](7.90,1.92)circle(.8pt);
+\fill[gray!45](7.68,1.56)circle(.8pt);
+\fill[gray!45](8.20,1.23)circle(.8pt);
+\fill[gray!45](7.88,1.06)circle(.8pt);
+\fill[gray!45](9.51,1.50)circle(.8pt);
+\fill[gray!45](8.12,1.74)circle(.8pt);
+\fill[gray!45](8.66,1.76)circle(.8pt);
+\fill[gray!45](9.66,1.91)circle(.8pt);
+\fill[gray!45](8.22,0.55)circle(.8pt);
+\fill[gray!45](8.28,0.71)circle(.8pt);
+\fill[gray!45](7.78,0.79)circle(.8pt);
+\fill[gray!45](8.48,0.93)circle(.8pt);
+\fill[gray!45](8.11,0.95)circle(.8pt);
+\fill[gray!45](8.09,1.10)circle(.8pt);
+\fill[gray!45](7.78,0.57)circle(.8pt);
+\fill[gray!45](7.78,0.66)circle(.8pt);
+\fill[gray!45](7.67,0.75)circle(.8pt);
+\fill[gray!45](7.78,1.14)circle(.8pt);
+\fill[gray!45](8.70,1.54)circle(.8pt);
+\fill[gray!45](8.12,0.59)circle(.8pt);
+\fill[gray!45](8.28,0.71)circle(.8pt);
+\fill[gray!45](7.73,0.82)circle(.8pt);
+\fill[gray!45](8.03,0.84)circle(.8pt);
+\fill[gray!45](9.66,0.92)circle(.8pt);
+\fill[gray!45](8.04,0.98)circle(.8pt);
+\fill[gray!45](8.01,0.99)circle(.8pt);
+\fill[gray!45](8.01,1.07)circle(.8pt);
+\fill[gray!45](8.05,1.14)circle(.8pt);
+\fill[gray!45](9.82,1.19)circle(.8pt);
+\fill[gray!45](8.61,1.32)circle(.8pt);
+\fill[gray!45](8.49,1.34)circle(.8pt);
+\fill[gray!45](8.01,1.42)circle(.8pt);
+\fill[gray!45](8.51,1.56)circle(.8pt);
+\fill[gray!45](8.61,1.66)circle(.8pt);
+\fill[gray!45](8.11,0.74)circle(.8pt);
+\fill[gray!45](9.34,0.90)circle(.8pt);
+\fill[gray!45](9.03,0.90)circle(.8pt);
+\fill[gray!45](8.11,1.02)circle(.8pt);
+\fill[gray!45](8.11,1.07)circle(.8pt);
+\fill[gray!45](8.32,1.08)circle(.8pt);
+\fill[gray!45](8.11,1.10)circle(.8pt);
+\fill[gray!45](8.11,1.12)circle(.8pt);
+\fill[gray!45](9.15,1.16)circle(.8pt);
+\fill[gray!45](8.09,1.16)circle(.8pt);
+\fill[gray!45](8.09,1.19)circle(.8pt);
+\fill[gray!45](8.63,1.30)circle(.8pt);
+\fill[gray!45](8.11,1.32)circle(.8pt);
+\fill[gray!45](8.77,1.39)circle(.8pt);
+\fill[gray!45](8.57,1.41)circle(.8pt);
+\fill[gray!45](8.35,1.43)circle(.8pt);
+\fill[gray!45](8.11,1.43)circle(.8pt);
+\fill[gray!45](9.17,1.45)circle(.8pt);
+\fill[gray!45](9.50,1.54)circle(.8pt);
+\fill[gray!45](8.30,1.44)circle(.8pt);
+\fill[gray!45](8.28,1.25)circle(.8pt);
+\fill[gray!45](9.32,1.14)circle(.8pt);
+\fill[gray!45](9.25,1.19)circle(.8pt);
+\fill[gray!45](8.56,1.64)circle(.8pt);
+\fill[gray!45](8.35,1.98)circle(.8pt);
+\fill[gray!45](9.73,0.99)circle(.8pt);
+\fill[gray!45](10.90,0.99)circle(.8pt);
+\fill[gray!45](7.55,1.43)circle(.8pt);
+\fill[gray!45](9.94,1.21)circle(.8pt);
+\fill[gray!45](9.57,1.36)circle(.8pt);
+\fill[gray!45](7.97,0.66)circle(.8pt);
+\fill[gray!45](7.92,0.75)circle(.8pt);
+\fill[gray!45](8.30,0.84)circle(.8pt);
+\fill[gray!45](8.30,0.86)circle(.8pt);
+\fill[gray!45](7.82,0.99)circle(.8pt);
+\fill[gray!45](8.32,1.03)circle(.8pt);
+\fill[gray!45](8.32,1.04)circle(.8pt);
+\fill[gray!45](7.88,1.08)circle(.8pt);
+\fill[gray!45](9.29,1.10)circle(.8pt);
+\fill[gray!45](7.84,1.10)circle(.8pt);
+\fill[gray!45](9.05,1.16)circle(.8pt);
+\fill[gray!45](8.32,1.17)circle(.8pt);
+\fill[gray!45](8.34,1.21)circle(.8pt);
+\fill[gray!45](10.42,1.23)circle(.8pt);
+\fill[gray!45](8.32,1.29)circle(.8pt);
+\fill[gray!45](8.34,1.31)circle(.8pt);
+\fill[gray!45](9.24,1.32)circle(.8pt);
+\fill[gray!45](9.28,1.41)circle(.8pt);
+\fill[gray!45](11.25,1.47)circle(.8pt);
+\fill[gray!45](8.00,1.50)circle(.8pt);
+\fill[gray!45](9.24,1.54)circle(.8pt);
+\fill[gray!45](10.17,1.58)circle(.8pt);
+\fill[gray!45](9.03,1.26)circle(.8pt);
+\fill[gray!45](8.82,1.54)circle(.8pt);
+\fill[gray!45](7.78,1.54)circle(.8pt);
+\fill[gray!45](9.08,1.65)circle(.8pt);
+\fill[gray!45](9.57,1.69)circle(.8pt);
+\fill[gray!45](9.45,1.72)circle(.8pt);
+\fill[gray!45](8.82,1.76)circle(.8pt);
+\fill[gray!45](8.82,1.80)circle(.8pt);
+\fill[gray!45](9.25,1.83)circle(.8pt);
+\fill[gray!45](8.92,1.83)circle(.8pt);
+\fill[gray!45](9.08,1.85)circle(.8pt);
+\fill[gray!45](9.52,1.95)circle(.8pt);
+\fill[gray!45](10.51,2.05)circle(.8pt);
+\fill[gray!45](9.34,2.16)circle(.8pt);
+\fill[gray!45](10.22,2.17)circle(.8pt);
+\fill[gray!45](10.84,2.18)circle(.8pt);
+\fill[gray!45](10.84,2.22)circle(.8pt);
+\fill[gray!45](9.59,2.42)circle(.8pt);
+\fill[gray!45](9.86,2.54)circle(.8pt);
+\fill[gray!45](10.84,2.64)circle(.8pt);
+\fill[gray!45](9.94,2.73)circle(.8pt);
+\fill[gray!45](10.88,3.85)circle(.8pt);
+\fill[gray!45](10.04,1.10)circle(.8pt);
+\fill[gray!45](8.22,1.21)circle(.8pt);
+\fill[gray!45](9.86,1.32)circle(.8pt);
+\fill[gray!45](10.26,1.34)circle(.8pt);
+\fill[gray!45](10.09,2.33)circle(.8pt);
+\fill[gray!45](10.12,3.41)circle(.8pt);
+\fill[gray!45](10.43,3.10)circle(.8pt);
+\fill[gray!45](8.25,1.38)circle(.8pt);
+\fill[gray!45](7.76,1.54)circle(.8pt);
+\fill[gray!45](7.78,1.61)circle(.8pt);
+\fill[gray!45](11.68,1.76)circle(.8pt);
+\fill[gray!45](9.08,1.76)circle(.8pt);
+\fill[gray!45](8.56,1.94)circle(.8pt);
+\fill[gray!45](8.22,1.08)circle(.8pt);
+\fill[gray!45](8.37,1.14)circle(.8pt);
+\fill[gray!45](8.32,1.31)circle(.8pt);
+\fill[gray!45](8.34,1.32)circle(.8pt);
+\fill[gray!45](8.30,1.41)circle(.8pt);
+\fill[gray!45](11.35,1.42)circle(.8pt);
+\fill[gray!45](9.86,1.51)circle(.8pt);
+\fill[gray!45](10.37,1.73)circle(.8pt);
+\fill[gray!45](9.76,1.89)circle(.8pt);
+\fill[gray!45](8.46,1.91)circle(.8pt);
+\fill[gray!45](11.56,1.65)circle(.8pt);
+\fill[gray!45](9.39,1.72)circle(.8pt);
+\fill[gray!45](9.56,2.09)circle(.8pt);
+\fill[gray!45](12.51,2.13)circle(.8pt);
+\fill[gray!45](9.65,2.35)circle(.8pt);
+\fill[gray!45](9.65,2.86)circle(.8pt);
+\fill[gray!45](10.68,3.19)circle(.8pt);
+\fill[gray!45](11.40,3.85)circle(.8pt);
+\fill[gray!45](11.78,1.58)circle(.8pt);
+\fill[gray!45](10.90,2.51)circle(.8pt);
+\fill[gray!45](10.35,2.64)circle(.8pt);
+\fill[gray!45](9.39,1.74)circle(.8pt);
+\fill[gray!45](9.53,1.80)circle(.8pt);
+\fill[gray!45](9.56,1.87)circle(.8pt);
+\fill[gray!45](9.53,2.21)circle(.8pt);
+\fill[gray!45](9.62,2.68)circle(.8pt);
+\fill[gray!45](9.56,2.78)circle(.8pt);
+\fill[gray!45](9.63,2.93)circle(.8pt);
+\fill[gray!45](9.21,3.08)circle(.8pt);
+\fill[gray!45](10.08,4.18)circle(.8pt);
+\fill[gray!45](9.94,1.85)circle(.8pt);
+\fill[gray!45](8.30,2.13)circle(.8pt);
+\fill[gray!45](10.90,2.28)circle(.8pt);
+\fill[gray!45](9.63,2.47)circle(.8pt);
+\fill[gray!45](9.90,1.64)circle(.8pt);
+\fill[gray!45](9.65,1.72)circle(.8pt);
+\fill[gray!45](9.81,1.74)circle(.8pt);
+\fill[gray!45](12.18,1.85)circle(.8pt);
+\fill[gray!45](9.87,1.87)circle(.8pt);
+\fill[gray!45](9.62,1.87)circle(.8pt);
+\fill[gray!45](10.38,1.89)circle(.8pt);
+\fill[gray!45](11.22,1.91)circle(.8pt);
+\fill[gray!45](11.68,2.08)circle(.8pt);
+\fill[gray!45](8.83,2.11)circle(.8pt);
+\fill[gray!45](10.09,2.33)circle(.8pt);
+\fill[gray!45](9.65,1.58)circle(.8pt);
+\fill[gray!45](9.96,1.64)circle(.8pt);
+\fill[gray!45](9.71,1.69)circle(.8pt);
+\fill[gray!45](9.68,1.78)circle(.8pt);
+\fill[gray!45](9.86,1.82)circle(.8pt);
+\fill[gray!45](9.98,1.87)circle(.8pt);
+\fill[gray!45](10.07,2.03)circle(.8pt);
+\fill[gray!45](10.28,1.67)circle(.8pt);
+\fill[gray!45](9.77,1.70)circle(.8pt);
+\fill[gray!45](9.53,1.76)circle(.8pt);
+\fill[gray!45](9.65,1.76)circle(.8pt);
+\fill[gray!45](9.81,1.89)circle(.8pt);
+\fill[gray!45](9.65,1.91)circle(.8pt);
+\fill[gray!45](9.56,1.92)circle(.8pt);
+\fill[gray!45](9.65,1.96)circle(.8pt);
+\fill[gray!45](9.65,1.98)circle(.8pt);
+\fill[gray!45](10.90,1.98)circle(.8pt);
+\fill[gray!45](9.60,2.09)circle(.8pt);
+\fill[gray!45](9.53,2.46)circle(.8pt);
+\fill[gray!45](8.98,0.70)circle(.8pt);
+\fill[gray!45](7.70,1.14)circle(.8pt);
+\fill[gray!45](9.55,1.98)circle(.8pt);
+\fill[gray!45](12.03,2.20)circle(.8pt);
+\fill[gray!45](9.73,2.02)circle(.8pt);
+\fill[gray!45](10.12,3.84)circle(.8pt);
+\fill[gray!45](9.34,2.08)circle(.8pt);
+\fill[gray!45](11.54,1.50)circle(.8pt);
+\fill[gray!45](8.89,1.76)circle(.8pt);
+\fill[gray!45](7.99,1.34)circle(.8pt);
+\fill[gray!45](7.72,1.38)circle(.8pt);
+\fill[gray!45](8.22,1.44)circle(.8pt);
+\fill[gray!45](7.71,1.45)circle(.8pt);
+\fill[gray!45](8.99,1.09)circle(.8pt);
+\fill[gray!45](8.05,1.10)circle(.8pt);
+\fill[gray!45](8.03,1.18)circle(.8pt);
+\fill[gray!45](8.09,1.29)circle(.8pt);
+\fill[gray!45](8.05,1.42)circle(.8pt);
+\fill[gray!45](8.99,1.43)circle(.8pt);
+\fill[gray!45](9.36,1.52)circle(.8pt);
+\fill[gray!45](12.15,1.61)circle(.8pt);
+\fill[gray!45](10.59,1.65)circle(.8pt);
+\fill[gray!45](8.98,1.65)circle(.8pt);
+\fill[gray!45](10.28,2.90)circle(.8pt);
+\fill[gray!45](8.05,1.32)circle(.8pt);
+\fill[gray!45](9.01,1.43)circle(.8pt);
+\fill[gray!45](9.79,1.52)circle(.8pt);
+\fill[gray!45](8.05,1.14)circle(.8pt);
+\fill[gray!45](8.33,1.25)circle(.8pt);
+\fill[gray!45](8.05,1.43)circle(.8pt);
+\fill[gray!45](8.51,1.75)circle(.8pt);
+\fill[gray!45](9.19,1.59)circle(.8pt);
+\fill[gray!45](12.17,2.31)circle(.8pt);
+\fill[gray!45](10.11,2.53)circle(.8pt);
+\fill[gray!45](9.08,2.64)circle(.8pt);
+\fill[gray!45](8.47,1.28)circle(.8pt);
+\fill[gray!45](9.03,1.47)circle(.8pt);
+\fill[gray!45](8.47,1.47)circle(.8pt);
+\fill[gray!45](8.72,1.52)circle(.8pt);
+\fill[gray!45](9.39,1.61)circle(.8pt);
+\fill[gray!45](10.37,1.62)circle(.8pt);
+\fill[gray!45](9.37,1.65)circle(.8pt);
+\fill[gray!45](8.20,1.65)circle(.8pt);
+\fill[gray!45](9.03,1.75)circle(.8pt);
+\fill[gray!45](9.34,2.66)circle(.8pt);
+\fill[gray!45](7.47,0.98)circle(.8pt);
+\fill[gray!45](7.34,1.03)circle(.8pt);
+\fill[gray!45](7.34,1.05)circle(.8pt);
+\fill[gray!45](7.34,1.08)circle(.8pt);
+\fill[gray!45](7.58,1.08)circle(.8pt);
+\fill[gray!45](7.23,1.08)circle(.8pt);
+\fill[gray!45](7.34,1.09)circle(.8pt);
+\fill[gray!45](7.40,1.14)circle(.8pt);
+\fill[gray!45](7.71,1.19)circle(.8pt);
+\fill[gray!45](7.27,1.21)circle(.8pt);
+\fill[gray!45](7.35,1.21)circle(.8pt);
+\fill[gray!45](7.34,1.23)circle(.8pt);
+\fill[gray!45](7.34,1.32)circle(.8pt);
+\fill[gray!45](7.67,1.33)circle(.8pt);
+\fill[gray!45](11.16,1.10)circle(.8pt);
+\fill[gray!45](8.81,1.43)circle(.8pt);
+\fill[gray!45](9.69,2.05)circle(.8pt);
+\fill[gray!45](9.47,1.87)circle(.8pt);
+\fill[gray!45](11.61,1.35)circle(.8pt);
+\fill[gray!45](9.08,1.95)circle(.8pt);
+\fill[gray!45](9.05,1.94)circle(.8pt);
+\fill[gray!45](9.08,1.96)circle(.8pt);
+\fill[gray!45](9.34,1.97)circle(.8pt);
+\fill[gray!45](9.18,2.09)circle(.8pt);
+\fill[gray!45](9.65,2.10)circle(.8pt);
+\fill[gray!45](8.30,1.13)circle(.8pt);
+\fill[gray!45](8.76,1.38)circle(.8pt);
+\fill[gray!45](8.76,2.61)circle(.8pt);
+\fill[gray!45](10.41,0.94)circle(.8pt);
+\fill[gray!45](10.43,0.97)circle(.8pt);
+\fill[gray!45](9.28,1.03)circle(.8pt);
+\fill[gray!45](9.28,1.10)circle(.8pt);
+\fill[gray!45](12.95,1.10)circle(.8pt);
+\fill[gray!45](9.35,1.17)circle(.8pt);
+\fill[gray!45](8.33,1.17)circle(.8pt);
+\fill[gray!45](10.59,1.19)circle(.8pt);
+\fill[gray!45](9.13,1.29)circle(.8pt);
+\fill[gray!45](9.33,1.30)circle(.8pt);
+\fill[gray!45](8.56,1.32)circle(.8pt);
+\fill[gray!45](8.78,1.38)circle(.8pt);
+\fill[gray!45](10.51,1.41)circle(.8pt);
+\fill[gray!45](10.59,1.43)circle(.8pt);
+\fill[gray!45](9.57,1.49)circle(.8pt);
+\fill[gray!45](10.43,1.51)circle(.8pt);
+\fill[gray!45](9.71,1.54)circle(.8pt);
+\fill[gray!45](9.31,1.55)circle(.8pt);
+\fill[gray!45](10.46,1.57)circle(.8pt);
+\fill[gray!45](8.72,1.58)circle(.8pt);
+\fill[gray!45](11.32,1.65)circle(.8pt);
+\fill[gray!45](10.65,1.65)circle(.8pt);
+\fill[gray!45](10.57,1.91)circle(.8pt);
+\fill[gray!45](8.32,1.41)circle(.8pt);
+\fill[gray!45](8.64,1.54)circle(.8pt);
+\fill[gray!45](8.70,1.04)circle(.8pt);
+\fill[gray!45](8.79,1.38)circle(.8pt);
+\fill[gray!45](8.83,1.45)circle(.8pt);
+\fill[gray!45](9.37,1.30)circle(.8pt);
+\fill[gray!45](8.08,1.17)circle(.8pt);
+\fill[gray!45](9.34,2.09)circle(.8pt);
+\fill[gray!45](9.34,2.12)circle(.8pt);
+\fill[gray!45](9.46,2.22)circle(.8pt);
+\fill[gray!45](9.34,2.24)circle(.8pt);
+\fill[gray!45](10.21,2.27)circle(.8pt);
+\fill[gray!45](9.34,2.31)circle(.8pt);
+\fill[gray!45](9.34,2.38)circle(.8pt);
+\fill[gray!45](9.34,2.42)circle(.8pt);
+\fill[gray!45](9.34,2.49)circle(.8pt);
+\fill[gray!45](10.11,2.64)circle(.8pt);
+\fill[gray!45](8.90,2.31)circle(.8pt);
+\fill[gray!45](9.51,2.33)circle(.8pt);
+\fill[gray!45](9.34,2.36)circle(.8pt);
+\fill[gray!45](9.34,2.38)circle(.8pt);
+\fill[gray!45](9.34,2.50)circle(.8pt);
+\fill[gray!45](9.86,2.64)circle(.8pt);
+\fill[gray!45](12.93,1.54)circle(.8pt);
+\fill[gray!45](10.22,1.56)circle(.8pt);
+\fill[gray!45](8.82,1.80)circle(.8pt);
+\fill[gray!45](9.24,1.80)circle(.8pt);
+\fill[gray!45](9.34,1.81)circle(.8pt);
+\fill[gray!45](8.72,1.83)circle(.8pt);
+\fill[gray!45](9.60,1.85)circle(.8pt);
+\fill[gray!45](10.03,1.87)circle(.8pt);
+\fill[gray!45](9.61,1.87)circle(.8pt);
+\fill[gray!45](8.72,2.01)circle(.8pt);
+\fill[gray!45](9.34,2.07)circle(.8pt);
+\fill[gray!45](9.34,2.27)circle(.8pt);
+\fill[gray!45](9.34,2.31)circle(.8pt);
+\fill[gray!45](9.34,2.31)circle(.8pt);
+\draw[bleu,line width=1pt](7.10,1.02)--(7.13,1.02)--(7.15,1.02)--(7.17,1.02)--(7.20,1.02)--(7.22,1.02)--(7.25,1.02)--(7.27,1.02)--(7.29,1.02)--(7.32,1.03)--(7.34,1.03)--(7.36,1.04)--(7.39,1.04)--(7.41,1.04)--(7.43,1.04)--(7.46,0.99)--(7.48,0.99)--(7.50,1.00)--(7.53,1.07)--(7.55,1.08)--(7.58,1.08)--(7.60,1.08)--(7.62,1.09)--(7.65,1.12)--(7.67,1.12)--(7.69,1.14)--(7.72,1.11)--(7.74,1.07)--(7.76,1.08)--(7.79,1.04)--(7.81,1.04)--(7.83,1.06)--(7.86,1.10)--(7.88,1.07)--(7.90,1.11)--(7.93,1.16)--(7.95,1.16)--(7.98,1.16)--(8.00,1.21)--(8.02,1.20)--(8.05,1.29)--(8.07,1.19)--(8.09,1.07)--(8.12,1.10)--(8.14,1.27)--(8.16,1.28)--(8.19,1.29)--(8.21,1.25)--(8.23,1.17)--(8.26,1.15)--(8.28,1.16)--(8.31,1.22)--(8.33,1.29)--(8.35,1.48)--(8.38,1.55)--(8.40,1.56)--(8.42,1.56)--(8.45,1.57)--(8.47,1.50)--(8.49,1.25)--(8.52,1.26)--(8.54,1.26)--(8.56,1.41)--(8.59,1.56)--(8.61,1.58)--(8.63,1.60)--(8.66,1.60)--(8.68,1.57)--(8.71,1.56)--(8.73,1.46)--(8.75,1.46)--(8.78,1.39)--(8.80,1.39)--(8.82,1.54)--(8.85,1.52)--(8.87,1.52)--(8.89,1.53)--(8.92,1.47)--(8.94,1.46)--(8.96,1.42)--(8.99,1.41)--(9.01,1.41)--(9.04,1.44)--(9.06,1.49)--(9.08,1.67)--(9.11,1.67)--(9.13,1.64)--(9.15,1.64)--(9.18,1.64)--(9.20,1.64)--(9.22,1.53)--(9.25,1.49)--(9.27,1.45)--(9.29,1.45)--(9.32,1.71)--(9.34,2.20)--(9.36,1.67)--(9.39,1.66)--(9.41,1.66)--(9.44,1.67)--(9.46,1.68)--(9.48,1.68)--(9.51,1.71)--(9.53,1.78)--(9.55,1.90)--(9.58,1.88)--(9.60,2.00)--(9.62,2.06)--(9.65,2.04)--(9.67,1.70)--(9.69,1.70)--(9.72,1.66)--(9.74,1.66)--(9.77,1.66)--(9.79,1.69)--(9.81,1.70)--(9.84,1.72)--(9.86,1.78)--(9.88,1.79)--(9.91,1.80)--(9.93,1.81)--(9.95,1.89)--(9.98,1.90)--(10.00,1.91)--(10.02,1.95)--(10.05,1.98)--(10.07,2.34)--(10.09,2.45)--(10.12,2.45)--(10.14,2.45)--(10.17,2.31)--(10.19,2.27)--(10.21,2.25)--(10.24,2.09)--(10.26,2.02)--(10.28,2.02)--(10.31,2.02)--(10.33,1.99)--(10.35,1.99)--(10.38,1.81)--(10.40,1.75)--(10.42,1.69)--(10.45,1.68)--(10.47,1.68)--(10.50,1.68)--(10.52,1.68)--(10.54,1.70)--(10.57,1.72)--(10.59,1.72)--(10.61,1.73)--(10.64,2.13)--(10.66,2.13)--(10.68,2.23)--(10.71,2.23)--(10.73,2.23)--(10.75,2.24)--(10.78,2.25)--(10.80,2.25)--(10.83,2.25)--(10.85,2.24)--(10.87,2.23)--(10.90,2.17)--(10.92,2.17)--(10.94,2.17)--(10.97,2.06)--(10.99,2.06)--(11.01,2.06)--(11.04,2.03)--(11.06,2.03)--(11.08,2.01)--(11.11,2.01)--(11.13,2.01)--(11.15,2.01)--(11.18,2.01)--(11.20,2.00)--(11.23,2.00)--(11.25,1.99)--(11.27,1.99)--(11.30,1.98)--(11.32,1.98)--(11.34,1.98)--(11.37,1.99)--(11.39,2.01)--(11.41,2.01)--(11.44,2.01)--(11.46,2.01)--(11.48,1.92)--(11.51,1.92)--(11.53,1.92)--(11.56,1.92)--(11.58,1.91)--(11.60,1.91)--(11.63,1.91)--(11.65,1.93)--(11.67,1.93)--(11.70,1.93)--(11.72,1.93)--(11.74,1.94)--(11.77,1.94)--(11.79,1.94)--(11.81,1.94)--(11.84,1.94)--(11.86,1.94)--(11.88,1.94)--(11.91,1.96)--(11.93,1.96)--(11.96,1.96)--(11.98,1.96)--(12.00,1.96)--(12.03,1.96)--(12.05,1.96)--(12.07,1.96)--(12.10,1.96)--(12.12,1.96)--(12.14,1.96)--(12.17,1.96)--(12.19,1.96)--(12.21,1.96)--(12.24,1.96)--(12.26,1.96)--(12.29,1.96)--(12.31,1.96)--(12.33,1.96)--(12.36,1.96)--(12.38,1.96)--(12.40,1.96)--(12.43,1.96)--(12.45,1.96)--(12.47,1.96)--(12.50,1.96)--(12.52,1.96)--(12.54,1.96)--(12.57,1.96)--(12.59,1.96)--(12.61,1.96)--(12.64,1.96)--(12.66,1.96)--(12.69,1.96)--(12.71,1.96)--(12.73,1.96)--(12.76,1.96)--(12.78,1.96)--(12.80,1.96)--(12.83,1.96)--(12.85,1.96)--(12.87,1.96)--(12.90,1.96)--(12.92,1.96)--(12.94,1.96)--(12.97,1.96);
+\draw[encre](7.00,0)--++(6.1,0);\draw[encre](7.00,0)--++(0,4.3);\node[font=\small]at(10.00,-.4){deux cents arbres};
+\end{tikzpicture}
+```
+
+Le prix selon le terrain. À gauche, un arbre, avec 15 maisons au moins par feuille. À droite, la moyenne de 200 arbres, chacun sur un fichier retiré au hasard. Les marches s'effacent.
+:::
+
+::: {#def-bagging6}
+## Bagging
+
+On tire $n$ cas **avec remise** dans le fichier de $n$ cas. On fait pousser un arbre. On recommence $B$ fois. On répond la moyenne des $B$ arbres, ou leur vote.
+:::
+
+Chaque fichier tiré ressemble au vrai, avec des doublons et des oublis. Combien d'oublis ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-sac6}
+## Un tiers d'oubliés
+
+Un cas donné est absent d'un tirage avec la probabilité $\big(1-\frac1n\big)^n$, qui tend vers $e^{-1}\approx0{,}37$.
+:::
+
+::: {.proof}
+Les $n$ tirages sont indépendants, et chacun évite le cas avec la probabilité $1-\frac1n$. Puis $n\ln(1-\frac1n)\to-1$.
+:::
+
+Voilà un cadeau. Pour chaque cas, plus d'un tiers des arbres ne l'ont **jamais vu**. On le prédit avec ceux-là seulement. On obtient une erreur honnête, sans validation croisée et sans calcul de plus : l'erreur **hors sac**.
+
+## Se distinguer {#sec-distinguer6}
+
+La moyenne de cent avis ne vaut que si les avis diffèrent.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-variance6}
+## La variance d'une moyenne d'arbres
+
+Soit $T_1,\dots,T_B$ des prédictions de même variance $\sigma^2$, et de corrélation $\rho$ deux à deux. Alors
+$$\operatorname{Var}\Big(\frac1B\sum_bT_b\Big)=\rho\,\sigma^2+\frac{1-\rho}B\,\sigma^2.$$
+:::
+
+::: {.proof}
+La variance de la somme contient $B$ variances $\sigma^2$ et $B(B-1)$ covariances $\rho\sigma^2$. On divise par $B^2$ : $\frac{\sigma^2}B+\frac{B-1}B\rho\sigma^2$.
+:::
+
+Le second terme disparaît quand on ajoute des arbres. Le premier **reste**. Avec mille arbres qui disent la même chose, on n'a qu'un seul avis.
+
+*À la main.* $\sigma^2=1$, 100 arbres. Si $\rho=0{,}5$, la variance est $0{,}505$. Si $\rho=0{,}1$, elle est $0{,}109$, **cinq fois** moins. Il vaut la peine d'abîmer un peu chaque arbre, si cela les rend différents.
+
+Or tous les arbres du *bagging* commencent par la même question, la meilleure. D'où l'idée de Breiman : à chaque coupe, on **cache** la plupart des variables.
+
+::: {#def-foret6}
+## Forêt aléatoire
+
+C'est un *bagging* d'arbres. Mais avant **chaque** coupe, on tire au hasard $m$ variables parmi les $p$, et l'on ne choisit la question que parmi elles. On ne taille pas les arbres. Les valeurs usuelles sont $m\approx\sqrt p$ pour une classe, et $m\approx\frac p3$ pour un nombre.
+:::
+
+::: {#fig-nombre6}
+```{=latex}
+\begin{tikzpicture}
+\draw[encre](0,0)--(10,0);\draw[encre](0,0)--(0,4.6);
+\draw[encre](0.00,0)--++(0,-.08);\node[font=\footnotesize,below]at(0.00,-.08){1};
+\draw[encre](1.32,0)--++(0,-.08);\node[font=\footnotesize,below]at(1.32,-.08){2};
+\draw[encre](3.08,0)--++(0,-.08);\node[font=\footnotesize,below]at(3.08,-.08){5};
+\draw[encre](4.40,0)--++(0,-.08);\node[font=\footnotesize,below]at(4.40,-.08){10};
+\draw[encre](5.72,0)--++(0,-.08);\node[font=\footnotesize,below]at(5.72,-.08){20};
+\draw[encre](7.48,0)--++(0,-.08);\node[font=\footnotesize,below]at(7.48,-.08){50};
+\draw[encre](9.57,0)--++(0,-.08);\node[font=\footnotesize,below]at(9.57,-.08){150};
+\draw[encre](0,0.00)--++(-.08,0);\node[font=\footnotesize,left]at(-.08,0.00){0\,\%};
+\draw[encre](0,1.00)--++(-.08,0);\node[font=\footnotesize,left]at(-.08,1.00){10\,\%};
+\draw[encre](0,2.00)--++(-.08,0);\node[font=\footnotesize,left]at(-.08,2.00){20\,\%};
+\draw[encre](0,3.00)--++(-.08,0);\node[font=\footnotesize,left]at(-.08,3.00){30\,\%};
+\draw[encre](0,4.00)--++(-.08,0);\node[font=\footnotesize,left]at(-.08,4.00){40\,\%};
+\draw[orange2,line width=1.2pt](0.00,2.98)--(1.32,3.09)--(2.10,2.20)--(2.65,1.95)--(3.08,1.73)--(3.42,1.67)--(3.97,1.49)--(4.40,1.36)--(4.90,1.22)--(5.30,1.16)--(5.72,1.13)--(6.15,1.04)--(6.62,1.02)--(7.05,1.00)--(7.48,0.97)--(7.98,0.97)--(8.37,0.94)--(8.80,0.91)--(9.23,0.89)--(9.57,0.89);
+\draw[bleu,line width=1.2pt](0.00,3.74)--(1.32,3.67)--(2.10,2.70)--(2.65,2.21)--(3.08,1.92)--(3.42,1.68)--(3.97,1.38)--(4.40,1.23)--(4.90,1.06)--(5.30,0.96)--(5.72,0.88)--(6.15,0.80)--(6.62,0.77)--(7.05,0.74)--(7.48,0.70)--(7.98,0.65)--(8.37,0.63)--(8.80,0.60)--(9.23,0.61)--(9.57,0.59);
+\node[font=\small,anchor=south west]at(6.2,0.99){64 variables à chaque coupe};\node[font=\small,anchor=north west]at(6.2,0.61){8 variables tirées au hasard};\node[font=\small]at(5,-.8){nombre d'arbres (échelle logarithmique)};
+\end{tikzpicture}
+```
+
+Erreur sur les chiffres manuscrits, avec 300 images apprises. Un arbre seul est moins bon s'il ne voit que 8 variables à la fois. Mais dès dix arbres, la forêt passe devant.
+:::
+
+Une forêt n'a pas l'air d'une méthode de voisins. Elle en est une.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-poids6}
+## Une forêt, c'est des voisins
+
+La prédiction d'une forêt s'écrit $\hat y(x)=\sum_iw_i(x)\,y_i$, avec des poids $w_i(x)\ge0$ de somme 1.
+:::
+
+::: {.proof}
+Un arbre répond la moyenne d'une feuille. Il donne donc à chaque cas de cette feuille le poids $\frac{\text{nombre de fois où il est tiré}}{\text{taille de la feuille}}$, et 0 aux autres : somme 1. La forêt fait la moyenne des poids des $B$ arbres.
+:::
+
+Le poids de $i$ est grand si $i$ tombe souvent dans la même feuille que $x$. Les arbres ont **inventé une distance**. Elle ignore les variables inutiles, car les coupes ne les choisissent pas souvent. Elle ignore aussi les unités : remplacer $x_j$ par son logarithme ne change aucune question. Les deux maux du chapitre 5 sont soignés.
+
+Et il en reste un. Une moyenne à poids positifs ne sort jamais des réponses connues. Une forêt **ne peut pas** prédire plus haut que le passé.
+
+## Une forêt en quarante lignes {#sec-programme6}
+
+Voici tout le programme. Il est livré avec le livre, sous le nom `foret.py`. La fonction `arbre` cherche la meilleure coupe avec le [théorème @thm-gain6], pour toutes les variables à la fois. Pour des classes, $Y$ a une colonne de 0 et de 1 par classe : maximiser la baisse des carrés, c'est maximiser celle de Gini.
+
+```{=latex}
+\clearpage
+```
+
+```python
+"""Un arbre et une foret, avec NumPy seulement (chapitre 6)."""
+import numpy as np
+
+def arbre(X, Y, m, mini, rng):
+    """X : n x p, Y : n x K, m : variables par coupe, mini : taille des feuilles."""
+    F = []                       # noeud : variable, seuil, gauche, droite, moyenne
+    def pousse(i):
+        y, N, k = Y[i], len(i), len(F)
+        F.append([0, 0.0, 0, 0, y.mean(0)])
+        if N < 2 * mini or (y == y[0]).all(): return k
+        c = rng.choice(X.shape[1], m, replace=False)
+        Z = X[np.ix_(i, c)]; ordre = Z.argsort(0); Z = np.take_along_axis(Z, ordre, 0)
+        S = y[ordre].cumsum(0); g = np.arange(1, N)[:, None]
+        gain = (S[:-1]**2).sum(2) / g + ((S[-1] - S[:-1])**2).sum(2) / (N - g)
+        gain[Z[1:] == Z[:-1]] = -1           # pas de coupe entre deux valeurs egales
+        gain[:mini - 1] = -1; gain[N - mini:] = -1
+        a, b = np.unravel_index(gain.argmax(), gain.shape)
+        if gain[a, b] < 0: return k
+        seuil = (Z[a, b] + Z[a + 1, b]) / 2; q = X[i, c[b]] <= seuil
+        F[k][:4] = [c[b], seuil, pousse(i[q]), pousse(i[~q])]
+        return k
+    pousse(np.arange(len(X))); return F
+
+def lire(F, X):
+    var, seuil, gauche, droite, valeur = (np.array(v) for v in zip(*F))
+    k = np.zeros(len(X), int); lignes = np.arange(len(X))
+    while (gauche[k] > 0).any():
+        cote = np.where(X[lignes, var[k]] <= seuil[k], gauche[k], droite[k])
+        k = np.where(gauche[k] > 0, cote, k)
+    return valeur[k]
+
+def foret(X, Y, T, m, B, rng, mini=1):
+    """Moyenne de B arbres, chacun sur un tirage avec remise de X."""
+    total = 0
+    for _ in range(B):
+        i = rng.integers(len(X), size=len(X))
+        total = total + lire(arbre(X[i], Y[i], m, mini, rng), T)
+    return total / B
+```
+
+```{=latex}
+\clearpage
+```
+
+Première épreuve : les chiffres manuscrits.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```python
+import numpy as np
+from foret import arbre, lire, foret
+rng = np.random.default_rng(2001)
+d = np.loadtxt("donnees/chiffres.csv", delimiter=","); y = d[:, 0].astype(int)
+X = d[:, 1:]; code = np.eye(10)
+
+print("   n   arbre   bagging   foret")
+for n in (100, 300, 1000):
+    r = []
+    for _ in range(5):
+        i = rng.permutation(len(y)); a, t = i[:n], i[n:]; Y = code[y[a]]
+        votes = [lire(arbre(X[a], Y, 64, 1, rng), X[t]),
+                 foret(X[a], Y, X[t], 64, 100, rng), foret(X[a], Y, X[t], 8, 100, rng)]
+        r.append([100 * np.mean(v.argmax(1) != y[t]) for v in votes])
+    print(f"{n:4d} " + "".join(f"{v:8.1f}" for v in np.mean(r, axis=0)))
+#>    n   arbre   bagging   foret
+#>  100     38.8    18.4    15.1
+#>  300     26.2     9.6     6.8
+#> 1000     15.7     5.3     2.9
+```
+
+Avec 1 000 images, l'arbre se trompe 16 fois sur 100, le *bagging* 5 fois, la forêt 3 fois. Les mêmes arbres maladroits, mis ensemble, divisent l'erreur par cinq.
+
+Soyons justes : la forêt ne gagne pas ici. Le plus proche voisin faisait $1{,}5$ %, et la régression avec produits $1{,}1$ %. Un arbre pose des questions sur un point de l'image à la fois. Or un chiffre est une **forme**, pas un point. Aucune méthode n'est la meilleure partout.
+
+Seconde épreuve : les maisons, avec des variables inutiles, comme au chapitre 5.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```python
+import numpy as np
+from foret import arbre, lire, foret
+rng = np.random.default_rng(2002)
+d = np.genfromtxt("donnees/maisons.csv", delimiter=",", skip_header=1)
+y = np.log(d[:, 0]); X = d[:, 1:]; n = len(y); bruit = rng.normal(size=(n, 200))
+pli = rng.permutation(n) % 10; un = lambda A: np.column_stack([np.ones(len(A)), A])
+
+print("inutiles   arbre   foret   regression")
+for u in (0, 50, 200):
+    Z = np.column_stack([X, bruit[:, :u]]); p = Z.shape[1]; h = np.zeros((n, 3))
+    for j in range(10):
+        a = pli != j; Y = y[a][:, None]
+        h[~a, 0] = lire(arbre(Z[a], Y, p, 15, rng), Z[~a])[:, 0]
+        h[~a, 1] = foret(Z[a], Y, Z[~a], p // 3, 100, rng, 3)[:, 0]
+        h[~a, 2] = un(Z[~a]) @ np.linalg.lstsq(un(Z[a]), y[a], rcond=None)[0]
+    e = 100 * np.abs(np.exp(h - y[:, None]) - 1).mean(0)
+    print(f"{u:6d} " + "".join(f"{v:9.1f}" for v in e))
+#> inutiles   arbre   foret   regression
+#>      0      20.5     17.3     17.2
+#>     50      22.6     18.7     18.3
+#>    200      24.0     19.4     23.4
+```
+
+Sans variable inutile, la forêt fait $17{,}3$ %, la régression $17{,}2$ %. L'effet des caractéristiques est presque droit : la forêt n'a rien de plus à trouver.
+
+Avec 200 variables inutiles, tout change. La régression passe à $23{,}4$ %, la forêt à $19{,}4$ % seulement. Au chapitre 5, les voisins montaient à $25{,}8$ %. La forêt trie en coupant. C'est sa vraie force : on peut lui donner un tableau mal rangé.
+
+::: {.attention titre="un arbre se lit, une forêt non"}
+L'arbre des infarctus tient sur une carte de poche. Une forêt de cent arbres contient des milliers de questions. Personne ne la lira. On a échangé la clarté contre la précision. Et la clarté de l'arbre est en partie **trompeuse** : un autre échantillon aurait donné d'autres questions. Ne dites jamais « l'âge ne compte pas, il n'est pas dans l'arbre ». Une variable jumelle a pu prendre sa place. Le chapitre 8 dira comment interroger une forêt.
+:::
+
+::: {.application titre="des forêts partout"}
+**En intelligence artificielle.** Pour les images et le texte, les réseaux ont gagné. Pour les **tableaux**, avec des colonnes d'unités différentes, les forêts et le *boosting* du chapitre 7 restent le premier essai raisonnable. Ils demandent peu de réglages, et aucune mise à l'échelle.
+
+**En économétrie.** La forêt sert à prédire, puis l'on s'en sert pour estimer. Dans l'apprentissage doublement robuste (*Inférence causale*), elle prédit ce qui n'intéresse pas, le traitement et le résultat selon les contrôles, pour mieux isoler l'effet qui intéresse.
+
+**En Algérie.** Une caisse veut repérer les entreprises qui déclareront en retard, avec la wilaya, le secteur, la taille et l'ancienneté. Les effets se croisent : un petit chantier du Sud n'est pas une petite boutique d'Alger. La forêt trouve ces croisements seule. Mais si elle sert à choisir **qui contrôler**, on ne verra plus que les retards des contrôlés : il faut garder une part de contrôles au hasard.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| règle à appliquer de tête | un petit arbre | lisible, mais instable |
+| choisir la taille de l'arbre | pousser, puis tailler | ne pas s'arrêter à la première coupe inutile |
+| prédire au mieux, sans réglage | forêt aléatoire | $m\approx\sqrt p$ ou $\frac p3$ |
+| nombre d'arbres | autant que l'on peut | en ajouter ne nuit pas |
+| juger sans validation croisée | erreur hors sac | un tiers des arbres n'ont pas vu le cas |
+| effet presque droit | régression | plus simple, et souvent aussi bonne |
+| série qui monte | prédire la **variation** | une forêt ne dépasse pas le passé |
+
+: {tbl-colwidths="[32,30,38]"}
+
+::: {.retenir titre="cent avis différents valent mieux qu'un"}
+**1.** Une bonne question sépare les moyennes, avec des groupes assez gros. **2.** On laisse pousser, puis on taille. **3.** Un arbre seul est lisible et instable. **4.** La moyenne efface le hasard de chaque arbre, mais pas ce qu'ils ont en commun. **5.** Cacher des variables rend les arbres différents. **6.** Une forêt est une méthode de voisins, avec une distance apprise. **7.** Elle ne prédit jamais au-delà du passé.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gini6}
+## Deux questions à une banque
+
+Sur 10 clients, 4 n'ont pas remboursé. La question A donne un groupe de 5 avec 4 défauts, et un groupe de 5 sans défaut. La question B donne un groupe de 3 avec 3 défauts, et un groupe de 7 avec 1 défaut.
+
+1. Calculer la baisse de Gini de chaque question.
+2. Combien d'erreurs fait-on après chacune ?
+3. Laquelle choisir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Départ : $2\times0{,}4\times0{,}6=0{,}48$. A : $2\times\frac{25}{100}\times0{,}8^2=0{,}32$. B : $2\times\frac{21}{100}\times\big(1-\frac17\big)^2=0{,}309$.
+2. Une erreur dans les deux cas.
+3. A, de peu.
+
+Le nombre d'erreurs ne départage pas. Gini, plus fin, départage.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-coupe6}
+## La meilleure coupe
+
+$x=1,2,3,4$ et $y=2,4,10,12$.
+
+1. Calculer la somme des carrés de départ.
+2. Calculer le gain des trois coupes possibles.
+3. Que reste-t-il après la meilleure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyenne 7 : $25+9+9+25=68$.
+2. Après 1 : $\frac{1\times3}4\big(2-\frac{26}3\big)^2=33{,}3$. Après 2 : $\frac{2\times2}4(3-11)^2=64$. Après 3 : $33{,}3$.
+3. $68-64=4$, soit 2 dans chaque groupe.
+
+Une seule question explique 94 % de la variation.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moyenne6}
+## Des arbres abîmés
+
+Avec toutes les variables, $\sigma^2=4$ et $\rho=0{,}5$. En cachant des variables, $\sigma^2=5$ et $\rho=0{,}2$.
+
+1. Comparer un arbre seul dans les deux cas.
+2. Comparer deux forêts de 100 arbres.
+3. Que vaut la limite avec une infinité d'arbres ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 4 contre 5 : cacher abîme chaque arbre.
+2. $2+0{,}02=2{,}02$ contre $1+0{,}04=1{,}04$.
+3. $\rho\sigma^2$ : 2 contre 1.
+
+De moins bons arbres font une meilleure forêt.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sac6}
+## Hors du sac
+
+1. Calculer la probabilité qu'un cas soit absent d'un tirage, pour $n=5$ et $n=1\,000$.
+2. Avec 500 arbres et $n=1\,000$, combien d'arbres n'ont pas vu un cas donné, en moyenne ?
+3. Pourquoi l'erreur hors sac est-elle un peu pessimiste avec peu d'arbres ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}8^5=0{,}328$ et $0{,}999^{1000}=0{,}368$.
+2. 184.
+3. Chaque cas n'est jugé que par un tiers des arbres : c'est l'erreur d'une forêt trois fois plus petite.
+
+Avec 500 arbres, la différence ne se voit plus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trois6}
+## Les poids d'une forêt
+
+Quatre cas $A,B,C,D$ ont $y=10,20,30,40$. Trois arbres placent $x$ dans les feuilles $\{A,B\}$, $\{B\}$ et $\{A,B,C,D\}$. (On oublie les doublons.)
+
+1. Calculer la prédiction de chaque arbre, puis de la forêt.
+2. Calculer les quatre poids.
+3. Retrouver la prédiction.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $15$, $20$, $25$ : moyenne 20.
+2. $A$ : $\frac13\big(\frac12+\frac14\big)=0{,}25$. $B$ : $\frac13\big(\frac12+1+\frac14\big)=0{,}583$. $C$ et $D$ : $\frac13\times\frac14=0{,}083$.
+3. $2{,}5+11{,}67+2{,}5+3{,}33=20$.
+
+$B$ est le plus proche voisin de $x$, au sens de la forêt.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-analystes6}
+## Deux analystes, deux arbres
+
+Deux analystes reçoivent chacun la moitié du même fichier de clients. Le premier trouve : « d'abord le revenu, puis l'âge ». Le second : « d'abord le loyer, puis l'ancienneté ».
+
+1. L'un des deux s'est-il trompé ?
+2. Les deux arbres peuvent-ils prédire aussi bien ?
+3. Que conseiller au directeur, qui veut « la vraie raison » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Le revenu et le loyer se ressemblent. Un petit hasard décide lequel passe en premier.
+2. Oui, et leur moyenne prédit sans doute mieux que chacun.
+3. De ne pas la chercher dans un arbre. L'arbre décrit une façon de séparer, et non une cause.
+
+L'instabilité est un message : plusieurs explications se valent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-feuille6}
+## La feuille de trois clients
+
+Un arbre annonce : « veufs de plus de 58 ans, en location, avec deux crédits : 100 % de défauts ». La feuille contient 3 clients.
+
+1. Que vaut ce 100 % ?
+2. Pourquoi l'arbre a-t-il trouvé ce groupe ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Presque rien : 3 cas sur 3 arrivent souvent par hasard, même avec 50 % de défauts (une fois sur huit).
+2. Il a essayé des milliers de questions, et gardé la plus frappante.
+3. Imposer des feuilles plus grandes, et vérifier la règle sur d'autres clients.
+
+Plus on cherche, plus on trouve, même quand il n'y a rien.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-parfait6}
+## Une forêt sans faute
+
+Une forêt aux arbres non taillés fait 0,5 % d'erreurs sur les données d'apprentissage, et 18 % hors sac.
+
+1. Y a-t-il un problème ?
+2. Quel chiffre publier ?
+3. Faut-il réduire le nombre d'arbres ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Chaque arbre connaît presque par cœur les cas qu'il a vus. C'est normal.
+2. 18 %.
+3. Non : ajouter des arbres ne fait que réduire la variance.
+
+L'erreur d'apprentissage d'une forêt ne veut rien dire.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-croisement6] | Calcul exact | Une question inutile, deux questions parfaites |
+| [-@exr-concave6] | Concavité | Pourquoi Gini plutôt que l'erreur |
+| [-@exr-logarithme6] | Ordre | Un arbre ne voit que les rangs |
+| [-@exr-escalier6] | Biais et variance | Combien de marches pour une pente ? |
+| [-@exr-majorite6] | Bienaymé-Tchebychev | L'erreur d'une forêt, bornée |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-croisement6}
+## Le croisement
+
+$x_1$ et $x_2$ valent 0 ou 1, avec quatre groupes de même taille. $y=1$ si exactement un des deux vaut 1.
+
+1. Calculer le gain de la question « $x_1=1$ ? ».
+2. Calculer le gain de « $x_2=1$ ? » dans chaque groupe.
+3. Une régression sur $x_1$ et $x_2$ y arrive-t-elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $p_G=p_D=\frac12$ : gain nul.
+2. $2\times\frac14\times1^2=\frac12$ : tout l'indice de Gini disparaît.
+3. Non : ses deux coefficients sont nuls. Il lui faut le produit $x_1x_2$.
+
+L'arbre glouton y arrive, à condition d'accepter une première question qui ne rapporte rien.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-concave6}
+## Pourquoi pas l'erreur ?
+
+Soit $h(p)$ une mesure d'impureté. Une question coupe $p$ en $p_G$ et $p_D$, avec $p=\frac{n_G}np_G+\frac{n_D}np_D$.
+
+1. Montrer que si $h$ est concave, l'impureté moyenne ne monte jamais.
+2. Montrer que $e(p)=\min(p,1-p)$ est concave, mais pas strictement.
+3. En déduire un cas où l'erreur ne voit aucun progrès, alors que Gini en voit un.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est la définition de la concavité : $\frac{n_G}nh(p_G)+\frac{n_D}nh(p_D)\le h(p)$.
+2. C'est le minimum de deux fonctions droites.
+3. Si $p_G$ et $p_D$ sont du même côté de $\frac12$, $e$ est droite entre les deux : gain nul. Gini est strictement concave : gain positif. Exemple : 20 % coupé en 10 % et 30 %.
+
+L'entropie $-p\ln p-(1-p)\ln(1-p)$ convient aussi, pour la même raison.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-logarithme6}
+## Seuls les rangs comptent
+
+On remplace $x_j$ par $\varphi(x_j)$, où $\varphi$ est strictement croissante.
+
+1. Montrer que les partages possibles des données sont les mêmes.
+2. En déduire que les prédictions sur les cas connus sont les mêmes.
+3. Et pour un **nouveau** cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $x_j\le s$ équivaut à $\varphi(x_j)\le\varphi(s)$.
+2. Mêmes groupes, mêmes gains, mêmes feuilles.
+3. Le seuil est au milieu de deux valeurs voisines, et le milieu change avec $\varphi$. Un nouveau cas qui tombe entre les deux peut changer de côté.
+
+Pas besoin de logarithme, ni de mise à l'échelle, ni de peur des valeurs extrêmes de $x$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-escalier6}
+## L'escalier et la pente
+
+$X$ est uniforme sur $[0,1]$, $Y=X+\varepsilon$, avec un bruit de variance $\sigma^2$. On coupe $[0,1]$ en $K$ feuilles égales.
+
+1. Montrer que le carré moyen du biais est $\frac1{12K^2}$.
+2. La variance est à peu près $\frac{K\sigma^2}n$. Trouver le meilleur $K$.
+3. Calculer pour $n=600$ et $\sigma^2=0{,}1$. Comparer à une droite.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Dans une feuille de largeur $\frac1K$, on répond le centre. La variance d'une loi uniforme de cette largeur est $\frac1{12K^2}$.
+2. $-\frac1{6K^3}+\frac{\sigma^2}n=0$ : $K=\big(\frac n{6\sigma^2}\big)^{1/3}$.
+3. $K=10$ : $0{,}00083+0{,}00167=0{,}0025$. La droite, avec 2 coefficients, a la variance $\frac{2\sigma^2}n=0{,}00033$ et aucun biais.
+
+Quand le monde est droit, l'arbre est un mauvais élève.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-majorite6}
+## L'erreur d'un vote
+
+Pour un cas tiré au hasard, $Z$ est la part des arbres qui ont raison. Le vote se trompe si $Z\le\frac12$. On note $q=E\,Z>\frac12$ et $v=\operatorname{Var}Z$.
+
+1. Que représente $q$ ?
+2. Montrer que la probabilité d'erreur est au plus $\frac v{(q-\frac12)^2}$.
+3. Calculer pour $q=0{,}8$ et $v=0{,}01$. Que cherche-t-on en construisant une forêt ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La réussite moyenne d'un arbre seul.
+2. $Z\le\frac12$ entraîne $|Z-q|\ge q-\frac12$. On applique Bienaymé-Tchebychev.
+3. $\frac{0{,}01}{0{,}09}=0{,}11$ au plus, alors qu'un arbre se trompe dans 20 % des cas. On veut de bons arbres ($q$ grand) qui ne se trompent pas sur les **mêmes** cas ($v$ petit).
+
+C'est l'idée de la borne de Breiman (2001) : la force des arbres contre leur ressemblance.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une coupe peut faire monter l'indice de Gini moyen.
+2. Il faut mettre les variables à la même échelle avant de construire un arbre.
+3. Si une coupe ne rapporte rien, il est inutile de continuer.
+4. Avec une infinité d'arbres, la variance d'une forêt tombe à zéro.
+5. Dans une forêt, on tire les variables une fois pour toutes par arbre.
+6. Un cas est absent d'environ un tiers des tirages.
+7. Une forêt peut prédire une valeur plus grande que toutes celles du passé.
+8. Un arbre seul est plus facile à lire qu'une forêt.
+
+**Corrigé.** 1. Faux : la baisse est un carré. 2. Faux : seul l'ordre compte. 3. Faux : voir le croisement. 4. Faux : il reste $\rho\sigma^2$. 5. Faux : on les retire à chaque coupe. 6. Vrai : 37 %. 7. Faux : c'est une moyenne. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Six clients ont $x=1,2,3,4,5,6$ et $y=0,0,1,1,0,1$ (1 : défaut).
+
+1. Calculer le gain de Gini des coupes après 2, après 3 et après 5. Laquelle choisir ? (8 points)
+2. Trouver la meilleure coupe du groupe de droite. (6 points)
+3. Un tirage avec remise donne les clients $1,1,2,5,5,6$. Quelle est la première coupe ? Commenter. (6 points)
+
+**Corrigé.** 1. Après 2 : $2\times\frac{8}{36}\times0{,}75^2=0{,}25$. Après 3 : $2\times\frac9{36}\times\big(\frac13\big)^2=0{,}056$. Après 5 : $2\times\frac5{36}\times0{,}6^2=0{,}1$. On coupe après 2. 2. Dans $\{3,4,5,6\}$, $y=1,1,0,1$. Après 4 : $2\times\frac4{16}\times0{,}5^2=0{,}125$. Après 3 ou après 5 : $2\times\frac3{16}\times\big(\frac13\big)^2=0{,}042$. On coupe après 4. 3. $y=0,0,0,0,0,1$ : on coupe entre 5 et 6, sans aucune erreur. Le tirage a oublié les clients 3 et 4, et la première question passe de 2,5 à 5,5.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la formule de la variance d'une moyenne de $B$ prédictions corrélées. (4 points)
+2. Montrer qu'un cas est absent d'un tirage avec une probabilité qui tend vers $e^{-1}$. À quoi cela sert-il ? (4 points)
+
+**Exercice 2 (6 points).** $x=1,2,3,4,5$ et $y=1,3,2,10,12$.
+
+1. Trouver la meilleure coupe. (4 points)
+2. Que prédit l'arbre à deux feuilles en $x=3{,}2$ et en $x=50$ ? (2 points)
+
+**Exercice 3 (6 points).** Un ministère veut prédire le prix de l'an prochain avec une forêt, sur vingt ans de prix en hausse.
+
+1. Quel est le danger ? (3 points)
+2. Proposer deux remèdes. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-variance6] et [proposition @prp-sac6]. Les arbres qui n'ont pas vu un cas le jugent honnêtement : c'est l'erreur hors sac.
+
+*Exercice 2.* 1. Gains : après 1, $0{,}8\times5{,}75^2=26{,}5$ ; après 2, $1{,}2\times6^2=43{,}2$ ; après 3, $1{,}2\times9^2=97{,}2$ ; après 4, $0{,}8\times8^2=51{,}2$. On coupe à $3{,}5$. 2. 2, puis 11. Même en $x=50$, la réponse reste 11.
+
+*Exercice 3.* 1. La forêt répond une moyenne du passé : elle ne prédira jamais un nouveau record. 2. Prédire le taux de variation, puis reconstruire le prix ; ou retirer la tendance avec une régression, et confier le reste à la forêt.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : une forêt devant une pente {.unnumbered}
+
+Le Royaume-Uni consomme de plus en plus de gaz. On connaît la consommation de chaque trimestre, de 1960 à 1986, en millions de *therms*, une unité d'énergie. Elle est forte en hiver, faible en été, et elle monte beaucoup. On veut prédire chaque trimestre de 1978 à 1986, avec le seul passé.
+
+On compare cinq méthodes. La règle « comme l'an dernier, même trimestre ». Une forêt sur les **niveaux** : elle prédit le logarithme de la consommation avec ceux des quatre derniers trimestres. Une forêt sur les **variations** : elle prédit l'écart avec le même trimestre de l'an dernier, avec les quatre écarts précédents. Et les deux régressions correspondantes.
+
+1. Que fait la règle « comme l'an dernier » ? Pourquoi le même trimestre ?
+2. La forêt sur les niveaux fait-elle mieux ?
+3. Combien de fois prédit-elle trop bas ? Quel résultat du chapitre l'explique ?
+4. Que change le passage aux variations ? Pourquoi ?
+5. La régression sur les niveaux souffre-t-elle du même mal ?
+6. La forêt bat-elle la régression ? Pourquoi n'est-ce pas étonnant ici ?
+7. Donner une règle pour utiliser une forêt sur une série économique.
+
+**Corrigé.**
+
+1. $7{,}5$ % d'erreur. L'hiver ressemble à l'hiver. Elle est trop basse 29 fois sur 36, car la consommation monte.
+2. Non : $13{,}1$ %, presque deux fois plus d'erreur que la règle naïve.
+3. 25 fois sur 36. Une forêt est une moyenne du passé ([proposition @prp-poids6]). Avant 1978, le record était de 594. L'hiver 1986 atteint 1 164. Même en ajoutant chaque trimestre au passé, la forêt court derrière la hausse.
+4. L'erreur tombe à $6{,}8$ %, et les prévisions ne sont plus trop basses (12 fois sur 36). Un écart annuel de $+8$ % s'est déjà vu : la forêt peut le trouver dans le passé. Le niveau, lui, est nouveau.
+5. Non : $6{,}8$ % aussi. Une droite se prolonge.
+6. Non : les trois meilleures méthodes sont à égalité. Avec une centaine de trimestres et des liens presque droits, il n'y a rien de caché à découvrir.
+7. Donner à la forêt des quantités qui **reviennent** : taux de variation, écarts, rapports. Jamais des niveaux qui montent. Et toujours la comparer à une règle naïve et à une droite.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+from foret import foret
+rng = np.random.default_rng(1986)
+v = np.genfromtxt("donnees/gaz.csv", delimiter=",", skip_header=1, usecols=1)
+niveau = np.log(v); ecart = np.full(len(v), np.nan); ecart[4:] = niveau[4:] - niveau[:-4]
+
+def prevoir(s, t, debut):                    # s[t] avec ses quatre valeurs precedentes
+    passe = lambda i: [s[i - j] for j in (1, 2, 3, 4)]
+    X = np.array([passe(i) for i in range(debut, t)]); y = s[debut:t]
+    x = np.array([passe(t)])
+    A = np.column_stack([np.ones(len(X)), X])
+    return (foret(X, y[:, None], x, 2, 200, rng, 3)[0, 0],
+            np.r_[1, x[0]] @ np.linalg.lstsq(A, y, rcond=None)[0])
+
+r = []
+for t in range(72, len(v)):                  # 72 : premier trimestre de 1978
+    f, d = prevoir(niveau, t, 4); fe, de = prevoir(ecart, t, 8); an = niveau[t - 4]
+    r.append([an, f, fe + an, d, de + an])
+r = np.exp(r); vrai = v[72:, None]
+noms = ("an dernier", "foret, niveaux", "foret, variations", "regression, niveaux",
+        "regression, variations")
+print(f"{'':24s}erreur (%)   trop bas (sur 36)")
+for nom, e, b in zip(noms, 100 * np.abs(r / vrai - 1).mean(0), (r < vrai).sum(0)):
+    print(f"{nom:24s}{e:8.1f}{b:15d}")
+print("hiver 1986 :", v[104], "  record avant 1978 :", v[:72].max())
+#>                         erreur (%)   trop bas (sur 36)
+#> an dernier                   7.5             29
+#> foret, niveaux              13.1             25
+#> foret, variations            6.8             12
+#> regression, niveaux          6.8             13
+#> regression, variations       6.8             14
+#> hiver 1986 : 1163.9   record avant 1978 : 593.9
+```
