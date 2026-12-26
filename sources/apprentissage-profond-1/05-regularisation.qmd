@@ -1,0 +1,829 @@
+# Régularisation et normalisation {#sec-regul5}
+
+Deux élèves préparent un examen avec cent exercices corrigés. Le premier cherche à comprendre. Le second apprend les corrigés **par cœur**. Sur ces cent exercices, tous deux ont 20. Le jour de l'examen, les exercices sont nouveaux.
+
+Un réseau peut-il être le second élève ? Faisons l'expérience de Chiyuan Zhang et de ses collègues [@zhang2017]. On prend 300 images de chiffres, et l'on remplace leurs étiquettes par des étiquettes tirées **au hasard**. Il n'y a rien à comprendre. Un réseau de 17 610 poids apprend pourtant les 300 réponses, sans une seule faute. Sur d'autres images, il se trompe 9 fois sur 10.
+
+Il **peut** donc tout apprendre par cœur. Quand les vraies étiquettes contiennent des erreurs, il apprend aussi les erreurs. En voici l'image, avec une étiquette sur cinq tirée au hasard.
+
+::: {#fig-coeur5}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[width=14cm,height=6cm,xmin=0,xmax=41,ymin=0,ymax=2.6,xlabel={époques},ylabel={perte},tick label style={font=\footnotesize},label style={font=\small},axis lines=left,legend style={font=\small,draw=none,fill=none,at={(.5,1.02)},anchor=south,legend columns=2}]
+\addplot[bleu,line width=1.2pt]coordinates{(1,1.765) (2,1.313) (3,1.046) (4,0.917) (5,0.821) (6,0.750) (7,0.699) (8,0.650) (9,0.601) (10,0.559) (11,0.520) (12,0.472) (13,0.440) (14,0.425) (15,0.385) (16,0.352) (17,0.323) (18,0.295) (19,0.275) (20,0.248) (21,0.225) (22,0.204) (23,0.186) (24,0.167) (25,0.158) (26,0.145) (27,0.133) (28,0.123) (29,0.115) (30,0.101) (31,0.090) (32,0.082) (33,0.075) (34,0.069) (35,0.064) (36,0.060) (37,0.056) (38,0.054) (39,0.050) (40,0.047)};\addlegendentry{images apprises}
+\addplot[orange2,line width=1.2pt]coordinates{(1,1.929) (2,1.582) (3,1.451) (4,1.456) (5,1.435) (6,1.447) (7,1.448) (8,1.449) (9,1.470) (10,1.485) (11,1.502) (12,1.517) (13,1.516) (14,1.590) (15,1.577) (16,1.635) (17,1.617) (18,1.687) (19,1.715) (20,1.749) (21,1.771) (22,1.827) (23,1.847) (24,1.894) (25,1.933) (26,1.955) (27,2.002) (28,2.048) (29,2.085) (30,2.100) (31,2.155) (32,2.176) (33,2.227) (34,2.250) (35,2.288) (36,2.322) (37,2.348) (38,2.385) (39,2.438) (40,2.428)};\addlegendentry{images de validation}
+\draw[encre,dashed](axis cs:5,0)--(axis cs:5,2.3);\node[font=\small,anchor=west]at(axis cs:5.4,2.15){le meilleur moment};
+\end{axis}\end{tikzpicture}
+```
+
+300 images apprises, une étiquette sur cinq tirée au hasard. Moyenne de cinq départs. Après cinq époques, le réseau cesse de comprendre, et commence à retenir.
+:::
+
+Comment aider le premier élève et gêner le second ? Il existe quatre moyens. Les **freiner**. Les **arrêter** à temps. Leur **cacher** une partie des notes à chaque séance. Ou faire la **moyenne** de plusieurs élèves. Et un cinquième outil, la **normalisation**, qui aide surtout à marcher. Le plus surprenant : trois de ces moyens sont, au fond, la régression ridge.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Freiner}\\de petits poids};
+\node[b](s) at (0,0){\textbf{Arrêter}\\presque un ridge};
+\node[b](r) at (5,0){\textbf{Éteindre}\\des neurones au hasard};
+\node[b](m) at (5,-2.2){\textbf{Moyenner}\\plusieurs réseaux};
+\node[b](p) at (0,-2.2){\textbf{Normaliser}\\redresser la vallée};
+\node[b](t) at (-5,-2.2){\textbf{Comparer}\\données propres ou sales};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Comprendre plutôt que retenir.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="freiner un élève trop doué"}
+**1991.** Anders Krogh et John Hertz expliquent pourquoi freiner les poids aide un réseau à prévoir [@krogh1991].
+
+**1992.** David MacKay donne une réponse bayésienne à la question « combien freiner ? » [@mackay1992].
+
+**2014.** Nitish Srivastava, Geoffrey Hinton et leurs collègues éteignent des neurones au hasard : le *dropout* [@srivastava2014].
+
+**2015.** Sergey Ioffe et Christian Szegedy normalisent chaque étage, paquet par paquet [@ioffe2015].
+
+**2016.** Une variante normalise cas par cas, sans regarder le paquet [@ba2016]. Les modèles de langue l'adopteront.
+
+**2017.** Un réseau apprend des étiquettes tirées au hasard [@zhang2017].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui pesait les hypothèses}{DM}{\textbf{David MacKay}\\1967--2016\\[3pt]Cambridge, Caltech}\tcblower
+```
+
+À 25 ans, il soutient en Californie une thèse sur une question simple : combien faut-il freiner un réseau ? Avant lui, on essayait des valeurs. Lui traite les poids comme des inconnues, avec une loi *a priori*. La règle des probabilités fait le reste. Elle dit même combien de poids sont **vraiment** réglés par les données.
+
+De retour à Cambridge, il invente Dasher, un logiciel qui permet d'écrire avec un seul muscle. Puis il s'inquiète du climat, et trouve que le débat manque de chiffres. Il écrit un livre où tout est compté dans la même unité, et l'offre à tous sur internet. Le gouvernement britannique en fait son conseiller scientifique pour l'énergie.
+
+Malade d'un cancer, il raconte l'hôpital sur son blog, jusqu'à deux jours avant sa mort [@itsocmackay]. Il avait 48 ans.
+
+**Dans ce chapitre.** Le nombre de poids effectifs, section [-@sec-frein5].
+
+```{=latex}
+\end{portrait}
+```
+
+## Freiner {#sec-frein5}
+
+Un réseau qui apprend par cœur a besoin de grands poids : il doit tourner brusquement autour de chaque point. On le retient avec une pénalité :
+$$L(w)+\frac\alpha2\lVert w\rVert^2.$$
+C'est le ridge de la régression. La pente gagne un terme $\alpha w$. À chaque pas, le poids est multiplié par $1-\eta\alpha$, puis poussé par les données. On dit qu'il **décroît**. Si les données ne disent rien, il s'éteint.
+
+Que devient le minimum ? On reprend la cuvette du chapitre 4, $L(w)=\frac12(w-w^\star)^\top H(w-w^\star)$, de courbures $\lambda_j$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-frein5}
+## Ce que le frein retient
+
+Dans la direction propre de courbure $\lambda_j$, le minimum freiné vaut $\dfrac{\lambda_j}{\lambda_j+\alpha}\,w^\star_j$.
+
+Si la perte est $\frac1{2n}\sum_i(y_i-x_i^\top w)^2$, avec des bruits normaux de variance $\sigma^2$, c'est aussi le point le plus probable *a posteriori*, quand les poids ont la loi *a priori* $\mathcal N(0,\tau^2)$ et que $\alpha=\frac{\sigma^2}{n\tau^2}$.
+:::
+
+::: {.proof}
+La dérivée s'annule quand $\lambda_j(w_j-w_j^\star)+\alpha w_j=0$.
+
+Pour le second point, moins le logarithme de la loi *a posteriori* vaut, à une constante près, $\frac1{2\sigma^2}\sum_i(y_i-x_i^\top w)^2+\frac1{2\tau^2}\lVert w\rVert^2$. On multiplie par $\frac{\sigma^2}n$.
+:::
+
+Une direction raide ($\lambda_j$ grand) est bien vue par les données : le frein la laisse passer. Une direction douce est mal vue : le frein la retient. MacKay compte alors les **poids effectifs** :
+$$\gamma=\sum_j\frac{\lambda_j}{\lambda_j+\alpha}.$$
+
+*À la main.* Deux courbures, 1 et $0{,}01$, et $\alpha=0{,}1$. Les facteurs sont $\frac1{1{,}1}=0{,}91$ et $\frac{0{,}01}{0{,}11}=0{,}09$. En tout, $\gamma=1$. Le modèle a deux poids. Les données n'en règlent qu'un.
+
+## Arrêter {#sec-arret5}
+
+Le deuxième moyen ne change rien au calcul. On garde des images de **validation**, on regarde leur perte à chaque époque, et l'on revient au meilleur moment. Sur la figure, c'est la cinquième époque. C'est l'**arrêt précoce**.
+
+Pourquoi cela marche-t-il ? Parce que la descente apprend les directions raides d'abord. S'arrêter tôt, c'est ne pas laisser aux directions douces le temps de bouger. Exactement comme le frein.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-arret5}
+## Arrêter, c'est presque freiner
+
+On part de $w_0=0$ sur la cuvette, avec un pas $\eta\le\frac1\beta$. Dans la direction $j$, la descente arrêtée après $t\ge1$ pas vaut
+$$\big(1-(1-\eta\lambda_j)^t\big)\,w_j^\star.$$
+Avec $\alpha=\frac1{\eta t}$, ce facteur est au moins égal à celui du ridge, et au plus égal à son double :
+$$\frac{\lambda_j}{\lambda_j+\alpha}\ \le\ 1-(1-\eta\lambda_j)^t\ \le\ \frac{2\lambda_j}{\lambda_j+\alpha}.$$
+:::
+
+::: {.proof}
+L'écart à $w_j^\star$ est multiplié par $1-\eta\lambda_j$ à chaque pas, et il part de $-w^\star_j$.
+
+Posons $u=\eta\lambda_j$, entre 0 et 1. Le facteur du ridge est $\frac{ut}{1+ut}$.
+
+*À gauche.* $(1-u)(1+u)\le1$, donc $(1-u)^t\le\frac1{(1+u)^t}\le\frac1{1+ut}$, par l'inégalité de Bernoulli. D'où $1-(1-u)^t\ge\frac{ut}{1+ut}$.
+
+*À droite.* Toujours par Bernoulli, $(1-u)^t\ge1-ut$, donc $1-(1-u)^t\le\min(1,ut)$. Or $\min(1,x)\le\frac{2x}{1+x}$ : si $x\le1$, parce que $1+x\le2$ ; si $x\ge1$, parce que $2x\ge1+x$.
+:::
+
+Avec de petits pas, le rapport ne dépasse pas $1{,}30$. Le nombre de pas est donc un réglage du même genre que $\alpha$ : **deux fois plus de pas, deux fois moins de frein** [@ali2019].
+
+*À la main.* Courbures 1 et $0{,}01$, $\eta=0{,}5$, $t=10$, donc $\alpha=0{,}2$. La direction raide : $1-0{,}5^{10}=0{,}999$, contre $0{,}833$ pour le ridge. La direction douce : $1-0{,}995^{10}=0{,}049$, contre $0{,}048$.
+
+## Éteindre {#sec-eteindre5}
+
+Le troisième moyen semble absurde. À chaque pas, on **éteint** chaque neurone caché avec une probabilité $p$, au hasard. Les autres sont multipliés par $\frac1{1-p}$, pour garder la même moyenne. Au pas suivant, on tire d'autres neurones. Pour prévoir, on les rallume tous.
+
+Un neurone ne peut plus compter sur un voisin précis : il sera peut-être absent. Il doit être utile **seul**. Dans une équipe où n'importe qui peut manquer demain, chacun apprend tout le travail.
+
+Pour une régression, on peut calculer ce que cela change.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-eteindre5}
+## Éteindre, c'est encore freiner
+
+Soit $\hat y=\sum_jm_jx_jw_j$, où les $m_j$ sont indépendants et valent $\frac1{1-p}$ avec la probabilité $1-p$, et 0 sinon. Alors
+$$E\big[(y-\hat y)^2\big]=\Big(y-\sum_jx_jw_j\Big)^2+\frac p{1-p}\sum_jx_j^2w_j^2.$$
+:::
+
+::: {.proof}
+$E[m_j]=1$ et $\operatorname{Var}(m_j)=\frac{1-p}{(1-p)^2}-1=\frac p{1-p}$. L'espérance d'un carré est le carré de la moyenne plus la variance. La moyenne de $y-\hat y$ est $y-\sum_jx_jw_j$. Les $m_j$ étant indépendants, la variance est $\sum_jx_j^2w_j^2\operatorname{Var}(m_j)$.
+:::
+
+C'est un ridge, où chaque poids est freiné selon la **taille de son entrée**. Le frein est donc le même quelles que soient les unités.
+
+*À la main.* $x=(2\,;1)$, $w=(1\,;3)$, $y=4$, $p=\frac12$. Sans extinction, $\hat y=5$ : l'erreur au carré vaut 1. Le frein ajoute $4+9=13$, soit 14. Vérifions : les quatre tirages donnent $\hat y=0$, $4$, $6$ et $10$, et les carrés $16$, $0$, $4$ et $36$. Leur moyenne est bien 14.
+
+**Le quatrième moyen : moyenner.** On apprend cinq réseaux, avec cinq départs au hasard, et l'on fait la moyenne de leurs probabilités. Ils retiennent tous les données, mais pas de la même façon. Leurs erreurs se compensent en partie. C'est l'idée des forêts. L'extinction en est une version à bas prix : à chaque pas, elle entraîne un réseau différent, avec des poids communs.
+
+## Normaliser {#sec-norme5}
+
+Au chapitre 4, réduire les variables d'**entrée** faisait plus que le meilleur optimiseur. Mais les étages cachés ont aussi des entrées : les sorties de l'étage précédent. Elles changent pendant l'apprentissage. L'idée de 2015 : les réduire **à chaque pas**.
+
+Pour un neurone, soit $s_1,\dots,s_n$ ses scores sur les $n$ cas du paquet, $m$ leur moyenne, $e$ leur écart type. On calcule
+$$z_i=\frac{s_i-m}e,\qquad\text{puis}\qquad c\,z_i+b,$$
+où $c$ et $b$ sont deux nouveaux poids, appris. Le réseau choisit donc lui-même l'échelle et le niveau.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#prp-norme5}
+## Ce que la norme fait à la pente
+
+1. Multiplier les poids $w$ du neurone par une constante $k>0$ ne change pas sa sortie. Sa pente $g$ est donc **perpendiculaire** à $w$, et elle est divisée par $k$.
+2. Après un pas de descente simple, $\lVert w_{t+1}\rVert^2=\lVert w_t\rVert^2+\eta^2\lVert g\rVert^2$ : la taille de $w$ ne fait que monter.
+3. Si $d_i=\frac{\partial\ell}{\partial z_i}$, alors $\dfrac{\partial\ell}{\partial s_i}=\dfrac1e\Big(d_i-\bar d-z_i\,\dfrac1n\sum_kd_kz_k\Big)$.
+:::
+
+::: {.proof}
+*Point 1.* $s$, $m$ et $e$ sont multipliés par $k$ : $z$ ne change pas (on retire le biais avant). Donc $\ell(kw)=\ell(w)$. On dérive en $k$, à $k=1$ : $g^\top w=0$. On dérive en $w$ : $k\,\nabla\ell(kw)=\nabla\ell(w)$.
+
+*Point 2.* C'est Pythagore : $w_{t+1}=w_t-\eta g$, et $g\perp w_t$.
+
+*Point 3.* $\frac{\partial m}{\partial s_i}=\frac1n$ et $\frac{\partial e}{\partial s_i}=\frac{z_i}n$. Donc $\frac{\partial z_k}{\partial s_i}=\frac1e\big(1_{k=i}-\frac1n-\frac{z_kz_i}n\big)$. On multiplie par $d_k$, et l'on additionne.
+:::
+
+Un économètre reconnaît le point 3. C'est le **résidu de la régression** de $d$ sur une constante et sur $z$, comme dans le théorème de Frisch et Waugh. La norme retire de la pente tout ce qui ne ferait que déplacer ou étirer les scores.
+
+*À la main.* Scores 2, 4, 6, 8 : $m=5$, $e=\sqrt5=2{,}24$, et $z=(-1{,}34\,;-0{,}45\,;0{,}45\,;1{,}34)$. Avec des scores dix fois plus grands, $z$ est le même. La vallée est redressée, et l'on peut marcher à grands pas.
+
+**Un piège.** Le résultat pour un cas dépend des autres cas du paquet. Pour prévoir **un seul** cas, on ne peut pas calculer d'écart type. On utilise alors des moyennes gardées pendant l'apprentissage. La norme de 2016 évite ce piège : elle réduit les neurones d'un étage entre eux, pour chaque cas.
+
+## Comparer {#sec-comparer5}
+
+Voici un réseau avec les trois outils, livré sous le nom `regulariser.py`. La norme et l'extinction ajoutent chacune quelques lignes à l'aller, et autant au retour.
+
+```python
+"""Freinage, extinction et normalisation dans un reseau ReLU, avec Adam (chapitre 5)."""
+import numpy as np
+
+def apprendre(X, Y, tailles, rng, alpha=0, p=0, norme=False, epoques=60, pas=0.003,
+              paquet=30, suivre=None):
+    """alpha : freinage. p : part eteinte. suivre(f) : appele a chaque epoque."""
+    L = len(tailles) - 1
+    W = [rng.normal(size=(b, a)) * np.sqrt(2 / a) for a, b in zip(tailles, tailles[1:])]
+    B = [np.zeros(b) for b in tailles[1:]]; C = [np.ones(b) for b in tailles[1:-1]]
+    moy = [0 * c for c in C]; ect = [1 * c for c in C]     # pour prevoir plus tard
+    P = W + B + C; M = [0 * q for q in P]; V = [0 * q for q in P]; t = 0
+
+    def aller(H, apprend):
+        carnet = []
+        for l in range(L):
+            S = H @ W[l].T; Z, e = S, 1.0
+            if l < L - 1 and norme:                     # centrer, reduire, puis regler
+                m, e = (S.mean(0), S.std(0) + 1e-5) if apprend else (moy[l], ect[l])
+                if apprend: moy[l] += 0.1 * (m - moy[l]); ect[l] += 0.1 * (e - ect[l])
+                Z = (S - m) / e; S = Z * C[l]
+            S = S + B[l]; carnet.append((H, Z, e, S > 0)); K = 1.0
+            if l < L - 1:
+                H = np.maximum(0, S)
+                if apprend and p: K = (rng.random(H.shape) >= p) / (1 - p); H = H * K
+            carnet[-1] += (K,)
+        E = np.exp(S - S.max(1, keepdims=True))
+        return E / E.sum(1, keepdims=True), carnet
+
+    for epoque in range(epoques):
+        for i in np.array_split(rng.permutation(len(X)), max(1, len(X) // paquet)):
+            t += 1; Q, carnet = aller(X[i], True)
+            D = (Q - Y[i]) / len(i); G = [0] * len(P)
+            for l in range(L - 1, -1, -1):
+                H, Z, e, vif, K = carnet[l]
+                if l < L - 1:
+                    D = D * K * vif
+                G[L + l] = D.sum(0)
+                if l < L - 1 and norme:                   # la proposition sur la norme
+                    G[2 * L + l] = (D * Z).sum(0); D = D * C[l]
+                    D = (D - D.mean(0) - Z * (D * Z).mean(0)) / e
+                elif l < L - 1: G[2 * L + l] = 0 * C[l]
+                G[l] = D.T @ H; D = D @ W[l]
+            for q, g, m, v in zip(P, G, M, V):
+                m *= 0.9; m += 0.1 * g; v *= 0.999; v += 0.001 * g**2
+                q -= pas * m / (1 - 0.9**t) / (np.sqrt(v / (1 - 0.999**t)) + 1e-8)
+            for w in W: w *= 1 - pas * alpha
+        if suivre: suivre(lambda A: aller(A, False)[0])
+    return lambda A: aller(A, False)[0]
+```
+
+```{=latex}
+\medskip
+```
+
+L'expérience utilise peu d'images : 300 pour apprendre, 300 pour la validation, 1 197 pour le test. Chaque réglage est choisi sur la validation. On la fait deux fois : avec les bonnes étiquettes, puis avec une étiquette sur cinq tirée au hasard, comme après une saisie bâclée. La validation est abîmée aussi. Seul le test garde les vraies réponses.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```python
+import numpy as np
+from regulariser import apprendre
+rng = np.random.default_rng(1986)
+d = np.loadtxt("donnees/chiffres.csv", delimiter=","); d = d[rng.permutation(len(d))]
+X = d[:, 1:] / 16; Y = np.eye(10)[d[:, 0].astype(int)]
+appris, valid, test = slice(0, 300), slice(300, 600), slice(600, None)
+perte = lambda Q, Y: -np.log(np.maximum((Q * Y).sum(1), 1e-30)).mean()
+faux = lambda Q, Y: 100 * np.mean(Q.argmax(1) != Y.argmax(1))
+T = [64, 100, 100, 10]
+
+H = Y[rng.permutation(len(Y))]                               # des etiquettes au hasard
+f = apprendre(X[appris], H[appris], T, rng, epoques=200)
+print(f"au hasard : {faux(f(X[appris]), H[appris]):.0f} % de faux sur les images",
+      f"apprises, {faux(f(X[test]), H[test]):.0f} % sur le test\n")
+
+def essai(E, **reglage):                       # E : les etiquettes que l'on nous donne
+    b, Q = [], 0
+    for graine in range(5):
+        s = []
+        noter = lambda f: s.append([perte(f(X[valid]), E[valid]),
+                                    faux(f(X[test]), Y[test])])
+        f = apprendre(X[appris], E[appris], T, np.random.default_rng(graine),
+                      epoques=40, suivre=noter, **reglage)
+        s = np.array(s); Q = Q + f(X[test]) / 5
+        b.append([s[-1, 0], s[-1, 1], s[s[:, 0].argmin(), 1]])
+    return [*np.mean(b, axis=0), faux(Q, Y[test]), reglage]
+
+abime = rng.random(len(Y)) < 0.2; Z = Y.copy()     # une etiquette sur cinq est retiree
+Z[abime] = np.eye(10)[rng.integers(10, size=abime.sum())]
+grilles = {"rien": [{}], "freinage": [dict(alpha=a) for a in (0.3, 1, 3)],
+           "extinction": [dict(p=p) for p in (0.2, 0.5, 0.7)],
+           "norme": [dict(norme=True)],
+           "norme et ext.": [dict(norme=True, p=p) for p in (0.2, 0.5, 0.7)]}
+print("erreur de test (%)      au bout   arret precoce   moyenne de 5   reglage")
+for nom, E in (("etiquettes justes", Y), ("une sur cinq au hasard", Z)):
+    print(nom)
+    for methode, grille in grilles.items():
+        r = min((essai(E, **g) for g in grille), key=lambda r: r[0])  # validation
+        print(f"   {methode:18s}{r[1]:8.1f}{r[2]:14.1f}{r[3]:14.1f}      {r[4] or ''}")
+#> au hasard : 0 % de faux sur les images apprises, 90 % sur le test
+#>
+#> erreur de test (%)      au bout   arret precoce   moyenne de 5   reglage
+#> etiquettes justes
+#>    rien                   3.8           3.9           3.3
+#>    freinage               3.6           3.6           3.3      {'alpha': 0.3}
+#>    extinction             4.3           4.7           3.4      {'p': 0.5}
+#>    norme                  2.9           3.4           2.2      {'norme': True}
+#>    norme et ext.          3.5           3.4           2.8      {'norme': True, 'p': 0.2}
+#> une sur cinq au hasard
+#>    rien                  14.6          11.0          11.5
+#>    freinage              10.7           8.6           8.9      {'alpha': 3}
+#>    extinction            10.5          10.7           8.2      {'p': 0.7}
+#>    norme                 14.3          10.4          10.4      {'norme': True}
+#>    norme et ext.          7.9           8.2           6.3      {'norme': True, 'p': 0.7}
+```
+
+**Le par cœur.** Aucune faute sur les images apprises, 90 % sur les autres : le hasard.
+
+**Des étiquettes justes.** Toutes les méthodes se tiennent entre 3 et 5 %. L'extinction et l'arrêt précoce font même un peu **moins bien** que rien. Il n'y a pas de bruit à combattre. La norme est un peu meilleure, et la moyenne de cinq réseaux gagne partout.
+
+**Une étiquette sur cinq au hasard.** Sans précaution, l'erreur passe de $3{,}8$ à $14{,}6$ %. S'arrêter à temps la ramène à 11 %. Le frein et l'extinction, à moins de 11 % sans rien arrêter. La norme **seule** n'aide pas : elle apprend plus vite, les fautes comprises. Avec l'extinction, elle donne le meilleur résultat, $7{,}9$ %, et $6{,}3$ % en moyenne de cinq.
+
+**Le réglage.** Dans le second cas, la validation choisit le plus fort de chaque grille, 3 et $0{,}7$. Il faudrait donc essayer plus loin. Et remarquez : des étiquettes de validation abîmées suffisent à choisir. Leurs fautes gênent toutes les méthodes de la même façon.
+
+::: {.attention titre="régulariser n'est pas un rituel"}
+**1.** Sur des données propres, le frein ne change presque rien. On régularise contre un **bruit**. Sans bruit, il n'y a rien à combattre. **2.** Le réglage se choisit sur la validation, jamais sur le test. L'arrêt précoce **utilise** la validation : son erreur de validation n'est plus une estimation honnête. **3.** Pour une série temporelle, la validation doit suivre l'apprentissage dans le temps. **4.** La norme par paquet n'a pas le même calcul pour apprendre et pour prévoir. L'oublier est l'une des erreurs les plus fréquentes.
+:::
+
+::: {.application titre="retenir ou comprendre, ailleurs"}
+**En intelligence artificielle.** Les modèles de langue normalisent cas par cas, et décroissent leurs poids. Avec des milliards de phrases, l'extinction devient moins utile : on manque de temps pour apprendre par cœur. Et pourtant, ces modèles récitent parfois des textes vus de nombreuses fois.
+
+**En économétrie.** Un VAR à sept variables et quatre retards a plus de 200 coefficients, pour une centaine de trimestres. On le freine avec une loi *a priori*, vers une marche au hasard. C'est la même idée, avec un autre centre que zéro. Et la moyenne de plusieurs prévisions bat souvent chacune d'elles.
+
+**En Algérie.** Une série annuelle depuis l'indépendance a une soixantaine de points. Dix variables et deux retards donnent déjà 20 coefficients. Le frein n'est pas une option. Mais il faut le choisir avec très peu d'années de validation. Le problème final montre combien ce choix est fragile.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| peu de données, étiquettes douteuses | extinction, $p$ de 0,2 à 0,7 | on rallume tout pour prévoir |
+| perte de validation qui remonte | arrêt précoce | $t$ pas, comme $\alpha=\frac1{\eta t}$ |
+| poids trop grands | freinage | à part de la pente, avec Adam |
+| apprentissage lent ou instable | norme par paquet | grands paquets, moyennes gardées |
+| séries, textes, petits paquets | norme par cas | même calcul pour prévoir |
+| on peut payer plusieurs calculs | moyenne de 5 réseaux | presque toujours un gain |
+| données propres et nombreuses | rien de plus | vérifier avant de freiner |
+
+: {tbl-colwidths="[34,32,34]"}
+
+::: {.retenir titre="comprendre plutôt que retenir"}
+**1.** Un réseau peut apprendre des réponses au hasard. **2.** Freiner retient les directions que les données voient mal. **3.** S'arrêter après $t$ pas équivaut presque à freiner avec $\alpha=\frac1{\eta t}$. **4.** Éteindre des neurones est un frein à la taille des entrées. **5.** La norme redresse la vallée, à chaque étage. Contre des étiquettes fausses, elle ne suffit pas. **6.** Une moyenne de réseaux fait mieux que chacun. **7.** On régularise contre un bruit : on regarde d'abord s'il y en a.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-frein5}
+## Le frein
+
+Une cuvette a trois courbures, 2, $0{,}2$ et $0{,}02$. On freine avec $\alpha=0{,}2$.
+
+1. Calculer les trois facteurs.
+2. Combien de poids effectifs ?
+3. Et avec $\alpha=0{,}02$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac2{2{,}2}=0{,}91$ ; $\frac{0{,}2}{0{,}4}=0{,}5$ ; $\frac{0{,}02}{0{,}22}=0{,}09$.
+2. $\gamma=1{,}5$.
+3. $0{,}99+0{,}91+0{,}5=2{,}4$.
+
+Une direction de courbure $\alpha$ est retenue de moitié.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-arret5}
+## L'arrêt
+
+Mêmes courbures, $\eta=0{,}5$, et l'on s'arrête après 10 pas.
+
+1. À quel $\alpha$ cela correspond-il ?
+2. Calculer les trois facteurs.
+3. Vérifier l'encadrement du théorème.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1{0{,}5\times10}=0{,}2$.
+2. $1-0^{10}=1$ ; $1-0{,}9^{10}=0{,}65$ ; $1-0{,}99^{10}=0{,}096$.
+3. $0{,}91\le1\le1{,}82$ ; $0{,}5\le0{,}65\le1$ ; $0{,}091\le0{,}096\le0{,}18$.
+
+L'arrêt freine toujours un peu moins que le ridge associé.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-masque5}
+## L'extinction
+
+$x=(1\,;2)$, $w=(3\,;1)$, $y=5$, $p=\frac12$.
+
+1. Calculer l'erreur moyenne avec la proposition.
+2. La vérifier avec les quatre tirages.
+3. Et avec $p=0{,}2$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\hat y=5$ : erreur nulle. Frein : $9+4=13$.
+2. $\hat y=0,6,4,10$ ; carrés $25,1,1,25$ ; moyenne 13.
+3. $\frac{0{,}2}{0{,}8}\times13=3{,}25$.
+
+Un ajustement parfait paie quand même le frein, si ses poids sont grands.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-norme5}
+## La norme
+
+Un paquet de quatre scores : 1, 1, 3, 7.
+
+1. Calculer $z$.
+2. On ajoute 10 à tous les scores. Que devient $z$ ?
+3. Pour quels $c$ et $b$ retrouve-t-on les scores de départ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $m=3$, $e=\sqrt{\frac{4+4+0+16}4}=2{,}45$ ; $z=(-0{,}82\,;-0{,}82\,;0\,;1{,}63)$.
+2. Rien ne change. C'est pourquoi le biais de l'étage ne sert plus.
+3. $c=2{,}45$ et $b=3$.
+
+La norme n'enlève aucune possibilité au réseau. Elle change la façon d'y arriver.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vie5}
+## La demi-vie d'un poids
+
+On freine à part, avec un pas $\eta=0{,}003$ : à chaque pas, $w\leftarrow(1-\eta\alpha)w$.
+
+1. En combien de pas un poids oublié par les données perd-il la moitié de sa taille, si $\alpha=1$ ?
+2. Combien d'époques, avec 10 paquets par époque ?
+3. Que devient-il après 400 pas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\ln2}{0{,}003}=231$ pas.
+2. 23 époques.
+3. $0{,}997^{400}=0{,}30$ fois sa taille.
+
+Dans un apprentissage court, un petit $\alpha$ n'a pas le temps d'agir.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-remonte5}
+## La perte remonte, l'erreur baisse
+
+La perte de validation remonte depuis l'époque 8. Le taux d'erreur de validation, lui, baisse encore un peu.
+
+1. Est-ce possible ?
+2. Que devient la confiance du réseau ?
+3. Faut-il s'arrêter à l'époque 8 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui. La perte punit très fort les erreurs **sûres d'elles**. Le taux d'erreur ne voit que la réponse.
+2. Elle devient excessive : il dit 99 % quand il devrait dire 90 %.
+3. Cela dépend de l'usage. Pour décider avec des probabilités, oui. Pour la seule réponse, on peut continuer.
+
+C'est le cas de notre ligne « rien » avec des étiquettes justes : s'arrêter n'a rien apporté.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-seul5}
+## Seul ou en groupe
+
+Un réseau normalisé par paquet donne $0{,}91$ pour un client quand on le teste avec 100 autres, et $0{,}35$ quand on le teste seul.
+
+1. Que s'est-il passé ?
+2. Que faut-il corriger ?
+3. Quel risque, si l'on normalise le test avec ses propres moyennes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On a calculé la moyenne et l'écart type sur les cas présents. Seul, le client a un score réduit de 0.
+2. Utiliser les moyennes gardées pendant l'apprentissage.
+3. La réponse pour un client dépend des autres clients du jour. Ce n'est ni juste, ni reproductible.
+
+Un modèle de crédit ne doit pas changer d'avis selon la file d'attente.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-melange5}
+## Tout à la fois
+
+Un étudiant met un fort frein, une extinction de $0{,}7$, un arrêt précoce et la norme. L'erreur est de 30 % sur l'apprentissage et de 31 % sur la validation.
+
+1. Son réseau apprend-il par cœur ?
+2. Quel est son problème ?
+3. Quelle démarche lui conseiller ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : les deux erreurs sont presque égales.
+2. Il est trop retenu. Il n'apprend plus.
+3. Partir sans rien. Vérifier que le réseau **peut** apprendre les données. Puis ajouter un moyen à la fois, si l'écart l'exige.
+
+D'abord apprendre, ensuite retenir.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-jensen5] | Convexité | Moyenner les probabilités aide toujours |
+| [-@exr-correle5] | Variance | Combien de réseaux ? |
+| [-@exr-entropie5] | Entropie | La perte la plus basse, avec des étiquettes fausses |
+| [-@exr-couche5] | Invariance | La norme par cas |
+| [-@exr-spirale5] | Suite | La norme et le pas effectif |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jensen5}
+## Moyenner les probabilités
+
+$M$ réseaux donnent à la vraie classe d'un cas les probabilités $q_1,\dots,q_M$.
+
+1. Comparer $-\ln\bar q$ et la moyenne des $-\ln q_k$.
+2. Conclure sur la perte du groupe.
+3. Calculer pour $q=(0{,}9\,;0{,}1)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-\ln$ est convexe : $-\ln\bar q\le\frac1M\sum_k(-\ln q_k)$, par l'inégalité de Jensen.
+2. Elle n'est jamais plus grande que la perte moyenne de ses membres. Ce n'est pas vrai du **meilleur** membre.
+3. $-\ln0{,}5=0{,}69$, contre $\frac{0{,}11+2{,}30}2=1{,}20$.
+
+Le résultat vaut pour chaque cas, sans aucune hypothèse.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-correle5}
+## Combien de réseaux ?
+
+Les erreurs de $M$ réseaux ont la même variance $v$, et une corrélation $\rho$ deux à deux.
+
+1. Montrer que la variance de leur moyenne est $v\big(\rho+\frac{1-\rho}M\big)$.
+2. Calculer pour $\rho=0{,}5$, avec $M=5$ et $M=100$.
+3. Que faire pour aller plus loin ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1{M^2}\big(Mv+M(M-1)\rho v\big)$.
+2. $0{,}6\,v$ et $0{,}505\,v$.
+3. Rendre les réseaux plus différents : d'autres données, d'autres tailles.
+
+Cinq réseaux donnent déjà l'essentiel. C'est la formule des forêts.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-entropie5}
+## La perte la plus basse
+
+Une étiquette sur cinq est remplacée par un chiffre tiré au hasard parmi dix.
+
+1. Avec quelle probabilité l'étiquette donnée est-elle la vraie ?
+2. Quelle est la perte d'un réseau parfait, sur ces étiquettes ?
+3. Que dire d'une perte apprise de $0{,}05$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}8+0{,}2\times0{,}1=0{,}82$, et $0{,}02$ pour chacun des neuf autres chiffres.
+2. $-0{,}82\ln0{,}82-9\times0{,}02\ln0{,}02=0{,}16+0{,}70=0{,}87$.
+3. Elle est bien au-dessous. Le réseau a appris les fautes par cœur.
+
+Connaître le bruit donne un plancher. Passer dessous est un signal d'alarme.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-couche5}
+## La norme par cas
+
+Pour un cas, un étage a les scores $s=(s_1,\dots,s_K)$. On calcule $z_k=\frac{s_k-m}e$, où $m$ et $e$ sont la moyenne et l'écart type des $K$ scores.
+
+1. Que se passe-t-il si l'image est deux fois plus claire, donc $s$ deux fois plus grand (sans biais) ?
+2. Pourquoi ce calcul est-il le même pour apprendre et pour prévoir ?
+3. Quelle information perd-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $z$ ne change pas.
+2. Il n'utilise que le cas lui-même.
+3. Le niveau général et l'échelle du cas. Si « tout est grand » est un signal utile, il faut le donner à part.
+
+Pour une série de prix, l'échelle est souvent sans intérêt. Pour une facture, elle est tout.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-spirale5}
+## Le pas effectif
+
+Un neurone normalisé apprend par descente simple, avec un pas $\eta$. Seule sa direction $\frac w{\lVert w\rVert}$ compte.
+
+1. Montrer que la direction tourne, à chaque pas, d'un angle $\theta$ avec $\tan\theta=\frac{\eta\lVert g\rVert}{\lVert w\rVert}$.
+2. Si $\lVert g\rVert=\frac a{\lVert w\rVert}$, quel est le pas effectif ?
+3. Que fait alors le frein ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $g\perp w$ : c'est un triangle rectangle.
+2. $\tan\theta=\frac{\eta a}{\lVert w\rVert^2}$ : le pas effectif est $\frac\eta{\lVert w\rVert^2}$. Comme $\lVert w\rVert$ monte, il baisse tout seul.
+3. Il rapetisse $w$, donc il **augmente** le pas effectif. Il ne simplifie pas la fonction.
+
+Avec la norme, le frein change de métier.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un réseau ne peut pas apprendre des étiquettes tirées au hasard.
+2. Le frein retient surtout les directions de faible courbure.
+3. Doubler le nombre de pas revient à peu près à diviser le frein par deux.
+4. Pour prévoir, on éteint aussi des neurones au hasard.
+5. L'arrêt précoce se choisit sur le test.
+6. La norme par paquet utilise les autres cas du paquet.
+7. Moyenner cinq réseaux ne peut pas augmenter la perte moyenne.
+8. Il faut toujours freiner.
+
+**Corrigé.** 1. Faux : l'expérience de 2017. 2. Vrai. 3. Vrai : $\alpha=\frac1{\eta t}$. 4. Faux : on les rallume tous. 5. Faux : sur la validation. 6. Vrai. 7. Vrai, par rapport à la moyenne de leurs pertes. 8. Faux : seulement contre un bruit.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une cuvette a les courbures 4 et $0{,}25$, et son minimum en $w^\star=(1\,;2)$ dans les axes propres.
+
+1. Calculer le minimum freiné avec $\alpha=0{,}5$, et le nombre de poids effectifs. (7 points)
+2. On descend depuis 0 avec $\eta=0{,}25$, et l'on s'arrête après 8 pas. Calculer le point atteint. (7 points)
+3. Comparer, et vérifier l'encadrement dans la direction douce. (6 points)
+
+**Corrigé.** 1. Facteurs $\frac4{4{,}5}=0{,}889$ et $\frac{0{,}25}{0{,}75}=0{,}333$ : $(0{,}89\,;0{,}67)$, et $\gamma=1{,}22$. 2. $1-0^8=1$ et $1-0{,}9375^8=0{,}403$ : $(1\,;0{,}81)$. 3. $\frac1{\eta t}=0{,}5$ : c'est le même frein. $0{,}333\le0{,}403\le0{,}667$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème qui compare l'arrêt précoce et le ridge.
+
+**Exercice 2 (6 points).** On ajoute à une entrée $x$ un bruit $\xi$, de moyenne nulle et de variances $s_j^2$, indépendant d'un poids à l'autre.
+
+1. Calculer $E\big[(y-(x+\xi)^\top w)^2\big]$. (3 points)
+2. Comparer au ridge et à l'extinction. (3 points)
+
+**Exercice 3 (6 points).** On lit dans le tableau du cours, avec des étiquettes abîmées : « rien », 14,6 % au bout, 11,0 % avec arrêt ; norme et extinction, 7,9 % et 8,2 %.
+
+1. Pourquoi l'arrêt aide-t-il la première ligne et pas la seconde ? (3 points)
+2. Un collègue conclut : « norme et extinction sont toujours utiles ». Répondre. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-arret5].
+
+*Exercice 2.* 1. $(y-x^\top w)^2+\sum_js_j^2w_j^2$. 2. Si tous les $s_j$ sont égaux, c'est le ridge. Avec $s_j^2=\frac p{1-p}x_j^2$, c'est l'extinction. Bruiter les données, c'est freiner.
+
+*Exercice 3.* 1. Sans frein, le réseau finit par retenir les fautes : il faut s'arrêter avant. Avec l'extinction, il ne peut plus les retenir : continuer ne nuit pas. 2. Avec des étiquettes justes, le gain est de $0{,}3$ point, soit quatre images. Tout dépend du bruit.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : seize années et six variables {.unnumbered}
+
+En 1967, James Longley publie seize années de l'économie américaine, de 1947 à 1962 [@longley1967]. On veut prévoir l'emploi, en millions, avec six variables : les prix, le PNB, le chômage, l'armée, la population et l'année. Elles montent presque toutes ensemble. Ces données ont fait échouer plus d'un programme de régression.
+
+On apprend sur 1947–1958, et l'on prévoit 1959–1962. Les variables sont réduites avec les moyennes du passé seul. Attention : on suppose connues les six variables des années à prévoir.
+
+1. Pourquoi le conditionnement est-il si grand ?
+2. Écrire la descente depuis $w=0$, avec $\eta=\frac1\beta$. Quel frein correspond à $t$ pas ?
+3. Lire le nombre de poids effectifs. Combien de directions les données règlent-elles après 10 pas ?
+4. Comparer les erreurs de prévision de la descente et du ridge.
+5. Comparer les coefficients avec ceux des moindres carrés. Lesquels raconteriez-vous à un ministre ?
+6. On choisit le moment de l'arrêt sur 1955–1958, avec un modèle appris sur 1947–1954. Que se passe-t-il ?
+7. Conclure sur la régularisation avec très peu de données.
+
+**Corrigé.**
+
+1. Les six variables suivent la même tendance. Quand on les connaît presque toutes, la dernière n'apprend rien : certaines combinaisons ne bougent presque pas. Ici, $\kappa=15\,000$.
+2. $w\leftarrow w-\eta(Hw-c)$, où $H=\frac1nZ^\top Z$ et $c=\frac1nZ^\top(y-\bar y)$. Le frein associé est $\alpha=\frac1{\eta t}=\frac\beta t$.
+3. Deux, sur six : la tendance commune, et à peu près une autre direction.
+4. Les deux ont leur meilleur moment vers $0{,}34$ et $0{,}44$ million, contre $0{,}81$ pour les moindres carrés. Mais ce moment diffère : 10 pas pour l'une, le frein de 30 pas pour l'autre. Trop tôt, le ridge retient même la tendance ; trop tard, les deux font pire que les moindres carrés.
+5. Les moindres carrés disent que le PNB et les prix font **baisser** l'emploi, et que l'année fait tout. Après 10 pas, chaque variable de tendance reçoit une part semblable. Le second récit est plus prudent. Il n'est pas prouvé pour autant : ces données ne peuvent pas séparer les six effets.
+6. La validation choisit 806 pas. L'erreur monte à $1{,}5$ million : **pire** que les moindres carrés. Quatre années ne suffisent pas pour choisir.
+7. Le bon frein existe, mais on ne l'a trouvé qu'en regardant la réponse. Avec si peu d'années, on fixe le frein d'avance, avec une raison économique, ou l'on moyenne plusieurs freins. Et l'on dit au lecteur ce que l'on a fait.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+y <- longley$Employed; X <- as.matrix(longley[, 1:6])
+preparer <- function(a) { m <- colMeans(X[a, ]); s <- apply(X[a, ], 2, sd)  # le passe
+  Z <- scale(X, m, s); H <- crossprod(Z[a, ]) / length(a)
+  list(Z = Z, H = H, c = drop(crossprod(Z[a, ], y[a] - mean(y[a]))) / length(a),
+       eta = 1 / max(eigen(H)$values), y0 = mean(y[a])) }
+descente <- function(q, t) { w <- 0 * q$c
+  for (i in seq_len(t)) w <- w + q$eta * (q$c - drop(q$H %*% w)); w }
+ridge <- function(q, alpha) solve(q$H + alpha * diag(6), q$c)
+erreur <- function(q, w, b) sqrt(mean((y[b] - q$y0 - q$Z[b, ] %*% w)^2))
+
+q <- preparer(1:12); l <- eigen(q$H)$values         # 1947-1958, pour prevoir 1959-1962
+cat("courbures :", signif(l, 2), "  kappa :", signif(max(l) / min(l), 2), "\n")
+tab <- t(sapply(c(3, 10, 30, 100, 10000), function(t) { a <- 1 / (q$eta * t)
+  c(pas = t, alpha = a, effectifs = sum(l / (l + a)),
+    descente = erreur(q, descente(q, t), 13:16),
+    ridge = erreur(q, ridge(q, a), 13:16)) }))
+print(signif(tab, 2)); mc <- ridge(q, 0)
+cat("moindres carres :", round(erreur(q, mc, 13:16), 2), " la moyenne :",
+    round(erreur(q, 0 * mc, 13:16), 2), "\n")
+print(round(rbind(moindres_carres = mc, dix_pas = descente(q, 10),
+                  ridge = ridge(q, tab[2, 2])), 2))
+v <- preparer(1:8); e <- sapply(1:1000, function(t) erreur(v, descente(v, t), 9:12))
+cat("arret choisi sur 1955-1958 :", which.min(e), "pas ; erreur 1959-1962 :",
+    round(erreur(q, descente(q, which.min(e)), 13:16), 2), "\n")
+#> courbures : 4.2 1.1 0.19 0.015 0.0015 0.00029   kappa : 15000
+#>        pas   alpha effectifs descente ridge
+#> [1,]     3 1.40000       1.3     0.37  1.50
+#> [2,]    10 0.42000       2.0     0.34  0.47
+#> [3,]    30 0.14000       2.5     0.78  0.44
+#> [4,]   100 0.04200       3.1     1.20  0.92
+#> [5,] 10000 0.00042       5.2     1.10  1.20
+#> moindres carres : 0.81  la moyenne : 5.65
+#>                 GNP.deflator   GNP Unemployed Armed.Forces Population Year
+#> moindres_carres        -0.48 -0.27      -1.42        -0.79       0.25 4.25
+#> dix_pas                 0.63  0.78      -0.45         0.10       0.69 0.68
+#> ridge                   0.56  0.70      -0.34         0.10       0.62 0.61
+#> arret choisi sur 1955-1958 : 806 pas ; erreur 1959-1962 : 1.5
+```
