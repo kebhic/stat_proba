@@ -1,0 +1,911 @@
+# Score de propension {#sec-propension}
+
+Reprenons la formation du chapitre 1. Cent quatre-vingt-cinq hommes l'ont suivie. On cherche à chacun un **jumeau** dans l'enquête nationale : un homme de même origine, même situation de famille, même diplôme, même âge, mêmes revenus passés, mais non formé. La différence de leurs revenus serait un effet, si rien d'autre ne les sépare.
+
+L'enquête compte 15 992 hommes. Cela paraît beaucoup. On ajoute les critères un à un.
+
+::: {#fig-jumeaux4}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=60mm,xmin=.4,xmax=8.6,ymin=0,ymax=112,xtick={1,...,8},xticklabels={origine,{+ marié},{+ diplôme},{+ hispan.},{+ études},{+ âge},{+ revenu\\1974},{+ revenu\\1975}},xticklabel style={align=center,font=\sffamily\scriptsize},ylabel={formés ayant un jumeau exact (\%)}]
+\addplot[ybar,bar width=20pt,fill=gray!45,draw=none]coordinates{(1,100)(2,100)(3,100)(4,100)(5,100)};
+\addplot[ybar,bar width=20pt,fill=orangef,draw=none]coordinates{(6,71.4)(7,21.1)(8,15.7)};
+\node[font=\small,anchor=south]at(axis cs:5,100){100};
+\node[font=\small,anchor=south]at(axis cs:6,71.5){71};
+\node[font=\small,anchor=south]at(axis cs:7,21.2){21};
+\node[font=\small,anchor=south]at(axis cs:8,15.8){16};
+\end{axis}
+\end{tikzpicture}
+```
+
+Part des 185 formés qui ont au moins un jumeau exact dans l'enquête, quand on ajoute des critères. Huit critères suffisent à vider les cases.
+:::
+
+Avec huit critères, 84 % des formés n'ont plus de jumeau. Et il y a des études qui en ont cinquante. C'est la malédiction de la dimension : le nombre de cases explose, et chacune se vide.
+
+En 1983, Paul Rosenbaum et Donald Rubin montrent que l'on demandait trop. Deux hommes n'ont pas besoin d'avoir le même âge **et** les mêmes études **et** le même revenu. Il suffit qu'ils aient eu la même **chance d'être formés** [@rosenbaum1983]. Huit variables, ou cinquante, tiennent alors en un seul nombre. Est-ce trop beau ? À la fin du chapitre, on comparera le résultat à celui du tirage au sort.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un seul nombre}\\la chance d'être traité};
+\node[b](s) at (0,0){\textbf{Estimer}\\et regarder qui se croise};
+\node[b](r) at (5,0){\textbf{Apparier}\\à chacun son voisin};
+\node[b](m) at (5,-2.2){\textbf{Pondérer}\\refaire la population};
+\node[b](p) at (0,-2.2){\textbf{Vérifier}\\l'équilibre, pas la prévision};
+\node[b](t) at (-5,-2.2){\textbf{Deux chances}\\d'avoir raison};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De huit variables à une seule, puis à un effet.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="réparer un tirage qui n'a pas eu lieu"}
+**1952.** Pour des sondages, Daniel Horvitz et Donovan Thompson pondèrent chaque personne par l'inverse de sa chance d'être choisie [@horvitz1952].
+
+**1968.** William Cochran montre que cinq classes suffisent souvent à retirer 90 % du biais dû à une variable [@cochran1968].
+
+**1983.** Paul Rosenbaum et Donald Rubin définissent le **score de propension** [@rosenbaum1983].
+
+**1994.** James Robins, Andrea Rotnitzky et Lue Ping Zhao combinent score et régression [@robins1994].
+
+**1999.** Rajeev Dehejia et Sadek Wahba retrouvent, avec le score, le résultat de l'expérience de LaLonde [@dehejia1999].
+
+**2005.** Jeffrey Smith et Petra Todd répondent que ce succès dépend beaucoup des choix [@smith2005].
+
+**2018.** Le score et la régression sont confiés à l'apprentissage automatique [@chernozhukov2018].
+:::
+
+```{=latex}
+\begin{portrait}{le médecin qui voulait répondre au juge}{JR}{\textbf{James Robins}\\médecin et statisticien\\[3pt]Saint-Louis, Yale,\\Harvard}\tcblower
+```
+
+James Robins étudie les mathématiques à Harvard, puis part avant la fin pour militer. Il devient médecin en 1976 ; c'est son seul diplôme. Il soigne dans un quartier pauvre de Boston, aide le personnel à former un syndicat, et perd sa place. À Yale, il fonde avec un ami une clinique pour les maladies du travail.
+
+Les tribunaux lui posent toujours la même question : cet ouvrier est mort ; est-il **plus probable qu'improbable** que ce soit à cause du produit de l'usine ? Il cherche la réponse dans les livres de statistique, et ne la trouve pas. Il la construit. Son article de 1986 est difficile à lire, et les grandes revues de statistique refusent les suivants jusqu'en 1992. On lui doit les traitements qui changent dans le temps, et les estimateurs qui ont **deux chances** d'être justes [@richardson2014].
+
+**Dans ce chapitre.** La section [-@sec-double4].
+
+```{=latex}
+\end{portrait}
+```
+
+## Un seul nombre {#sec-nombre4}
+
+::: {#def-score4}
+## Score de propension
+
+$X$ réunit les variables de contrôle, fixées avant le traitement. Le **score de propension** est
+$$e(x)=P(D=1\mid X=x).$$
+:::
+
+Dans une expérience, $e(x)$ est connu : c'est la règle du tirage. Ailleurs, les gens ont fait comme s'il y avait eu un tirage, avec des chances différentes selon $x$. On cherche à deviner ces chances.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-equilibre4}
+## Le score suffit
+
+1. **Équilibre.** À $e(X)$ donné, $X$ et $D$ sont indépendants : parmi les gens de même score, traités et témoins ont les mêmes $X$.
+2. **Ignorabilité.** Si $D$ est indépendant de $(Y(0),Y(1))$ à $X$ donné, il l'est aussi à $e(X)$ donné.
+:::
+
+::: {.proof}
+1\. Il suffit de voir que $P(D=1\mid X,e(X))$ ne dépend de $X$ que par $e(X)$. Or $e(X)$ est une fonction de $X$, donc cette probabilité est $P(D=1\mid X)=e(X)$.
+
+2\. $P(D=1\mid Y(0),Y(1),e(X))=\mathbb E\big[P(D=1\mid Y(0),Y(1),X)\mid Y(0),Y(1),e(X)\big]$. Par l'hypothèse, la probabilité intérieure est $e(X)$, déjà connue. Le tout vaut $e(X)$, qui ne dépend pas de $(Y(0),Y(1))$.
+:::
+
+La première partie est toujours vraie : c'est du calcul. La seconde a besoin de l'**hypothèse** du chapitre 1. Le score range les variables que l'on a mesurées. Il ne sait rien de celles que l'on n'a pas mesurées.
+
+*À la main.* Cent personnes, une seule variable $X$, pour voir les nombres (exemple construit).
+
+| | effectif | traités | $e(x)$ | moyenne, traités | moyenne, témoins |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $X=0$ | 40 | 10 | 0,25 | 8 | 6 |
+| $X=1$ | 60 | 45 | 0,75 | 14 | 11 |
+
+L'écart brut est $\frac{10\times8+45\times14}{55}-\frac{30\times6+15\times11}{45}=12{,}91-7{,}67=5{,}24$. Par strates, les effets sont 2 et 3 : $\mathrm{ATE}=0{,}4\times2+0{,}6\times3=2{,}6$ et $\mathrm{ATT}=\frac{10\times2+45\times3}{55}=2{,}82$. On retrouvera ces nombres deux fois.
+
+## Estimer, et regarder {#sec-estimer4}
+
+On estime $e(x)$ par une régression logistique de $D$ sur $X$ (*Modèles linéaires généralisés*, chapitre 3). Que mettre dans $X$ ? Le chapitre 3 a répondu : ce qui ferme les portes dérobées. **Rien** de ce qui vient après $D$. Et pas les variables qui n'agissent que sur $D$.
+
+Avant tout calcul d'effet, on compare les scores des deux groupes. On les regarde sur l'échelle $\ln\frac e{1-e}$, qui étale les petites valeurs.
+
+::: {#fig-recouvrement4}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.92\linewidth,height=58mm,xmin=-13.2,xmax=.3,ymin=0,ymax=49,xtick={-12,-10,-8,-6,-4,-2,0},xticklabels={$-12$,$-10$,$-8$,$-6$,$-4$,$-2$,0},xlabel={logarithme de la cote d'être formé},ylabel={part du groupe (\%)},legend style={at={(.42,.97)},anchor=north,draw=none,font=\small,fill=none},legend image code/.code={\fill[#1](0pt,-2.5pt)rectangle(10pt,4pt);}]
+\addplot[ybar,bar width=8.5pt,bar shift=-4.4pt,fill=gray!50,draw=none]coordinates{(-12.5,15.5)(-11.5,12.5)(-10.5,10.8)(-9.5,10.0)(-8.5,8.8)(-7.5,8.8)(-6.5,12.7)(-5.5,9.3)(-4.5,6.8)(-3.5,1.4)(-2.5,1.7)(-1.5,1.0)(-.5,.8)};
+\addplot[ybar,bar width=8.5pt,bar shift=4.4pt,fill=bleu,draw=none]coordinates{(-7.5,.5)(-6.5,1.6)(-5.5,6.5)(-4.5,5.9)(-3.5,1.6)(-2.5,8.1)(-1.5,31.4)(-.5,44.3)};
+\legend{enquête nationale,hommes formés}
+\end{axis}
+\end{tikzpicture}
+```
+
+Répartition des scores dans chaque groupe. La grande majorité des hommes de l'enquête n'avaient presque aucune chance d'être formés.
+:::
+
+::: {#def-recouvrement4}
+## Recouvrement
+
+Il y a **recouvrement** si, pour toute valeur $x$ présente chez ceux que l'on étudie, $0<e(x)<1$. Pour l'ATT, il suffit que $e(x)<1$ : chaque traité doit pouvoir trouver des témoins.
+:::
+
+Ici, pour l'ATT, cela va : à droite, il y a aussi des hommes de l'enquête. Mais regardez à gauche : aucun formé. L'effet de la formation sur le salarié moyen **ne se trouve pas** dans ces données. Une régression en donnerait un tout de même, en prolongeant ses droites dans le vide. Le score, lui, montre le vide.
+
+Quand quelques traités n'ont aucun voisin, on les **écarte**, et l'on dit de qui l'on parle désormais.
+
+## Apparier {#sec-apparier4}
+
+Le plus simple : donner à chaque traité le témoin dont le score est le plus **proche**.
+$$\widehat{\mathrm{ATT}}=\frac1{n_1}\sum_{i\,:\,D_i=1}\big(Y_i-Y_{j(i)}\big),\qquad j(i)=\text{témoin le plus proche de }i.$$
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+Quatre décisions, à écrire d'avance :
+
+- **avec ou sans remise** : un bon témoin peut-il servir plusieurs fois ? Oui réduit le biais ; non réduit la variance ;
+- **combien de voisins** : un seul est le plus ressemblant ; cinq donnent une moyenne plus stable ;
+- **quelle distance maximale** : au-delà, on renonce à la paire ;
+- **quelle échelle** : le logarithme de la cote plutôt que le score.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/formation.csv")
+e <- d[d$forme == 1 | d$source == "enquete", ]          # sans les refuses au sort
+x <- c("noir", "marie", "sans_diplome", "hispanique", "etudes", "age", "rev74", "rev75")
+jumeaux <- sapply(1:8, function(k) {
+  cle <- do.call(paste, e[x[1:k]]); mean(cle[e$forme == 1] %in% cle[e$forme == 0]) })
+round(100 * setNames(jumeaux, x))                       # % de formes avec un jumeau exact
+logit <- glm(reformulate(x, "forme"), binomial, e)
+cote <- predict(logit)                                  # logarithme de la cote
+table(classe = cut(cote, c(-14, -8, -4, -2, 0)), forme = e$forme)
+t <- which(e$forme == 1); c0 <- which(e$forme == 0)
+j <- sapply(t, function(i) c0[which.min(abs(cote[c0] - cote[i]))])
+c(effet = round(mean(e$rev78[t] - e$rev78[j])), temoins_utilises = length(unique(j)))
+round(max(abs(cote[t] - cote[j])), 3)                   # la paire la moins proche
+#>         noir        marie sans_diplome   hispanique       etudes          age
+#>          100          100          100          100          100           71
+#>        rev74        rev75
+#>           21           16
+#>           forme
+#> classe        0    1
+#>   (-14,-8] 9197    0
+#>   (-8,-4]  6014   27
+#>   (-4,-2]   496   18
+#>   (-2,0]    285  140
+#>            effet temoins_utilises
+#>             2074              124
+#> [1] 0.018
+```
+
+Sur les 15 992 hommes, 124 seulement servent. L'effet estimé est de $+2\,074$ dollars. Rappelons que l'écart brut était de $-8\,498$, et que l'expérience donne $+1\,794$.
+
+## Pondérer {#sec-ponderer4}
+
+Autre idée, plus ancienne. Une personne qui avait 25 % de chances d'être traitée, et qui l'a été, représente quatre personnes semblables. On lui donne un poids de 4.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-ipw4}
+## Pondération par l'inverse du score
+
+Sous l'ignorabilité à $X$ donné et le recouvrement,
+$$\mathbb E\Big(\frac{DY}{e(X)}\Big)=\mathbb E(Y(1)),\qquad\mathbb E\Big(\frac{(1-D)Y}{1-e(X)}\Big)=\mathbb E(Y(0)).$$
+Pour l'effet sur les traités, on laisse aux traités le poids 1 et l'on donne aux témoins le poids $\dfrac{e(X)}{1-e(X)}$.
+:::
+
+::: {.proof}
+$\mathbb E\big(\frac{DY}{e(X)}\mid X\big)=\frac{\mathbb E(D\,Y(1)\mid X)}{e(X)}=\frac{e(X)\,\mathbb E(Y(1)\mid X)}{e(X)}$ par l'ignorabilité. On prend l'espérance. L'autre égalité est semblable. Pour les traités, la moyenne pondérée des témoins à $X=x$ pèse $P(x)(1-e(x))\frac{e(x)}{1-e(x)}=P(x)e(x)$ : c'est, à une constante près, la loi de $X$ chez les traités.
+:::
+
+*À la main.* Reprenons les cent personnes. Les traités de $X=0$ pèsent $\frac1{0{,}25}=4$ : ils sont 10, et en représentent 40. Ceux de $X=1$ pèsent $\frac1{0{,}75}=\frac43$ : 45 en représentent 60. On a refait la population entière. Leur moyenne est $\frac{40\times8+60\times14}{100}=11{,}6$. Celle des témoins, de même, $\frac{40\times6+60\times11}{100}=9$. L'effet est $2{,}6$ : l'ATE.
+
+En pratique, on divise par la **somme des poids**, et non par $n$ : l'estimation est plus stable.
+
+Le danger se voit tout de suite. Une personne de score $0{,}01$, traitée par surprise, pèse 100. Elle décide seule du résultat. On surveille donc la **taille efficace** $\dfrac{(\sum w_i)^2}{\sum w_i^2}$ : le nombre d'observations de même poids qui donneraient la même précision.
+
+## Vérifier l'équilibre {#sec-equilibre4}
+
+Le score n'est pas fait pour **prévoir** qui sera traité. Il est fait pour rendre les groupes semblables. On juge donc le résultat, et non le modèle.
+
+::: {#def-smd4}
+## Différence standardisée
+
+Pour une variable $X$, on compare les moyennes des deux groupes, après appariement ou pondération, à un écart type $s$ calculé **avant** (ici, celui des traités) :
+$$\Delta=\frac{\bar X_1-\bar X_0}{s}.$$
+Un usage courant demande $|\Delta|<0{,}1$ pour chaque variable.
+:::
+
+Pas de valeur $p$ ici : avec 16 000 personnes, un écart infime serait « significatif » ; avec 100, un gros écart ne le serait pas. Si l'équilibre est mauvais, on enrichit le score (un carré, un produit), et l'on recommence. C'est **permis**, car on n'a pas encore regardé le résultat $Y$. C'est une règle d'honnêteté : tout ce travail se fait sans ouvrir la colonne des revenus de 1978.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/formation.csv")
+e <- d[d$forme == 1 | d$source == "enquete", ]
+x <- c("noir", "marie", "sans_diplome", "hispanique", "etudes", "age", "rev74", "rev75")
+score <- fitted(glm(reformulate(x, "forme"), binomial, e))
+w <- ifelse(e$forme == 1, 1, score / (1 - score)); T <- e$forme == 1
+bilan <- t(sapply(e[x], function(v) {
+  m1 <- mean(v[T]); s <- sd(v[T])
+  c(formes = m1, enquete = mean(v[!T]), ponderee = weighted.mean(v[!T], w[!T]),
+    avant = (m1 - mean(v[!T])) / s, apres = (m1 - weighted.mean(v[!T], w[!T])) / s) }))
+round(bilan, 2)
+c(taille_efficace = round(sum(w[!T])^2 / sum(w[!T]^2)))
+round(mean(e$rev78[T]) - weighted.mean(e$rev78[!T], w[!T]))      # effet sur les formes
+#>               formes  enquete ponderee avant apres
+#> noir            0.84     0.07     0.84  2.11  0.00
+#> marie           0.19     0.71     0.18 -1.33  0.01
+#> sans_diplome    0.71     0.30     0.71  0.90 -0.01
+#> hispanique      0.06     0.07     0.06 -0.05  0.00
+#> etudes         10.35    12.03    10.32 -0.84  0.01
+#> age            25.82    33.23    25.30 -1.04  0.07
+#> rev74        2095.57 14016.80  2179.61 -2.44 -0.02
+#> rev75        1532.06 13650.80  1568.50 -3.76 -0.01
+#> taille_efficace
+#>             417
+#> [1] 1180
+```
+
+Avant, le revenu de 1975 des deux groupes différait de près de quatre écarts types. Après, d'un centième. L'enquête pondérée ressemble aux formés sur les huit variables. Elle ne vaut plus que 417 témoins, mais ce sont les bons. Effet estimé : $+1\,180$ dollars.
+
+::: {.attention titre="un score trop bon est un mauvais signe"}
+Un analyste fier annonce que son score prévoit le traitement avec 98 % de réussite. C'est une mauvaise nouvelle : les deux groupes ne se croisent presque pas, et il n'y a plus rien à comparer. On cherche le score qui **équilibre**, pas celui qui devine. Ajouter une variable qui agit seulement sur le traitement améliore la prévision, et aggrave tout le reste (chapitre 3, cas 5).
+:::
+
+## Deux chances d'avoir raison {#sec-double4}
+
+On a maintenant deux familles de méthodes. La **régression** modélise le résultat : $\mu_d(x)=\mathbb E(Y\mid D=d,X=x)$. La **pondération** modélise le traitement : $e(x)$. Chacune est juste si son modèle est juste. Robins et ses collègues les combinent.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-double4}
+## Estimateur doublement robuste
+
+Soient $\mu(x)$ et $e(x)$ deux modèles, justes ou faux, avec $e(x)>0$. On pose
+$$M=\mu(X)+\frac{D\,\big(Y-\mu(X)\big)}{e(X)}.$$
+Soient $\mu_1$ et $e^*$ les **vraies** fonctions. Sous l'ignorabilité,
+$$\mathbb E(M)-\mathbb E(Y(1))=\mathbb E\bigg[\Big(\frac{e^*(X)}{e(X)}-1\Big)\big(\mu_1(X)-\mu(X)\big)\bigg].$$
+Donc $\mathbb E(M)=\mathbb E(Y(1))$ dès que **l'un des deux** modèles est juste.
+:::
+
+::: {.proof}
+À $X$ donné, $\mathbb E(D(Y-\mu)\mid X)=e^*(\mu_1-\mu)$. Donc $\mathbb E(M\mid X)=\mu+\frac{e^*}e(\mu_1-\mu)$. On retranche $\mu_1$ : il reste $\big(\frac{e^*}e-1\big)(\mu_1-\mu)$. Ce produit est nul si $e=e^*$ ou si $\mu=\mu_1$.
+:::
+
+On lit la formule ainsi : la régression prédit tout le monde, puis la pondération corrige ses erreurs sur ceux que l'on observe. L'erreur finale est un **produit** de deux erreurs. Si chaque modèle se trompe de 10 %, il reste de l'ordre de 1 %. C'est ce qui permet d'utiliser des méthodes d'apprentissage, qui se trompent un peu mais apprennent les formes toutes seules [@chernozhukov2018].
+
+Deux chances, pas trois. Si les deux modèles sont faux, ou s'il manque une variable, rien ne sauve. Vérifions. L'effet vrai est 1 ; un modèle « faux » ignore la courbure de $X$.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(4)
+n, R = 1000, 1000
+
+def logit(A, d):                                       # regression logistique, Newton
+    b = np.zeros(A.shape[1])
+    for _ in range(12):
+        p = 1 / (1 + np.exp(-A @ b))
+        b += np.linalg.solve((A * (p * (1 - p))[:, None]).T @ A, A.T @ (d - p))
+    return 1 / (1 + np.exp(-A @ b))
+
+def droite(A, y, garder):
+    return A @ np.linalg.lstsq(A[garder], y[garder], rcond=None)[0]
+
+res = []
+for _ in range(R):
+    x = rng.normal(size=n)
+    d = rng.random(n) < 1 / (1 + np.exp(-(-0.8 + 0.4 * x + 0.8 * x**2)))
+    y = d + x + 2 * x**2 + rng.normal(size=n)          # effet vrai : 1
+    bon = np.column_stack([np.ones(n), x, x**2]); faux = bon[:, :2]
+    ligne = [y[d].mean() - y[~d].mean()]
+    for A_mu, A_e in [(bon, faux), (faux, bon), (faux, faux)]:
+        m1, m0, e = droite(A_mu, y, d), droite(A_mu, y, ~d), logit(A_e, d)
+        reg = (m1 - m0).mean()
+        pond = (np.average(y[d], weights=1 / e[d])
+                - np.average(y[~d], weights=1 / (1 - e[~d])))
+        dr = reg + np.where(d, (y - m1) / e, -(y - m0) / (1 - e)).mean()
+        ligne += [reg, pond, dr]
+    res.append(ligne)
+m = np.mean(res, 0); s = np.std(res, 0)
+print(f"ecart brut : {m[0]:.2f}")
+print("resultat  score     regression   ponderation  les deux")
+for k, nom in enumerate(["juste     faux ", "faux      juste", "faux      faux "]):
+    print(nom, *[f"  {m[i]:5.2f} ({s[i]:.2f})" for i in range(1 + 3 * k, 4 + 3 * k)])
+#> ecart brut : 3.18
+#> resultat  score     regression   ponderation  les deux
+#> juste     faux     1.00 (0.07)    3.03 (0.20)    1.00 (0.07)
+#> faux      juste    2.99 (0.19)    1.08 (0.65)    1.05 (1.06)
+#> faux      faux     2.99 (0.19)    3.03 (0.20)    3.09 (0.20)
+```
+
+La première ligne est juste grâce à la régression, la deuxième grâce au score. La dernière colonne est centrée sur 1 dans les **deux** cas : on n'a pas eu besoin de savoir lequel des modèles était bon. Mais elle ne sauve pas la troisième ligne. Et regardez la deuxième : l'écart type vaut $1{,}06$. Quelques poids énormes suffisent à rendre l'estimation juste en moyenne, et souvent inutilisable. Le recouvrement compte plus que la formule.
+
+## Le verdict {#sec-verdict4}
+
+Revenons à la formation. On ajoute l'estimateur doublement robuste, on calcule les marges par rééchantillonnage, et l'on fait un dernier contrôle : on remplace les formés par les **refusés au sort**. Ils n'ont rien reçu. L'effet de « rien » doit être nul.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/formation.csv")
+x <- c("noir", "marie", "sans_diplome", "hispanique", "etudes", "age", "rev74", "rev75")
+simple <- reformulate(x, "T")
+riche <- update(simple, . ~ . + I(age^2) + I(age^3) + I(etudes^2) + I(rev74 == 0) +
+                  I(rev75 == 0) + etudes:rev74)
+estimer <- function(z, formule) {                       # T = 1 : le groupe etudie
+  p <- fitted(suppressWarnings(glm(formule, binomial, z))); c0 <- z$T == 0
+  w <- p[c0] / (1 - p[c0]); y <- z$rev78
+  u <- y - predict(lm(update(simple, rev78 ~ . + I(age^2)), z[c0, ]), z)
+  c(ponderation = mean(y[!c0]) - weighted.mean(y[c0], w), regression = mean(u[!c0]),
+    double = mean(u[!c0]) - weighted.mean(u[c0], w))
+}
+enquete <- d$source == "enquete"
+A <- transform(d[d$forme == 1 | enquete, ], T = forme)               # formes et enquete
+B <- transform(d[d$forme == 0, ], T = as.integer(source != "enquete")) # refuses et enquete
+round(rbind(formes_simple = estimer(A, simple), formes_riche = estimer(A, riche),
+            refuses_simple = estimer(B, simple), refuses_riche = estimer(B, riche)))
+set.seed(1)
+tirer <- function(z) z[c(sample(which(z$T == 1), replace = TRUE),
+                         sample(which(z$T == 0), replace = TRUE)), ]
+b <- replicate(200, estimer(tirer(A), simple))
+round(apply(b, 1, quantile, c(0.025, 0.975)))
+#>                ponderation regression double
+#> formes_simple         1180        796   1438
+#> formes_riche          1782        796   1570
+#> refuses_simple        -679       -982   -326
+#> refuses_riche           40       -982   -172
+#>       ponderation regression double
+#> 2.5%           49       -176    270
+#> 97.5%        2651       1965   2894
+```
+
+::: {#fig-verdict4}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=58mm,xmin=-9200,xmax=4200,ymin=.4,ymax=6.1,scaled ticks=false,xtick={-8000,-6000,-4000,-2000,0,2000,4000},xticklabels={$-8$,$-6$,$-4$,$-2$,0,2,4},ytick={1,2,3,4,5},yticklabels={{enquête, écart brut},{enquête, régression},{enquête, pondération},{enquête, double},{tirage au sort}},xlabel={effet estimé (milliers de dollars)}]
+\fill[orangef,opacity=.22](axis cs:479,.4)rectangle(axis cs:3109,6.1);
+\draw[encre,dashed,line width=.7pt](axis cs:0,.4)--(axis cs:0,6.1);
+\draw[bleu,line width=1.3pt](axis cs:-9648,1)--(axis cs:-7347,1);\fill[bleu](axis cs:-8498,1)circle[radius=2.4pt];\node[font=\small,anchor=south]at(axis cs:-8498,1.08){$-8\,498$};
+\draw[bleu,line width=1.3pt](axis cs:-176,2)--(axis cs:1965,2);\fill[bleu](axis cs:796,2)circle[radius=2.4pt];\node[font=\small,anchor=south]at(axis cs:796,2.08){$+796$};
+\draw[bleu,line width=1.3pt](axis cs:49,3)--(axis cs:2651,3);\fill[bleu](axis cs:1180,3)circle[radius=2.4pt];\node[font=\small,anchor=south]at(axis cs:1180,3.08){$+1\,180$};
+\draw[bleu,line width=1.3pt](axis cs:270,4)--(axis cs:2894,4);\fill[bleu](axis cs:1438,4)circle[radius=2.4pt];\node[font=\small,anchor=south]at(axis cs:1438,4.08){$+1\,438$};
+\draw[bleu,line width=1.3pt](axis cs:479,5)--(axis cs:3109,5);\fill[bleu](axis cs:1794,5)circle[radius=2.4pt];\node[font=\small,anchor=south]at(axis cs:1794,5.08){$+1\,794$};
+\end{axis}
+\end{tikzpicture}
+```
+
+L'effet de la formation, selon cinq calculs, avec leurs intervalles à 95 %. La bande orange est celle de l'expérience.
+:::
+
+La réponse n'est ni un triomphe, ni un échec.
+
+- **Le progrès est immense.** L'écart brut se trompait de 10 000 dollars. Les trois méthodes s'écartent de l'expérience de 350 à 1 000, et leurs intervalles contiennent le résultat de l'expérience.
+- **La précision est faible.** De 49 à 2 651 dollars, pour la pondération : on ne saurait pas dire si le programme vaut son prix.
+- **Le placebo grince.** Pour les refusés au sort, l'« effet » devrait être nul. La pondération simple donne $-679$, la régression $-982$. Avec un score plus riche, la pondération donne $+40$. Aurait-on su, sans l'expérience, qu'il fallait enrichir ?
+
+Dehejia et Wahba soulignaient le premier point ; Smith et Todd, le troisième. Les deux ont raison.
+
+## Ce que le score ne sait pas {#sec-limites4}
+
+- Il équilibre les variables **mesurées**. Le tirage au sort équilibre aussi les autres.
+- Il ne remplace pas de bonnes variables. Le revenu d'avant est ici la plus précieuse. Avec l'âge et les études seuls, la pondération donnerait encore $-5\,635$ dollars.
+- Il répond à une question sur les gens **comparables**. Écarter les autres change la question ; il faut le dire.
+- Les choix (variables, distance, coupures) se font **avant** de voir le résultat. On montre ensuite plusieurs réglages, et non le plus beau.
+
+::: {.application titre="qui avait la même chance ?"}
+**En intelligence artificielle.** Un site affiche plus souvent les articles qu'il croit populaires. Les clics enregistrés sont donc biaisés. On pondère chaque clic par l'inverse de la probabilité d'affichage : on peut alors évaluer un **nouveau** classement avec d'anciennes données. Il faut avoir noté cette probabilité au moment de l'affichage, et n'avoir jamais mis zéro.
+
+**En économétrie.** La régression linéaire avec contrôles pondère aussi, sans le dire, et parfois avec des poids **négatifs**. L'appariement et la pondération montrent leurs poids. On peut voir quelles observations font le résultat.
+
+**En Algérie.** On veut savoir si un crédit bonifié aide les petites entreprises. Les bénéficiaires sont plus jeunes, plus urbains, plus souvent dans les services. Un score fondé sur la wilaya, l'activité, l'âge, la taille et le chiffre d'affaires **d'avant** permettrait de choisir des témoins dans le fichier du registre du commerce. Il resterait à discuter ce qui n'y est pas : les relations, l'ambition. Le chapitre 8 dira de combien elles devraient peser pour tout renverser.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Méthode | Ce qu'elle fait | Attention à |
+|:--|:--|:--|
+| cases exactes | compare à $X$ égal | les cases vides |
+| classes de score | 5 ou 10 groupes | l'écart qui reste dans chaque classe |
+| appariement | un voisin par traité | les paires éloignées |
+| pondération | refait la population | les poids énormes, la taille efficace |
+| régression | prédit le résultat absent | les droites prolongées dans le vide |
+| doublement robuste | prédit, puis corrige | les deux modèles faux |
+| placebo | étudie un effet que l'on sait nul | ne pas l'oublier |
+
+: {tbl-colwidths="[26,34,40]"}
+
+::: {.retenir titre="l'ordre du travail"}
+**1.** Choisir $X$ par le dessin. **2.** Estimer le score sans regarder $Y$. **3.** Montrer le recouvrement. **4.** Apparier ou pondérer. **5.** Montrer l'équilibre, recommencer si besoin. **6.** Ouvrir enfin $Y$. **7.** Chercher un effet là où il ne peut pas y en avoir.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+::: {#exr-poids4}
+## Trois classes
+
+| $X$ | effectif | traités | moyenne, traités | moyenne, témoins |
+|:-:|:-:|:-:|:-:|:-:|
+| 1 | 100 | 20 | 10 | 8 |
+| 2 | 100 | 50 | 14 | 13 |
+| 3 | 100 | 80 | 20 | 15 |
+
+1. Calculer le score de chaque classe et l'écart brut.
+2. Calculer l'ATE par strates, puis par pondération.
+3. Calculer l'ATT.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}2$ ; $0{,}5$ ; $0{,}8$. Traités : $\frac{200+700+1\,600}{150}=16{,}67$. Témoins : $\frac{640+650+300}{150}=10{,}6$. Écart : $6{,}07$.
+2. Effets 2, 1, 5 : moyenne $2{,}67$. Pondération : chaque classe pèse 100 ; $\frac{10+14+20}3-\frac{8+13+15}3=14{,}67-12=2{,}67$.
+3. $\frac{20\times2+50\times1+80\times5}{150}=3{,}27$.
+
+Les plus traités sont ceux qui y gagnent le plus.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-voisins4}
+## Trouver son voisin
+
+Traités (score ; résultat) : $(0{,}30\,;10)$, $(0{,}50\,;14)$, $(0{,}80\,;20)$. Témoins : $(0{,}15\,;5)$, $(0{,}28\,;9)$, $(0{,}35\,;8)$, $(0{,}52\,;11)$, $(0{,}60\,;12)$.
+
+1. Apparier au plus proche. Calculer l'ATT.
+2. Refuser les paires distantes de plus de $0{,}1$. Que devient l'estimation ? De qui parle-t-elle ?
+3. Quelle paire méritait le plus de méfiance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $10-9=1$ ; $14-11=3$ ; $20-12=8$. ATT : 4.
+2. Le troisième traité n'a plus de voisin : $\frac{1+3}2=2$, pour les traités de score inférieur à $0{,}6$ environ.
+3. La troisième. Le témoin de score $0{,}60$ avait moins de chances d'être traité, et sans doute une autre situation.
+
+La moitié de l'effet reposait sur une mauvaise paire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-smd4}
+## Mesurer l'équilibre
+
+Âge moyen : 30 chez les traités (écart type 8), 36 chez les témoins (écart type 12). Après pondération, les témoins ont $29{,}5$ ans en moyenne.
+
+1. Calculer les deux différences standardisées, avec l'écart type des traités.
+2. L'équilibre est-il acceptable ?
+3. Les moyennes sont égales. Les âges ont-ils la même répartition ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{-6}8=-0{,}75$ ; $\frac{0{,}5}8=0{,}06$.
+2. Oui, selon l'usage : moins de $0{,}1$.
+3. Pas forcément. On vérifie aussi la moyenne des carrés, ou les courbes de répartition.
+
+Un groupe de 20 ans et de 40 ans a la même moyenne qu'un groupe de 30 ans.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-efficace4}
+## Une personne qui pèse trop
+
+Cinq témoins ont les poids 1, 1, 1, 1 et 16, et les résultats 10, 12, 11, 11 et 30.
+
+1. Calculer la moyenne pondérée.
+2. Calculer la taille efficace.
+3. Quel score avait le dernier, si le poids est $\frac e{1-e}$ ? Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{44+480}{20}=26{,}2$.
+2. $\frac{20^2}{4+256}=1{,}54$.
+3. $e=\frac{16}{17}=0{,}94$. Le garder et le dire ; montrer le résultat en limitant les poids ; ou restreindre la question aux scores mieux partagés.
+
+On croyait avoir cinq témoins. On en a un et demi.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-att4}
+## Les mêmes cent personnes
+
+On reprend le tableau de la section [-@sec-nombre4].
+
+1. Donner les poids des témoins pour l'effet sur les traités.
+2. Vérifier que les témoins pondérés ont la même répartition de $X$ que les traités.
+3. Calculer l'ATT.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}25}{0{,}75}=\frac13$ et $\frac{0{,}75}{0{,}25}=3$.
+2. $30\times\frac13=10$ et $15\times3=45$ : comme les traités.
+3. $12{,}91-\frac{10\times6+45\times11}{55}=12{,}91-10{,}09=2{,}82$.
+
+C'est bien l'ATT trouvé par strates.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-parfait4}
+## « L'équilibre est parfait »
+
+Une étude compare des élèves d'écoles privées et publiques. Après appariement sur dix variables, toutes les différences standardisées sont sous $0{,}02$. « Nous avons donc reproduit une expérience. »
+
+1. Qu'a-t-on montré ?
+2. Que manque-t-il pour conclure ?
+3. Quel contrôle proposer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que les groupes se ressemblent sur ces dix variables.
+2. L'hypothèse qu'aucune autre ne compte : l'intérêt des parents pour l'école, par exemple.
+3. Comparer un résultat que l'école ne peut pas avoir changé, comme une note **antérieure** laissée hors du score.
+
+Le tirage au sort équilibre ce que l'on ne pense même pas à mesurer.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ecartes4}
+## Les patients écartés
+
+Un traitement réduit la mortalité de 30 % « chez les patients appariés ». En note : 62 % des traités n'ont pas trouvé de témoin assez proche et sont exclus.
+
+1. Qui sont sans doute les exclus ?
+2. À qui s'applique le résultat ?
+3. Que faut-il montrer dans l'article ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Ceux que l'on traite presque toujours : les plus graves.
+2. Aux patients pour qui les médecins **hésitent**.
+3. Un tableau qui décrit les gardés et les exclus.
+
+Le résultat peut rester très utile : c'est pour ceux-là que l'on se pose la question.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-choisir4}
+## Douze réglages
+
+Un étudiant essaie douze versions : un, trois ou cinq voisins, avec ou sans remise, deux scores. L'effet va de $-2$ à $+9$. Il publie la version à $+9$, « la mieux équilibrée ».
+
+1. Quand fallait-il choisir ?
+2. Que penser d'une telle dispersion ?
+3. Que publier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Avant d'ouvrir $Y$, sur l'équilibre seul.
+2. Les données ne portent pas une réponse nette : peu de recouvrement, ou peu de monde.
+3. Les douze, avec le tableau d'équilibre de chacune.
+
+C'est l'essentiel de la critique de Smith et Todd.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-grossier4] | Conditionnement | Le score est le résumé le plus grossier |
+| [-@exr-recouvrir4] | Pondération | Des poids qui n'explosent jamais |
+| [-@exr-sondage4] | Horvitz et Thompson | L'idée vient des sondages |
+| [-@exr-produit4] | Double robustesse | Le produit de deux erreurs |
+| [-@exr-classes4] | Classes | Ce qui reste dans une classe trop large |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-grossier4}
+## Rien de plus simple
+
+Une fonction $b(X)$ est **équilibrante** si $X$ et $D$ sont indépendants à $b(X)$ donné.
+
+1. Montrer que $X$ lui-même est équilibrant.
+2. Montrer que, si $b$ est équilibrante, alors $e(X)$ est une fonction de $b(X)$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. À $X$ donné, $X$ est constant, donc indépendant de tout.
+2. $P(D=1\mid X,b(X))=P(D=1\mid b(X))$ par l'équilibre. Le premier membre est $e(X)$ ; le second ne dépend que de $b(X)$.
+3. Toute fonction équilibrante contient au moins l'information du score. On ne peut pas résumer davantage.
+
+Le score est aux contrôles ce qu'une statistique exhaustive est à un échantillon.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-recouvrir4}
+## Ceux pour qui l'on hésite
+
+On donne le poids $1-e(X)$ aux traités et $e(X)$ aux témoins.
+
+1. Quelle est la loi de $X$, à une constante près, dans chaque groupe pondéré ?
+2. Quel effet moyen estime-t-on ?
+3. Calculer cet effet sur les cent personnes de la section [-@sec-nombre4]. Quel avantage voit-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $P(x)e(x)(1-e(x))$ dans les deux.
+2. La moyenne des $\Delta(x)$ avec ces poids : surtout les gens de score proche de $\frac12$.
+3. $40\times0{,}1875=7{,}5$ et $60\times0{,}1875=11{,}25$ : $\frac{7{,}5\times2+11{,}25\times3}{18{,}75}=2{,}6$. Les poids restent entre 0 et 1.
+
+Ce sont exactement les poids cachés de la régression du chapitre 1.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sondage4}
+## Un sondage aux chances inégales
+
+Une ville a 3 grandes entreprises, toutes interrogées, et 200 petites, dont 20 sont tirées au sort. Emplois moyens : 300 dans les grandes, 6 dans les petites interrogées.
+
+1. Donner la probabilité d'être interrogé, et le poids, de chaque type.
+2. Estimer l'emploi total.
+3. Quelle serait la moyenne par entreprise sans les poids ? Et avec ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 1 et $0{,}1$ ; poids 1 et 10.
+2. $3\times300+20\times6\times10=2\,100$.
+3. Sans : $\frac{900+120}{23}=44$. Avec : $\frac{2\,100}{203}=10{,}3$.
+
+Pour l'effet d'un traitement, $Y(1)$ est « interrogé » avec la probabilité $e(X)$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-produit4}
+## Deux petites erreurs
+
+Dans une population homogène, $e^*=0{,}5$ et $\mu_1=20$. On utilise $e=0{,}55$ et $\mu=19$.
+
+1. Quelle erreur fait la régression seule ? Et la pondération seule, divisée par $n$ ?
+2. Calculer l'erreur de l'estimateur doublement robuste.
+3. Que devient-elle si les deux erreurs sont divisées par 10 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-1$ ; $20\times\frac{0{,}5}{0{,}55}-20=-1{,}8$.
+2. $\big(\frac{0{,}5}{0{,}55}-1\big)\times1=-0{,}09$.
+3. Elle est divisée par 100, à peu près.
+
+Des méthodes lentes à apprendre peuvent ainsi donner un effet précis.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-classes4}
+## Une classe trop large
+
+Dans une classe de score, il reste deux sortes de gens, à parts égales. Les fragiles ($Y(0)=5$) ont un score de $0{,}3$ ; les solides ($Y(0)=9$), de $0{,}2$. Le traitement n'a aucun effet.
+
+1. Calculer la part de fragiles chez les traités et chez les témoins de la classe.
+2. Quel « effet » trouve-t-on dans la classe ?
+3. Comment le réduire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Traités : $\frac{0{,}3}{0{,}5}=0{,}6$. Témoins : $\frac{0{,}7}{1{,}5}=0{,}467$.
+2. $(0{,}6\times5+0{,}4\times9)-(0{,}467\times5+0{,}533\times9)=6{,}6-7{,}13=-0{,}53$.
+3. Des classes plus fines, ou une régression **dans** chaque classe.
+
+Le score réduit le biais autant qu'on le laisse voir les différences.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Deux personnes de même score ont les mêmes variables $X$.
+2. Le score équilibre aussi les variables non mesurées.
+3. Dans une expérience à pile ou face, le score vaut $\frac12$ pour tous.
+4. Un bon score est celui qui prévoit le mieux le traitement.
+5. Pour l'ATT, un témoin de score $0{,}5$ a le poids 1.
+6. Un estimateur doublement robuste est juste même si les deux modèles sont faux.
+7. On vérifie l'équilibre avant de regarder le résultat.
+8. Écarter des traités sans voisin change la question posée.
+
+**Corrigé.** 1. Faux : les **groupes** de même score ont la même répartition. 2. Faux. 3. Vrai. 4. Faux : celui qui équilibre. 5. Vrai : $\frac{0{,}5}{0{,}5}$. 6. Faux. 7. Vrai. 8. Vrai.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Un programme de soutien touche 60 élèves sur 100 dans les quartiers pauvres, et 10 sur 100 dans les autres. Notes moyennes. Quartiers pauvres : 9 avec soutien, 7 sans. Autres : 13 avec soutien, 12 sans.
+
+1. Calculer l'écart brut. (4 points)
+2. Donner les scores et les poids, puis l'ATE par pondération. (8 points)
+3. Calculer l'ATT. Lequel des deux intéresse celui qui paie le programme actuel ? (8 points)
+
+**Corrigé.** 1. $\frac{60\times9+10\times13}{70}-\frac{40\times7+90\times12}{130}=9{,}57-10{,}46=-0{,}89$. 2. Scores $0{,}6$ et $0{,}1$ ; traités : $1{,}67$ et 10 ; témoins : $2{,}5$ et $1{,}11$. $\frac{9+13}2-\frac{7+12}2=1{,}5$. 3. $\frac{60\times2+10\times1}{70}=1{,}86$ ; l'ATT, qui parle de ceux que le programme touche.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que le score de propension équilibre $X$. (4 points)
+2. Démontrer que $\mathbb E\big(\frac{DY}{e(X)}\big)=\mathbb E(Y(1))$. Où sert le recouvrement ? (4 points)
+
+**Exercice 2 (6 points).** Quatre traités (score ; résultat) : $(0{,}2\,;6)$, $(0{,}4\,;9)$, $(0{,}6\,;10)$, $(0{,}9\,;15)$. Quatre témoins : $(0{,}2\,;5)$, $(0{,}4\,;7)$, $(0{,}5\,;8)$, $(0{,}6\,;9)$.
+
+1. Estimer l'ATT par le plus proche voisin, puis avec une distance maximale de $0{,}1$. (3 points)
+2. Calculer les poids des témoins pour l'ATT, et leur taille efficace. (3 points)
+
+**Exercice 3 (6 points).** On veut l'effet d'un label de qualité sur les ventes des coopératives.
+
+1. Proposer cinq variables pour le score, et une à ne surtout pas y mettre. (3 points)
+2. Proposer un contrôle par un effet que l'on sait nul. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-equilibre4] et [théorème @thm-ipw4]. Sans recouvrement, on divise par zéro : certains ne sont jamais traités.
+
+*Exercice 2.* 1. Écarts : 1, 2, 1, puis $15-9=6$ : $2{,}5$. Avec la distance maximale : $\frac{1+2+1}3=1{,}33$. 2. $0{,}25$ ; $0{,}67$ ; $1$ ; $1{,}5$. $\frac{3{,}417^2}{0{,}0625+0{,}444+1+2{,}25}=3{,}1$.
+
+*Exercice 3.* 1. Taille, région, produit, ancienneté, ventes **passées** ; pas les exportations d'après le label. 2. L'« effet » du label sur les ventes de deux ans **avant** : il doit être nul, à score égal.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : arrêter de fumer, par la pondération {.unnumbered}
+
+On reprend l'enquête du chapitre 3 : 1 566 fumeurs dont on connaît le poids en 1971 et en 1982. $D=1$ si la personne a arrêté [@hernan2020].
+
+1. Estimer le score avec les neuf variables d'avant. Entre quelles valeurs varie-t-il ? Le recouvrement est-il bon ?
+2. Calculer les poids pour l'ATE. Quel est le plus grand ? Quelle est la taille efficace de chaque groupe ?
+3. Vérifier l'équilibre sur l'âge, le sexe, le nombre de cigarettes et le poids de départ.
+4. Estimer l'effet sur le gain de poids. Comparer à l'écart brut et à la régression du chapitre 3 ($3{,}46$ kilos).
+5. Calculer l'estimateur doublement robuste.
+6. Refaire tout avec le **poids de 1971** comme résultat, en le retirant du score. Que vérifie-t-on ?
+7. L'accord de trois méthodes prouve-t-il que l'effet est juste ?
+
+**Corrigé.**
+
+1. De $0{,}05$ à $0{,}78$. Oui : personne n'était sûr d'arrêter, ni de continuer.
+2. $16{,}7$. Tailles efficaces : 1 129 pour les 1 163 qui ont continué, 326 pour les 403 qui ont arrêté.
+3. Les écarts vont de $0{,}13$ à $0{,}28$ avant, et ne dépassent plus $0{,}02$ après.
+4. $+3{,}44$ kilos, contre $2{,}54$ en brut et $3{,}46$ par la régression.
+5. $+3{,}37$ kilos.
+6. Arrêter après 1971 ne peut pas avoir changé le poids de 1971. L'« effet » vaut pourtant $2{,}05$ en brut, et encore $1{,}00$ après pondération. Sa marge est d'environ $1{,}9$ : on ne peut pas exclure zéro. Mais c'est un avertissement, et une bonne raison de garder le poids de départ dans le score.
+7. Non. Les trois utilisent les mêmes variables. Si une cause commune manque, elles se trompent **ensemble**.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/tabac.csv"); d <- d[!is.na(d$poids82), ]
+d$gain <- d$poids82 - d$poids71; D <- d$arret == 1
+sans <- arret ~ femme + noir + poly(age, 2) + factor(etudes) + factor(sport) +
+  factor(activite) + poly(cigarettes, 2) + poly(annees, 2)
+avec <- update(sans, . ~ . + poly(poids71, 2))
+poids <- function(f) { p <- fitted(glm(f, binomial, d)); ifelse(D, 1 / p, 1 / (1 - p)) }
+w <- poids(avec); score <- ifelse(D, 1 / w, 1 - 1 / w)
+round(c(range(score), plus_grand_poids = max(w)), 2)
+round(tapply(w, D, function(z) sum(z)^2 / sum(z^2)))               # tailles efficaces
+ecart <- function(y, w) weighted.mean(y[D], w[D]) - weighted.mean(y[!D], w[!D])
+v <- c("age", "femme", "cigarettes", "poids71")
+un <- rep(1, nrow(d))
+round(sapply(d[v], function(z) c(avant = ecart(z, un), apres = ecart(z, w)) / sd(z)), 2)
+m <- function(g) predict(lm(update(avec, gain ~ .), d[g, ]), d)    # un modele par groupe
+m1 <- m(D); m0 <- m(!D); u <- ifelse(D, d$gain - m1, d$gain - m0)
+round(c(brut = ecart(d$gain, un), ponderation = ecart(d$gain, w),
+        double = mean(m1 - m0 + ifelse(D, 1, -1) * w * u)), 2)
+round(c(placebo_brut = ecart(d$poids71, un), placebo = ecart(d$poids71, poids(sans))), 2)
+#>                                   plus_grand_poids
+#>             0.05             0.78            16.70
+#> FALSE  TRUE
+#>  1129   326
+#>        age femme cigarettes poids71
+#> avant 0.28 -0.16      -0.22    0.13
+#> apres 0.01  0.00      -0.02   -0.01
+#>        brut ponderation      double
+#>        2.54        3.44        3.37
+#> placebo_brut      placebo
+#>         2.05         1.00
+```
