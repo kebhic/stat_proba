@@ -1,0 +1,880 @@
+# Optimiseurs {#sec-optim4}
+
+Vous êtes dans une vallée, dans le brouillard. Vous cherchez la rivière la plus basse. Vous ne voyez rien, mais vous sentez la pente sous vos pieds.
+
+La règle paraît simple : faire un pas vers le bas, et recommencer. Mais la vallée est **étroite**. Ses murs sont raides, et son fond descend à peine. Sous vos pieds, la pente montre presque toujours le mur d'en face. Vous le rejoignez. De là, elle montre le premier mur. Vous zigzaguez, et vous n'avancez guère.
+
+Au chapitre 3, un pas de $0{,}05$ faisait baisser la perte, et un pas de $0{,}1$ la faisait monter. On sait maintenant calculer la pente. Il reste à **marcher**.
+
+::: {#fig-vallee4}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[width=14.5cm,height=6.2cm,xmin=-1.6,xmax=9.8,ymin=-1.55,ymax=1.55,xlabel={la direction douce},ylabel={la direction raide},tick label style={font=\footnotesize},label style={font=\small},axis lines=left,legend style={font=\small,draw=none,fill=none,at={(.5,1.02)},anchor=south,legend columns=2}]
+\foreach \c in {1.2,3,6,9.487}{\edef\t{\noexpand\addplot[gray!55,forget plot,domain=0:360,samples=80]({\c*cos(x)},{\c*sin(x)/3});}\t}
+\addplot[orange2,line width=1pt,mark=*,mark size=1.5pt]coordinates{(9.000,1.000) (7.200,-0.800) (5.760,0.640) (4.608,-0.512) (3.686,0.410) (2.949,-0.328) (2.359,0.262) (1.887,-0.210) (1.510,0.168) (1.208,-0.134) (0.966,0.107) (0.773,-0.086) (0.618,0.069) (0.495,-0.055) (0.396,0.044)};\addlegendentry{descente simple}
+\addplot[bleu,line width=1pt,mark=square*,mark size=1.4pt]coordinates{(9.000,1.000) (6.750,-1.250) (4.500,1.000) (2.812,-0.688) (1.688,0.438) (0.984,-0.266) (0.562,0.156) (0.316,-0.090) (0.176,0.051) (0.097,-0.028) (0.053,0.016) (0.029,-0.009) (0.015,0.005) (0.008,-0.003) (0.004,0.001)};\addlegendentry{avec de l'élan}
+\node[font=\small,anchor=north east]at(axis cs:9.6,1.5){départ};
+\end{axis}\end{tikzpicture}
+```
+
+Deux marches vers le même point $(0\,;0)$, 14 pas chacune. Les courbes grises joignent les points de même perte. (Exemple construit, repris à la main plus loin.)
+:::
+
+Un marcheur sans mémoire oublie tout à chaque pas. Une boule qui roule garde son **élan** : les allers-retours entre les murs s'annulent, et la descente du fond s'accumule. C'est la première idée du chapitre. La seconde : donner à chaque poids **son propre pas**. Les réunir donne la méthode la plus utilisée aujourd'hui, Adam.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La vallée}\\le pas et la courbure};
+\node[b](s) at (0,0){\textbf{L'élan}\\la boule qui roule};
+\node[b](r) at (5,0){\textbf{Le bruit}\\un paquet à la fois};
+\node[b](m) at (5,-2.2){\textbf{La moyenne}\\une idée venue en rêve};
+\node[b](p) at (0,-2.2){\textbf{Adam}\\un pas par poids};
+\node[b](t) at (-5,-2.2){\textbf{Comparer}\\à armes égales};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la descente de Cauchy à Adam.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="de l'astre au réseau"}
+**1847.** Augustin-Louis Cauchy veut calculer l'orbite d'un astre : six inconnues, et des équations trop compliquées pour être résolues une à une. Il propose de suivre la pente [@cauchy1847; @lemarechal2012].
+
+**1951.** Herbert Robbins et Sutton Monro : la pente peut être bruitée, si le pas diminue [@robbins1951].
+
+**1964.** Boris Polyak donne une masse au marcheur. C'est la méthode de la **boule lourde** [@polyak1964].
+
+**1992.** Avec Anatoli Juditsky, il montre qu'il suffit de faire la moyenne du chemin [@polyak1992].
+
+**2011–2015.** Un pas par poids : AdaGrad [@duchi2011], puis RMSProp, présenté par Geoffrey Hinton dans un cours en ligne, puis Adam [@kingma2015].
+
+**2018.** Un exemple très simple où Adam va du mauvais côté [@reddi2018].
+:::
+
+```{=latex}
+\begin{portrait}{le métallurgiste qui rêvait de moyennes}{BP}{\textbf{Boris Polyak}\\1935--2023\\[3pt]Moscou}\tcblower
+```
+
+Il naît à Moscou, et il y passera sa vie. On lui apprend d'abord l'acier : à 23 ans, il est ingénieur en métallurgie. Deux ans plus tard, il change de route, et entre en thèse de mathématiques à l'université de Moscou. Il y étudie les méthodes de descente.
+
+En 1964, il ajoute à la formule un seul terme : le pas précédent. La vitesse change du tout au tout. Plus tard, il se demande comment calmer une descente bruitée. La réponse, dira-t-il, lui est venue **en rêve** : il suffit de faire la moyenne des points visités [@khlebnikov2024].
+
+Il travaille plus de cinquante ans dans le même institut. Quand les réseaux profonds arrivent, sa formule de jeunesse est dans tous leurs programmes.
+
+**Dans ce chapitre.** Son élan, section [-@sec-elan4] ; son rêve, section [-@sec-moyenne4].
+
+```{=latex}
+\end{portrait}
+```
+
+## La vallée {#sec-vallee4}
+
+Près d'un minimum, toute perte lisse ressemble à une cuvette. On étudie donc la cuvette :
+$$L(w)=\tfrac12(w-w^\star)^\top H\,(w-w^\star).$$
+Les valeurs propres de $H$ sont les courbures. On note $m$ la plus petite, et $\beta$ la plus grande. Leur rapport $\kappa=\frac\beta m$ mesure l'étroitesse de la vallée. C'est le **conditionnement**, le même que pour la colinéarité.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-vallee4}
+## Le prix d'une vallée étroite
+
+Soit $0<m\le\beta$. La descente $w_{t+1}=w_t-\eta\nabla L(w_t)$ atteint $w^\star$, quel que soit le départ, si et seulement si $0<\eta<\frac2\beta$. Le meilleur pas est $\eta=\frac2{m+\beta}$, et alors
+$$\lVert w_t-w^\star\rVert\le\Big(\frac{\kappa-1}{\kappa+1}\Big)^t\lVert w_0-w^\star\rVert.$$
+:::
+
+::: {.proof}
+$\nabla L(w)=H(w-w^\star)$, donc $w_{t+1}-w^\star=(I-\eta H)(w_t-w^\star)$. Dans la direction propre de courbure $\lambda$, l'écart est multiplié par $1-\eta\lambda$ à chaque pas. Il s'éteint si et seulement si $|1-\eta\lambda|<1$, soit $0<\eta<\frac2\lambda$. La direction la plus raide décide.
+
+La vitesse est celle de la pire direction : $\max(|1-\eta m|,|1-\eta\beta|)$. La première valeur baisse avec $\eta$, la seconde finit par monter. Le meilleur pas les égalise : $1-\eta m=\eta\beta-1$, d'où $\eta=\frac2{m+\beta}$, et la valeur commune est $\frac{\beta-m}{\beta+m}=\frac{\kappa-1}{\kappa+1}$.
+:::
+
+**À la main.** $L=\frac12(x^2+9y^2)$ : les courbures sont 1 et 9, donc $\kappa=9$. Le pas doit rester sous $\frac29$. Le meilleur est $\frac2{10}=0{,}2$. Alors $x$ est multiplié par $0{,}8$, et $y$ par $1-1{,}8=-0{,}8$ :
+$$(9\,;1)\to(7{,}2\,;-0{,}8)\to(5{,}76\,;0{,}64)\to\dots$$
+Le signe de $y$ change à chaque pas : voilà le zigzag de la figure.
+
+Le nombre de pas croît comme $\kappa$. Pour diviser l'écart par 1 000, il faut environ $3{,}5\,\kappa$ pas. Avec $\kappa=10\,000$, cela fait près de 35 000 pas.
+
+**Première parade : changer la vallée.** Au chapitre 1, réduire les variables faisait passer le pas possible d'un millionième à 2. On ne marchait pas mieux. On avait **élargi** la vallée.
+
+## L'élan {#sec-elan4}
+
+Polyak garde une partie du pas précédent. Avec une **vitesse** $v$, partant de 0 :
+$$v_{t+1}=\mu\,v_t-\eta\,\nabla L(w_t),\qquad w_{t+1}=w_t+v_{t+1}.$$
+Le nombre $\mu$, entre 0 et 1, dit combien d'élan l'on garde. On prend souvent $\mu=0{,}9$.
+
+Si la pente $g$ reste la même, la vitesse monte vers $-\frac{\eta g}{1-\mu}$. Avec $\mu=0{,}9$, on va **dix fois** plus vite. Si la pente change de signe à chaque pas, les poussées s'annulent.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-elan4}
+## La boule lourde
+
+Sur la cuvette, avec
+$$\eta=\frac4{(\sqrt\beta+\sqrt m)^2},\qquad\mu=\Big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\Big)^2,$$
+l'écart au minimum est, dans chaque direction, de la forme $(a+bt)\,\rho^t$ au plus, avec
+$$\rho=\sqrt\mu=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}.$$
+:::
+
+::: {.proof}
+Dans une direction de courbure $\lambda$, on note $z_t$ l'écart. Comme $v_t=z_t-z_{t-1}$,
+$$z_{t+1}=(1+\mu-\eta\lambda)\,z_t-\mu\,z_{t-1}.$$
+C'est une récurrence d'ordre 2, comme un AR(2) sans bruit. Ses racines vérifient $r^2-(1+\mu-\eta\lambda)r+\mu=0$. Leur produit vaut $\mu$. Si le discriminant est négatif ou nul, elles sont conjuguées ou égales, donc de module $\sqrt\mu$.
+
+Cette condition s'écrit $|1+\mu-\eta\lambda|\le2\sqrt\mu$, soit $(1-\sqrt\mu)^2\le\eta\lambda\le(1+\sqrt\mu)^2$. Or $1-\sqrt\mu=\frac{2\sqrt m}{\sqrt\beta+\sqrt m}$, donc $(1-\sqrt\mu)^2=\eta m$. De même, $(1+\sqrt\mu)^2=\eta\beta$. La condition est vraie pour tout $\lambda$ entre $m$ et $\beta$. Aux deux bouts, la racine est double, d'où le terme $bt$.
+:::
+
+On a remplacé $\kappa$ par $\sqrt\kappa$. Avec $\kappa=10\,000$, on passe de près de 35 000 pas à moins de 700.
+
+**À la main.** Toujours $\kappa=9$ : $\eta=\frac4{(3+1)^2}=\frac14$, $\mu=\big(\frac24\big)^2=\frac14$, et $\rho=\frac12$.
+
+- **Pas 1.** Pente $(9\,;9)$, vitesse $(-2{,}25\,;-2{,}25)$, point $(6{,}75\,;-1{,}25)$.
+- **Pas 2.** Pente $(6{,}75\,;-11{,}25)$. Vitesse $\frac14(-2{,}25\,;-2{,}25)-\frac14(6{,}75\,;-11{,}25)=(-2{,}25\,;2{,}25)$. Point $(4{,}5\,;1)$.
+
+Au début, $y$ s'écarte **plus** qu'avec la descente simple. L'élan coûte avant de rapporter. Après 20 pas, la descente simple est à $x=0{,}10$. La boule, à $x=0{,}0001$.
+
+Vérifions, puis comptons les pas pour des vallées de plus en plus étroites.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+marche <- function(courbures, w, eta, mu, but, max = 1e6) {
+  v <- 0 * w; d0 <- sqrt(sum(w^2)); t <- 0; trace <- w
+  while (sqrt(sum(w^2)) > but * d0 && t < max) {
+    v <- mu * v - eta * courbures * w; w <- w + v; t <- t + 1
+    if (t <= 3) trace <- rbind(trace, w) }
+  list(pas = t, trace = unname(trace)) }
+print(cbind(marche(c(1, 9), c(9, 1), 0.2, 0, 1e-3)$trace,
+            marche(c(1, 9), c(9, 1), 1/4, 1/4, 1e-3)$trace))
+for (k in c(9, 100, 1e4)) {                          # diviser l'ecart par 1 000
+  a <- marche(c(1, k), c(1, 1), 2 / (1 + k), 0, 1e-3)$pas
+  b <- marche(c(1, k), c(1, 1), 4 / (sqrt(k) + 1)^2,
+              ((sqrt(k) - 1) / (sqrt(k) + 1))^2, 1e-3)$pas
+  cat(sprintf("kappa %5d : descente %6d pas, avec elan %4d pas\n", k, a, b)) }
+#>       [,1]   [,2]   [,3]    [,4]
+#> [1,] 9.000  1.000 9.0000  1.0000
+#> [2,] 7.200 -0.800 6.7500 -1.2500
+#> [3,] 5.760  0.640 4.5000  1.0000
+#> [4,] 4.608 -0.512 2.8125 -0.6875
+#> kappa     9 : descente     31 pas, avec elan   15 pas
+#> kappa   100 : descente    346 pas, avec elan   56 pas
+#> kappa 10000 : descente  34539 pas, avec elan  689 pas
+```
+
+Les trois premiers pas sont ceux de la main. Quand la vallée devient dix fois plus étroite, la descente simple met dix fois plus de temps. La boule, trois fois plus : c'est $\sqrt{10}$. Pour $\kappa=10\,000$, elle va **cinquante fois** plus vite.
+
+## Le bruit {#sec-bruit4}
+
+Un réseau n'apprend pas sur tout le fichier à chaque pas. Il prend un **paquet** de cas, et la pente est bruitée. Où cela nous mène-t-il ?
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-bruit4}
+## Le flou de l'arrivée
+
+Une seule direction, de courbure $\lambda$. À chaque pas, la pente mesurée est $\lambda(w_t-w^\star)+\xi_t$. Les bruits $\xi_t$ sont indépendants, de moyenne nulle et de variance $\sigma^2$. Si $0<\eta<\frac2\lambda$, l'écart $w_t-w^\star$ a une moyenne qui tend vers 0, et une variance qui tend vers
+$$\frac{\eta\,\sigma^2}{\lambda\,(2-\eta\lambda)}.$$
+:::
+
+::: {.proof}
+$z_{t+1}=(1-\eta\lambda)z_t-\eta\xi_t$ : c'est un AR(1). Sa moyenne s'éteint. Sa variance limite vérifie $V=(1-\eta\lambda)^2V+\eta^2\sigma^2$, donc $V=\frac{\eta^2\sigma^2}{1-(1-\eta\lambda)^2}=\frac{\eta^2\sigma^2}{\eta\lambda(2-\eta\lambda)}$.
+:::
+
+Avec un pas fixe, on n'arrive jamais. On tourne dans un nuage autour du minimum. Trois façons de réduire le nuage :
+
+- **un pas plus petit :** deux fois plus petit, variance deux fois plus petite environ. Mais on marche deux fois moins vite ;
+- **un paquet plus grand :** $\sigma^2$ est divisé par la taille du paquet. Mais chaque pas coûte plus ;
+- **un pas qui décroît :** grand pour voyager, petit pour se poser. C'est ce que l'on fait presque toujours.
+
+## La moyenne {#sec-moyenne4}
+
+Il existe une quatrième façon. On garde un grand pas, et l'on fait la **moyenne** du chemin.
+
+Prenons le cas le plus simple : estimer une moyenne, en lisant les données une à une. La perte est $\frac12(w-y_t)^2$, et le pas s'écrit $w_t=w_{t-1}+\eta(y_t-w_{t-1})$. C'est le lissage exponentiel.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-moyenne4}
+## Le rêve de Polyak, en une ligne
+
+Pour tout pas $\eta>0$, la moyenne des points $\bar w=\frac1T\sum_{t=1}^Tw_{t-1}$ vérifie
+$$\bar w=\bar y-\frac{w_T-w_0}{\eta\,T}.$$
+:::
+
+::: {.proof}
+$w_t-w_{t-1}=\eta(y_t-w_{t-1})$. On additionne de 1 à $T$ : à gauche, il reste $w_T-w_0$ ; à droite, $\eta T(\bar y-\bar w)$.
+:::
+
+Si le chemin reste borné, l'écart entre $\bar w$ et $\bar y$ est de l'ordre de $\frac1T$. L'erreur d'échantillonnage de $\bar y$ est de l'ordre de $\frac1{\sqrt T}$, bien plus grande. Le chemin est agité, mais **sa moyenne vaut la meilleure estimation**. Et l'on n'a lu chaque donnée qu'une fois.
+
+*À la main.* $y=(4,8,6)$, $\eta=\frac12$, $w_0=0$. Le chemin : $0$, $2$, $5$, puis $5{,}5$. La moyenne de $0$, $2$ et $5$ vaut $2{,}33$. La formule : $6-\frac{5{,}5}{1{,}5}=2{,}33$. Avec trois données, le mauvais départ pèse encore lourd. Avec 28 000, il disparaît : le problème final le montrera sur une régression de salaires.
+
+## Un pas par poids {#sec-adam4}
+
+Un réseau a des milliers de vallées à la fois. Certains poids ont une grande pente, d'autres une minuscule. Un seul pas ne peut pas convenir à tous. L'idée : **diviser chaque pente par sa taille habituelle**.
+
+**RMSProp** suit la moyenne récente des carrés de la pente, poids par poids :
+$$v_t=\beta_2v_{t-1}+(1-\beta_2)\,g_t^2,\qquad w_t=w_{t-1}-\eta\,\frac{g_t}{\sqrt{v_t}+\epsilon}.$$
+
+**Adam** ajoute l'élan, et une correction :
+$$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad\hat m_t=\frac{m_t}{1-\beta_1^t},\quad\hat v_t=\frac{v_t}{1-\beta_2^t},\qquad w_t=w_{t-1}-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.$$
+On part de $m_0=v_0=0$, avec $\beta_1=0{,}9$, $\beta_2=0{,}999$ et $\epsilon=10^{-8}$. (Ici, $v_t$ n'est plus une vitesse. L'usage est ainsi.)
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-adam4}
+## Ce que fait Adam
+
+1. Si $E[g_t]=g$ à toutes les dates, alors $E[\hat m_t]=g$. Sans correction, on aurait $(1-\beta_1^t)\,g$.
+2. Avec $\epsilon=0$, multiplier toutes les pentes d'un poids par une constante $c>0$ ne change **rien** à son chemin.
+3. Avec $\epsilon=0$, le premier pas de chaque poids vaut exactement $\eta$, vers le bas.
+:::
+
+::: {.proof}
+*Point 1.* $m_t=(1-\beta_1)\sum_{k=1}^t\beta_1^{t-k}g_k$. Les coefficients ont pour somme $1-\beta_1^t$. On divise.
+
+*Point 2.* $\hat m_t$ est multiplié par $c$, et $\sqrt{\hat v_t}$ aussi. Le rapport ne change pas.
+
+*Point 3.* $\hat m_1=g_1$ et $\hat v_1=g_1^2$, donc le rapport est le signe de $g_1$.
+:::
+
+Le point 2 est une affaire d'**unités**. Que la perte soit en dinars ou en milliards de dinars, Adam marche pareil. Et $\eta$ devient lisible : c'est, à peu près, la longueur d'un pas.
+
+*À la main.* Un poids, deux pentes : $g_1=2$, puis $g_2=1$. Pas 1 : $\eta$. Pas 2 : $m_2=0{,}9\times0{,}2+0{,}1=0{,}28$, corrigé en $\frac{0{,}28}{0{,}19}=1{,}474$. $v_2=0{,}999\times0{,}004+0{,}001=0{,}004996$, corrigé en $\frac{0{,}004996}{0{,}001999}=2{,}499$, de racine $1{,}581$. Le pas vaut $0{,}93\,\eta$. Avec des pentes de 2 000 puis 1 000, on trouverait la même chose.
+
+**Où Adam se trompe.** Diviser par la taille récente a un défaut : une grande pente, rare mais importante, est **écrasée** par sa propre taille. Voici l'exemple de 2018. Un poids vit entre $-1$ et 1. La pente vaut 3, puis $-1$, puis $-1$, et l'on recommence. En moyenne, elle vaut $\frac13$ : il faut descendre, et le minimum est en $-1$.
+
+Prenons $\beta_1=0$ et $\beta_2=0{,}1$ : une mémoire très courte. En régime, $v$ vaut tour à tour $8{,}21$, $1{,}72$ et $1{,}07$. Les trois pas, en unités de $\eta$ : $-\frac3{2{,}86}=-1{,}05$, puis $+\frac1{1{,}31}=+0{,}76$, puis $+\frac1{1{,}04}=+0{,}97$. Leur somme est **positive** : $+0{,}68$. Adam monte.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+adam <- function(g, b1, b2, eta = 0.01, w = 0) {
+  m <- v <- 0
+  for (t in seq_along(g)) { m <- b1 * m + (1 - b1) * g[t]; v <- b2 * v + (1 - b2) * g[t]^2
+    w <- w - eta * (m / (1 - b1^t)) / sqrt(v / (1 - b2^t)); w <- min(1, max(-1, w)) }
+  w }
+g <- rep(c(3, -1, -1), 2000)                       # pente moyenne 1/3 : il faut aller en -1
+w <- 0; for (x in g) w <- min(1, max(-1, w - 0.01 * x))
+cat("descente simple            :", round(w, 2), "\n")
+cat("adam, memoire courte (0.1) :", round(adam(g, 0, 0.1), 2), "\n")
+cat("adam, reglage usuel        :", round(adam(g, 0.9, 0.999), 2), "\n")
+#> descente simple            : -0.98
+#> adam, memoire courte (0.1) : 1
+#> adam, reglage usuel        : -1
+```
+
+Avec une mémoire courte, Adam finit en 1, au **maximum**. Avec les réglages usuels, il trouve $-1$. Une longue mémoire (999 pour 1 000) protège, le plus souvent. L'exemple est construit pour montrer le danger. Il rappelle une chose : « tout le monde l'utilise » n'est pas une démonstration.
+
+## Comparer à armes égales {#sec-comparer4}
+
+Voici les quatre méthodes, livrées dans `optimiseurs.py`. Elles s'appliquent aux réseaux du chapitre 3.
+
+```python
+"""Quatre facons de descendre, pour les reseaux de reseau.py (chapitre 4)."""
+import numpy as np
+from reseau import pente
+
+def apprendre(R, X, Y, nom, eta, epoques, rng, paquet=30, decroit=False):
+    """nom : simple, elan, rmsprop ou adam. Change les poids de R sur place."""
+    P = [p for etage in R for p in etage]
+    M = [np.zeros_like(p) for p in P]; V = [np.zeros_like(p) for p in P]
+    tours = max(1, len(X) // paquet); t = 0
+    for _ in range(epoques):
+        for i in np.array_split(rng.permutation(len(X)), tours):
+            t += 1; h = eta * (1 - (t - 1) / (epoques * tours)) if decroit else eta
+            G = [g for etage in pente(R, X[i], Y[i]) for g in etage]
+            for p, g, m, v in zip(P, G, M, V):
+                if nom == "simple":
+                    p -= h * g
+                elif nom == "elan":
+                    m *= 0.9; m += g; p -= h * m
+                elif nom == "rmsprop":
+                    v *= 0.9; v += 0.1 * g**2; p -= h * g / (np.sqrt(v) + 1e-8)
+                elif nom == "adam":
+                    m *= 0.9; m += 0.1 * g; v *= 0.999; v += 0.001 * g**2
+                    p -= h * m / (1 - 0.9**t) / (np.sqrt(v / (1 - 0.999**t)) + 1e-8)
+    return R
+```
+
+```{=latex}
+\medskip
+```
+
+On lit souvent « Adam bat la descente ». Mais avec quel pas ? Une comparaison honnête donne à **chaque** méthode la même grille de pas, et choisit son meilleur. Le choix se fait sur la perte apprise, sans regarder le test. Puis on abîme les données : un point de l'image sur deux est divisé par 20, comme si l'on avait mélangé des mètres et des centimètres.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```python
+import numpy as np
+from reseau import creer, aller, perte
+from optimiseurs import apprendre
+rng = np.random.default_rng(1986); np.seterr(all="ignore")
+d = np.loadtxt("donnees/chiffres.csv", delimiter=","); d = d[rng.permutation(len(d))]
+X = d[:, 1:] / 16; Y = np.eye(10)[d[:, 0].astype(int)]
+
+def essai(X, nom, eta, decroit=False):              # 10 epoques, moyenne de 5 departs
+    b = []
+    for graine in range(5):
+        r = np.random.default_rng(graine); R = creer([64, 100, 10], r)
+        apprendre(R, X[:1200], Y[:1200], nom, eta, 10, r, decroit=decroit)
+        faux = aller(R, X[1200:])[-1].argmax(1) != Y[1200:].argmax(1)
+        a = np.nan_to_num(perte(R, X[:1200], Y[:1200]), nan=99)
+        b.append([a, 100 * faux.mean()])
+    return np.mean(b, axis=0)
+
+noms = ["simple", "elan", "rmsprop", "adam"]
+pas = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3]
+print("perte apprise, pas fixe\npas    ", *[f"{p:>6}" for p in pas])
+for nom in noms: print(f"{nom:8s}", *[f"{essai(X, nom, p)[0]:6.3f}" for p in pas])
+unites = np.where(np.arange(64) % 2 == 0, 1, 0.05); Z = X * unites  # un sur deux
+plus_grand = Z[:1200].max(0); C = Z / np.where(plus_grand > 0, plus_grand, 1)
+print("\nerreur de test (%), pas qui decroit, choisi sur la perte apprise")
+for nom in noms:
+    l = []
+    for U in (X, Z, C):
+        r = [essai(U, nom, p, True) for p in pas]; k = np.argmin([a for a, _ in r])
+        l.append(f"{r[k][1]:4.1f} (pas {pas[k]})")
+    print(f"{nom:8s} images {l[0]:16s} unites melees {l[1]:16s} remises {l[2]}")
+#> perte apprise, pas fixe
+#> pas      0.001  0.003   0.01   0.03    0.1    0.3      1      3
+#> simple    2.214  1.882  1.101  0.425  0.166  0.073  0.018  2.323
+#> elan      1.121  0.431  0.167  0.069  0.015  0.101  2.242  2.471
+#> rmsprop   0.175  0.057  0.013  0.023  0.178  1.229  2.577  3.970
+#> adam      0.198  0.065  0.016  0.017  0.101  1.900  2.391  2.449
+#>
+#> erreur de test (%), pas qui decroit, choisi sur la perte apprise
+#> simple   images  1.7 (pas 1)     unites melees  7.2 (pas 1)     remises  1.7 (pas 1)
+#> elan     images  1.8 (pas 0.3)   unites melees  6.1 (pas 0.3)   remises  1.6 (pas 0.3)
+#> rmsprop  images  1.3 (pas 0.03)  unites melees  3.5 (pas 0.03)  remises  1.8 (pas 0.1)
+#> adam     images  1.3 (pas 0.03)  unites melees  4.0 (pas 0.03)  remises  1.6 (pas 0.03)
+```
+
+**Le pas.** Chaque méthode a son pas : 1 pour la descente simple, $0{,}1$ pour l'élan, $0{,}01$ pour RMSProp et Adam. Lisez les deux premières lignes : la seconde est la première, décalée de deux colonnes. L'élan multiplie bien le pas par dix. Trois fois au-dessus du bon pas, tout peut s'effondrer : une perte de $2{,}3$, c'est $\ln10$, un réseau qui ne sait rien.
+
+**Le meilleur de chacun.** Sur les images propres, les quatre méthodes finissent entre $1{,}3$ et $1{,}8$ % d'erreur. L'écart représente trois images sur 597. Il n'y a pas de vainqueur.
+
+**Les unités mêlées.** Là, tout change. La descente simple passe à $7{,}2$ %. RMSProp et Adam souffrent moins : $3{,}5$ et $4{,}0$ %. Un pas par poids amortit le choc.
+
+**Le remède.** Remettre chaque point à la même échelle ramène tout le monde entre $1{,}6$ et $1{,}8$ %. Une ligne de préparation a fait plus que le meilleur optimiseur.
+
+::: {.attention titre="le pas compte plus que le nom"}
+**1.** Une méthode réglée battra toujours une méthode non réglée. Une comparaison où une seule a été réglée ne prouve rien. **2.** Le pas « par défaut » $0{,}001$ d'Adam est un point de départ, pas une loi : ici, trente fois plus est meilleur. **3.** Un optimiseur ne corrige pas des données mal préparées. Il amortit le choc. **4.** Aller plus bas sur la perte apprise n'est pas apprendre mieux : le chapitre 5 parlera de ce qui se passe ensuite.
+:::
+
+::: {.application titre="marcher, ailleurs"}
+**En intelligence artificielle.** Les grands modèles de langue sont le plus souvent appris avec AdamW, une variante d'Adam qui **rétrécit** les poids à part [@loshchilov2019]. Le pas monte d'abord doucement, puis décroît jusqu'à la fin. Ces deux réglages comptent autant que la méthode.
+
+**En économétrie.** Les moindres carrés ont une formule : on ne descend pas. Mais avec un milliard de lignes qui ne tiennent pas en mémoire, une seule lecture du fichier, avec la moyenne de Polyak, donne presque la même réponse. Et si la relation **change** avec le temps, on garde un pas fixe, sans moyenne : c'est le lissage exponentiel, généralisé.
+
+**En Algérie.** Une régression sur des montants en dinars, des taux entre 0 et 1 et des âges mélange des unités très différentes. Le PIB se compte en dizaines de milliers de milliards. Avant de choisir un optimiseur, on réduit les variables. C'est gratuit, et le tableau ci-dessus en montre le prix quand on l'oublie.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| peu de poids, perte lisse | Newton, moindres carrés | pas de descente du tout |
+| vallée étroite | réduire les variables | gratuit, à faire d'abord |
+| vallée encore étroite | élan, $\mu=0{,}9$ | $\sqrt\kappa$ au lieu de $\kappa$ ; pas dix fois plus petit |
+| pentes de tailles très différentes | RMSProp, Adam | un pas par poids |
+| arrivée floue | pas qui décroît | grand pour voyager, petit pour se poser |
+| une seule lecture du fichier | moyenne du chemin | proche des moindres carrés |
+| perte qui explose | diviser le pas par 3 ou 10 | $\eta<\frac2\beta$ |
+
+: {tbl-colwidths="[33,30,37]"}
+
+::: {.retenir titre="la pente dit où, l'optimiseur dit comment"}
+**1.** Le pas doit rester sous $\frac2\beta$ : la direction la plus raide décide. **2.** Le temps de descente croît comme $\kappa$. **3.** L'élan le ramène à $\sqrt\kappa$. **4.** Avec un pas fixe et du bruit, on tourne dans un nuage de variance proportionnelle au pas. **5.** La moyenne du chemin efface ce nuage. **6.** Adam divise chaque pente par sa taille : les unités disparaissent. **7.** On compare des méthodes **réglées**, sur la même grille.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pas4}
+## Deux pas
+
+$L=\frac12(x^2+4y^2)$, départ $(5\,;1)$.
+
+1. Quels pas convergent ?
+2. Quel est le meilleur, et à quelle vitesse ?
+3. Faire deux pas.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0<\eta<\frac24=0{,}5$.
+2. $\eta=\frac2{1+4}=0{,}4$, et l'écart est multiplié par $\frac35=0{,}6$.
+3. $(3\,;-0{,}6)$, puis $(1{,}8\,;0{,}36)$.
+
+À $\eta=0{,}5$ exactement, $y$ sauterait de $1$ à $-1$ pour toujours.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-kappa4}
+## Compter les pas
+
+On veut diviser l'écart par 1 000.
+
+1. Combien de pas pour la descente, avec $\kappa=4$ ?
+2. Avec l'élan, combien de pas donne $\rho^t$ seul ?
+3. Que gagne-t-on à passer de $\kappa=10\,000$ à $\kappa=4$ en réduisant les variables ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\ln1\,000}{\ln(5/3)}=13{,}5$ : 14 pas.
+2. $\rho=\frac13$ : $\frac{6{,}91}{1{,}10}=6{,}3$, donc 7, un peu plus avec le terme $bt$.
+3. On passe de près de 35 000 pas à 14.
+
+La préparation des données fait plus que l'élan.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regime4}
+## La vitesse de croisière
+
+La pente vaut 1 à chaque pas, $\eta=0{,}1$ et $\mu=0{,}9$.
+
+1. Calculer les trois premières vitesses.
+2. Quelle est la vitesse limite ?
+3. En combien de pas atteint-on 90 % de cette limite ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-0{,}1$ ; $-0{,}19$ ; $-0{,}271$.
+2. $-\frac{0{,}1}{1-0{,}9}=-1$.
+3. $v_t=-(1-0{,}9^t)$ : il faut $0{,}9^t\le0{,}1$, soit $t=22$.
+
+Un pas de $0{,}1$ avec élan se compare à un pas de $1$ sans élan.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-hesite4}
+## Une pente qui hésite
+
+Adam, avec les réglages usuels et $\epsilon=0$. Un poids reçoit les pentes $1$, puis $-1$.
+
+1. Calculer le premier pas.
+2. Calculer le second.
+3. Que ferait RMSProp au second pas, avec $\beta_2=0{,}9$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-\eta$.
+2. $m_2=0{,}09-0{,}1=-0{,}01$, corrigé en $-\frac{0{,}01}{0{,}19}=-0{,}053$. $\hat v_2=1$. Le pas est $+0{,}053\,\eta$.
+3. $v_2=0{,}9\times0{,}1+0{,}1=0{,}19$ : le pas est $+\frac\eta{0{,}436}=+2{,}29\,\eta$.
+
+Quand la pente hésite, Adam ralentit. C'est l'effet de l'élan.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nuage4}
+## Le nuage
+
+$\lambda=1$, $\sigma^2=4$.
+
+1. Calculer la variance limite pour $\eta=0{,}1$.
+2. Et pour $\eta=0{,}05$ ?
+3. Et pour $\eta=0{,}1$, avec des paquets quatre fois plus grands ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}1\times4}{1{,}9}=0{,}211$.
+2. $\frac{0{,}2}{1{,}95}=0{,}103$.
+3. $\sigma^2=1$ : $\frac{0{,}1}{1{,}9}=0{,}053$.
+
+Le paquet quatre fois plus grand coûte quatre fois plus par pas. Il se calcule en parallèle.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-courbes4}
+## Trois courbes
+
+Trois apprentissages du même réseau. A : la perte devient infinie au bout de cinq pas. B : elle baisse très lentement, presque en ligne droite. C : elle baisse vite, puis tremble autour d'une valeur.
+
+1. Que dire du pas de A et de B ?
+2. Que se passe-t-il pour C ?
+3. Que faire dans chaque cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. A : trop grand. B : sans doute trop petit.
+2. Le nuage du bruit : le pas est bon pour voyager, trop grand pour se poser.
+3. A : diviser par 10. B : multiplier par 3 ou 10. C : garder ce pas, puis le faire décroître.
+
+On regarde la courbe de perte avant de changer de méthode.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-defaut4}
+## Adam gagne
+
+Un mémoire compare Adam et la descente simple, toutes deux avec un pas de $0{,}001$. Adam gagne largement. L'auteur conclut qu'Adam est meilleur.
+
+1. Que penser de cette conclusion ?
+2. Que montre notre tableau à $0{,}001$ ?
+3. Quelle comparaison faudrait-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un même nombre n'a pas le même sens pour les deux. Pour Adam, c'est une longueur ; pour la descente, un multiplicateur de la pente.
+2. Exactement cela : une perte de $0{,}20$ contre $2{,}21$. Pourtant, avec leur meilleur pas, elles sont proches.
+3. La même grille pour toutes, le meilleur pas de chacune, plusieurs départs.
+
+« Le même réglage pour tous » n'est pas toujours équitable.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-palier4}
+## Le palier
+
+Une perte stagne à $0{,}30$ pendant vingt époques. On divise le pas par 10. Elle tombe à $0{,}18$ en une époque.
+
+1. Était-on arrivé au minimum avant ?
+2. D'où vient cette chute ?
+3. Fallait-il commencer avec le petit pas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : on tournait autour, dans une vallée.
+2. La variance du nuage est proportionnelle au pas : dix fois plus petite.
+3. Non. On aurait mis dix fois plus de temps à venir jusque-là.
+
+Un palier n'est pas toujours une arrivée.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-stable4] | Racines d'ordre 2 | Jusqu'où aller avec l'élan ? |
+| [-@exr-un4] | Récurrence | Le pas $\frac1t$ est une moyenne |
+| [-@exr-paquet4] | Développement | Gros paquet, gros pas |
+| [-@exr-decroit4] | Régime limite | Rétrécir les poids avec Adam |
+| [-@exr-newton4] | Changement de variable | Newton redresse la vallée |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-stable4}
+## Les limites de l'élan
+
+On admet que les racines de $r^2-pr+q=0$ sont de module inférieur à 1 si et seulement si $|q|<1$ et $|p|<1+q$.
+
+1. Appliquer à la boule lourde, avec $0\le\mu<1$.
+2. En déduire les pas qui convergent.
+3. Comparer à la descente simple, pour $\mu=0{,}9$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $q=\mu$ et $p=1+\mu-\eta\lambda$ : il faut $|1+\mu-\eta\lambda|<1+\mu$.
+2. $0<\eta\lambda<2(1+\mu)$, donc $\eta<\frac{2(1+\mu)}\beta$.
+3. $\frac{3{,}8}\beta$ au lieu de $\frac2\beta$ : presque le double.
+
+C'est la condition de stationnarité d'un AR(2).
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-un4}
+## Le pas en un sur t
+
+$w_t=w_{t-1}+\eta_t(y_t-w_{t-1})$.
+
+1. Montrer qu'avec $\eta_t=\frac1t$, $w_t=\bar y_t$, la moyenne des $t$ premières valeurs.
+2. Avec $\eta$ fixe, quel poids reçoit $y_{t-k}$ dans $w_t$ ?
+3. Quand préférer l'un ou l'autre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $t\,w_t=(t-1)w_{t-1}+y_t$ : la somme s'accumule.
+2. $\eta(1-\eta)^k$.
+3. $\frac1t$ si la moyenne est fixe. Un pas fixe si elle bouge : il oublie le passé.
+
+Robbins et Monro, puis le lissage de Robert Brown : la même formule, deux pas différents.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-paquet4}
+## Gros paquet, gros pas
+
+On compare $k$ pas de taille $\eta$, avec des paquets de $b$ cas, et **un** pas de taille $k\eta$, avec un paquet de $kb$ cas.
+
+1. Écrire les deux déplacements si la pente change peu pendant les $k$ pas.
+2. Conclure.
+3. Où la règle s'arrête-t-elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-\eta\sum_{j=1}^kg_j$ d'un côté, où $g_j$ est la pente du paquet $j$ ; $-k\eta\times\frac1k\sum_jg_j$ de l'autre.
+2. Ils sont égaux : si l'on multiplie la taille du paquet par $k$, on peut multiplier le pas par $k$.
+3. Quand $k\eta$ approche de $\frac2\beta$. Et la pente change toujours un peu.
+
+C'est ce qui permet d'apprendre sur cent machines à la fois.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-decroit4}
+## Rétrécir avec Adam
+
+On ajoute à la perte une pénalité $\frac\alpha2w^2$.
+
+1. Écrire un pas de descente simple. Par quoi $w$ est-il multiplié ?
+2. Avec RMSProp en régime, où $\sqrt v\approx s$, par quoi $w$ est-il multiplié ?
+3. Quel défaut apparaît ? Quel remède ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $w\leftarrow(1-\eta\alpha)w-\eta g$.
+2. Par $1-\frac{\eta\alpha}s$.
+3. Un poids aux grandes pentes est moins freiné que les autres. Remède : rétrécir à part, $w\leftarrow(1-\eta\alpha)w-\eta\frac g{\sqrt v}$. C'est l'idée d'AdamW.
+
+Une pénalité ridge dépend de l'optimiseur : ce serait impensable avec une formule exacte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-newton4}
+## Newton redresse la vallée
+
+$L=\frac12(w-w^\star)^\top H(w-w^\star)$. On pose $u=H^{1/2}w$.
+
+1. Quel est le conditionnement en $u$ ?
+2. Écrire la descente en $u$, puis revenir à $w$.
+3. Combien de pas avec $\eta=1$ ? Pourquoi ne le fait-on pas pour un réseau ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $L=\frac12\lVert u-u^\star\rVert^2$ : $\kappa=1$.
+2. $u\leftarrow u-\eta(u-u^\star)$, donc $w\leftarrow w-\eta H^{-1}\nabla L(w)$.
+3. Un seul : c'est Newton. Mais $H$ a $P^2$ cases : mille milliards pour un million de poids.
+
+RMSProp ne garde qu'un nombre par poids. C'est une vallée redressée à peu de frais, axe par axe.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La direction la plus douce fixe le plus grand pas possible.
+2. L'élan fait dépendre le temps de $\sqrt\kappa$ au lieu de $\kappa$.
+3. Avec un pas fixe et une pente bruitée, on finit par atteindre le minimum exactement.
+4. Un paquet plus grand donne une pente moins bruitée.
+5. Le premier pas d'Adam dépend de la taille de la pente.
+6. Réduire les variables peut remplacer un optimiseur compliqué.
+7. Adam converge toujours vers le minimum d'une fonction convexe.
+8. Avec $\mu=0{,}9$, on divise en général le pas par dix.
+
+**Corrigé.** 1. Faux : la plus raide. 2. Vrai. 3. Faux : on tourne dans un nuage. 4. Vrai : la variance est divisée par sa taille. 5. Faux : il vaut $\eta$. 6. Vrai, souvent. 7. Faux : l'exemple de 2018. 8. Vrai : la vitesse de croisière est multipliée par dix.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$L=\frac12(4x^2+36y^2)$, départ $(4\,;1)$.
+
+1. Donner le meilleur pas de la descente simple, et faire deux pas. (6 points)
+2. Donner $\eta$ et $\mu$ pour la boule lourde, et faire deux pas. (8 points)
+3. Comparer les pertes après deux pas. Et après dix ? On donne $x_{10}=\frac{24}{2^{10}}$ pour la boule. (6 points)
+
+**Corrigé.** 1. $\eta=\frac2{40}=0{,}05$ ; facteurs $0{,}8$ et $-0{,}8$ : $(3{,}2\,;-0{,}8)$, puis $(2{,}56\,;0{,}64)$. 2. $\eta=\frac4{(6+2)^2}=\frac1{16}$ et $\mu=\big(\frac{3-1}{3+1}\big)^2=\frac14$. Pas 1 : pente $(16\,;36)$, vitesse $(-1\,;-2{,}25)$, point $(3\,;-1{,}25)$. Pas 2 : pente $(12\,;-45)$, vitesse $(-0{,}25-0{,}75\,;-0{,}5625+2{,}8125)=(-1\,;2{,}25)$, point $(2\,;1)$. 3. Après deux pas : $20{,}5$ pour la descente, 26 pour la boule. Elle est **moins** bonne. Après dix : $x=4\times0{,}8^{10}=0{,}43$ contre $0{,}023$. L'élan paie plus tard.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème sur la vitesse de la descente simple dans une cuvette, meilleur pas compris.
+
+**Exercice 2 (6 points).** On estime une moyenne $\theta$ en ligne : $w_t=w_{t-1}+\eta(y_t-w_{t-1})$, avec des $y_t$ indépendants, de moyenne $\theta$ et de variance $\sigma^2$.
+
+1. Montrer que la variance de $w_t$ tend vers $\frac{\eta\sigma^2}{2-\eta}$. (3 points)
+2. Pour $\eta=0{,}1$, à la moyenne de combien d'observations cela correspond-il ? (3 points)
+
+**Exercice 3 (6 points).** Un étudiant prévoit l'inflation avec un réseau. Ses entrées : la masse monétaire en millions de dinars, un taux d'intérêt entre 0 et 1, un prix du pétrole en dollars. La descente simple explose. Il passe à Adam : la perte baisse, mais lentement.
+
+1. Expliquer l'explosion. (2 points)
+2. Pourquoi Adam n'explose-t-il pas ? Pourquoi est-il lent ? (2 points)
+3. Que lui conseiller ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-vallee4].
+
+*Exercice 2.* 1. [Proposition @prp-bruit4], avec $\lambda=1$ et $\xi_t=\theta-y_t$. 2. $\frac{0{,}1}{1{,}9}=\frac1{19}$ : la moyenne de 19 observations.
+
+*Exercice 3.* 1. La masse monétaire est énorme : la courbure dans sa direction aussi, donc $\frac2\beta$ est minuscule. 2. Son pas ne dépend pas de la taille de la pente. Mais il règle un pas par **poids** : il ne corrige pas tout, car les entrées restent très inégales. 3. Réduire chaque entrée, avec les moyennes du passé seulement. Puis essayer une grille de pas.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : une régression en une seule lecture {.unnumbered}
+
+Voici 28 155 hommes salariés américains, interrogés en 1988 [@bierens2001]. On explique le logarithme du salaire par les études, l'expérience et son carré. Les moindres carrés sont faciles ici. Mais imaginons un fichier qui ne tient pas en mémoire. On le lit **une fois**, dans un ordre tiré au hasard, ligne par ligne :
+$$w_t=w_{t-1}+\eta\,(y_t-x_t^\top w_{t-1})\,x_t.$$
+
+1. De quelle perte est-ce la descente stochastique ?
+2. Montrer que $\frac1T\sum_{t=1}^T(y_t-x_t^\top w_{t-1})\,x_t=\frac{w_T-w_0}{\eta T}$. Rapprocher des équations normales.
+3. Pourquoi réduit-on les variables d'abord ?
+4. On mesure l'écart aux moindres carrés en **erreurs types** des moindres carrés. Pourquoi cette unité ?
+5. Lire les écarts du dernier point, avec un pas fixe.
+6. Lire ceux de la moyenne du chemin. Conclure.
+7. Que se passerait-il si le fichier était trié par salaire ?
+
+**Corrigé.**
+
+1. De $\frac1n\sum_i\frac12(y_i-x_i^\top w)^2$ : les moindres carrés.
+2. $w_t-w_{t-1}=\eta(y_t-x_t^\top w_{t-1})x_t$, et l'on additionne. Le membre de droite tend vers 0 : les résidus, calculés le long du chemin, deviennent **orthogonaux** aux variables. Ce sont presque les équations normales, avec $w_{t-1}$ au lieu d'un seul $w$. Comme $w_{t-1}$ ne dépend pas de $x_t$ quand l'ordre est au hasard, la moyenne du chemin les vérifie presque.
+3. Expérience au carré : jusqu'à plusieurs milliers. Sans réduire, le pas possible serait minuscule. Ici, $\kappa=46$.
+4. Un écart plus petit qu'une erreur type est invisible : l'échantillon lui-même ne permet pas de faire mieux.
+5. Il est très mauvais. Avec un pas de $0{,}05$, le dernier point est à 79 erreurs types pour la constante. Sur 20 ordres, l'écart typique est de 19.
+6. La moyenne est à moins d'une erreur type : $0{,}7$ sur 20 ordres. Un chemin affolé, une moyenne juste. Une seule lecture, quatre nombres en mémoire, et la réponse des moindres carrés, au bruit de l'échantillon près.
+7. Le chemin suit le tri : le dernier point ne connaît que les hauts salaires. La moyenne aussi est fausse, de 44 à 87 erreurs types. L'ordre au hasard n'est pas un détail : c'est une hypothèse de la question 2.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv"); y <- log(d$salaire); n <- nrow(d)
+X <- cbind(constante = 1, scale(with(d, cbind(etudes, exper = experience,
+                                              exper2 = experience^2))))
+m <- summary(lm(y ~ X - 1))$coefficients; rownames(m) <- colnames(X)
+b <- m[, 1]; se <- m[, 2]
+print(round(rbind(moindres_carres = b, erreur_type = se), 4))
+l <- eigen(crossprod(X) / n)$values
+cat("conditionnement :", round(max(l) / min(l)), "\n")
+lire <- function(eta, ordre, debut = n / 10) {       # la moyenne oublie le premier dixieme
+  w <- S <- 0 * b
+  for (t in 1:n) { x <- X[ordre[t], ]; w <- w + eta * (y[ordre[t]] - sum(x * w)) * x
+    if (t > debut) S <- S + w }
+  rbind(dernier = (w - b) / se, moyenne = (S / (n - debut) - b) / se) }
+set.seed(1992); ordre <- sample(n)
+for (eta in c(0.01, 0.05)) { cat("pas", eta, ": ecarts en erreurs types\n")
+  print(round(lire(eta, ordre), 1)) }
+r <- replicate(20, sqrt(rowMeans(lire(0.05, sample(n))^2)))
+cat("20 ordres, pas 0.05, ecart typique :\n"); print(round(rowMeans(r), 1))
+cat("fichier trie par salaire :\n"); print(round(lire(0.05, order(y)), 0))
+#>                 constante etudes  exper  exper2
+#> moindres_carres    6.1706 0.2536 1.0139 -0.8064
+#> erreur_type        0.0035 0.0037 0.0116  0.0117
+#> conditionnement : 46
+#> pas 0.01 : ecarts en erreurs types
+#>         constante etudes exper exper2
+#> dernier     -16.1   -5.8   2.3    5.6
+#> moyenne      -0.1    0.7  -1.5    1.6
+#> pas 0.05 : ecarts en erreurs types
+#>         constante etudes exper exper2
+#> dernier     -78.6  -24.9   4.8    9.1
+#> moyenne      -0.4    0.0   0.7   -0.7
+#> 20 ordres, pas 0.05, ecart typique :
+#> dernier moyenne
+#>    19.3     0.7
+#> fichier trie par salaire :
+#>         constante etudes exper exper2
+#> dernier       682    -41   -75     76
+#> moyenne        44    -68   -87     69
+```
