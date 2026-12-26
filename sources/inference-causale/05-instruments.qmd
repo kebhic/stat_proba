@@ -1,0 +1,829 @@
+# Variables instrumentales {#sec-instruments}
+
+Combien rapporte une année d'études ? Aux États-Unis, en 1976, les hommes qui ont une année de plus gagnent en moyenne 5 à 8 % de plus. Mais ceux qui étudient longtemps ont peut-être plus de talent, ou des parents plus aisés. Le talent est rarement dans un fichier. Les chapitres 3 et 4 ne peuvent rien : on n'ajuste pas sur ce que l'on ne voit pas.
+
+David Card cherche alors une cause des études qui ne soit **pas** le talent. Il la trouve sur une carte. Certains jeunes ont grandi dans un comté où il y a une université. Les autres devaient partir, se loger, payer. Habiter près d'une université ne rend personne plus doué. Mais cela pousse un peu à étudier [@card1995].
+
+::: {#fig-universite5}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=62mm,xmin=12.2,xmax=14,ymin=6.08,ymax=6.4,xtick={12.5,13,13.5,14},xticklabels={{12,5},13,{13,5},14},ytick={6.1,6.2,6.3,6.4},yticklabels={{6,1},{6,2},{6,3},{6,4}},xlabel={années d'études, en moyenne},ylabel={logarithme du salaire, en moyenne}]
+\addplot[encre,line width=.9pt,dashed,domain=12.3:13.95]{6.1555+.0521*(x-12.698)};
+\addplot[orangef,line width=1.6pt]coordinates{(12.698,6.1555)(13.527,6.3114)};
+\addplot[only marks,mark=*,mark size=3pt,bleu]coordinates{(12.698,6.1555)(13.527,6.3114)};
+\node[font=\small,anchor=north west,align=left]at(axis cs:12.72,6.147){loin d'une université};
+\node[font=\small,anchor=south east]at(axis cs:13.5,6.318){près d'une université};
+\node[font=\small,anchor=west]at(axis cs:13.2,6.235){pente 0,19};
+\node[font=\small,anchor=north]at(axis cs:13.55,6.185){pente ordinaire 0,05};
+\end{axis}
+\end{tikzpicture}
+```
+
+Deux groupes d'hommes, selon qu'ils ont grandi près ou loin d'une université. En pointillé, la pente de la régression ordinaire. Données de Card, 3 010 hommes.
+:::
+
+Les jeunes qui ont grandi près d'une université ont étudié $0{,}83$ année de plus. Ils gagnent aussi $0{,}156$ de plus, en logarithme. Si la **seule** raison de ce gain est l'année d'études, chaque année rapporte $\frac{0{,}156}{0{,}83}=0{,}19$. C'est beaucoup. C'est même trop : on verra pourquoi.
+
+Une telle variable s'appelle un **instrument**. Elle remplace le tirage au sort que l'on n'a pas fait. L'idée est puissante, et l'on en a beaucoup abusé. Ce chapitre apprend à s'en servir, puis à s'en méfier.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Trois conditions}\\une seule se vérifie};
+\node[b](s) at (0,0){\textbf{De qui ?}\\ceux qui ont changé};
+\node[b](r) at (5,0){\textbf{Deux étapes}\\avec des contrôles};
+\node[b](m) at (5,-2.2){\textbf{Trop faible}\\le remède pire que le mal};
+\node[b](p) at (0,-2.2){\textbf{Offre et demande}\\la boucle};
+\node[b](t) at (-5,-2.2){\textbf{Attaquer}\\son propre instrument};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'un hasard trouvé dans la nature à un effet.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="un hasard d'emprunt"}
+**1928.** Philip Wright estime l'offre et la demande de beurre avec des « facteurs extérieurs » [@wright1928].
+
+**1949.** Theodore Anderson et Herman Rubin donnent un test qui reste juste même si l'instrument est faible [@anderson1949].
+
+**1991.** Joshua Angrist et Alan Krueger utilisent le trimestre de naissance, qui décide de l'âge de sortie de l'école [@angrist1991].
+
+**1994.** Guido Imbens et Angrist disent de qui l'instrument mesure l'effet [@imbens1994].
+
+**1995.** Card étudie la proximité de l'université [@card1995]. John Bound, David Jaeger et Regina Baker montrent le danger des instruments faibles [@bound1995].
+
+**1997.** Douglas Staiger et James Stock font la théorie de ce danger [@staiger1997].
+
+**2021.** Card, Angrist et Imbens reçoivent ensemble le prix de la Banque de Suède en sciences économiques.
+:::
+
+```{=latex}
+\begin{portrait}{l'annexe que personne n'a lue}{PW}{\textbf{Philip Wright}\\1861--1934\\[3pt]Galesburg, Harvard,\\Washington}\tcblower
+```
+
+Philip Wright enseigne dans une petite université de l'Illinois : l'économie, les mathématiques, et bien d'autres choses. À cinquante ans passés, il part pour le Massachusetts et devient assistant à Harvard. Puis il travaille à Washington sur les droits de douane.
+
+En 1928, il publie un livre sur les taxes des huiles animales et végétales : 285 pages de détails sur le beurre et le lin. À la fin, une annexe de quelques pages explique pourquoi les prix et les quantités, seuls, ne donnent **ni** l'offre **ni** la demande, et comment s'en sortir. C'est la première apparition des variables instrumentales. Personne ne la remarque ; on réinvente la méthode vingt ans plus tard.
+
+On a longtemps cru que le vrai auteur était son fils, Sewall (chapitre 3). En 2003, deux économistes comptent les petits mots, comme « the » ou « but », dans les textes du père et du fils. Le verdict statistique est net : c'est le père [@stock2003].
+
+**Dans ce chapitre.** Son problème, section [-@sec-offre5].
+
+```{=latex}
+\end{portrait}
+```
+
+## Trois conditions {#sec-conditions5}
+
+::: {#def-instrument5}
+## Instrument
+
+$D$ agit sur $Y$, mais une cause commune invisible $U$ brouille la comparaison. Une variable $Z$ est un **instrument** si :
+
+1. **pertinence** : $Z$ agit sur $D$ ;
+2. **indépendance** : $Z$ est attribué comme au hasard, sans lien avec $U$ ;
+3. **exclusion** : $Z$ n'agit sur $Y$ **que** par $D$.
+:::
+
+::: {#fig-dag5}
+```{=latex}
+\begin{tikzpicture}[v/.style={draw=encre,rounded corners=2pt,line width=.8pt,minimum height=8mm,inner xsep=6pt,font=\small},>={Stealth},line width=.9pt]
+\node[v,fill=peche](z)at(0,0){université proche $Z$};
+\node[v](d)at(5,0){études $D$};
+\node[v](y)at(9.4,0){salaire $Y$};
+\node[v,dashed](u)at(7.2,1.7){talent $U$};
+\draw[->](z)--(d);\draw[->](d)--(y);\draw[->](u)--(d);\draw[->](u)--(y);
+\draw[->,red!70!black,dashed](u)to[bend right=22]node[pos=.55,above=3pt,font=\small]{interdit}(z);
+\draw[->,red!70!black,dashed](z)to[bend right=20]node[midway,below,font=\small]{interdit}(y);
+\end{tikzpicture}
+```
+
+Un instrument et ses deux flèches interdites. La première condition se voit dans les données. Les deux autres se défendent avec des arguments.
+:::
+
+La première condition se **vérifie** : on régresse $D$ sur $Z$. Les deux autres parlent de $U$, que l'on ne voit pas. Elles se **plaident**. Un bon article d'instrument contient peu de formules et beaucoup d'arguments.
+
+::: {#prp-wald5}
+## Le rapport de Wald
+
+Supposons $Y=\alpha+\beta D+U$, avec un effet $\beta$ identique pour tous, et $\mathrm{Cov}(Z,U)=0$, $\mathrm{Cov}(Z,D)\ne0$. Alors
+$$\beta=\frac{\mathrm{Cov}(Z,Y)}{\mathrm{Cov}(Z,D)},\qquad\text{et, si }Z\text{ vaut 0 ou 1,}\qquad\beta=\frac{\mathbb E(Y\mid Z=1)-\mathbb E(Y\mid Z=0)}{\mathbb E(D\mid Z=1)-\mathbb E(D\mid Z=0)}.$$
+:::
+
+::: {.proof}
+$\mathrm{Cov}(Z,Y)=\beta\,\mathrm{Cov}(Z,D)+\mathrm{Cov}(Z,U)$, et le dernier terme est nul. Si $Z$ vaut 0 ou 1, de part $q$, alors $\mathrm{Cov}(Z,V)=q(1-q)\big(\mathbb E(V\mid Z=1)-\mathbb E(V\mid Z=0)\big)$ pour toute variable $V$ ; $q(1-q)$ se simplifie.
+:::
+
+Le numérateur s'appelle la **forme réduite** : l'effet de l'instrument sur le résultat. Le dénominateur, la **première étape** : son effet sur le traitement. On divise l'un par l'autre. *À la main*, pour les 3 010 hommes : $\frac{6{,}311-6{,}155}{13{,}53-12{,}70}=\frac{0{,}156}{0{,}829}=0{,}188$.
+
+On reconnaît la vitamine A du chapitre 2 : l'offre tirée au sort était l'instrument, la capsule reçue était le traitement.
+
+## De qui mesure-t-on l'effet ? {#sec-late5}
+
+L'effet n'est pas le même pour tous. L'université proche ne change rien pour l'enfant de médecin, qui aurait étudié de toute façon. Elle ne change rien pour celui qui n'a jamais voulu étudier. Elle ne change que ceux qui **hésitent**.
+
+Prenons $Z$ et $D$ égaux à 0 ou 1. Soit $D(z)$ le traitement que la personne prendrait si $Z=z$.
+
+::: {#def-types5}
+## Quatre types
+
+| | $D(0)$ | $D(1)$ | |
+|:--|:-:|:-:|:--|
+| **toujours** | 1 | 1 | prend le traitement dans tous les cas |
+| **jamais** | 0 | 0 | ne le prend dans aucun cas |
+| **sensibles** | 0 | 1 | suivent l'instrument |
+| **contraires** | 1 | 0 | font l'inverse |
+
+La **monotonie** est l'hypothèse qu'il n'y a pas de contraires.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-late5}
+## Effet local moyen
+
+Sous l'indépendance, l'exclusion, la monotonie, et si l'instrument a un effet sur $D$,
+$$\frac{\mathbb E(Y\mid Z=1)-\mathbb E(Y\mid Z=0)}{\mathbb E(D\mid Z=1)-\mathbb E(D\mid Z=0)}=\mathbb E\big(Y(1)-Y(0)\mid\text{sensibles}\big).$$
+Le dénominateur est la **part** des sensibles.
+:::
+
+::: {.proof}
+Par l'exclusion, on observe $Y=Y(0)+D\,(Y(1)-Y(0))$. Par l'indépendance,
+$$\mathbb E(Y\mid Z=1)-\mathbb E(Y\mid Z=0)=\mathbb E\big[(D(1)-D(0))\,(Y(1)-Y(0))\big].$$
+$D(1)-D(0)$ vaut 0 pour les « toujours » et les « jamais », 1 pour les sensibles, et jamais $-1$. Le second membre est donc $P(\text{sensibles})\times\mathbb E(Y(1)-Y(0)\mid\text{sensibles})$. De même, la différence des $D$ est $P(\text{sensibles})$.
+:::
+
+On note cet effet LATE, de l'anglais *local average treatment effect*. « Local » dit l'essentiel : c'est l'effet sur les gens que **cet** instrument fait bouger. Deux bons instruments peuvent donner deux réponses différentes, et toutes deux justes.
+
+*À la main.* Une loterie donne une place en formation ($Z=1$). Parmi les gagnants, 70 % se forment ; parmi les perdants, 20 % trouvent une autre place. Les revenus moyens sont 15 et 13. Il y a donc 20 % de « toujours », 30 % de « jamais » et 50 % de sensibles. L'effet sur les sensibles est $\frac{15-13}{0{,}7-0{,}2}=4$. De l'effet sur les « toujours », ces données ne disent rien.
+
+On ne peut pas montrer un sensible du doigt : on ne voit jamais $D(0)$ et $D(1)$ ensemble. Mais on peut décrire leur groupe (exercice [-@exr-decrire5]).
+
+## Deux étapes {#sec-deux5}
+
+Habiter près d'une université n'est pas un tirage au sort. Les universités sont dans les villes, et les salaires y sont plus hauts. L'indépendance ne tient, au mieux, qu'à **ville et région égales**. Il faut des contrôles.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-dmc5}
+## Doubles moindres carrés
+
+$X$ réunit une constante et les contrôles.
+
+1. Régresser $D$ sur $Z$ et $X$. Garder la valeur prédite $\hat D$.
+2. Régresser $Y$ sur $\hat D$ et $X$. Le coefficient de $\hat D$ est l'estimation.
+:::
+
+La première étape garde de $D$ ce que l'instrument et les contrôles expliquent. Le talent n'y est pas. La seconde étape travaille avec ce $D$ **nettoyé**.
+
+::: {#prp-rapport5}
+## Un seul instrument : un rapport
+
+Avec un seul instrument, les doubles moindres carrés donnent $\hat\beta=\hat\rho/\hat\pi$, où $\hat\rho$ est le coefficient de $Z$ dans la régression de $Y$ sur $Z$ et $X$, et $\hat\pi$ son coefficient dans celle de $D$ sur $Z$ et $X$.
+:::
+
+::: {.proof}
+$\hat D=\hat\pi Z+(\text{combinaison de }X)$. Régresser $Y$ sur $\hat D$ et $X$, c'est donc régresser $Y$ sur $\hat\pi Z$ et $X$ : le coefficient de $\hat\pi Z$ est $\hat\rho/\hat\pi$.
+:::
+
+En matrices, avec $W=(D,X)$ et $V=(Z,X)$, un seul instrument donne $\hat b=(V'W)^{-1}V'Y$. Avec plusieurs, on remplace $V$ par $\hat W=V(V'V)^{-1}V'W$. La variance estimée est $\hat\sigma^2(\hat W'\hat W)^{-1}$, où $\hat\sigma^2$ se calcule avec les **vrais** résidus $Y-W\hat b$, et non ceux de la seconde régression. C'est pourquoi l'on ne fait pas les deux étapes à la main pour de bon : l'erreur type affichée serait fausse.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/universite.csv"); d$region <- factor(d$region)
+dmc <- function(y, D, Z, X) {                   # un traitement, un ou plusieurs instruments
+  W <- cbind(D, X); V <- cbind(Z, X)
+  What <- V %*% solve(crossprod(V), crossprod(V, W))
+  b <- solve(crossprod(What), crossprod(What, y))
+  s2 <- sum((y - W %*% b)^2) / (nrow(X) - ncol(W))
+  c(effet = b[1], erreur = sqrt(s2 * solve(crossprod(What))[1, 1]))
+}
+resume <- function(formule) {                   # les controles
+  X <- model.matrix(formule, d)
+  ligne <- function(v) coef(summary(lm(v ~ 0 + proche + X, d)))["proche", ]
+  e1 <- ligne(d$etudes); r <- ligne(d$logsalaire); q <- ligne(d$qi)
+  mco <- coef(lm(logsalaire ~ 0 + etudes + X, d))[["etudes"]]
+  c(mco = mco, etape1 = e1[[1]], F = e1[[3]]^2, reduite = r[[1]],
+    dmc(d$logsalaire, d$etudes, d$proche, X), qi = q[[1]], t_qi = q[[3]])
+}
+complet <- ~ experience + I(experience^2) + noir + sud + urbain + urbain66 + region
+round(rbind(sans_controle = resume(~ 1), avec_controles = resume(complet)), 3)
+#>                  mco etape1      F reduite effet erreur    qi  t_qi
+#> sans_controle  0.052  0.829 63.912   0.156 0.188  0.026 2.596 3.483
+#> avec_controles 0.075  0.320 13.256   0.042 0.131  0.055 0.673 0.959
+```
+
+Lisons d'abord la dernière partie. Le fichier contient un test d'intelligence, passé par une partie des hommes. Sans contrôle, ceux qui ont grandi près d'une université ont $2{,}6$ points de **plus**, et l'écart est net ($t=3{,}5$). L'instrument n'était donc pas comme au hasard ! Le $0{,}19$ de l'ouverture ne vaut rien. À ville et région égales, l'écart tombe à $0{,}7$ point et ne se distingue plus de zéro. Cela ne prouve pas l'indépendance, mais l'argument tient debout.
+
+Avec les contrôles, une année d'études rapporte environ 13 % de salaire, avec une erreur de $5{,}5$ points. La régression ordinaire donnait $7{,}5$ %. L'instrument donne **plus**, alors que l'on craignait que le talent gonfle la régression. Deux explications sont possibles. Ou bien les jeunes que la proximité fait étudier sont ceux qui manquaient d'argent, et non de talent : une année leur rapporte plus qu'aux autres. Ou bien l'instrument a encore un défaut. L'intervalle va de 2 à 24 % : il contient aussi la réponse ordinaire.
+
+## Quand l'instrument est faible {#sec-faible5}
+
+On divise par la première étape. Si elle est proche de zéro, tout explose. Un instrument **faible** a deux vices : l'estimation penche vers la régression ordinaire, et l'intervalle habituel ment.
+
+::: {#prp-faible5}
+## Le biais d'un instrument faible
+
+*(admis)* Avec plusieurs instruments, soit $F$ la statistique de Fisher de la première étape, qui teste si les instruments ont un effet sur $D$. Le biais des doubles moindres carrés, rapporté à celui des moindres carrés ordinaires, est de l'ordre de $\dfrac1F$ [@bound1995 ; @staiger1997].
+:::
+
+D'où la règle : on se méfie si $F<10$. Avec un seul instrument, la moyenne n'existe même pas, mais le conseil reste bon. Des travaux récents demandent bien plus que 10 pour se fier à l'intervalle ordinaire. Et ajouter beaucoup d'instruments médiocres n'arrange rien : $F$ baisse. Pour des instruments **inventés au hasard**, les doubles moindres carrés redonnent simplement la régression ordinaire, avec un bel intervalle étroit.
+
+Heureusement, un test échappe à ces ennuis.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#prp-ar5}
+## Test d'Anderson et Rubin
+
+Pour tester $\beta=\beta_0$, on régresse $Y-\beta_0D$ sur $Z$ et $X$, et l'on teste si le coefficient de $Z$ est nul. Ce test a le bon niveau, quelle que soit la force de l'instrument. L'ensemble des $\beta_0$ non rejetés est un ensemble de confiance.
+:::
+
+::: {.proof}
+Si $\beta=\beta_0$, alors $Y-\beta_0D=\alpha+U$, qui ne dépend pas de $Z$. Le coefficient de $Z$ est donc nul, et l'on applique un test ordinaire. La première étape n'intervient nulle part.
+:::
+
+Si l'instrument est très faible, cet ensemble peut être **infini**. C'est une réponse honnête : les données ne disent rien.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(5)
+n, R, beta = 400, 4000, 0.0                      # l'effet vrai est nul
+
+def essai(pi, k):                                # k instruments, de force pi chacun
+    Z = rng.normal(size=(n, k)); u = rng.normal(size=n)
+    d = Z.sum(1) * pi + 0.8 * u + 0.6 * rng.normal(size=n)
+    y = beta * d + u
+    Z = Z - Z.mean(0); d = d - d.mean(); y = y - y.mean()
+    g = np.linalg.lstsq(Z, d, rcond=None)[0]; dh = Z @ g
+    F = (dh @ dh / k) / ((d - dh) @ (d - dh) / (n - k - 1))
+    mco = d @ y / (d @ d)
+    iv = dh @ y / (dh @ dh)
+    se = np.sqrt(((y - iv * d) @ (y - iv * d)) / (n - 2) / (dh @ dh))
+    r = y - beta * d; rh = Z @ np.linalg.lstsq(Z, r, rcond=None)[0]
+    ar = (rh @ rh / k) / ((r - rh) @ (r - rh) / (n - k - 1))
+    return F, mco, iv, abs(iv - beta) < 1.96 * se, ar
+
+seuil = {1: 3.865, 30: 1.490}                    # quantiles 95 % de Fisher (k ; n - k - 1)
+print("                         F    ordinaire  instrument   95 % ?   Anderson-Rubin")
+for nom, pi, k in [("fort", 0.5, 1), ("moyen", 0.16, 1), ("faible", 0.05, 1),
+                   ("30 instruments nuls", 0.0, 30)]:
+    t = np.array([essai(pi, k) for _ in range(R)])
+    m = np.median(t, 0)
+    print(f"{nom:20s} {m[0]:7.1f} {m[1]:9.2f} {m[2]:10.2f}"
+          f" {t[:, 3].mean():11.2f} {(t[:, 4] < seuil[k]).mean():12.2f}")
+#>                          F    ordinaire  instrument   95 % ?   Anderson-Rubin
+#> fort                    99.5      0.64      -0.00        0.95         0.95
+#> moyen                   10.0      0.78      -0.00        0.93         0.95
+#> faible                   1.2      0.80       0.30        0.88         0.95
+#> 30 instruments nuls      1.0      0.80       0.80        0.00         0.95
+```
+
+L'effet vrai est nul, et la régression ordinaire trouve $0{,}6$ à $0{,}8$. Un instrument fort corrige tout. Avec $F$ autour de 1, l'estimation médiane remonte à $0{,}30$, et l'intervalle habituel n'est plus à 95 %. La dernière ligne est la plus grave : trente instruments **qui n'en sont pas** donnent $0{,}80$, avec un intervalle qui ne contient **jamais** la vérité. Le test d'Anderson et Rubin tient ses 95 % partout.
+
+Pour Card, $F=13$, et l'ensemble d'Anderson et Rubin va de $2{,}5$ à $28$ % : un peu plus large que l'intervalle ordinaire, et plus honnête.
+
+## Offre et demande {#sec-offre5}
+
+Revenons à Philip Wright. Le prix et la quantité de beurre se fixent **ensemble**. Si le prix monte et la quantité baisse, est-ce la demande qui répond au prix ? Ou l'offre qui a bougé ? Un nuage de points (prix, quantité) n'est ni l'une ni l'autre : c'est la trace de leurs rencontres.
+
+Pour voir la **demande**, il faut quelque chose qui déplace l'offre **seule**. Une sécheresse réduit la récolte ; elle ne change pas l'envie de beurre. Les points glissent alors le long de la courbe de demande, et la dessinent. Pour voir l'offre, il faut un déplacement de la demande seule, comme le prix d'un produit voisin.
+
+*À la main* (chiffres inventés). Les bonnes années, on vend 100 à un prix de 10. Les années sèches, 70 à un prix de 12. L'élasticité de la demande est
+$$\frac{\ln70-\ln100}{\ln12-\ln10}=\frac{-0{,}357}{0{,}182}=-2{,}0.$$
+C'est un rapport de Wald, avec la sécheresse pour instrument. Le premier chapitre de *Statistique mathématique* le fait sur le marché au poisson de New York, avec les tempêtes.
+
+Le système a deux équations et deux inconnues. Chacune a besoin d'une variable qui agit sur **l'autre** équation, et pas sur elle. C'est la condition d'exclusion, écrite dès 1928.
+
+## Attaquer son propre instrument {#sec-attaquer5}
+
+::: {#prp-exclusion5}
+## Le prix d'une petite entorse
+
+Si $Y=\alpha+\beta D+\gamma Z+U$, avec $\mathrm{Cov}(Z,U)=0$ et $D=\pi Z+\dots$, le rapport de Wald tend vers
+$$\beta+\frac\gamma\pi.$$
+:::
+
+::: {.proof}
+$\frac{\mathrm{Cov}(Z,Y)}{\mathrm{Cov}(Z,D)}=\beta+\gamma\frac{\mathrm{Var}(Z)}{\mathrm{Cov}(Z,D)}$, et $\pi=\frac{\mathrm{Cov}(Z,D)}{\mathrm{Var}(Z)}$.
+:::
+
+*À la main.* Pour Card, $\hat\pi=0{,}32$. Supposons que l'université proche augmente les salaires de 2 %, par un meilleur marché du travail local, sans passer par les études. Le biais est $\frac{0{,}02}{0{,}32}=0{,}063$. Les $0{,}13$ deviennent $0{,}07$ : la réponse ordinaire. Une entorse que personne ne verrait efface tout l'écart. Plus l'instrument est faible, plus il est fragile.
+
+Voici donc cinq questions à se poser, **avant** ses critiques.
+
+1. **Le récit.** Peut-on raconter en deux phrases comment $Z$ change $D$ ?
+2. **La force.** Combien vaut $F$ ?
+3. **L'équilibre.** Les variables d'avant sont-elles les mêmes pour $Z=0$ et $Z=1$ ?
+4. **Les autres routes.** Par où $Z$ pourrait-il atteindre $Y$ ? Y a-t-il un groupe où $Z$ ne peut pas agir sur $D$ ? L'effet de $Z$ sur $Y$ doit y être nul.
+5. **La forme réduite.** Si $Z$ n'a pas d'effet visible sur $Y$, il n'y a rien à expliquer.
+
+::: {.attention titre="la pluie n'est pas un instrument universel"}
+La pluie a servi d'instrument pour les revenus agricoles, les élections, les guerres, les manifestations, l'usage du téléphone. Chacune de ces études suppose que la pluie n'agit sur son résultat **que** par sa variable. Prises ensemble, elles se réfutent l'une l'autre : chaque étude montre une route que les autres avaient oubliée [@mellon2024].
+:::
+
+::: {.application titre="trouver un petit hasard"}
+**En intelligence artificielle.** Un site veut savoir si une recommandation fait acheter. Les gens qui la suivent étaient déjà intéressés. Mais le site a fait des tests au hasard sur la **position** des recommandations. Cette position est un instrument. Les anciennes expériences deviennent ainsi des sources de réponses à des questions nouvelles.
+
+**En économétrie.** Une variable mal mesurée aplatit la pente. Une **seconde** mesure de la même chose, dont les erreurs sont indépendantes, est un instrument, et corrige le défaut (exercice [-@exr-mesure5]).
+
+**En Algérie.** La distance à la première université du lieu de naissance, avant la grande extension du réseau universitaire, ressemble à l'instrument de Card. Le plan d'ouverture des nouveaux centres pourrait en être un meilleur, si l'ordre des ouvertures a dépendu du budget plus que des besoins. C'est l'argument à défendre, archives en main.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Étape | Outil | À retenir |
+|:--|:--|:--|
+| premier regard | forme réduite, première étape | deux régressions ordinaires, à montrer |
+| instrument 0 ou 1 | rapport de Wald | différence sur différence |
+| contrôles, plusieurs instruments | doubles moindres carrés | laisser le logiciel faire l'erreur type |
+| force | $F$ de la première étape | méfiance sous 10, et même au-dessus |
+| instrument faible | Anderson et Rubin | juste dans tous les cas |
+| effets variables | LATE | dire qui sont les sensibles |
+| exclusion douteuse | $\beta+\gamma/\pi$ | calculer l'entorse qui renverse tout |
+
+: {tbl-colwidths="[30,32,38]"}
+
+::: {.retenir titre="le bon usage"}
+**1.** Un instrument est un tirage au sort trouvé, pas inventé. **2.** La pertinence se mesure ; l'indépendance et l'exclusion se plaident. **3.** Il donne l'effet sur ceux qu'il fait bouger. **4.** Faible, il est pire que rien. **5.** Un seul bon instrument vaut mieux que cent médiocres.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+::: {#exr-loterie5}
+## Une loterie scolaire
+
+Une école très demandée tire ses élèves au sort. 62 % des gagnants y entrent, et 22 % des perdants aussi, par une liste d'attente. Un an après, les notes moyennes sont 54 et 50.
+
+1. Calculer la forme réduite, la première étape et l'effet.
+2. Quelle est la part de chaque type d'élève, sans « contraires » ?
+3. Un journal compare les notes des élèves entrés et non entrés. Pourquoi est-ce moins bon ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $+4$ ; $+0{,}4$ ; $\frac4{0{,}4}=10$ points.
+2. Toujours 22 %, jamais 38 %, sensibles 40 %.
+3. Entrer est en partie un choix : les familles les plus décidées insistent.
+
+La loterie ne dit rien des 60 % qu'elle n'a pas fait bouger.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#exr-demeler5}
+## Démêler les mélanges
+
+On reprend la loterie de la section [-@sec-late5] : 20 % de « toujours », 30 % de « jamais », 50 % de sensibles. Revenus moyens observés :
+
+| | formés | non formés |
+|:--|:-:|:-:|
+| gagnants | 18 | 8 |
+| perdants | 20 | 11,25 |
+
+1. De quels types est fait chaque groupe ?
+2. En déduire le revenu moyen des « toujours » formés et des « jamais ».
+3. Calculer les deux résultats potentiels moyens des sensibles, puis l'effet.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Gagnants formés : toujours et sensibles. Gagnants non formés : jamais. Perdants formés : toujours. Perdants non formés : jamais et sensibles.
+2. 20 et 8.
+3. Formés : $0{,}7\times18=0{,}2\times20+0{,}5a$, donc $a=17{,}2$. Non formés : $0{,}8\times11{,}25=0{,}3\times8+0{,}5b$, donc $b=13{,}2$. Effet : 4.
+
+On connaît les moyennes d'un groupe dont on ne peut nommer personne.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-entorse5}
+## Combien d'entorse ?
+
+Une étude trouve un effet de $0{,}30$ avec une première étape de $0{,}15$.
+
+1. Quel effet direct $\gamma$ de l'instrument suffirait à expliquer tout le résultat ?
+2. Même question avec une première étape de $0{,}60$.
+3. Que vaut la forme réduite dans les deux cas ? Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\gamma=0{,}30\times0{,}15=0{,}045$.
+2. $0{,}18$.
+3. $0{,}045$ et $0{,}18$ : c'est la forme réduite elle-même.
+
+Le doute porte toujours sur elle : passe-t-elle entièrement par $D$ ?
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cafe5}
+## Une taxe et une demande
+
+Un pays taxe le café. Le prix passe de 200 à 220, la consommation de 50 à 47. Dans le pays voisin, sans taxe, rien ne bouge.
+
+1. Calculer l'élasticité de la demande.
+2. Quel est l'instrument ? Quelle courbe a bougé ?
+3. L'année de la taxe, une campagne de santé déconseille le café. Quelle condition tombe, et dans quel sens va le biais ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\ln47-\ln50}{\ln220-\ln200}=\frac{-0{,}0619}{0{,}0953}=-0{,}65$.
+2. La taxe ; elle déplace l'offre.
+3. L'indépendance : la demande a bougé en même temps. La campagne fait baisser la consommation ; l'élasticité paraît trop forte.
+
+Une taxe décidée **pour** des raisons de santé arrive rarement seule.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-intervalle5}
+## L'intervalle qui se retourne
+
+Un instrument sans contrôle, grand échantillon : $\hat\pi=0{,}10$ (erreur $0{,}08$), $\hat\rho=0{,}06$ (erreur $0{,}02$). On admet les deux indépendants.
+
+1. Calculer l'estimation et $F$.
+2. Le test d'Anderson et Rubin rejette $\beta_0$ si $\frac{|\hat\rho-\beta_0\hat\pi|}{\sqrt{0{,}02^2+\beta_0^2\,0{,}08^2}}>1{,}96$. Tester $\beta_0=0$, puis $\beta_0=5$.
+3. Montrer que l'ensemble de confiance n'est pas borné.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}6$ ; $F=\big(\frac{0{,}10}{0{,}08}\big)^2=1{,}6$.
+2. $\beta_0=0$ : $3>1{,}96$, rejeté. $\beta_0=5$ : $\frac{0{,}44}{0{,}40}=1{,}1$, non rejeté.
+3. Quand $\beta_0$ devient très grand, le rapport tend vers $\frac{0{,}10}{0{,}08}=1{,}25<1{,}96$ : aucune grande valeur n'est rejetée.
+
+On sait que l'effet n'est pas nul. On ne sait pas s'il vaut $0{,}5$ ou 500.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-deuxreponses5}
+## Deux instruments, deux réponses
+
+Le rendement d'une année d'études est de 7 % avec l'instrument « loi sur l'âge de fin d'école », et de 13 % avec « université proche ».
+
+1. Qui sont les sensibles dans chaque cas ?
+2. L'une des études est-elle fausse ?
+3. Laquelle intéresse un ministre qui veut ouvrir des universités en province ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Ceux qui auraient quitté l'école à 14 ou 15 ans ; ceux qui auraient arrêté après le lycée, faute d'université proche.
+2. Pas forcément : ce sont deux effets locaux.
+3. La seconde : son instrument ressemble à la politique envisagée.
+
+Le meilleur instrument est souvent la politique elle-même.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-hasard5}
+## Cent quatre-vingts instruments
+
+Une étude croise le trimestre de naissance avec l'État et l'année : 180 instruments, 300 000 personnes. Un critique remplace le vrai trimestre par un trimestre **tiré au hasard**. Il retrouve presque la même estimation, avec un intervalle étroit.
+
+1. Que mesure alors l'estimation du critique ?
+2. Que devait-on regarder dès la première étape ?
+3. La taille de l'échantillon protégeait-elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La régression ordinaire, déguisée.
+2. $F$, qui devait être proche de 1 pour les faux instruments, et trop petit pour les vrais.
+3. Non : ce qui compte est l'information **par instrument**.
+
+C'est l'expérience de Bound, Jaeger et Baker. Faire tourner sa méthode sur du bruit est toujours instructif.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-hopital5}
+## La distance à l'hôpital
+
+Pour mesurer l'effet d'une chirurgie, on utilise la distance entre le domicile et l'hôpital qui la pratique.
+
+1. Plaider pour l'indépendance, puis contre.
+2. Trouver une route interdite vers la survie.
+3. Proposer un groupe où l'instrument ne doit avoir aucun effet.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pour : on ne choisit pas son logement en prévision d'un infarctus. Contre : les gens des campagnes diffèrent par l'âge, le revenu, le travail.
+2. L'arrivée plus tardive aux urgences, quelle que soit la chirurgie.
+3. Des malades pour qui cette chirurgie n'est jamais indiquée. Si la distance change aussi leur survie, elle agit par une autre route.
+
+Ce dernier contrôle est le plus convaincant de tous.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-decrire5] | Rapport de premières étapes | Décrire des gens que l'on ne voit pas |
+| [-@exr-mesure5] | Erreur de mesure | Une seconde mesure répare la première |
+| [-@exr-controle5] | Résidus | Une autre façon de faire les deux étapes |
+| [-@exr-sargan5] | Suridentification | Deux instruments qui se contredisent |
+| [-@exr-contraires5] | Monotonie | Ce que coûtent les contraires |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-decrire5}
+## Décrire les sensibles
+
+$X$ vaut 0 ou 1, fixée avant. Soit $\pi$ la première étape, et $\pi_1$ la première étape chez ceux qui ont $X=1$.
+
+1. Montrer que $\frac{P(X=1\mid\text{sensible})}{P(X=1)}=\frac{\pi_1}\pi$.
+2. 30 % des jeunes ont des parents pauvres. La proximité d'une université augmente l'accès de 12 points chez eux, et de 6 points dans l'ensemble. Quelle part des sensibles est pauvre ?
+3. Que dire du résultat de Card, si ces chiffres étaient les siens ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Bayes : $P(X=1\mid\text{sensible})=\frac{P(\text{sensible}\mid X=1)P(X=1)}{P(\text{sensible})}$, et les parts de sensibles sont $\pi_1$ et $\pi$.
+2. $0{,}3\times\frac{12}6=60\,\%$.
+3. Son 13 % parlerait surtout de jeunes pauvres, à qui l'argent manquait.
+
+On ne peut nommer aucun sensible, mais on peut dresser leur portrait.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mesure5}
+## Deux mauvaises mesures
+
+$Y=\beta D^*+\varepsilon$. On observe $D=D^*+e$ et $D'=D^*+e'$, où $e$ et $e'$ sont indépendantes entre elles et du reste.
+
+1. Montrer que la pente de $Y$ sur $D$ tend vers $\beta\,\frac{\mathrm{Var}(D^*)}{\mathrm{Var}(D^*)+\mathrm{Var}(e)}$.
+2. Montrer que, avec $D'$ pour instrument, on retrouve $\beta$.
+3. Que se passe-t-il si les deux erreurs se ressemblent ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\mathrm{Cov}(D,Y)=\beta\,\mathrm{Var}(D^*)$ et $\mathrm{Var}(D)=\mathrm{Var}(D^*)+\mathrm{Var}(e)$.
+2. $\frac{\mathrm{Cov}(D',Y)}{\mathrm{Cov}(D',D)}=\frac{\beta\,\mathrm{Var}(D^*)}{\mathrm{Var}(D^*)}$.
+3. $\mathrm{Cov}(D',D)$ augmente de $\mathrm{Cov}(e,e')$ : la pente reste trop petite.
+
+C'est ainsi que l'on interroge deux jumeaux, chacun sur les études de l'autre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-controle5}
+## Garder $D$, ajouter le résidu
+
+Soit $\hat v=D-\hat D$ le résidu de la première étape. On régresse $Y$ sur $D$, $\hat v$ et $X$.
+
+1. Montrer que le coefficient de $D$ est celui des doubles moindres carrés.
+2. Que veut dire un coefficient de $\hat v$ non nul ?
+3. En déduire un test.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $D=\hat D+\hat v$ : régresser sur $(D,\hat v,X)$ revient à régresser sur $(\hat D,\hat v,X)$, avec le même coefficient pour $\hat D$ et $D$. $\hat v$ est orthogonal à $\hat D$ et à $X$ : on peut le retirer sans rien changer.
+2. La partie de $D$ que l'instrument n'explique pas est liée à $Y$ autrement que par l'effet : c'est $U$.
+3. Tester ce coefficient, c'est tester si la régression ordinaire suffisait. C'est le test de Hausman.
+
+Avec un instrument imprécis, ce test a peu de puissance.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sargan5}
+## Deux témoins
+
+Deux instruments indépendants donnent $\hat\beta_1=0{,}10$ (erreur $0{,}03$) et $\hat\beta_2=0{,}25$ (erreur $0{,}04$).
+
+1. Tester l'égalité.
+2. Donner deux explications de l'écart.
+3. Si les deux étaient d'accord, seraient-ils valides ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}15}{\sqrt{0{,}03^2+0{,}04^2}}=\frac{0{,}15}{0{,}05}=3$ : l'égalité est rejetée.
+2. L'un des deux viole l'exclusion ; ou les deux sont bons, et leurs sensibles diffèrent.
+3. Pas forcément : ils peuvent avoir le même défaut.
+
+Un test de suridentification compare des témoins. Il ne sait pas lequel ment.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-contraires5}
+## Des contraires
+
+Une part $c$ de sensibles, d'effet $\tau_c$, et une part $d$ de contraires, d'effet $\tau_d$, avec $c>d$.
+
+1. Montrer que le rapport de Wald vaut $\frac{c\,\tau_c-d\,\tau_d}{c-d}$.
+2. $c=0{,}3$, $d=0{,}1$, $\tau_c=1$, $\tau_d=5$. Calculer, et commenter.
+3. Citer un instrument pour lequel il peut y avoir des contraires.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $D(1)-D(0)$ vaut $-1$ pour les contraires : le numérateur est $c\tau_c-d\tau_d$, le dénominateur $c-d$.
+2. $\frac{0{,}3-0{,}5}{0{,}2}=-1$. Les effets sont tous positifs, et l'on trouve un effet négatif !
+3. Le juge tiré au sort : un juge plus sévère en général peut être plus doux pour certains délits.
+
+La monotonie est une hypothèse sur **chaque** personne.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'exclusion se teste en régressant $Y$ sur $Z$ et $D$.
+2. Une première étape forte garantit un bon instrument.
+3. Le rapport de Wald est la forme réduite divisée par la première étape.
+4. Avec des effets variables, un instrument donne l'effet moyen de toute la population.
+5. Ajouter beaucoup d'instruments faibles réduit le biais.
+6. L'offre tirée au sort d'un traitement est un instrument pour le traitement reçu.
+7. Le test d'Anderson et Rubin reste valable avec un instrument faible.
+8. Un instrument lié au talent donne une estimation biaisée, même avec un million d'observations.
+
+**Corrigé.** 1. Faux : $D$ est une collision entre $Z$ et $U$. 2. Faux : il faut aussi l'indépendance et l'exclusion. 3. Vrai. 4. Faux : celui des sensibles. 5. Faux. 6. Vrai, si l'offre n'agit que par le traitement. 7. Vrai. 8. Vrai.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une wilaya ouvre un bureau d'aide à l'exportation. Entreprises à moins de 20 km : 30 % exportent, bénéfice moyen 112. Plus loin : 18 % exportent, bénéfice moyen 109.
+
+1. Calculer la première étape, la forme réduite et l'effet. (6 points)
+2. L'erreur de la première étape est de 3 points. Calculer $F$. (4 points)
+3. Critiquer l'indépendance et l'exclusion. (6 points)
+4. Quel contrôle proposer avec les données d'**avant** l'ouverture ? (4 points)
+
+**Corrigé.** 1. $0{,}12$ ; 3 ; $\frac3{0{,}12}=25$. 2. $\big(\frac{12}3\big)^2=16$. 3. Les entreprises proches d'une ville ont plus de clients et de routes. Le bureau peut aussi aider sans faire exporter, par des conseils de gestion. 4. Vérifier qu'avant l'ouverture, les proches et les lointaines avaient les mêmes bénéfices.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer le théorème de l'effet local moyen. Dire où sert chaque hypothèse. (6 points)
+2. Montrer que, si les témoins n'ont pas accès au traitement, le LATE est l'effet sur les traités. (2 points)
+
+**Exercice 2 (6 points).** 2 000 ménages, dont 1 000 reçoivent au hasard un bon de réduction pour un filtre à eau. Achètent le filtre : 45 % avec bon, 5 % sans. Jours de maladie : $6{,}2$ et $7{,}0$.
+
+1. Calculer la part des sensibles et l'effet du filtre. (3 points)
+2. L'erreur de la forme réduite est $0{,}3$. Donner un intervalle approché. (3 points)
+
+**Exercice 3 (6 points).** Pour chaque instrument, trouver une route interdite. (2 points par question)
+
+1. La pluie, pour l'effet du revenu agricole sur les conflits.
+2. Le nombre d'enfants des parents, pour l'effet des études sur le salaire.
+3. Le prix des cigarettes d'un voisin, pour l'effet du tabac sur la santé.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-late5]. Si $D(0)=0$ pour tous, il n'y a pas de « toujours » : les traités sont les sensibles qui ont reçu l'offre.
+
+*Exercice 2.* 1. 40 % ; $\frac{-0{,}8}{0{,}4}=-2$ jours. 2. Erreur $\frac{0{,}3}{0{,}4}=0{,}75$ : de $-3{,}5$ à $-0{,}5$.
+
+*Exercice 3.* 1. Les routes coupées empêchent les troupes de bouger. 2. L'attention et l'argent partagés entre frères et sœurs, le milieu social. 3. Des prix élevés vont avec des lois plus strictes et des régions plus riches.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la taxe et la cigarette {.unnumbered}
+
+On connaît, pour 48 États américains en 1985 et en 1995, le nombre de paquets vendus par habitant, le prix réel, le revenu réel et deux taxes : l'accise sur le tabac, et la taxe de vente ordinaire, qui touche presque tout [@stockwatson2003].
+
+1. Pourquoi la régression de la consommation sur le prix ne donne-t-elle pas la demande ?
+2. On travaille sur les **variations** entre 1985 et 1995, en logarithmes. Quelle cause commune élimine-t-on ainsi ?
+3. Estimer l'élasticité par la régression ordinaire, avec le revenu pour contrôle.
+4. Utiliser la variation de la taxe de vente comme instrument. Donner $F$, l'élasticité et son erreur.
+5. Refaire avec l'accise, puis avec les deux.
+6. Les deux instruments sont-ils d'accord ? Lequel vous paraît le plus douteux, et pourquoi ?
+7. Donner l'intervalle d'Anderson et Rubin avec la taxe de vente. Que conclut-on pour un ministre de la santé ?
+
+**Corrigé.**
+
+1. Le prix et la quantité se fixent ensemble : un prix qui monte peut venir d'une demande qui monte.
+2. Tout ce qui est propre à chaque État et ne change pas en dix ans : habitudes, religion, âge moyen.
+3. $-1{,}06$, erreur $0{,}15$.
+4. $F=46$ ; $-0{,}94$, erreur $0{,}21$.
+5. Accise : $F=93$ ; $-1{,}34$, erreur $0{,}19$. Les deux : $-1{,}20$, erreur $0{,}17$.
+6. Mal : $J=4{,}84$, à comparer à $3{,}84$ (un degré de liberté). L'un au moins est douteux. L'accise est la plus suspecte : un État où l'on fume de moins en moins peut plus facilement voter une hausse, et la campagne contre le tabac accompagne la taxe. La taxe de vente ne vise pas le tabac.
+7. De $-1{,}35$ à $-0{,}48$. Une hausse de prix de 10 % réduit, en dix ans, la consommation de 5 à 13 %. Mais ce sont les ventes : une partie des fumeurs achète peut-être dans l'État voisin.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+s <- read.csv("donnees/cigarettes.csv")
+a <- s[s$annee == 1985, ]; b <- s[s$annee == 1995, ]
+z <- data.frame(q = log(b$paquets / a$paquets), p = log(b$prix / a$prix),
+                r = log(b$revenu / a$revenu), vente = b$vente - a$vente,
+                accise = b$accise - a$accise)
+X <- cbind(1, z$r)
+dmc <- function(Z) {
+  W <- cbind(z$p, X); V <- cbind(Z, X); What <- V %*% solve(crossprod(V), crossprod(V, W))
+  g <- solve(crossprod(What), crossprod(What, z$q)); u <- z$q - W %*% g
+  s2 <- sum(u^2) / (nrow(z) - 3)
+  r2 <- summary(lm(u ~ V - 1))$r.squared; k <- ncol(V) - 2      # test de suridentification
+  c(F = anova(lm(p ~ X - 1, z), lm(p ~ V - 1, z))$F[2], elasticite = g[1],
+    erreur = sqrt(s2 * solve(crossprod(What))[1, 1]), J = if (k > 1) nrow(z) * r2 else NA)
+}
+round(coef(summary(lm(q ~ p + r, z)))["p", 1:2], 2)
+round(rbind(vente = dmc(z$vente), accise = dmc(z$accise),
+            les_deux = dmc(cbind(z$vente, z$accise))), 2)
+g <- seq(-3, 1, by = 0.01)                                       # Anderson et Rubin
+p_ar <- function(b0) coef(summary(lm(q - b0 * p ~ vente + r, z)))["vente", 4]
+garde <- sapply(g, p_ar) > 0.05
+range(g[garde])
+#>   Estimate Std. Error
+#>      -1.06       0.15
+#>              F elasticite erreur    J
+#> vente    46.41      -0.94   0.21   NA
+#> accise   93.47      -1.34   0.19   NA
+#> les_deux 75.65      -1.20   0.17 4.84
+#> [1] -1.35 -0.48
+```
