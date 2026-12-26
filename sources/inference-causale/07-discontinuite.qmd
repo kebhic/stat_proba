@@ -1,0 +1,892 @@
+# Régression sur discontinuité {#sec-discontinuite}
+
+Uruguay, 2005. Le pays sort d'une crise. Le nouveau gouvernement verse une aide aux familles pauvres. Qui la reçoit ? Un ordinateur calcule un score de revenu pour chaque foyer. Au-dessous d'un seuil, on est aidé. Au-dessus, on ne l'est pas. Il n'y a ni exception, ni recours.
+
+Trois économistes demandent ensuite aux familles si elles préfèrent ce gouvernement au précédent [@manacorda2011]. Les foyers aidés sont plus favorables. Mais ils sont aussi plus pauvres, et les pauvres votaient peut-être déjà ainsi. Comment savoir si c'est l'**aide** ?
+
+::: {#fig-uruguay7}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=64mm,xmin=-2.1,xmax=2.1,ymin=.6,ymax=.94,xtick={-2,-1,0,1,2},xticklabels={$-2$,$-1$,0,1,2},ytick={.6,.7,.8,.9},yticklabels={{0,6},{0,7},{0,8},{0,9}},xlabel={score de revenu, écart au seuil},ylabel={soutien au gouvernement (0 à 1)}]
+\draw[encre,dashed,line width=.7pt](axis cs:0,.6)--(axis cs:0,.94);
+\addplot[only marks,mark=*,mark size=2pt,bleu]coordinates{(-1.9,.872)(-1.7,.883)(-1.5,.834)(-1.3,.868)(-1.1,.806)(-.9,.847)(-.7,.821)(-.5,.836)(-.3,.850)(-.1,.846)};
+\addplot[only marks,mark=*,mark size=2pt,gray]coordinates{(.1,.808)(.3,.754)(.5,.667)(.7,.644)(.9,.737)(1.1,.735)(1.3,.769)(1.5,.712)(1.7,.774)(1.9,.698)};
+\addplot[bleu,line width=1.4pt,domain=-2:0]{.8295-.0162*x};
+\addplot[encre,line width=1.4pt,domain=0:2]{.7296-.0018*x};
+\node[font=\small,anchor=south]at(axis cs:-1,.895){foyers aidés};
+\node[font=\small,anchor=south]at(axis cs:1.15,.8){foyers non aidés};
+\end{axis}
+\end{tikzpicture}
+```
+
+Soutien moyen au gouvernement, par tranche de score. À gauche du seuil, les foyers aidés ; à droite, les autres. 1 948 foyers, données de Manacorda, Miguel et Vigorito.
+:::
+
+Regardez le **bord**. Une famille au score de $-0{,}01$ est aidée. Une famille au score de $+0{,}01$ ne l'est pas. Entre les deux, il y a quelques pesos, une chambre de plus, une erreur de saisie. Elles vivent la même vie. Si leur opinion saute exactement au seuil, une seule chose peut l'expliquer.
+
+Les administrations aiment les seuils : une moyenne de 10, un âge de 18 ans, un revenu maximum. Chacun est une petite expérience que personne n'a voulue. Ce chapitre apprend à la lire. Et l'on verra que le saut, si net sur le dessin, l'est moins quand on s'approche.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le saut}\\juste avant, juste après};
+\node[b](s) at (0,0){\textbf{Deux droites}\\pas deux moyennes};
+\node[b](r) at (5,0){\textbf{Quelle largeur ?}\\biais contre hasard};
+\node[b](m) at (5,-2.2){\textbf{Attaquer}\\a-t-on triché au seuil ?};
+\node[b](p) at (0,-2.2){\textbf{Le seuil flou}\\une chance qui saute};
+\node[b](t) at (-5,-2.2){\textbf{Pour qui ?}\\ceux du bord};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Regarder le bord, sans regarder trop loin.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="une idée oubliée trente ans"}
+**1960.** Donald Thistlethwaite et Donald Campbell comparent les lycéens qui ont manqué de peu une distinction à ceux qui l'ont obtenue de peu [@thistlethwaite1960].
+
+**Vers 1980.** L'idée s'éteint, en psychologie, en statistique et en économie. Elle dormira une quinzaine d'années.
+
+**2001.** Jinyong Hahn, Petra Todd et Wilbert van der Klaauw disent quelle hypothèse il faut : la **continuité** [@hahn2001].
+
+**2008.** David Lee étudie les élections gagnées d'un cheveu [@lee2008]. Justin McCrary propose un test de tricherie [@mccrary2008].
+
+**2014.** Sebastian Calonico, Matias Cattaneo et Rocío Titiunik corrigent les intervalles, qui étaient trop étroits [@calonico2014].
+
+**2018.** Andrew Gelman et Guido Imbens déconseillent les polynômes de degré élevé [@gelmanimbens2018].
+:::
+
+```{=latex}
+\begin{portrait}{le psychologue de l'à-peu-près}{DC}{\textbf{Donald Campbell}\\1916--1996\\[3pt]Berkeley, Northwestern,\\Lehigh}\tcblower
+```
+
+Après le lycée, Donald Campbell travaille un an dans un élevage de dindes. Il étudie ensuite la psychologie à Berkeley ; il sort premier de sa promotion, et sa sœur deuxième. Il s'intéresse aux préjugés, puis à une question plus large : comment savoir quelque chose, quand on ne peut pas faire d'expérience ?
+
+Il répond par une liste patiente. Pour chaque façon de comparer, il écrit tout ce qui pourrait l'expliquer autrement : le temps qui passe, les gens qui partent, les groupes mal choisis. Il parle de « quasi-expériences ». En 1958, il invente la régression sur discontinuité. Il la juge lui-même d'usage « très limité », et presque personne ne s'en sert pendant trente ans [@cook2008]. On connaît aussi sa loi : plus un chiffre sert à décider, plus il attire la triche.
+
+**Dans ce chapitre.** Son dessin, et sa loi, section [-@sec-attaquer7].
+
+```{=latex}
+\end{portrait}
+```
+
+## Le saut {#sec-saut7}
+
+::: {#def-net7}
+## Seuil net
+
+Une variable de **classement** $X$ décide seule du traitement : $D=1$ si $X\ge c$, et $D=0$ sinon (ou l'inverse). On note
+$$\tau_c=\mathbb E\big(Y(1)-Y(0)\mid X=c\big)$$
+l'effet moyen **au seuil**.
+:::
+
+Le recouvrement du chapitre 4 est ici impossible : à $X$ donné, tout le monde est traité, ou personne ne l'est. Il faut une autre idée. On rapproche la gauche et la droite.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-continuite7}
+## La continuité suffit
+
+Si les fonctions $x\mapsto\mathbb E(Y(0)\mid X=x)$ et $x\mapsto\mathbb E(Y(1)\mid X=x)$ sont **continues** en $c$, et s'il y a des gens tout près de $c$ des deux côtés,
+$$\tau_c=\lim_{x\downarrow c}\mathbb E(Y\mid X=x)-\lim_{x\uparrow c}\mathbb E(Y\mid X=x).$$
+:::
+
+::: {.proof}
+À droite de $c$, on observe $Y=Y(1)$. Donc $\lim_{x\downarrow c}\mathbb E(Y\mid X=x)=\lim_{x\downarrow c}\mathbb E(Y(1)\mid X=x)=\mathbb E(Y(1)\mid X=c)$, par continuité. De même, à gauche, la limite est $\mathbb E(Y(0)\mid X=c)$. On soustrait.
+:::
+
+La continuité dit que rien **d'autre** ne saute au seuil. Le talent, la pauvreté, l'âge peuvent varier avec $X$, et même beaucoup. Il suffit qu'ils varient sans marche.
+
+*À la main.* Une bourse est donnée à partir de 10 de moyenne. Voici le nombre moyen de matières réussies l'année suivante, sur 100 (chiffres inventés).
+
+| Moyenne | 8 | 9 | 10 | 11 |
+|:--|:-:|:-:|:-:|:-:|
+| bourse | non | non | oui | oui |
+| réussite | 40 | 45 | 60 | 65 |
+
+Les moyennes des deux groupes diffèrent de $62{,}5-42{,}5=20$. Mais la réussite monte de 5 par point, même sans bourse. À gauche, la droite qui passe par 40 et 45 arrive à **50** au seuil. À droite, on part de **60**. Le saut est de 10. La moitié de l'écart venait de la pente.
+
+## Deux droites, pas deux moyennes {#sec-droites7}
+
+On ne connaît pas les limites. On les approche avec les gens d'une bande de largeur $h$ de chaque côté du seuil.
+
+::: {#def-locale7}
+## Droite locale au bord
+
+De chaque côté, on ajuste une droite avec les seules observations à moins de $h$ du seuil, en donnant plus de poids aux plus proches :
+$$\min_{a,b}\sum_{|X_i-c|<h}K\!\Big(\frac{X_i-c}h\Big)\big(Y_i-a-b(X_i-c)\big)^2,\qquad K(u)=1-|u|.$$
+L'estimation est $\hat\tau=\hat a_{\text{droite}}-\hat a_{\text{gauche}}$.
+:::
+
+En pratique, une seule régression suffit : $Y$ sur $D$, $X-c$ et leur produit. On lit le coefficient de $D$. Le noyau $K$ est dit **triangulaire**.
+
+Pourquoi des droites ? Parce que le bord est un endroit difficile. Tous les voisins sont du même côté.
+
+::: {#prp-bord7}
+## Le biais au bord
+
+Supposons $\mathbb E(Y\mid X=c+x)=m_0+m_1x+m_2x^2$ à droite du seuil, avec des observations réparties uniformément sur $[0,h]$, de même poids. On cherche $m_0$.
+
+1. La **moyenne** de la bande a un biais de $\frac{m_1h}2+\frac{m_2h^2}3$.
+2. La **droite** a un biais de $-\frac{m_2h^2}6$.
+:::
+
+::: {.proof}
+1\. $\frac1h\int_0^h(m_1x+m_2x^2)\,dx=\frac{m_1h}2+\frac{m_2h^2}3$.
+
+2\. La droite reproduit exactement $m_0+m_1x$. Reste à approcher $x^2$ : la meilleure droite sur $[0,h]$ est $hx-\frac{h^2}6$, car l'écart $x^2-hx+\frac{h^2}6$ a une moyenne nulle, et une covariance nulle avec $x$. En $x=0$, elle vaut $-\frac{h^2}6$.
+:::
+
+La droite élimine la pente, qui faisait presque toute l'erreur. Ce qui reste vient de la **courbure**, et décroît comme $h^2$.
+
+## Quelle largeur ? {#sec-largeur7}
+
+Une bande large contient beaucoup de monde, mais la courbe a le temps de tourner. Une bande étroite est fidèle, mais il n'y reste personne.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#prp-largeur7}
+## Le compromis
+
+Si le biais est à peu près $Bh^2$ et la variance $\frac V{nh}$, l'erreur quadratique moyenne $B^2h^4+\frac V{nh}$ est minimale pour
+$$h^*=\Big(\frac V{4B^2n}\Big)^{1/5}.$$
+:::
+
+::: {.proof}
+On dérive : $4B^2h^3-\frac V{nh^2}=0$, soit $h^5=\frac V{4B^2n}$.
+:::
+
+Deux conséquences. D'abord, la largeur diminue **lentement** : pour la diviser par deux, il faut 32 fois plus de monde. Ensuite, à cette largeur, le biais n'est pas négligeable devant l'erreur type. L'intervalle ordinaire est donc trop optimiste. Un remède simple, proche de celui de Calonico, Cattaneo et Titiunik : garder la droite pour le chiffre, et ajuster une **parabole**, dans la même bande, pour l'intervalle.
+
+Passons à l'Uruguay. On calcule le saut pour plusieurs largeurs. On compare avec une autre habitude, longtemps répandue : garder tout le monde et ajuster un polynôme.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/uruguay.csv")            # revenu : ecart au seuil ; aide si negatif
+saut <- function(y, x, D, h, degre = 1) {       # droite (ou parabole) de chaque cote
+  g <- abs(x) < h & !is.na(y); w <- 1 - abs(x[g]) / h
+  P <- outer(x[g], seq_len(degre), "^")
+  X <- cbind(1, D[g], P, P * D[g])
+  B <- solve(crossprod(X * sqrt(w))); b <- B %*% crossprod(X, w * y[g])
+  u <- drop(y[g] - X %*% b)
+  c(n = sum(g), saut = b[2], erreur = sqrt((B %*% crossprod(X * w * u) %*% B)[2, 2]))
+}
+D <- as.numeric(d$revenu < 0)
+round(c(ecart_brut = mean(d$soutien[D == 1]) - mean(d$soutien[D == 0])), 3)
+largeurs <- c(2, 1.75, 1.5, 1.25, 1, 0.75, 0.5)
+t(sapply(setNames(largeurs, largeurs), function(h) round(c(saut(d$soutien, d$revenu, D, h),
+        parabole = saut(d$soutien, d$revenu, D, h, 2)[-1]), 3)))
+sapply(1:6, function(p) {                       # tout le monde, polynome de degre p
+  f <- lm(soutien ~ D * poly(revenu, p, raw = TRUE), d)
+  round(c(degre = p, coef(summary(f))["D", 1:2]), 3) })
+#> ecart_brut
+#>      0.118
+#>         n   saut erreur parabole.saut parabole.erreur
+#> 2    1948  0.096  0.031         0.048           0.046
+#> 1.75 1683  0.089  0.033         0.028           0.050
+#> 1.5  1425  0.080  0.036         0.001           0.055
+#> 1.25 1178  0.062  0.039        -0.028           0.062
+#> 1     937  0.033  0.044        -0.042           0.075
+#> 0.75  698  0.006  0.052        -0.082           0.097
+#> 0.5   462 -0.027  0.072        -0.193           0.146
+#>            [,1]  [,2]   [,3]   [,4]   [,5]   [,6]
+#> degre      1.00 2.000  3.000  4.000  5.000  6.000
+#> Estimate   0.10 0.093 -0.020 -0.048 -0.144 -0.116
+#> Std. Error 0.03 0.046  0.064  0.087  0.114  0.146
+```
+
+::: {#fig-largeurs7}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=58mm,xmin=.35,xmax=2.15,ymin=-.17,ymax=.2,xtick={.5,.75,1,1.25,1.5,1.75,2},xticklabels={{0,5},{0,75},1,{1,25},{1,5},{1,75},2},ytick={-.1,0,.1,.2},yticklabels={{$-0{,}1$},0,{0,1},{0,2}},xlabel={largeur $h$ de la bande, de chaque côté},ylabel={saut estimé}]
+\draw[encre,line width=.6pt](axis cs:.35,0)--(axis cs:2.15,0);
+\draw[bleu,line width=1.2pt](axis cs:2,0.034)--(axis cs:2,0.158);\fill[bleu](axis cs:2,0.096)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:1.75,0.023)--(axis cs:1.75,0.155);\fill[bleu](axis cs:1.75,0.089)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:1.5,0.008)--(axis cs:1.5,0.152);\fill[bleu](axis cs:1.5,0.08)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:1.25,-0.016)--(axis cs:1.25,0.140);\fill[bleu](axis cs:1.25,0.062)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:1,-0.055)--(axis cs:1,0.121);\fill[bleu](axis cs:1,0.033)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:0.75,-0.098)--(axis cs:0.75,0.110);\fill[bleu](axis cs:0.75,0.006)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:0.5,-0.171)--(axis cs:0.5,0.117);\fill[bleu](axis cs:0.5,-0.027)circle[radius=2.4pt];
+\end{axis}
+\end{tikzpicture}
+```
+
+Le saut selon la largeur, avec deux erreurs types. Plus on s'approche du seuil, plus il fond, et plus on voit mal.
+:::
+
+L'écart brut est de $0{,}118$. Avec toute la bande, le saut vaut $0{,}096$, et il dépasse trois erreurs types. C'est proche de ce que publient les auteurs : 11 à 13 points. Mais le chiffre **fond** quand on se rapproche : $0{,}062$, puis $0{,}033$, puis rien. La parabole raconte la même histoire. Et le polynôme change de **signe** au degré 3.
+
+Que croire ? Deux lectures sont possibles. Ou bien l'effet est réel, et l'on manque de monde près du seuil : à $h=0{,}5$, l'erreur est si grande que $0{,}10$ reste permis. Ou bien une partie du saut venait de la courbure. Sur le dessin, les points juste à droite du seuil, à $0{,}81$ et $0{,}75$, sont plus hauts que la droite. Les données que l'on a ici ne tranchent pas. Un article honnête montre toute la figure, et pas seulement son meilleur point.
+
+## Attaquer {#sec-attaquer7}
+
+La continuité ne se vérifie pas : on ne voit jamais $Y(0)$ à droite et à gauche à la fois. Mais elle a des conséquences visibles.
+
+**1. A-t-on triché ?** Si les gens connaissent le seuil et peuvent choisir de quel côté tomber, les plus malins sont tous du bon côté. Les deux bords ne se ressemblent plus. C'est la loi de Campbell. La trace en est un **embouteillage** : trop de monde juste du bon côté, un creux de l'autre.
+
+::: {#prp-densite7}
+## Compter les deux bords
+
+Si la densité de $X$ est continue au seuil, alors, parmi les $N=N_g+N_d$ personnes d'une bande très étroite, le nombre $N_g$ de gauche suit à peu près une loi binomiale $(N,\frac12)$. On rejette la continuité au seuil de 5 % si
+$$\frac{|N_g-N_d|}{\sqrt N}>1{,}96.$$
+:::
+
+::: {.proof}
+Dans une bande étroite, une densité continue est presque constante : chacun a une chance sur deux d'être à gauche. $N_g$ a pour variance $\frac N4$, donc $N_g-N_d=2N_g-N$ a pour variance $N$.
+:::
+
+**2. Le reste saute-t-il ?** On refait le calcul avec l'âge, les études, le sexe, le résultat de l'année d'avant. Aucun ne devrait sauter.
+
+**3. Et ailleurs ?** On cherche un saut à des seuils **imaginaires**, où il ne se passe rien.
+
+**4. Que se passe-t-il d'autre au seuil ?** À 18 ans, on peut voter, conduire, signer un contrat. Un saut à 18 ans est l'effet du tout.
+
+**5. Le trou.** On retire les observations collées au seuil, les plus suspectes. Le résultat doit tenir.
+
+*À la main.* Dans une bande de $0{,}1$ de chaque côté du seuil, on compte 507 personnes aidées et 476 non aidées, parmi tous les dossiers d'Uruguay. $\frac{507-476}{\sqrt{983}}=0{,}99$ : rien d'anormal.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+z <- read.csv("donnees/dossiers.csv")$revenu            # tous les dossiers
+compter <- function(z, h) { g <- sum(z < 0 & z > -h); r <- sum(z >= 0 & z < h)
+  c(aides = g, non_aides = r, t = round((g - r) / sqrt(g + r), 2)) }
+h <- c(0.1, 0.2, 0.5)
+rbind(personnes = sapply(h, function(a) compter(z, a)), scores = sapply(h, function(a)
+  compter(unique(z), a)))                               # puis chaque score compte une fois
+d <- read.csv("donnees/uruguay.csv")
+saut <- function(y, x, D, h) {                          # droites locales
+  z <- data.frame(y, x, D, w = 1 - abs(x) / h); z <- z[z$w > 0 & !is.na(y), ]
+  round(coef(summary(lm(y ~ D * x, z, weights = w)))["D", 1:2], 2) }
+D <- as.numeric(d$revenu < 0)
+rbind(age = saut(d$age, d$revenu, D, 1.5), etudes = saut(d$etudes, d$revenu, D, 1.5),
+      age_pres = saut(d$age, d$revenu, D, 0.75),
+      etudes_pres = saut(d$etudes, d$revenu, D, 0.75))
+faux <- function(c0) { g <- if (c0 < 0) d$revenu < 0 else d$revenu >= 0      # un seul cote
+  x <- d$revenu[g] - c0; saut(d$soutien[g], x, as.numeric(x < 0), 1) }
+sapply(c("-1" = -1, "1" = 1), faux)
+#>             [,1]    [,2]    [,3]
+#> aides     507.00 1202.00 2551.00
+#> non_aides 476.00 1061.00 2505.00
+#> t           0.99    2.96    0.65
+#> aides     233.00  465.00 1092.00
+#> non_aides 224.00  445.00 1141.00
+#> t           0.42    0.66   -1.04
+#>             Estimate Std. Error
+#> age            -1.34       1.37
+#> etudes         -0.01       0.15
+#> age_pres       -3.91       1.99
+#> etudes_pres    -0.12       0.22
+#>               -1     1
+#> Estimate   -0.02 -0.02
+#> Std. Error  0.03  0.04
+```
+
+Quatre leçons dans ces quelques lignes.
+
+- **Compter les personnes trompe.** Dans la bande de $0{,}2$, on trouve $t=2{,}96$. Triche ? Non : les membres d'un même foyer ont le **même** score, et ne sont pas des tirages indépendants. En comptant chaque score une fois, $t=0{,}66$.
+- **L'âge et les études** ne sautent pas dans la bande large.
+- **Tout près**, l'âge saute de presque 4 ans, à deux erreurs types. Un hasard, peut-être : on a fait quatre tests. C'est une raison de plus de rester prudent.
+- **Les faux seuils**, à $-1$ et à $+1$, ne donnent rien.
+
+Voici maintenant à quoi ressemble une vraie tricherie, et ce qu'elle coûte. Dans une population inventée, l'aide n'a **aucun** effet. Dans un second monde, la moitié de ceux qui dépassent un peu le seuil, s'ils sont bien informés, font baisser leur score.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(7)
+
+def bord(x, y, h, degre, noyau=True):                    # valeur en 0, et sa variance
+    g = np.abs(x) < h; x, y = x[g], y[g]
+    w = 1 - np.abs(x) / h if noyau else np.ones(len(x))
+    X = np.vander(x, degre + 1, increasing=True)
+    B = np.linalg.inv((X * w[:, None]).T @ X); b = B @ (X.T @ (w * y))
+    Xu = X * (w * (y - X @ b))[:, None]
+    return b[0], (B @ (Xu.T @ Xu) @ B)[0, 0]
+def saut(x, y, h, degre, noyau=True):                    # gauche moins droite
+    a, va = bord(x[x < 0], y[x < 0], h, degre, noyau)
+    b, vb = bord(x[x >= 0], y[x >= 0], h, degre, noyau)
+    return a - b, np.sqrt(va + vb)
+
+def monde(n, triche):
+    x = rng.uniform(-2, 2, n); informe = rng.random(n) < 0.5
+    y = np.sin(1.2 * x) + 0.8 * informe + rng.normal(0, 1, n)       # aucune marche en 0
+    if triche:
+        bouge = informe & (x >= 0) & (x < 0.3) & (rng.random(n) < 0.5)
+        x = np.where(bouge, -x, x)
+    return x, y
+
+methodes = [("moyennes, h = 1", 1, 0, 1), ("droites, h = 1", 1, 1, 1),
+            ("droites, h = 0,5", .5, 1, 1),
+            ("paraboles, h = 1", 1, 2, 1), ("degre 5, tout le monde", 3, 5, 0)]
+for triche in (False, True):
+    r = []; embouteillage = []
+    for _ in range(1000):
+        x, y = monde(2000, triche)
+        r.append([saut(x, y, h, p, k) for _, h, p, k in methodes])
+        a, b = np.sum((x < 0) & (x > -.3)), np.sum((x >= 0) & (x < .3))
+        embouteillage.append(abs(a - b) / np.sqrt(a + b) > 1.96)
+    r = np.array(r); print("avec triche" if triche else "sans triche",
+                           " test de densite rejete :", np.mean(embouteillage))
+    for j, m in enumerate(methodes):
+        t, s = r[:, j, 0], r[:, j, 1]
+        print(f"  {m[0]:24s} saut {t.mean():5.2f}   ecart type {t.std():.2f}"
+              f"   95 % : {np.mean(np.abs(t) < 1.96 * s):.2f}")
+#> sans triche  test de densite rejete : 0.047
+#>   moyennes, h = 1          saut -0.74   ecart type 0.08   95 % : 0.00
+#>   droites, h = 1           saut -0.05   ecart type 0.15   95 % : 0.94
+#>   droites, h = 0,5         saut  0.00   ecart type 0.21   95 % : 0.94
+#>   paraboles, h = 1         saut  0.03   ecart type 0.22   95 % : 0.93
+#>   degre 5, tout le monde   saut  0.01   ecart type 0.30   95 % : 0.94
+#> avec triche  test de densite rejete : 0.992
+#>   moyennes, h = 1          saut -0.61   ecart type 0.08   95 % : 0.00
+#>   droites, h = 1           saut  0.24   ecart type 0.15   95 % : 0.66
+#>   droites, h = 0,5         saut  0.29   ecart type 0.22   95 % : 0.73
+#>   paraboles, h = 1         saut  0.34   ecart type 0.23   95 % : 0.66
+#>   degre 5, tout le monde   saut  0.28   ecart type 0.30   95 % : 0.84
+```
+
+Sans triche, les moyennes voient un effet de $-0{,}74$ qui n'existe pas : elles prennent la pente pour un saut. Les droites et les paraboles sont justes. Le polynôme de degré 5 aussi, mais avec un écart type double de celui des droites.
+
+Avec la triche, **tout** se trompe, et aucune largeur n'y peut rien : une aide sans effet paraît utile. Le test de densité, lui, sonne 99 fois sur 100. C'est pourquoi il se fait en premier.
+
+::: {.attention titre="une courbe trop savante"}
+Un polynôme de degré élevé suit bien le milieu du nuage, et s'agite aux **bords**. Or le seuil est un bord. Pour estimer le saut en 0, il donne parfois un grand poids à des gens situés à l'autre extrémité. On préfère une droite courte à une courbe savante.
+:::
+
+## Le seuil flou {#sec-flou7}
+
+Souvent, le seuil ne décide pas : il **pousse**. Avoir 10 permet de demander la bourse ; certains ne la demandent pas. Avoir 9 ne l'interdit pas tout à fait ; il y a des dérogations. La probabilité d'être traité saute, sans passer de 0 à 1.
+
+On reconnaît le chapitre 5. Être du bon côté du seuil est un **instrument**.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#thm-flou7}
+## Seuil flou
+
+Supposons la continuité au seuil des résultats potentiels et des types du chapitre 5, l'exclusion et la monotonie. Alors
+$$\frac{\lim_{x\downarrow c}\mathbb E(Y\mid X=x)-\lim_{x\uparrow c}\mathbb E(Y\mid X=x)}{\lim_{x\downarrow c}\mathbb E(D\mid X=x)-\lim_{x\uparrow c}\mathbb E(D\mid X=x)}$$
+est l'effet moyen sur les **sensibles** qui se trouvent au seuil.
+:::
+
+::: {.proof}
+Au voisinage de $c$, soit $Z=1$ si $X\ge c$. Par continuité, les gens juste à droite et juste à gauche ont les mêmes parts de chaque type et les mêmes résultats potentiels moyens : à la limite, $Z$ est comme tiré au sort. On applique le théorème de l'effet local moyen (chapitre 5).
+:::
+
+*À la main.* Au seuil, la part de boursiers passe de 20 à 70 %, et la réussite de 52 à 57. L'effet de la bourse sur ceux qui la prennent **parce qu'**ils ont franchi le seuil est $\frac{57-52}{0{,}7-0{,}2}=10$.
+
+## Pour qui ? {#sec-pourqui7}
+
+L'effet trouvé est celui du **bord**. En Uruguay, il parle des moins pauvres des familles aidées. Pour les plus pauvres, il est peut-être plus fort, ou plus faible. Le dessin ne le dit pas.
+
+C'est peu, et c'est parfois exactement ce qu'il faut. Un ministre qui veut **déplacer** un peu le seuil a besoin de l'effet au seuil. Celui qui veut supprimer le programme a besoin d'un autre chiffre.
+
+Il y a aussi des seuils sur une carte : deux côtés d'une frontière, deux rives d'une rivière. L'idée est la même, avec une prudence de plus : la frontière a souvent une histoire, et bien des choses y sautent à la fois.
+
+::: {.application titre="les seuils des autres"}
+**En intelligence artificielle.** Un modèle donne un score de risque, et la banque refuse au-dessus de $0{,}7$. Les clients à $0{,}69$ et à $0{,}71$ se ressemblent. On peut donc mesurer l'effet du **refus** sur leur vie, sans expérience. Et si l'on veut savoir si le seuil est bien placé, c'est l'effet à cet endroit qui compte.
+
+**En économétrie.** La droite locale est une régression ordinaire, sur peu de monde, avec des poids. On n'a besoin d'aucun logiciel spécial pour la comprendre. On en utilise un pour choisir $h$ et corriger l'intervalle.
+
+**En Algérie.** Le baccalauréat à 10 sur 20 est un seuil parfait sur le papier. Que devient, dix ans après, un candidat à $9{,}95$, comparé à un candidat à $10{,}05$ ? Mais un jury qui **rachète** les $9{,}9$ choisit qui il rachète. L'embouteillage à 10 serait alors la première chose à regarder. Les moyennes minimales pour entrer en médecine changent chaque année et ne sont connues qu'après : personne ne peut les viser. Ce sont de bien meilleurs seuils.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Étape | Outil | À retenir |
+|:--|:--|:--|
+| voir | moyennes par tranche, de chaque côté | si l'œil ne voit rien, se méfier |
+| estimer | deux droites locales, poids triangulaires | ni moyennes, ni polynômes |
+| choisir $h$ | compromis biais et variance | montrer plusieurs largeurs |
+| intervalle | parabole dans la même bande | plus large, plus honnête |
+| tricherie | compter les deux bords | un embouteillage condamne |
+| équilibre | sauts de l'âge, des études, du passé | aucun ne doit sauter |
+| seuil flou | saut de $Y$ sur saut de $D$ | un instrument, au seuil |
+
+: {tbl-colwidths="[22,40,38]"}
+
+::: {.retenir titre="au bord, et seulement au bord"}
+**1.** Un seuil arbitraire est une expérience. **2.** Il faut que rien d'autre ne saute. **3.** Deux droites courtes, plusieurs largeurs. **4.** Si l'on peut viser le seuil, on ne peut plus s'y fier. **5.** L'effet est celui du bord : il ne voyage pas.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+::: {#exr-mention7}
+## Une mention à 14
+
+Salaire d'embauche moyen, en milliers, selon la moyenne au diplôme. Mention à partir de 14.
+
+| Moyenne | 12 | 13 | 14 | 15 |
+|:--|:-:|:-:|:-:|:-:|
+| Salaire | 50 | 53 | 59 | 62 |
+
+1. Calculer l'écart entre diplômés avec et sans mention.
+2. Prolonger chaque droite jusqu'à 14, et calculer le saut.
+3. Que croit-on, en continuant la droite de gauche jusqu'à 15 ? Pourquoi est-ce plus fragile ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $60{,}5-51{,}5=9$.
+2. À gauche, $53+3=56$. Saut : $59-56=3$.
+3. $59$ contre 62 : un effet de 3 aussi. Mais on s'éloigne de deux points des dernières données de gauche.
+
+Les deux tiers de l'écart étaient de la pente.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-biais7}
+## La moyenne et la droite
+
+À droite du seuil, $m(x)=50+4x+0{,}3x^2$. On prend une bande $h=5$.
+
+1. Calculer le biais de la moyenne, puis celui de la droite.
+2. Refaire le calcul avec $h=2$.
+3. Si la courbe de gauche a la **même** pente et la même courbure, que devient le biais du saut ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{4\times5}2+\frac{0{,}3\times25}3=12{,}5$ ; $-\frac{0{,}3\times25}6=-1{,}25$.
+2. $4{,}4$ ; $-0{,}2$.
+3. À gauche, on remplace $x$ par $-x$ : le biais de la moyenne est $-10+2{,}5=-7{,}5$, et celui du saut $12{,}5-(-7{,}5)=20$. Pour les droites, les deux biais sont égaux : ils s'annulent.
+
+La droite ne se trompe que si la courbure change au seuil.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-embouteillage7}
+## L'examen de conduite
+
+Un examen demande 35 bonnes réponses sur 40. Résultats : 180 candidats à 33, 150 à 34, 420 à 35, 310 à 36.
+
+1. Comparer 34 et 35 par le test des deux bords.
+2. Que s'est-il sans doute passé ?
+3. Peut-on encore mesurer l'effet du permis en comparant 34 et 35 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{420-150}{\sqrt{570}}=11{,}3$ : l'embouteillage est énorme.
+2. Des examinateurs ont offert un point à certains candidats de 34.
+3. Non : ceux que l'on a aidés n'ont pas été choisis au hasard.
+
+On peut comparer 33 et 36, en prolongeant des droites : c'est la méthode du trou. Elle demande plus de confiance dans les droites.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-flou7}
+## Un seuil qui pousse
+
+Les foyers de revenu inférieur au seuil peuvent demander une aide au loyer. Juste au-dessous, 55 % la reçoivent ; juste au-dessus, 5 %, par dérogation. Le retard de loyer touche 18 % des premiers et 24 % des seconds.
+
+1. Calculer les deux sauts, et l'effet de l'aide.
+2. De qui parle-t-il ?
+3. L'erreur du saut des retards est de $2{,}5$ points. Donner un intervalle approché pour l'effet.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-6$ points et $+50$ points : $\frac{-6}{0{,}5}=-12$ points.
+2. Des foyers au seuil qui la reçoivent parce qu'ils y ont droit.
+3. Erreur $\frac{2{,}5}{0{,}5}=5$ : de $-22$ à $-2$.
+
+On néglige l'erreur du dénominateur, petite ici.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-largeur7}
+## Mille, puis trente-deux mille
+
+Avec 1 000 observations, la meilleure largeur est $h=2$, le biais $0{,}5$ et l'erreur type 1.
+
+1. Vérifier que, à l'optimum, l'erreur type vaut deux fois le biais.
+2. On passe à 32 000 observations. Que deviennent $h$, le biais et l'erreur type ?
+3. Comparer au gain d'une moyenne ordinaire.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4B^2h^3=\frac V{nh^2}$ donne $\frac V{nh}=4B^2h^4$ : la variance est quatre fois le biais au carré.
+2. $h$ est divisé par $32^{1/5}=2$ : $h=1$. Le biais est divisé par 4 : $0{,}125$. La variance $\frac V{nh}$ est divisée par 16, l'erreur type par 4 : $0{,}25$.
+3. Une moyenne aurait gagné $\sqrt{32}=5{,}7$.
+
+Regarder seulement le bord a un prix.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-rachat7}
+## Le jury généreux
+
+Une université étudie l'effet de l'admission en master, à partir de 12 de moyenne. Le jury peut ajouter jusqu'à $0{,}3$ point « selon le mérite ».
+
+1. Quel dessin faut-il montrer d'abord ?
+2. Dans quel sens irait le biais, si le jury aide les plus travailleurs ?
+3. Quelle note utiliser à la place de la note finale ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le nombre d'étudiants par dixième de point, autour de 12.
+2. Vers le haut : les travailleurs passent à droite, et laissent les autres à gauche.
+3. La note **avant** le jury. Le seuil devient flou, mais personne ne l'a choisi.
+
+Un seuil flou et honnête vaut mieux qu'un seuil net et truqué.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-soixante7}
+## À soixante ans
+
+La consommation de médicaments saute à 60 ans. « Preuve que la gratuité des soins, à 60 ans, pousse à consommer. »
+
+1. Qu'est-ce qui change d'autre à 60 ans ?
+2. Comment séparer les deux causes ?
+3. Peut-on tricher sur son âge ? Est-ce suffisant pour être tranquille ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La retraite : le temps d'aller chez le médecin, et un revenu différent.
+2. Regarder ceux qui avaient déjà pris leur retraite, ou un pays où les deux âges diffèrent.
+3. Non, et c'est bien. Mais l'absence de triche ne dit rien des **autres** règles qui sautent au même endroit.
+
+Un seuil d'âge célèbre sert souvent à plusieurs lois.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-supprimer7}
+## « La bourse ne sert à rien »
+
+Au seuil de revenu, recevoir la bourse ne change pas la réussite : saut $0{,}5$, erreur $0{,}8$. Un journal propose de supprimer toutes les bourses.
+
+1. Que mesure ce saut ?
+2. Pourquoi l'effet pourrait-il être fort chez les plus pauvres ?
+3. Quelle décision ce chiffre peut-il éclairer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'effet sur les boursiers les **moins** pauvres.
+2. Sans elle, ils devraient peut-être travailler ou arrêter ; ceux du seuil ont d'autres ressources.
+3. Relever ou abaisser un peu le seuil, et non supprimer le programme.
+
+Il faut dire aussi que l'intervalle va de $-1{,}1$ à $2{,}1$ : même au seuil, « rien » est un mot trop fort.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-produit7] | Régression | Une seule équation pour deux droites |
+| [-@exr-instrument7] | Instruments | Le seuil flou est un double moindre carré |
+| [-@exr-coude7] | Dérivées | Quand la pente saute, et non le niveau |
+| [-@exr-trou7] | Extrapolation | Le prix du trou |
+| [-@exr-date7] | Séries | Quand le seuil est une date |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-produit7}
+## Deux droites en une
+
+On régresse $Y$ sur $D$, $X-c$ et $D(X-c)$, dans la bande.
+
+1. Écrire la droite ajustée de chaque côté.
+2. Montrer que le coefficient de $D$ est le saut, et que c'est le même que par deux régressions séparées.
+3. Que se passe-t-il si l'on oublie de retrancher $c$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. À gauche : $a+b(x-c)$. À droite : $(a+\tau)+(b+\delta)(x-c)$.
+2. En $x=c$, l'écart est $\tau$. Les quatre coefficients sont libres : la somme des carrés se sépare en deux problèmes.
+3. Le coefficient de $D$ devient l'écart des droites en $x=0$, loin des données.
+
+C'est l'erreur de programmation la plus courante du sujet.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-instrument7}
+## Un double moindre carré
+
+Dans la bande, on utilise $Z=\mathbf 1(X\ge c)$ comme instrument de $D$, avec les contrôles $X-c$ et $Z(X-c)$.
+
+1. Que donnent la première étape et la forme réduite ?
+2. En déduire que l'estimation est le rapport des deux sauts.
+3. Comment vérifier que l'instrument n'est pas faible ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le saut de $D$ et le saut de $Y$, par l'exercice précédent.
+2. Avec un seul instrument, les doubles moindres carrés donnent forme réduite sur première étape (chapitre 5).
+3. Par le $F$ du saut de $D$, calculé **dans la bande**.
+
+Un seuil flou avec un petit saut a tous les défauts d'un instrument faible.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-coude7}
+## Un coude
+
+Une allocation vaut $b(x)=0{,}5x$ jusqu'à un salaire $c$, puis reste constante. La durée du chômage est $m(x)+\tau\,b(x)$, où $m$ a une dérivée continue.
+
+1. La durée saute-t-elle en $c$ ? Et sa pente ?
+2. Montrer que $\tau$ est le changement de pente de la durée, divisé par celui de $b$.
+3. La pente passe de $0{,}8$ à $0{,}2$. Calculer $\tau$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : $b$ est continue. La pente passe de $m'(c)+0{,}5\tau$ à $m'(c)$.
+2. $\frac{m'(c)-(m'(c)+0{,}5\tau)}{0-0{,}5}=\tau$.
+3. $\frac{0{,}2-0{,}8}{-0{,}5}=1{,}2$.
+
+Une pente est plus difficile à mesurer qu'un niveau : il faut beaucoup de monde.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trou7}
+## Retirer le bord
+
+On retire les observations à moins de $\delta$ du seuil. À droite, $m(x)=m_0+m_1x+m_2x^2$, et la droite est ajustée sur $[\delta,h]$, uniformément.
+
+1. On admet que la meilleure droite de $x^2$ sur $[\delta,h]$ est $(\delta+h)x-\frac{\delta^2+4\delta h+h^2}6$. Vérifier pour $\delta=0$.
+2. En déduire le biais en 0.
+3. $m_2=0{,}3$ et $h=5$. Comparer $\delta=0$ et $\delta=1$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $hx-\frac{h^2}6$ : c'est la [proposition @prp-bord7].
+2. $-m_2\frac{\delta^2+4\delta h+h^2}6$.
+3. $-1{,}25$ et $-0{,}3\times\frac{46}6=-2{,}3$.
+
+Le trou protège de la triche, et double presque le biais de courbure.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-date7}
+## Quand le seuil est une date
+
+Le 1er juin, une ville interdit les camions au centre. La pollution moyenne passe de 80 en mai à 60 en juin.
+
+1. Pourquoi $X=$ « jour » n'est-il pas un classement comme les autres ?
+2. Citer deux choses qui varient en même temps.
+3. Que faire de plus ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Chaque valeur n'apparaît qu'une fois, et les jours voisins se ressemblent : les erreurs sont liées. Et, « au seuil », il ne reste que deux jours.
+2. La chaleur et le vent ; la fin de l'année scolaire.
+3. Comparer aux mêmes dates des autres années, ou à une autre ville : c'est le chapitre 6.
+
+Une date est un seuil que tout le monde franchit en même temps.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Il faut que le traitement soit indépendant de $X$.
+2. Il faut que les gens à gauche et à droite aient le même âge moyen dans toute la bande.
+3. Un embouteillage du bon côté du seuil est un mauvais signe.
+4. Une bande plus étroite diminue le biais et augmente la variance.
+5. Un polynôme de degré 6 est plus sûr qu'une droite locale.
+6. Un seuil flou se traite comme un instrument.
+7. L'effet au seuil est l'effet moyen de toute la population.
+8. Des seuils imaginaires servent de placebos.
+
+**Corrigé.** 1. Faux : $X$ le décide. 2. Faux : l'âge peut varier avec $X$, sans sauter au seuil. 3. Vrai. 4. Vrai. 5. Faux. 6. Vrai. 7. Faux. 8. Vrai.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Les communes de plus de 20 000 habitants reçoivent une dotation. Taux de scolarisation : dans la bande, la droite de gauche est $80+0{,}6\,x$ et celle de droite $83+0{,}4\,x$, où $x$ est la population en milliers, moins 20.
+
+1. Donner le saut. Interpréter les deux pentes. (6 points)
+2. On compte 46 communes entre 19 000 et 20 000 habitants, et 74 entre 20 000 et 21 000. Tester. (6 points)
+3. La population est déclarée par la mairie. Que conclure ? Proposer une autre variable. (8 points)
+
+**Corrigé.** 1. 3 points. Les grandes communes scolarisent un peu mieux, avec ou sans dotation. 2. $\frac{28}{\sqrt{120}}=2{,}56>1{,}96$ : la densité saute. 3. Des mairies ont gonflé leur chiffre. Celles qui savent le faire sont sans doute aussi mieux gérées, et le saut est trop grand. Utiliser la population du recensement, faite par un organisme indépendant, avec un seuil flou.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que le saut mesure l'effet au seuil, sous la continuité. (4 points)
+2. Calculer le biais au bord de la moyenne et de la droite, pour $m(x)=m_0+m_1x+m_2x^2$. (4 points)
+
+**Exercice 2 (6 points).** À gauche du seuil, 200 personnes, ordonnée au seuil 12, erreur $0{,}3$. À droite, 200 personnes, ordonnée 13, erreur $0{,}4$. La part de traités passe de $0{,}1$ à $0{,}9$.
+
+1. Donner le saut de $Y$, son erreur et son intervalle. (3 points)
+2. Donner l'effet du traitement et son intervalle approché. (3 points)
+
+**Exercice 3 (6 points).** Une entreprise de plus de 50 salariés doit créer un comité. On veut l'effet du comité sur les accidents.
+
+1. Quel embouteillage attend-on, et de quel côté ? (2 points)
+2. Quelles entreprises le créent ? Quel biais ? (2 points)
+3. Que peut-on tout de même apprendre de cet embouteillage ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-continuite7] et [proposition @prp-bord7].
+
+*Exercice 2.* 1. 1, erreur $\sqrt{0{,}09+0{,}16}=0{,}5$ : de $0{,}02$ à $1{,}98$. 2. $\frac1{0{,}8}=1{,}25$, erreur $0{,}63$ : de $0{,}03$ à $2{,}5$.
+
+*Exercice 3.* 1. Trop d'entreprises à 48 ou 49 salariés, trop peu à 50 et 51. 2. Celles qui craignent le plus le comité restent au-dessous. Celles qui passent sont peut-être déjà les plus sûres. 3. Ce que la règle **coûte** aux yeux des patrons : l'embouteillage est lui-même un effet.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : gagner d'un cheveu {.unnumbered}
+
+Aux élections de la Chambre des représentants américaine, un parti qui gagne une circonscription la garde souvent la fois suivante. Est-ce parce qu'il a **gagné**, ou parce que l'endroit lui était favorable ? David Lee compare les victoires et les défaites d'un cheveu [@lee2008]. Le fichier, tiré de Lee, Moretti et Butler [-@leemorettibutler2004], réunit 13 566 votes de 1948 à 1990. La marge est la part de voix démocrates à l'élection **précédente**, moins 50. Le résultat est la part de voix démocrates à l'élection suivante.
+
+1. Calculer l'écart brut entre circonscriptions gagnées et perdues la fois d'avant.
+2. Calculer le saut au seuil, avec des bandes de 25, 10, 5 et 2 points. Est-il stable ?
+3. Même question pour la probabilité de gagner la fois suivante.
+4. Compter les élections à moins d'un point, de chaque côté. Y a-t-il un embouteillage ?
+5. Quelle partie de l'écart brut est l'effet d'avoir gagné ?
+6. Citer deux raisons pour lesquelles avoir gagné aide.
+7. Devin Caughey et Jasjeet Sekhon montrent que, dans les élections les plus serrées, les gagnants avaient déjà plus d'argent et d'expérience [@caughey2011]. Que devient l'argument ?
+
+**Corrigé.**
+
+1. $72{,}6-38{,}1=34{,}5$ points.
+2. $9{,}7$ ; $9{,}5$ ; $9{,}2$ ; $10{,}9$. Très stable.
+3. Entre $+42$ et $+60$ points de probabilité.
+4. 205 défaites et 225 victoires à moins d'un point : $t=0{,}96$. Pas d'embouteillage visible.
+5. Un peu plus du quart : 9 ou 10 points sur 35. Le reste dit que certains lieux votent toujours du même côté.
+6. L'élu est connu, il a une équipe et de l'argent ; et l'adversaire le plus fort hésite à se présenter contre un sortant.
+7. Il s'affaiblit. Des variables d'avant qui sautent au seuil, c'est ce que la continuité interdit. Compter les deux bords ne suffit pas : un camp peut gagner plus souvent les scrutins serrés sans que les **effectifs** changent beaucoup. D'autres pays et d'autres époques donnent des résultats plus rassurants, mais la question se pose à chaque fois.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/elections.csv")
+m <- d$marge; D <- d$gagne_avant                       # D = 1 si marge > 0
+round(tapply(d$voix, D, mean), 1)
+saut <- function(y, h) {
+  g <- abs(m) < h; w <- 1 - abs(m[g]) / h
+  X <- cbind(1, D[g], m[g], D[g] * m[g]); B <- solve(crossprod(X * sqrt(w)))
+  b <- B %*% crossprod(X, w * y[g]); u <- drop(y[g] - X %*% b)
+  lieu <- paste(d$etat, d$circonscription)[g]          # erreurs groupees par lieu
+  M <- crossprod(rowsum(X * w * u, lieu))
+  c(n = sum(g), saut = b[2], erreur = sqrt((B %*% M %*% B)[2, 2]))
+}
+h <- c("25" = 25, "10" = 10, "5" = 5, "2" = 2)
+round(sapply(h, function(a) saut(d$voix, a)), 2)
+round(sapply(h, function(a) saut(100 * d$gagne, a)), 1)
+sapply(c("1" = 1, "0.5" = 0.5), function(a) {
+  g <- sum(m > -a & m <= 0); r <- sum(m > 0 & m < a)
+  c(perdues = g, gagnees = r, t = round((r - g) / sqrt(r + g), 2)) })
+#>    0    1
+#> 38.1 72.6
+#>              25      10       5      2
+#> n      10354.00 4781.00 2439.00 915.00
+#> saut       9.70    9.49    9.21  10.92
+#> erreur     0.64    0.86    1.15   1.59
+#>             25     10      5     2
+#> n      10354.0 4781.0 2439.0 915.0
+#> saut      50.6   42.4   47.6  60.5
+#> erreur     2.3    3.6    5.2   8.8
+#>              1   0.5
+#> perdues 205.00  96.0
+#> gagnees 225.00 106.0
+#> t         0.96   0.7
+```
