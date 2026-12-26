@@ -1,0 +1,891 @@
+# Rétropropagation {#sec-retro3}
+
+Un pain sort mal cuit de l'usine. Trois ateliers se suivent : la farine, la pâte, le four. À qui la faute ?
+
+On peut refaire toute la fabrication, en changeant un seul réglage à chaque fois. Avec trente réglages, il faut trente fournées. C'est la méthode du chapitre 2 : pousser chaque poids, et regarder.
+
+Un bon chef fait autrement. Il part du pain, et il **remonte**. Au four, il demande : « de combien le défaut baisserait-il, si la pâte était un peu meilleure ? » Le four répond un nombre. Le chef le porte à l'atelier de la pâte, qui en déduit un autre nombre pour la farine. En **une** remontée, chaque atelier connaît sa part, et chaque réglage aussi.
+
+Un réseau de neurones est cette usine. Voici le compte, pour un réseau qui lit nos chiffres.
+
+::: {#fig-usine3}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},a/.style={draw=encre,line width=.7pt,fill=white,align=center,minimum width=25mm,minimum height=13mm,font=\small}]
+\node[a](x) at (0,0){image\\64 points};\node[a](h) at (3.9,0){étage 1\\100 neurones};\node[a](k) at (7.8,0){étage 2\\50 neurones};\node[a,fill=peche](p) at (11.7,0){sortie\\10 classes};
+\foreach \u/\v in {x/h,h/k,k/p}{\draw[->,bleu,line width=1.1pt]([yshift=2mm]\u.east)--([yshift=2mm]\v.west);\draw[<-,orange2,line width=1.1pt]([yshift=-2mm]\u.east)--([yshift=-2mm]\v.west);}
+\node[font=\small,text=bleu]at(5.85,1.15){à l'aller : les valeurs};\node[font=\small,text=orange2]at(5.85,-1.15){au retour : les parts de responsabilité};
+\end{tikzpicture}
+```
+
+Un réseau de 12 060 poids. À l'aller, on calcule la réponse. Au retour, on répartit l'erreur.
+:::
+
+| Méthode | Nombre de calculs de la perte, pour **une** pente |
+|:--|--:|
+| pousser chaque poids | 12 061 |
+| remonter l'erreur | environ 2,5 |
+
+Cette remontée s'appelle la **rétropropagation**. Sans elle, il n'y aurait pas d'apprentissage profond. Et l'économiste a une surprise : ce que l'on fait remonter est un **prix**.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La chaîne}\\multiplier les pentes};
+\node[b](s) at (0,0){\textbf{Le théorème}\\trois lignes de matrices};
+\node[b](r) at (5,0){\textbf{Le prix}\\dans quel sens aller ?};
+\node[b](m) at (5,-2.2){\textbf{Vérifier}\\contre la méthode lente};
+\node[b](p) at (0,-2.2){\textbf{S'éteindre}\\ou exploser};
+\node[b](t) at (-5,-2.2){\textbf{Apprendre}\\un vrai réseau};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une règle de lycée à un réseau entier.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="une idée trouvée plusieurs fois"}
+**Années 1960.** En automatique, on remonte déjà le temps pour piloter une fusée au mieux [@baydin2018].
+
+**1970.** Seppo Linnainmaa, étudiant à Helsinki, décrit la méthode générale dans son mémoire. Il la publie en 1976, pour étudier les erreurs d'arrondi [@linnainmaa1976].
+
+**1974.** Paul Werbos l'étudie dans une thèse à Harvard, sur la prévision en sciences sociales [@werbos1974].
+
+**1986.** David Rumelhart, Geoffrey Hinton et Ronald Williams montrent dans *Nature* qu'un étage caché apprend ainsi des représentations utiles [@rumelhart1986]. Cette fois, tout le monde écoute.
+
+**2015.** Kaiming He et ses collègues règlent le hasard du départ pour les réseaux ReLU très profonds [@he2015].
+:::
+
+```{=latex}
+\begin{portrait}{le psychologue des erreurs}{DR}{\textbf{David Rumelhart}\\1942--2011\\[3pt]Dakota du Sud, San Diego,\\Stanford}\tcblower
+```
+
+Il naît dans une petite ville du Dakota du Sud. Il étudie la psychologie **et** les mathématiques, et ne choisira jamais. Comment lit-on un mot dont une lettre est effacée ? Comment comprend-on une histoire ? À San Diego, il cesse de croire que l'esprit manipule des symboles, comme un ordinateur. Il imagine beaucoup de petites unités, qui s'ajustent ensemble [@stanfordrumelhart].
+
+Il lui faut une règle pour les ajuster. Vers 1982, il retrouve la rétropropagation, sans savoir que d'autres l'ont trouvée avant lui. L'article de 1986 change l'histoire. Dans les années 1990, une maladie du cerveau lui prend peu à peu la parole et la pensée, celles qu'il avait passé sa vie à étudier. Un prix de sciences cognitives porte son nom.
+
+**Dans ce chapitre.** Sa règle, section [-@sec-theoreme3].
+
+```{=latex}
+\end{portrait}
+```
+
+## La chaîne {#sec-chaine3}
+
+Tout repose sur une règle de lycée. Si $L$ dépend de $u$, et $u$ de $a$, alors $\frac{\partial L}{\partial a}=\frac{\partial L}{\partial u}\,\frac{\partial u}{\partial a}$. Si $a$ agit par **plusieurs** chemins, on additionne les chemins.
+
+*À la main.* $L=(ab+c)^2$, avec $a=2$, $b=3$, $c=-1$.
+
+- **Aller :** $u=ab=6$ ; $v=u+c=5$ ; $L=v^2=25$.
+- **Retour :** $\frac{\partial L}{\partial v}=2v=10$. L'addition transmet tel quel : $\frac{\partial L}{\partial u}=10$ et $\frac{\partial L}{\partial c}=10$. Le produit échange les facteurs : $\frac{\partial L}{\partial a}=10\times b=30$ et $\frac{\partial L}{\partial b}=10\times a=20$.
+
+Au retour, on n'a fait que des multiplications par des nombres **déjà calculés** à l'aller. Et une seule remontée a donné les trois dérivées.
+
+## Le théorème {#sec-theoreme3}
+
+On note $h^0=x$ l'entrée. L'étage $l=1,\dots,L$ calcule
+$$s^l=W^lh^{l-1}+b^l,\qquad h^l=\varphi(s^l).$$
+Au dernier étage, la perte $\ell$ se lit sur $s^L$. On appelle **erreur** de l'étage $l$ le vecteur $\delta^l=\frac{\partial\ell}{\partial s^l}$ : de combien la perte monterait si l'on augmentait un peu chaque score de cet étage. On note $\odot$ le produit case par case.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#thm-retro3}
+## Rétropropagation
+
+Pour un cas $(x,y)$ :
+
+1. à la sortie, $\delta^L=\dfrac{\partial\ell}{\partial s^L}$ ; pour un softmax et l'entropie croisée, $\delta^L=p-y$ ;
+2. d'un étage au précédent, $\delta^l=\varphi'(s^l)\odot\big(W^{l+1}\big)^\top\delta^{l+1}$ ;
+3. pour les poids, $\dfrac{\partial\ell}{\partial W^l}=\delta^l\,(h^{l-1})^\top$ et $\dfrac{\partial\ell}{\partial b^l}=\delta^l$.
+:::
+
+::: {.proof}
+*Point 1.* C'est la définition, et la pente du softmax a été calculée au chapitre 1.
+
+*Point 2.* Le score $s^l_k$ n'agit sur la perte que par les scores de l'étage suivant : $s^{l+1}_m=\sum_kW^{l+1}_{mk}\varphi(s^l_k)+b^{l+1}_m$. On additionne les chemins :
+$$\delta^l_k=\sum_m\frac{\partial\ell}{\partial s^{l+1}_m}\,\frac{\partial s^{l+1}_m}{\partial s^l_k}=\sum_m\delta^{l+1}_m\,W^{l+1}_{mk}\,\varphi'(s^l_k).$$
+C'est la case $k$ de la formule.
+
+*Point 3.* Le poids $W^l_{kj}$ n'agit que par $s^l_k$, et $\frac{\partial s^l_k}{\partial W^l_{kj}}=h^{l-1}_j$. Donc $\frac{\partial\ell}{\partial W^l_{kj}}=\delta^l_kh^{l-1}_j$. Pour le biais, cette dérivée vaut 1.
+:::
+
+À l'aller, on multiplie par $W$. Au retour, par $W^\top$ : les mêmes routes, en sens inverse. Et la pente d'un poids est un produit de deux nombres : **ce qui entre** ($h_j$), et **ce que coûte ce qui sort** ($\delta_k$).
+
+Pour un ReLU, $\varphi'(s)=1$ si $s>0$, et 0 sinon. Un neurone endormi ne transmet rien, et n'apprend rien.
+
+**À la main, un réseau entier.** Deux entrées, deux neurones ReLU, une sortie, et la perte $\frac12(s^2-y)^2$ (ici, $s^2$ est le score du second étage). On prend
+$$W^1=\begin{pmatrix}1&-0{,}5\\-1&1\end{pmatrix},\ b^1=\begin{pmatrix}1\\0\end{pmatrix},\ W^2=(2\ \ {-1}),\ b^2=0{,}5,\ x=\begin{pmatrix}1\\2\end{pmatrix},\ y=1.$$
+
+**Aller.** $s^1=(1-1+1\,;-1+2)=(1\,;1)$, $h^1=(1\,;1)$, $s^2=2-1+0{,}5=1{,}5$, et $\ell=\frac12\times0{,}5^2=0{,}125$.
+
+**Retour.**
+$$\delta^2=0{,}5,\qquad\frac{\partial\ell}{\partial W^2}=0{,}5\,(1\ \ 1),\qquad\delta^1=\begin{pmatrix}1\\1\end{pmatrix}\odot\begin{pmatrix}2\\-1\end{pmatrix}0{,}5=\begin{pmatrix}1\\-0{,}5\end{pmatrix},$$
+$$\frac{\partial\ell}{\partial W^1}=\begin{pmatrix}1\\-0{,}5\end{pmatrix}(1\ \ 2)=\begin{pmatrix}1&2\\-0{,}5&-1\end{pmatrix}.$$
+
+**Vérifions une case.** On pousse $W^1_{11}$ de 1 à $1{,}01$. Alors $s^1_1=1{,}01$, $s^2=1{,}52$ et $\ell=0{,}1352$. La hausse est de $0{,}0102$, soit $1{,}02$ par unité. Le retour disait 1.
+
+**Un pas.** Avec $\eta=0{,}05$, la perte tombe à $0{,}052$. Avec $\eta=0{,}1$, elle **monte** à $0{,}644$ ! La pente dit la direction. Elle ne dit pas jusqu'où aller. Ce sera le chapitre 4.
+
+## Le prix, et le sens {#sec-prix3}
+
+Combien coûte tout cela ? Comptons les multiplications.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-cout3}
+## Le coût du retour
+
+Soit $N=\sum_ln_ln_{l-1}$ le nombre de multiplications d'un aller, où $n_l$ est la taille de l'étage $l$. L'aller, le retour et toutes les pentes coûtent ensemble au plus $3N$ multiplications, plus une par neurone. La méthode lente en coûte $(P+1)N$, où $P$ est le nombre de poids.
+:::
+
+::: {.proof}
+L'aller coûte $N$. Le point 3 calcule un produit par poids : $N$. Le point 2 multiplie par les matrices $W^2,\dots,W^L$ : $N-n_1n_0$. Les $\varphi'$ ajoutent une multiplication par neurone. La méthode lente refait un aller par poids, plus un.
+:::
+
+Pour le réseau de la figure : $N=11\,900$. Le retour complet coûte environ $29\,300$ multiplications par image. La méthode lente : **143 millions**.
+
+Pourquoi remonter plutôt que descendre ? Regardez la dérivée d'une chaîne de trois fonctions. C'est un produit de trois matrices, $J_3J_2J_1$. Le résultat ne dépend pas de l'ordre des calculs, mais le **prix**, si. À la fin de la chaîne, il n'y a qu'un nombre : la perte. $J_3$ est donc une **ligne**. En commençant par la gauche, on multiplie toujours une ligne par une matrice. En commençant par la droite, on multiplie des matrices entières.
+
+| | On part de | Bon quand |
+|:--|:--|:--|
+| mode direct | l'entrée | peu d'entrées, beaucoup de sorties |
+| mode inverse | la sortie | beaucoup d'entrées, **une** sortie |
+
+Un réseau a un million de poids et une seule perte. Le sens est imposé.
+
+**Un prix, au sens propre.** $\delta^l_k$ dit combien la perte changerait si l'étage $l$ fournissait une unité de plus. Un économiste appelle cela un **prix fictif**, ou un multiplicateur de Lagrange. La rétropropagation est le calcul des prix d'une chaîne de production, en partant du produit final. Le problème de ce chapitre le montrera avec le modèle de Leontief : la même formule, à la lettre près.
+
+**Une machine qui dérive toute seule.** Chaque opération connaît sa propre dérivée. Il suffit de noter, à l'aller, qui a servi à quoi. Au retour, on relit ce carnet à l'envers. Voici une telle machine, en une vingtaine de lignes, sur notre exemple.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+class Nombre:                                  # une valeur, sa pente, et le carnet
+    def __init__(self, v, parents=()):
+        self.v, self.pente, self.parents = float(v), 0.0, parents
+    def __add__(self, o):
+        o = o if isinstance(o, Nombre) else Nombre(o)
+        return Nombre(self.v + o.v, ((self, 1.0), (o, 1.0)))
+    def __mul__(self, o):
+        o = o if isinstance(o, Nombre) else Nombre(o)
+        return Nombre(self.v * o.v, ((self, o.v), (o, self.v)))
+    def relu(self):
+        return Nombre(max(0, self.v), ((self, float(self.v > 0)),))
+    def remonter(self):
+        ordre, vus = [], set()                 # chaque nombre apres ceux qui le fabriquent
+        def visiter(n):
+            if id(n) not in vus:
+                vus.add(id(n)); [visiter(p) for p, _ in n.parents]; ordre.append(n)
+        visiter(self); self.pente = 1.0
+        for n in reversed(ordre):
+            for p, d in n.parents: p.pente += n.pente * d       # la regle de la chaine
+
+x, y = (1, 2), 1
+W1 = [[Nombre(1), Nombre(-0.5)], [Nombre(-1), Nombre(1)]]; b1 = [Nombre(1), Nombre(0)]
+W2 = [Nombre(2), Nombre(-1)]; b2 = Nombre(0.5)
+h = [(w[0] * x[0] + w[1] * x[1] + b).relu() for w, b in zip(W1, b1)]
+ecart = W2[0] * h[0] + W2[1] * h[1] + b2 + (-y)
+perte = ecart * ecart * 0.5; perte.remonter()
+print("perte", perte.v)
+print("W1", [[w.pente for w in l] for l in W1], " b1", [b.pente for b in b1])
+print("W2", [w.pente for w in W2], " b2", b2.pente)
+#> perte 0.125
+#> W1 [[1.0, 2.0], [-0.5, -1.0]]  b1 [1.0, -0.5]
+#> W2 [0.5, 0.5]  b2 0.5
+```
+
+Les mêmes pentes qu'à la main, sans qu'aucune formule de dérivée du réseau ait été écrite. La machine ne connaît que trois opérations : ajouter, multiplier, et le ReLU.
+
+## Un réseau entier, et sa vérification {#sec-verifier3}
+
+Voici le programme pour des réseaux de toute taille, livré sous le nom `reseau.py`. Une ligne de `X` est un cas, et tous les cas avancent ensemble. Les trois points du théorème sont dans les cinq dernières lignes.
+
+```python
+"""Un reseau de neurones et sa pente, avec NumPy seulement (chapitre 3)."""
+import numpy as np
+
+def creer(tailles, rng):
+    """tailles = [entrees, caches, ..., sorties]. Poids de variance 2 / entrees."""
+    return [[rng.normal(size=(n, m)) * np.sqrt(2 / m), np.zeros(n)]
+            for m, n in zip(tailles[:-1], tailles[1:])]
+
+def aller(R, X):
+    """Rend les sorties de chaque etage. X : une ligne par cas."""
+    H = [X]
+    for W, b in R[:-1]: H.append(np.maximum(0, H[-1] @ W.T + b))
+    W, b = R[-1]; S = H[-1] @ W.T + b; E = np.exp(S - S.max(1, keepdims=True))
+    return H + [E / E.sum(1, keepdims=True)]
+
+def perte(R, X, Y):
+    return -np.log((aller(R, X)[-1] * Y).sum(1)).mean()
+
+def pente(R, X, Y):
+    """La retropropagation : la meme forme que R, avec les derivees."""
+    H = aller(R, X); D = (H[-1] - Y) / len(X); G = []
+    for k in range(len(R) - 1, -1, -1):
+        G.append([D.T @ H[k], D.sum(0)])
+        if k: D = (D @ R[k][0]) * (H[k] > 0)
+    return G[::-1]
+```
+
+```{=latex}
+\medskip
+```
+
+Une erreur de signe dans une rétropropagation ne plante pas. Le réseau apprend mal, et l'on accuse les données. On la **vérifie** donc toujours contre la méthode lente. Avec quel petit écart $\varepsilon$ ?
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-ecart3}
+## Ni trop grand, ni trop petit
+
+Soit $f$ trois fois dérivable. La différence centrée $\frac{f(w+\varepsilon)-f(w-\varepsilon)}{2\varepsilon}$ s'écarte de $f'(w)$ d'environ $\frac{\varepsilon^2}6|f^{(3)}(w)|$. L'ordinateur, qui arrondit $f$ avec une erreur $u$, ajoute environ $\frac u\varepsilon$.
+:::
+
+::: {.proof}
+On développe : $f(w\pm\varepsilon)=f\pm\varepsilon f'+\frac{\varepsilon^2}2f''\pm\frac{\varepsilon^3}6f^{(3)}+\dots$. En soustrayant, $f$ et $f''$ disparaissent. Les deux arrondis, d'au plus $u$ chacun, sont divisés par $2\varepsilon$.
+:::
+
+Le premier terme veut un petit $\varepsilon$, le second un grand. Avec $u\approx10^{-16}$, le meilleur est vers $10^{-5}$ ou $10^{-6}$. Vérifions sur 200 poids tirés au hasard, puis apprenons à lire les chiffres.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+from reseau import creer, aller, perte, pente
+rng = np.random.default_rng(1986)
+d = np.loadtxt("donnees/chiffres.csv", delimiter=","); d = d[rng.permutation(len(d))]
+X = d[:, 1:] / 16; Y = np.eye(10)[d[:, 0].astype(int)]
+Xa, Ya, Xt, Yt = X[:1200], Y[:1200], X[1200:], Y[1200:]
+
+R = creer([64, 100, 50, 10], rng); G = pente(R, Xa, Ya)
+print("poids :", sum(W.size + b.size for W, b in R), "  perte au depart :",
+      round(perte(R, Xa, Ya), 2))
+cases = [(k, rng.integers(R[k][0].shape[0]), rng.integers(R[k][0].shape[1]))
+         for k in rng.integers(3, size=200)]
+for ecart in (1e-1, 1e-3, 1e-5, 1e-7, 1e-9, 1e-11):
+    e = []
+    for k, i, j in cases:
+        W = R[k][0]; w = W[i, j]
+        W[i, j] = w + ecart; haut = perte(R, Xa, Ya)
+        W[i, j] = w - ecart; bas = perte(R, Xa, Ya); W[i, j] = w
+        e.append(abs((haut - bas) / (2 * ecart) - G[k][0][i, j]))
+    print(f"ecart {ecart:.0e} : difference moyenne {np.mean(e):.0e}")
+
+for tailles in ([64, 10], [64, 30, 10], [64, 100, 10], [64, 100, 50, 10]):
+    b = []
+    for graine in range(5):
+        r = np.random.default_rng(graine); R = creer(tailles, r)
+        for epoque in range(60):
+            for i in np.array_split(r.permutation(1200), 40):
+                for (W, c), (dW, dc) in zip(R, pente(R, Xa[i], Ya[i])):
+                    W -= 0.2 * dW; c -= 0.2 * dc
+        faux = np.mean(aller(R, Xt)[-1].argmax(1) != Yt.argmax(1))
+        b.append([perte(R, Xa, Ya), perte(R, Xt, Yt), 100 * faux])
+    a, t, f = np.mean(b, axis=0)
+    print(f"{str(tailles):18s} perte apprise {a:.3f}, perte test {t:.3f}, erreur {f:.1f} %")
+#> poids : 12060   perte au depart : 2.29
+#> ecart 1e-01 : difference moyenne 1e-04
+#> ecart 1e-03 : difference moyenne 9e-06
+#> ecart 1e-05 : difference moyenne 1e-06
+#> ecart 1e-07 : difference moyenne 1e-09
+#> ecart 1e-09 : difference moyenne 1e-07
+#> ecart 1e-11 : difference moyenne 1e-05
+#> [64, 10]           perte apprise 0.127, perte test 0.137, erreur 2.2 %
+#> [64, 30, 10]       perte apprise 0.015, perte test 0.083, erreur 1.9 %
+#> [64, 100, 10]      perte apprise 0.012, perte test 0.075, erreur 1.6 %
+#> [64, 100, 50, 10]  perte apprise 0.002, perte test 0.080, erreur 1.7 %
+```
+
+**Le contrôle.** Avec un écart de $10^{-7}$, les deux méthodes donnent la même pente, au milliardième près environ. Avec un écart plus petit, les arrondis reviennent. Avec un écart plus grand, la différence est moins bonne que la proposition ne l'annonce : un ReLU a un **coude**, et une grande poussée le fait franchir à certaines images.
+
+**L'apprentissage.** Un étage caché de 30 neurones fait baisser l'erreur de $2{,}2$ à $1{,}9$ %, puis 100 neurones à $1{,}6$ %. Un second étage n'apporte rien ici. Avec 597 images de test, un dixième de point est moins d'une image : ces écarts sont petits.
+
+**Un signal d'alarme.** La perte apprise du plus grand réseau tombe à $0{,}002$. Celle du test est quarante fois plus grande. Il connaît ses images par cœur. Et cinq mille neurones **au hasard** faisaient mieux au chapitre 2, avec un frein. Le chapitre 5 en tirera la leçon.
+
+## S'éteindre ou exploser {#sec-eteindre3}
+
+Au retour, l'erreur traverse les étages un par un. À chacun, elle est multipliée par $\varphi'$ et par une matrice. Un produit de nombreux nombres ne reste presque jamais sage.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-eteindre3}
+## L'erreur traverse les étages
+
+Soit $a$ le plus grand $|\varphi'|$, et $\lVert W\rVert$ le plus grand étirement de la matrice $W$. Alors
+$$\lVert\delta^1\rVert\le\Big(\prod_{l=2}^La\,\lVert W^l\rVert\Big)\lVert\delta^L\rVert.$$
+:::
+
+::: {.proof}
+$\lVert\delta^l\rVert\le a\,\lVert(W^{l+1})^\top\delta^{l+1}\rVert\le a\,\lVert W^{l+1}\rVert\,\lVert\delta^{l+1}\rVert$, et l'on recommence.
+:::
+
+Pour la courbe logistique, $a=\frac14$. Avec des matrices qui n'étirent pas et dix étages, l'erreur est divisée par au moins $4^9=262\,144$. Le premier étage n'entend plus rien : la pente **s'éteint**. C'est une raison du succès du ReLU, dont la pente vaut 1 quand il est éveillé.
+
+Mais un ReLU peut aussi s'éteindre, ou **exploser**, si les poids de départ sont mal réglés. Il existe un réglage juste.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-depart3}
+## Le bon hasard pour un ReLU
+
+Les poids de l'étage $l$ sont tirés indépendants, de loi symétrique, de moyenne 0 et de variance $\sigma^2$, avec des biais nuls. L'étage précédent a $n$ neurones. Alors, pour chaque neurone,
+$$E\big[(h^l_k)^2\big]=\tfrac12\,\sigma^2\sum_{j=1}^nE\big[(h^{l-1}_j)^2\big].$$
+Avec $\sigma^2=\frac2n$, la taille moyenne des signaux est la **même** à tous les étages.
+:::
+
+::: {.proof}
+$s^l_k=\sum_jW_{kj}h^{l-1}_j$. Les poids sont indépendants entre eux et de $h^{l-1}$, de moyenne nulle : $E[(s^l_k)^2]=\sigma^2\sum_jE[(h^{l-1}_j)^2]$. La loi de $s^l_k$ est symétrique autour de 0, donc le ReLU garde la moitié de ce carré. Si $\sigma^2=\frac2n$, le membre de droite est la moyenne des $E[(h^{l-1}_j)^2]$.
+:::
+
+Voyons-le sur trente étages de 100 neurones. On mesure la taille du signal à l'aller, et celle de l'erreur au retour.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+set.seed(2015); n <- 100; L <- 30
+taille <- function(v) sqrt(mean(v^2))
+essai <- function(variance, phi, dphi) {
+  W <- lapply(1:L, function(l) matrix(rnorm(n * n, sd = sqrt(variance / n)), n))
+  h <- list(rnorm(n)); s <- list()
+  for (l in 1:L) { s[[l]] <- drop(W[[l]] %*% h[[l]]); h[[l + 1]] <- phi(s[[l]]) }
+  d <- rnorm(n); retour <- numeric(L); retour[L] <- taille(d)
+  for (l in (L - 1):1) { d <- dphi(s[[l]]) * drop(crossprod(W[[l + 1]], d))
+    retour[l] <- taille(d) }
+  c(sapply(h[c(2, 11, 31)], taille), retour[c(20, 10, 1)]) }
+relu <- function(s) pmax(0, s); drelu <- function(s) (s > 0) + 0
+sig <- plogis; dsig <- function(s) plogis(s) * (1 - plogis(s))
+r <- rbind("ReLU, variance 1/n" = rowMeans(replicate(20, essai(1, relu, drelu))),
+           "ReLU, variance 2/n" = rowMeans(replicate(20, essai(2, relu, drelu))),
+           "ReLU, variance 4/n" = rowMeans(replicate(20, essai(4, relu, drelu))),
+           "logistique, 2/n" = rowMeans(replicate(20, essai(2, sig, dsig))))
+colnames(r) <- c("aller 1", "aller 10", "aller 30", "retour 20", "retour 10", "retour 1")
+print(signif(r, 2))
+#>                    aller 1 aller 10 aller 30 retour 20 retour 10 retour 1
+#> ReLU, variance 1/n    0.70    0.027  2.3e-05   3.1e-02   1.0e-03  4.1e-05
+#> ReLU, variance 2/n    1.00    1.000  1.4e+00   1.1e+00   1.0e+00  1.1e+00
+#> ReLU, variance 4/n    1.40   28.000  2.5e+04   2.9e+01   9.0e+02  1.8e+04
+#> logistique, 2/n       0.58    0.530  5.2e-01   1.0e-05   1.1e-10  2.5e-15
+```
+
+Avec la variance $\frac2n$, le signal garde sa taille sur trente étages, et l'erreur aussi : 1, 1, 1. Divisez la variance par deux, et le signal du dernier étage est cinquante mille fois plus petit. Doublez-la, et il est vingt-cinq mille fois plus grand.
+
+La courbe logistique cache mieux son défaut. À l'aller, tout a l'air normal : le signal reste vers $0{,}5$. Au retour, l'erreur du premier étage est de $10^{-15}$. On regarde donc **les deux** sens.
+
+::: {.attention titre="la pente n'est pas l'apprentissage"}
+La rétropropagation calcule une pente **exacte**. Elle ne dit pas quel pas faire, elle ne garantit pas d'arriver au meilleur point, et elle ne sait rien des données que l'on n'a pas vues. On lit parfois que « le cerveau apprend par rétropropagation ». Rien ne le prouve : on ne connaît pas de chemin de retour, dans le cerveau, qui porterait les mêmes poids que l'aller. C'est un très bon calcul. Ce n'est pas une théorie de l'esprit.
+:::
+
+::: {.application titre="le retour, ailleurs"}
+**En intelligence artificielle.** Les grandes bibliothèques (PyTorch, JAX, TensorFlow) sont, au fond, des machines comme notre classe `Nombre`, avec des tableaux au lieu de nombres. On écrit l'aller. Le retour est automatique. Le prix caché est la **mémoire** : il faut garder toutes les valeurs de l'aller jusqu'au retour.
+
+**En économétrie.** Une vraisemblance compliquée (GARCH, modèle à états cachés, modèle structurel) est un long calcul qui finit par un nombre. Le mode inverse donne toutes ses dérivées, sans formule à la main et sans différences finies. L'optimisation devient plus sûre, et l'on peut estimer des modèles à des centaines de paramètres.
+
+**En Algérie.** Un tableau entrées-sorties a des centaines de coefficients techniques. Lequel pèse le plus sur la facture d'importation du pays ? On peut les changer un par un. Ou bien remonter **une** fois les prix. Le problème final fait ce calcul.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| beaucoup de poids, une perte | mode inverse | environ trois allers |
+| un paramètre, beaucoup de sorties | mode direct | on descend avec l'aller |
+| vérifier un programme | différence centrée | écart de $10^{-5}$ à $10^{-7}$, sur quelques poids |
+| ReLU, réseau profond | départ de variance $\frac2n$ | signaux de taille constante |
+| pente qui s'éteint | ReLU plutôt que logistique | éviter $a=\frac14$ |
+| neurone endormi partout | baisser le pas, changer le départ | pente nulle : il n'apprend plus |
+| perte de départ | comparer à $\ln K$ | trop grande : poids trop grands |
+
+: {tbl-colwidths="[33,33,34]"}
+
+::: {.retenir titre="à l'aller les valeurs, au retour les prix"}
+**1.** La règle de la chaîne multiplie le long d'un chemin, et additionne les chemins. **2.** L'erreur d'un étage est celle du suivant, passée par $W^\top$ et par $\varphi'$. **3.** La pente d'un poids : ce qui entre, fois ce que coûte ce qui sort. **4.** Tout le retour coûte environ deux allers. **5.** On vérifie contre les différences finies. **6.** Un long produit s'éteint ou explose ; la variance $\frac2n$ l'équilibre. **7.** L'erreur est un prix fictif.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-graphe3}
+## Deux chemins
+
+$L=ab+a$, avec $a=3$ et $b=4$.
+
+1. Faire l'aller, puis le retour.
+2. Pourquoi $a$ reçoit-il deux contributions ?
+3. Vérifier en poussant $a$ à $3{,}1$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $u=12$, $L=15$. Retour : $\frac{\partial L}{\partial u}=1$ ; $\frac{\partial L}{\partial b}=3$ ; $\frac{\partial L}{\partial a}=4+1=5$.
+2. Il agit par le produit et par la somme : on additionne les chemins.
+3. $L=15{,}5$ : hausse de $0{,}5$ pour $0{,}1$, soit 5.
+
+Dans la classe `Nombre`, c'est le signe `+=` qui fait cette addition. L'oublier est une erreur classique.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-logistique3}
+## Avec une courbe logistique
+
+Une entrée $x=1$, un neurone caché logistique ($w=0$, $b=0$), une sortie logistique ($v=2$, $c=0$), et $y=0$.
+
+1. Faire l'aller.
+2. Calculer les deux erreurs $\delta$.
+3. Calculer les quatre pentes.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $h=0{,}5$ ; $s=1$ ; $p=0{,}731$.
+2. $\delta^2=0{,}731$ ; $\delta^1=\frac14\times2\times0{,}731=0{,}366$.
+3. $v$ : $0{,}731\times0{,}5=0{,}366$ ; $c$ : $0{,}731$ ; $w$ et $b$ : $0{,}366$.
+
+Le facteur $\frac14$ est la plus grande pente possible d'une courbe logistique. Ici, on l'atteint.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-dort3}
+## Un neurone endormi
+
+On reprend le réseau du cours, avec $x=(1,5)$ et $y=1$.
+
+1. Faire l'aller. Quel neurone dort ?
+2. Faire le retour.
+3. Que se passera-t-il si ce neurone dort pour **tous** les cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $s^1=(-0{,}5\,;4)$, $h^1=(0\,;4)$, $s^2=-3{,}5$. Le premier.
+2. $\delta^2=-4{,}5$ ; $\frac{\partial\ell}{\partial W^2}=(0\,;-18)$ ; $\delta^1=(0\,;4{,}5)$ ; $\frac{\partial\ell}{\partial W^1}=\begin{pmatrix}0&0\\4{,}5&22{,}5\end{pmatrix}$.
+3. Ses pentes seront toujours nulles. Il est mort.
+
+Un pas trop grand peut tuer un neurone. Il ne revient pas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-compte3}
+## Faire les comptes
+
+Un réseau 64-100-50-10.
+
+1. Calculer $N$ et le nombre de poids $P$.
+2. Combien de multiplications pour l'aller, le retour et les pentes ?
+3. Comparer à la méthode lente.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $N=6\,400+5\,000+500=11\,900$ ; $P=12\,060$ avec les biais.
+2. $11\,900+11\,900+5\,500=29\,300$, plus 160 pour les $\varphi'$ et la sortie.
+3. $12\,061\times11\,900=143{,}5$ millions : environ 4 900 fois plus.
+
+Une heure de calcul contre sept mois.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-profond3}
+## Dix étages
+
+Un réseau de dix étages a des neurones logistiques et des matrices qui n'étirent pas ($\lVert W\rVert=1$).
+
+1. Borner $\lVert\delta^1\rVert$ si $\lVert\delta^{10}\rVert=1$.
+2. Quel étirement $\lVert W\rVert$ faudrait-il pour que la borne reste 1 ?
+3. Pourquoi n'est-ce pas une solution sûre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4^{-9}=3{,}8\times10^{-6}$.
+2. 4.
+3. Avec de grands poids, les scores deviennent grands, la courbe s'aplatit, et $\varphi'$ tombe bien au-dessous de $\frac14$.
+
+Ce cercle est l'une des raisons qui ont longtemps freiné les réseaux profonds.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-depart3}
+## La perte au départ
+
+Un réseau à 10 classes, avant tout apprentissage, a une perte de 14.
+
+1. Quelle perte attendait-on ?
+2. Que se passe-t-il ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Sans rien savoir, $p=\frac1{10}$ : la perte est $\ln10=2{,}3$.
+2. Le réseau est très sûr de réponses fausses : les poids de départ sont trop grands.
+3. Vérifier la variance du départ, surtout au dernier étage.
+
+Une seconde de contrôle, avant des heures de calcul.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-controle3}
+## Le contrôle échoue
+
+La différence centrée est d'accord avec la rétropropagation sur les étages 2 et 3, mais pas sur l'étage 1.
+
+1. Où chercher l'erreur ?
+2. L'écart relatif est de 50 %, toujours le même. Une idée ?
+3. L'écart n'apparaît que pour quelques poids, dans un réseau ReLU. Est-ce grave ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Dans le passage de $\delta^2$ à $\delta^1$, ou dans l'entrée utilisée pour $W^1$.
+2. Un facteur 2 oublié, dans la perte ou dans une moyenne.
+3. Pas forcément : si un score passe par 0 pendant la poussée, le coude du ReLU fausse la différence.
+
+Le contrôle dit où regarder. C'est déjà beaucoup.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-morts3}
+## Quarante pour cent de morts
+
+Après l'apprentissage, 40 % des neurones cachés répondent 0 pour toutes les images.
+
+1. Comment cela a-t-il pu arriver ?
+2. Le réseau peut-il quand même être bon ?
+3. Que changer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un grand pas a poussé leur biais très bas. Depuis, leur pente est nulle.
+2. Oui : les autres suffisent peut-être. Le réseau est simplement plus petit que prévu.
+3. Un pas plus petit, ou une courbe qui garde une petite pente à gauche.
+
+On compte les neurones vivants, comme on compte les ouvriers présents.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-partage3] | Somme de chemins | Un poids qui sert plusieurs fois |
+| [-@exr-jacobien3] | Matrices | La matrice du softmax |
+| [-@exr-raccourci3] | Produit | Un raccourci empêche l'extinction |
+| [-@exr-ordre3] | Comptage | Le prix de l'ordre des calculs |
+| [-@exr-recurrence3] | Mode inverse | La vraisemblance d'un AR(1) |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-partage3}
+## Un poids partagé
+
+Le même poids $w$ sert à deux endroits : $L=g(wx_1,wx_2)$.
+
+1. Exprimer $\frac{dL}{dw}$ avec les erreurs $\delta_1$ et $\delta_2$ des deux endroits.
+2. Appliquer à $L=(wx_1)(wx_2)$.
+3. Où rencontrera-t-on des poids partagés ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\delta_1x_1+\delta_2x_2$.
+2. $\delta_1=wx_2$ et $\delta_2=wx_1$ : $2wx_1x_2$. C'est la dérivée de $w^2x_1x_2$.
+3. Dans les réseaux d'images (le même filtre partout) et de séries (le même poids à chaque date).
+
+Un poids partagé reçoit la somme des reproches.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jacobien3}
+## La matrice du softmax
+
+$p_k=\frac{e^{s_k}}{\sum_le^{s_l}}$.
+
+1. Montrer que $\frac{\partial p_k}{\partial s_l}=p_k(1_{k=l}-p_l)$.
+2. Écrire la matrice $J$. Quel est son noyau ?
+3. Retrouver $\delta=p-y$ à partir de $\ell=-\sum_ky_k\ln p_k$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On dérive le quotient, en séparant $k=l$ et $k\ne l$.
+2. $J=\operatorname{diag}(p)-pp^\top$. $J\mathbf1=0$ : ajouter un même nombre à tous les scores ne change rien.
+3. $\delta=J^\top\big(-\frac yp\big)=-y+p\sum_ky_k=p-y$.
+
+On calcule les deux ensemble, sinon $\frac yp$ explose quand $p$ est minuscule.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-raccourci3}
+## Le raccourci
+
+Au lieu de $h^l=F(h^{l-1})$, on calcule $h^l=h^{l-1}+F(h^{l-1})$. Soit $J$ la matrice des dérivées de $F$.
+
+1. Comment l'erreur remonte-t-elle d'un étage ?
+2. Avec $\lVert J\rVert\le\epsilon<1$, encadrer la taille de l'erreur après $L$ étages.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\delta^{l-1}=\delta^l+J^\top\delta^l$.
+2. Entre $(1-\epsilon)^L$ et $(1+\epsilon)^L$ fois celle de départ.
+3. Elle ne s'éteint plus tout à fait : il reste toujours le chemin direct. Avec $\epsilon=\frac1L$, l'erreur est multipliée par un nombre entre $0{,}35$ et $2{,}72$ environ, pour $L\ge10$.
+
+Cette petite addition a permis des réseaux de cent étages et plus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ordre3}
+## L'ordre des calculs
+
+On veut $J_3J_2J_1$, où $J_3$ est $1\times100$, $J_2$ est $100\times100$ et $J_1$ est $100\times1\,000$.
+
+1. Combien de multiplications en partant de la gauche ?
+2. Et de la droite ?
+3. Et si $J_3$ est $1\,000\times100$ et $J_1$ est $100\times1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $100\times100+100\times1\,000=110\,000$.
+2. $100\times100\times1\,000+100\times1\,000=10{,}1$ millions.
+3. C'est le contraire : la droite d'abord coûte $10\,000+100\,000$ ; la gauche d'abord, $10$ millions et plus.
+
+Même résultat, cent fois moins cher. Il faut partir du côté le plus mince.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-recurrence3}
+## Remonter le temps
+
+Un AR(1) avec une moyenne qui suit : $e_t=y_t-m_t$ et $m_{t+1}=m_t+a\,e_t$, avec $m_1=0$. La perte est $L=\frac12\sum_{t=1}^Te_t^2$.
+
+1. Soit $\mu_t=\frac{\partial L}{\partial m_t}$. Montrer que $\mu_t=(1-a)\mu_{t+1}-e_t$, avec $\mu_{T+1}=0$.
+2. Montrer que $\frac{dL}{da}=\sum_t\mu_{t+1}e_t$.
+3. Calculer pour $y=(1,2)$ et $a=0{,}5$. Vérifier.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $m_t$ agit sur $e_t$ (pente $-1$, puis $e_t$) et sur $m_{t+1}=(1-a)m_t+ay_t$.
+2. $a$ agit sur chaque $m_{t+1}$, avec la pente $e_t$. C'est un poids partagé.
+3. $e_1=1$, $m_2=0{,}5$, $e_2=1{,}5$. $\mu_2=-1{,}5$ ; $\frac{dL}{da}=\mu_2e_1=-1{,}5$. Directement : $L=\frac12+\frac12(2-a)^2$, de dérivée $-(2-a)=-1{,}5$.
+
+C'est le lissage exponentiel, et c'est déjà la rétropropagation dans le temps du chapitre 7.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La rétropropagation donne une approximation de la pente.
+2. Elle coûte à peu près le même prix que trois allers.
+3. Un neurone ReLU endormi transmet quand même une partie de l'erreur.
+4. Au retour, on utilise la transposée des matrices de l'aller.
+5. Plus l'écart $\varepsilon$ est petit, plus la différence finie est juste.
+6. Avec des courbes logistiques, la pente s'éteint dans un réseau profond.
+7. Si une variable agit par deux chemins, on garde le plus grand.
+8. Le mode direct est préférable quand il y a une seule entrée.
+
+**Corrigé.** 1. Faux : elle est exacte, aux arrondis près. 2. Vrai. 3. Faux : $\varphi'=0$. 4. Vrai. 5. Faux : les arrondis finissent par dominer. 6. Vrai : $\varphi'\le\frac14$. 7. Faux : on les additionne. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une entrée $x=2$, un neurone caché ReLU ($w=1$, $b=-1$), une sortie linéaire ($v=3$, $c=0$), la perte $\frac12(s-y)^2$ avec $y=1$.
+
+1. Faire l'aller. (5 points)
+2. Faire le retour, et donner les quatre pentes. (9 points)
+3. Faire un pas avec $\eta=0{,}05$, et recalculer la perte. (6 points)
+
+**Corrigé.** 1. Score caché 1, $h=1$, $s=3$, $\ell=2$. 2. $\delta^2=2$ ; pentes de $v$ : 2, de $c$ : 2. $\delta^1=3\times2=6$ ; pentes de $w$ : 12, de $b$ : 6. 3. $v=2{,}9$, $c=-0{,}1$, $w=0{,}4$, $b=-1{,}3$. Le score caché vaut $0{,}8-1{,}3=-0{,}5$ : le neurone **s'endort**. $s=-0{,}1$ et $\ell=0{,}605$. La perte a baissé, mais le neurone n'apprendra plus de ce cas.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer les trois formules de la rétropropagation.
+
+**Exercice 2 (6 points).** Une économie a deux secteurs. $A=\begin{pmatrix}0{,}2&0{,}3\\0{,}1&0{,}4\end{pmatrix}$, la demande finale est $d=(10\,;20)$, et chaque unité produite demande $c=(0{,}1\,;0{,}3)$ d'importations. La production vérifie $x=Ax+d$.
+
+1. Calculer $x$ et les importations totales $M=c^\top x$. (3 points)
+2. Résoudre $\lambda=A^\top\lambda+c$. Vérifier que $\lambda^\top d=M$, et interpréter $\lambda$. (3 points)
+
+**Exercice 3 (6 points).** Un réseau de trente étages n'apprend pas : la perte ne bouge pas.
+
+1. Donner deux causes possibles, et comment les distinguer. (4 points)
+2. Proposer deux remèdes. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-retro3].
+
+*Exercice 2.* 1. $I-A=\begin{pmatrix}0{,}8&-0{,}3\\-0{,}1&0{,}6\end{pmatrix}$, de déterminant $0{,}45$. $x=(26{,}7\,;37{,}8)$ et $M=14$. 2. $\lambda=(0{,}2\,;0{,}6)$, et $0{,}2\times10+0{,}6\times20=14$. $\lambda_j$ est le contenu **total** en importations d'une unité de demande finale du bien $j$, directes et indirectes.
+
+*Exercice 3.* 1. La pente s'éteint, ou les neurones dorment, ou le programme est faux. On imprime la taille des $\delta^l$ par étage, on compte les neurones éveillés, on vérifie contre les différences finies. 2. ReLU et départ en $\frac2n$ ; raccourcis.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : les prix de Leontief {.unnumbered}
+
+Une économie a $n$ branches. $a_{ij}$ est la quantité du bien $i$ nécessaire pour produire une unité du bien $j$. La demande finale est $d$, la production $x$ vérifie $x=Ax+d$. Chaque unité produite dans la branche $i$ demande $c_i$ d'importations directes. Le ministère veut réduire les importations totales $M=c^\top x$. Quel coefficient technique faut-il améliorer d'abord ?
+
+On prend quatre branches : agriculture, énergie, industrie, services. (Le tableau est construit. Il ne décrit pas l'économie algérienne.)
+
+1. Écrire l'aller comme une répétition : $x_{t+1}=Ax_t+d$. À quel réseau cela ressemble-t-il ?
+2. Montrer que $\frac{\partial M}{\partial d}=\lambda$, où $\lambda=A^\top\lambda+c$.
+3. Montrer que $\frac{\partial M}{\partial a_{ij}}=\lambda_i\,x_j$. Comparer au point 3 du théorème.
+4. Combien de systèmes à résoudre pour les 20 dérivées ? Et par différences finies ?
+5. Quelles sont les trois dérivées les plus grandes ?
+6. On améliore chaque coefficient de 10 % de sa valeur. Lequel rapporte le plus ? Pourquoi la liste change-t-elle ?
+7. Pour 100 branches, combien de fois va-t-on plus vite ? Que dit $\lambda$ à un économiste ?
+
+**Corrigé.**
+
+1. Chaque tour multiplie par $A$ et ajoute $d$. C'est un réseau profond **sans courbe**, avec la même matrice à chaque étage. En se répétant, $x_t$ tend vers la solution.
+2. $M=c^\top(I-A)^{-1}d$, donc $\frac{\partial M}{\partial d}=(I-A^\top)^{-1}c=\lambda$. C'est le retour, avec $A^\top$.
+3. On dérive $x=Ax+d$ : $(I-A)\,\mathrm dx=\mathrm dA\,x$, donc $\mathrm dM=c^\top(I-A)^{-1}\mathrm dA\,x=\lambda^\top\mathrm dA\,x$. D'où $\lambda_ix_j$. Le théorème disait $\delta_kh_j$ : ce que coûte ce qui sort, fois ce qui entre.
+4. Deux systèmes : l'aller $x$ et le retour $\lambda$. Par différences finies : 21.
+5. L'industrie utilisée par les services (20 milliards pour un centième), par l'industrie (18), puis par l'agriculture (11). L'industrie a le plus grand $\lambda$ : $0{,}605$ dinar d'importations par dinar de demande finale, directement ou non.
+6. L'industrie utilisée **par elle-même** : 55 milliards, loin devant. Baisser de 10 % un coefficient de $0{,}30$, c'est $0{,}03$ ; pour un coefficient de $0{,}10$, c'est $0{,}01$. Une dérivée se lit toujours « pour quel changement ? ».
+7. $10\,100$ dérivées et la valeur de départ, donc $10\,101$ systèmes contre 2 : environ 5 000 fois plus vite. $\lambda_i$ est le contenu total en importations du bien $i$. C'est un prix, au sens de Leontief, si les importations étaient le seul coût.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+noms <- c("agriculture", "energie", "industrie", "services")
+A <- matrix(c(0.15, 0.02, 0.18, 0.01,                  # une ligne : le bien utilise
+              0.06, 0.10, 0.12, 0.05,
+              0.12, 0.08, 0.30, 0.10,
+              0.08, 0.12, 0.10, 0.15), 4, byrow = TRUE, dimnames = list(noms, noms))
+d <- c(900, 300, 1500, 2300)                           # demande finale, milliards DA
+c_imp <- c(0.12, 0.03, 0.35, 0.06)                     # importations par unite produite
+M <- function(A, d) sum(c_imp * solve(diag(4) - A, d))
+x <- solve(diag(4) - A, d); lambda <- solve(diag(4) - t(A), c_imp)      # aller, retour
+print(round(rbind(production = x, lambda = 1000 * lambda), 0))
+cat("importations :", round(sum(c_imp * x)),
+    " et par les prix :", round(sum(lambda * d)), "\n")
+D <- outer(lambda, x); dimnames(D) <- dimnames(A)      # toutes les derivees, d'un coup
+E <- D; for (i in 1:4) for (j in 1:4) { B <- A; B[i, j] <- B[i, j] + 1e-6
+  E[i, j] <- (M(B, d) - M(A, d)) / 1e-6 }              # une par une
+cat("plus grande difference relative :", signif(max(abs(E / D - 1)), 1), "\n")
+classer <- function(T) { o <- order(-T)[1:4]
+  cat(sprintf("   %s dans %s : %.0f\n", noms[row(T)[o]], noms[col(T)[o]], T[o]), sep = "") }
+cat("hausse de 0,01 du coefficient (milliards)\n"); classer(0.01 * D)
+cat("baisse de 10 % du coefficient (milliards)\n"); classer(0.10 * A * D)
+#>            agriculture energie industrie services
+#> production        1769    1045      3048     3379
+#> lambda             249     113       605      151
+#> importations : 1513  et par les prix : 1513
+#> plus grande difference relative : 2e-06
+#> hausse de 0,01 du coefficient (milliards)
+#>    industrie dans services : 20
+#>    industrie dans industrie : 18
+#>    industrie dans agriculture : 11
+#>    agriculture dans services : 8
+#> baisse de 10 % du coefficient (milliards)
+#>    industrie dans industrie : 55
+#>    industrie dans services : 20
+#>    agriculture dans industrie : 14
+#>    industrie dans agriculture : 13
+```
