@@ -1,0 +1,880 @@
+# Différences de différences {#sec-differences}
+
+Vienne, 1846. Le grand hôpital a deux maternités. Dans la première, 11 femmes sur 100 meurent de la fièvre des accouchées. Dans la seconde, moins de 3. Les femmes le savent, et supplient de ne pas aller à la première. Le jeune médecin Ignaz Semmelweis cherche pourquoi.
+
+Il remarque ceci. Dans la première clinique, on forme des étudiants en médecine. Le matin, ils dissèquent des cadavres. Ensuite, ils examinent les femmes. Dans la seconde, on forme des sages-femmes, qui ne dissèquent pas. En mai 1847, il oblige les étudiants à se laver les mains au chlore [@semmelweis1861].
+
+::: {#fig-vienne6}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=68mm,xmin=1832.4,xmax=1849.8,ymin=0,ymax=18.4,xtick={1833,1837,1841,1845,1849},xticklabel style={/pgf/number format/1000 sep=},ytick={0,5,10,15},xlabel={année},ylabel={morts pour 100 accouchements}]
+\draw[encre,dashed,line width=.7pt](axis cs:1839.6,0)--(axis cs:1839.6,16.6);
+\draw[encre,dashed,line width=.7pt](axis cs:1847.4,0)--(axis cs:1847.4,16.6);
+\node[font=\small,anchor=south,align=center]at(axis cs:1839.6,16.5){étudiants à la première};
+\node[font=\small,anchor=south,align=center]at(axis cs:1847.4,16.5){chlore};
+\addplot[orangef,line width=1.6pt,mark=*,mark size=1.6pt]coordinates{(1833,5.27)(1834,7.72)(1835,5.56)(1836,7.47)(1837,9.08)(1838,3.05)(1839,5.43)(1840,9.24)(1841,7.81)(1842,15.76)(1843,8.95)(1844,8.24)(1845,6.90)(1846,11.45)(1847,5.04)(1848,1.27)(1849,2.67)};
+\addplot[bleu,line width=1.6pt,mark=*,mark size=1.6pt]coordinates{(1833,2.27)(1834,8.60)(1835,4.99)(1836,7.84)(1837,6.95)(1838,4.95)(1839,4.53)(1840,2.65)(1841,3.52)(1842,7.60)(1843,5.99)(1844,2.30)(1845,2.04)(1846,2.80)(1847,.97)(1848,1.30)(1849,2.58)};
+\node[font=\small,anchor=west]at(axis cs:1842.5,13.6){première clinique};
+\node[font=\small,anchor=north]at(axis cs:1845,1.75){seconde};
+\end{axis}
+\end{tikzpicture}
+```
+
+Mortalité dans les deux maternités de Vienne. Les courbes se mêlent, s'écartent quand on sépare les élèves, et se rejoignent quand on se lave les mains. Chiffres de Semmelweis.
+:::
+
+En 1848, la mortalité de la première clinique tombe à $1{,}3$ %. Le chlore l'a-t-il divisée par huit ? Pas si vite. Dans la seconde, où **rien** n'a changé, elle a baissé aussi, de $3{,}9$ à $1{,}3$ %. L'année était peut-être bonne. Il faut retirer de la baisse ce qui serait arrivé de toute façon. La seconde clinique le mesure.
+
+C'est la **différence de différences**. Elle ne demande pas que les deux groupes se ressemblent. Elle demande qu'ils auraient **évolué** de la même façon.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Deux différences}\\avant, après ; ici, là-bas};
+\node[b](s) at (0,0){\textbf{Parallèles ?}\\regarder avant};
+\node[b](r) at (5,0){\textbf{Quelle échelle ?}\\points ou pour cent};
+\node[b](m) at (5,-2.2){\textbf{Dates différentes}\\le piège de l'habitude};
+\node[b](p) at (0,-2.2){\textbf{Groupe par groupe}\\de bons témoins};
+\node[b](t) at (-5,-2.2){\textbf{La marge d'erreur}\\compter les groupes};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Comparer des évolutions, sans se tromper de témoin.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="deux courbes et une date"}
+**1847.** Semmelweis impose le lavage des mains dans une clinique sur deux [@semmelweis1861].
+
+**1855.** À Londres, John Snow compare des quartiers avant et après le changement de prise d'eau d'une compagnie [@snow1855].
+
+**1978.** Orley Ashenfelter découvre que les revenus des stagiaires baissent **juste avant** le stage [@ashenfelter1978].
+
+**1994.** David Card et Alan Krueger comparent les restaurants de deux États après une hausse du salaire minimum [@cardkrueger1994].
+
+**2004.** Marianne Bertrand, Esther Duflo et Sendhil Mullainathan inventent des lois au hasard, et les trouvent « significatives » près d'une fois sur deux [@bertrand2004].
+
+**2020–2021.** Plusieurs équipes montrent que la régression habituelle peut se tromper de **signe** quand les dates diffèrent [@chaisemartin2020 ; @goodmanbacon2021 ; @callaway2021].
+:::
+
+```{=latex}
+\begin{portrait}{celui que l'on n'a pas cru}{IS}{\textbf{Ignaz Semmelweis}\\1818--1865\\[3pt]Vienne, Pest}\tcblower
+```
+
+Né en Hongrie, Ignaz Semmelweis est nommé en 1846 à la première maternité de Vienne. Il élimine une à une les explications : la foule, le climat, la peur. En 1847, un ami médecin se coupe pendant une autopsie et meurt d'un mal qui ressemble à la fièvre des accouchées. Semmelweis comprend : les médecins portent la mort sur leurs mains.
+
+Le chlore réussit. Mais il accuse, et l'on n'aime pas être accusé. Beaucoup de confrères rejettent son idée. Son contrat n'est pas renouvelé en 1849. Il part pour Pest, où il obtient encore moins d'un mort pour cent. Il ne publie son livre que treize ans après sa découverte, avec ses tableaux année par année. Interné en 1865, il meurt deux semaines plus tard d'une blessure infectée. On lui donne raison après sa mort, quand Pasteur montre les microbes.
+
+**Dans ce chapitre.** Ses tableaux. Des chiffres justes ne suffisent pas toujours à convaincre.
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux différences {#sec-double6}
+
+Deux groupes, deux dates. À la date 1, personne n'est traité. À la date 2, le groupe $G=1$ l'est. On note $Y_t(0)$ le résultat à la date $t$ **sans** traitement.
+
+::: {#def-paralleles6}
+## Tendances parallèles
+
+$$\mathbb E\big(Y_2(0)-Y_1(0)\mid G=1\big)=\mathbb E\big(Y_2(0)-Y_1(0)\mid G=0\big).$$
+Sans traitement, les deux groupes auraient évolué, en moyenne, de la même quantité.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-dd6}
+## Différence de différences
+
+Sous les tendances parallèles, et si le traitement n'agit pas avant sa date,
+$$\mathrm{ATT}=\big[\mathbb E(Y_2\mid G=1)-\mathbb E(Y_1\mid G=1)\big]-\big[\mathbb E(Y_2\mid G=0)-\mathbb E(Y_1\mid G=0)\big],$$
+où $\mathrm{ATT}=\mathbb E(Y_2(1)-Y_2(0)\mid G=1)$ est l'effet sur les traités à la date 2.
+:::
+
+::: {.proof}
+Le premier crochet vaut $\mathbb E(Y_2(1)-Y_1(0)\mid G=1)=\mathrm{ATT}+\mathbb E(Y_2(0)-Y_1(0)\mid G=1)$ : on a ajouté et retranché $Y_2(0)$. Le second vaut $\mathbb E(Y_2(0)-Y_1(0)\mid G=0)$. Les deux évolutions sans traitement sont égales, et s'annulent.
+:::
+
+L'écart de **niveau** entre les groupes disparaît. Tout ce qui les distingue sans changer dans le temps, connu ou inconnu, est éliminé. C'est la force de la méthode.
+
+*À la main.* On regroupe les années : avant, de 1841 à 1846 ; après, 1848, première année complète de chlore.
+
+| | avant | après | différence |
+|:--|:-:|:-:|:-:|
+| première clinique | 1 989 sur 20 042 : 9,92 % | 45 sur 3 556 : 1,27 % | $-8{,}66$ |
+| seconde clinique | 691 sur 17 791 : 3,88 % | 43 sur 3 319 : 1,30 % | $-2{,}59$ |
+| différence | $6{,}04$ | $-0{,}03$ | $\mathbf{-6{,}07}$ |
+
+: {tbl-colwidths="[22,32,28,18]"}
+
+Selon ce calcul, le chlore a sauvé 6 femmes sur 100. On peut calculer par lignes ou par colonnes : le résultat est le même.
+
+Il y a mieux. Remontons plus loin. Jusqu'en 1839, étudiants et sages-femmes travaillaient dans les **deux** cliniques. Puis on les a séparés. C'est une seconde expérience, à l'envers de la première.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+v <- read.csv("donnees/vienne.csv")
+periode <- cut(v$annee, c(1832, 1839, 1840, 1846, 1847, 1848, 1849),
+               c("ensemble", "x", "separes", "y", "chlore", "z"))
+s <- rowsum(v[-1], periode)[c("ensemble", "separes", "chlore"), ]
+taux <- 100 * cbind(premiere = s$deces1 / s$naissances1, seconde = s$deces2 / s$naissances2)
+rownames(taux) <- rownames(s); round(cbind(taux, ecart = taux[, 1] - taux[, 2]), 2)
+variance <- taux * (100 - taux) / cbind(s$naissances1, s$naissances2)
+dd <- function(a, b) c(effet = (taux[b, 1] - taux[a, 1]) - (taux[b, 2] - taux[a, 2]),
+                       erreur = sqrt(sum(variance[c(a, b), ])))
+round(rbind(separation = dd("ensemble", "separes"), chlore = dd("separes", "chlore")), 2)
+e <- 100 * v$deces1 / v$naissances1 - 100 * v$deces2 / v$naissances2       # ecart annuel
+round(setNames(e, v$annee), 1)
+round(sapply(split(e, periode), sd)[c("ensemble", "separes")], 2)
+#>          premiere seconde ecart
+#> ensemble     6.14    6.13  0.00
+#> separes      9.92    3.88  6.04
+#> chlore       1.27    1.30 -0.03
+#>            effet erreur
+#> separation  6.04   0.38
+#> chlore     -6.07   0.37
+#> 1833 1834 1835 1836 1837 1838 1839 1840 1841 1842 1843 1844 1845 1846 1847 1848
+#>  3.0 -0.9  0.6 -0.4  2.1 -1.9  0.9  6.6  4.3  8.2  3.0  5.9  4.9  8.6  4.1  0.0
+#> 1849
+#>  0.1
+#> ensemble  separes
+#>     1.71     2.23
+```
+
+Quand tout le monde était mélangé, les deux cliniques avaient la **même** mortalité : $6{,}14$ et $6{,}13$ %. L'arrivée des seuls étudiants à la première ajoute $6{,}0$ points. Le chlore en retire $6{,}1$. L'effet est apparu, puis disparu, avec sa cause.
+
+Les erreurs affichées, autour de $0{,}4$, sont pourtant trop belles. Elles supposent que chaque femme est un tirage indépendant. Mais la fièvre vient par **épidémies** : regardez 1842. L'écart entre les cliniques varie de 2 points d'une année à l'autre, sans raison. La vraie marge se compte en années, et non en femmes. On y reviendra.
+
+## Étaient-elles parallèles ? {#sec-avant6}
+
+L'hypothèse parle de ce qui serait arrivé. On ne la vérifie pas. Mais on peut regarder si les groupes évoluaient ensemble **avant**.
+
+::: {#def-evenement6}
+## Étude d'événement
+
+On prend pour référence la dernière date avant le traitement. Pour chaque autre date $t$, on calcule la différence de différences entre $t$ et cette référence.
+
+- Avant : ces nombres devraient être proches de zéro. Ce sont des **placebos**.
+- Après : ils montrent comment l'effet grandit, ou s'efface.
+:::
+
+Trois pièges guettent.
+
+**Des placebos non significatifs ne prouvent rien.** Avec peu de données, on ne verrait pas une dérive assez forte pour fabriquer tout l'effet. On compare donc la **taille** des écarts d'avant à celle de l'effet.
+
+**Le creux d'Ashenfelter.** On entre en stage **parce que** l'on vient de perdre son emploi. Le revenu baisse juste avant, et remonterait sans stage. La référence est alors une mauvaise année, et l'effet paraît immense.
+
+**Le groupe qui change.** Si la clinique devenue sûre attire les cas simples, on ne compare plus les mêmes femmes.
+
+## Quelle échelle ? {#sec-echelle6}
+
+Les tendances peuvent être parallèles en points, ou en pourcentage. Rarement les deux.
+
+::: {#prp-echelle6}
+## Une seule échelle
+
+Quatre moyennes positives, sans traitement : $a_1,a_2$ pour un groupe et $b_1,b_2$ pour l'autre. Si $a_2-a_1=b_2-b_1$ et $\frac{a_2}{a_1}=\frac{b_2}{b_1}$, alors rien n'a bougé, ou les groupes partaient du même niveau.
+:::
+
+::: {.proof}
+Soit $r=\frac{a_2}{a_1}=\frac{b_2}{b_1}$. La première égalité s'écrit $a_1(r-1)=b_1(r-1)$. Donc $r=1$ ou $a_1=b_1$.
+:::
+
+*À la main.* À Vienne, la seconde clinique a baissé de $2{,}59$ points, mais aussi d'un facteur $\frac{1{,}30}{3{,}88}=0{,}33$. Si l'on croit aux **points**, la première serait tombée à $9{,}92-2{,}59=7{,}34$ %, et le chlore a retiré $6{,}1$ points. Si l'on croit aux **facteurs**, elle serait tombée à $9{,}92\times0{,}33=3{,}32$ %, et le chlore n'a retiré que $2{,}1$ points. L'effet est là dans les deux cas. Sa taille dépend d'un choix, que les données ne font pas à notre place.
+
+Quand les niveaux de départ sont très différents, il faut donc montrer les deux échelles, et défendre l'une.
+
+## Quand les dates diffèrent {#sec-dates6}
+
+Souvent, une loi arrive dans un État, puis dans un autre, puis dans dix autres. Pendant trente ans, on a fait la même régression : un effet par État, un effet par année, et une variable $D_{it}$ qui vaut 1 quand la loi est en vigueur. On lisait son coefficient. C'est la régression à **double effet fixe** (*Modèles mixtes et panels*, chapitre 2).
+
+*À la main.* Deux États, trois années, aucun hasard. Sans loi, rien ne bougerait. Le premier vote la loi à l'année 2 : elle ajoute 1, puis 3 l'année suivante. Le second la vote à l'année 3 : elle ajoute 1.
+
+| | année 1 | année 2 | année 3 |
+|:--|:-:|:-:|:-:|
+| premier État | 0 | **1** | **3** |
+| second État | 0 | 0 | **1** |
+
+Tous les effets sont positifs : 1, 3 et 1. Que dit la régression ? On retire de $D$ ses moyennes par ligne et par colonne :
+$$\ddot D=\begin{pmatrix}-\frac16&\frac13&-\frac16\\[2pt]\frac16&-\frac13&\frac16\end{pmatrix},\qquad\hat\beta=\frac{\sum\ddot D_{it}Y_{it}}{\sum\ddot D_{it}^2}=\frac{\frac13\times1-\frac16\times3+\frac16\times1}{\frac13}=0.$$
+
+**Zéro.** La régression annonce que la loi n'a aucun effet.
+
+::: {#prp-poids6}
+## Des poids négatifs
+
+Dans un panel équilibré, sous les tendances parallèles, le coefficient de la régression à double effet fixe est, en espérance, une moyenne pondérée des effets de chaque case traitée :
+$$\mathbb E(\hat\beta)=\sum_{(i,t)\,:\,D_{it}=1}w_{it}\,\tau_{it},\qquad w_{it}=\frac{\ddot D_{it}}{\sum\ddot D_{js}^2}.$$
+Les poids ont pour somme 1. Certains peuvent être **négatifs**.
+:::
+
+::: {.proof}
+$\hat\beta=\frac{\sum\ddot D_{it}Y_{it}}{\sum\ddot D_{it}^2}$ par Frisch et Waugh. On écrit $\mathbb E(Y_{it})=\alpha_i+\delta_t+D_{it}\tau_{it}$ : c'est l'hypothèse des tendances parallèles. $\ddot D$ a des sommes nulles par ligne et par colonne, donc $\alpha_i$ et $\delta_t$ disparaissent. Enfin, $\sum_{D_{it}=1}\ddot D_{it}=\sum\ddot D_{it}D_{it}=\sum\ddot D_{it}^2$.
+:::
+
+Dans l'exemple, les poids des trois cases sont 1, $-\frac12$ et $\frac12$. D'où vient le signe moins ? À l'année 3, le premier État sert de **témoin** au second, alors qu'il est déjà traité, et que son effet grandit encore. On retire donc de l'effet du second la croissance de l'effet du premier.
+
+Si l'effet est immédiat et constant, il n'y a pas de problème. S'il grandit avec le temps, comme presque toujours, la régression peut réduire l'effet, l'effacer, ou l'inverser.
+
+## Groupe par groupe {#sec-groupes6}
+
+Le remède est simple : ne jamais prendre pour témoin quelqu'un de déjà traité. On appelle $G=g$ la date du premier traitement, et $G=\infty$ ceux qui ne le sont jamais.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-gt6}
+## Effet par groupe et par date
+
+Soit $\mathrm{ATT}(g,t)=\mathbb E\big(Y_t(g)-Y_t(\infty)\mid G=g\big)$, pour $t\ge g$. Si, sans traitement, le groupe $g$ et les jamais traités avaient évolué de la même quantité entre $g-1$ et $t$, et si personne n'anticipe,
+$$\mathrm{ATT}(g,t)=\mathbb E(Y_t-Y_{g-1}\mid G=g)-\mathbb E(Y_t-Y_{g-1}\mid G=\infty).$$
+:::
+
+::: {.proof}
+C'est le [théorème @thm-dd6], avec les dates $g-1$ et $t$, et les seuls groupes $g$ et $\infty$. À la date $g-1$, personne des deux n'est traité.
+:::
+
+On obtient un tableau d'effets. On en fait ensuite la moyenne que l'on veut, avec des poids **choisis**, tous positifs : par exemple, selon la taille des groupes, ou selon le temps écoulé $t-g$. À défaut de jamais traités, on prend ceux qui ne le sont **pas encore** [@callaway2021].
+
+Vérifions par simulation. Trois groupes de 20 régions : traitées à la date 4, à la date 8, jamais.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(6)
+T, m = 12, 20
+g = np.repeat([4, 8, 99], m)                        # date de la loi ; 99 : jamais
+t = np.arange(1, T + 1)
+age = t - g[:, None]                                # annees depuis la loi
+D = (age >= 0).astype(float)
+
+def deux_moyennes(M):                               # retire lignes et colonnes
+    return M - M.mean(1, keepdims=True) - M.mean(0) + M.mean()
+def habituelle(Y, garder):
+    Dd = deux_moyennes(D[garder]); return (Dd * Y[garder]).sum() / (Dd ** 2).sum()
+def par_groupe(Y):
+    somme = poids = 0
+    for a in (4, 8):
+        for s in range(a, T + 1):
+            evol = Y[:, s - 1] - Y[:, a - 2]
+            somme += evol[g == a].mean() - evol[g == 99].mean(); poids += 1
+    return somme / poids                            # groupes de meme taille
+
+tous, sans_temoins = np.full(3 * m, True), g < 99
+print("effet                     vrai  habituelle  sans jamais traites  par groupe")
+for nom, effet in [("immediat et constant", 2 * D),
+                   ("grandit chaque annee", 0.5 * (age + 1) * D)]:
+    r = []
+    for _ in range(1000):
+        Y = rng.normal(0, 2, (3 * m, 1)) + 0.3 * t + rng.normal(0, 1, (3 * m, T)) + effet
+        r.append([habituelle(Y, tous), habituelle(Y, sans_temoins), par_groupe(Y)])
+    r = np.mean(r, 0)
+    print(f"{nom:22s} {effet[D == 1].mean():7.2f} {r[0]:10.2f} {r[1]:16.2f} {r[2]:14.2f}")
+#> effet                     vrai  habituelle  sans jamais traites  par groupe
+#> immediat et constant      2.00       2.00             2.00           2.01
+#> grandit chaque annee      2.14       1.27             0.00           2.14
+```
+
+Quand l'effet est constant, tout le monde a raison. Quand il grandit, la régression habituelle trouve $1{,}27$ au lieu de $2{,}14$. Et sans jamais traités, elle trouve **zéro**, comme dans l'exemple à la main. Le calcul par groupe donne la bonne moyenne.
+
+## Une loi, vingt et un États {#sec-lois6}
+
+Entre 2000 et 2010, 21 États américains ont élargi la légitime défense, à des dates différentes. Les partisans attendaient moins de crimes : le voleur hésiterait. Cheng Cheng et Mark Hoekstra trouvent le contraire : environ 8 % d'homicides **en plus** [@cheng2013]. Refaisons le calcul.
+
+Une question se pose avant tout : l'unité est-elle l'**État** ou l'**habitant** ? Compter chaque État une fois, c'est demander l'effet dans un État typique. Pondérer par la population, c'est demander l'effet pour un Américain typique.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/lois.csv")                      # loi : annee du vote, 0 si jamais
+d$D <- as.numeric(d$loi > 0 & d$annee >= d$loi); d$y <- log(d$homicides)
+Y <- tapply(d$y, list(d$etat, d$annee), sum)           # une ligne par Etat
+g <- tapply(d$loi, d$etat, min); pop <- tapply(d$population, d$etat, mean)
+habituelle <- function(p) coef(lm(y ~ D + factor(etat) + factor(annee), d,
+                                  weights = p[as.character(d$etat)]))[["D"]]
+effets <- function(i, p) {                             # i : Etats retenus ; p : poids
+  Y <- Y[i, ]; g <- g[i]; p <- p[i]; r <- NULL
+  for (a in setdiff(unique(g), 0)) for (t in 2000:2010) {
+    evol <- Y[, t - 1999] - Y[, a - 2000]; x <- g == a; z <- g == 0
+    r <- rbind(r, c(age = t - a, poids = sum(p[x]),
+                    effet = weighted.mean(evol[x], p[x]) - weighted.mean(evol[z], p[z])))
+  }
+  m <- function(k) weighted.mean(r[k, "effet"], r[k, "poids"])
+  c(ensemble = m(r[, "age"] >= 0),
+    sapply(setNames(-6:3, -6:3), function(a) m(r[, "age"] == a)))
+}
+un <- pop * 0 + 1; tout <- seq_along(g)
+round(c(habituelle_etats = habituelle(un), habituelle_habitants = habituelle(pop)), 3)
+estime <- cbind(etats = effets(tout, un), habitants = effets(tout, pop))
+set.seed(1)
+b <- replicate(400, effets(sample(tout, replace = TRUE), pop))   # des Etats entiers
+b2 <- replicate(400, effets(sample(tout, replace = TRUE), un)[1])
+round(cbind(estime, erreur = apply(b, 1, sd)), 3)
+c(erreur_etats = round(sd(b2), 3))
+#>     habituelle_etats habituelle_habitants
+#>                0.069                0.076
+#>           etats habitants erreur
+#> ensemble  0.019     0.079  0.050
+#> -6       -0.066     0.008  0.046
+#> -5       -0.105    -0.029  0.041
+#> -4       -0.040    -0.006  0.033
+#> -3       -0.039    -0.018  0.031
+#> -2       -0.097    -0.054  0.031
+#> -1        0.000     0.000  0.000
+#> 0         0.014     0.082  0.036
+#> 1         0.015     0.066  0.053
+#> 2         0.033     0.074  0.058
+#> 3         0.001     0.059  0.070
+#> erreur_etats
+#>        0.042
+```
+
+::: {#fig-evenement6}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=60mm,xmin=-6.6,xmax=3.6,ymin=-.17,ymax=.21,xtick={-6,-5,-4,-3,-2,-1,0,1,2,3},xticklabels={$-6$,$-5$,$-4$,$-3$,$-2$,$-1$,0,1,2,3},ytick={-.1,0,.1,.2},yticklabels={$-10$,0,10,20},xlabel={années depuis la loi},ylabel={homicides (\%, environ)}]
+\draw[encre,line width=.6pt](axis cs:-6.6,0)--(axis cs:3.6,0);
+\draw[encre,dashed,line width=.7pt](axis cs:-.5,-.17)--(axis cs:-.5,.21);
+\draw[bleu,line width=1.2pt](axis cs:-6,-0.084)--(axis cs:-6,0.100);\fill[bleu](axis cs:-6,0.008)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:-5,-0.111)--(axis cs:-5,0.053);\fill[bleu](axis cs:-5,-0.029)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:-4,-0.072)--(axis cs:-4,0.060);\fill[bleu](axis cs:-4,-0.006)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:-3,-0.080)--(axis cs:-3,0.044);\fill[bleu](axis cs:-3,-0.018)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:-2,-0.116)--(axis cs:-2,0.008);\fill[bleu](axis cs:-2,-0.054)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:-1,0.000)--(axis cs:-1,0.000);\fill[bleu](axis cs:-1,0.000)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:0,0.010)--(axis cs:0,0.154);\fill[bleu](axis cs:0,0.082)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:1,-0.040)--(axis cs:1,0.172);\fill[bleu](axis cs:1,0.066)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:2,-0.042)--(axis cs:2,0.190);\fill[bleu](axis cs:2,0.074)circle[radius=2.4pt];
+\draw[bleu,line width=1.2pt](axis cs:3,-0.081)--(axis cs:3,0.199);\fill[bleu](axis cs:3,0.059)circle[radius=2.4pt];
+\end{axis}
+\end{tikzpicture}
+```
+
+Étude d'événement, États pondérés par la population. L'année d'avant la loi sert de référence. Barres : deux erreurs types.
+:::
+
+Que lit-on ?
+
+- **Les habitants.** Le calcul par groupe donne $+7{,}9$ %, proche de l'article et de la régression habituelle ($+7{,}6$). Mais l'erreur est de 5 points quand on rééchantillonne des États entiers : l'intervalle contient zéro.
+- **Les États.** La régression habituelle donne encore $+6{,}9$ %. Le calcul par groupe tombe à $+1{,}9$. La réponse dépend de la méthode.
+- **Avant la loi.** Les placebos ne sont pas tranquilles. Deux ans avant, on trouve $-5$ % chez les habitants, et $-10$ % chez les États. L'année de référence était peut-être déjà mauvaise.
+
+Une chose est solide : rien, dans ces chiffres, ne montre la **baisse** attendue. Pour la hausse, les données la suggèrent plus qu'elles ne la prouvent. L'article ajoute des contrôles et d'autres vérifications que l'on n'a pas refaites ici.
+
+## Compter les groupes {#sec-marge6}
+
+La loi ne touche pas des personnes, mais des États. Et un État violent en 2005 l'est encore en 2006 : les observations d'un même groupe se ressemblent d'une année à l'autre. Bertrand, Duflo et Mullainathan ont tiré au sort des lois **imaginaires**, puis testé leur effet avec l'erreur type habituelle. Jusqu'à 45 % étaient « significatives » au seuil de 5 %.
+
+Trois remèdes.
+
+1. **Regrouper** les erreurs par État (*Modèles mixtes et panels*, chapitre 1). Il en faut beaucoup, au moins une quarantaine.
+2. **Réduire** chaque État à deux nombres, avant et après, puis comparer ces différences.
+3. **Refaire** l'expérience de Fisher : donner la loi à d'autres États, et voir si l'on trouve souvent aussi grand. Avec un seul groupe traité, c'est presque la seule voie. Le problème de fin de chapitre en donne un exemple cruel.
+
+Et à Vienne ? Il y a deux cliniques et dix-sept années. L'écart annuel variait avec un écart type de 2 points environ. Une chute de 6 points, restée deux ans, dépasse ce bruit. C'est moins éclatant que « 15 erreurs types », et plus vrai.
+
+::: {.attention titre="le témoin contaminé"}
+Le témoin doit rester **hors d'atteinte**. Si une taxe locale envoie les clients dans la commune voisine, la voisine gagne ce que l'autre perd : la différence compte la perte deux fois. Si une clinique apprend à se laver les mains en voyant l'autre, l'effet s'efface. La mortalité de la seconde clinique a baissé en 1847, elle aussi. Était-ce une bonne année, ou un bon exemple ?
+:::
+
+::: {.application titre="avant, après, ici, là-bas"}
+**En intelligence artificielle.** Un site change son moteur de recherche dans un pays d'abord. On compare avec un pays voisin. Quand aucun pays ne ressemble au premier, on fabrique un témoin : une **combinaison** de plusieurs pays, choisie pour suivre le premier avant le changement. C'est le contrôle synthétique, une régression avec des poids positifs de somme 1 [@abadie2010].
+
+**En économétrie.** L'écriture $Y_{it}=\alpha_i+\delta_t+\beta D_{it}+\varepsilon_{it}$ paraît anodine. Elle suppose un effet **unique**, et prend des témoins déjà traités. Montrez d'abord les courbes, puis les effets par groupe, et la régression en dernier.
+
+**En Algérie.** Quand une wilaya déléguée devient wilaya, son budget et ses administrations changent. On peut comparer l'évolution de ses communes à celle de communes semblables, restées sous leur wilaya d'origine. Les dates de promotion diffèrent : c'est le cas de la section [-@sec-groupes6]. Et l'on n'a sans doute pas promu au hasard : il faudra montrer les années d'avant.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Situation | Outil | Attention à |
+|:--|:--|:--|
+| deux groupes, deux dates | $(\bar Y_{12}-\bar Y_{11})-(\bar Y_{02}-\bar Y_{01})$ | l'échelle |
+| plusieurs dates avant | étude d'événement, placebos | leur taille, pas leur seule valeur $p$ |
+| une seule date de loi | double effet fixe | rien de spécial |
+| plusieurs dates de loi | $\mathrm{ATT}(g,t)$, puis moyenne | ne pas prendre de témoins traités |
+| peu de groupes | redonner la loi à d'autres | la vraie taille est le nombre de groupes |
+| un seul traité, pas de voisin | contrôle synthétique | l'ajustement d'avant |
+
+: {tbl-colwidths="[30,36,34]"}
+
+::: {.retenir titre="la courbe d'abord"}
+**1.** On compare des évolutions, pas des niveaux. **2.** Les tendances parallèles se plaident ; les placebos les rendent crédibles. **3.** En points ou en pour cent : choisir, et le dire. **4.** Un groupe déjà traité n'est pas un témoin. **5.** Compter les groupes, pas les lignes du fichier.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+::: {#exr-tram6}
+## Un tramway
+
+Avant l'ouverture d'un tramway, un magasin du quartier vend en moyenne 100 par jour ; dans un quartier témoin, 50. Un an après : 130 et 60.
+
+1. Calculer la différence de différences en unités.
+2. La calculer en logarithmes.
+3. Quel serait le chiffre du premier quartier sans tramway, dans chaque hypothèse ? Laquelle paraît la plus raisonnable ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $30-10=20$.
+2. $\ln1{,}3-\ln1{,}2=0{,}080$ : environ 8 %.
+3. 110 ou 120. Des magasins deux fois plus grands gagnent sans doute deux fois plus quand la ville s'enrichit : la seconde. L'effet n'est alors que de 10.
+
+Un simple changement d'échelle divise l'effet par deux.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#exr-placebo6}
+## Trois dates
+
+| | 2020 | 2021 | 2022 |
+|:--|:-:|:-:|:-:|
+| wilayas aidées (dès 2022) | 10 | 13 | 20 |
+| autres wilayas | 8 | 9 | 11 |
+
+1. Calculer l'effet, avec 2021 pour référence.
+2. Calculer le placebo de 2020 à 2021.
+3. Si l'écart continuait à s'ouvrir au même rythme, que resterait-il de l'effet ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $7-2=5$.
+2. $3-1=2$ : les wilayas aidées allaient déjà plus vite.
+3. $5-2=3$.
+
+Le programme a peut-être été donné à celles qui réussissaient déjà.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#exr-gt6}
+## Groupe par groupe
+
+| | date 1 | date 2 | date 3 |
+|:--|:-:|:-:|:-:|
+| loi à la date 2 | 5 | 8 | 11 |
+| loi à la date 3 | 4 | 5 | 9 |
+| jamais | 6 | 7 | 8 |
+
+1. Calculer $\mathrm{ATT}(2,2)$, $\mathrm{ATT}(2,3)$ et $\mathrm{ATT}(3,3)$.
+2. Calculer un placebo.
+3. Quelle comparaison faut-il refuser, et que donnerait-elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $3-1=2$ ; $6-2=4$ ; $4-1=3$.
+2. Groupe 3, de 1 à 2 : $1-1=0$.
+3. Le groupe 3 contre le groupe 2, entre 2 et 3 : $4-3=1$, au lieu de 3.
+
+L'effet du groupe 2 grandissait de 2 pendant qu'on le prenait pour témoin.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-triple6}
+## Trois différences
+
+Une région finance des crèches. Heures de travail par semaine, évolution en un an : femmes $+4$, hommes $+3$. Dans une région voisine, sans crèches : femmes $+1$, hommes $+2$.
+
+1. Calculer la double différence pour les femmes.
+2. Pourquoi regarder aussi les hommes ? Calculer la différence des doubles différences.
+3. Quelle hypothèse remplace les tendances parallèles ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4-1=3$.
+2. Si la région allait mieux pour tout le monde, les hommes en profitent aussi : $3-2=1$. Reste $3-1=2$.
+3. Sans crèches, l'**écart** entre femmes et hommes aurait évolué de la même façon dans les deux régions.
+
+Mais si les crèches aident aussi les pères, on retire une partie de l'effet.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regrouper6}
+## Une loi, dix États
+
+Cinq États votent une loi. Variation moyenne du chômage, avant et après : $-1{,}2$ ; $-0{,}4$ ; $-0{,}9$ ; $0{,}1$ ; $-0{,}6$. Les cinq autres : $0{,}2$ ; $-0{,}3$ ; $0{,}4$ ; $-0{,}1$ ; $0{,}3$.
+
+1. Calculer l'effet et son erreur, en prenant un nombre par État.
+2. Tester au seuil de 5 % (Student à 8 degrés de liberté : $2{,}31$).
+3. Le fichier contient 200 000 personnes. Pourquoi ne pas les utiliser une à une ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyennes $-0{,}6$ et $0{,}1$ : effet $-0{,}7$. Variances $0{,}245$ et $0{,}085$ ; erreur $\sqrt{\frac{0{,}245+0{,}085}5}=0{,}257$.
+2. $t=-2{,}7$ : l'effet est significatif.
+3. Les gens d'un même État subissent la même loi et la même crise. On n'a que dix évolutions.
+
+Moins de données apparentes, et un résultat que l'on peut croire.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+::: {#exr-creux6}
+## Le stage miracle
+
+Des chômeurs suivent un stage. Leur revenu était de 1 200 deux ans avant, 600 l'année d'avant, 1 100 après. Dans un groupe témoin : 1 200, 1 180 et 1 210. « Effet : $+470$. »
+
+1. D'où vient ce chiffre ?
+2. Que donne le calcul avec la première année pour référence ?
+3. Quelle conclusion est honnête ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(1\,100-600)-(1\,210-1\,180)=470$.
+2. $(1\,100-1\,200)-(1\,210-1\,200)=-110$.
+3. On ne sait pas : tout dépend de ce qu'aurait été la remontée sans stage. C'est le creux d'Ashenfelter.
+
+Quand la réponse change de signe avec l'année de référence, les tendances n'étaient pas parallèles.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prevaleur6}
+## « Le test ne rejette pas »
+
+Une étude teste les tendances avant la loi : placebo $0{,}8$, erreur $0{,}9$, $p=0{,}37$. « Les tendances sont donc parallèles. » Effet annoncé : $1{,}9$, erreur $0{,}9$.
+
+1. Donner l'intervalle du placebo.
+2. Une dérive de $0{,}8$ par période est-elle exclue ? Que resterait-il de l'effet ?
+3. Comment écrire la phrase autrement ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. De $-1{,}0$ à $2{,}6$.
+2. Non. Il resterait $1{,}1$, soit à peu près une erreur type.
+3. « Nous ne pouvons pas exclure une dérive du même ordre que l'effet. »
+
+Ne pas voir et voir qu'il n'y a rien sont deux choses différentes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-voisine6}
+## La taxe et la commune voisine
+
+Une commune taxe les boissons sucrées. Ses ventes baissent de 20 %. Celles de la commune voisine, prise pour témoin, montent de 10 %. Le maire annonce : $-30$ %.
+
+1. Que s'est-il sans doute passé ?
+2. Les deux communes vendaient autant. Quelle est la baisse totale ?
+3. Quel témoin choisir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une partie des clients achète à côté.
+2. $\frac{-20+10}2=-5$ % sur l'ensemble des deux.
+3. Une commune semblable, mais lointaine.
+
+Le bon voisin est souvent un mauvais témoin.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-serie6] | Variance | Pourquoi répéter les années aide peu |
+| [-@exr-condition6] | Contrôles | Parallèles à caractéristiques égales |
+| [-@exr-bornes6] | Sensibilité | De combien peut-on se tromper ? |
+| [-@exr-retard6] | Deux méthodes | Niveau passé ou évolution ? |
+| [-@exr-poids6] | Poids | Retrouver les poids négatifs |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-serie6}
+## Vingt ans de données
+
+Dans chaque groupe, l'erreur de l'année $t$ est $c+e_t$ **après** la loi, et $e_t$ avant : $c$ est un choc durable, de variance $\sigma_c^2$, propre au groupe ; les $e_t$ sont indépendantes, de variance $\sigma^2$. On a $m$ années avant et $m$ après.
+
+1. Calculer la variance de la différence avant-après d'un groupe.
+2. Que devient-elle quand $m$ grandit ?
+3. En déduire celle de la double différence avec un groupe de chaque sorte, et conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sigma_c^2+\frac{2\sigma^2}m$.
+2. Elle tend vers $\sigma_c^2$, et non vers zéro.
+3. $2\sigma_c^2+\frac{4\sigma^2}m$. Avec deux groupes, un choc local ne se distingue jamais de l'effet, même après un siècle.
+
+Il faut des groupes, pas des années.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-condition6}
+## Parallèles à âge égal
+
+Les régions traitées sont jeunes, et l'emploi des jeunes monte plus vite. Évolution sans loi : $+4$ chez les jeunes, $+1$ chez les vieux. Traités : 80 % de jeunes ; témoins : 30 %. La loi n'a aucun effet.
+
+1. Quelle double différence trouve-t-on ?
+2. Que donne-t-elle à âge égal ?
+3. Faut-il contrôler par l'âge moyen mesuré **après** la loi ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(0{,}8\times4+0{,}2\times1)-(0{,}3\times4+0{,}7\times1)=3{,}4-1{,}9=1{,}5$.
+2. 0 dans chaque âge.
+3. Non : la loi a pu attirer des jeunes. On utilise l'âge d'avant.
+
+On peut combiner cette idée avec le score du chapitre 4.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bornes6}
+## Et si elles ne l'étaient pas ?
+
+Effet estimé 5, erreur 1. Avant la loi, l'écart d'évolution entre deux dates n'a jamais dépassé 2.
+
+1. On admet que l'écart d'évolution après la loi ne dépasse pas $M\times2$. Donner l'intervalle à 95 % pour $M=0$, puis pour $M=1$.
+2. Pour quelle valeur de $M$ zéro entre-t-il dans l'intervalle ?
+3. Comment présenter ce résultat ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $5\pm1{,}96$ : de $3{,}0$ à $7{,}0$. Puis $5\pm(2+1{,}96)$ : de $1{,}0$ à $9{,}0$.
+2. $5-1{,}96=2M$ : $M=1{,}5$.
+3. « La conclusion tient tant que la dérive après la loi ne dépasse pas une fois et demie la pire dérive d'avant. »
+
+C'est déjà l'esprit du chapitre 8.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retard6}
+## Deux façons de comparer
+
+Traités : 60 avant, 90 après. Témoins : en moyenne 100 avant, 110 après. Chez les témoins, $Y_2=60+0{,}5\,Y_1$.
+
+1. Calculer la double différence.
+2. Calculer l'effet en comparant à des témoins de **même niveau** de départ.
+3. Quelle hypothèse fait chacune des deux méthodes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $30-10=20$.
+2. Un témoin parti de 60 finit à 90 : l'effet est 0.
+3. La première : même évolution, malgré des niveaux différents. La seconde : même avenir à passé égal. Ici, les faibles remontent tout seuls, et la première se trompe si la seconde a raison.
+
+Donner les deux encadre souvent la vérité.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids6}
+## Retrouver les poids
+
+Deux États, quatre années. Loi à l'année 2 dans le premier, à l'année 4 dans le second.
+
+1. Écrire $D$ et calculer $\ddot D$.
+2. Quelles cases traitées ont un poids négatif ?
+3. Montrer que les poids ont pour somme 1.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $D=\begin{pmatrix}0&1&1&1\\0&0&0&1\end{pmatrix}$. Moyennes par ligne $\frac34$ et $\frac14$, par année $0,\frac12,\frac12,1$, générale $\frac12$. Première ligne de $\ddot D$ : $-\frac14,\frac14,\frac14,-\frac14$ ; seconde : l'opposé.
+2. L'année 4 du premier État. $\sum\ddot D^2=8\times\frac1{16}=\frac12$ : poids $\frac12,\frac12,-\frac12$, et $\frac12$ pour le second État.
+3. $\frac12+\frac12-\frac12+\frac12=1$.
+
+Le poids négatif tombe sur l'effet le plus ancien, souvent le plus grand.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La méthode exige que les deux groupes aient le même niveau de départ.
+2. Des placebos nuls prouvent les tendances parallèles.
+3. Une cause cachée qui ne change pas dans le temps est éliminée.
+4. Des tendances parallèles en niveau le sont aussi en logarithme.
+5. Avec des dates différentes, la régression à double effet fixe peut donner un signe faux.
+6. Un groupe déjà traité est un bon témoin si son effet est constant.
+7. Avec 100 000 personnes dans deux régions, on a 100 000 observations indépendantes.
+8. Le creux d'Ashenfelter fait paraître l'effet trop grand.
+
+**Corrigé.** 1. Faux : la même évolution. 2. Faux : ils les rendent crédibles. 3. Vrai. 4. Faux, sauf niveaux égaux. 5. Vrai. 6. Vrai. 7. Faux : deux évolutions. 8. Vrai, quand la référence est l'année du creux et que l'effet cherché est positif.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une wilaya rend gratuits les transports scolaires en 2023. Taux d'abandon, en %. Wilaya : 9 en 2021, $8{,}5$ en 2022, 6 en 2023. Témoins : 7, $6{,}6$, 6.
+
+1. Calculer l'effet avec 2022 pour référence, et le placebo. (6 points)
+2. Refaire le calcul de l'effet en logarithmes. (6 points)
+3. Il y a une wilaya traitée et 12 témoins. Proposer une façon de juger si l'effet est dû au hasard. (8 points)
+
+**Corrigé.** 1. $(6-8{,}5)-(6-6{,}6)=-2{,}5+0{,}6=-1{,}9$ point. Placebo : $-0{,}5+0{,}4=-0{,}1$. 2. $\ln\frac6{8{,}5}-\ln\frac6{6{,}6}=-0{,}348+0{,}095=-0{,}25$ : environ 22 % d'abandons en moins. 3. Donner la gratuité, tour à tour, à chacune des 12 témoins, et calculer 12 faux effets. Si aucun n'est aussi grand, la probabilité est $\frac1{13}\approx8\,\%$ : c'est le mieux que l'on puisse faire.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que la différence de différences donne l'effet sur les traités, sous les tendances parallèles. (4 points)
+2. Montrer que le coefficient de la régression à double effet fixe est une moyenne des effets, dont les poids ont pour somme 1. (4 points)
+
+**Exercice 2 (6 points).** Trois groupes : loi à la date 2, loi à la date 3, jamais. Moyennes aux dates 1, 2, 3 : $(10,14,18)$, $(8,9,14)$, $(12,13,14)$.
+
+1. Calculer les trois $\mathrm{ATT}(g,t)$ et un placebo. (4 points)
+2. Donner l'effet moyen par ancienneté de la loi. (2 points)
+
+**Exercice 3 (6 points).** On veut l'effet d'une nouvelle route sur les prix agricoles.
+
+1. Choisir le groupe témoin, et dire ce qui le menace. (3 points)
+2. Dire quelles données d'avant montrer. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-dd6] et [proposition @prp-poids6].
+
+*Exercice 2.* 1. $\mathrm{ATT}(2,2)=4-1=3$ ; $\mathrm{ATT}(2,3)=8-2=6$ ; $\mathrm{ATT}(3,3)=5-1=4$. Placebo : $1-1=0$. 2. L'année de la loi : $\frac{3+4}2=3{,}5$ ; un an après : 6.
+
+*Exercice 3.* 1. Des marchés semblables, loin de la route ; les marchés proches peuvent perdre ou gagner des acheteurs. 2. Les prix de plusieurs saisons avant les travaux, et la date d'**annonce** : on a pu planter en prévision.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : dire oui ou non {.unnumbered}
+
+En juillet 2011, la Californie change sa question sur le don d'organes. Avant, on cochait une case pour s'inscrire. Désormais, il faut répondre oui **ou non**. On espérait plus de donneurs. Judd Kessler et Alvin Roth étudient les taux d'inscription de 27 États pendant six trimestres, trois avant et trois après [@kessler2014].
+
+1. Tracer ou lire les moyennes de la Californie et des autres États. Les évolutions d'avant se ressemblent-elles ?
+2. Calculer la double différence.
+3. Donner l'erreur type de la régression ordinaire à double effet fixe, puis de la version regroupée par État. L'effet paraît-il net ?
+4. Refaire le calcul en donnant le changement, tour à tour, à chacun des 26 autres États. Combien ont un effet plus grand en valeur absolue que la Californie ?
+5. En déduire une valeur $p$. Pourquoi l'erreur regroupée était-elle trompeuse ?
+6. L'article conclut que la mesure a réduit les inscriptions, et une expérience de laboratoire l'accompagne. Que penser de l'ensemble ?
+
+**Corrigé.**
+
+1. Californie : $26{,}7$, $27{,}3$, $27{,}4$ %, puis $26{,}4$, $26{,}1$, $26{,}4$. Autres : $44{,}4$, $44{,}2$, $44{,}9$, puis $46{,}0$, $45{,}6$, $46{,}1$. Avant, les évolutions sont proches : placebo $+0{,}3$ point.
+2. $-2{,}25$ points.
+3. $2{,}05$ et $0{,}59$. Selon l'une, l'effet est nul ; selon l'autre, il vaut près de quatre erreurs types.
+4. Quatre : le Michigan, le district de Columbia, le New Hampshire et la Caroline du Sud.
+5. La Californie est cinquième sur 27 : $p=\frac5{27}=0{,}19$. L'erreur regroupée estime le bruit de la Californie avec un **seul** État traité, dont les résidus sont forcés d'être petits. Elle ne voit pas que d'autres États bougent de 5 ou 10 points sans raison.
+6. Les seules données des États ne suffisent pas. L'expérience, où les participants sont tirés au sort, ne trouve pas de hausse non plus. Ensemble, elles permettent au moins de dire que la hausse espérée n'est pas venue.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/dons.csv")
+Y <- tapply(d$taux, list(d$etat, d$trimestre), mean); cal <- rownames(Y) == "California"
+round(100 * rbind(californie = Y[cal, ], autres = colMeans(Y[!cal, ])), 1)
+evol <- rowMeans(Y[, 4:6]) - rowMeans(Y[, 1:3])               # un nombre par Etat
+effet <- function(i) evol[[i]] - mean(evol[-i])
+round(100 * c(effet = effet(which(cal)),
+              placebo = (Y[cal, 3] - Y[cal, 1]) - mean(Y[!cal, 3] - Y[!cal, 1])), 2)
+d$D <- as.numeric(d$etat == "California" & d$trimestre >= 4)
+f <- lm(taux ~ D + factor(etat) + factor(trimestre), d)
+X <- model.matrix(f); B <- solve(crossprod(X)); M <- crossprod(rowsum(X * resid(f), d$etat))
+round(100 * c(ordinaire = coef(summary(f))["D", 2],
+              par_etat = sqrt((B %*% M %*% B)["D", "D"])), 2)
+tous <- sapply(seq_along(evol), effet); names(tous) <- names(evol)
+round(100 * tous[order(-abs(tous))][1:7], 1)
+c(rang = sum(abs(tous) >= abs(tous[cal])), p = round(mean(abs(tous) >= abs(tous[cal])), 2))
+#>               1    2    3    4    5    6
+#> californie 26.7 27.3 27.4 26.4 26.1 26.4
+#> autres     44.4 44.2 44.9 46.0 45.6 46.1
+#>   effet placebo
+#>   -2.25    0.29
+#> ordinaire  par_etat
+#>      2.05      0.59
+#>             Michigan District_of_Columbia        New_Hampshire
+#>                 12.5                  6.7                 -4.7
+#>       South_Carolina           California             Virginia
+#>                 -2.6                 -2.2                  2.1
+#>              Wyoming
+#>                 -1.9
+#> rang    p
+#> 5.00 0.19
+```
