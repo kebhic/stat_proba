@@ -1,0 +1,884 @@
+# Réseaux récurrents et LSTM {#sec-rnn7}
+
+Vous lisez un roman. À la page 200, un personnage revient. Vous le reconnaissez. Pourtant, vous n'avez pas relu les 199 premières pages. Vous avez gardé un **résumé** en tête, et vous l'avez corrigé à chaque page.
+
+Le réseau du chapitre 6 ne lit pas ainsi. Son filtre voit une fenêtre : les vingt derniers mots, et rien d'autre. Si le personnage est apparu avant, il n'existe pas.
+
+Un réseau **récurrent** garde un résumé. À chaque date, il lit une nouvelle valeur, il la mélange à sa mémoire, et il passe la mémoire à la date suivante.
+
+::: {#fig-deroule7}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},a/.style={draw=encre,line width=.7pt,fill=white,align=center,minimum width=17mm,minimum height=9mm,font=\small},x1/.style={circle,draw=bleu,line width=.7pt,minimum size=9mm,font=\small}]
+\foreach \i/\n in {0/1,1/2,2/3,3/4}{\node[a,fill=peche](h\n) at (3.3*\i,0){$h_{\n}$};\node[x1](x\n) at (3.3*\i,-1.7){$x_{\n}$};\draw[->,bleu,line width=.9pt](x\n)--(h\n);}
+\foreach \u/\v in {1/2,2/3,3/4}{\draw[->,line width=1.1pt]([yshift=1.2mm]h\u.east)--([yshift=1.2mm]h\v.west);\draw[<-,orange2,line width=1pt]([yshift=-1.8mm]h\u.east)--([yshift=-1.8mm]h\v.west);}
+\node[a](p) at (12.9,0){prévision};\draw[->,line width=1.1pt](h4)--(p);
+\node[font=\small]at(5,1){la mémoire avance};\node[font=\small,text=orange2]at(5,-.95){l'erreur remonte};
+\end{tikzpicture}
+```
+
+Un réseau récurrent, déroulé dans le temps. C'est un réseau profond, avec un étage par date, et les **mêmes** poids partout.
+:::
+
+L'économètre a déjà cette machine. Le lissage exponentiel garde un résumé, et le corrige à chaque date. Ce chapitre part de là. Puis il rencontre un problème : la mémoire **s'efface**. Et il présente la solution la plus célèbre, le LSTM. Enfin, il pose la question honnête : pour prévoir une série, est-ce mieux que nos vieilles méthodes ?
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Se souvenir}\\un résumé, corrigé};
+\node[b](s) at (0,0){\textbf{Remonter}\\le temps, à l'envers};
+\node[b](r) at (5,0){\textbf{Oublier}\\la pente s'éteint};
+\node[b](m) at (5,-2.2){\textbf{Protéger}\\le LSTM et ses portes};
+\node[b](p) at (0,-2.2){\textbf{Vérifier}\\une tâche difficile};
+\node[b](t) at (-5,-2.2){\textbf{Prévoir}\\contre les anciens};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du lissage exponentiel au LSTM, et retour.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="la longue histoire de la mémoire"}
+**1990.** Jeffrey Elman donne à un réseau une copie de son état précédent. Il lui fait lire des phrases, et le réseau découvre seul les noms et les verbes [@elman1990].
+
+**1994.** Yoshua Bengio, Patrice Simard et Paolo Frasconi expliquent pourquoi ces réseaux oublient : plus le passé est loin, plus sa pente est faible [@bengio1994].
+
+**1997.** Sepp Hochreiter et Jürgen Schmidhuber protègent la mémoire avec des portes : c'est le **LSTM** [@hochreiter1997].
+
+**2000.** On lui apprend aussi à oublier [@gers2000].
+
+**2014.** Une version plus légère, avec deux portes [@cho2014].
+
+**2017.** L'attention remplace la mémoire dans les modèles de langue [@vaswani2017].
+
+**2018.** Sur 1 045 séries mensuelles, les méthodes statistiques simples battent l'apprentissage automatique [@makridakis2018].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui lisait mot à mot}{JE}{\textbf{Jeffrey Elman}\\1948--2018\\[3pt]Californie, Harvard,\\San Diego}\tcblower
+```
+
+Avant sa thèse, il est programmeur, puis professeur dans un lycée bilingue, et militant. Il devient linguiste. À San Diego, dans les années 1980, il croise David Rumelhart et le petit groupe qui croit aux réseaux.
+
+Une question l'occupe. Une phrase arrive **mot après mot**. Comment un esprit y trouve-t-il une structure ? Il construit un réseau minuscule, qui garde une copie de son état précédent. Il lui demande seulement de deviner le mot suivant. Personne ne lui parle de grammaire. Le réseau range pourtant les noms d'un côté, les verbes de l'autre, et les êtres vivants à part [@aslin2019].
+
+Deviner le mot suivant : trente ans plus tard, les grands modèles de langue apprennent encore ainsi. Il aimait la photographie, et guidait les visiteurs dans une réserve naturelle au bord du Pacifique [@elmanobit].
+
+**Dans ce chapitre.** Son réseau, section [-@sec-memoire7].
+
+```{=latex}
+\end{portrait}
+```
+
+## Se souvenir {#sec-memoire7}
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-rnn7}
+## Réseau récurrent simple
+
+On lit $x_1,\dots,x_T$. La **mémoire** $h_t$ part de $h_0=0$, puis
+$$s_t=Wx_t+Uh_{t-1}+b,\qquad h_t=\varphi(s_t).$$
+La prévision est $v^\top h_T+c$. En général, $\varphi$ est la tangente hyperbolique, qui reste entre $-1$ et 1.
+:::
+
+$W$ dit ce que l'on retient du présent, et $U$, ce que l'on garde du passé. Les poids sont les mêmes à toutes les dates. Le réseau lit donc des suites de toute longueur.
+
+*À la main.* Une mémoire d'un seul nombre, $W=1$, $U=0{,}5$, $b=0$, sans courbe. On lit $1$, $0$, $0$, $0$. La mémoire vaut $1$, puis $0{,}5$, puis $0{,}25$, puis $0{,}125$. L'événement s'efface de moitié à chaque date.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-lissage7}
+## Deux vieilles connaissances
+
+Sans courbe et avec une seule mémoire, ce réseau contient :
+
+1. le **lissage exponentiel** $m_{t+1}=m_t+a(y_t-m_t)$, avec $W=a$ et $U=1-a$ ;
+2. la prévision d'un **ARMA(1,1)**, $y_t=\phi y_{t-1}+\varepsilon_t+\theta\varepsilon_{t-1}$, avec $W=\phi+\theta$ et $U=-\theta$.
+:::
+
+::: {.proof}
+*Point 1.* On développe : $m_{t+1}=ay_t+(1-a)m_t$.
+
+*Point 2.* La prévision est $m_{t+1}=\phi y_t+\theta\varepsilon_t$, et $\varepsilon_t=y_t-m_t$. Donc $m_{t+1}=(\phi+\theta)y_t-\theta m_t$.
+:::
+
+Un réseau récurrent est donc un modèle de séries temporelles, avec une courbe, et plusieurs mémoires qui se parlent.
+
+## Remonter le temps {#sec-remonter7}
+
+Déroulé, ce réseau est un réseau profond, avec un étage par date. La rétropropagation du chapitre 3 s'applique. Comme les poids sont partagés, on additionne les reproches de toutes les dates.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-temps7}
+## Rétropropagation dans le temps
+
+Soit $\ell$ une perte qui ne dépend que de $h_T$. On note $\mu_t=\frac{\partial\ell}{\partial h_t}$ et $\delta_t=\frac{\partial\ell}{\partial s_t}$. Alors
+$$\delta_t=\varphi'(s_t)\odot\mu_t,\qquad\mu_{t-1}=U^\top\delta_t,$$
+$$\frac{\partial\ell}{\partial U}=\sum_{t=1}^T\delta_t\,h_{t-1}^\top,\qquad\frac{\partial\ell}{\partial W}=\sum_{t=1}^T\delta_t\,x_t^\top,\qquad\frac{\partial\ell}{\partial b}=\sum_{t=1}^T\delta_t.$$
+:::
+
+::: {.proof}
+$h_t$ dépend de $s_t$ case par case : d'où $\delta_t$. La mémoire $h_{t-1}$ n'agit que par $s_t=Wx_t+Uh_{t-1}+b$ : d'où $\mu_{t-1}=U^\top\delta_t$. Enfin, $U$ agit à chaque date. Donnons-lui, un instant, une copie $U_t$ par date. Le théorème [-@thm-retro3] donne $\frac{\partial\ell}{\partial U_t}=\delta_th_{t-1}^\top$. Les copies sont égales, donc on additionne. De même pour $W$ et $b$.
+:::
+
+*À la main.* Sans courbe, $W=1$, $U=0{,}5$, et l'on lit $x=(1,1,1)$. **Aller :** $h=(1\,;1{,}5\,;1{,}75)$. On voulait 1 : $\ell=\frac12\times0{,}75^2=0{,}28$. **Retour :** $\delta_3=0{,}75$, $\delta_2=0{,}375$, $\delta_1=0{,}1875$. Pente de $U$ : $0{,}75\times1{,}5+0{,}375\times1+0=1{,}5$.
+
+**Vérifions.** $h_3=1+U+U^2$, de dérivée $1+2U=2$. Et $0{,}75\times2=1{,}5$.
+
+## Oublier {#sec-oublier7}
+
+Regardez les $\delta$ : $0{,}75$, $0{,}375$, $0{,}1875$. Chaque date en arrière coûte la moitié. Le passé lointain ne reçoit presque aucun reproche. Il n'apprend rien.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-oubli7}
+## La pente s'efface, ou explose
+
+Soit $a$ le plus grand $|\varphi'|$, et $\lVert U\rVert$ le plus grand étirement de $U$. Alors
+$$\Big\lVert\frac{\partial h_T}{\partial h_t}\Big\rVert\le\big(a\lVert U\rVert\big)^{T-t}.$$
+Sans courbe et avec une seule mémoire, il y a égalité : $\frac{\partial h_T}{\partial h_t}=U^{T-t}$.
+:::
+
+::: {.proof}
+$\frac{\partial h_{k+1}}{\partial h_k}=\operatorname{diag}(\varphi'(s_{k+1}))\,U$, d'étirement au plus $a\lVert U\rVert$. On multiplie les $T-t$ matrices.
+:::
+
+Au bout de 40 dates : $0{,}5^{40}\approx10^{-12}$ ; $0{,}9^{40}=0{,}015$ ; $1{,}1^{40}=45$. L'économètre retrouve l'AR(1). Au-dessous de 1, un choc s'oublie. Au-dessus, tout explose. Pour garder longtemps, il faudrait être **juste** à 1 : une racine unitaire.
+
+Contre l'explosion, il existe une réponse simple : si la pente est trop longue, on la **coupe** à une longueur fixée, en gardant sa direction. Contre l'effacement, il faut changer le réseau.
+
+## Protéger {#sec-lstm7}
+
+L'idée de 1997 tient en un signe : **plus**. Au lieu de réécrire la mémoire à chaque date, on lui **ajoute** quelque chose. Et des **portes**, des nombres entre 0 et 1, décident quoi garder, quoi écrire, quoi montrer.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#def-lstm7}
+## LSTM
+
+À chaque date, à partir de $x_t$ et de $h_{t-1}$, on calcule trois portes et une proposition :
+$$f_t=\sigma(\cdot),\qquad i_t=\sigma(\cdot),\qquad o_t=\sigma(\cdot),\qquad g_t=\tanh(\cdot),$$
+où chaque point est une combinaison $W_\bullet x_t+U_\bullet h_{t-1}+b_\bullet$, avec ses propres poids. Puis
+$$c_t=f_t\odot c_{t-1}+i_t\odot g_t,\qquad h_t=o_t\odot\tanh(c_t).$$
+:::
+
+$c_t$ est la mémoire longue. $f_t$ est la porte de l'**oubli** : 1, je garde tout ; 0, j'efface. $i_t$ est la porte de l'**écriture**, et $o_t$ celle de la **lecture**.
+
+Avec $i_t=1-f_t$, c'est un lissage exponentiel dont le poids **change à chaque date**, selon ce qu'on lit. Après une crise, on peut vouloir oublier plus vite. Le LSTM l'apprend, s'il le faut.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-route7}
+## La route directe
+
+Si les portes et les propositions ne dépendaient pas de la mémoire, on aurait, case par case,
+$$c_T=\Big(\prod_{k=1}^Tf_k\Big)c_0+\sum_{t=1}^T\Big(\prod_{k=t+1}^Tf_k\Big)\,i_t\,g_t,\qquad\frac{\partial c_T}{\partial c_t}=\prod_{k=t+1}^Tf_k.$$
+:::
+
+::: {.proof}
+On remplace $c_{T-1}$ par sa valeur, puis $c_{T-2}$, et ainsi de suite.
+:::
+
+En réalité, les portes dépendent de $h_{t-1}$, donc de la mémoire. D'autres chemins s'ajoutent. Mais la route directe est toujours là, et elle ne contient **ni courbe, ni matrice** : seulement des $f$. Si le réseau règle ses portes à $0{,}98$, il reste $0{,}98^{40}=0{,}45$ après 40 dates, au lieu de $10^{-12}$. Surtout, c'est lui qui **choisit**. La durée de la mémoire est apprise.
+
+::: {#fig-vie7}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[width=14cm,height=6cm,ymode=log,xmin=0,xmax=40,ymin=1e-5,ymax=4,xlabel={nombre de dates en arrière},ylabel={taille de l'erreur},tick label style={font=\footnotesize},label style={font=\small},axis lines=left,legend style={font=\small,draw=none,fill=none,at={(.5,1.02)},anchor=south,legend columns=2}]
+\addplot[bleu,line width=1.2pt]coordinates{(0,1) (1,1.10079) (2,1.11979) (3,1.13243) (4,1.13923) (5,1.14187) (6,1.14239) (7,1.14511) (8,1.14188) (9,1.13813) (10,1.13477) (11,1.12991) (12,1.12418) (13,1.12058) (14,1.11588) (15,1.10793) (16,1.0996) (17,1.09533) (18,1.08665) (19,1.07747) (20,1.06817) (21,1.05525) (22,1.04431) (23,1.03132) (24,1.02027) (25,1.00712) (26,0.99134) (27,0.974382) (28,0.958288) (29,0.942457) (30,0.92282) (31,0.901157) (32,0.880393) (33,0.857997) (34,0.832212) (35,0.808979) (36,0.782479) (37,0.750589) (38,0.714402) (39,0.675467)};\addlegendentry{LSTM, dans $c$}
+\addplot[orange2,line width=1.2pt]coordinates{(0,1) (1,0.618219) (2,0.434109) (3,0.300971) (4,0.26844) (5,0.199636) (6,0.11751) (7,0.0914662) (8,0.0644203) (9,0.0668213) (10,0.0484294) (11,0.0292235) (12,0.0230123) (13,0.0160442) (14,0.016098) (15,0.0117449) (16,0.006889) (17,0.00547484) (18,0.0038703) (19,0.00385522) (20,0.00274898) (21,0.00163919) (22,0.00133911) (23,0.000974861) (24,0.000982573) (25,0.000762039) (26,0.000442416) (27,0.000324737) (28,0.000236706) (29,0.000224983) (30,0.000161684) (31,9.45332e-05) (32,7.11436e-05) (33,6.0835e-05) (34,4.64546e-05) (35,3.87915e-05) (36,2.50925e-05) (37,2.39662e-05) (38,3.35662e-05) (39,6.46115e-05)};\addlegendentry{récurrent simple, dans $h$}
+\end{axis}\end{tikzpicture}
+```
+
+Deux réseaux, après l'apprentissage de la tâche ci-dessous, avec 40 dates. La taille moyenne de l'erreur qui remonte, comparée à la dernière date. Pour le réseau simple, il en reste moins d'un dix-millième.
+:::
+
+**Le prix.** Quatre jeux de poids au lieu d'un. Avec $d$ entrées et $m$ mémoires, $4m(d+m+1)$ poids, plus la sortie.
+
+## Vérifier {#sec-verifier7}
+
+Voici les deux réseaux, livrés sous le nom `recurrent.py`. Le retour du LSTM suit deux routes : `dc`, la mémoire longue, et `dh`, ce qui passe par les portes. Il a été vérifié contre les différences finies, comme au chapitre 3.
+
+```python
+"""Un reseau recurrent simple et un LSTM, avec NumPy et Adam (chapitre 7)."""
+import numpy as np
+sig = lambda s: 1 / (1 + np.exp(-s))
+
+def aller(P, X, lstm):
+    """X : (cas, dates, variables). Rend la prevision et le carnet de route."""
+    W, w = P; n, T, d = X.shape; m = len(w) - 1; h = np.zeros((n, m)); c, carnet = h, []
+    for t in range(T):
+        Z = np.concatenate([X[:, t], h, np.ones((n, 1))], 1); S = Z @ W.T
+        if lstm:                                      # oublier, ecrire, montrer, proposer
+            f, i, o = [sig(S[:, k * m:(k + 1) * m]) for k in range(3)]
+            g = np.tanh(S[:, 3 * m:]); avant = c; c = f * c + i * g; h = o * np.tanh(c)
+            carnet.append((Z, f, i, o, g, avant, c))
+        else: h = np.tanh(S); carnet.append((Z, h))
+    return h @ w[:-1] + w[-1], h, carnet
+
+def pente(P, X, Y, lstm, classe):
+    """Le retour a travers le temps. Y : 0 ou 1 si classe, sinon un nombre."""
+    W, w = P; m = len(w) - 1; d = X.shape[2]; s, h, carnet = aller(P, X, lstm)
+    D = ((sig(s) if classe else s) - Y) / len(Y)
+    gw = np.append(h.T @ D, D.sum()); dh = D[:, None] * w[:-1]; dc = 0; gW = 0 * W
+    for pas in reversed(carnet):
+        if lstm:
+            Z, f, i, o, g, avant, c = pas; th = np.tanh(c)
+            dc = dc + dh * o * (1 - th**2)            # l'erreur de la memoire
+            dS = np.concatenate([dc * avant * f * (1 - f), dc * g * i * (1 - i),
+                                 dh * th * o * (1 - o), dc * i * (1 - g**2)], 1)
+            dc = dc * f                               # la route directe vers hier
+        else: Z, h = pas; dS = dh * (1 - h**2)
+        gW += dS.T @ Z; dh = (dS @ W)[:, d:d + m]
+    return [gW, gw]
+
+def apprendre(X, Y, m, rng, lstm=True, classe=False, epoques=20, pas=0.003, paquet=50,
+              suivre=None):
+    d = X.shape[2]; k = 4 * m if lstm else m
+    W = rng.normal(size=(k, d + m + 1)) / np.sqrt(d + m); W[:, -1] = 0
+    if lstm: W[:m, -1] = 1                         # au depart, on garde 73 % de la memoire
+    P = [W, np.zeros(m + 1)]; M = [0 * p for p in P]; V = [0 * p for p in P]; t = 0
+    for _ in range(epoques):
+        for i in np.array_split(rng.permutation(len(X)), max(1, len(X) // paquet)):
+            G = pente(P, X[i], Y[i], lstm, classe); t += 1
+            taille = np.sqrt(sum((g**2).sum() for g in G)); frein = min(1, 1 / taille)
+            for p, g, a, b in zip(P, G, M, V):        # une pente trop grande est coupee
+                g = g * frein; a *= 0.9; a += 0.1 * g; b *= 0.999; b += 0.001 * g**2
+                p -= pas * a / (1 - 0.9**t) / (np.sqrt(b / (1 - 0.999**t)) + 1e-8)
+        if suivre: suivre(P)
+    return P
+```
+
+```{=latex}
+\medskip
+```
+
+**La tâche.** Elle est fabriquée pour être difficile, dans l'esprit de l'article de 1997. Le réseau lit $T$ nombres au hasard entre 0 et 1. Deux d'entre eux sont **marqués**, le premier dans la première moitié, le second dans la seconde. À la fin, il doit donner leur **somme**. Il faut donc remarquer un nombre, le garder longtemps, ignorer les autres, puis ajouter.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+from recurrent import aller, apprendre
+
+def jeu(n, T, r):                       # additionner deux nombres marques parmi T
+    X = np.zeros((n, T, 2)); X[:, :, 0] = r.random((n, T)); k = np.arange(n)
+    a, b = r.integers(0, T // 2, n), r.integers(T // 2, T, n)
+    X[k, a, 1] = X[k, b, 1] = 1
+    return X, X[k, a, 0] + X[k, b, 0]
+
+print("erreur type sur 1 000 suites nouvelles ; ne rien apprendre donne 0.41")
+for T in (10, 20, 40, 80):
+    for nom, lstm in (("simple", False), ("LSTM", True)):
+        e = []
+        for graine in range(3):
+            r = np.random.default_rng(graine)
+            X, Y = jeu(3000, T, r); A, B = jeu(1000, T, r)
+            P = apprendre(X, Y, 16, r, lstm=lstm, epoques=25, pas=0.01)
+            e.append(np.sqrt(np.mean((aller(P, A, lstm)[0] - B)**2)))
+        print(f"{T:3d} dates, {nom:6s}", *[f"{v:.2f}" for v in e])
+#> erreur type sur 1 000 suites nouvelles ; ne rien apprendre donne 0.41
+#>  10 dates, simple 0.08 0.04 0.05
+#>  10 dates, LSTM   0.02 0.02 0.02
+#>  20 dates, simple 0.10 0.08 0.27
+#>  20 dates, LSTM   0.04 0.03 0.03
+#>  40 dates, simple 0.42 0.41 0.39
+#>  40 dates, LSTM   0.02 0.03 0.04
+#>  80 dates, simple 0.40 0.42 0.43
+#>  80 dates, LSTM   0.03 0.42 0.42
+```
+
+**À 10 et 20 dates**, les deux réseaux apprennent. Le LSTM fait deux à trois fois mieux, et le réseau simple a déjà un accident.
+
+**À 40 dates**, le réseau simple abandonne : $0{,}41$, c'est l'erreur de celui qui répond toujours la même chose. Le LSTM réussit, à $0{,}03$ près. La figure précédente montre pourquoi : chez l'un, l'erreur s'éteint en remontant ; chez l'autre, elle arrive presque intacte.
+
+**À 80 dates**, le LSTM n'y arrive plus qu'**une fois sur trois**. Une porte d'oubli à 73 %, au départ, s'use vite. Avec plus de temps, ou un meilleur départ, on irait plus loin. Une mémoire protégée n'est pas une mémoire infinie.
+
+## Prévoir {#sec-prevoir7}
+
+Passons à de vraies données. On ne peut guère prévoir si la Bourse montera demain : le problème du chapitre 1 l'a montré. Mais on peut prévoir **de combien** elle bougera. Les jours agités se suivent.
+
+On prend le Dow Jones, de 1980 à 2012. On prévoit la taille $|r_t|$ de la variation du lendemain, à partir des 22 derniers jours. Cinq concurrents : la moyenne du passé ; le lissage exponentiel, un seul réglage ; la régression **HAR**, sur le dernier jour, la dernière semaine et le dernier mois [@corsi2009] ; le réseau simple et le LSTM, avec 16 mémoires chacun. On apprend sur les 6 000 premiers jours, et l'on juge sur les 2 587 suivants, crise de 2008 comprise.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```python
+import numpy as np
+from recurrent import aller, apprendre
+indice = np.loadtxt("donnees/dowjones.csv", delimiter=",", skiprows=1)[:, 1]
+v = np.abs(100 * np.diff(np.log(indice)))              # la taille de la variation, en %
+F = np.lib.stride_tricks.sliding_window_view(v, 22)[:-1]; y = v[22:]   # un mois de passe
+a, val, passe, futur = slice(0, 5000), slice(5000, 6000), slice(0, 6000), slice(6000, None)
+erreur = lambda p, s=futur: np.sqrt(np.mean((y[s] - p[s])**2))
+print("jours de test :", len(y[futur]))
+print(f"moyenne du passe      {erreur(0 * y + y[passe].mean()):.3f}")
+def lissage(q): k = q**np.arange(22)[::-1]; return F @ k / k.sum()
+q = min(np.arange(0.80, 0.99, 0.01), key=lambda q: erreur(lissage(q), passe))
+print(f"lissage, {q:.2f}         {erreur(lissage(q)):.3f}")
+H = np.c_[np.ones(len(y)), F[:, -1], F[:, -5:].mean(1), F.mean(1)]  # jour, semaine, mois
+har = H @ np.linalg.lstsq(H[passe], y[passe], rcond=None)[0]
+print(f"HAR                   {erreur(har):.3f}")
+
+m, e = v[:5000].mean(), v[:5000].std(); X = ((F - m) / e)[:, :, None]; Y = (y - m) / e
+for nom, lstm in (("recurrent simple", False), ("LSTM", True)):
+    seuls, p = [], 0
+    for graine in range(3):
+        suivi = []                                     # arret precoce, sur 1 000 jours
+        def suivre(P): suivi.append((erreur(aller(P, X, lstm)[0] * e + m, val),
+                                     [w.copy() for w in P]))
+        apprendre(X[a], Y[a], 16, np.random.default_rng(graine), lstm, epoques=15,
+                  suivre=suivre)
+        s = aller(min(suivi, key=lambda s: s[0])[1], X, lstm)[0] * e + m
+        seuls.append(erreur(s)); p = p + s / 3
+    print(f"{nom:16s}      {erreur(p):.3f}   (seuls :", *[f"{s:.3f}" for s in seuls], ")")
+#> jours de test : 2587
+#> moyenne du passe      0.908
+#> lissage, 0.92         0.777
+#> HAR                   0.782
+#> recurrent simple      0.807   (seuls : 0.807 0.819 0.799 )
+#> LSTM                  0.795   (seuls : 0.799 0.795 0.793 )
+```
+
+**Prévoir est possible.** Toutes les méthodes battent la moyenne, $0{,}908$, de 11 à 14 %. L'agitation d'hier annonce celle de demain.
+
+**Le gagnant a un seul réglage.** Le lissage exponentiel obtient $0{,}777$, devant HAR, $0{,}782$. Le LSTM, avec plus de mille poids, fait $0{,}795$, et le réseau simple $0{,}807$. Le LSTM est donc bien le meilleur des deux réseaux. Mais les deux perdent.
+
+**Pourquoi ?** La vraie mémoire de cette série ressemble à un lissage. Les réseaux doivent la redécouvrir, avec 5 000 jours très bruités, et ils ajoutent leur propre erreur. L'écart est petit, 2 %, et l'on n'a pas tout essayé : ni d'autres tailles, ni d'autres entrées. Mais la charge de la preuve est du côté du modèle compliqué.
+
+::: {.attention titre="cinq façons de se tromper avec une série"}
+**1.** Réduire la série avec la moyenne de **tout** le fichier : c'est lire l'avenir. **2.** Tirer les fenêtres au hasard entre apprentissage et test : deux fenêtres voisines sont presque des jumelles. **3.** Prévoir un **niveau** de prix, et montrer un beau graphique : recopier la veille ferait aussi bien. **4.** Oublier de comparer à une méthode simple. **5.** Essayer vingt réseaux, et montrer le meilleur sur le test.
+:::
+
+::: {.application titre="qui a besoin de mémoire ?"}
+**En intelligence artificielle.** Pendant vingt ans, le LSTM a servi à reconnaître la parole et à traduire. Dans les modèles de langue, l'**attention** l'a remplacé : au lieu de tout résumer, elle garde toutes les pages, et va relire la bonne. Des modèles récents reviennent pourtant à une mémoire qui se met à jour, car relire tout coûte cher.
+
+**En économétrie.** Sur 1 045 séries mensuelles, les méthodes statistiques ont battu les réseaux, avec beaucoup moins de calcul [@makridakis2018]. Une série courte n'a pas assez à dire. Les réseaux redeviennent utiles avec **beaucoup** de séries semblables, apprises ensemble : les ventes de milliers de produits, la consommation électrique de milliers de foyers.
+
+**En Algérie.** Une série annuelle de PIB, un prix mensuel du Sahara Blend, une inflation mensuelle : quelques dizaines ou centaines de points. Un LSTM de 16 mémoires a plus de 1 000 poids. Commencez par un ARIMA. La consommation d'électricité heure par heure, dans chaque wilaya, serait un bien meilleur terrain.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| une série courte | lissage, ARIMA | un ou deux réglages |
+| volatilité d'un indice | lissage, HAR, GARCH | difficiles à battre |
+| passé utile, mais proche | filtre causal ou réseau simple | dix à vingt dates |
+| passé lointain | LSTM, ou deux portes | la mémoire s'ajoute |
+| très longues suites, texte | attention | on relit au lieu de résumer |
+| pente qui explose | la couper | on garde la direction |
+| milliers de séries semblables | un seul réseau pour toutes | c'est là qu'il gagne |
+
+: {tbl-colwidths="[33,34,33]"}
+
+::: {.retenir titre="garder, écrire, oublier"}
+**1.** Un réseau récurrent garde un résumé, avec les mêmes poids à chaque date. **2.** Le lissage exponentiel en est le plus petit exemple. **3.** On l'apprend en remontant le temps, et l'on additionne les reproches. **4.** Cette remontée multiplie : la pente s'éteint, ou explose. **5.** Le LSTM **ajoute** au lieu de réécrire, et ses portes choisissent la durée de la mémoire. **6.** Il réussit des tâches que le réseau simple abandonne. **7.** Sur une série économique seule, une méthode simple fait souvent mieux. On compare toujours.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-derouler7}
+## Dérouler
+
+Une mémoire sans courbe, $W=1$, $U=0{,}5$, $b=0$. On lit $(2,0,4)$.
+
+1. Calculer les trois mémoires.
+2. Écrire $h_3$ en fonction des trois entrées.
+3. Quel poids aurait une entrée lue dix dates plus tôt ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2$ ; $1$ ; $4{,}5$.
+2. $h_3=x_3+0{,}5\,x_2+0{,}25\,x_1$.
+3. $0{,}5^{10}\approx0{,}001$.
+
+Une mémoire linéaire est un filtre, infini mais qui s'efface.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retour7}
+## Remonter
+
+Même réseau, $x=(1,2,0)$, et $\ell=\frac12h_3^2$.
+
+1. Faire l'aller.
+2. Calculer les trois $\delta$, puis la pente de $U$.
+3. Vérifier avec la formule de $h_3$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1$ ; $2{,}5$ ; $1{,}25$.
+2. $\delta_3=1{,}25$ ; $\delta_2=0{,}625$ ; $\delta_1=0{,}3125$. Pente : $1{,}25\times2{,}5+0{,}625\times1=3{,}75$.
+3. $h_3=2U+U^2$, de dérivée $2+2U=3$. Et $1{,}25\times3=3{,}75$.
+
+Le produit $\delta_1h_0$ est nul : la mémoire de départ est vide.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-demi7}
+## La demi-vie d'un souvenir
+
+Une mémoire multiplie son contenu par $f$ à chaque date.
+
+1. Calculer la demi-vie pour $f=0{,}9$ et $f=0{,}99$.
+2. Quel $f$ donne une demi-vie de 250 jours ?
+3. Quel score $s$ faut-il, si $f=\sigma(s)$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\ln0{,}5}{\ln0{,}9}=6{,}6$ dates, et 69.
+2. $0{,}5^{1/250}=0{,}9972$.
+3. $\ln\frac{0{,}9972}{0{,}0028}=5{,}9$.
+
+Avec un biais de 0, la porte est à $0{,}5$ : le réseau commence amnésique. On part donc d'un biais positif.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cellule7}
+## Une cellule à la main
+
+Une seule mémoire : $c_{t-1}=2$, $f=0{,}5$, $i=1$, $g=0{,}8$, $o=0{,}5$.
+
+1. Calculer $c_t$ et $h_t$.
+2. Que se passe-t-il avec $f=1$ et $i=0$ ?
+3. Et avec $f=0$ et $i=1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $c_t=1+0{,}8=1{,}8$ ; $h_t=0{,}5\times\tanh(1{,}8)=0{,}5\times0{,}947=0{,}47$.
+2. $c_t=2$ : rien ne change. Le souvenir est protégé.
+3. $c_t=0{,}8$ : on repart à neuf.
+
+Un tiroir : le fermer, y ajouter, le vider.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids7}
+## Compter les poids
+
+$d=5$ entrées et $m=32$ mémoires.
+
+1. Combien de poids pour un réseau simple, sans la sortie ?
+2. Et pour un LSTM ?
+3. Et pour un modèle à deux portes, qui a trois jeux de poids ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $32\times(5+32+1)=1\,216$.
+2. $4\,864$.
+3. $3\,648$.
+
+Ce nombre ne dépend pas de la longueur des suites. Le temps de calcul, si.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-saut7}
+## La perte saute
+
+La perte d'un réseau récurrent baisse régulièrement, puis passe soudain de $0{,}2$ à 50.
+
+1. Que s'est-il sans doute passé ?
+2. Quel remède ?
+3. Le remède change-t-il la direction du pas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une pente a explosé, et un seul pas a jeté les poids très loin.
+2. Couper la pente au-delà d'une longueur fixée.
+3. Non, si l'on coupe la pente entière. Oui, un peu, si l'on coupe chaque poids séparément.
+
+Une falaise dans la vallée : on y va à petits pas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pib7}
+## Soixante années de PIB
+
+Un mémoire prévoit le PIB d'un pays avec un LSTM de 50 mémoires, appris sur 60 années. L'erreur d'apprentissage est presque nulle.
+
+1. Combien de poids environ, avec une entrée ?
+2. Que penser de l'erreur d'apprentissage ?
+3. Que demanderiez-vous à l'étudiant ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4\times50\times52=10\,400$, pour 60 nombres.
+2. Elle ne prouve rien : le réseau peut tout retenir.
+3. Une comparaison, sur les dernières années, avec un ARIMA et avec « la même croissance que l'an passé ».
+
+Il y a 170 poids par observation.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-copie7}
+## Un très beau graphique
+
+Un réseau prévoit le prix du pétrole de demain. La courbe prévue épouse la courbe réelle, avec un $R^2$ de $0{,}99$. De près, elle est décalée d'un jour.
+
+1. Qu'a appris le réseau ?
+2. Pourquoi le $R^2$ est-il si grand ?
+3. Quelle mesure utiliser ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. À recopier la veille.
+2. Le prix change peu d'un jour à l'autre, par rapport à ses variations sur des années.
+3. L'erreur comparée à celle de la recopie. Ou prévoir la **variation**.
+
+C'est sans doute l'erreur la plus répandue dans ce domaine.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-arma7] | Récurrence | Les poids cachés d'un ARMA(1,1) |
+| [-@exr-gru7] | Définition | Deux portes au lieu de trois |
+| [-@exr-couper7] | Géométrie | Couper la pente |
+| [-@exr-attention7] | Dérivée | Relire au lieu de se souvenir |
+| [-@exr-kalman7] | Variance | Le meilleur poids change au début |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-arma7}
+## Un ARMA déroulé
+
+$m_{t+1}=(\phi+\theta)y_t-\theta m_t$, avec $m_1=0$.
+
+1. Écrire $m_{t+1}$ en fonction de $y_t,y_{t-1},\dots$
+2. À quelle condition la mémoire s'efface-t-elle ?
+3. Que devient-elle si $\phi=1$ et $\theta=-(1-a)$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $m_{t+1}=(\phi+\theta)\sum_{j\ge0}(-\theta)^jy_{t-j}$.
+2. $|\theta|<1$ : c'est la condition d'**inversibilité**.
+3. $m_{t+1}=ay_t+(1-a)m_t$ : le lissage exponentiel est la prévision d'un ARIMA(0,1,1).
+
+L'inversibilité d'un MA et l'effacement d'un réseau récurrent sont la même chose.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gru7}
+## Deux portes
+
+Une version légère : $h_t=(1-z_t)h_{t-1}+z_t\,g_t$, où $z_t$ est une porte entre 0 et 1.
+
+1. Comparer au LSTM : que valent $f$ et $i$ ?
+2. Montrer que $h_t$ reste entre $-1$ et 1 si $h_0=0$ et $|g_t|\le1$.
+3. Le LSTM peut-il **compter** ? Et celle-ci ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $f=1-z$ et $i=z$ : écrire oblige à oublier.
+2. $h_t$ est une moyenne pondérée de deux nombres entre $-1$ et 1.
+3. Le LSTM, oui : $f=i=1$ et $g\approx1$ ajoutent 1 à chaque date. Celle-ci, non : sa mémoire est bornée.
+
+Moins de poids, un peu moins de pouvoir. En pratique, les deux se valent souvent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-couper7}
+## Couper la pente
+
+On remplace $g$ par $\tilde g=g\,\min\big(1,\frac K{\lVert g\rVert}\big)$.
+
+1. Quelle est la longueur de $\tilde g$ ?
+2. Montrer que $-\tilde g$ descend encore : $g^\top\tilde g>0$ si $g\ne0$.
+3. La moyenne des $\tilde g$ sur les paquets est-elle la vraie pente ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\min(\lVert g\rVert,K)$.
+2. $g^\top\tilde g=\lVert g\rVert^2\min\big(1,\frac K{\lVert g\rVert}\big)>0$.
+3. Non : les grandes pentes sont réduites. C'est un biais, accepté pour la stabilité.
+
+L'économètre fait de même quand il écrête des valeurs extrêmes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-attention7}
+## Relire au lieu de se souvenir
+
+Au lieu de garder $h_T$, on calcule $r=\sum_{t=1}^T\alpha_th_t$, où les $\alpha_t$ sont positifs, de somme 1.
+
+1. Pour des $\alpha$ fixés, combien vaut $\frac{\partial r}{\partial h_t}$ ? Dépend-il de $T-t$ ?
+2. On prend $\alpha_t=\frac{e^{q\cdot h_t}}{\sum_ke^{q\cdot h_k}}$. Que fait le vecteur $q$ ?
+3. Quel est le prix, en mémoire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\alpha_t$ : une route directe vers chaque date, quelle que soit la distance.
+2. Il pose une question. Les dates qui y répondent le mieux reçoivent le plus de poids.
+3. Il faut garder tous les $h_t$, et non un seul.
+
+C'est l'attention, le premier chapitre d'*Apprentissage profond II*.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-kalman7}
+## Le premier jour, on écoute
+
+Une grandeur fixe $\theta$ est mesurée avec des bruits de variance 1. On part de $m_0$, une idée de variance $P_0$. On corrige : $m_t=m_{t-1}+a_t(y_t-m_{t-1})$.
+
+1. Montrer que la variance de l'erreur vérifie $P_t=(1-a_t)^2P_{t-1}+a_t^2$.
+2. Trouver le meilleur $a_t$.
+3. Calculer $a_1,a_2,a_3$ si $P_0$ est très grand.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $m_t-\theta=(1-a_t)(m_{t-1}-\theta)+a_t\,\text{bruit}$, et les deux termes sont indépendants.
+2. $a_t=\frac{P_{t-1}}{1+P_{t-1}}$, et alors $P_t=a_t$.
+3. $1$, $\frac12$, $\frac13$ : la moyenne ordinaire.
+
+C'est le filtre de Kalman : une porte que l'on **calcule**, au lieu de l'apprendre.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un réseau récurrent a un jeu de poids par date.
+2. Le lissage exponentiel est un réseau récurrent.
+3. Dans un réseau simple, une date lointaine reçoit une forte pente.
+4. Couper la pente empêche l'effacement.
+5. La mémoire longue d'un LSTM est modifiée par une addition.
+6. Un LSTM bat toujours un lissage exponentiel.
+7. On peut tirer les dates de test au hasard.
+8. Un biais positif dans la porte de l'oubli aide au départ.
+
+**Corrigé.** 1. Faux : les mêmes partout. 2. Vrai. 3. Faux : elle s'efface. 4. Faux : seulement l'explosion. 5. Vrai. 6. Faux : voir la volatilité. 7. Faux : le test suit l'apprentissage. 8. Vrai : il garde la mémoire ouverte.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une mémoire sans courbe : $h_t=Uh_{t-1}+Wx_t$, avec $U=0{,}5$, $W=1$ et $h_0=0$. On lit $(4,0,2)$, et $\ell=\frac12(h_3-1)^2$.
+
+1. Faire l'aller. (5 points)
+2. Calculer les $\delta_t$, puis les pentes de $U$ et de $W$. (9 points)
+3. Faire un pas avec $\eta=0{,}05$, et recalculer la perte. (6 points)
+
+**Corrigé.** 1. $h=(4\,;2\,;3)$ et $\ell=2$. 2. $\delta=(0{,}5\,;1\,;2)$. Pente de $U$ : $2\times2+1\times4+0=8$. Pente de $W$ : $2\times2+1\times0+0{,}5\times4=6$. 3. $U=0{,}1$ et $W=0{,}7$ : $h=(2{,}8\,;0{,}28\,;1{,}428)$, et $\ell=0{,}092$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème de la rétropropagation dans le temps. En déduire la borne sur $\big\lVert\frac{\partial h_T}{\partial h_t}\big\rVert$.
+
+**Exercice 2 (6 points).** Une série suit $y_t=\ell_t+\varepsilon_t$ et $\ell_{t+1}=\ell_t+u_t$, avec des bruits indépendants de variances $\sigma^2$ et $q$.
+
+1. Montrer que $\Delta y_t$ a une autocorrélation d'ordre 1 égale à $-\frac{\sigma^2}{2\sigma^2+q}$, et nulle ensuite. (3 points)
+2. En déduire que $y$ est un ARIMA(0,1,1), et qu'une seule mémoire linéaire donne la meilleure prévision linéaire. (3 points)
+
+**Exercice 3 (6 points).** Dans le tableau du cours sur le Dow Jones, le lissage bat le LSTM.
+
+1. Combien de réglages a chacun ? (2 points)
+2. Donner deux raisons de ce résultat. (2 points)
+3. Un collègue propose un LSTM de 200 mémoires. Que répondre ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-temps7] et [proposition @prp-oubli7].
+
+*Exercice 2.* 1. $\Delta y_t=u_{t-1}+\varepsilon_t-\varepsilon_{t-1}$ : variance $q+2\sigma^2$, première autocovariance $-\sigma^2$, puis zéro. 2. C'est l'autocorrélation d'un MA(1). Donc $y$ est un ARIMA(0,1,1), et sa prévision est un lissage exponentiel.
+
+*Exercice 3.* 1. Un, contre $4\times16\times18=1\,152$, plus 17 pour la sortie. 2. Le signal est faible et proche d'un lissage ; les poids en trop apprennent le bruit. Et la crise de 2008 ne ressemble pas au passé appris. 3. Plus de poids n'ajoute pas d'information. Il faudrait plus de données : d'autres indices, des mesures dans la journée.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la plus petite mémoire du monde {.unnumbered}
+
+On reprend la taille $y_t=|r_t|$ des variations du Dow Jones. Notre réseau a **un** poids, $a$ :
+$$m_{t+1}=m_t+a\,(y_t-m_t),\qquad L(a)=\frac12\sum_t(y_t-m_t)^2.$$
+On l'apprend sur 6 000 jours, comme un réseau : aller, retour, descente.
+
+1. Soit $\mu_t=\frac{\partial L}{\partial m_t}$. Montrer que $\mu_t=(1-a)\mu_{t+1}-(y_t-m_t)$, et que $\frac{dL}{da}=\sum_t\mu_{t+1}(y_t-m_t)$.
+2. Quel est le coût du calcul, comparé à un aller ?
+3. Vérifier la pente contre la différence centrée.
+4. Lire $a$. Quelle est la demi-vie de la mémoire ? Qu'en pense un financier ?
+5. On ajoute une **porte** : $a_t=\sigma(p_1+p_2r_t)$. Que voudrait dire $p_2<0$ ?
+6. La porte sert-elle, ici ?
+7. Que gagnerait-on avec 16 mémoires et 1 169 poids ? Conclure.
+
+**Corrigé.**
+
+1. $m_t$ agit sur l'erreur du jour, avec la pente $-(y_t-m_t)$, et sur $m_{t+1}$, avec la pente $1-a$. Le poids $a$ agit sur chaque $m_{t+1}$, avec la pente $y_t-m_t$. C'est l'exercice [-@exr-recurrence3], et le théorème de ce chapitre.
+2. Un aller et un retour, du même prix. Et cela resterait vrai avec mille poids.
+3. $321{,}7471$ des deux côtés.
+4. $a=0{,}067$ : chaque jour, on corrige la mémoire de 7 %. La demi-vie est de 10 jours de Bourse, deux semaines. Les financiers utilisent souvent, sans l'apprendre, un poids de $0{,}06$ : ils sont très proches.
+5. Après une baisse, $a_t$ serait plus grand : la mémoire se corrigerait plus vite. Les mauvaises nouvelles agitent souvent plus que les bonnes.
+6. Non. La porte apprise ne bouge presque pas : de $0{,}065$ à $0{,}067$. L'erreur passe de $0{,}7803$ à $0{,}7801$. Cela ne dit pas que les baisses n'ont pas d'effet : une porte change la **vitesse** de la mémoire, pas son niveau.
+7. Le tableau du cours répond : rien, sur cette série. La plus petite mémoire du monde est ici la bonne. Il fallait le LSTM pour en être sûr, et le lissage pour le savoir.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/dowjones.csv"); r <- 100 * diff(log(d$indice))
+y <- abs(r); n <- length(y); passe <- 1:6000
+memoire <- function(a) { m <- numeric(n); m[1] <- mean(y[1:100])       # l'aller
+  for (t in 2:n) m[t] <- m[t - 1] + a * (y[t - 1] - m[t - 1]); m }
+perte <- function(a) sum((y - memoire(a))[passe]^2) / 2
+pente <- function(a) { m <- memoire(a); mu <- 0; g <- 0                 # le retour
+  for (t in 6000:2) { mu <- (1 - a) * mu - (y[t] - m[t])
+    g <- g + mu * (y[t - 1] - m[t - 1]) }; g }
+print(c(retour = pente(0.1),
+        difference = (perte(0.1 + 1e-6) - perte(0.1 - 1e-6)) / 2e-6))
+a <- 0.5; for (k in 1:200) a <- min(0.99, max(0.01, a - 2e-5 * pente(a)))
+cat("a appris :", round(a, 4), "  par optimize :",
+    round(optimize(perte, 0:1)$minimum, 4),
+    "  demi-vie :", round(log(0.5) / log(1 - a), 1), "jours\n")
+rmse <- function(m) round(sqrt(mean((y - m)[-passe]^2)), 4)
+
+porte <- function(p) { m <- numeric(n); m[1] <- mean(y[1:100])         # a depend du jour
+  for (t in 2:n) m[t] <- m[t - 1] + plogis(p[1] + p[2] * r[t - 1]) *
+      (y[t - 1] - m[t - 1])
+  m }
+o <- optim(c(qlogis(a), 0), function(p) mean((y - porte(p))[passe]^2))
+cat("porte : a =", round(plogis(o$par[1] + o$par[2] * c(-3, 0, 3)), 3),
+    "apres -3 %, 0 %, +3 %\n")
+print(c(moyenne = rmse(mean(y[passe])), memoire = rmse(memoire(a)),
+        porte = rmse(porte(o$par))))
+#>     retour difference
+#>   321.7471   321.7471
+#> a appris : 0.0674   par optimize : 0.0674   demi-vie : 9.9 jours
+#> porte : a = 0.067 0.066 0.065 apres -3 %, 0 %, +3 %
+#> moyenne memoire   porte
+#>  0.9093  0.7803  0.7801
+```
+
+```{=latex}
+\clearpage
+```
+
+## Le chemin parcouru {.unnumbered}
+
+Ce livre est parti d'un neurone, et d'une question : **comment une machine apprend-elle à se corriger ?** Il en a tiré sept leçons.
+
+1. Un neurone est un modèle logit. Seul, il ne trace qu'une droite.
+2. Un étage caché plie la droite. Avec assez de plis, on dessine tout.
+3. Pour apprendre, on remonte l'erreur. Ce qui remonte est un prix.
+4. La pente dit où aller. Le pas dit jusqu'où. Une bonne préparation des données vaut mieux qu'un optimiseur savant.
+5. Un réseau peut tout retenir par cœur. On le freine contre un bruit, pas par habitude.
+6. Un filtre qui glisse sait partout ce qu'il apprend ici. C'est une hypothèse, et elle peut être fausse.
+7. Une mémoire s'efface, sauf si on la protège. Et souvent, une petite mémoire suffit.
+
+Un même fil relie ces chapitres : **rien n'est magique**. Un réseau est une suite de régressions, de dérivées et de moyennes. À chaque étape, l'économètre a reconnu quelqu'un : le logit, le ridge, la moyenne mobile, le lissage exponentiel, les prix de Leontief. Tous les programmes de ce livre tiennent en quelques dizaines de lignes, et chacun a été vérifié.
+
+Nous avons aussi vu ces réseaux perdre. Ils ont perdu contre des neurones tirés au hasard, contre une régression à quatre coefficients, et contre un lissage à un seul réglage. Ce n'est pas un échec. C'est une carte : elle montre où ils sont utiles. Là où il y a beaucoup de données, une structure à découvrir, et personne pour écrire la formule.
+
+La suite est dans *Apprentissage profond II*. On y cessera de résumer le passé. On apprendra à le relire.
