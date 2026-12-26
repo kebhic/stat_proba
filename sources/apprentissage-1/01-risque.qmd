@@ -1,0 +1,933 @@
+# Risque, perte et prédicteur optimal {#sec-risque1}
+
+Université du Wisconsin, début des années 1990. Une femme a une boule au sein. Un chirurgien prélève quelques cellules avec une aiguille fine, et un ordinateur mesure la taille des noyaux [@street1993]. Dans une tumeur **maligne**, les noyaux sont plus gros. En moyenne.
+
+::: {#fig-tumeurs1}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.9\linewidth,height=62mm,xmin=6,xmax=29,ymin=0,ymax=92,xtick={8,12,16,20,24,28},ytick={0,20,40,60,80},xlabel={rayon moyen des noyaux},ylabel={nombre de tumeurs}]
+\fill[gray!55](axis cs:6.06,0)rectangle(axis cs:6.94,1);
+\fill[gray!55](axis cs:7.06,0)rectangle(axis cs:7.94,3);
+\fill[gray!55](axis cs:8.06,0)rectangle(axis cs:8.94,12);
+\fill[gray!55](axis cs:9.06,0)rectangle(axis cs:9.94,31);
+\fill[gray!55](axis cs:10.06,0)rectangle(axis cs:10.94,37);
+\fill[bleu](axis cs:10.06,37)rectangle(axis cs:10.94,38);
+\fill[gray!55](axis cs:11.06,0)rectangle(axis cs:11.94,79);
+\fill[bleu](axis cs:11.06,79)rectangle(axis cs:11.94,84);
+\fill[gray!55](axis cs:12.06,0)rectangle(axis cs:12.94,81);
+\fill[bleu](axis cs:12.06,81)rectangle(axis cs:12.94,87);
+\fill[gray!55](axis cs:13.06,0)rectangle(axis cs:13.94,61);
+\fill[bleu](axis cs:13.06,61)rectangle(axis cs:13.94,81);
+\fill[gray!55](axis cs:14.06,0)rectangle(axis cs:14.94,39);
+\fill[bleu](axis cs:14.06,39)rectangle(axis cs:14.94,58);
+\fill[gray!55](axis cs:15.06,0)rectangle(axis cs:15.94,7);
+\fill[bleu](axis cs:15.06,7)rectangle(axis cs:15.94,33);
+\fill[gray!55](axis cs:16.06,0)rectangle(axis cs:16.94,5);
+\fill[bleu](axis cs:16.06,5)rectangle(axis cs:16.94,23);
+\fill[gray!55](axis cs:17.06,0)rectangle(axis cs:17.94,1);
+\fill[bleu](axis cs:17.06,1)rectangle(axis cs:17.94,26);
+\fill[bleu](axis cs:18.06,0)rectangle(axis cs:18.94,20);
+\fill[bleu](axis cs:19.06,0)rectangle(axis cs:19.94,27);
+\fill[bleu](axis cs:20.06,0)rectangle(axis cs:20.94,23);
+\fill[bleu](axis cs:21.06,0)rectangle(axis cs:21.94,8);
+\fill[bleu](axis cs:22.06,0)rectangle(axis cs:22.94,2);
+\fill[bleu](axis cs:23.06,0)rectangle(axis cs:23.94,5);
+\fill[bleu](axis cs:24.06,0)rectangle(axis cs:24.94,2);
+\fill[bleu](axis cs:25.06,0)rectangle(axis cs:25.94,2);
+\fill[bleu](axis cs:27.06,0)rectangle(axis cs:27.94,2);
+\fill[bleu](axis cs:28.06,0)rectangle(axis cs:28.94,1);
+\draw[encre,dashed,line width=.9pt](axis cs:15,0)--(axis cs:15,86);
+\node[font=\small,anchor=west]at(axis cs:15.2,82){un seuil ?};
+\node[font=\small,anchor=west,bleu]at(axis cs:19.5,38){malignes (212)};
+\node[font=\small,anchor=west]at(axis cs:6.1,56){bénignes (357)};
+\end{axis}
+\end{tikzpicture}
+```
+
+569 tumeurs, par tranche de rayon. En gris, les bénignes ; en bleu, les malignes, empilées dessus. Entre 11 et 17, les deux se mélangent.
+:::
+
+Il faut un seuil. Au-dessus, on opère. Au-dessous, on rassure. Où le mettre ?
+
+Avec un seuil de $15{,}05$, on se trompe sur 62 femmes seulement : c'est le minimum. Mais regardons **qui** sont ces 62. Pour 11 d'entre elles, on opère pour rien. Pour les 51 autres, on renvoie un cancer à la maison. Personne ne dirait que ces deux erreurs se valent.
+
+Un prédicteur n'est donc pas bon « en général ». Il est bon **pour un certain prix des erreurs**. Ce chapitre commence par fixer ce prix. Le meilleur prédicteur s'en déduit ensuite, par un calcul.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La perte}\\le prix d'une erreur};
+\node[b](s) at (0,0){\textbf{Le carré}\\donne la moyenne};
+\node[b](r) at (5,0){\textbf{L'écart pesé}\\donne un quantile};
+\node[b](m) at (5,-2.2){\textbf{Classer}\\donne un seuil};
+\node[b](p) at (0,-2.2){\textbf{La probabilité}\\dire combien on doute};
+\node[b](t) at (-5,-2.2){\textbf{L'échantillon}\\le risque que l'on voit};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. À chaque prix, son meilleur prédicteur.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="prédire, c'est décider"}
+**1888.** Une banque garde trop d'or, et il dort ; pas assez, et elle fait faillite. Francis Edgeworth calcule la bonne réserve [@edgeworth1888].
+
+**1939.** Bernard Welch montre comment classer au mieux, quand on connaît les deux lois [@welch1939].
+
+**1951.** Kenneth Arrow, Theodore Harris et Jacob Marschak fondent la théorie des stocks [@arrow1951].
+
+**1951.** Evelyn Fix et Joseph Hodges classent **sans** connaître les lois : ils regardent les voisins [@fix1951].
+
+**1978.** Roger Koenker et Gilbert Bassett prédisent un quantile plutôt qu'une moyenne [@koenker1978].
+
+**2001.** Leo Breiman reproche aux statisticiens d'oublier la prédiction [@breiman2001cultures].
+
+**2011.** Tilmann Gneiting avertit : demander une prévision sans dire comment on la notera n'a pas de sens [@gneiting2011].
+:::
+
+```{=latex}
+\begin{portrait}{le général et la météo}{KA}{\textbf{Kenneth Arrow}\\1921--2017\\[3pt]New York, Chicago,\\Stanford}\tcblower
+```
+
+En 1942, Kenneth Arrow interrompt sa thèse. L'armée américaine cherche des officiers météorologues ; il sait des mathématiques, cela suffit [@nobelarrow]. Autour de lui, on prévoit le temps un mois à l'avance. Les statisticiens du groupe vérifient ces prévisions. Elles ne valent pas mieux que le hasard. Les prévisionnistes demandent alors qu'on les arrête.
+
+La réponse arrive : le général **sait** qu'elles ne valent rien, mais il en a besoin pour ses plans [@arrow1992]. Arrow racontera l'histoire cinquante ans plus tard. Il recevra en 1972 le prix Nobel d'économie, pour l'équilibre général et le bien-être.
+
+**Dans ce chapitre.** Son problème de stock, section [-@sec-quantile1]. Et une question à son général : que vous coûte une erreur ?
+
+```{=latex}
+\end{portrait}
+```
+
+## La perte et le risque {#sec-perte1}
+
+On observe $X$, et l'on veut deviner $Y$. Un **prédicteur** est une fonction $f$ : quand on voit $X$, on répond $f(X)$.
+
+::: {#def-risque1}
+## Perte et risque
+
+Une **perte** $\ell(y,a)\ge0$ dit ce que coûte de répondre $a$ quand la vérité est $y$. Le **risque** d'un prédicteur est sa perte moyenne sur les cas à venir :
+$$R(f)=\mathbb E\,\ell\big(Y,f(X)\big).$$
+Un prédicteur $f^*$ est **optimal** si $R(f^*)\le R(f)$ pour tout $f$. Son risque $R^*$ s'appelle le **risque de Bayes**.
+:::
+
+Le risque porte sur les cas **à venir**, pas sur ceux que l'on a déjà. Toute la difficulté du livre est là. Mais supposons d'abord que l'on connaisse la loi de $(X,Y)$. Le problème se résout alors point par point.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#thm-point1}
+## On décide cas par cas
+
+Si, pour chaque $x$, la réponse $f^*(x)$ rend minimale la perte moyenne des cas où $X=x$,
+$$f^*(x)\in\arg\min_a\ \mathbb E\big(\ell(Y,a)\mid X=x\big),$$
+alors $f^*$ est optimal.
+:::
+
+::: {.proof}
+Pour tout $f$ et tout $x$, $\mathbb E\big(\ell(Y,f(x))\mid X=x\big)\ge\mathbb E\big(\ell(Y,f^*(x))\mid X=x\big)$. On prend la moyenne sur $X$ : $R(f)\ge R(f^*)$.
+:::
+
+On n'a donc qu'une question à se poser : devant des gens qui ont tous le même $x$, quel nombre unique répondre ? La réponse dépend de la perte.
+
+## La perte au carré donne la moyenne {#sec-carre1}
+
+Avec $\ell(y,a)=(y-a)^2$, une erreur double coûte quatre fois plus. Notons $m(x)=\mathbb E(Y\mid X=x)$ : c'est la **fonction de régression**.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-carre1}
+## La régression est optimale
+
+Pour la perte au carré, $f^*=m$, et pour tout prédicteur
+$$R(f)=\underbrace{\mathbb E\,\mathrm{Var}(Y\mid X)}_{R^*,\ \text{irréductible}}+\underbrace{\mathbb E\big(f(X)-m(X)\big)^2}_{\text{ce que l'on peut améliorer}}.$$
+:::
+
+::: {.proof}
+On écrit $Y-f(X)=\big(Y-m(X)\big)+\big(m(X)-f(X)\big)$. À $X$ donné, le second terme est fixé et le premier a une moyenne nulle : le double produit disparaît. Reste $\mathrm{Var}(Y\mid X)+\big(m(X)-f(X)\big)^2$, dont on prend la moyenne.
+:::
+
+Le premier terme ne dépend pas de $f$. Aucun modèle, si grand soit-il, ne descend au-dessous. Si deux personnes ont le même $X$ et des $Y$ différents, on se trompera sur l'une des deux.
+
+## Peser les écarts donne un quantile {#sec-quantile1}
+
+Un boulanger cuit $a$ pains le matin. La demande $Y$ est inconnue. S'il lui en manque, il perd une vente. S'il lui en reste, il les jette. Les deux erreurs n'ont pas le même prix.
+
+::: {#def-pinball1}
+## Perte à deux pentes
+
+Soit $c_m$ le prix d'une unité **manquante** et $c_t$ celui d'une unité **de trop** :
+$$\ell(y,a)=c_m\,(y-a)^++c_t\,(a-y)^+.$$
+Avec $c_m=c_t=1$, c'est l'erreur absolue $|y-a|$.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-quantile1}
+## Le bon stock est un quantile
+
+La réponse optimale est, à $X$ donné, le quantile de $Y$ d'ordre
+$$\tau=\frac{c_m}{c_m+c_t}.$$
+En particulier, l'erreur absolue donne la **médiane**.
+:::
+
+::: {.proof}
+Soit $F$ la fonction de répartition de $Y$. On compare $a$ et $a+h$, avec $h>0$ petit. Si $Y\le a$, on perd $c_th$ de plus. Si $Y\ge a+h$, on gagne $c_mh$. L'effet moyen est, au premier ordre, $h\big(c_tF(a)-c_m(1-F(a))\big)$. Il est négatif tant que $F(a)<\frac{c_m}{c_m+c_t}$, puis positif. Le minimum est là où $F$ franchit $\tau$.
+:::
+
+*À la main.* Un pain coûte 10 dinars et se vend 30. Une vente manquée coûte $c_m=30-10=20$. Un pain jeté coûte $c_t=10$. Donc $\tau=\frac{20}{30}=0{,}67$.
+
+| Demande | 100 | 110 | 120 | 130 |
+|:--|:-:|:-:|:-:|:-:|
+| probabilité | 0,2 | 0,3 | 0,3 | 0,2 |
+| cumul $F$ | 0,2 | 0,5 | **0,8** | 1 |
+
+Le cumul franchit $0{,}67$ à **120** pains. La demande moyenne est de 115. Le boulanger cuit donc un peu plus que la moyenne, et il a raison : manquer lui coûte plus cher que jeter.
+
+La même formule sert au nombre de billets à mettre dans un distributeur, de lits dans un hôpital, de places à garder pour les clients tardifs d'un avion.
+
+Voyons cela sur des salaires. On veut deviner le salaire horaire de 526 Américains en 1976, à partir de leurs années d'études. Pour chaque niveau d'études, on répond la moyenne, la médiane, ou le quantile 0,9. Lequel gagne ?
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/salaires.csv")
+g <- cut(d$etudes, c(-1, 8, 11, 12, 15, 18),
+         c("0 a 8", "9 a 11", "12", "13 a 15", "16 et plus"))
+reponses <- list(moyenne = mean, mediane = median,
+                 quantile_90 = function(y) quantile(y, 0.9, type = 1))
+print(round(sapply(reponses, function(f) tapply(d$salaire, g, f)), 2))
+pertes <- list(carre = function(e) e^2, absolu = abs,
+               manque_x9 = function(e) 9 * pmax(e, 0) + pmax(-e, 0))
+risque <- sapply(pertes, function(l) sapply(reponses, function(f)
+  mean(l(d$salaire - ave(d$salaire, g, FUN = f)))))       # colonnes : pertes
+round(risque, 2)
+#>            moyenne mediane quantile_90
+#> 0 a 8         4.46    3.50        8.43
+#> 9 a 11        3.84    3.16        5.77
+#> 12            5.37    4.50        8.77
+#> 13 a 15       6.03    5.00       11.10
+#> 16 et plus    8.95    7.50       17.50
+#>             carre absolu manque_x9
+#> moyenne     10.99   2.37     11.86
+#> mediane     12.03   2.23     15.13
+#> quantile_90 36.36   5.06      7.09
+```
+
+Lisez le second tableau par colonnes. Avec la perte au carré, la **moyenne** gagne ($11{,}0$). Avec l'erreur absolue, la **médiane** gagne ($2{,}23$). Si manquer coûte 9 fois plus que dépasser, c'est le **quantile 0,9** ($7{,}1$), et de loin. Chacun gagne chez lui, comme le théorème l'annonce.
+
+Remarquez aussi le premier tableau. Dans chaque groupe, la moyenne dépasse la médiane de 19 à 27 %. Quelques hauts salaires tirent la moyenne. « Combien gagne-t-on avec ce diplôme ? » a donc plusieurs bonnes réponses.
+
+## Classer donne un seuil {#sec-classer1}
+
+Maintenant $Y$ vaut 0 ou 1. Notons $\eta(x)=P(Y=1\mid X=x)$. Il y a deux erreurs : une **fausse alerte**, qui coûte $c_F$, et un cas **manqué**, qui coûte $c_M$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-bayes1}
+## La règle de Bayes
+
+La réponse optimale est
+$$f^*(x)=1\quad\text{si}\quad\eta(x)\ge s=\frac{c_F}{c_F+c_M},\qquad f^*(x)=0\ \text{sinon}.$$
+Pour toute autre règle $f$,
+$$R(f)-R^*=(c_F+c_M)\;\mathbb E\Big(\big|\eta(X)-s\big|\;\mathbf 1\big(f(X)\ne f^*(X)\big)\Big).$$
+:::
+
+::: {.proof}
+À $X=x$, répondre 1 coûte en moyenne $(1-\eta)c_F$, et répondre 0 coûte $\eta c_M$. La différence, premier moins second, est $c_F-(c_F+c_M)\eta=(c_F+c_M)(s-\eta)$. Elle est négative si $\eta>s$. Quand $f$ choisit l'autre réponse, elle perd la valeur absolue de cette différence. On prend la moyenne.
+:::
+
+Si les deux erreurs coûtent autant, le seuil est $\frac12$ : on répond la classe la plus probable. Sinon, il se déplace. Remarquez que seul le **rapport** des coûts compte.
+
+La seconde formule est rassurante. Se tromper de réponse là où $\eta$ est proche du seuil ne coûte presque rien. Les cas difficiles sont aussi ceux où l'erreur est la moins grave.
+
+*À la main.* Supposons qu'un cancer manqué coûte 20 fois une opération inutile. Alors $s=\frac1{1+20}=0{,}048$. Il faut opérer dès que la probabilité dépasse **5 %**. Un modèle logit (*Modèles linéaires généralisés*) sur le rayon donne $\ln\frac\eta{1-\eta}=-15{,}25+1{,}034\,x$.
+
+- Coûts égaux : $\eta=\frac12$ en $x=\frac{15{,}25}{1{,}034}=14{,}75$.
+- Coût 20 : $\ln\frac{0{,}048}{0{,}952}=-3{,}00$, donc $x=\frac{15{,}25-3{,}00}{1{,}034}=11{,}85$.
+
+Le seuil descend de trois unités. On opère beaucoup plus, et c'est ce que veut dire « un cancer coûte 20 ».
+
+::: {#fig-couts1}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=60mm,xmin=8,xmax=20,ymin=0,ymax=620,xtick={8,10,12,14,16,18,20},ytick={0,200,400,600},xlabel={seuil sur le rayon},ylabel={coût total}]
+\addplot[encre,line width=1.3pt]coordinates{(8,353)(8.1,353)(8.2,352)(8.3,351)(8.4,351)(8.5,351)(8.6,348)(8.7,346)(8.8,344)(8.9,342)(9,341)(9.1,338)(9.2,337)(9.3,335)(9.4,333)(9.5,329)(9.6,327)(9.7,322)(9.8,314)(9.9,311)(10,310)(10.1,307)(10.2,304)(10.3,298)(10.4,297)(10.5,292)(10.6,288)(10.7,285)(10.8,283)(10.9,278)(11,274)(11.1,269)(11.2,264)(11.3,254)(11.4,246)(11.5,239)(11.6,232)(11.7,221)(11.76,213)(11.8,213)(11.9,207)(12,200)(12.1,191)(12.2,185)(12.3,176)(12.4,167)(12.5,160)(12.6,156)(12.7,152)(12.8,144)(12.9,132)(13,125)(13.1,118)(13.2,116)(13.3,109)(13.4,105)(13.5,103)(13.6,96)(13.7,90)(13.8,87)(13.9,85)(14,84)(14.1,79)(14.2,79)(14.3,78)(14.4,77)(14.5,75)(14.6,72)(14.7,69)(14.8,69)(14.9,67)(15,64)(15.05,62)(15.1,65)(15.2,66)(15.3,67)(15.4,71)(15.5,75)(15.6,77)(15.7,79)(15.8,82)(15.9,83)(16,83)(16.1,86)(16.2,88)(16.3,92)(16.4,92)(16.5,93)(16.6,92)(16.7,95)(16.8,97)(16.9,96)(17,96)(17.1,101)(17.2,103)(17.3,106)(17.4,108)(17.5,111)(17.6,113)(17.7,115)(17.8,116)(17.9,115)(18,120)(18.1,124)(18.2,124)(18.3,127)(18.4,129)(18.5,132)(18.6,132)(18.7,136)(18.8,137)(18.9,139)(19,140)(19.1,143)(19.2,148)(19.3,150)(19.4,150)(19.5,154)(19.6,160)(19.7,162)(19.8,164)(19.9,167)(20,167)};
+\addplot[bleu,line width=1.3pt]coordinates{(8,353)(8.1,353)(8.2,352)(8.3,351)(8.4,351)(8.5,351)(8.6,348)(8.7,346)(8.8,344)(8.9,342)(9,341)(9.1,338)(9.2,337)(9.3,335)(9.4,333)(9.5,329)(9.6,327)(9.7,322)(9.8,314)(9.9,311)(10,310)(10.1,307)(10.2,304)(10.3,298)(10.4,297)(10.5,292)(10.6,288)(10.7,285)(10.8,283)(10.9,278)(11,293)(11.1,307)(11.2,302)(11.3,292)(11.4,284)(11.5,296)(11.6,289)(11.7,278)(11.76,270)(11.8,289)(11.9,321)(12,314)(12.1,305)(12.2,299)(12.3,290)(12.4,300)(12.5,331)(12.6,327)(12.7,342)(12.8,353)(12.9,360)(13,353)(13.1,365)(13.2,420)(13.3,432)(13.4,428)(13.5,502)(13.6,495)(13.7,527)(13.8,581)};
+\fill[bleu](axis cs:11.76,270)circle[radius=2.6pt];\fill[encre](axis cs:15.05,62)circle[radius=2.6pt];
+\draw[encre,dashed,line width=.6pt](axis cs:11.76,0)--(axis cs:11.76,270);
+\draw[encre,dashed,line width=.6pt](axis cs:15.05,0)--(axis cs:15.05,62);
+\node[font=\small,anchor=south west]at(axis cs:15.6,118){coûts égaux};
+\node[font=\small,anchor=west,bleu]at(axis cs:13.75,480){un cancer manqué coûte 20};
+\end{axis}
+\end{tikzpicture}
+```
+
+Coût total sur les 569 tumeurs, selon le seuil. Le prix des erreurs déplace le meilleur seuil de 15 à 12.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/tumeurs.csv"); s <- sort(unique(d$rayon)); mal <- d$maligne == 1
+bilan <- function(seuil, cout) { alerte <- d$rayon >= seuil
+  c(seuil = seuil, inutiles = sum(alerte & !mal), manques = sum(!alerte & mal),
+    cout = sum(alerte & !mal) + cout * sum(!alerte & mal)) }
+meilleur <- function(cout) {
+  b <- sapply(s, bilan, cout = cout); b[, which.min(b["cout", ])] }
+print(rbind(cout_1 = meilleur(1), cout_5 = meilleur(5), cout_20 = meilleur(20)))
+m <- glm(maligne ~ rayon, binomial, d); print(round(coef(m), 3))
+seuil <- function(cout) unname((qlogis(1 / (1 + cout)) - coef(m)[1]) / coef(m)[2])
+round(rbind(logit_1 = bilan(seuil(1), 1), logit_5 = bilan(seuil(5), 5),
+            logit_20 = bilan(seuil(20), 20)), 2)
+#>         seuil inutiles manques cout
+#> cout_1  15.05       11      51   62
+#> cout_5  13.11      105      13  170
+#> cout_20 11.76      210       3  270
+#> (Intercept)       rayon
+#>     -15.246       1.034
+#>          seuil inutiles manques cout
+#> logit_1  14.75       24      45   69
+#> logit_5  13.19      100      16  180
+#> logit_20 11.85      205       6  325
+```
+
+Avec un coût de 20, on ne manque plus que 3 cancers, au lieu de 51. Le prix à payer est de 210 opérations inutiles, au lieu de 11. Est-ce trop ? La statistique ne répond pas. Elle dit seulement ce que coûte chaque choix.
+
+Le modèle logit propose presque les mêmes seuils, sans avoir essayé toutes les valeurs. Il fait un peu moins bien **sur ce fichier**. Sera-ce encore vrai sur les prochaines patientes ? Rien n'est moins sûr, et la section [-@sec-empirique1] dira pourquoi. Enfin, un seul nombre par tumeur ne suffit pas : les auteurs en utilisent trois, et annoncent 97 % de bonnes réponses.
+
+::: {.attention titre="99 % de bonnes réponses"}
+Dans une banque, une carte sur mille est fraudée. Un modèle répond toujours « pas de fraude ». Il a raison 999 fois sur 1 000. Il est parfaitement inutile. Le taux de bonnes réponses suppose que toutes les erreurs coûtent autant. C'est rarement vrai, et c'est surtout faux quand une classe est rare. Avant de regarder un taux, écrivez les deux coûts.
+:::
+
+## Dire une probabilité {#sec-proba1}
+
+Le médecin et l'hôpital voisin n'ont pas les mêmes coûts. Il vaut mieux leur donner $\eta(x)$ que la réponse : chacun posera son seuil. Mais comment noter une probabilité, quand on ne voit que 0 ou 1 ?
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-propre1}
+## Deux façons honnêtes de noter
+
+On annonce $q$ pour un événement de probabilité $\eta$. Les pertes
+
+- $\ell(y,q)=(y-q)^2$ (**Brier**),
+- $\ell(y,q)=-y\ln q-(1-y)\ln(1-q)$ (**logarithmique**),
+
+sont minimales en moyenne quand $q=\eta$, et seulement là.
+:::
+
+::: {.proof}
+Brier : c'est la perte au carré, dont l'optimum est $\mathbb E\,Y=\eta$. Le surcoût est $(q-\eta)^2$.
+
+Logarithmique : la dérivée en $q$ de $-\eta\ln q-(1-\eta)\ln(1-q)$ est $\frac{q-\eta}{q(1-q)}$, négative avant $\eta$, positive après.
+:::
+
+Une telle perte est dite **propre** : on n'a pas intérêt à mentir. La perte absolue $|y-q|$ ne l'est pas. Avec elle, si $\eta=0{,}7$, il vaut mieux annoncer 1 (perte moyenne $0{,}3$) que $0{,}7$ (perte $0{,}42$) !
+
+La perte logarithmique punit très fort la certitude fausse : annoncer 0 pour ce qui arrive coûte l'infini. C'est elle que l'on minimise en ajustant un logit, et c'est elle qui entraîne les réseaux de neurones et les modèles de langue.
+
+## Le risque que l'on voit {#sec-empirique1}
+
+En pratique, on ne connaît ni $m$, ni $\eta$. On a $n$ exemples.
+
+::: {#def-empirique1}
+## Risque empirique
+
+$$\hat R_n(f)=\frac1n\sum_{i=1}^n\ell\big(Y_i,f(X_i)\big).$$
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-optimiste1}
+## Honnête pour un, flatteur pour le meilleur
+
+1. Pour un prédicteur $f$ choisi **avant** de voir les données, $\mathbb E\,\hat R_n(f)=R(f)$.
+2. Pour le meilleur d'un ensemble $\mathcal F$ choisi **avec** les données, $\mathbb E\min_{f\in\mathcal F}\hat R_n(f)\le\min_{f\in\mathcal F}R(f)$.
+:::
+
+::: {.proof}
+1\. C'est la moyenne de $n$ variables d'espérance $R(f)$.
+
+2\. Soit $g$ le meilleur vrai prédicteur de $\mathcal F$. On a toujours $\min_f\hat R_n(f)\le\hat R_n(g)$. On prend l'espérance, et l'on utilise le premier point.
+:::
+
+Le second point est l'idée la plus importante du livre. Quand on choisit un modèle **parce qu'**il réussit sur un fichier, sa réussite sur ce fichier est trop belle. Le chapitre 2 mesure cette illusion. Le chapitre 3 la corrige.
+
+Une façon simple de construire une règle est d'estimer $\eta$, puis de poser le seuil. Est-ce une bonne idée ?
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#prp-plugin1}
+## Estimer, puis poser le seuil
+
+Avec des coûts $c_F=c_M=1$, soit $\hat f(x)=\mathbf 1\big(\hat\eta(x)\ge\frac12\big)$. Alors
+$$R(\hat f)-R^*\le2\,\mathbb E\,\big|\hat\eta(X)-\eta(X)\big|.$$
+:::
+
+::: {.proof}
+Si $\hat f(x)\ne f^*(x)$, alors $\eta$ et $\hat\eta$ sont de part et d'autre de $\frac12$, donc $\big|\eta-\frac12\big|\le|\eta-\hat\eta|$. On remplace dans la formule du [théorème @thm-bayes1], où $c_F+c_M=2$.
+:::
+
+Classer est donc **plus facile** qu'estimer une probabilité : une bonne estimation suffit, elle n'est pas nécessaire. Vérifions tout cela dans un monde dont on connaît la loi. On découpe $[0,1]$ en $k$ cases, et l'on répond la majorité de chaque case.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1)
+
+eta = lambda x: 0.5 + 0.4 * np.sin(2 * np.pi * x)        # la vraie probabilite
+grille = (np.arange(100000) + 0.5) / 100000; e = eta(grille)
+print("risque de Bayes :", round(np.minimum(e, 1 - e).mean(), 4))
+
+def apprendre(x, y, k):                                  # eta estime par case
+    case = np.minimum((x * k).astype(int), k - 1)
+    n = np.bincount(case, minlength=k); s = np.bincount(case, y, minlength=k)
+    return np.where(n > 0, s / np.maximum(n, 1), 0.5)
+
+n = 100; print("cases  risque vu  risque vrai  exces  formule  borne")
+for k in (1, 2, 4, 10, 30, 100):
+    r = []
+    for _ in range(2000):
+        x = rng.random(n); y = (rng.random(n) < eta(x)).astype(float)
+        h = apprendre(x, y, k)
+        vu = np.mean((h[np.minimum((x * k).astype(int), k - 1)] >= 0.5) != y)
+        hg = h[np.minimum((grille * k).astype(int), k - 1)]; f = hg >= 0.5
+        vrai = np.where(f, 1 - e, e).mean()
+        formule = 2 * np.mean(np.abs(e - 0.5) * (f != (e >= 0.5)))
+        r.append([vu, vrai, vrai - np.minimum(e, 1 - e).mean(), formule,
+                  2 * np.abs(hg - e).mean()])
+    print(f"{k:5d}" + "".join(f"{v:10.3f}" for v in np.mean(r, axis=0)))
+#> risque de Bayes : 0.2454
+#> cases  risque vu  risque vrai  exces  formule  borne
+#>     1     0.461     0.500     0.255     0.255     0.513
+#>     2     0.246     0.245     0.000     0.000     0.231
+#>     4     0.246     0.248     0.003     0.003     0.249
+#>    10     0.229     0.272     0.027     0.027     0.233
+#>    30     0.189     0.313     0.068     0.068     0.411
+#>   100     0.109     0.395     0.150     0.150     0.558
+```
+
+Quatre choses à voir.
+
+- L'**excès** et la **formule** du théorème sont identiques : ce n'est pas une approximation.
+- Avec 2 cases, on trouve la règle parfaite, alors que $\hat\eta$ est très loin de $\eta$ : la borne vaut $0{,}23$, et l'excès 0. Classer est plus facile qu'estimer.
+- Avec 100 cases, le risque **vu** tombe à $0{,}11$. C'est moins que le risque de Bayes, $0{,}25$, que personne ne peut battre ! Le modèle a appris le hasard par cœur.
+- Son risque **vrai** est de $0{,}40$. Plus le modèle paraît bon, plus il est mauvais. C'est le sur-apprentissage, et le début du chapitre 2.
+
+::: {.application titre="qui fixe le prix ?"}
+**En intelligence artificielle.** Un modèle de langue apprend à prédire le mot suivant avec la perte logarithmique : il apprend donc des **probabilités**. Un filtre de courrier choisit un seuil : perdre un message important coûte bien plus qu'une publicité lue. Ce seuil n'est pas un réglage technique. C'est une décision, et elle appartient à celui qui paie l'erreur.
+
+**En économétrie.** La régression linéaire vise la moyenne conditionnelle, donc la perte au carré. Pour un salaire, une moyenne est tirée vers le haut par quelques très hauts revenus. Si l'on veut parler du travailleur ordinaire, on prédit la médiane : c'est la régression quantile de Koenker et Bassett.
+
+**En Algérie.** Sonelgaz prévoit la demande d'électricité d'un soir d'été. En prévoir trop, c'est allumer une turbine pour rien. Pas assez, c'est une coupure. La bonne prévision n'est pas la demande **attendue**, mais un quantile élevé. Même chose pour les stocks de médicaments d'un hôpital, ou de blé d'un pays.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Perte | Meilleure réponse | Quand |
+|:--|:--|:--|
+| $(y-a)^2$ | moyenne $\mathbb E(Y\mid X)$ | grandes erreurs très graves |
+| $\lvert y-a\rvert$ | médiane | valeurs extrêmes, cas ordinaire |
+| $c_m$ et $c_t$ par unité | quantile $\frac{c_m}{c_m+c_t}$ | stock, réserve, capacité |
+| erreurs égales | classe la plus probable | classes équilibrées |
+| $c_F$ et $c_M$ | seuil $\frac{c_F}{c_F+c_M}$ sur $\eta$ | diagnostic, crédit, fraude |
+| Brier, logarithmique | la probabilité $\eta$ | quand un autre décidera |
+
+: {tbl-colwidths="[28,38,34]"}
+
+::: {.retenir titre="d'abord le prix, ensuite le modèle"}
+**1.** Écrire la perte avant de choisir un modèle. **2.** Carré : moyenne. Écart pesé : quantile. Deux classes : seuil. **3.** Une partie du risque est irréductible. **4.** Donner une probabilité laisse chacun décider. **5.** Le risque vu sur les données qui ont servi à choisir est trop beau.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-table1}
+## Deux groupes
+
+$X$ vaut 1 avec la probabilité $0{,}4$, et 0 sinon. $\eta(0)=0{,}1$ et $\eta(1)=0{,}6$.
+
+1. Coûts égaux : donner la règle de Bayes et son risque.
+2. Quel est le risque de « toujours 0 » ?
+3. Refaire la question 1 avec $c_F=1$ et $c_M=4$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $f^*(0)=0$, $f^*(1)=1$. $R^*=0{,}6\times0{,}1+0{,}4\times0{,}4=0{,}22$.
+2. $P(Y=1)=0{,}06+0{,}24=0{,}30$.
+3. $s=\frac15$ : même règle, car $0{,}1<0{,}2<0{,}6$. Risque $0{,}6\times0{,}1\times4+0{,}4\times0{,}4=0{,}40$.
+
+Le risque se compte ici en unités de coût, et non en pourcentage d'erreurs.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pain1}
+## Le boulanger change de prix
+
+Même demande que dans le cours. Le pain coûte toujours 10.
+
+1. Il se vend 12. Combien en cuire ?
+2. Les invendus sont repris 8. Combien en cuire, au prix de 30 ?
+3. Que devient $\tau$ si jeter ne coûte rien ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $c_m=2$, $c_t=10$ : $\tau=0{,}17$. On cuit **100** pains.
+2. $c_m=20$, $c_t=2$ : $\tau=0{,}91$. On en cuit **130**.
+3. $\tau=1$ : on couvre la demande la plus grande.
+
+La même demande donne 100, 120 ou 130 pains. Il n'y a pas de « bonne prévision » sans prix.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cinq1}
+## Moyenne ou médiane
+
+$Y$ prend les valeurs 1, 2, 3, 4 et 20, avec la même probabilité.
+
+1. Calculer la moyenne et la médiane.
+2. Calculer le risque absolu de chacune.
+3. Calculer le risque au carré de chacune.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 6 et 3.
+2. $\frac{5+4+3+2+14}5=5{,}6$ et $\frac{2+1+0+1+17}5=4{,}2$.
+3. $\frac{25+16+9+4+196}5=50$, puis $50+(6-3)^2=59$.
+
+Chacune gagne avec sa propre perte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-irreductible1}
+## Ce qui reste
+
+$X$ est uniforme sur $[0,1]$, $Y=2X+\varepsilon$, où $\varepsilon$ a pour variance 1 et ne dépend pas de $X$. Perte au carré.
+
+1. Donner $f^*$ et $R^*$.
+2. Quel est le risque de $f(x)=1$ ?
+3. Et celui de $g(x)=2x+0{,}5$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $f^*(x)=2x$ et $R^*=1$.
+2. $1+\int_0^1(1-2x)^2dx=1+\frac13=1{,}33$.
+3. $1+0{,}25=1{,}25$.
+
+Ne pas utiliser $X$ du tout ne coûte ici qu'un tiers de plus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-brier1}
+## Noter deux prévisions
+
+Trois jours de suite, un site annonce la pluie avec les probabilités $0{,}9$, $0{,}6$ et $0{,}2$. Il pleut le premier jour seulement.
+
+1. Calculer sa perte de Brier moyenne.
+2. Sa perte logarithmique moyenne.
+3. Comparer à un site qui annonce toujours $0{,}5$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}01+0{,}36+0{,}04}3=0{,}137$.
+2. $\frac{0{,}105+0{,}916+0{,}223}3=0{,}415$.
+3. $0{,}25$ et $\ln2=0{,}693$ : il fait moins bien.
+
+Trois jours ne prouvent rien, bien sûr. On note une année entière.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-fraude1}
+## Le vendeur de logiciel
+
+Un vendeur propose un détecteur de fraude « exact à $99{,}5$ % ». Une carte sur 200 est fraudée.
+
+1. Que vaut le détecteur qui ne dit jamais rien ?
+2. Quelles deux questions poser au vendeur ?
+3. Une fraude coûte 500 euros et un appel au client 5 euros. À partir de quelle probabilité faut-il appeler ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $99{,}5$ % aussi.
+2. Combien de fraudes sont trouvées ? Combien de clients sont dérangés pour rien ?
+3. $\frac5{5+500}=1$ %.
+
+À 1 %, on appellera beaucoup d'honnêtes gens. C'est le bon calcul.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-notes1}
+## La note prédite
+
+Une plateforme prédit la note d'un étudiant à l'examen, avec la perte au carré. Elle annonce 11 à presque tout le monde.
+
+1. Pourquoi une prévision est-elle moins étalée que les vraies notes ?
+2. On veut prévenir les étudiants en danger, au-dessous de 10. Quelle perte choisir ?
+3. Que faut-il prédire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle vise $\mathbb E(Y\mid X)$, dont la variance est celle de $Y$ moins la part irréductible.
+2. Une perte à deux classes : ne pas prévenir un étudiant en danger coûte plus que prévenir pour rien.
+3. $P(Y<10\mid X)$, puis poser un seuil bas.
+
+Un très bon modèle pour une question peut être mauvais pour la question voisine.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-general1}
+## Le général d'Arrow
+
+Le général réclame des prévisions qui ne valent pas mieux que le hasard.
+
+1. Que vaut le meilleur prédicteur quand $X$ n'apprend rien sur $Y$ ?
+2. Quelle prévision honnête lui donner ?
+3. Pourquoi une prévision fausse et précise est-elle pire que rien ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une constante : la moyenne du mois, ou un quantile.
+2. Le climat : « en mars, il pleut un jour sur trois ». Une fréquence, et non une date.
+3. Il préparera une seule situation, au lieu de se préparer à plusieurs.
+
+Dire « je ne sais pas, mais voici les fréquences » est déjà une prévision optimale.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-rejet1] | Décision | Avoir le droit de se taire |
+| [-@exr-classes1] | Décision | Plus de deux classes |
+| [-@exr-relatif1] | Dérivée | L'erreur en pourcentage |
+| [-@exr-gauss1] | Loi normale | Où passe la frontière |
+| [-@exr-information1] | Espérances | Une variable de plus ne nuit pas |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rejet1}
+## Le droit de se taire
+
+On peut répondre 0, 1, ou « je ne sais pas ». Une erreur coûte 1, et le silence coûte $d$, avec $0<d<\frac12$.
+
+1. Donner le coût moyen de chaque réponse à $X=x$.
+2. En déduire la règle optimale.
+3. Que se passe-t-il si $d\ge\frac12$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\eta$ pour 0, $1-\eta$ pour 1, $d$ pour le silence.
+2. On se tait si $d<\min(\eta,1-\eta)$, c'est-à-dire si $\eta$ est entre $d$ et $1-d$. Sinon, on répond la classe la plus probable.
+3. $\min(\eta,1-\eta)\le\frac12\le d$ : on ne se tait jamais.
+
+Un modèle qui envoie les cas douteux à un humain applique cette règle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-classes1}
+## Dix chiffres
+
+$Y$ prend $K$ valeurs, avec les probabilités $\eta_1(x),\dots,\eta_K(x)$. Une erreur coûte 1.
+
+1. Quel est le coût moyen de la réponse $k$ ?
+2. Donner la règle de Bayes et son risque.
+3. Majorer $R^*$ en fonction de $K$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-\eta_k(x)$.
+2. La classe de plus grande probabilité. $R^*=1-\mathbb E\max_k\eta_k(X)$.
+3. $\max_k\eta_k\ge\frac1K$, donc $R^*\le1-\frac1K$.
+
+Avec dix chiffres, le hasard se trompe 9 fois sur 10.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-relatif1}
+## L'erreur en pourcentage
+
+On note une prévision par $\ell(y,a)=\big(\frac{y-a}y\big)^2$, avec $y>0$.
+
+1. Écrire le risque et sa dérivée en $a$.
+2. Montrer que l'optimum est $\frac{\mathbb E(1/Y)}{\mathbb E(1/Y^2)}$.
+3. $Y$ vaut 1 ou 3, avec probabilité $\frac12$. Comparer à la moyenne.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-2a\,\mathbb E\frac1Y+a^2\,\mathbb E\frac1{Y^2}$, de dérivée $-2\,\mathbb E\frac1Y+2a\,\mathbb E\frac1{Y^2}$.
+2. On annule.
+3. $\frac{(1+1/3)/2}{(1+1/9)/2}=\frac{4/3}{10/9}=1{,}2$, contre 2.
+
+Noter en pourcentage pousse à prévoir **trop bas**. Beaucoup d'entreprises le font sans le savoir.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#exr-gauss1}
+## Où passe la frontière
+
+Dans la classe 0, $X\sim\mathcal N(\mu_0,\sigma^2)$ ; dans la classe 1, $\mathcal N(\mu_1,\sigma^2)$, avec $\mu_1>\mu_0$. La classe 1 a la probabilité $\pi$.
+
+1. Montrer que $\ln\frac{\eta(x)}{1-\eta(x)}=\ln\frac\pi{1-\pi}+\frac{\mu_1-\mu_0}{\sigma^2}\Big(x-\frac{\mu_0+\mu_1}2\Big)$.
+2. En déduire le seuil sur $x$, avec les coûts $c_F$ et $c_M$.
+3. Tumeurs : $\mu_0=12{,}1$, $\mu_1=17{,}5$, $\sigma=2{,}4$, $\pi=0{,}37$. Calculer pour $c_M=c_F$, puis $c_M=20\,c_F$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par la formule de Bayes, c'est $\ln\frac{\pi}{1-\pi}$ plus la différence des exposants, $\frac{(x-\mu_0)^2-(x-\mu_1)^2}{2\sigma^2}$, que l'on développe.
+2. On égale à $\ln\frac s{1-s}=\ln\frac{c_F}{c_M}$ : $x=\frac{\mu_0+\mu_1}2+\frac{\sigma^2}{\mu_1-\mu_0}\ln\frac{c_F(1-\pi)}{c_M\pi}$.
+3. $14{,}8+1{,}07\times0{,}53=15{,}4$ ; $14{,}8+1{,}07\times(0{,}53-3{,}00)=12{,}2$.
+
+Deux lois normales donnent exactement un modèle logit. Et l'on retrouve, à peu près, les seuils lus dans les données.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-information1}
+## Une variable de plus
+
+On dispose de $X$, puis de $X$ et $Z$.
+
+1. Montrer que $R^*(X,Z)\le R^*(X)$, pour toute perte.
+2. Pour la perte au carré, écrire le gain avec une variance.
+3. Pourquoi, en pratique, ajouter une variable peut-il **augmenter** l'erreur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Tout prédicteur qui n'utilise que $X$ est aussi un prédicteur de $(X,Z)$. On minimise sur un ensemble plus grand.
+2. $\mathbb E\,\mathrm{Var}\big(\mathbb E(Y\mid X,Z)\mid X\big)$, par la décomposition de la variance.
+3. On ne connaît pas $f^*$ : il faut l'estimer, et c'est plus difficile avec plus de variables.
+
+C'est tout le sujet du chapitre 2.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le meilleur prédicteur dépend de la perte.
+2. Avec assez de données, le risque descend à zéro.
+3. L'erreur absolue conduit à la médiane.
+4. Si manquer coûte plus que jeter, on prévoit au-dessus de la médiane.
+5. Avec une classe rare, 99 % de bonnes réponses est un bon résultat.
+6. Le seuil de Bayes est toujours $\frac12$.
+7. La perte logarithmique encourage à dire la vraie probabilité.
+8. Le risque mesuré sur les données d'apprentissage est, en moyenne, trop petit.
+
+**Corrigé.** 1. Vrai. 2. Faux : il reste $R^*$. 3. Vrai. 4. Vrai : $\tau>\frac12$. 5. Faux : la réponse constante peut faire autant. 6. Faux : seulement à coûts égaux. 7. Vrai : elle est propre. 8. Vrai, dès que le modèle a été choisi avec elles.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Une pharmacie commande un vaccin chaque automne. Une dose coûte 8 euros et se vend 20. Une dose invendue est perdue. La demande suit une loi normale de moyenne 500 et d'écart type 100.
+
+1. Calculer $c_m$, $c_t$ et $\tau$. (6 points)
+2. Combien de doses commander ? On donne $\Phi^{-1}(0{,}6)=0{,}253$. (6 points)
+3. L'État paie une amende de 80 euros par personne non servie. Que devient la commande ? On donne $\Phi^{-1}(0{,}92)=1{,}405$. (8 points)
+
+**Corrigé.** 1. $c_m=12$, $c_t=8$, $\tau=0{,}6$. 2. $500+25=525$. 3. $c_m=12+80=92$, $\tau=\frac{92}{100}=0{,}92$ : $500+140=640$ doses. L'amende a changé la « prévision ».
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que la fonction de régression est optimale pour la perte au carré. (4 points)
+2. Démontrer que la règle de Bayes compare $\eta$ à $\frac{c_F}{c_F+c_M}$. (4 points)
+
+**Exercice 2 (6 points).** $X$ vaut $a$, $b$ ou $c$, avec les probabilités $0{,}5$, $0{,}3$ et $0{,}2$. $\eta$ vaut $0{,}05$, $0{,}3$ et $0{,}8$.
+
+1. Donner la règle de Bayes et son risque, à coûts égaux. (3 points)
+2. Même question avec $c_F=1$ et $c_M=9$. (3 points)
+
+**Exercice 3 (6 points).** Une équipe essaie 200 modèles sur un même fichier et annonce l'erreur du meilleur.
+
+1. Dans quel sens cette erreur est-elle fausse ? Le démontrer. (4 points)
+2. Que lui conseiller ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-carre1] et [théorème @thm-bayes1].
+
+*Exercice 2.* 1. On répond 1 en $c$ seulement. $0{,}5\times0{,}05+0{,}3\times0{,}3+0{,}2\times0{,}2=0{,}155$. 2. $s=0{,}1$ : on répond 1 en $b$ et $c$. $0{,}5\times0{,}05\times9+0{,}3\times0{,}7+0{,}2\times0{,}2=0{,}475$.
+
+*Exercice 3.* 1. Trop petite : [théorème @thm-optimiste1], second point. 2. Mesurer l'erreur du modèle choisi sur des données gardées à part, qui n'ont servi à rien d'autre.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : prédire le banquier {.unnumbered}
+
+Boston, 1990. Les refus de prêt immobilier sont bien plus fréquents pour les Noirs et les Hispaniques que pour les Blancs. La Réserve fédérale de Boston demande aux prêteurs leurs dossiers complets [@munnell1996]. Le fichier en contient 1 989. $Y=1$ si le prêt est **refusé**. On connaît la **charge** (part du revenu prise par les dettes, en %), un **incident** public de paiement, et l'origine.
+
+1. Quel est le taux de refus ? Que vaut la règle « toujours accepter » ?
+2. Estimer $\eta$ par tranche de charge. Quelle est la règle de Bayes à coûts égaux ?
+3. On décide que laisser passer un dossier que le banquier aurait refusé coûte 5 fois plus que l'inverse. Que devient la règle ?
+4. Comparer le taux de refus des deux groupes, à charge et incident semblables.
+5. Un étudiant propose ce modèle pour « prédire les mauvais payeurs ». Que prédit-il en réalité ?
+6. Que se passe-t-il si la banque automatise ses décisions avec lui ?
+7. Quelle variable $Y$ faudrait-il ? Pourquoi est-elle difficile à obtenir ?
+
+**Corrigé.**
+
+1. $12{,}3$ %. « Toujours accepter » se trompe $12{,}3$ fois sur 100.
+2. $\hat\eta$ monte de $0{,}08$ à $0{,}51$. On refuse seulement au-dessus de 50 % de charge. L'erreur passe de $0{,}123$ à $0{,}122$ : presque rien.
+3. $s=\frac16$ : on refuse au-dessus de 40 % de charge. Le coût moyen passe de $0{,}61$ à $0{,}51$.
+4. À charge faible et sans incident, 20 % de refus contre 6 %. Avec un incident, 56 % contre 29 %. Seule exception : charge forte **et** incident, où les dossiers sont peu nombreux. L'écart ne vient donc pas seulement de ces deux variables. L'étude complète, avec bien plus de variables, garde un écart, mais plus petit.
+5. La **décision du banquier**, et non le remboursement. Personne ne sait si les refusés auraient payé.
+6. Il répète les décisions passées, y compris leurs injustices, et leur donne l'air d'un calcul. Même sans l'origine dans le modèle, la règle refuse 17 % des uns et 9 % des autres.
+7. Le défaut de paiement. On ne l'observe que chez ceux que l'on a **acceptés** : c'est un problème de sélection (*Inférence causale*).
+
+La perte la mieux choisie ne sauve pas un modèle qui prédit la mauvaise chose.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/prets.csv")
+d$tranche <- cut(d$charge, c(-1, 30, 35, 40, 45, 50, 100),
+                 c("30 ou moins", "30-35", "35-40", "40-45", "45-50", "plus de 50"))
+print(round(c(refus = mean(d$refus)), 3))
+eta <- tapply(d$refus, d$tranche, mean); n <- table(d$tranche)
+print(round(cbind(n, eta, egaux = eta >= 1 / 2, cinq = eta >= 1 / 6), 3))
+e <- eta[d$tranche]
+risque <- function(s, cM) mean(ifelse(e >= s, 1 - d$refus, cM * d$refus))
+print(round(c(accepter = mean(d$refus), regle = risque(1 / 2, 1),
+              accepter_5 = 5 * mean(d$refus), regle_5 = risque(1 / 6, 5)), 3))
+print(round(tapply(d$refus, list(origine = ifelse(d$blanc == 1, "blanc", "autre"),
+      cas = paste(ifelse(d$charge > 40, "charge>40", "charge<=40"),
+                  ifelse(d$incident == 1, "incident", "sans"))), mean), 2))
+round(tapply(e >= 1 / 6, ifelse(d$blanc == 1, "blanc", "autre"), mean), 3)
+#> refus
+#> 0.123
+#>               n   eta egaux cinq
+#> 30 ou moins 687 0.079     0    0
+#> 30-35       590 0.102     0    0
+#> 35-40       507 0.120     0    0
+#> 40-45       123 0.244     0    1
+#> 45-50        47 0.447     0    1
+#> plus de 50   35 0.514     1    1
+#>   accepter      regle accepter_5    regle_5
+#>      0.123      0.122      0.613      0.508
+#>        cas
+#> origine charge<=40 incident charge<=40 sans charge>40 incident charge>40 sans
+#>   autre                0.56            0.20               0.65           0.44
+#>   blanc                0.29            0.06               0.77           0.23
+#> autre blanc
+#> 0.172 0.090
+```
