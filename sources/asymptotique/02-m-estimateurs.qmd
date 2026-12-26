@@ -1,0 +1,810 @@
+# M-estimateurs et Z-estimateurs {#sec-mz}
+
+Trois économistes étudient les mêmes salaires. Le premier fait des moindres carrés. Le deuxième se méfie des salaires extrêmes, et les freine. Le troisième utilise la loi de Poisson, alors qu'un salaire n'est pas un comptage.
+
+Leurs estimations se ressemblent. Mais le logiciel du troisième annonce une marge un quart plus petite que les deux autres. Est-il plus habile ?
+
+Non. Sa marge est **fausse**. Le logiciel suppose que le modèle est vrai, et il ne l'est pas.
+
+::: {#fig-troismarges}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.88\linewidth,height=50mm,xmin=-37,xmax=-10,ymin=.4,ymax=4.6,ytick={1,2,3,4},yticklabels={Poisson corrigé,Poisson (logiciel),Huber,moindres carrés},xlabel={écart de salaire des femmes, en \% (échelle log)},axis y line=none,clip=false]
+\addplot[bleu,line width=1.6pt]coordinates{(-30.7,4)(-15.5,4)};\addplot[only marks,mark=*,bleu]coordinates{(-23.1,4)};
+\addplot[bleu,line width=1.6pt]coordinates{(-32.9,3)(-18.0,3)};\addplot[only marks,mark=*,bleu]coordinates{(-25.4,3)};
+\addplot[orange2,line width=1.6pt]coordinates{(-29.4,2)(-17.6,2)};\addplot[only marks,mark=*,orange2]coordinates{(-23.5,2)};
+\addplot[bleu,line width=1.6pt]coordinates{(-32.3,1)(-14.7,1)};\addplot[only marks,mark=*,bleu]coordinates{(-23.5,1)};
+\node[anchor=west,font=\sffamily\footnotesize]at(axis cs:-14.2,4){moindres carrés};\node[anchor=west,font=\sffamily\footnotesize]at(axis cs:-14.2,3){Huber};\node[anchor=west,font=\sffamily\footnotesize]at(axis cs:-14.2,2){Poisson, logiciel};\node[anchor=west,font=\sffamily\footnotesize]at(axis cs:-14.2,1){Poisson, corrigé};
+\end{axis}\end{tikzpicture}
+```
+
+L'écart entre femmes et hommes, à études et expérience égales, avec sa marge à 95 %. La même donnée, trois méthodes. En orange, une marge trop courte.
+:::
+
+Moyenne, médiane, moindres carrés, maximum de vraisemblance, réseau de neurones : tous **minimisent** quelque chose. Un seul théorème donne leur loi limite. Et il ne demande pas que le modèle soit vrai. C'est l'un des outils les plus utiles de toute la statistique.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Minimiser}\\ou annuler};
+\node[b](s) at (0,0){\textbf{Arriver}\\au bon endroit};
+\node[b](r) at (5,0){\textbf{La loi limite}\\le sandwich};
+\node[b](m) at (5,-2.2){\textbf{Modèle faux}\\quelle marge ?};
+\node[b](p) at (0,-2.2){\textbf{Deux étapes}\\on empile};
+\node[b](t) at (-5,-2.2){\textbf{Les salaires}\\un seul outil};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'un minimum à une marge qui résiste.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="minimiser, puis douter du modèle"}
+**1757.** Roger Boscovich ajuste une droite en rendant petite la somme des écarts absolus [@stigler1984]. Legendre prendra les carrés un demi-siècle plus tard.
+
+**1964.** Peter Huber étudie d'un coup tous les estimateurs qui minimisent une somme, et les nomme **M-estimateurs** [@huber1964].
+
+**1967.** Le même Huber donne leur loi limite quand le modèle est faux [@huber1967].
+
+**1980.** Halbert White apporte l'idée aux économètres, pour les moindres carrés [@white1980].
+
+**1984.** Christian Gouriéroux, Alain Monfort et Alain Trognon montrent quand une loi fausse donne quand même les bons coefficients [@gourieroux1984].
+
+**1994.** Whitney Newey et Daniel McFadden écrivent la théorie complète, estimation en deux étapes comprise [@neweymcfadden1994].
+
+**2006.** David Freedman met en garde : une marge juste autour d'un mauvais modèle n'est pas un bon résultat [@freedman2006].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui n'aimait pas les carrés}{RB}{\textbf{Roger Boscovich}\\1711--1787\\[3pt]Dubrovnik, Rome, Milan}\tcblower
+```
+
+Il naît à Raguse, aujourd'hui Dubrovnik, dans une famille de marchands. Il entre chez les jésuites, étudie à Rome, et devient mathématicien, astronome, ingénieur [@mactutorboscovich].
+
+La Terre est-elle aplatie ? En 1750, avec un jésuite anglais, Christopher Maire, il traverse l'Italie centrale pour mesurer un arc de méridien. Il réunit ensuite cinq mesures, faites en Europe, en Laponie, au Pérou et au Cap. Elles se contredisent. Quelle droite passer entre elles ?
+
+Il pose deux règles : les écarts doivent se compenser, et la somme de leurs valeurs **absolues** doit être la plus petite possible. C'est la première fois que l'on choisit une droite parce qu'elle minimise quelque chose. Il résout le problème avec un dessin, sans calcul différentiel : la valeur absolue a un angle, et l'on ne peut pas la dériver.
+
+**Dans ce chapitre.** Sa règle, celle de Legendre, et toutes les autres, dans un seul théorème.
+
+```{=latex}
+\end{portrait}
+```
+
+## Minimiser, ou annuler {#sec-minimiser}
+
+On observe $X_1,\dots,X_n$, indépendants et de même loi. Aucune hypothèse sur cette loi.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#def-mz}
+## M-estimateur et Z-estimateur
+
+Un **M-estimateur** minimise une moyenne : $\hat\theta=\arg\min_\theta M_n(\theta)$, avec $M_n(\theta)=\frac1n\sum_im(X_i,\theta)$.
+
+Un **Z-estimateur** annule une moyenne : $\Psi_n(\hat\theta)=\frac1n\sum_i\psi(X_i,\hat\theta)=0$. Il y a autant d'équations que d'inconnues.
+:::
+
+Si $m$ est dérivable, un minimum annule la pente : $\psi=\nabla_\theta m$ fait passer du premier au second.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+| Estimateur | On minimise | On annule la moyenne de |
+|:--|:--|:--|
+| moyenne | $(x-\theta)^2$ | $x-\theta$ |
+| médiane | $\lvert x-\theta\rvert$ | signe de $x-\theta$ |
+| Huber | carré, puis droite | $x-\theta$, coupé à $\pm k$ |
+| moindres carrés | $(y-x'\beta)^2$ | $x\,(y-x'\beta)$ |
+| vraisemblance | $-\ln p_\theta(x)$ | le score |
+| Poisson | $e^{x'\beta}-y\,x'\beta$ | $x\,(y-e^{x'\beta})$ |
+
+: {tbl-colwidths="[24,34,42]"}
+
+**Que cherche-t-on à estimer ?** On note $M(\theta)=E\,m(X,\theta)$. La cible est $\theta_0$, le minimum de $M$. Si le modèle est vrai, c'est le vrai paramètre. S'il est faux, c'est la **moins mauvaise** valeur, au sens du critère choisi. La droite des moindres carrés vise la meilleure droite, même si le monde est courbe.
+
+## Arriver au bon endroit {#sec-coherence}
+
+$M_n(\theta)$ est une moyenne. Pour chaque $\theta$, elle tend vers $M(\theta)$. Son minimum tend-il vers celui de $M$ ? Pas toujours : il faut que la courbe **entière** se rapproche, et que le minimum soit net.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-coherence}
+## Convergence
+
+On suppose :
+
+1. $\sup_\theta|M_n(\theta)-M(\theta)|\to0$ en probabilité ;
+2. pour tout $\varepsilon>0$, $\ \inf_{|\theta-\theta_0|\ge\varepsilon}M(\theta)>M(\theta_0)$.
+
+Alors $\hat\theta\to\theta_0$ en probabilité.
+:::
+
+::: {.proof}
+Soit $\varepsilon>0$, et $\eta=\inf_{|\theta-\theta_0|\ge\varepsilon}M(\theta)-M(\theta_0)>0$. Si $\sup|M_n-M|<\frac\eta2$, alors
+$$M(\hat\theta)<M_n(\hat\theta)+\tfrac\eta2\le M_n(\theta_0)+\tfrac\eta2<M(\theta_0)+\eta.$$
+Donc $|\hat\theta-\theta_0|<\varepsilon$. La probabilité de ce cas tend vers 1, par la première hypothèse.
+:::
+
+La première hypothèse est vraie dès que $\theta$ reste dans un ensemble fermé et borné, et que $m$ ne varie pas trop vite.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-uniforme}
+## Quand la courbe entière se rapproche
+
+Si $\theta$ reste dans un ensemble fermé et borné de $\mathbb R^p$, si $E|m(X,\theta_0)|<\infty$, et si $|m(x,s)-m(x,t)|\le L(x)|s-t|$ avec $E\,L(X)<\infty$, alors $\sup_\theta|M_n(\theta)-M(\theta)|\to0$ en probabilité.
+:::
+
+::: {.proof}
+Soit $\delta>0$. On couvre l'ensemble par un nombre **fini** de boules de rayon $\delta$, de centres $t_1,\dots,t_N$. En chaque centre, la loi des grands nombres s'applique ; le maximum de $N$ écarts qui tendent vers 0 tend vers 0. Entre un point et son centre, $M_n$ et $M$ varient d'au plus $\delta\bar L_n$ et $\delta E L$. Le tout est au plus $o_P(1)+\delta(\bar L_n+EL)$, qui tend vers $2\delta EL$. On prend $\delta$ aussi petit que l'on veut.
+:::
+
+Si $M_n$ est **convexe**, on n'a même pas besoin d'un ensemble borné *(admis)*. C'est le cas des moindres carrés, de la médiane, de Huber, du logit et de Poisson.
+
+## La loi limite {#sec-sandwich2}
+
+Voici le théorème central du livre.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {#thm-sandwich}
+## Normalité, et sandwich
+
+Soit $\hat\theta\to\theta_0$ en probabilité, avec $\Psi_n(\hat\theta)=0$ et $E\,\psi(X,\theta_0)=0$. On suppose $\psi$ deux fois dérivable en $\theta$, de dérivées secondes bornées, près de $\theta_0$, par une fonction $K(x)$ d'espérance finie. On note
+$$A=E\,\frac{\partial\psi}{\partial\theta'}(X,\theta_0),\qquad B=\operatorname{Var}\,\psi(X,\theta_0),$$
+et l'on suppose $A$ inversible et $B$ finie. Alors
+$$\sqrt n(\hat\theta-\theta_0)=-A^{-1}\frac1{\sqrt n}\sum_i\psi(X_i,\theta_0)+o_P(1)\ \Rightarrow\ \mathcal N\big(0,\;A^{-1}B\,(A^{-1})'\big).$$
+:::
+
+::: {.proof}
+On développe chaque équation autour de $\theta_0$ :
+$$0=\Psi_n(\hat\theta)=\Psi_n(\theta_0)+A_n(\hat\theta-\theta_0)+R_n(\hat\theta-\theta_0),$$
+où $A_n=\frac1n\sum\frac{\partial\psi}{\partial\theta'}(X_i,\theta_0)$ tend vers $A$. Le reste vérifie $|R_n|\le c\,|\hat\theta-\theta_0|\cdot\frac1n\sum K(X_i)=o_P(1)\,O_P(1)=o_P(1)$. Donc
+$$(A+o_P(1))\,\sqrt n(\hat\theta-\theta_0)=-\sqrt n\,\Psi_n(\theta_0).$$
+Le membre de droite est une somme de vecteurs centrés : le théorème central limite donne $\mathcal N(0,B)$. On inverse, et Slutsky conclut.
+:::
+
+$A^{-1}$, puis $B$, puis encore $A^{-1}$ : deux tranches de pain, et la garniture. C'est le **sandwich**. $A$ dit combien la courbe est creusée. $B$ dit combien elle tremble. On les estime par des moyennes :
+$$\hat A=\frac1n\sum_i\frac{\partial\psi}{\partial\theta'}(X_i,\hat\theta),\qquad\hat B=\frac1n\sum_i\psi(X_i,\hat\theta)\psi(X_i,\hat\theta)'.$$
+
+*À la main.* Trois points $(1\,;1)$, $(2\,;3)$, $(3\,;2)$, et une droite par l'origine. $\hat\beta=\frac{1+6+6}{14}=0{,}929$. Les restes sont $0{,}07$, $1{,}14$ et $-0{,}79$. Pour les moindres carrés, le sandwich s'écrit
+$$\frac{\sum x_i^2e_i^2}{\big(\sum x_i^2\big)^2}=\frac{0{,}005+5{,}22+5{,}56}{196}=0{,}055,$$
+soit une erreur type de $0{,}235$. La formule ordinaire donne $\sqrt{\frac{1{,}93/2}{14}}=0{,}262$. Elle suppose que tous les restes ont la même taille moyenne ; le sandwich regarde **où** ils sont grands.
+
+**Quand le modèle est vrai**, et que $\psi$ est le score, $B=-A$ : c'est l'égalité de l'information. Le sandwich se simplifie, et il reste $-A^{-1}$, l'inverse de l'information de Fisher. Un logiciel qui n'écrit que $-A^{-1}$ croit au modèle. S'il est faux, les coefficients peuvent être bons, mais pas la marge.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1967); R = 20_000              # la vraie courbe : x^2
+def essai(nom, tirer, vraie, n):                           # on ajuste une droite
+    x = tirer((R, n)); y = x**2 + x * rng.normal(size=(R, n))
+    u = x - x.mean(1, keepdims=True); S = (u**2).sum(1); b = (u * y).sum(1) / S
+    e = y - y.mean(1, keepdims=True) - b[:, None] * u
+    naif = np.sqrt((e**2).sum(1) / (n - 2) / S)
+    sand = np.sqrt(((u * e)**2).sum(1)) / S
+    vu = lambda s: 100 * np.mean(np.abs(b - vraie) < 1.96 * s)
+    f = lambda s: f"{np.median(s):.3f} ({vu(s):.0f} %)"
+    print(f"{nom} {n:4d}  pente {b.mean():.2f}  dispersion {b.std():.3f}",
+          "ordinaire", f(naif), "sandwich", f(sand))
+for n in (30, 200, 1000): essai("uniforme", lambda s: 2 * rng.random(s), 2, n)
+for n in (30, 200, 1000): essai("etalee  ", lambda s: rng.exponential(size=s), 4, n)
+#> uniforme   30  pente 2.00  dispersion 0.430 ordinaire 0.374 (91 %) sandwich 0.378 (90 %)
+#> uniforme  200  pente 2.00  dispersion 0.162 ordinaire 0.146 (92 %) sandwich 0.159 (94 %)
+#> uniforme 1000  pente 2.00  dispersion 0.073 ordinaire 0.065 (92 %) sandwich 0.072 (95 %)
+#> etalee     30  pente 3.49  dispersion 1.212 ordinaire 0.328 (36 %) sandwich 0.531 (56 %)
+#> etalee    200  pente 3.89  dispersion 0.698 ordinaire 0.152 (34 %) sandwich 0.420 (78 %)
+#> etalee   1000  pente 3.98  dispersion 0.350 ordinaire 0.074 (33 %) sandwich 0.265 (87 %)
+```
+
+**Avec $x$ uniforme.** La pente moyenne est 2 : la meilleure droite, dans un monde courbe. La marge ordinaire contient cette cible 92 fois sur 100, et ne s'améliore jamais. Le sandwich atteint 95 % avec mille données.
+
+**Avec $x$ très étalé.** La marge ordinaire tombe à 33 %, et n'en bouge pas. Avec mille données, elle est cinq fois trop courte. Le sandwich fait bien mieux, mais n'arrive qu'à 87 %. Quelques points lointains décident de tout, et l'on n'en voit jamais assez.
+
+Un sandwich n'est donc pas une assurance. C'est une formule juste **à la limite**.
+
+**Et avec un angle ?** La médiane minimise $|x-\theta|$, que l'on ne peut pas dériver en $x$. Mais la **moyenne** $E|X-\theta|$ est lisse, et cela suffit *(admis)*. Il faut dériver l'espérance, et non $\psi$ : $E\,\mathrm{signe}(X-\theta)=1-2F(\theta)$, de dérivée $A=-2f(\theta_0)$. Et $B=1$. Donc
+$$\sqrt n\,(\hat\theta-\theta_0)\Rightarrow\mathcal N\Big(0,\ \frac1{4f(\theta_0)^2}\Big).$$
+La médiane est précise si beaucoup de gens sont **près** d'elle. Les valeurs lointaines ne comptent pas.
+
+## Deux étapes : empiler {#sec-empiler}
+
+On estime souvent en deux temps. D'abord un indice de prix, puis un salaire réel. D'abord une probabilité, puis un effet. La seconde étape utilise un nombre **estimé**, et le logiciel l'ignore : il croit que ce nombre est connu. La solution est simple. On met les deux équations l'une sous l'autre, et l'on applique le même théorème.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-empiler}
+## Le prix de la première étape
+
+$\hat\theta_1$ annule la moyenne de $\psi_1(X,\theta_1)$, et $\hat\theta_2$ celle de $\psi_2(X,\hat\theta_1,\theta_2)$. On note $A_{11}$, $A_{21}$ et $A_{22}$ les espérances des dérivées de $\psi_1$ en $\theta_1$, de $\psi_2$ en $\theta_1$, et de $\psi_2$ en $\theta_2$. Alors la variance limite de $\sqrt n(\hat\theta_2-\theta_2)$ est
+$$A_{22}^{-1}\operatorname{Var}\big(\psi_2-A_{21}A_{11}^{-1}\psi_1\big)(A_{22}^{-1})'.$$
+:::
+
+::: {.proof}
+On applique le [théorème @thm-sandwich] à $\psi=(\psi_1,\psi_2)$. La seconde ligne du développement est
+$$0\approx\bar\psi_2+A_{21}(\hat\theta_1-\theta_1)+A_{22}(\hat\theta_2-\theta_2),\qquad\text{et}\quad\hat\theta_1-\theta_1\approx-A_{11}^{-1}\bar\psi_1.$$
+Donc $\hat\theta_2-\theta_2\approx-A_{22}^{-1}\big(\bar\psi_2-A_{21}A_{11}^{-1}\bar\psi_1\big)$.
+:::
+
+Si $A_{21}=0$, la première étape ne coûte rien. Le chapitre 6 cherchera exprès de telles équations.
+
+*À la main, avec une surprise.* Une pièce décide qui reçoit un traitement : $D=1$ avec la probabilité $p=\frac12$. On veut le résultat moyen des traités, $\theta=\frac{E(DY)}p$. Parmi eux, $Y$ a pour moyenne 10 et pour écart type 2.
+
+- *On connaît $p$.* On divise par $\frac12$ : $\hat\theta$ est la moyenne des $2D_iY_i$, de variance $4E(DY^2)-\theta^2=2\times104-100=108$.
+- *On l'estime* par la proportion observée. Alors $\psi_1=D-p$, $\psi_2=DY-p\theta$, $A_{11}=-1$, $A_{21}=-\theta$, $A_{22}=-p$. Donc $\psi_2-A_{21}A_{11}^{-1}\psi_1=DY-p\theta-\theta(D-p)=D(Y-\theta)$, de variance $\frac12\times4=2$. On divise par $p^2$ : la variance est $8$.
+
+Estimer un nombre que l'on **connaît** divise la variance par treize ! La raison est simple : la proportion observée corrige le hasard de la pièce. Une première étape peut donc coûter, ou rapporter. Il faut calculer.
+
+## Trois méthodes, un outil {#sec-trois}
+
+Voici l'outil, livré dans `sandwich.R`. On lui donne des équations. Il trouve la solution et sa marge. Les dérivées sont calculées par différences.
+
+```r
+# Un estimateur defini par des equations (volume Theorie asymptotique)
+# psi(b) : une ligne par individu, une colonne par equation ; moyennes nulles
+resoudre <- function(psi, b, tours = 100, pas = 1e-5) {
+  for (k in 1:tours) { e <- solve(jacobien(psi, b, pas), colMeans(psi(b))); b <- b - e
+    if (max(abs(e)) < 1e-9) break }
+  b }
+jacobien <- function(psi, b, pas = 1e-5) sapply(seq_along(b), function(j) {
+  e <- replace(0 * b, j, pas * max(1, abs(b[j])))
+  colMeans(psi(b + e) - psi(b - e)) / (2 * sum(e)) })
+sandwich <- function(psi, b, pas = 1e-5, groupe = NULL) {
+  P <- psi(b); n <- nrow(P); A <- jacobien(psi, b, pas)          # le pain
+  if (!is.null(groupe)) P <- rowsum(P, groupe)                   # individus lies
+  B <- crossprod(P) / n; solve(A) %*% B %*% t(solve(A)) / n }    # la garniture
+```
+
+```{=latex}
+\medskip
+```
+
+L'option `groupe` sert quand des individus sont **liés** : élèves d'une même classe, trimestres d'un même pays. On additionne alors les $\psi$ de chaque groupe, avant de calculer la garniture.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```r
+source("sandwich.R"); d <- read.csv("donnees/salaires_1985.csv")
+w <- d$salaire; y <- log(w)
+X <- with(d, cbind(1, etudes, experience, experience^2 / 100, femme = sexe == "femme",
+                   syndicat = syndicat == "oui"))
+carres <- function(b) X * drop(y - X %*% b)                       # moindres carres
+b1 <- resoudre(carres, rep(0, 6)); s <- mad(drop(y - X %*% b1))
+huber <- function(b) X * pmax(-1.345, pmin(1.345, drop(y - X %*% b) / s))
+expo <- function(b) X * drop(w - exp(X %*% b))                   # equations de Poisson
+b2 <- resoudre(huber, b1); b3 <- resoudre(expo, b1)
+vu <- function(b, V) { e <- sqrt(diag(V))
+  round(c(b[2], e[2], b[5], e[5], b[6], e[6]), 3) }
+o3 <- solve(crossprod(X * drop(exp(X %*% b3)), X))               # ce que dit un logiciel
+R <- rbind(carres = vu(b1, vcov(lm(y ~ X - 1))),
+           carres_robuste = vu(b1, sandwich(carres, b1)),
+           huber_robuste = vu(b2, sandwich(huber, b2)),
+           poisson = vu(b3, o3), poisson_robuste = vu(b3, sandwich(expo, b3)))
+colnames(R) <- c("etudes", "se", "femme", "se", "syndicat", "se"); print(R)
+i <- rep(seq_along(y), 3); triple <- function(b) carres(b)[i, ]  # chacun compte 3 fois
+cat("donnees triplees, femme : se =", round(sqrt(sandwich(triple, b1)[5, 5]), 3),
+    "  par groupe :", round(sqrt(sandwich(triple, b1, groupe = i)[5, 5]), 3), "\n")
+#>                 etudes    se  femme    se syndicat    se
+#> carres           0.091 0.008 -0.231 0.039    0.202 0.050
+#> carres_robuste   0.091 0.008 -0.231 0.039    0.202 0.045
+#> huber_robuste    0.096 0.008 -0.254 0.038    0.190 0.045
+#> poisson          0.095 0.006 -0.235 0.030    0.151 0.036
+#> poisson_robuste  0.095 0.009 -0.235 0.045    0.151 0.048
+#> donnees triplees, femme : se = 0.023   par groupe : 0.039
+```
+
+**Les coefficients se ressemblent.** Un an d'études de plus : environ 9 % de salaire en plus. Une femme gagne environ 23 % de moins (en logarithme), à études, expérience et syndicat égaux. Huber et Poisson ne disent pas autre chose.
+
+**La marge de Poisson était fausse.** Le logiciel dit $0{,}030$ ; le sandwich, $0{,}045$. Un salaire n'est pas un comptage : sa variance est bien plus grande que sa moyenne. La loi est fausse, et pourtant l'estimation tient, car seule la **moyenne** $e^{x'\beta}$ doit être juste. C'est le résultat de Gouriéroux, Monfort et Trognon.
+
+**Pour le syndicat**, $0{,}20$ contre $0{,}15$. L'écart n'est pas une erreur. Les moindres carrés expliquent la moyenne du **logarithme**, Poisson le logarithme de la **moyenne**. Les hauts salaires pèsent plus dans la seconde, et les salaires des syndiqués sont moins dispersés.
+
+**Les données triplées.** Copier chaque ligne trois fois ne crée aucune information. Le sandwich simple l'ignore : $0{,}023$ au lieu de $0{,}039$. Par groupe, on retrouve $0{,}039$.
+
+::: {.attention titre="robuste, mais à quoi ?"}
+**1.** Le sandwich corrige la **marge**. Il ne corrige pas une variable oubliée, ni un mauvais échantillon. **2.** Si la marge robuste est très différente de l'ordinaire, le modèle est faux. Cherchez pourquoi, avant de publier. **3.** Avec peu de données, ou des valeurs extrêmes, le sandwich est trop court. **4.** Pour des groupes, ce qui compte est le nombre de **groupes** : dix provinces ne suffisent pas, même avec un million d'habitants. **5.** Une dérivée par différences échoue si $\psi$ saute, comme pour la médiane. **6.** En deux étapes, la marge de la seconde est fausse par défaut.
+:::
+
+::: {.application titre="tout ce qui s'apprend minimise"}
+**En intelligence artificielle.** Un réseau de neurones est un M-estimateur. Mais ses minimums sont nombreux, et $A$ n'est pas inversible : le théorème ne s'applique pas tel quel. Il s'applique à la **dernière couche**, si l'on fixe les autres. C'est une façon courante de donner une marge à un grand modèle.
+
+**En économétrie.** Presque tout est dans ce chapitre : moindres carrés, logit, variables instrumentales, méthode des moments. Quand il y a plus d'équations que d'inconnues, on ne peut plus les annuler toutes ; on les rend petites ensemble. C'est la méthode des moments généralisés ([exercice @exr-gmm2]).
+
+**En Algérie.** Une enquête sur les ménages tire d'abord des communes, puis des ménages dans chacune. Deux voisins se ressemblent. La marge ordinaire, qui compte chaque ménage comme une information neuve, est trop courte. L'option `groupe`, avec la commune, donne la bonne.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| un estimateur qui minimise | M-estimateur | écrire sa pente $\psi$ |
+| sa loi limite | sandwich | $A^{-1}BA^{-1}$ |
+| modèle vrai, vraisemblance | Fisher | $B=-A$ |
+| modèle douteux | sandwich, toujours | $\hat B$ observée |
+| un angle, une médiane | dériver l'espérance | $\frac1{4f^2}$ |
+| individus liés | par groupe | compter les groupes |
+| deux étapes | empiler les équations | coûte, ou rapporte |
+
+: {tbl-colwidths="[32,34,34]"}
+
+::: {.retenir titre="une seule formule pour presque tout"}
+**1.** Presque tout estimateur minimise une moyenne, ou annule une pente. **2.** Il tend vers la meilleure valeur, même si le modèle est faux. **3.** Pour cela, la courbe entière doit se rapprocher, et son minimum être net. **4.** Sa variance limite est un sandwich : le creux, le tremblement, le creux. **5.** Si le modèle est vrai, le sandwich se simplifie. Sinon, la marge du logiciel est fausse. **6.** Deux étapes ? On empile. **7.** Une marge robuste ne répare pas une mauvaise question.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-variance2}
+## La marge d'une variance
+
+On estime $\theta=(\mu,v)$ avec $\psi=(x-\mu\,;\ (x-\mu)^2-v)$.
+
+1. Calculer $A$ et $B$. On note $\mu_4$ le moment centré d'ordre 4.
+2. En déduire la variance limite de $\hat v$.
+3. Pour $v=1$ et $\mu_4=9$, comparer à ce que dit la loi normale, où $\mu_4=3$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $A=-I$, car $E(x-\mu)=0$ annule le terme croisé. La seconde case diagonale de $B$ est $\mu_4-v^2$.
+2. $\mu_4-v^2$.
+3. 8 au lieu de 2 : l'erreur type est deux fois plus grande.
+
+Estimer $\mu$ n'a rien coûté : $A_{21}=0$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-main2}
+## Un sandwich à la main
+
+Trois points $(1\,;2)$, $(2\,;3)$ et $(2\,;5)$. On ajuste une droite par l'origine.
+
+1. Calculer $\hat\beta$ et les restes.
+2. Calculer l'erreur type du sandwich.
+3. Calculer l'erreur type ordinaire.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{2+6+10}9=2$ ; restes $0$, $-1$, $1$.
+2. $\frac{\sqrt{0+4+4}}9=0{,}314$.
+3. $\sqrt{\frac{2/2}9}=0{,}333$.
+
+Avec trois points, aucune des deux n'est fiable. C'est seulement un exercice.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mediane2}
+## Médiane ou moyenne ?
+
+Des salaires ont un écart type de 5. Près de la médiane, leur densité est de $0{,}2$. On a $n=400$.
+
+1. Donner l'erreur type de la médiane.
+2. Donner celle de la moyenne.
+3. Et pour une loi normale d'écart type $\sigma$, quel est le rapport des variances ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1{2\times0{,}2\times20}=0{,}125$.
+2. $\frac5{20}=0{,}25$.
+3. $f=\frac1{\sigma\sqrt{2\pi}}$ : la variance de la médiane est $\frac{\pi\sigma^2}2$, soit $1{,}57$ fois celle de la moyenne.
+
+Tout dépend de la loi. Avec des queues épaisses, Boscovich gagne.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pois2}
+## Poisson sans Poisson
+
+On estime $\beta$ tel que $E(X)=e^\beta$, avec $\psi=x-e^\beta$. On trouve une moyenne de 4 et une variance de 16, pour $n=100$.
+
+1. Calculer $A$, $B$ et le sandwich.
+2. En déduire l'erreur type.
+3. Que dirait un logiciel qui croit à la loi de Poisson ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $A=-e^\beta=-4$ ; $B=16$ ; $\frac{16}{16}=1$.
+2. $\frac1{10}=0{,}1$.
+3. Il prendrait $B=4$ : $\sqrt{\frac{4}{16\times100}}=0{,}05$.
+
+Deux fois trop court. L'estimation, elle, est la même.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-grappes2}
+## Des élèves et des classes
+
+On a 50 classes de 20 élèves. Dans une classe, deux notes ont une corrélation de $0{,}1$.
+
+1. Montrer que la variance d'une somme de $m$ notes de variance $\sigma^2$ et de corrélation $\rho$ est $m\sigma^2(1+(m-1)\rho)$.
+2. Par combien faut-il multiplier l'erreur type ordinaire de la moyenne ?
+3. À combien d'élèves indépendants équivalent ces 1000 élèves ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $m$ variances et $m(m-1)$ covariances $\rho\sigma^2$.
+2. $\sqrt{1+1{,}9}=1{,}70$.
+3. $\frac{1000}{2{,}9}=345$.
+
+Une petite corrélation, répétée 190 fois par classe, finit par peser.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ecart2}
+## Deux marges très différentes
+
+Dans un article, l'erreur type ordinaire est de $0{,}02$, et la robuste, de $0{,}08$. L'auteur ne donne que la seconde, et conclut.
+
+1. La seconde est-elle préférable ?
+2. Que dit un écart aussi grand ?
+3. Que faut-il demander à l'auteur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui, comme marge.
+2. Que le modèle décrit mal les données : une courbe prise pour une droite, quelques points énormes, ou des groupes oubliés.
+3. Un dessin des restes, et l'estimation sans les points extrêmes.
+
+Le sandwich est un détecteur de fumée. Il ne faut pas se contenter de baisser le son.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-copie2}
+## Le fichier copié
+
+Par erreur, un étudiant a chaque ligne en trois exemplaires. Toutes ses erreurs types baissent, et tout devient significatif.
+
+1. De combien baissent-elles ?
+2. Le sandwich simple le protège-t-il ?
+3. Quelle option le protège, et pourquoi ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elles sont divisées par $\sqrt3$.
+2. Non : il suppose les lignes indépendantes.
+3. Le calcul par groupe. Il additionne les trois copies avant de mesurer le tremblement, et retrouve l'erreur type de départ.
+
+Des voisins, des mois successifs, des frères : souvent, la copie n'est pas exacte, mais le problème est le même.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-courbe22}
+## Une droite dans un monde courbe
+
+La vraie relation est courbe. Un étudiant ajuste une droite, avec une marge robuste, sur des ménages riches. Un autre fait de même sur des ménages pauvres. Leurs pentes sont très différentes, et leurs marges ne se touchent pas.
+
+1. L'un des deux s'est-il trompé dans ses calculs ?
+2. Que mesure chaque pente ?
+3. Que fallait-il faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non.
+2. La meilleure droite pour **sa** population. La cible $\theta_0$ dépend de qui l'on regarde.
+3. Ajuster une courbe.
+
+C'est l'avertissement de Freedman : une marge juste, autour d'une cible sans intérêt.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-quantile2] | Dériver l'espérance | La marge d'un quantile |
+| [-@exr-pic2] | Contre-exemple | Quand la courbe entière ne suit pas |
+| [-@exr-expo2] | Sandwich | La loi exponentielle, vraie ou fausse |
+| [-@exr-unpas2] | Newton | Un seul pas suffit |
+| [-@exr-gmm2] | Moindres carrés pondérés | Plus d'équations que d'inconnues |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-quantile2}
+## La marge d'un quantile
+
+Le quantile $q$ d'ordre $\tau$ annule $E\,\psi$, avec $\psi=\tau-1_{x\le q}$.
+
+1. Calculer $A$ et $B$.
+2. Donner la variance limite.
+3. Pourquoi une valeur en risque à 1 % est-elle si imprécise ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $E\psi=\tau-F(q)$, donc $A=-f(q)$ ; $B=\tau(1-\tau)$.
+2. $\frac{\tau(1-\tau)}{f(q)^2}$.
+3. Dans la queue, $f(q)$ est minuscule, et il est au carré au dénominateur.
+
+Il y a peu de monde près d'un événement rare. On le place donc mal.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pic2}
+## Le minimum qui s'enfuit
+
+$M(\theta)=\frac{\theta^2}{1+\theta^2}$ sur $\mathbb R$. $M_n$ est égale à $M$, sauf près de $\theta=n$, où un pic étroit descend jusqu'à $-1$.
+
+1. Montrer que $M_n(\theta)\to M(\theta)$ pour chaque $\theta$.
+2. Où est le minimum de $M_n$ ? Et celui de $M$ ?
+3. Quelle hypothèse du théorème manque-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pour $\theta$ fixé, le pic est passé dès que $n$ est grand.
+2. En $n$, qui part à l'infini ; en 0.
+3. La première : $\sup|M_n-M|\ge1$, toujours.
+
+Surveiller chaque point ne suffit pas. Il faut surveiller la courbe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-expo2}
+## Exponentielle, vraie ou fausse
+
+On ajuste une loi exponentielle de paramètre $\lambda$ : $m=\lambda x-\ln\lambda$. Les données ont une moyenne $\frac1{\lambda_0}$ et une variance $V$ quelconque.
+
+1. Trouver $\hat\lambda$ et sa cible.
+2. Calculer $A$, $B$ et le sandwich.
+3. Quand retrouve-t-on la formule de Fisher, $\lambda_0^2$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\psi=x-\frac1\lambda$ : $\hat\lambda=\frac1{\bar x}$, qui tend vers $\lambda_0$.
+2. $A=\frac1{\lambda_0^2}$, $B=V$ : $\lambda_0^4V$.
+3. Si $V=\frac1{\lambda_0^2}$, ce qui est vrai pour une loi exponentielle.
+
+C'est aussi la méthode delta, appliquée à $\frac1{\bar x}$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-unpas2}
+## Un seul pas suffit
+
+$\tilde\theta$ est un estimateur simple, avec $\tilde\theta-\theta_0=O_P(n^{-1/2})$. On fait **un** pas de Newton : $\hat\theta=\tilde\theta-A_n^{-1}\Psi_n(\tilde\theta)$, où $A_n\to A$.
+
+1. Développer $\Psi_n(\tilde\theta)$ autour de $\theta_0$.
+2. En déduire $\sqrt n(\hat\theta-\theta_0)$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\Psi_n(\theta_0)+A(\tilde\theta-\theta_0)+o_P(n^{-1/2})$.
+2. $\sqrt n(\tilde\theta-\theta_0)-A^{-1}\sqrt n\,\Psi_n(\theta_0)-\sqrt n(\tilde\theta-\theta_0)+o_P(1)=-A^{-1}\sqrt n\,\Psi_n(\theta_0)+o_P(1)$.
+3. C'est la loi limite du Z-estimateur. Un pas donne tout.
+
+Continuer jusqu'au bout rassure. Ce n'est pas nécessaire, à cet ordre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gmm2}
+## Plus d'équations que d'inconnues
+
+Deux appareils mesurent $\theta$, sans biais et sans lien, avec des variances 1 et 4. On a $E(X-\theta)=0$ **et** $E(Y-\theta)=0$. On minimise $w_1(\bar x-\theta)^2+w_2(\bar y-\theta)^2$.
+
+1. Peut-on annuler les deux équations ?
+2. Trouver $\hat\theta$.
+3. Quels poids donnent la plus petite variance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non, en général : $\bar x\ne\bar y$.
+2. $\frac{w_1\bar x+w_2\bar y}{w_1+w_2}$.
+3. Les inverses des variances : $0{,}8$ et $0{,}2$, pour une variance de $0{,}8/n$.
+
+C'est la méthode des moments généralisés : on pondère chaque équation par sa précision. En général, le meilleur poids est $B^{-1}$.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La médiane est un M-estimateur.
+2. Si le modèle est faux, l'estimateur ne tend vers rien.
+3. Le sandwich suppose que les erreurs ont la même variance.
+4. Si le modèle est vrai, $B=-A$ pour le score.
+5. Le sandwich corrige l'oubli d'une variable.
+6. Estimer un paramètre en plus augmente toujours la variance des autres.
+7. Avec 8 régions et 100 000 personnes, une marge par région est fiable.
+8. La médiane est précise quand la densité est grande près d'elle.
+
+**Corrigé.** 1. Vrai : elle minimise $\sum|x-\theta|$. 2. Faux : il tend vers la moins mauvaise valeur. 3. Faux. 4. Vrai. 5. Faux : il ne touche qu'à la marge. 6. Faux : la variance peut passer de 108 à 8. 7. Faux : il n'y a que 8 groupes. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Des durées ont une densité de $0{,}1$ à leur médiane, et $n=100$. Donner l'erreur type de la médiane. (6 points)
+2. Des comptages ont une moyenne de 2 et une variance de 6, avec $n=150$. Donner l'erreur type de $\hat\beta=\ln\bar x$ par le sandwich, puis sous la loi de Poisson. (8 points)
+3. Des groupes de 5, de corrélation $0{,}25$. Par combien multiplier l'erreur type ordinaire de la moyenne ? (6 points)
+
+**Corrigé.** 1. $\frac1{2\times0{,}1\times10}=0{,}5$. 2. $\sqrt{\frac6{4\times150}}=0{,}1$ ; $\sqrt{\frac2{4\times150}}=0{,}058$. 3. $\sqrt{1+4\times0{,}25}=1{,}41$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème de convergence, puis celui de normalité, pour un estimateur qui annule une moyenne.
+
+**Exercice 2 (6 points).** On estime d'abord un indice de prix $\hat p$, moyenne de prix $P_i$, puis un salaire réel $\hat\theta=\frac{\bar w}{\hat p}$. Les $P_i$ et les $w_i$ sont observés sur les mêmes $n$ communes.
+
+1. Écrire les deux équations empilées, et $A_{11}$, $A_{21}$, $A_{22}$. (3 points)
+2. Donner la variance limite de $\hat\theta$. Quel résultat du chapitre 1 retrouve-t-on ? (3 points)
+
+**Exercice 3 (6 points).** On simule une droite ajustée à une vraie courbe. Avec une loi très étalée et $n=200$, la marge ordinaire contient la cible 34 fois sur 100, et le sandwich, 78 fois.
+
+1. Pourquoi la marge ordinaire échoue-t-elle, même avec beaucoup de données ? (3 points)
+2. Pourquoi le sandwich n'atteint-il pas 95 % ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-coherence] et [théorème @thm-sandwich].
+
+*Exercice 2.* 1. $\psi_1=P-p$, $\psi_2=w-p\,\theta$ ; $-1$, $-\theta$, $-p$. 2. $\psi_2-A_{21}A_{11}^{-1}\psi_1=w-p\theta-\theta(P-p)=w-\theta P$. La variance est $\frac{\operatorname{Var}(w-\theta P)}{p^2}$ : c'est la méthode delta pour un rapport.
+
+*Exercice 3.* 1. Elle suppose que les restes ont partout la même taille. Ici, ils sont énormes là où $x$ est grand, justement où ils comptent le plus. Plus de données n'y change rien. 2. $\hat B$ dépend de quelques points extrêmes, souvent absents de l'échantillon. À $n$ fini, on sous-estime le tremblement.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le salaire de celles qui ne travaillent pas {.unnumbered}
+
+En 1975, on interroge 753 femmes mariées aux États-Unis [@mroz1987]. 428 travaillent, et l'on connaît leur salaire. On veut l'effet des études sur le salaire, pour **toutes** les femmes. Mais celles qui travaillent ne sont pas tirées au hasard.
+
+James Heckman propose deux étapes [@heckman1979]. *Étape 1* : un modèle probit prédit qui travaille, avec les études, l'expérience, l'âge, les enfants et les autres revenus, $P(t=1)=\Phi(z'\gamma)$. *Étape 2* : une régression du salaire, chez celles qui travaillent, avec une variable de plus, la **correction** $\lambda=\frac{\varphi(z'\hat\gamma)}{\Phi(z'\hat\gamma)}$.
+
+1. Pourquoi l'échantillon des 428 peut-il tromper ? Donner un exemple.
+2. $\lambda$ est grand quand la probabilité de travailler est petite. Que mesure son coefficient ?
+3. Écrire $\psi_1$ et $\psi_2$. D'où vient $A_{21}$ ?
+4. Lire l'effet des études, sans et avec correction.
+5. Comparer les trois erreurs types de la correction. Laquelle croire ?
+6. L'empilement change très peu le sandwich. Montrer que $A_{21}$ est presque nul ici, et dire pourquoi.
+7. Conclure : la sélection est-elle un problème dans ces données ?
+
+**Corrigé.**
+
+1. Une femme refuse un emploi mal payé. Parmi les moins diplômées, on ne voit donc que celles qui ont trouvé un bon salaire. L'effet des études paraît plus faible qu'il n'est.
+2. Le lien entre ce qui pousse à travailler et ce qui fait un bon salaire, à caractéristiques égales. S'il est nul, la sélection ne trompe pas.
+3. $\psi_1$ est le score du probit. $\psi_2=t\,h\,(y-h'\beta)$, où $h$ contient les variables et $\lambda(z'\gamma)$. $\psi_2$ dépend de $\gamma$ par $\lambda$ : c'est $A_{21}$.
+4. $0{,}1075$ sans, $0{,}1091$ avec. Presque la même chose : 11 % par année d'études.
+5. $0{,}134$, $0{,}162$ et $0{,}161$. La dernière : elle seule compte tout, la variance inégale et la première étape. L'ordinaire est trop courte de 17 %.
+6. Dériver $y-h'\beta$ par rapport à $\gamma$ donne $-\beta_\lambda\,\lambda'z$. Or $\beta_\lambda=0{,}03$ est presque nul. (L'autre terme, $\lambda'z\,(y-h'\beta)$, est de moyenne nulle.) Si la correction ne sert à rien, l'avoir estimée ne coûte rien.
+7. Rien ne le montre : $\frac{0{,}032}{0{,}161}=0{,}2$. Mais la marge de la correction va de $-0{,}28$ à $0{,}35$ : un effet important reste possible. « Pas de preuve de sélection » n'est pas « pas de sélection ».
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+source("sandwich.R"); d <- read.csv("donnees/femmes_1975.csv"); t <- d$travaille
+Z <- with(d, cbind(1, etudes, experience, experience^2 / 100, autre_revenu, age,
+                   jeunes_enfants, grands_enfants))
+W <- Z[, 1:4]; y <- ifelse(t == 1, d$log_salaire, 0)
+moindres <- function(H) coef(lm(y[t == 1] ~ H[t == 1, ] - 1))
+g <- coef(glm(t ~ Z - 1, family = binomial("probit")))             # etape 1
+corr <- function(g) { q <- drop(Z %*% g); dnorm(q) / pnorm(q) }
+b <- unname(moindres(cbind(W, corr(g))))                           # etape 2
+psi2 <- function(b, g) { H <- cbind(W, corr(g)); H * t * drop(y - H %*% b) }
+psi1 <- function(g) { q <- drop(Z %*% g)
+  Z * dnorm(q) * (t - pnorm(q)) / (pnorm(q) * pnorm(-q)) }
+deux <- function(p) cbind(psi1(p[1:8]), psi2(p[9:13], p[1:8]))     # les deux, empilees
+o <- summary(lm(y[t == 1] ~ cbind(W, corr(g))[t == 1, ] - 1))$coef[, 2]
+s <- sqrt(diag(sandwich(function(b) psi2(b, g), b)))
+e <- sqrt(diag(sandwich(deux, unname(c(g, b)))))[9:13]
+R <- cbind(sans = c(moindres(W), NA), avec = b, ordinaire = o,
+           sandwich = s, empile = e)
+rownames(R) <- c("constante", "etudes", "experience", "exp2/100", "correction")
+print(round(R, 4)); cat("femmes :", length(t), "  au travail :", sum(t), "\n")
+#>               sans    avec ordinaire sandwich empile
+#> constante  -0.5220 -0.5781    0.3067   0.2958 0.2983
+#> etudes      0.1075  0.1091    0.0156   0.0148 0.0149
+#> experience  0.0416  0.0439    0.0164   0.0157 0.0157
+#> exp2/100   -0.0811 -0.0859    0.0441   0.0414 0.0415
+#> correction      NA  0.0323    0.1344   0.1618 0.1611
+#> femmes : 753   au travail : 428
+```
