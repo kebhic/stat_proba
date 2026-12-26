@@ -1,0 +1,832 @@
+# Réseaux convolutifs {#sec-conv6}
+
+Un enfant apprend ce qu'est un chat. Sur toutes les photos, le chat est au centre. Un jour, le chat est dans un coin. L'enfant le reconnaît aussitôt.
+
+Notre réseau, non. On place des chiffres au centre d'une page, et l'on apprend. Sur de nouveaux chiffres, bien centrés, il se trompe dans moins de 2 % des cas. Puis on **déplace** les chiffres sur la page. L'erreur monte à **85 %**. Presque le hasard.
+
+::: {#fig-page6}
+```{=latex}
+\begin{tikzpicture}
+\fill[encre!6!white](1.750,-1.000) rectangle +(0.25,-0.25);\fill[encre!69!white](2.000,-1.000) rectangle +(0.25,-0.25);\fill[encre!44!white](1.750,-1.250) rectangle +(0.25,-0.25);\fill[encre!50!white](2.000,-1.250) rectangle +(0.25,-0.25);\fill[encre!6!white](1.500,-1.500) rectangle +(0.25,-0.25);\fill[encre!81!white](1.750,-1.500) rectangle +(0.25,-0.25);\fill[encre!38!white](2.000,-1.500) rectangle +(0.25,-0.25);\fill[encre!12!white](2.250,-1.500) rectangle +(0.25,-0.25);\fill[encre!12!white](2.500,-1.500) rectangle +(0.25,-0.25);\fill[encre!44!white](1.500,-1.750) rectangle +(0.25,-0.25);\fill[encre!94!white](1.750,-1.750) rectangle +(0.25,-0.25);\fill[encre!56!white](2.250,-1.750) rectangle +(0.25,-0.25);\fill[encre!50!white](2.500,-1.750) rectangle +(0.25,-0.25);\fill[encre!31!white](1.250,-2.000) rectangle +(0.25,-0.25);\fill[encre!100!white](1.500,-2.000) rectangle +(0.25,-0.25);\fill[encre!62!white](1.750,-2.000) rectangle +(0.25,-0.25);\fill[encre!100!white](2.250,-2.000) rectangle +(0.25,-0.25);\fill[encre!38!white](2.500,-2.000) rectangle +(0.25,-0.25);\fill[encre!25!white](1.250,-2.250) rectangle +(0.25,-0.25);\fill[encre!94!white](1.500,-2.250) rectangle +(0.25,-0.25);\fill[encre!100!white](1.750,-2.250) rectangle +(0.25,-0.25);\fill[encre!81!white](2.000,-2.250) rectangle +(0.25,-0.25);\fill[encre!100!white](2.250,-2.250) rectangle +(0.25,-0.25);\fill[encre!6!white](2.500,-2.250) rectangle +(0.25,-0.25);\fill[encre!19!white](1.750,-2.500) rectangle +(0.25,-0.25);\fill[encre!94!white](2.000,-2.500) rectangle +(0.25,-0.25);\fill[encre!62!white](2.250,-2.500) rectangle +(0.25,-0.25);\fill[encre!12!white](1.750,-2.750) rectangle +(0.25,-0.25);\fill[encre!100!white](2.000,-2.750) rectangle +(0.25,-0.25);\fill[encre!25!white](2.250,-2.750) rectangle +(0.25,-0.25);\draw[gray!60](0,0) rectangle +(4.000,-4.000);
+\fill[encre!6!white](6.950,-2.000) rectangle +(0.25,-0.25);\fill[encre!69!white](7.200,-2.000) rectangle +(0.25,-0.25);\fill[encre!44!white](6.950,-2.250) rectangle +(0.25,-0.25);\fill[encre!50!white](7.200,-2.250) rectangle +(0.25,-0.25);\fill[encre!6!white](6.700,-2.500) rectangle +(0.25,-0.25);\fill[encre!81!white](6.950,-2.500) rectangle +(0.25,-0.25);\fill[encre!38!white](7.200,-2.500) rectangle +(0.25,-0.25);\fill[encre!12!white](7.450,-2.500) rectangle +(0.25,-0.25);\fill[encre!12!white](7.700,-2.500) rectangle +(0.25,-0.25);\fill[encre!44!white](6.700,-2.750) rectangle +(0.25,-0.25);\fill[encre!94!white](6.950,-2.750) rectangle +(0.25,-0.25);\fill[encre!56!white](7.450,-2.750) rectangle +(0.25,-0.25);\fill[encre!50!white](7.700,-2.750) rectangle +(0.25,-0.25);\fill[encre!31!white](6.450,-3.000) rectangle +(0.25,-0.25);\fill[encre!100!white](6.700,-3.000) rectangle +(0.25,-0.25);\fill[encre!62!white](6.950,-3.000) rectangle +(0.25,-0.25);\fill[encre!100!white](7.450,-3.000) rectangle +(0.25,-0.25);\fill[encre!38!white](7.700,-3.000) rectangle +(0.25,-0.25);\fill[encre!25!white](6.450,-3.250) rectangle +(0.25,-0.25);\fill[encre!94!white](6.700,-3.250) rectangle +(0.25,-0.25);\fill[encre!100!white](6.950,-3.250) rectangle +(0.25,-0.25);\fill[encre!81!white](7.200,-3.250) rectangle +(0.25,-0.25);\fill[encre!100!white](7.450,-3.250) rectangle +(0.25,-0.25);\fill[encre!6!white](7.700,-3.250) rectangle +(0.25,-0.25);\fill[encre!19!white](6.950,-3.500) rectangle +(0.25,-0.25);\fill[encre!94!white](7.200,-3.500) rectangle +(0.25,-0.25);\fill[encre!62!white](7.450,-3.500) rectangle +(0.25,-0.25);\fill[encre!12!white](6.950,-3.750) rectangle +(0.25,-0.25);\fill[encre!100!white](7.200,-3.750) rectangle +(0.25,-0.25);\fill[encre!25!white](7.450,-3.750) rectangle +(0.25,-0.25);\draw[gray!60](6.2,0) rectangle +(4.000,-4.000);
+\node[font=\small]at(2,-4.45){appris au centre : 1,7 \% d'erreur};\node[font=\small]at(8.2,-4.45){déplacé : 85 \% d'erreur};
+\end{tikzpicture}
+```
+
+Le même chiffre, à deux endroits d'une page de 16 points sur 16. Pour un réseau ordinaire, ce sont deux images sans rapport.
+:::
+
+Pourquoi ? Dans un réseau ordinaire, chaque point de l'image a ses propres poids. Le point en haut à gauche ne sait rien de ce que le centre a appris. Et le réseau ignore même que deux points sont voisins. On pourrait mélanger tous les points au hasard, toujours de la même façon : il apprendrait aussi bien.
+
+L'idée de ce chapitre : un **petit** détecteur, qui **glisse** sur toute l'image avec les mêmes poids. Ce qu'il apprend ici, il le sait partout. L'économètre connaît cet objet depuis longtemps. C'est une moyenne mobile.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Glisser}\\le même filtre partout};
+\node[b](s) at (0,0){\textbf{Pourquoi lui ?}\\le seul choix possible};
+\node[b](r) at (5,0){\textbf{Apprendre}\\additionner les pentes};
+\node[b](m) at (5,-2.2){\textbf{Résumer}\\garder le maximum};
+\node[b](p) at (0,-2.2){\textbf{Essayer}\\des chiffres déplacés};
+\node[b](t) at (-5,-2.2){\textbf{Le temps}\\filtres et retards};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du filtre au réseau, puis aux séries temporelles.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="du chat au réseau"}
+**1962.** David Hubel et Torsten Wiesel décrivent des cellules du cerveau du chat. Certaines répondent à une ligne inclinée, à un endroit précis ; d'autres, à la même ligne, un peu partout [@hubel1962].
+
+**1980.** Kunihiko Fukushima en tire un réseau, le **Neocognitron** : des détecteurs, puis des cellules qui tolèrent un déplacement [@fukushima1980].
+
+**1989.** Yann LeCun et ses collègues apprennent les filtres par rétropropagation, sur des codes postaux écrits à la main [@lecun1989].
+
+**2012.** Alex Krizhevsky, Ilya Sutskever et Geoffrey Hinton gagnent le concours ImageNet : 15,3 % d'erreur, contre 26,2 % pour le second [@krizhevsky2012].
+
+**2016.** Avec des raccourcis entre étages, on apprend des réseaux de 152 étages [@he2016].
+:::
+
+```{=latex}
+\begin{portrait}{le bord d'une plaque de verre}{DH}{\textbf{David Hubel}\\1926--2013\\[3pt]Windsor, Montréal,\\Harvard}\tcblower
+```
+
+Il naît au Canada, de parents américains. À Montréal, il étudie les mathématiques et la physique, puis la médecine. En 1958, avec Torsten Wiesel, il écoute une cellule du cerveau d'un chat, dans la partie qui voit. Ils projettent des points clairs, des points sombres. Pendant des heures, la cellule ne dit rien.
+
+Puis ils glissent une nouvelle plaque de verre dans le projecteur, et la cellule crépite comme une mitrailleuse. Ce n'est pas le point. C'est le **bord de la plaque** : une ligne, avec une certaine inclinaison, qui passe sur l'écran.
+
+La vue commence donc par de petits détecteurs de bords, répétés partout. Ils reçoivent le prix Nobel en 1981 [@shatz2013]. Un réseau convolutif, laissé libre, réinvente souvent ces mêmes bords.
+
+**Dans ce chapitre.** Son bord, section [-@sec-filtre6].
+
+```{=latex}
+\end{portrait}
+```
+
+## Un filtre qui glisse {#sec-filtre6}
+
+Commençons par une ligne de nombres $x_0,x_1,\dots$ Un **filtre** est une petite liste de poids $w=(w_0,\dots,w_{k-1})$. On le pose sur les $k$ premiers nombres, on multiplie, on additionne. Puis on avance d'une case.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-conv6}
+## Convolution
+
+La sortie du filtre $w$ sur $x$ est
+$$s_i=\sum_{j=0}^{k-1}w_j\,x_{i+j}.$$
+:::
+
+(Les mathématiciens écrivent $x_{i-j}$, et appellent notre formule une *corrélation*. Comme les poids sont appris, l'ordre ne change rien.)
+
+*À la main.* $x=(0,0,3,3,3,0)$ et $w=(-1\,;1)$. On obtient $s=(0\,;3\,;0\,;0\,;-3)$. Ce filtre calcule une **différence**. Il se tait sur les plats. Il crie quand ça monte, et dit le contraire quand ça descend. C'est un détecteur de bords.
+
+Autre filtre, $w=\big(\frac13\,;\frac13\,;\frac13\big)$ : c'est la moyenne mobile. Elle lisse.
+
+**Sur une image**, le filtre est un petit carré, par exemple $3\times3$ :
+$$s_{ab}=\sum_{i=0}^2\sum_{j=0}^2w_{ij}\,x_{a+i,\,b+j}.$$
+
+*À la main.* Une image de trois lignes, toutes égales à $(0,0,2,2)$ : il y a un bord vertical. Le filtre
+$$w=\begin{pmatrix}-1&0&1\\-1&0&1\\-1&0&1\end{pmatrix}$$
+donne, à gauche, $3\times(-0+2)=6$, et à droite, $3\times(-0+2)=6$. Son voisin, tourné d'un quart de tour, donne $0$ et $0$ : il n'y a pas de bord horizontal.
+
+::: {#fig-bords6}
+```{=latex}
+\begin{tikzpicture}
+\fill[encre!6!white](1.260,0.000) rectangle +(0.42,-0.42);\fill[encre!69!white](1.680,0.000) rectangle +(0.42,-0.42);\fill[encre!44!white](1.260,-0.420) rectangle +(0.42,-0.42);\fill[encre!50!white](1.680,-0.420) rectangle +(0.42,-0.42);\fill[encre!6!white](0.840,-0.840) rectangle +(0.42,-0.42);\fill[encre!81!white](1.260,-0.840) rectangle +(0.42,-0.42);\fill[encre!38!white](1.680,-0.840) rectangle +(0.42,-0.42);\fill[encre!12!white](2.100,-0.840) rectangle +(0.42,-0.42);\fill[encre!12!white](2.520,-0.840) rectangle +(0.42,-0.42);\fill[encre!44!white](0.840,-1.260) rectangle +(0.42,-0.42);\fill[encre!94!white](1.260,-1.260) rectangle +(0.42,-0.42);\fill[encre!56!white](2.100,-1.260) rectangle +(0.42,-0.42);\fill[encre!50!white](2.520,-1.260) rectangle +(0.42,-0.42);\fill[encre!31!white](0.420,-1.680) rectangle +(0.42,-0.42);\fill[encre!100!white](0.840,-1.680) rectangle +(0.42,-0.42);\fill[encre!62!white](1.260,-1.680) rectangle +(0.42,-0.42);\fill[encre!100!white](2.100,-1.680) rectangle +(0.42,-0.42);\fill[encre!38!white](2.520,-1.680) rectangle +(0.42,-0.42);\fill[encre!25!white](0.420,-2.100) rectangle +(0.42,-0.42);\fill[encre!94!white](0.840,-2.100) rectangle +(0.42,-0.42);\fill[encre!100!white](1.260,-2.100) rectangle +(0.42,-0.42);\fill[encre!81!white](1.680,-2.100) rectangle +(0.42,-0.42);\fill[encre!100!white](2.100,-2.100) rectangle +(0.42,-0.42);\fill[encre!6!white](2.520,-2.100) rectangle +(0.42,-0.42);\fill[encre!19!white](1.260,-2.520) rectangle +(0.42,-0.42);\fill[encre!94!white](1.680,-2.520) rectangle +(0.42,-0.42);\fill[encre!62!white](2.100,-2.520) rectangle +(0.42,-0.42);\fill[encre!12!white](1.260,-2.940) rectangle +(0.42,-0.42);\fill[encre!100!white](1.680,-2.940) rectangle +(0.42,-0.42);\fill[encre!25!white](2.100,-2.940) rectangle +(0.42,-0.42);\draw[gray!60](0,0) rectangle +(3.360,-3.360);
+\fill[bleu!12!white](5.840,0.000) rectangle +(0.42,-0.42);\fill[bleu!30!white](6.260,0.000) rectangle +(0.42,-0.42);\fill[orange2!12!white](6.680,0.000) rectangle +(0.42,-0.42);\fill[orange2!30!white](7.100,0.000) rectangle +(0.42,-0.42);\fill[bleu!33!white](5.840,-0.420) rectangle +(0.42,-0.42);\fill[bleu!38!white](6.260,-0.420) rectangle +(0.42,-0.42);\fill[orange2!30!white](6.680,-0.420) rectangle +(0.42,-0.42);\fill[orange2!36!white](7.100,-0.420) rectangle +(0.42,-0.42);\fill[orange2!3!white](7.520,-0.420) rectangle +(0.42,-0.42);\fill[orange2!3!white](7.940,-0.420) rectangle +(0.42,-0.42);\fill[bleu!12!white](5.420,-0.840) rectangle +(0.42,-0.42);\fill[bleu!55!white](5.840,-0.840) rectangle +(0.42,-0.42);\fill[bleu!9!white](6.260,-0.840) rectangle +(0.42,-0.42);\fill[orange2!38!white](6.680,-0.840) rectangle +(0.42,-0.42);\fill[orange2!6!white](7.100,-0.840) rectangle +(0.42,-0.42);\fill[orange2!17!white](7.520,-0.840) rectangle +(0.42,-0.42);\fill[orange2!16!white](7.940,-0.840) rectangle +(0.42,-0.42);\fill[bleu!8!white](5.000,-1.260) rectangle +(0.42,-0.42);\fill[bleu!38!white](5.420,-1.260) rectangle +(0.42,-0.42);\fill[bleu!52!white](5.840,-1.260) rectangle +(0.42,-0.42);\fill[orange2!28!white](6.260,-1.260) rectangle +(0.42,-0.42);\fill[orange2!17!white](6.680,-1.260) rectangle +(0.42,-0.42);\fill[bleu!16!white](7.100,-1.260) rectangle +(0.42,-0.42);\fill[orange2!42!white](7.520,-1.260) rectangle +(0.42,-0.42);\fill[orange2!25!white](7.940,-1.260) rectangle +(0.42,-0.42);\fill[bleu!14!white](5.000,-1.680) rectangle +(0.42,-0.42);\fill[bleu!59!white](5.420,-1.680) rectangle +(0.42,-0.42);\fill[bleu!50!white](5.840,-1.680) rectangle +(0.42,-0.42);\fill[orange2!39!white](6.260,-1.680) rectangle +(0.42,-0.42);\fill[bleu!3!white](7.100,-1.680) rectangle +(0.42,-0.42);\fill[orange2!64!white](7.520,-1.680) rectangle +(0.42,-0.42);\fill[orange2!23!white](7.940,-1.680) rectangle +(0.42,-0.42);\fill[bleu!14!white](5.000,-2.100) rectangle +(0.42,-0.42);\fill[bleu!48!white](5.420,-2.100) rectangle +(0.42,-0.42);\fill[bleu!31!white](5.840,-2.100) rectangle +(0.42,-0.42);\fill[orange2!5!white](6.260,-2.100) rectangle +(0.42,-0.42);\fill[bleu!20!white](6.680,-2.100) rectangle +(0.42,-0.42);\fill[orange2!33!white](7.100,-2.100) rectangle +(0.42,-0.42);\fill[orange2!66!white](7.520,-2.100) rectangle +(0.42,-0.42);\fill[orange2!11!white](7.940,-2.100) rectangle +(0.42,-0.42);\fill[bleu!6!white](5.000,-2.520) rectangle +(0.42,-0.42);\fill[bleu!23!white](5.420,-2.520) rectangle +(0.42,-0.42);\fill[bleu!27!white](5.840,-2.520) rectangle +(0.42,-0.42);\fill[bleu!45!white](6.260,-2.520) rectangle +(0.42,-0.42);\fill[bleu!14!white](6.680,-2.520) rectangle +(0.42,-0.42);\fill[orange2!67!white](7.100,-2.520) rectangle +(0.42,-0.42);\fill[orange2!47!white](7.520,-2.520) rectangle +(0.42,-0.42);\fill[bleu!8!white](5.840,-2.940) rectangle +(0.42,-0.42);\fill[bleu!48!white](6.260,-2.940) rectangle +(0.42,-0.42);\fill[bleu!14!white](6.680,-2.940) rectangle +(0.42,-0.42);\fill[orange2!48!white](7.100,-2.940) rectangle +(0.42,-0.42);\fill[orange2!22!white](7.520,-2.940) rectangle +(0.42,-0.42);\draw[gray!60](5,0) rectangle +(3.360,-3.360);
+\fill[bleu!11!white](10.840,0.000) rectangle +(0.42,-0.42);\fill[bleu!23!white](11.260,0.000) rectangle +(0.42,-0.42);\fill[bleu!23!white](11.680,0.000) rectangle +(0.42,-0.42);\fill[bleu!12!white](12.100,0.000) rectangle +(0.42,-0.42);\fill[bleu!20!white](10.840,-0.420) rectangle +(0.42,-0.42);\fill[bleu!12!white](11.260,-0.420) rectangle +(0.42,-0.42);\fill[bleu!14!white](11.680,-0.420) rectangle +(0.42,-0.42);\fill[bleu!6!white](12.520,-0.420) rectangle +(0.42,-0.42);\fill[bleu!3!white](12.940,-0.420) rectangle +(0.42,-0.42);\fill[bleu!11!white](10.420,-0.840) rectangle +(0.42,-0.42);\fill[bleu!23!white](10.840,-0.840) rectangle +(0.42,-0.42);\fill[bleu!11!white](11.260,-0.840) rectangle +(0.42,-0.42);\fill[bleu!14!white](11.680,-0.840) rectangle +(0.42,-0.42);\fill[bleu!14!white](12.100,-0.840) rectangle +(0.42,-0.42);\fill[bleu!27!white](12.520,-0.840) rectangle +(0.42,-0.42);\fill[bleu!12!white](12.940,-0.840) rectangle +(0.42,-0.42);\fill[bleu!8!white](10.000,-1.260) rectangle +(0.42,-0.42);\fill[bleu!31!white](10.420,-1.260) rectangle +(0.42,-0.42);\fill[bleu!27!white](10.840,-1.260) rectangle +(0.42,-0.42);\fill[bleu!9!white](11.260,-1.260) rectangle +(0.42,-0.42);\fill[bleu!8!white](11.680,-1.260) rectangle +(0.42,-0.42);\fill[bleu!19!white](12.100,-1.260) rectangle +(0.42,-0.42);\fill[bleu!28!white](12.520,-1.260) rectangle +(0.42,-0.42);\fill[bleu!6!white](12.940,-1.260) rectangle +(0.42,-0.42);\fill[bleu!6!white](10.000,-1.680) rectangle +(0.42,-0.42);\fill[bleu!19!white](10.420,-1.680) rectangle +(0.42,-0.42);\fill[bleu!20!white](10.840,-1.680) rectangle +(0.42,-0.42);\fill[bleu!34!white](11.260,-1.680) rectangle +(0.42,-0.42);\fill[bleu!33!white](11.680,-1.680) rectangle +(0.42,-0.42);\fill[bleu!20!white](12.100,-1.680) rectangle +(0.42,-0.42);\fill[orange2!11!white](12.940,-1.680) rectangle +(0.42,-0.42);\fill[orange2!8!white](10.000,-2.100) rectangle +(0.42,-0.42);\fill[orange2!33!white](10.420,-2.100) rectangle +(0.42,-0.42);\fill[orange2!44!white](10.840,-2.100) rectangle +(0.42,-0.42);\fill[orange2!12!white](11.260,-2.100) rectangle +(0.42,-0.42);\fill[bleu!3!white](11.680,-2.100) rectangle +(0.42,-0.42);\fill[bleu!5!white](12.100,-2.100) rectangle +(0.42,-0.42);\fill[orange2!19!white](12.520,-2.100) rectangle +(0.42,-0.42);\fill[orange2!9!white](12.940,-2.100) rectangle +(0.42,-0.42);\fill[orange2!6!white](10.000,-2.520) rectangle +(0.42,-0.42);\fill[orange2!30!white](10.420,-2.520) rectangle +(0.42,-0.42);\fill[orange2!52!white](10.840,-2.520) rectangle +(0.42,-0.42);\fill[orange2!41!white](11.260,-2.520) rectangle +(0.42,-0.42);\fill[orange2!36!white](11.680,-2.520) rectangle +(0.42,-0.42);\fill[orange2!16!white](12.100,-2.520) rectangle +(0.42,-0.42);\fill[orange2!20!white](12.520,-2.520) rectangle +(0.42,-0.42);\fill[orange2!5!white](10.840,-2.940) rectangle +(0.42,-0.42);\fill[orange2!28!white](11.260,-2.940) rectangle +(0.42,-0.42);\fill[orange2!44!white](11.680,-2.940) rectangle +(0.42,-0.42);\fill[orange2!39!white](12.100,-2.940) rectangle +(0.42,-0.42);\fill[orange2!16!white](12.520,-2.940) rectangle +(0.42,-0.42);\draw[gray!60](10,0) rectangle +(3.360,-3.360);
+\node[font=\small]at(1.68,-3.8){l'image};\node[font=\small]at(6.68,-3.8){bords verticaux};\node[font=\small]at(11.68,-3.8){bords horizontaux};
+\end{tikzpicture}
+```
+
+Un vrai chiffre du fichier, un 4, et la réponse des deux filtres. Bleu : du clair vers le foncé. Orange : l'inverse.
+:::
+
+**Combien de poids ?** Un filtre $3\times3$ en a 9, et un biais. Seize filtres : **160 poids**. Sur une page de $16\times16$, ils donnent $16\times256=4\,096$ sorties. Un étage ordinaire, avec autant d'entrées et de sorties, aurait plus d'**un million** de poids.
+
+## Pourquoi celui-là ? {#sec-pourquoi6}
+
+On demande une chose à notre étage : si l'image se déplace, la réponse se déplace, sans changer. Quels calculs linéaires ont cette propriété ? Il n'y en a qu'une sorte.
+
+Pour éviter les bords, on met les $n$ cases en cercle : après la dernière vient la première. Soit $T$ le déplacement d'une case : $(Tx)_i=x_{i-1}$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-equi6}
+## Le seul choix possible
+
+Soit $A$ une matrice $n\times n$. On a $A(Tx)=T(Ax)$ pour tout $x$ **si et seulement si** $A$ est une convolution : il existe des poids $w$ avec
+$$(Ax)_i=\sum_{j=0}^{n-1}w_j\,x_{i+j}\qquad\text{(indices modulo }n).$$
+:::
+
+::: {.proof}
+*Si $A$ est une convolution*, $(ATx)_i=\sum_jw_jx_{i+j-1}=(Ax)_{i-1}=(TAx)_i$.
+
+*Si $AT=TA$*, alors $AT^m=T^mA$ pour tout $m$. La colonne $m$ de $A$ est $Ae_m$, et $e_m=T^me_0$. Donc $Ae_m=T^mAe_0$ : chaque colonne est la première, déplacée de $m$. En cases, $A_{im}=A_{i-m,\,0}$ : la case ne dépend que de $i-m$. On pose $w_j=A_{-j,\,0}$. Alors $(Ax)_i=\sum_mA_{im}x_m=\sum_jA_{i,\,i+j}\,x_{i+j}=\sum_jw_jx_{i+j}$.
+:::
+
+Un économètre connaît ce résultat sous un autre nom. Un modèle linéaire dont les coefficients **ne changent pas avec le temps** est un filtre. La stationnarité et la convolution sont la même exigence.
+
+On ajoute ensuite une seconde hypothèse, la **localité** : un petit filtre, parce que des points éloignés ont peu à se dire. Pour voir loin, on empile les étages.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-champ6}
+## Ce que voit un neurone
+
+On empile $L$ filtres de taille $k$. Dans l'étage $l$, les cases lues sont espacées de $d_l$. Un neurone du dernier étage dépend d'au plus
+$$1+(k-1)\sum_{l=1}^Ld_l$$
+cases consécutives de l'entrée.
+:::
+
+::: {.proof}
+Un neurone lit $k$ cases, espacées de $d$ : de la première à la dernière, il y a $(k-1)d$ pas. Chaque étage ajoute donc $(k-1)d_l$ pas, et l'on part d'une case.
+:::
+
+Avec $d_l=1$, la vue grandit lentement. Avec $d_l=2^{l-1}$ (1, 2, 4, 8…), elle **double** à chaque étage. Huit étages de filtres de taille 2 voient $1+255=256$ cases : une année de bourse, avec 16 poids.
+
+## Apprendre un filtre {#sec-apprendre6}
+
+La rétropropagation du chapitre 3 suffit. Une seule nouveauté : le même poids sert à beaucoup d'endroits. Il reçoit la **somme** des reproches (exercice [-@exr-partage3]).
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-retour6}
+## Le retour à travers un filtre
+
+Soit $s_i=\sum_jw_jx_{i+j}$, et $\delta_i=\frac{\partial\ell}{\partial s_i}$. Alors
+$$\frac{\partial\ell}{\partial w_j}=\sum_i\delta_i\,x_{i+j},\qquad\frac{\partial\ell}{\partial x_m}=\sum_jw_j\,\delta_{m-j}.$$
+:::
+
+::: {.proof}
+$w_j$ agit sur chaque $s_i$, avec la pente $x_{i+j}$. L'entrée $x_m$ agit sur $s_{m-j}$, avec la pente $w_j$. On additionne les chemins.
+:::
+
+La pente du filtre est elle-même une convolution : on fait glisser l'erreur sur l'entrée. Et l'erreur remonte par le filtre **retourné**.
+
+*À la main.* $x=(1,2,3)$, $w=(2\,;1)$, donc $s=(4\,;7)$. Supposons $\delta=(1\,;-1)$. Pente de $w$ : $1\times1-1\times2=-1$, et $1\times2-1\times3=-1$. Pente de $x$ : $2$ ; puis $1\times1+2\times(-1)=-1$ ; puis $-1$.
+
+## Résumer {#sec-resumer6}
+
+Un filtre dit « il y a un bord, **ici** ». Pour lire un chiffre, il suffit souvent de savoir « il y a un bord, dans ce coin ». On découpe donc la réponse en petits carrés de $2\times2$, et l'on garde le **maximum** de chacun. L'image devient quatre fois plus petite. Et si le bord bouge d'une case dans son carré, rien ne change.
+
+On peut aller au bout : ne garder que le maximum sur **toute** l'image.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-partout6}
+## Peu importe où
+
+Soit $M(x)=\max_i\,\varphi\big((Ax)_i\big)$, où $A$ est une convolution en cercle. Alors $M(Tx)=M(x)$.
+:::
+
+::: {.proof}
+$ATx=TAx$ : les nombres $(ATx)_i$ sont ceux de $Ax$, déplacés. Leur maximum est le même.
+:::
+
+Chaque filtre répond alors à une question : « as-tu vu ta forme, **quelque part** ? » On perd la place des formes. C'est un choix. Un 6 et un 9 ont des formes voisines, à des endroits différents.
+
+## Essayer {#sec-essai6}
+
+Voici le réseau, livré sous le nom `convolution.py`. Chaque étage applique ses filtres, puis le ReLU, puis le maximum $2\times2$. À la fin, un softmax. L'option `partout` ne garde que le maximum de chaque filtre sur toute l'image.
+
+```python
+"""Un petit reseau convolutif, avec NumPy et Adam (chapitre 6)."""
+import numpy as np
+
+def morceaux(H, k):
+    """Les fenetres k x k : (images, lignes, colonnes, k * k * canaux)."""
+    r = k // 2; H = np.pad(H, ((0, 0), (r, r), (r, r), (0, 0)))
+    F = np.lib.stride_tricks.sliding_window_view(H, (k, k), axis=(1, 2))
+    return F.transpose(0, 1, 2, 4, 5, 3).reshape(*F.shape[:3], -1)
+
+def recoller(D, k, c):
+    """Le chemin du retour : chaque point additionne ses fenetres."""
+    n, a, b = D.shape[:3]; r = k // 2; D = D.reshape(n, a, b, k, k, c)
+    H = np.zeros((n, a + 2 * r, b + 2 * r, c))
+    for i in range(k):
+        for j in range(k): H[:, i:i + a, j:j + b] += D[:, :, :, i, j]
+    return H[:, r:r + a, r:r + b]
+
+def apprendre(X, Y, canaux, rng, k=3, epoques=30, pas=0.003, paquet=30, partout=False):
+    """X : (images, cote, cote). A chaque etage : filtres k x k, ReLU, maximum 2 x 2.
+    partout : a la fin, on garde le maximum de chaque filtre sur toute l'image."""
+    c = [1, *canaux]; cote = X.shape[1] // 2**len(canaux)
+    bout = c[-1] * (1 if partout else cote**2)
+    W = [rng.normal(size=(v, k * k * u)) * np.sqrt(2 / (k * k * u))
+         for u, v in zip(c, c[1:])] + [rng.normal(size=(Y.shape[1], bout)) / bout**0.5]
+    P = W + [np.zeros(len(w)) for w in W]; L = len(canaux); t = 0
+    M = [0 * q for q in P]; V = [0 * q for q in P]
+
+    def aller(H):
+        H = H[..., None]; carnet = []
+        for l in range(L):
+            F = morceaux(H, k); S = np.maximum(0, F @ P[l].T + P[L + 1 + l])
+            n, a, b, v = S.shape; B = S.reshape(n, a // 2, 2, b // 2, 2, v)
+            H = B.max((2, 4)); G = B == H[:, :, None, :, None]        # qui a gagne ?
+            carnet.append((F, (G * (B > 0)).reshape(n, a, b, v)))
+        A = H.max((1, 2)) if partout else H.reshape(len(H), -1)
+        S = A @ P[L].T + P[-1]; E = np.exp(S - S.max(1, keepdims=True))
+        return E / E.sum(1, keepdims=True), A, H, carnet
+    for _ in range(epoques):
+        for i in np.array_split(rng.permutation(len(X)), max(1, len(X) // paquet)):
+            t += 1; Q, A, H, carnet = aller(X[i]); D = (Q - Y[i]) / len(i)
+            G = [0] * len(P); G[L] = D.T @ A; G[-1] = D.sum(0); D = D @ P[L]
+            if partout: D = D[:, None, None] * (H == A[:, None, None])
+            else: D = D.reshape(H.shape)
+            for l in range(L - 1, -1, -1):
+                F, gagne = carnet[l]; D = D.repeat(2, 1).repeat(2, 2) * gagne
+                G[l] = np.tensordot(D, F, ((0, 1, 2), (0, 1, 2)))   # la meme pente partout
+                G[L + 1 + l] = D.sum((0, 1, 2)); D = recoller(D @ P[l], k, c[l])
+            for q, g, m, v in zip(P, G, M, V):
+                m *= 0.9; m += 0.1 * g; v *= 0.999; v += 0.001 * g**2
+                q -= pas * m / (1 - 0.9**t) / (np.sqrt(v / (1 - 0.999**t)) + 1e-8)
+    return (lambda Z: aller(Z)[0]), P
+```
+
+```{=latex}
+\medskip
+```
+
+On compare trois réseaux sur la page de $16\times16$ : le réseau ordinaire (36 810 poids), les filtres (9 930), et les filtres avec l'option `partout` (5 130). Puis on revient aux images d'origine, et l'on **mélange leurs points**, toujours de la même façon.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```python
+import numpy as np
+import convolution, regulariser
+rng = np.random.default_rng(1986)
+d = np.loadtxt("donnees/chiffres.csv", delimiter=","); d = d[rng.permutation(len(d))]
+X = d[:, 1:].reshape(-1, 8, 8) / 16; Y = np.eye(10)[d[:, 0].astype(int)]; n = 1200
+
+def poser(X, hasard):                              # un chiffre 8 x 8 sur une page 16 x 16
+    P = np.zeros((len(X), 16, 16))
+    for page, x in zip(P, X):
+        i, j = rng.integers(0, 9, 2) if hasard else (4, 4); page[i:i + 8, j:j + 8] = x
+    return P
+def dense(A, r):
+    plat = lambda A: A.reshape(len(A), -1); T = [A[0].size, 100, 100, 10]
+    f = regulariser.apprendre(plat(A), Y[:n], T, r, epoques=15)
+    return lambda B: f(plat(B))
+def filtres(A, r, partout=False):
+    return convolution.apprendre(A, Y[:n], (16, 32), r, epoques=15, partout=partout)[0]
+reseaux = {"dense": dense, "filtres": filtres,
+           "filtres, partout": lambda A, r: filtres(A, r, True)}
+def erreurs(A, tests):                             # moyenne de 3 departs, sur 597 images
+    for nom, apprendre in reseaux.items():
+        e = []
+        for graine in range(3):
+            f = apprendre(A[:n], np.random.default_rng(graine))
+            e.append([100 * np.mean(f(B[n:]).argmax(1) != Y[n:].argmax(1))
+                      for B in tests])
+        print(f"   {nom:18s}", *[f"{v:8.1f} %" for v in np.mean(e, axis=0)])
+
+centre, ailleurs = poser(X, False), poser(X, True)
+print("appris au centre         test : centre   ailleurs")
+erreurs(centre, [centre, ailleurs])
+print("appris partout           test : centre   ailleurs")
+erreurs(ailleurs, [centre, ailleurs])
+melange = X.reshape(-1, 64)[:, rng.permutation(64)].reshape(-1, 8, 8)
+print("images 8 x 8 d'origine"); erreurs(X, [X])
+print("memes images, points melanges"); erreurs(melange, [melange])
+#> appris au centre         test : centre   ailleurs
+#>    dense                   1.7 %     85.2 %
+#>    filtres                 1.0 %     78.2 %
+#>    filtres, partout        2.3 %     21.2 %
+#> appris partout           test : centre   ailleurs
+#>    dense                  32.7 %     44.3 %
+#>    filtres                 8.3 %     11.2 %
+#>    filtres, partout        3.8 %      4.4 %
+#> images 8 x 8 d'origine
+#>    dense                   1.6 %
+#>    filtres                 1.6 %
+#>    filtres, partout        2.0 %
+#> memes images, points melanges
+#>    dense                   1.6 %
+#>    filtres                 3.1 %
+#>    filtres, partout        3.5 %
+```
+
+**Appris au centre, testé ailleurs.** Le réseau ordinaire est perdu : 85 %. Les filtres seuls aussi, 78 % : les étages glissent, mais le softmax final a encore un poids **par place**. Avec le maximum sur toute l'image, l'erreur tombe à 21 %. Pas à zéro, car les petits maximums $2\times2$ dépendent de la grille.
+
+**Appris partout.** Le réseau ordinaire doit réapprendre chaque chiffre à chaque place : 44 % d'erreur. Les filtres, 11 %. Avec `partout`, $4{,}4$ %, et sept fois moins de poids que le réseau ordinaire.
+
+**Les images d'origine.** Elles sont petites, et bien centrées. Les filtres n'apportent **rien** : $1{,}6$ % des deux côtés. Une bonne hypothèse ne sert que si le problème la demande.
+
+**Les points mélangés.** Pour le réseau ordinaire, rien ne change. Pour les filtres, l'erreur double presque. Leur avantage venait des voisins, et les voisins n'ont plus de sens.
+
+## Le temps {#sec-temps6}
+
+Une série temporelle est une image à une seule ligne. Les filtres y sont chez eux.
+
+- La **moyenne mobile** sur douze mois est un filtre. Elle efface la saison.
+- La **différence** $y_t-y_{t-1}$ est un filtre. Elle efface la tendance.
+- Un modèle **AR(p)** est un filtre de taille $p$, appris par moindres carrés : le même à chaque date.
+
+Un étage convolutif apprend plusieurs filtres à la fois, et leur ajoute une courbe. Mais il y a une règle de plus. Pour prévoir, le filtre ne doit lire que le **passé** :
+$$s_t=\sum_{j=0}^{k-1}w_j\,y_{t-j}.$$
+On parle de filtre **causal**. Une moyenne mobile centrée, qui lit six mois en avant, décrit très bien une série. Pour prévoir, elle triche. C'est la troisième fuite du volume précédent : lire l'avenir.
+
+Le problème final comparera un filtre choisi par un statisticien et un filtre appris.
+
+::: {.attention titre="un filtre est une hypothèse"}
+**1.** Une convolution suppose que les voisins se ressemblent, et qu'une forme garde son sens partout. C'est vrai d'une photo ou d'un son. C'est faux d'un tableau de clients : « âge » et « revenu » ne sont pas voisins, l'ordre des colonnes est arbitraire. **2.** Un réseau convolutif n'est pas totalement insensible aux déplacements : le maximum $2\times2$ dépend de la grille. **3.** Il ne sait rien des rotations ni des tailles, sauf s'il en a vu. **4.** Pour prévoir une série, on vérifie que le filtre ne lit pas l'avenir.
+:::
+
+::: {.application titre="des filtres partout"}
+**En intelligence artificielle.** Radiographies, images de satellites, reconnaissance de la parole : les filtres y sont encore partout. Pour les plus grands jeux d'images, un autre mécanisme, l'attention, leur fait concurrence. Il suppose moins, et demande plus de données.
+
+**En économétrie.** Désaisonnaliser, extraire un cycle, prévoir avec des retards : ce sont des filtres **choisis**. Le réseau propose de les apprendre. Avec 40 ans de mois, le gain est faible. Avec des milliers de séries de ventes, un même jeu de filtres appris sur toutes peut valoir la peine.
+
+**En Algérie.** Une image de satellite montre les champs irrigués, les toits, les lumières de la nuit, wilaya par wilaya, souvent avant les enquêtes. Un réseau convolutif peut en tirer des indicateurs. Il faut alors des étiquettes sûres, relevées sur le terrain, et une validation par **région**, car deux images voisines sont presque des jumelles.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| images, sons, séries | filtres $3\times3$ ou de taille 2 à 7 | mêmes poids partout |
+| voir plus loin | empiler, ou espacer les cases | la vue double à chaque étage |
+| tolérer un petit déplacement | maximum $2\times2$ | l'image rétrécit |
+| la place ne compte pas | maximum sur toute l'image | peu de poids à la fin |
+| prévoir une série | filtre causal | seulement le passé |
+| tableau de variables sans ordre | réseau ordinaire, arbres | pas de filtre |
+| réseau très profond | raccourcis entre étages | la pente ne s'éteint plus |
+
+: {tbl-colwidths="[34,34,32]"}
+
+::: {.retenir titre="ce qu'on apprend ici, on le sait partout"}
+**1.** Un filtre est une petite liste de poids qui glisse. **2.** C'est le seul calcul linéaire qui suit les déplacements. **3.** Il a très peu de poids : c'est une hypothèse forte, donc un frein. **4.** Au retour, il additionne les reproches de toutes les places. **5.** Le maximum fait oublier la place exacte. **6.** Si les voisins n'ont pas de sens, le filtre nuit. **7.** Moyenne mobile, différence, AR(p) : des filtres.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-seconde6}
+## Accélérer
+
+$x=(1,2,4,4,4)$ et $w=(1\,;-2\,;1)$.
+
+1. Calculer la sortie.
+2. Montrer que ce filtre est la différence de la différence.
+3. Sur quelles suites se tait-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-4+4=1$ ; $2-8+4=-2$ ; $4-8+4=0$.
+2. $(x_{i+2}-x_{i+1})-(x_{i+1}-x_i)=x_i-2x_{i+1}+x_{i+2}$.
+3. Sur les droites.
+
+C'est le filtre que pénalise la méthode de Hodrick et Prescott.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tailles6}
+## Les tailles
+
+Une image $28\times28$. Étage 1 : 6 filtres $5\times5$, sans marge, puis maximum $2\times2$. Étage 2 : 16 filtres $5\times5$, puis maximum $2\times2$.
+
+1. Donner la taille après chaque opération.
+2. Combien de poids à chaque étage ?
+3. Combien aurait un étage ordinaire de l'image vers la première sortie ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $24\times24\times6$ ; $12\times12\times6$ ; $8\times8\times16$ ; $4\times4\times16$.
+2. $6\times(25+1)=156$ ; $16\times(25\times6+1)=2\,416$.
+3. $3\,456\times785=2{,}7$ millions.
+
+Les filtres du second étage lisent les 6 réponses du premier **ensemble**.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vue6}
+## Voir loin
+
+Des filtres de taille 3.
+
+1. Combien de cases voient trois étages, sans espacement ?
+2. Et avec des espacements 1, 2, 4 ?
+3. Combien d'étages de filtres de taille 2, espacés de 1, 2, 4…, pour voir un an de données journalières (252 jours) ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1+2\times3=7$.
+2. $1+2\times7=15$.
+3. $1+(2^L-1)=2^L\ge252$ : $L=8$.
+
+Un AR(252) aurait 252 coefficients. Ici, 16 poids.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retour6}
+## Le retour
+
+$x=(1,0,2,1)$, $w=(1\,;3)$, et la perte $\ell=\frac12\sum_i s_i^2$.
+
+1. Calculer $s$.
+2. Calculer la pente de $w$.
+3. Calculer la pente de $x$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $s=(1\,;6\,;5)$, et $\delta=s$.
+2. $1\times1+6\times0+5\times2=11$ ; $1\times0+6\times2+5\times1=17$.
+3. $1$ ; $3\times1+6=9$ ; $3\times6+5=23$ ; $3\times5=15$.
+
+Chaque entrée du milieu reçoit deux reproches ; celles du bord, un seul.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-maximum6}
+## Le maximum et la grille
+
+Une réponse $(0,5,0,0)$, puis le maximum par paires.
+
+1. Calculer le résumé.
+2. On déplace la réponse d'une case à gauche. Et à droite ?
+3. Le maximum sur tout change-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(5\,;0)$.
+2. À gauche, $(5,0,0,0)$ donne $(5\,;0)$ : rien ne change. À droite, $(0,0,5,0)$ donne $(0\,;5)$.
+3. Non : 5 dans les trois cas.
+
+La tolérance dépend de la place dans la grille. Elle est réelle, mais incomplète.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-clients6}
+## Des clients en image
+
+Un étudiant range 64 variables de clients dans un carré $8\times8$, et applique un réseau convolutif. L'erreur est de 24 %, contre 21 % pour un réseau ordinaire.
+
+1. Quelle hypothèse a-t-il faite ?
+2. À quelle ligne du tableau du cours cela ressemble-t-il ?
+3. Que lui conseiller ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que deux variables voisines dans le carré vont ensemble, et qu'une même combinaison a le même sens partout.
+2. Aux points mélangés.
+3. Un réseau ordinaire, ou des arbres. Le filtre n'est pas un progrès en soi.
+
+L'architecture est une hypothèse, comme une forme fonctionnelle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-centree6}
+## Une prévision trop belle
+
+Un réseau prévoit les ventes de demain avec une erreur de 0,5 %. Ses filtres sont centrés : la réponse du jour $t$ lit les jours $t-3$ à $t+3$.
+
+1. D'où vient ce résultat ?
+2. Comment corriger le filtre ?
+3. Comment l'aurait-on découvert ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il lit les ventes futures.
+2. Ne garder que $t-6$ à $t$.
+3. En changeant une valeur **future**, et en regardant si la prévision passée change.
+
+Ce test tient en deux lignes. Il faudrait toujours le faire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-augmenter6}
+## Déplacer les images
+
+Pour le réseau ordinaire, on ajoute au fichier appris des copies déplacées de chaque chiffre.
+
+1. Que peut-on attendre ?
+2. Que montre notre expérience, apprise « partout » ?
+3. Quelle différence avec un filtre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une erreur plus basse sur les images déplacées.
+2. Il passe de 85 à 44 % : mieux, mais loin des filtres, à 11 et 4 %.
+3. Le réseau ordinaire doit **apprendre** chaque place. Le filtre le sait d'avance.
+
+Ajouter des copies aide aussi un réseau convolutif, pour les rotations ou les tailles.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-compose6] | Calcul | Deux filtres de suite n'en font qu'un |
+| [-@exr-onde6] | Trigonométrie | Ce qu'un filtre fait à une onde |
+| [-@exr-un6] | Comptage | Le filtre $1\times1$ |
+| [-@exr-moyenne6] | Dérivée | Maximum ou moyenne ? |
+| [-@exr-frein6] | Contraintes | Le filtre est une régression contrainte |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-compose6}
+## Deux filtres de suite
+
+On applique $w=(1\,;-1)$ à $x$, puis $v=(1\,;1)$ au résultat.
+
+1. Écrire la sortie en fonction de $x$.
+2. Montrer que deux convolutions de suite, de tailles $k$ et $k'$, font une convolution de taille $k+k'-1$.
+3. Pourquoi faut-il alors un ReLU entre deux étages ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $s_i=x_i-x_{i+1}$, puis $s_i+s_{i+1}=x_i-x_{i+2}$ : le filtre $(1\,;0\,;-1)$.
+2. $\sum_mv_m\sum_jw_jx_{i+m+j}=\sum_r\big(\sum_{j+m=r}w_jv_m\big)x_{i+r}$, avec $r$ de 0 à $k+k'-2$.
+3. Sans courbe, dix étages valent un seul filtre, plus long.
+
+C'est le produit de deux polynômes de retards.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-onde6}
+## Une onde à travers un filtre
+
+$y_t=\cos(\omega t)$, et le filtre centré $\frac13(y_{t-1}+y_t+y_{t+1})$.
+
+1. Montrer que la sortie est $\frac{1+2\cos\omega}3\,y_t$.
+2. Quelle onde ce filtre efface-t-il ?
+3. Que fait-il à une onde lente ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\cos(\omega(t-1))+\cos(\omega(t+1))=2\cos\omega\cos(\omega t)$.
+2. $\cos\omega=-\frac12$, soit $\omega=\frac{2\pi}3$ : une période de 3.
+3. $\omega\approx0$ : le facteur est proche de 1. Il la laisse passer.
+
+Une moyenne sur une période entière efface la saison. C'est la règle de la moyenne sur douze mois.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-un6}
+## Le filtre d'une seule case
+
+Un étage reçoit une image avec 64 réponses par point, et applique 16 filtres $1\times1$.
+
+1. Combien de poids ?
+2. Que calcule-t-il ?
+3. À quoi peut-il servir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $16\times(64+1)=1\,040$.
+2. En chaque point, un petit réseau ordinaire de 64 entrées et 16 sorties, le même partout.
+3. À résumer les réponses avant un étage coûteux. C'est une réduction de dimension apprise.
+
+Il ne regarde pas les voisins. Il mélange les **canaux**.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moyenne6}
+## Maximum ou moyenne
+
+On résume $k$ réponses $s_1,\dots,s_k$ par leur maximum, ou par leur moyenne.
+
+1. Donner les dérivées dans chaque cas.
+2. Quelle place apprend, avec le maximum ?
+3. Laquelle choisir pour détecter une forme rare ? Pour mesurer une texture ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Maximum : 1 pour le gagnant, 0 pour les autres. Moyenne : $\frac1k$ pour tous.
+2. Seulement celle qui a gagné.
+3. Le maximum pour la forme rare. La moyenne pour la texture.
+
+« Y en a-t-il ? » ou « combien ? » : ce sont deux questions.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-frein6}
+## Une régression contrainte
+
+Une convolution de taille $k$ sur $n$ cases en cercle est une matrice $n\times n$.
+
+1. Combien de poids libres a la matrice générale ? Et la convolution ?
+2. Écrire les contraintes linéaires qui mènent de l'une à l'autre.
+3. Que devient le biais ? Et la variance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $n^2$ et $k$.
+2. $A_{i,m}=A_{i+1,m+1}$ (mêmes poids), et $A_{i,i+j}=0$ pour $j\ge k$ (local).
+3. Si les contraintes sont vraies, pas de biais, et beaucoup moins de variance. Sinon, un biais.
+
+C'est la régression sous contraintes, avec $n^2-k$ contraintes.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un filtre a un poids par point de l'image.
+2. Si l'on déplace l'image, la réponse d'un filtre se déplace.
+3. La pente d'un poids de filtre est une somme sur toutes les places.
+4. Deux filtres de suite, sans courbe, valent un seul filtre.
+5. Un réseau convolutif est insensible à toute rotation.
+6. Mélanger les points des images ne change rien pour un réseau ordinaire.
+7. Une moyenne mobile centrée convient pour prévoir.
+8. Un AR(p) est un filtre causal.
+
+**Corrigé.** 1. Faux : un poids par case du filtre. 2. Vrai. 3. Vrai. 4. Vrai. 5. Faux : seulement aux déplacements, et en partie. 6. Vrai. 7. Faux : elle lit l'avenir. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+$x=(2,0,1,3,1)$, un filtre $w=(1\,;-1)$, le ReLU, puis le maximum sur toute la ligne. La sortie est $M$, et la perte $\frac12(M-1)^2$.
+
+1. Faire l'aller. (6 points)
+2. Faire le retour : pente de $w$. (8 points)
+3. On déplace $x$ d'une case vers la droite, avec un 2 devant. Que devient $M$ ? (6 points)
+
+**Corrigé.** 1. $s=(2\,;-1\,;-2\,;2)$. Après le ReLU : $(2,0,0,2)$. $M=2$, et $\ell=0{,}5$. 2. $\frac{\partial\ell}{\partial M}=1$. Deux places sont à égalité. On en choisit une, la première : $\delta=(1,0,0,0)$, et la pente de $w$ est $(2\,;0)$. (Avec la seconde, ce serait $(3\,;1)$. Au point d'égalité, il n'y a pas de dérivée.) 3. $x=(2,2,0,1,3)$ : $s=(0\,;2\,;-1\,;-2)$, et $M=2$. Rien ne change.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème qui caractérise les calculs linéaires compatibles avec les déplacements, sur un cercle.
+
+**Exercice 2 (6 points).** Une série mensuelle suit $y_t=a+bt+S_t$, où $S_t$ a une période de 12 et une somme nulle sur un an.
+
+1. Que devient-elle avec le filtre $y_t-y_{t-12}$ ? (3 points)
+2. Et si l'on applique ensuite $y_t-y_{t-1}$ ? Écrire le filtre complet. (3 points)
+
+**Exercice 3 (6 points).** Dans le tableau du cours, on mélange les points des images.
+
+1. Pourquoi le réseau ordinaire garde-t-il la même erreur ? (2 points)
+2. Pourquoi l'erreur des filtres double-t-elle ? (2 points)
+3. Qu'en déduire sur l'expression « les données parlent d'elles-mêmes » ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-equi6].
+
+*Exercice 2.* 1. $12b$ : la saison disparaît, la tendance devient une constante. 2. Zéro. Le filtre complet est $y_t-y_{t-1}-y_{t-12}+y_{t-13}$.
+
+*Exercice 3.* 1. Il a un poids par point : renuméroter les points renumérote les poids. 2. Les voisins ne vont plus ensemble. L'hypothèse du filtre est devenue fausse. 3. Les mêmes données, avec deux architectures, disent des choses différentes. Une partie de la réponse vient de l'hypothèse.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le filtre choisi et le filtre appris {.unnumbered}
+
+Depuis 1958, on mesure le gaz carbonique de l'air sur un volcan d'Hawaï [@keeling1976]. La série `co2` de R donne 468 mois, de 1959 à 1997. Elle monte, et elle respire : chaque été, les forêts du nord absorbent du gaz. On veut prévoir **le mois prochain**. On garde les dix dernières années pour le test.
+
+1. Montrer que la moyenne mobile $\frac1{12}\big(\frac12y_{t-6}+y_{t-5}+\dots+y_{t+5}+\frac12y_{t+6}\big)$ efface une saison de période 12, et garde une droite. Peut-elle servir à prévoir ?
+2. Si $y_t$ est une droite plus une saison, montrer que $y_t=y_{t-1}+y_{t-12}-y_{t-13}$.
+3. Ce filtre a combien de poids ? Combien sont appris ?
+4. On apprend maintenant les 13 poids par moindres carrés. À quel réseau cela correspond-il ?
+5. Lire le filtre appris. Que retrouve-t-on ?
+6. Comparer les quatre prévisions.
+7. Qu'apporterait un vrai réseau convolutif ? À quelle condition ?
+
+**Corrigé.**
+
+1. Les poids font 1 : une droite, symétrique autour de $t$, est conservée. Sur treize mois, la saison reçoit chaque mois une fois : la somme est nulle. Mais ce filtre lit six mois d'avenir. Il décrit, il ne prévoit pas.
+2. $y_t-y_{t-12}=12b$, et $y_{t-1}-y_{t-13}=12b$ aussi. On soustrait.
+3. Trois poids non nuls, 1, 1 et $-1$. Aucun n'est appris.
+4. À un seul filtre causal de taille 13, sans courbe : un AR(13).
+5. Les plus grands poids sont aux retards 1, 12 et 13 : $0{,}87$, $0{,}40$ et $-0{,}41$. Le retard 11 reçoit aussi $0{,}37$. Les données retrouvent la forme choisie par les statisticiens, en plus prudent : elles répartissent la saison sur deux mois voisins.
+6. Copier le mois précédent : $1{,}31$. Copier l'an passé : $1{,}64$. Le filtre choisi : $0{,}39$. Le filtre appris : $0{,}37$. Le gain est de 3 % environ. L'essentiel venait de la **forme** du filtre.
+7. Une courbe, et plusieurs filtres : utile si la saison dépend du niveau, par exemple. Il faudrait beaucoup plus de données, ou beaucoup de séries semblables. Avec 468 mois, le filtre à trois poids est difficile à battre.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+y <- as.numeric(co2); E <- embed(y, 14)            # colonne 1 : le mois ; puis 13 retards
+Y <- E[, 1]; X <- E[, -1]; a <- 1:(length(Y) - 120)      # on garde 10 ans pour le test
+b <- lm.fit(cbind(1, X[a, ]), Y[a])$coefficients
+print(round(setNames(b[-1], 1:13), 2))
+airline <- X[, 1] + X[, 12] - X[, 13]
+prevoir <- list("mois precedent" = X[, 1], "meme mois, an passe" = X[, 12],
+                "filtre impose" = airline, "filtre appris" = drop(cbind(1, X) %*% b))
+for (nom in names(prevoir)) cat(sprintf("%-20s %.2f ppm\n", nom,
+                                        sqrt(mean((Y - prevoir[[nom]])[-a]^2))))
+m <- c(0.5, rep(1, 11), 0.5) / 12                        # la moyenne mobile sur un an
+saison <- sin(2 * pi * (1:48) / 12); droite <- 1:48
+print(round(rbind(saison = filter(saison, m)[7:12],
+                  droite = filter(droite, m)[7:12]), 2))
+#>     1     2     3     4     5     6     7     8     9    10    11    12    13
+#>  0.87 -0.04 -0.17  0.10 -0.03  0.06 -0.03 -0.07  0.12 -0.15  0.37  0.40 -0.41
+#> mois precedent       1.31 ppm
+#> meme mois, an passe  1.64 ppm
+#> filtre impose        0.39 ppm
+#> filtre appris        0.37 ppm
+#>        [,1] [,2] [,3] [,4] [,5] [,6]
+#> saison    0    0    0    0    0    0
+#> droite    7    8    9   10   11   12
+```
