@@ -1,0 +1,890 @@
+# Méthodes linéaires et pénalisées {#sec-penalisees4}
+
+Une lettre arrive au centre de tri. L'adresse est écrite à la main. Une machine doit lire le code postal, chiffre par chiffre, très vite et sans se tromper. À la fin des années 1980, la poste américaine confie ce problème aux laboratoires Bell [@lecun1989].
+
+Voici dix chiffres écrits par des volontaires, réduits à 8 points sur 8 [@alpaydin1998]. Chaque image est une liste de **64 nombres**, de 0 (blanc) à 16 (noir).
+
+::: {#fig-chiffres4}
+```{=latex}
+\begin{tikzpicture}
+\fill[encre!62](0.29,0.00)rectangle++(0.14,-0.14);\fill[encre!88](0.43,0.00)rectangle++(0.14,-0.14);\fill[encre!69](0.58,0.00)rectangle++(0.14,-0.14);\fill[encre!19](0.72,0.00)rectangle++(0.14,-0.14);\fill[encre!25](0.14,-0.14)rectangle++(0.14,-0.14);\fill[encre!100](0.29,-0.14)rectangle++(0.14,-0.14);\fill[encre!81](0.43,-0.14)rectangle++(0.14,-0.14);\fill[encre!38](0.58,-0.14)rectangle++(0.14,-0.14);\fill[encre!88](0.72,-0.14)rectangle++(0.14,-0.14);\fill[encre!6](0.87,-0.14)rectangle++(0.14,-0.14);\fill[encre!25](0.14,-0.29)rectangle++(0.14,-0.14);\fill[encre!100](0.29,-0.29)rectangle++(0.14,-0.14);\fill[encre!12](0.43,-0.29)rectangle++(0.14,-0.14);\fill[encre!69](0.72,-0.29)rectangle++(0.14,-0.14);\fill[encre!44](0.87,-0.29)rectangle++(0.14,-0.14);\fill[encre!50](0.14,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](0.29,-0.43)rectangle++(0.14,-0.14);\fill[encre!62](0.72,-0.43)rectangle++(0.14,-0.14);\fill[encre!31](0.87,-0.43)rectangle++(0.14,-0.14);\fill[encre!50](0.14,-0.58)rectangle++(0.14,-0.14);\fill[encre!100](0.29,-0.58)rectangle++(0.14,-0.14);\fill[encre!88](0.72,-0.58)rectangle++(0.14,-0.14);\fill[encre!25](0.87,-0.58)rectangle++(0.14,-0.14);\fill[encre!50](0.14,-0.72)rectangle++(0.14,-0.14);\fill[encre!100](0.29,-0.72)rectangle++(0.14,-0.14);\fill[encre!6](0.58,-0.72)rectangle++(0.14,-0.14);\fill[encre!100](0.72,-0.72)rectangle++(0.14,-0.14);\fill[encre!6](0.87,-0.72)rectangle++(0.14,-0.14);\fill[encre!25](0.14,-0.87)rectangle++(0.14,-0.14);\fill[encre!100](0.29,-0.87)rectangle++(0.14,-0.14);\fill[encre!6](0.43,-0.87)rectangle++(0.14,-0.14);\fill[encre!69](0.58,-0.87)rectangle++(0.14,-0.14);\fill[encre!94](0.72,-0.87)rectangle++(0.14,-0.14);\fill[encre!69](0.29,-1.01)rectangle++(0.14,-0.14);\fill[encre!100](0.43,-1.01)rectangle++(0.14,-0.14);\fill[encre!75](0.58,-1.01)rectangle++(0.14,-0.14);\fill[encre!19](0.72,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!75](1.90,0.00)rectangle++(0.14,-0.14);\fill[encre!31](2.04,0.00)rectangle++(0.14,-0.14);\fill[encre!12](1.75,-0.14)rectangle++(0.14,-0.14);\fill[encre!100](1.90,-0.14)rectangle++(0.14,-0.14);\fill[encre!75](2.04,-0.14)rectangle++(0.14,-0.14);\fill[encre!6](1.61,-0.29)rectangle++(0.14,-0.14);\fill[encre!75](1.75,-0.29)rectangle++(0.14,-0.14);\fill[encre!100](1.90,-0.29)rectangle++(0.14,-0.14);\fill[encre!69](2.04,-0.29)rectangle++(0.14,-0.14);\fill[encre!12](1.47,-0.43)rectangle++(0.14,-0.14);\fill[encre!75](1.61,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](1.75,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](1.90,-0.43)rectangle++(0.14,-0.14);\fill[encre!62](2.04,-0.43)rectangle++(0.14,-0.14);\fill[encre!38](1.47,-0.58)rectangle++(0.14,-0.14);\fill[encre!69](1.61,-0.58)rectangle++(0.14,-0.14);\fill[encre!31](1.75,-0.58)rectangle++(0.14,-0.14);\fill[encre!94](1.90,-0.58)rectangle++(0.14,-0.14);\fill[encre!38](2.04,-0.58)rectangle++(0.14,-0.14);\fill[encre!6](1.75,-0.72)rectangle++(0.14,-0.14);\fill[encre!100](1.90,-0.72)rectangle++(0.14,-0.14);\fill[encre!56](2.04,-0.72)rectangle++(0.14,-0.14);\fill[encre!12](1.75,-0.87)rectangle++(0.14,-0.14);\fill[encre!100](1.90,-0.87)rectangle++(0.14,-0.14);\fill[encre!69](2.04,-0.87)rectangle++(0.14,-0.14);\fill[encre!19](1.75,-1.01)rectangle++(0.14,-0.14);\fill[encre!100](1.90,-1.01)rectangle++(0.14,-0.14);\fill[encre!50](2.04,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!31](3.08,0.00)rectangle++(0.14,-0.14);\fill[encre!88](3.22,0.00)rectangle++(0.14,-0.14);\fill[encre!75](3.37,0.00)rectangle++(0.14,-0.14);\fill[encre!12](3.51,0.00)rectangle++(0.14,-0.14);\fill[encre!44](2.93,-0.14)rectangle++(0.14,-0.14);\fill[encre!94](3.08,-0.14)rectangle++(0.14,-0.14);\fill[encre!50](3.22,-0.14)rectangle++(0.14,-0.14);\fill[encre!88](3.37,-0.14)rectangle++(0.14,-0.14);\fill[encre!25](3.51,-0.14)rectangle++(0.14,-0.14);\fill[encre!38](2.93,-0.29)rectangle++(0.14,-0.14);\fill[encre!12](3.08,-0.29)rectangle++(0.14,-0.14);\fill[encre!19](3.22,-0.29)rectangle++(0.14,-0.14);\fill[encre!81](3.37,-0.29)rectangle++(0.14,-0.14);\fill[encre!6](3.51,-0.29)rectangle++(0.14,-0.14);\fill[encre!6](3.08,-0.43)rectangle++(0.14,-0.14);\fill[encre!81](3.22,-0.43)rectangle++(0.14,-0.14);\fill[encre!25](3.37,-0.43)rectangle++(0.14,-0.14);\fill[encre!6](2.93,-0.58)rectangle++(0.14,-0.14);\fill[encre!69](3.08,-0.58)rectangle++(0.14,-0.14);\fill[encre!56](3.22,-0.58)rectangle++(0.14,-0.14);\fill[encre!50](2.79,-0.72)rectangle++(0.14,-0.14);\fill[encre!100](2.93,-0.72)rectangle++(0.14,-0.14);\fill[encre!81](3.08,-0.72)rectangle++(0.14,-0.14);\fill[encre!31](2.79,-0.87)rectangle++(0.14,-0.14);\fill[encre!88](2.93,-0.87)rectangle++(0.14,-0.14);\fill[encre!100](3.08,-0.87)rectangle++(0.14,-0.14);\fill[encre!69](3.22,-0.87)rectangle++(0.14,-0.14);\fill[encre!12](3.37,-0.87)rectangle++(0.14,-0.14);\fill[encre!38](3.08,-1.01)rectangle++(0.14,-0.14);\fill[encre!75](3.22,-1.01)rectangle++(0.14,-0.14);\fill[encre!81](3.37,-1.01)rectangle++(0.14,-0.14);\fill[encre!19](3.51,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!56](4.25,0.00)rectangle++(0.14,-0.14);\fill[encre!100](4.39,0.00)rectangle++(0.14,-0.14);\fill[encre!81](4.54,0.00)rectangle++(0.14,-0.14);\fill[encre!38](4.68,0.00)rectangle++(0.14,-0.14);\fill[encre!38](4.25,-0.14)rectangle++(0.14,-0.14);\fill[encre!31](4.39,-0.14)rectangle++(0.14,-0.14);\fill[encre!100](4.54,-0.14)rectangle++(0.14,-0.14);\fill[encre!100](4.68,-0.14)rectangle++(0.14,-0.14);\fill[encre!50](4.39,-0.29)rectangle++(0.14,-0.14);\fill[encre!94](4.54,-0.29)rectangle++(0.14,-0.14);\fill[encre!31](4.68,-0.29)rectangle++(0.14,-0.14);\fill[encre!31](4.39,-0.43)rectangle++(0.14,-0.14);\fill[encre!88](4.54,-0.43)rectangle++(0.14,-0.14);\fill[encre!19](4.68,-0.43)rectangle++(0.14,-0.14);\fill[encre!56](4.54,-0.58)rectangle++(0.14,-0.14);\fill[encre!94](4.68,-0.58)rectangle++(0.14,-0.14);\fill[encre!12](4.83,-0.58)rectangle++(0.14,-0.14);\fill[encre!69](4.68,-0.72)rectangle++(0.14,-0.14);\fill[encre!75](4.83,-0.72)rectangle++(0.14,-0.14);\fill[encre!25](4.25,-0.87)rectangle++(0.14,-0.14);\fill[encre!50](4.39,-0.87)rectangle++(0.14,-0.14);\fill[encre!69](4.54,-0.87)rectangle++(0.14,-0.14);\fill[encre!94](4.68,-0.87)rectangle++(0.14,-0.14);\fill[encre!75](4.83,-0.87)rectangle++(0.14,-0.14);\fill[encre!69](4.25,-1.01)rectangle++(0.14,-0.14);\fill[encre!88](4.39,-1.01)rectangle++(0.14,-0.14);\fill[encre!75](4.54,-1.01)rectangle++(0.14,-0.14);\fill[encre!50](4.68,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!56](5.71,0.00)rectangle++(0.14,-0.14);\fill[encre!94](5.86,0.00)rectangle++(0.14,-0.14);\fill[encre!6](6.00,0.00)rectangle++(0.14,-0.14);\fill[encre!25](5.57,-0.14)rectangle++(0.14,-0.14);\fill[encre!100](5.71,-0.14)rectangle++(0.14,-0.14);\fill[encre!75](5.86,-0.14)rectangle++(0.14,-0.14);\fill[encre!94](5.57,-0.29)rectangle++(0.14,-0.14);\fill[encre!88](5.71,-0.29)rectangle++(0.14,-0.14);\fill[encre!12](5.86,-0.29)rectangle++(0.14,-0.14);\fill[encre!69](6.00,-0.29)rectangle++(0.14,-0.14);\fill[encre!19](6.15,-0.29)rectangle++(0.14,-0.14);\fill[encre!25](5.42,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](5.57,-0.43)rectangle++(0.14,-0.14);\fill[encre!56](5.71,-0.43)rectangle++(0.14,-0.14);\fill[encre!25](5.86,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](6.00,-0.43)rectangle++(0.14,-0.14);\fill[encre!62](6.15,-0.43)rectangle++(0.14,-0.14);\fill[encre!56](5.42,-0.58)rectangle++(0.14,-0.14);\fill[encre!100](5.57,-0.58)rectangle++(0.14,-0.14);\fill[encre!69](5.71,-0.58)rectangle++(0.14,-0.14);\fill[encre!81](5.86,-0.58)rectangle++(0.14,-0.14);\fill[encre!100](6.00,-0.58)rectangle++(0.14,-0.14);\fill[encre!12](6.15,-0.58)rectangle++(0.14,-0.14);\fill[encre!56](5.57,-0.72)rectangle++(0.14,-0.14);\fill[encre!100](5.71,-0.72)rectangle++(0.14,-0.14);\fill[encre!100](5.86,-0.72)rectangle++(0.14,-0.14);\fill[encre!88](6.00,-0.72)rectangle++(0.14,-0.14);\fill[encre!50](5.71,-0.87)rectangle++(0.14,-0.14);\fill[encre!100](5.86,-0.87)rectangle++(0.14,-0.14);\fill[encre!38](6.00,-0.87)rectangle++(0.14,-0.14);\fill[encre!56](5.71,-1.01)rectangle++(0.14,-0.14);\fill[encre!100](5.86,-1.01)rectangle++(0.14,-0.14);\fill[encre!12](6.00,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!12](6.75,0.00)rectangle++(0.14,-0.14);\fill[encre!81](6.89,0.00)rectangle++(0.14,-0.14);\fill[encre!100](7.04,0.00)rectangle++(0.14,-0.14);\fill[encre!100](7.18,0.00)rectangle++(0.14,-0.14);\fill[encre!100](7.33,0.00)rectangle++(0.14,-0.14);\fill[encre!69](7.47,0.00)rectangle++(0.14,-0.14);\fill[encre!31](6.75,-0.14)rectangle++(0.14,-0.14);\fill[encre!100](6.89,-0.14)rectangle++(0.14,-0.14);\fill[encre!62](7.04,-0.14)rectangle++(0.14,-0.14);\fill[encre!31](7.18,-0.14)rectangle++(0.14,-0.14);\fill[encre!25](7.33,-0.14)rectangle++(0.14,-0.14);\fill[encre!6](7.47,-0.14)rectangle++(0.14,-0.14);\fill[encre!38](6.75,-0.29)rectangle++(0.14,-0.14);\fill[encre!100](6.89,-0.29)rectangle++(0.14,-0.14);\fill[encre!44](7.04,-0.29)rectangle++(0.14,-0.14);\fill[encre!19](7.18,-0.29)rectangle++(0.14,-0.14);\fill[encre!56](6.75,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](6.89,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](7.04,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](7.18,-0.43)rectangle++(0.14,-0.14);\fill[encre!38](7.33,-0.43)rectangle++(0.14,-0.14);\fill[encre!19](6.75,-0.58)rectangle++(0.14,-0.14);\fill[encre!50](6.89,-0.58)rectangle++(0.14,-0.14);\fill[encre!25](7.04,-0.58)rectangle++(0.14,-0.14);\fill[encre!69](7.18,-0.58)rectangle++(0.14,-0.14);\fill[encre!94](7.33,-0.58)rectangle++(0.14,-0.14);\fill[encre!6](7.04,-0.72)rectangle++(0.14,-0.14);\fill[encre!75](7.18,-0.72)rectangle++(0.14,-0.14);\fill[encre!94](7.33,-0.72)rectangle++(0.14,-0.14);\fill[encre!25](6.89,-0.87)rectangle++(0.14,-0.14);\fill[encre!81](7.04,-0.87)rectangle++(0.14,-0.14);\fill[encre!100](7.18,-0.87)rectangle++(0.14,-0.14);\fill[encre!38](7.33,-0.87)rectangle++(0.14,-0.14);\fill[encre!12](6.75,-1.01)rectangle++(0.14,-0.14);\fill[encre!100](6.89,-1.01)rectangle++(0.14,-0.14);\fill[encre!94](7.04,-1.01)rectangle++(0.14,-0.14);\fill[encre!50](7.18,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!31](8.36,0.00)rectangle++(0.14,-0.14);\fill[encre!88](8.50,0.00)rectangle++(0.14,-0.14);\fill[encre!12](8.64,0.00)rectangle++(0.14,-0.14);\fill[encre!6](8.21,-0.14)rectangle++(0.14,-0.14);\fill[encre!81](8.36,-0.14)rectangle++(0.14,-0.14);\fill[encre!69](8.50,-0.14)rectangle++(0.14,-0.14);\fill[encre!31](8.21,-0.29)rectangle++(0.14,-0.14);\fill[encre!100](8.36,-0.29)rectangle++(0.14,-0.14);\fill[encre!12](8.50,-0.29)rectangle++(0.14,-0.14);\fill[encre!38](8.21,-0.43)rectangle++(0.14,-0.14);\fill[encre!94](8.36,-0.43)rectangle++(0.14,-0.14);\fill[encre!31](8.50,-0.43)rectangle++(0.14,-0.14);\fill[encre!6](8.06,-0.58)rectangle++(0.14,-0.14);\fill[encre!94](8.21,-0.58)rectangle++(0.14,-0.14);\fill[encre!100](8.36,-0.58)rectangle++(0.14,-0.14);\fill[encre!94](8.50,-0.58)rectangle++(0.14,-0.14);\fill[encre!69](8.64,-0.58)rectangle++(0.14,-0.14);\fill[encre!6](8.79,-0.58)rectangle++(0.14,-0.14);\fill[encre!12](8.06,-0.72)rectangle++(0.14,-0.14);\fill[encre!81](8.21,-0.72)rectangle++(0.14,-0.14);\fill[encre!88](8.36,-0.72)rectangle++(0.14,-0.14);\fill[encre!6](8.50,-0.72)rectangle++(0.14,-0.14);\fill[encre!75](8.64,-0.72)rectangle++(0.14,-0.14);\fill[encre!56](8.79,-0.72)rectangle++(0.14,-0.14);\fill[encre!25](8.21,-0.87)rectangle++(0.14,-0.14);\fill[encre!100](8.36,-0.87)rectangle++(0.14,-0.14);\fill[encre!44](8.50,-0.87)rectangle++(0.14,-0.14);\fill[encre!81](8.64,-0.87)rectangle++(0.14,-0.14);\fill[encre!56](8.79,-0.87)rectangle++(0.14,-0.14);\fill[encre!31](8.36,-1.01)rectangle++(0.14,-0.14);\fill[encre!100](8.50,-1.01)rectangle++(0.14,-0.14);\fill[encre!94](8.64,-1.01)rectangle++(0.14,-0.14);\fill[encre!19](8.79,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!56](9.68,0.00)rectangle++(0.14,-0.14);\fill[encre!94](9.82,0.00)rectangle++(0.14,-0.14);\fill[encre!75](9.96,0.00)rectangle++(0.14,-0.14);\fill[encre!25](9.53,-0.14)rectangle++(0.14,-0.14);\fill[encre!44](9.68,-0.14)rectangle++(0.14,-0.14);\fill[encre!44](9.82,-0.14)rectangle++(0.14,-0.14);\fill[encre!88](9.96,-0.14)rectangle++(0.14,-0.14);\fill[encre!81](9.96,-0.29)rectangle++(0.14,-0.14);\fill[encre!19](10.11,-0.29)rectangle++(0.14,-0.14);\fill[encre!25](9.38,-0.43)rectangle++(0.14,-0.14);\fill[encre!56](9.53,-0.43)rectangle++(0.14,-0.14);\fill[encre!50](9.68,-0.43)rectangle++(0.14,-0.14);\fill[encre!62](9.82,-0.43)rectangle++(0.14,-0.14);\fill[encre!81](9.96,-0.43)rectangle++(0.14,-0.14);\fill[encre!6](10.11,-0.43)rectangle++(0.14,-0.14);\fill[encre!25](9.38,-0.58)rectangle++(0.14,-0.14);\fill[encre!100](9.53,-0.58)rectangle++(0.14,-0.14);\fill[encre!94](9.68,-0.58)rectangle++(0.14,-0.14);\fill[encre!100](9.82,-0.58)rectangle++(0.14,-0.14);\fill[encre!100](9.96,-0.58)rectangle++(0.14,-0.14);\fill[encre!38](10.11,-0.58)rectangle++(0.14,-0.14);\fill[encre!88](9.82,-0.72)rectangle++(0.14,-0.14);\fill[encre!19](9.96,-0.72)rectangle++(0.14,-0.14);\fill[encre!56](9.68,-0.87)rectangle++(0.14,-0.14);\fill[encre!75](9.82,-0.87)rectangle++(0.14,-0.14);\fill[encre!69](9.68,-1.01)rectangle++(0.14,-0.14);\fill[encre!44](9.82,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!44](10.85,0.00)rectangle++(0.14,-0.14);\fill[encre!44](11.00,0.00)rectangle++(0.14,-0.14);\fill[encre!81](11.14,0.00)rectangle++(0.14,-0.14);\fill[encre!100](11.29,0.00)rectangle++(0.14,-0.14);\fill[encre!25](11.43,0.00)rectangle++(0.14,-0.14);\fill[encre!81](10.85,-0.14)rectangle++(0.14,-0.14);\fill[encre!81](11.00,-0.14)rectangle++(0.14,-0.14);\fill[encre!38](11.14,-0.14)rectangle++(0.14,-0.14);\fill[encre!75](11.29,-0.14)rectangle++(0.14,-0.14);\fill[encre!44](11.43,-0.14)rectangle++(0.14,-0.14);\fill[encre!62](10.85,-0.29)rectangle++(0.14,-0.14);\fill[encre!25](11.00,-0.29)rectangle++(0.14,-0.14);\fill[encre!62](11.14,-0.29)rectangle++(0.14,-0.14);\fill[encre!69](11.29,-0.29)rectangle++(0.14,-0.14);\fill[encre!6](11.43,-0.29)rectangle++(0.14,-0.14);\fill[encre!50](10.85,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](11.00,-0.43)rectangle++(0.14,-0.14);\fill[encre!62](11.14,-0.43)rectangle++(0.14,-0.14);\fill[encre!19](10.71,-0.58)rectangle++(0.14,-0.14);\fill[encre!88](10.85,-0.58)rectangle++(0.14,-0.14);\fill[encre!100](11.00,-0.58)rectangle++(0.14,-0.14);\fill[encre!50](10.71,-0.72)rectangle++(0.14,-0.14);\fill[encre!50](10.85,-0.72)rectangle++(0.14,-0.14);\fill[encre!69](11.00,-0.72)rectangle++(0.14,-0.14);\fill[encre!31](11.14,-0.72)rectangle++(0.14,-0.14);\fill[encre!25](10.71,-0.87)rectangle++(0.14,-0.14);\fill[encre!62](10.85,-0.87)rectangle++(0.14,-0.14);\fill[encre!56](11.00,-0.87)rectangle++(0.14,-0.14);\fill[encre!50](11.14,-0.87)rectangle++(0.14,-0.14);\fill[encre!6](10.71,-1.01)rectangle++(0.14,-0.14);\fill[encre!69](10.85,-1.01)rectangle++(0.14,-0.14);\fill[encre!100](11.00,-1.01)rectangle++(0.14,-0.14);\fill[encre!38](11.14,-1.01)rectangle++(0.14,-0.14);
+\fill[encre!12](12.17,0.00)rectangle++(0.14,-0.14);\fill[encre!81](12.32,0.00)rectangle++(0.14,-0.14);\fill[encre!50](12.46,0.00)rectangle++(0.14,-0.14);\fill[encre!38](12.17,-0.14)rectangle++(0.14,-0.14);\fill[encre!100](12.32,-0.14)rectangle++(0.14,-0.14);\fill[encre!100](12.46,-0.14)rectangle++(0.14,-0.14);\fill[encre!38](12.61,-0.14)rectangle++(0.14,-0.14);\fill[encre!31](12.17,-0.29)rectangle++(0.14,-0.14);\fill[encre!94](12.32,-0.29)rectangle++(0.14,-0.14);\fill[encre!81](12.46,-0.29)rectangle++(0.14,-0.14);\fill[encre!69](12.61,-0.29)rectangle++(0.14,-0.14);\fill[encre!44](12.32,-0.43)rectangle++(0.14,-0.14);\fill[encre!100](12.46,-0.43)rectangle++(0.14,-0.14);\fill[encre!94](12.61,-0.43)rectangle++(0.14,-0.14);\fill[encre!88](12.61,-0.58)rectangle++(0.14,-0.14);\fill[encre!19](12.75,-0.58)rectangle++(0.14,-0.14);\fill[encre!44](12.61,-0.72)rectangle++(0.14,-0.14);\fill[encre!69](12.75,-0.72)rectangle++(0.14,-0.14);\fill[encre!19](12.32,-0.87)rectangle++(0.14,-0.14);\fill[encre!25](12.46,-0.87)rectangle++(0.14,-0.14);\fill[encre!25](12.61,-0.87)rectangle++(0.14,-0.14);\fill[encre!100](12.75,-0.87)rectangle++(0.14,-0.14);\fill[encre!12](12.90,-0.87)rectangle++(0.14,-0.14);\fill[encre!12](12.17,-1.01)rectangle++(0.14,-0.14);\fill[encre!94](12.32,-1.01)rectangle++(0.14,-0.14);\fill[encre!81](12.46,-1.01)rectangle++(0.14,-0.14);\fill[encre!88](12.61,-1.01)rectangle++(0.14,-0.14);\fill[encre!81](12.75,-1.01)rectangle++(0.14,-0.14);\fill[encre!12](12.90,-1.01)rectangle++(0.14,-0.14);
+\end{tikzpicture}
+```
+
+Dix chiffres écrits à la main. Pour l'ordinateur, chacun est une ligne de 64 nombres.
+:::
+
+On essaie ce que l'on connaît : une régression, avec 64 variables. On apprend sur **100** images, et l'on en lit 1 697 autres. La machine se trompe une fois sur quatre. On change alors une seule chose : on empêche les coefficients de grandir. Elle se trompe une fois sur six. On ajoute les produits des points deux à deux, ce qui fait plus de **2 000** variables pour 100 images. Elle se trompe une fois sur douze.
+
+Le chapitre 2 disait : avec tant de variables, on apprend le hasard. C'est vrai quand rien ne retient les coefficients. Ce chapitre parle de ce qui les retient : le **frein**.
+
+Le chapitre 8 de *Régression linéaire* a présenté *ridge* et le lasso. On s'en sert ici pour **classer**, et pour aller bien au-delà de $n$ variables.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Couper droit}\\un score, une frontière};
+\node[b](s) at (0,0){\textbf{Trop facile}\\la séparation parfaite};
+\node[b](r) at (5,0){\textbf{Freiner}\\des coefficients finis};
+\node[b](m) at (5,-2.2){\textbf{Le noyau}\\2 000 variables, 100 cas};
+\node[b](p) at (0,-2.2){\textbf{Trier}\\garder peu de variables};
+\node[b](t) at (-5,-2.2){\textbf{Lire}\\ce que disent les poids};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la droite au frein, et du frein aux milliers de variables.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="la droite et le frein"}
+**1936.** Ronald Fisher sépare trois espèces d'iris avec une combinaison linéaire de quatre mesures [@fisher1936iris].
+
+**1965.** Thomas Cover compte de combien de façons une droite peut séparer des points [@cover1965].
+
+**1970.** Arthur Hoerl et Robert Kennard publient *ridge* [@hoerl1970].
+
+**1984.** Adelin Albert et John Anderson disent quand le modèle logit n'a **pas** de solution [@albert1984].
+
+**1992.** Saskia le Cessie et Hans van Houwelingen freinent le modèle logit [@lecessie1992].
+
+**1996.** Robert Tibshirani invente le lasso [@tibshirani1996].
+:::
+
+```{=latex}
+\begin{portrait}{l'ingénieur et la ligne de crête}{AH}{\textbf{Arthur Hoerl}\\1921--1994\\[3pt]Los Angeles, Los Alamos,\\Delaware}\tcblower
+```
+
+Son père écrit des films à Hollywood. Lui n'aime pas ce monde-là : il devient ingénieur. En 1944, à peine diplômé, il est envoyé à Los Alamos, où il calcule des tables de tir et croise Enrico Fermi. Après la guerre, il reprend des études de mathématiques. La société chimique DuPont l'embauche : il y est le premier statisticien.
+
+Il doit régler des procédés qui dépendent de beaucoup de variables à la fois. Il dessine la **ligne de crête** (*ridge*) qui mène au meilleur rendement. Plus tard, il applique la même idée aux moindres carrés. On la critique : un estimateur biaisé, exprès ? Elle est aujourd'hui partout. C'est son fils Roger, statisticien aussi, qui raconte l'histoire [@hoerl2020].
+
+**Dans ce chapitre.** Sa crête, appliquée aux chiffres manuscrits, section [-@sec-frein4].
+
+```{=latex}
+\end{portrait}
+```
+
+## Couper droit {#sec-droite4}
+
+::: {#def-lineaire4}
+## Classifieur linéaire
+
+À chaque classe $k$, on associe un **score** $s_k(x)=a_k+w_k^\top x$. On répond la classe de plus grand score. Entre deux classes, la frontière est la droite (ou le plan) où les scores sont égaux.
+:::
+
+Reste à trouver les poids $w_k$. Trois chemins mènent à une droite.
+
+**La régression.** On code la classe $k$ par $Y_k=1$ si $x$ est un $k$, et 0 sinon. On ajuste une régression par classe. Le score estime $P(Y=k\mid X=x)$, maladroitement, mais il suffit qu'il soit le plus grand au bon endroit.
+
+**Le modèle logit.** On pose $P(Y=k\mid x)\propto e^{s_k(x)}$, et l'on maximise la vraisemblance.
+
+**L'analyse discriminante.** On décrit chaque classe par une loi normale, et l'on applique la formule de Bayes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-discriminante4}
+## Deux lois normales, une droite
+
+Dans la classe $k$, $X\sim\mathcal N(\mu_k,\Sigma)$, avec la **même** matrice $\Sigma$ pour toutes, et la classe $k$ a la probabilité $\pi_k$. La règle de Bayes à coûts égaux est linéaire, de scores
+$$s_k(x)=\ln\pi_k-\tfrac12\mu_k^\top\Sigma^{-1}\mu_k+(\Sigma^{-1}\mu_k)^\top x.$$
+:::
+
+::: {.proof}
+$\ln\big(\pi_kf_k(x)\big)=\ln\pi_k-\frac12(x-\mu_k)^\top\Sigma^{-1}(x-\mu_k)+c$. On développe. Le terme $-\frac12x^\top\Sigma^{-1}x$ est le même pour toutes les classes : on l'oublie.
+:::
+
+*À la main.* Deux classes de même fréquence, de centres $\mu_0=(0,0)$ et $\mu_1=(2,1)$, avec des variances 1 et une corrélation de $0{,}5$.
+$$\Sigma^{-1}=\frac43\begin{pmatrix}1&-0{,}5\\-0{,}5&1\end{pmatrix},\qquad w=\Sigma^{-1}(\mu_1-\mu_0)=\frac43\begin{pmatrix}2-0{,}5\\-1+1\end{pmatrix}=\begin{pmatrix}2\\0\end{pmatrix}.$$
+La frontière passe par le milieu $(1\,;0{,}5)$ : on répond 1 si $x_1>1$. La seconde variable ne sert à **rien**, alors qu'elle diffère entre les classes ! Tout ce qu'elle dit est déjà dans la première. Un poids nul ne veut pas dire « sans lien ».
+
+## Trop facile {#sec-separation4}
+
+Avec beaucoup de variables, séparer devient facile. Trop facile. Prenons des points au hasard, et des étiquettes à pile ou face. Une droite peut-elle les séparer sans faute ?
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-cover4}
+## Compter les coupes
+
+Soit $n$ points de $\mathbb R^p$ en position générale, et des séparations par des hyperplans passant par l'origine. Parmi les $2^n$ façons de les étiqueter, le nombre de celles qu'un hyperplan sépare est
+$$C(n,p)=2\sum_{k=0}^{p-1}\binom{n-1}k.$$
+Si les étiquettes sont tirées à pile ou face, la probabilité de séparer est donc $P\big(\mathcal B(n-1,\tfrac12)\le p-1\big)$. Elle vaut $\frac12$ pour $n=2p$.
+:::
+
+::: {.proof}
+On ajoute un point $x_{n+1}$ à $n$ points déjà étiquetés. Si l'étiquetage est séparable, il le reste avec au moins une des deux étiquettes. Il le reste avec les **deux** si et seulement si l'on peut faire passer l'hyperplan par $x_{n+1}$ lui-même. Cela revient à séparer les $n$ points projetés dans un espace de dimension $p-1$. Donc $C(n+1,p)=C(n,p)+C(n,p-1)$, avec $C(1,p)=2$. La formule vérifie cette récurrence, par le triangle de Pascal. On divise par $2^n$ : $\frac{C(n,p)}{2^n}=\sum_{k\le p-1}\binom{n-1}k2^{-(n-1)}$.
+:::
+
+Avec une constante et $d$ variables, on prend $p=d+1$. *À la main*, quatre points du plan : $C(4,3)=2(1+3+3)=14$ étiquetages sur 16. Les deux qui manquent mettent en croix les coins opposés d'un carré.
+
+Autre exemple : 50 malades, 30 gènes au hasard, un diagnostic à pile ou face. $P\big(\mathcal B(49,\frac12)\le30\big)=0{,}96$. Presque toujours, une droite sépare **sans une seule erreur** des étiquettes qui ne veulent rien dire.
+
+Et que fait le modèle logit quand tout est séparable ? Il s'emballe.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-emballe4}
+## Pas de solution, puis une seule
+
+Soit $L(w)=\sum_i\ln\big(1+e^{-y_iw^\top x_i}\big)$, avec $y_i=\pm1$, la perte du modèle logit.
+
+1. S'il existe $u$ avec $y_iu^\top x_i>0$ pour tout $i$, $L$ n'a **pas** de minimum : $L(tu)\to0$ quand $t\to\infty$.
+2. Pour tout $\lambda>0$, $L(w)+\frac\lambda2\lVert w\rVert^2$ a un minimum et un seul.
+:::
+
+::: {.proof}
+1\. Chaque terme $\ln(1+e^{-ty_iu^\top x_i})$ tend vers 0. Or $L>0$ partout : la borne 0 n'est jamais atteinte.
+
+2\. La fonction est strictement convexe, et tend vers l'infini avec $\lVert w\rVert$, car $L\ge0$. Elle a donc un minimum unique.
+:::
+
+L'ordinateur, lui, ne dit pas « pas de solution ». Il s'arrête quand il est fatigué, et rend des coefficients énormes. On n'est pas seulement sûr d'une réponse : on est sûr à $100$ %, y compris quand on se trompe.
+
+## Freiner {#sec-frein4}
+
+Le remède est dans le second point du théorème. On ajoute $\frac\lambda2\lVert w\rVert^2$. Le nombre $\lambda$ est le **frein**. On le choisit par validation croisée (chapitre 3). Les variables sont d'abord mises à la même échelle, et la constante n'est pas freinée.
+
+Reprenons les tumeurs du chapitre 1, avec cette fois les **30** mesures des noyaux. La notice du fichier prévient : avec toutes les mesures, les deux classes sont séparables [@street1993].
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/noyaux.csv"); y <- d$maligne; n <- nrow(d)
+freine <- function(X, y, l) {                       # logit freine, par Newton
+  X <- cbind(1, X); D <- diag(c(0, rep(l, ncol(X) - 1))); w <- numeric(ncol(X))
+  for (tour in 1:50) { p <- plogis(drop(X %*% w)); s <- pmax(p * (1 - p), 1e-10)
+    pas <- solve(crossprod(X * sqrt(s)) + D, crossprod(X, y - p) - D %*% w)
+    w <- w + drop(pas); if (max(abs(pas)) < 1e-6) break }
+  w }
+juger <- function(l, plis) { p <- numeric(n)
+  for (k in 1:10) { a <- plis != k; m <- colMeans(d[a, -1]); e <- apply(d[a, -1], 2, sd)
+    Z <- scale(d[, -1], m, e)
+    w <- if (l == 0) suppressWarnings(coef(glm(y[a] ~ Z[a, ], family = binomial)))
+         else freine(Z[a, ], y[a], l)
+    p[!a] <- plogis(drop(cbind(1, Z[!a, ]) %*% w)) }
+  q <- pmin(pmax(p, 1e-12), 1 - 1e-12)
+  c(erreurs = sum((p > 0.5) != y), sur_a_99 = sum(pmax(p, 1 - p) > 0.99),
+    sur_et_faux = sum(pmax(p, 1 - p) > 0.99 & (p > 0.5) != y),
+    perte_log = mean(-ifelse(y == 1, log(q), log(1 - q)))) }
+set.seed(6); plis <- sample(rep(1:10, length.out = n)); Z <- scale(d[, -1])
+frein <- c(0, 0.01, 0.1, 1, 10, 100)
+taille <- sapply(frein, function(l) sqrt(sum((if (l == 0)
+  suppressWarnings(coef(glm(y ~ Z, family = binomial))) else freine(Z, y, l))[-1]^2)))
+round(cbind(frein, taille, t(sapply(frein, juger, plis = plis))), 3)
+#>      frein       taille erreurs sur_a_99 sur_et_faux perte_log
+#> [1,] 0e+00 91075730.596      29      566          28     1.323
+#> [2,] 1e-02       21.730      16      509           8     0.213
+#> [3,] 1e-01        8.498      15      478           4     0.112
+#> [4,] 1e+00        3.843      15      417           1     0.076
+#> [5,] 1e+01        1.947      12      267           0     0.094
+#> [6,] 1e+02        0.903      29       39           0     0.172
+```
+
+La première ligne est le modèle **sans frein**. La taille de ses coefficients : 91 millions. Il se dit sûr à plus de 99 % pour 566 femmes sur 569, et il se trompe sur 28 d'entre elles. Pour un médecin, c'est la pire des machines : fausse **et** certaine.
+
+Avec un frein de 1, on passe de 29 erreurs à 15. Une seule est faite avec certitude. La perte logarithmique est divisée par 17. Si l'on freine trop ($\lambda=100$), les erreurs remontent. La perte logarithmique, qui juge les probabilités, choisit nettement ; le nombre d'erreurs hésite entre $0{,}01$ et 10.
+
+Revenons aux chiffres. Regardons les 64 poids du score « c'est un zéro », sans frein, puis avec.
+
+::: {#fig-poids4}
+```{=latex}
+\begin{tikzpicture}
+\fill[orange2!5](0.42,0.00)rectangle++(0.42,-0.42);\fill[orange2!3](0.84,0.00)rectangle++(0.42,-0.42);\fill[bleu!4](2.10,-0.42)rectangle++(0.42,-0.42);\fill[orange2!4](2.52,-0.42)rectangle++(0.42,-0.42);\fill[bleu!4](0.42,-0.84)rectangle++(0.42,-0.42);\fill[bleu!4](1.26,-0.84)rectangle++(0.42,-0.42);\fill[orange2!4](1.68,-0.84)rectangle++(0.42,-0.42);\fill[bleu!3](2.52,-0.84)rectangle++(0.42,-0.42);\fill[bleu!4](2.94,-0.84)rectangle++(0.42,-0.42);\fill[orange2!4](1.26,-1.68)rectangle++(0.42,-0.42);\fill[bleu!4](2.52,-1.68)rectangle++(0.42,-0.42);\fill[orange2!100](0.00,-2.10)rectangle++(0.42,-0.42);\fill[orange2!3](1.68,-2.10)rectangle++(0.42,-0.42);\fill[orange2!4](2.52,-2.10)rectangle++(0.42,-0.42);\fill[orange2!36](2.94,-2.10)rectangle++(0.42,-0.42);\fill[bleu!3](2.52,-2.52)rectangle++(0.42,-0.42);\fill[orange2!8](2.94,-2.52)rectangle++(0.42,-0.42);\fill[bleu!7](0.42,-2.94)rectangle++(0.42,-0.42);\fill[bleu!3](0.84,-2.94)rectangle++(0.42,-0.42);
+\draw[encre,line width=.6pt](0.00,0)rectangle++(3.36,-3.36);
+\fill[orange2!6](6.04,0.00)rectangle++(0.42,-0.42);\fill[bleu!28](6.46,0.00)rectangle++(0.42,-0.42);\fill[bleu!10](6.88,0.00)rectangle++(0.42,-0.42);\fill[orange2!41](7.30,0.00)rectangle++(0.42,-0.42);\fill[orange2!8](7.72,0.00)rectangle++(0.42,-0.42);\fill[bleu!8](8.14,0.00)rectangle++(0.42,-0.42);\fill[orange2!24](5.62,-0.42)rectangle++(0.42,-0.42);\fill[bleu!3](6.04,-0.42)rectangle++(0.42,-0.42);\fill[bleu!14](6.46,-0.42)rectangle++(0.42,-0.42);\fill[bleu!50](6.88,-0.42)rectangle++(0.42,-0.42);\fill[bleu!65](7.30,-0.42)rectangle++(0.42,-0.42);\fill[orange2!28](7.72,-0.42)rectangle++(0.42,-0.42);\fill[bleu!4](8.14,-0.42)rectangle++(0.42,-0.42);\fill[bleu!20](5.62,-0.84)rectangle++(0.42,-0.42);\fill[orange2!24](6.04,-0.84)rectangle++(0.42,-0.42);\fill[bleu!46](6.46,-0.84)rectangle++(0.42,-0.42);\fill[orange2!68](6.88,-0.84)rectangle++(0.42,-0.42);\fill[bleu!57](7.30,-0.84)rectangle++(0.42,-0.42);\fill[bleu!36](7.72,-0.84)rectangle++(0.42,-0.42);\fill[bleu!48](5.62,-1.26)rectangle++(0.42,-0.42);\fill[orange2!30](6.04,-1.26)rectangle++(0.42,-0.42);\fill[orange2!22](6.46,-1.26)rectangle++(0.42,-0.42);\fill[orange2!80](6.88,-1.26)rectangle++(0.42,-0.42);\fill[orange2!41](7.30,-1.26)rectangle++(0.42,-0.42);\fill[bleu!56](7.72,-1.26)rectangle++(0.42,-0.42);\fill[bleu!52](5.62,-1.68)rectangle++(0.42,-0.42);\fill[bleu!37](6.04,-1.68)rectangle++(0.42,-0.42);\fill[orange2!100](6.46,-1.68)rectangle++(0.42,-0.42);\fill[orange2!23](6.88,-1.68)rectangle++(0.42,-0.42);\fill[orange2!72](7.30,-1.68)rectangle++(0.42,-0.42);\fill[bleu!57](7.72,-1.68)rectangle++(0.42,-0.42);\fill[bleu!48](6.04,-2.10)rectangle++(0.42,-0.42);\fill[orange2!60](6.46,-2.10)rectangle++(0.42,-0.42);\fill[orange2!50](6.88,-2.10)rectangle++(0.42,-0.42);\fill[orange2!34](7.30,-2.10)rectangle++(0.42,-0.42);\fill[orange2!5](7.72,-2.10)rectangle++(0.42,-0.42);\fill[orange2!27](5.62,-2.52)rectangle++(0.42,-0.42);\fill[bleu!35](6.04,-2.52)rectangle++(0.42,-0.42);\fill[bleu!37](6.46,-2.52)rectangle++(0.42,-0.42);\fill[bleu!21](6.88,-2.52)rectangle++(0.42,-0.42);\fill[bleu!40](7.30,-2.52)rectangle++(0.42,-0.42);\fill[orange2!15](7.72,-2.52)rectangle++(0.42,-0.42);\fill[bleu!23](6.04,-2.94)rectangle++(0.42,-0.42);\fill[bleu!3](6.46,-2.94)rectangle++(0.42,-0.42);\fill[orange2!16](6.88,-2.94)rectangle++(0.42,-0.42);\fill[orange2!23](7.30,-2.94)rectangle++(0.42,-0.42);\fill[orange2!14](7.72,-2.94)rectangle++(0.42,-0.42);\fill[bleu!5](8.14,-2.94)rectangle++(0.42,-0.42);
+\draw[encre,line width=.6pt](5.20,0)rectangle++(3.36,-3.36);
+\node[font=\small]at(1.68,-3.75){sans frein : poids jusqu'à 6,8};
+\node[font=\small]at(6.88,-3.75){avec frein : poids jusqu'à 0,17};
+\end{tikzpicture}
+```
+
+Les poids du score « zéro ». Bleu : l'encre à cet endroit compte pour ; orange : elle compte contre. À gauche, une seule tache décide. À droite, on devine un anneau bleu et un centre orange.
+:::
+
+À gauche, un seul point écrase tous les autres : $-6{,}8$. Il est au bord de l'image. Sur 100 images, il n'est taché qu'**une fois**, d'un gris très pâle, sur un 4. La régression s'est servie de cette tache pour ajuster cette image-là. Si un vrai zéro porte un jour la même tache, il sera mal lu. À droite, le frein a rendu le modèle **lisible**. Un zéro a de l'encre autour, et du blanc au milieu.
+
+## Deux mille variables {#sec-noyau4}
+
+Une droite dans l'espace des 64 points est limitée. Ajoutons les carrés et les produits : « ce point **et** celui-là sont noirs ». On passe à 2 144 variables. Le calcul demande-t-il d'inverser une matrice $2\,144\times2\,144$ ? Non.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-dual4}
+## Le calcul se fait à la taille de $n$
+
+Pour tout $\lambda>0$ et toute matrice $X$ de $n$ lignes et $p$ colonnes,
+$$(X^\top X+\lambda I_p)^{-1}X^\top y=X^\top\alpha,\qquad\alpha=(XX^\top+\lambda I_n)^{-1}y.$$
+La prédiction en $x$ est $\sum_i\alpha_i\,x_i^\top x$. Elle ne dépend des variables que par des **produits scalaires**.
+:::
+
+::: {.proof}
+$(X^\top X+\lambda I_p)X^\top=X^\top XX^\top+\lambda X^\top=X^\top(XX^\top+\lambda I_n)$. On multiplie à gauche et à droite par les inverses. Puis $x^\top X^\top\alpha=\sum_i\alpha_i\,x^\top x_i$.
+:::
+
+*À la main.* $X=\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix}$, $y=(1,2)$ et $\lambda=1$. Au lieu d'une matrice $3\times3$ :
+$$XX^\top+I=\begin{pmatrix}3&1\\1&3\end{pmatrix},\quad\alpha=\frac18\begin{pmatrix}3&-1\\-1&3\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}=\frac18\begin{pmatrix}1\\5\end{pmatrix},\quad\hat\beta=X^\top\alpha=\frac18\begin{pmatrix}1\\5\\6\end{pmatrix}.$$
+
+Et le produit scalaire des 2 144 variables se calcule d'un coup, sans les écrire.
+
+::: {#prp-noyau4}
+## Un noyau
+
+Pour $x,z\in\mathbb R^p$, $(1+x^\top z)^2$ est le produit scalaire des vecteurs
+$$\big(1,\ \sqrt2\,x_j,\ x_j^2,\ \sqrt2\,x_jx_k\ (j<k)\big).$$
+:::
+
+::: {.proof}
+$(1+\sum_jx_jz_j)^2=1+2\sum_jx_jz_j+\sum_jx_j^2z_j^2+2\sum_{j<k}x_jx_kz_jz_k$.
+:::
+
+Une telle fonction s'appelle un **noyau**. On remplace $XX^\top$ par le tableau des $(1+x_i^\top x_j)^2$, et tout le reste est inchangé. Le volume II de ce cours en fera la théorie.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1989)
+d = np.loadtxt("donnees/chiffres.csv", delimiter=","); y = d[:, 0].astype(int)
+X = d[:, 1:] / 16; code = np.eye(10)
+
+def predire(A, ya, T, produits):                       # une regression par chiffre
+    c = A.mean(0); m = code[ya].mean(0)
+    K, Kt = (A - c) @ (A - c).T, (T - c) @ (A - c).T
+    if produits: K, Kt = (1 + K)**2, (1 + Kt)**2       # 2 144 variables, sans les ecrire
+    v, Q = np.linalg.eigh(K); g = v > 1e-10 * v[-1]    # une fois pour tous les freins
+    L, R = Kt @ Q[:, g], Q[:, g].T @ (code[ya] - m)
+    return [(L @ (R / (v[g] + l)[:, None]) + m).argmax(1) for l in freins]
+def croiser(A, ya, produits):
+    p = rng.permutation(len(ya)) % 5
+    tour = lambda k: [np.mean(h != ya[p == k])
+                      for h in predire(A[p != k], ya[p != k], A[p == k], produits)]
+    return np.mean([tour(k) for k in range(5)], 0)
+
+freins = [0, .01, .1, 1, 3, 10, 30, 100]
+print("  n  produits " + "".join(f"{l:>7}" for l in freins) + "   choisi")
+for n in (100, 300, 1000):
+    for produits in (False, True):
+        r = []
+        for _ in range(10):
+            i = rng.permutation(len(y)); a, t = i[:n], i[n:]
+            e = [100 * np.mean(h != y[t]) for h in predire(X[a], y[a], X[t], produits)]
+            r.append(e + [e[int(np.argmin(croiser(X[a], y[a], produits)))]])
+        print(f"{n:4d} {'oui' if produits else 'non':>8}  "
+              + "".join(f"{v:7.1f}" for v in np.mean(r, axis=0)))
+#>   n  produits       0   0.01    0.1      1      3     10     30    100   choisi
+#>  100      non     27.1   23.9   20.5   16.0   15.5   17.3   21.5   33.6   15.8
+#>  100      oui      8.5    8.5    8.5    8.3    8.1    8.2    9.1   12.3    8.1
+#>  300      non     10.9   10.5   10.1    9.3    8.7    8.9   10.3   13.5    9.0
+#>  300      oui      3.6    3.5    3.5    3.1    2.8    2.9    3.6    5.1    3.1
+#> 1000      non      6.5    6.4    6.4    6.4    6.2    6.0    6.3    7.8    6.1
+#> 1000      oui      6.1    4.2    2.0    1.1    1.1    1.1    1.4    2.2    1.2
+```
+
+Sans les produits, l'erreur va de $27$ % à $15{,}5$ % avec 100 images, grâce au frein. Avec 1 000, elle s'arrête à 6 % : c'est la limite d'une frontière droite. Avec les produits, elle descend à **1,1 %**. La colonne « choisi » montre que la validation croisée trouve presque toujours un bon frein, sans voir le test.
+
+Il y a plus étonnant. Regardez la colonne 0, avec produits. À 100 images, ne pas freiner ne coûte presque rien : $8{,}5$ au lieu de $8{,}1$. À 1 000 images, cela coûte cher : $6{,}1$ au lieu de $1{,}1$. C'est la courbe du chapitre 2. Avec 2 144 variables pour 100 cas, on est loin après le sommet, et la solution de norme minimale est déjà freinée. Avec 1 000 cas, on s'en approche. Le frein efface le sommet.
+
+::: {.attention titre="qui a écrit ces chiffres ?"}
+Ces 1 797 images viennent de **13 personnes** seulement [@alpaydin1998], et nous les avons mélangées. La même main se trouve donc des deux côtés de la coupe : c'est la **deuxième fuite** du chapitre 3. Notre erreur est celle d'une machine qui connaît déjà les écritures. Sur une lettre d'un inconnu, elle serait plus forte. Le fichier ne dit pas qui a écrit quoi : on ne peut pas corriger. On peut le **dire**.
+:::
+
+## Trier {#sec-trier4}
+
+*Ridge* garde toutes les variables. Le lasso remplace $\lVert w\rVert^2$ par $\sum|w_j|$, et en annule. Quand les variables sont orthogonales et réduites, il a une formule : il rapproche chaque coefficient de zéro d'une quantité $\lambda$, et coupe ce qui reste (*Régression linéaire*, chapitre 8). À quelle hauteur couper pour ne garder aucun hasard ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-seuil4}
+## Un seuil contre $p$ fausses pistes
+
+Soit $\hat b_j\sim\mathcal N(b_j,\sigma^2)$, $j=1,\dots,p$. Avec le seuil
+$$\lambda=\sigma\sqrt{2\ln\frac p\delta},$$
+la probabilité de retenir au moins une variable dont le vrai coefficient est nul est au plus $\delta$.
+:::
+
+::: {.proof}
+Pour $b_j=0$, $P(|\hat b_j|>\lambda)\le e^{-\lambda^2/(2\sigma^2)}=\frac\delta p$ (chapitre 2). On additionne sur au plus $p$ variables.
+:::
+
+*À la main.* Avec $\sigma=1$ et $\delta=0{,}05$ : $\lambda=2{,}7$ pour 2 variables, $4{,}5$ pour 1 000, et $5{,}8$ pour un million. Chercher parmi un million de variables ne coûte que deux fois plus cher que parmi deux. C'est la force du lasso, **si** la plupart des effets sont vraiment nuls.
+
+Lequel choisir ? Cela dépend du monde. Comparons deux mondes : dans le premier, 5 variables sur 100 comptent. Dans le second, les 100 comptent un peu.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1996)
+n, p = 80, 100
+
+def lasso(X, y, l, w):                                 # un coefficient a la fois
+    c = (X**2).sum(0); r = y - X @ w
+    for _ in range(100):
+        avant = w.copy()
+        for j in range(p):
+            b = X[:, j] @ r + c[j] * w[j]; v = np.sign(b) * max(abs(b) - l, 0) / c[j]
+            r -= X[:, j] * (v - w[j]); w[j] = v
+        if np.abs(w - avant).max() < 1e-3: break
+    return w
+def monde(nom):
+    w = np.zeros(p)
+    if nom == "rare": w[:5] = np.sqrt(9 / 5) * np.array([1, -1, 1, -1, 1])
+    else: w = rng.normal(size=p); w *= 3 / np.linalg.norm(w)
+    X = rng.normal(size=(n, p)); return X, X @ w + rng.normal(size=n), w
+
+print("monde   sans frein   ridge   lasso   variables gardees   vraies trouvees")
+for nom in ("rare", "diffus"):
+    r = []
+    for _ in range(30):
+        X, y, w = monde(nom); err = lambda v: ((v - w)**2).sum()      # exces de risque
+        rg = min(err(X.T @ np.linalg.solve(X @ X.T + l * np.eye(n), y))
+                 for l in np.geomspace(.1, 1000, 25))
+        v = np.zeros(p); e = []; garde = []
+        for l in np.geomspace(np.abs(X.T @ y).max(), 1, 25):
+            v = lasso(X, y, l, v.copy()); e.append(err(v)); garde.append(v != 0)
+        k = int(np.argmin(e)); g = garde[k]
+        r.append([err(np.linalg.pinv(X) @ y), rg, e[k], g.sum(), g[:5].sum()])
+    m = np.mean(r, axis=0)
+    print(f"{nom:7s} {m[0]:8.1f} {m[1]:9.2f} {m[2]:7.2f} {m[3]:14.0f}"
+          + (f" {m[4]:18.1f}" if nom == "rare" else "                  -"))
+#> monde   sans frein   ridge   lasso   variables gardees   vraies trouvees
+#> rare         6.2      3.39    0.35             22                5.0
+#> diffus       5.8      3.34    4.26             64                  -
+```
+
+Dans le monde **rare**, le lasso est dix fois meilleur que *ridge* : $0{,}35$ contre $3{,}4$. Il trouve toujours les 5 vraies variables. Mais il en garde 22 : 17 sont fausses. Le frein qui prédit le mieux n'est pas celui qui trie le mieux.
+
+Dans le monde **diffus**, *ridge* gagne, $3{,}3$ contre $4{,}3$. Il n'y a rien à trier. Notez que répondre toujours 0 coûterait 9 : avec 80 cas pour 100 effets, personne ne fait de miracle.
+
+En économie, on sait rarement dans quel monde on vit. On essaie les deux, et l'on juge en croisant.
+
+::: {.application titre="des poids que l'on peut lire"}
+**En intelligence artificielle.** Le frein *ridge* s'appelle *weight decay*, et presque tous les réseaux l'utilisent. La dernière couche d'un réseau est un classifieur linéaire : les couches d'avant fabriquent les variables, comme nos produits, et la dernière coupe droit. Dans les filtres de courrier, un modèle logit sur des dizaines de milliers de mots reste un concurrent sérieux, et l'on peut lire quel mot a décidé.
+
+**En économétrie.** Un score de crédit est le plus souvent un modèle logit. Il est moins à la mode qu'une forêt, mais on sait dire au client **pourquoi** on lui a dit non, ce que la loi exige dans plusieurs pays. Attention toutefois : un coefficient freiné est biaisé vers zéro. Il sert à prédire, pas à mesurer un effet.
+
+**En Algérie.** On veut repérer les wilayas où une épidémie commence, avec les ventes de pharmacie, les absences scolaires, la météo : 200 séries, et peu d'épidémies passées. Sans frein, on séparera **parfaitement** le passé, et l'on ne prédira rien. Avec 200 variables et 60 événements, la séparation parfaite n'est pas une réussite. C'est un avertissement.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| classes en forme de nuages | analyse discriminante | même $\Sigma$ : frontière droite |
+| probabilité utile | modèle logit | toujours avec un petit frein |
+| coefficients énormes | chercher une séparation | freiner |
+| $p$ bien plus grand que $n$ | calcul en $XX^\top$ | coût fixé par $n$ |
+| droite trop pauvre | produits, par un noyau | freiner, surtout si $p\approx n$ |
+| peu de variables utiles | lasso | trie, mais instable |
+| beaucoup de petits effets | *ridge* | garde tout |
+
+: {tbl-colwidths="[30,34,36]"}
+
+::: {.retenir titre="beaucoup de variables, un bon frein"}
+**1.** Avec assez de variables, une droite sépare n'importe quoi. **2.** Une séparation parfaite est un avertissement. **3.** Le frein rend la solution unique, finie et lisible. **4.** Ce n'est pas le nombre de variables qui compte, c'est la taille permise aux poids. **5.** Effets rares : lasso ; effets diffus : *ridge*. **6.** Un poids nul ne veut pas dire « sans lien ».
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-discriminante4}
+## Une frontière
+
+Deux classes, de centres $(0,0)$ et $(2,2)$, avec $\Sigma=I$ et $\pi_1=\pi_0$.
+
+1. Calculer $w$ et la frontière.
+2. Que devient-elle si $\pi_1=0{,}1$ ?
+3. Classer le point $(1{,}5\,;1)$ dans les deux cas.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $w=(2,2)$, frontière $x_1+x_2=2$.
+2. On répond 1 si $2x_1+2x_2-4+\ln\frac19>0$, soit $x_1+x_2>3{,}10$.
+3. La somme vaut $2{,}5$ : classe 1, puis classe 0.
+
+Une classe rare demande plus de preuves.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cover4}
+## Six points du plan
+
+On étiquette 6 points du plan à pile ou face.
+
+1. Combien d'étiquetages une droite sépare-t-elle ?
+2. Avec quelle probabilité ?
+3. Même question avec 6 points dans l'espace à 5 variables.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $p=3$ : $C(6,3)=2(1+5+10)=32$.
+2. $\frac{32}{64}=\frac12$, car $n=2p$.
+3. $p=6$ : $2(1+5+10+10+5+1)=64$. Toujours.
+
+Dès que $n\le d+1$, tout est séparable. Une réussite parfaite ne dit plus rien.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-dual4}
+## À la taille de deux
+
+$X=\begin{pmatrix}1&1&0\\1&0&1\end{pmatrix}$, $y=(3,1)$, $\lambda=1$.
+
+1. Calculer $XX^\top+\lambda I$ et $\alpha$.
+2. En déduire $\hat\beta$.
+3. Prédire en $x=(1,1,1)$, de deux façons.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\begin{pmatrix}3&1\\1&3\end{pmatrix}$, $\alpha=\frac18(9-1\,;-3+3)=(1\,;0)$.
+2. $X^\top\alpha=(1,1,0)$.
+3. $\hat\beta^\top x=2$ ; et $\sum\alpha_ix_i^\top x=1\times2+0\times2=2$.
+
+Avec un million de variables et deux cas, le calcul serait le même.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-noyau4}
+## Vérifier un noyau
+
+$x=(1,2)$ et $z=(3,1)$.
+
+1. Calculer $(1+x^\top z)^2$.
+2. Écrire les deux vecteurs de la [proposition @prp-noyau4] et leur produit scalaire.
+3. Combien de variables pour $p=64$, constante non comprise ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(1+5)^2=36$.
+2. $(1,\sqrt2,2\sqrt2,1,4,2\sqrt2)$ et $(1,3\sqrt2,\sqrt2,9,1,3\sqrt2)$ : $1+6+4+9+4+12=36$.
+3. $64+64+\frac{64\times63}2=2\,144$.
+
+Une multiplication et un carré remplacent 2 144 multiplications.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-seuil4}
+## Où couper ?
+
+On estime 1 000 effets, avec $\sigma=1$. Les estimations les plus grandes sont $6{,}1$, $4{,}8$, $3{,}9$ et $3{,}2$.
+
+1. Calculer le seuil pour $\delta=0{,}05$.
+2. Quels effets retenir ?
+3. Que retiendrait le lasso avec $\lambda=3$, et avec quelles valeurs ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{2\ln20\,000}=4{,}45$.
+2. Les deux premiers.
+3. Les quatre, ramenés à $3{,}1$ ; $1{,}8$ ; $0{,}9$ ; $0{,}2$.
+
+Parmi 1 000 effets nuls, on en verrait en moyenne $2{,}7$ au-dessus de 3.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jumelles4}
+## Deux variables jumelles
+
+Le revenu et la dépense d'un ménage sont corrélés à $0{,}98$. Le lasso garde la dépense, et annule le revenu. Avec un autre échantillon, c'est l'inverse.
+
+1. Pourquoi ?
+2. Que ferait *ridge* ?
+3. Que peut-on écrire dans un rapport ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les deux disent la même chose. Un petit hasard décide laquelle passe la première, et l'autre n'apporte plus rien.
+2. Il partage le poids entre les deux.
+3. « L'une des deux suffit pour prédire. » Certainement pas « le revenu ne compte pas ».
+
+Le tri du lasso est un résumé, et non une découverte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-genes4}
+## Zéro erreur
+
+Une équipe sépare 40 malades et 40 témoins **sans erreur** avec 200 protéines, sur les données d'apprentissage.
+
+1. Quelle est la probabilité de réussir avec des protéines au hasard ?
+2. Que demander ?
+3. Le logiciel affiche des coefficients de $10^5$. Qu'est-ce que cela veut dire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $p=201>80$ : elle vaut 1.
+2. L'erreur croisée, avec un frein, tout refait à chaque pli.
+3. Que le modèle logit n'a pas de solution. L'algorithme s'est arrêté en route.
+
+Il n'y a encore rien à publier, ni pour, ni contre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pixels4}
+## Lire les poids
+
+Dans la seconde image de la [figure @fig-poids4], les points du centre ont un poids négatif.
+
+1. Que veut dire ce signe ?
+2. Le point en haut à gauche est toujours blanc. Quel est son poids, avec frein ?
+3. Peut-on conclure que le centre **cause** la réponse ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. De l'encre au centre fait baisser le score du zéro.
+2. Zéro : une variable constante n'apprend rien, et le frein l'annule.
+3. Le centre explique la réponse du **modèle**. Pour la machine, c'est bien une cause : changer ce point change la réponse. Pour le monde, non.
+
+Lire un modèle et lire le monde sont deux choses.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-somme4] | Moindres carrés | Des scores qui font 1 |
+| [-@exr-arret4] | Suites | S'arrêter tôt, c'est freiner |
+| [-@exr-opinion4] | Bayes | Le frein est une opinion |
+| [-@exr-quadratique4] | Lois normales | Quand la frontière se courbe |
+| [-@exr-taille4] | Convexité | Plus de frein, moins de taille |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-somme4}
+## Des scores qui font 1
+
+On ajuste une régression avec constante pour chacune des $K$ classes, sur les mêmes variables, avec $Y_1+\dots+Y_K=1$.
+
+1. Montrer que les scores ajustés vérifient $\sum_ks_k(x)=1$ pour tout $x$.
+2. Sont-ils forcément entre 0 et 1 ?
+3. Est-ce grave pour classer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les moindres carrés sont linéaires en $Y$ : la somme des scores est l'ajustement de la constante 1, donc 1.
+2. Non : une droite sort de $[0,1]$.
+3. Non, tant que le plus grand est au bon endroit. Mais on ne peut pas les lire comme des probabilités.
+
+Avec un frein qui ne touche pas la constante, le résultat reste vrai.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-arret4}
+## S'arrêter tôt
+
+On minimise $\frac12\lVert y-Xw\rVert^2$ en partant de $w=0$, par $w\leftarrow w+\eta X^\top(y-Xw)$. Dans une direction où $X^\top X$ vaut $d^2$ :
+
+1. Montrer qu'après $t$ pas, le coefficient des moindres carrés est multiplié par $1-(1-\eta d^2)^t$.
+2. Comparer à *ridge*, qui multiplie par $\frac{d^2}{d^2+\lambda}$.
+3. Pour $\eta d^2$ petit, relier $t$ et $\lambda$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $w_{t+1}-\hat w=(1-\eta d^2)(w_t-\hat w)$, avec $w_0=0$.
+2. Les deux facteurs vont de 0 à 1 et croissent avec $d$ : ils freinent surtout les directions pauvres en information.
+3. Pour $d$ petit, $t\eta d^2\approx\frac{d^2}\lambda$ : $\lambda\approx\frac1{t\eta}$.
+
+Un réseau que l'on arrête tôt est un réseau freiné, sans que personne l'ait écrit.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-opinion4}
+## Le frein est une opinion
+
+Dans le modèle logit, on suppose avant de voir les données que les $w_j$ sont indépendants, de loi $\mathcal N(0,\tau^2)$.
+
+1. Écrire le logarithme de la loi *a posteriori*, à une constante près.
+2. Montrer que son maximum est la solution freinée. Relier $\lambda$ et $\tau$.
+3. Pourquoi cette opinion règle-t-elle la séparation ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-L(w)-\frac{\lVert w\rVert^2}{2\tau^2}$.
+2. On minimise $L(w)+\frac\lambda2\lVert w\rVert^2$ avec $\lambda=\frac1{\tau^2}$.
+3. Des poids infinis ont une probabilité *a priori* nulle.
+
+Dire « aucun effet n'est infini » est une opinion que l'on peut défendre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-quadratique4}
+## Quand la frontière se courbe
+
+Les deux classes sont normales, de même centre 0, avec les matrices $\sigma_0^2I$ et $\sigma_1^2I$, $\sigma_1>\sigma_0$, et la même fréquence, dans $\mathbb R^p$.
+
+1. Écrire la règle de Bayes.
+2. Quelle est la forme de la frontière ?
+3. Que fait un classifieur linéaire ? Quel ajout le sauve ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln\frac{f_1}{f_0}=p\ln\frac{\sigma_0}{\sigma_1}+\frac{\lVert x\rVert^2}2\Big(\frac1{\sigma_0^2}-\frac1{\sigma_1^2}\Big)$ : on répond 1 si $\lVert x\rVert$ dépasse un rayon.
+2. Un cercle, ou une sphère.
+3. Rien d'utile : les centres sont confondus. Les carrés $x_j^2$ suffisent : la frontière est droite dans le nouvel espace.
+
+C'est exactement ce que fait le noyau du cours.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-taille4}
+## Plus de frein, moins de taille
+
+Soit $L$ une fonction et $w_\lambda$ un minimum de $L(w)+\frac\lambda2\lVert w\rVert^2$. On prend $\lambda<\mu$.
+
+1. Écrire les deux inégalités qui disent que $w_\lambda$ et $w_\mu$ sont des minimums.
+2. Les additionner, et montrer que $\lVert w_\mu\rVert\le\lVert w_\lambda\rVert$.
+3. En déduire que $L(w_\mu)\ge L(w_\lambda)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $L(w_\lambda)+\frac\lambda2\lVert w_\lambda\rVert^2\le L(w_\mu)+\frac\lambda2\lVert w_\mu\rVert^2$, et de même avec $\mu$ en échangeant les rôles.
+2. Il reste $(\mu-\lambda)\big(\lVert w_\lambda\rVert^2-\lVert w_\mu\rVert^2\big)\ge0$.
+3. Par la première inégalité, $L(w_\mu)-L(w_\lambda)\ge\frac\lambda2\big(\lVert w_\lambda\rVert^2-\lVert w_\mu\rVert^2\big)\ge0$.
+
+Freiner dégrade **toujours** l'ajustement. C'est voulu.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Deux classes normales de même matrice $\Sigma$ ont une frontière droite.
+2. Un poids nul signifie que la variable a la même moyenne dans les deux classes.
+3. Avec 100 points et 200 variables, une droite sépare toute étiquette.
+4. Quand tout est séparable, le modèle logit sans frein est idéal.
+5. Le calcul de *ridge* peut se faire avec une matrice $n\times n$.
+6. Augmenter $\lambda$ améliore l'ajustement.
+7. Le lasso convient bien quand tous les effets sont petits et non nuls.
+8. On met les variables à la même échelle avant de freiner.
+
+**Corrigé.** 1. Vrai. 2. Faux : voir l'exemple du cours. 3. Vrai : $n\le d+1$. 4. Faux : il n'a pas de solution. 5. Vrai. 6. Faux : il le dégrade. 7. Faux : c'est le terrain de *ridge*. 8. Vrai : sinon, l'unité décide du frein.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+Trois clients ont $x=-1,0,2$ et les réponses $y=-1,-1,+1$. On ajuste un modèle logit $w(x-1)$.
+
+1. Montrer que les données sont séparées pour $w>0$. Que vaut $L(w)$ quand $w\to\infty$ ? (6 points)
+2. Calculer $L(1)$ et $L(3)$. (6 points)
+3. Avec le frein $\frac\lambda2w^2$ et $\lambda=0{,}1$, comparer les deux valeurs de $w$. (8 points)
+
+**Corrigé.** 1. $y(x-1)=2$ ; 1 ; 1, tous positifs : $L\to0$. 2. $L(1)=\ln(1+e^{-2})+2\ln(1+e^{-1})=0{,}127+0{,}627=0{,}753$ ; $L(3)=0{,}002+0{,}097=0{,}100$. 3. $0{,}753+0{,}05=0{,}80$ contre $0{,}100+0{,}45=0{,}55$ : 3 est meilleur que 1. Mais $w=10$ coûterait plus de 5.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer que la règle de Bayes est linéaire pour des lois normales de même matrice. (4 points)
+2. Démontrer que $(X^\top X+\lambda I)^{-1}X^\top=X^\top(XX^\top+\lambda I)^{-1}$. Quel est l'intérêt ? (4 points)
+
+**Exercice 2 (6 points).** Centres $\mu_0=(0,0)$ et $\mu_1=(1,1)$, $\Sigma=\begin{pmatrix}1&0\\0&4\end{pmatrix}$, fréquences égales.
+
+1. Calculer $w$ et la frontière. (3 points)
+2. Classer $(0\,;3)$ et $(1\,;0)$. Commenter. (3 points)
+
+**Exercice 3 (6 points).** On a 30 entreprises, dont 15 en faillite, et 40 ratios.
+
+1. Le modèle logit classe tout sans erreur. Est-ce surprenant ? (3 points)
+2. Proposer une démarche complète. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-discriminante4] et [théorème @thm-dual4] : on inverse une matrice de la taille du nombre de cas.
+
+*Exercice 2.* 1. $w=(1\,;0{,}25)$ ; milieu $(0{,}5\,;0{,}5)$ : $x_1+0{,}25x_2=0{,}625$. 2. $0{,}75$ : classe 1 ; 1 : classe 1. La seconde variable, plus dispersée, compte quatre fois moins.
+
+*Exercice 3.* 1. Non : $30\le41$, tout étiquetage est séparable. 2. Réduire les ratios à la même échelle ; freiner ; choisir $\lambda$ en croisant ; juger par une validation imbriquée ; comparer à un modèle à deux ratios choisis d'avance.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la carte refusée {.unnumbered}
+
+William Greene étudie 1 319 demandes de carte bancaire aux États-Unis [@greene1992]. $Y=1$ si la carte est **accordée**. On connaît, pour chaque demandeur : les incidents de paiement, l'âge, le revenu (en dizaines de milliers de dollars), la **dépense** mensuelle moyenne par carte, s'il est propriétaire, s'il travaille à son compte, les personnes à charge, l'ancienneté à son adresse, les cartes qu'il possède déjà et ses comptes ouverts.
+
+1. Que vaut la règle « toujours accorder » ?
+2. Ajuster un modèle logit avec toutes les variables. Calculer l'erreur croisée. Que dit le logiciel ?
+3. Regarder la dépense des refusés. Quelle est cette fuite, dans la liste du chapitre 3 ?
+4. Refaire le modèle sans la dépense. Le comparer à la règle de la question 1.
+5. Un frein aide-t-il ici ? Pourquoi ?
+6. Lire le coefficient des incidents.
+7. Ce modèle dit-il qui **paiera** ? Que répondre à la banque ?
+
+**Corrigé.**
+
+1. Elle se trompe pour $22{,}4$ % des demandes.
+2. $3{,}0$ % d'erreurs. Le logiciel prévient : l'algorithme n'a pas convergé. C'est presque une séparation parfaite.
+3. Tous les refusés ont une dépense **nulle** : ils n'ont pas la carte ! C'est la cinquième fuite, une variable qui connaît la réponse. Au moment de décider, elle n'existe pas.
+4. $15{,}1$ % : cinq fois plus d'erreurs, mais elles sont honnêtes. C'est encore mieux que $22{,}4$ %.
+5. Non. Avec 1 319 cas et 9 variables, il n'y a presque rien à freiner. Un frein de 100 est même nuisible.
+6. $-2{,}27$, le plus fort de tous, pour un écart type de plus. À autres variables égales, la cote est divisée par $e^{2{,}27}\approx10$.
+7. Il dit qui la banque **accepte**, comme au chapitre 1 pour les prêts de Boston. Pour savoir qui paiera, il faut suivre les clients acceptés, et se rappeler que l'on ne sait rien des autres. C'était justement la question de Greene : prévoir le défaut, puis le profit.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/cartes.csv"); y <- d$carte; n <- nrow(d)
+freine <- function(X, y, l) { X <- cbind(1, X); D <- diag(c(0, rep(l, ncol(X) - 1)))
+  w <- numeric(ncol(X))
+  for (tour in 1:100) { p <- plogis(drop(X %*% w)); s <- pmax(p * (1 - p), 1e-8)
+    pas <- drop(solve(crossprod(X * sqrt(s)) + D, crossprod(X, y - p) - D %*% w))
+    w <- w + pas; if (max(abs(pas)) < 1e-6) break }
+  setNames(w, c("constante", colnames(X)[-1])) }
+croisee <- function(vars, l, plis) { p <- numeric(n)
+  for (k in 1:10) { a <- plis != k; A <- d[a, vars]
+    Z <- scale(d[, vars], colMeans(A), apply(A, 2, sd))
+    p[!a] <- plogis(drop(cbind(1, Z[!a, ]) %*% freine(Z[a, ], y[a], l))) }
+  100 * mean((p > 0.5) != y) }
+print(round(c(toujours_accorder = 100 * mean(y == 0)), 1))
+toutes <- names(d)[-1]; sans <- setdiff(toutes, "depense")
+m <- tryCatch(glm(carte ~ ., binomial, d), warning = function(w) conditionMessage(w))
+print(m)
+print(tapply(d$depense, d$carte, function(v) round(c(min = min(v), mediane = median(v),
+                                                    part_nulle = mean(v == 0)), 2)))
+set.seed(7); P <- replicate(5, sample(rep(1:10, length.out = n)))
+erreur <- function(vars, l) round(mean(apply(P, 2, function(q) croisee(vars, l, q))), 1)
+print(c(avec_depense = erreur(toutes, 0.01), sans_depense = erreur(sans, 0.01),
+        frein_1 = erreur(sans, 1),
+        frein_10 = erreur(sans, 10), frein_100 = erreur(sans, 100)))
+round(freine(scale(d[, sans]), y, 1), 2)
+#> toujours_accorder
+#>              22.4
+#> [1] "glm.fit: algorithm did not converge"
+#> $`0`
+#>        min    mediane part_nulle
+#>          0          0          1
+#>
+#> $`1`
+#>        min    mediane part_nulle
+#>       0.00     150.18       0.02
+#>
+#> avec_depense sans_depense      frein_1     frein_10    frein_100
+#>          3.0         15.1         15.2         15.5         18.3
+#>    constante    incidents          age       revenu proprietaire  independant
+#>         1.45        -2.27        -0.13         0.37         0.24        -0.19
+#>       charge         mois       cartes      comptes
+#>        -0.30         0.03         0.19         0.80
+```
