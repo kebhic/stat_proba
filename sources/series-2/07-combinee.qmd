@@ -1,0 +1,825 @@
+# Prévision combinée {#sec-combinee}
+
+En 1906, dans une foire anglaise, on fait deviner le poids d'un bœuf. Près de huit cents personnes écrivent un nombre. Il y a des bouchers, des paysans, et beaucoup de gens qui n'y connaissent rien. Francis Galton ramasse les billets. Au milieu de toutes ces réponses se trouve un nombre qui tombe à moins de 1 % du vrai poids [@galton1907].
+
+Aucun expert. Et pourtant, un excellent résultat.
+
+Ce livre vous a donné beaucoup de modèles. Un VAR, un GARCH, un filtre, des régimes, une mémoire longue. Tous prévoient la même chose, et pas le même nombre. Lequel choisir ?
+
+Peut-être aucun. Voici ce qui arrive sur 756 séries réelles, quand 24 méthodes sont en concours, et que l'on prend simplement la moyenne de quelques-unes.
+
+::: {#fig-foule}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.84\linewidth,height=56mm,xmin=0,xmax=25,ymin=1.02,ymax=1.23,ytick={1.05,1.10,1.15,1.20},xtick={1,2,3,5,10,24},xlabel={nombre de méthodes dans la moyenne},ylabel={erreur}]
+\addplot[orange2,line width=1pt,dashed]coordinates{(0,1.087)(25,1.087)};
+\addplot[bleu,line width=1.2pt,mark=*,mark size=1.8pt]coordinates{(1,1.205)(2,1.129)(3,1.099)(5,1.076)(10,1.057)(24,1.046)};
+\node[font=\sffamily\footnotesize,anchor=south east]at(axis cs:24.8,1.089){la meilleure méthode seule};
+\end{axis}\end{tikzpicture}
+```
+
+L'erreur d'une moyenne de méthodes prises **au hasard**. Dès cinq méthodes, elle fait mieux que la meilleure de toutes.
+:::
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une égalité}\\ce que vaut la diversité};
+\node[b](s) at (0,0){\textbf{Les meilleurs poids}\\en théorie};
+\node[b](r) at (5,0){\textbf{Leur prix}\\quand on les apprend};
+\node[b](m) at (5,-2.2){\textbf{Au fil du temps}\\suivre le meilleur};
+\node[b](p) at (0,-2.2){\textbf{Un concours}\\24 méthodes};
+\node[b](t) at (-5,-2.2){\textbf{Tout le livre}\\prévoir le PIB};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une foule à une règle.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="la sagesse des moyennes"}
+**1907.** Francis Galton publie l'histoire du bœuf [@galton1907].
+
+**1968.** Aux États-Unis, une enquête demande chaque trimestre leurs prévisions à des économistes. Victor Zarnowitz l'étudiera pendant plus de vingt ans [@zarnowitzbraun1993].
+
+**1969.** John Bates et Clive Granger montrent que deux prévisions valent mieux qu'une [@batesgranger1969].
+
+**1989.** Robert Clemen relit plus de deux cents études. Conclusion : combiner aide, et la moyenne simple est difficile à battre [@clemen1989].
+
+**1995.** Francis Diebold et Roberto Mariano testent si deux prévisions se valent [@diebold1995].
+
+**2000.** Spyros Makridakis et Michèle Hibon publient le concours M3 : 3003 séries, 24 méthodes [@makridakis2000].
+
+**2004.** James Stock et Mark Watson donnent un nom au mystère : pourquoi les poids « optimaux » perdent-ils contre des poids égaux [@stockwatson2004] ?
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui jugeait les prévisions}{VZ}{\textbf{Victor Zarnowitz}\\1919--2009\\[3pt]Łańcut, Heidelberg, Chicago}\tcblower
+```
+
+Il naît en Pologne. En 1939, il fuit les nazis vers l'est. Les Soviétiques l'arrêtent, et l'envoient dans un camp de travail en Sibérie. Il survit. Après la guerre, il étudie l'économie à Heidelberg, puis part pour les États-Unis [@wikizarnowitz].
+
+À Chicago, il fait un travail que peu de gens aiment : il garde les vieilles prévisions, et les compare à ce qui est arrivé. Deux résultats restent. Les économistes voient très mal venir les récessions. Et la prévision **moyenne** d'un groupe est plus juste qu'environ trois de ses membres sur quatre.
+
+Il fait aussi partie du comité du chapitre 5, celui qui date les récessions. Sa dernière décision : la crise a commencé en décembre 2007. Il a 89 ans.
+
+**Dans ce chapitre.** Pourquoi la moyenne bat la plupart des experts.
+
+```{=latex}
+\end{portrait}
+```
+
+## Ce que vaut la diversité {#sec-diversite}
+
+Trois prévisions : 4, 6 et 11. La vérité : 8. Les erreurs sont de $-4$, $-2$ et $+3$. La moyenne des prévisions est 7, et son erreur, $-1$. Elle bat les trois. Est-ce un hasard ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-diversite}
+## L'égalité de la diversité
+
+Soit $f_1,\dots,f_K$ des prévisions de $y$, et $\bar f$ leur moyenne. Alors, **toujours**,
+$$\underbrace{(\bar f-y)^2}_{\text{erreur de la moyenne}}=\underbrace{\frac1K\sum_i(f_i-y)^2}_{\text{erreur d'un membre}}-\underbrace{\frac1K\sum_i(f_i-\bar f)^2}_{\text{désaccord}}.$$
+:::
+
+::: {.proof}
+On écrit $f_i-y=(f_i-\bar f)+(\bar f-y)$. On élève au carré, et l'on fait la moyenne. Le double produit disparaît, car $\sum_i(f_i-\bar f)=0$.
+:::
+
+*À la main.* Erreur moyenne des membres : $\frac{16+4+9}3=9{,}67$. Désaccord autour de 7 : $\frac{9+1+16}3=8{,}67$. La différence est 1 : c'est bien $(7-8)^2$.
+
+Aucune probabilité ici, aucune hypothèse. La moyenne fait **toujours** au moins aussi bien qu'un membre pris au hasard. Et elle gagne d'autant plus que les membres sont en désaccord. Un groupe où tout le monde pense pareil n'apporte rien.
+
+Attention à ce que l'égalité ne dit pas : la moyenne peut perdre contre le **meilleur** membre. Mais il faut le connaître d'avance.
+
+## Les meilleurs poids {#sec-poids}
+
+Les membres ne se valent pas. Donnons plus de poids aux bons. On suppose les prévisions sans biais. Leurs erreurs forment un vecteur $e$, de matrice de covariance $\Sigma$. On cherche des poids $w$ de somme 1.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-poids}
+## Les poids optimaux
+
+La variance de l'erreur combinée est $w'\Sigma w$. On note $\mathbf 1$ le vecteur de 1. Elle est minimale pour
+$$w^*=\frac{\Sigma^{-1}\mathbf 1}{\mathbf 1'\Sigma^{-1}\mathbf 1},\qquad\text{et vaut alors}\quad v^*=\frac1{\mathbf 1'\Sigma^{-1}\mathbf 1}.$$
+:::
+
+::: {.proof}
+Soit $w=w^*+d$, avec $d'\mathbf 1=0$ pour garder une somme de 1. Alors $w'\Sigma w=w^{*\prime}\Sigma w^*+2d'\Sigma w^*+d'\Sigma d$. Or $\Sigma w^*=v^*\mathbf 1$, donc $d'\Sigma w^*=0$. Et $d'\Sigma d\ge0$. Enfin $w^{*\prime}\Sigma w^*=v^*w^{*\prime}\mathbf 1=v^*$.
+:::
+
+*À la main.* Trois erreurs sans lien, de variances 1, 1 et 4. Les précisions sont 1, 1 et $0{,}25$, de somme $2{,}25$. Les poids sont $\frac49$, $\frac49$, $\frac19$, et $v^*=\frac1{2{,}25}=0{,}44$. Les poids égaux donneraient $\frac{1+1+4}9=0{,}67$.
+
+**Jusqu'où descendre ?** Si toutes les erreurs ont la variance $\sigma^2$ et la corrélation $r$, les poids égaux sont optimaux, et la variance est
+$$\sigma^2\Big(r+\frac{1-r}K\Big).$$
+Elle ne descend jamais sous $r\sigma^2$. Cinq experts suffisent presque. Le centième n'apporte rien, s'il se trompe avec les autres.
+
+## Le prix des poids {#sec-prix}
+
+En théorie, les poids optimaux font mieux que les poids égaux. En pratique, les études trouvent le contraire. C'est « l'énigme de la combinaison ». La réponse tient en une ligne [@smithwallis2009] : on ne connaît pas $\Sigma$. On l'**apprend**, sur peu de données.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-prix}
+## Ce que coûte l'apprentissage
+
+Les erreurs passées et futures sont normales, indépendantes dans le temps, centrées, de matrice $\Sigma$. On apprend les poids de $K$ méthodes sur $T$ dates. Alors, sur une nouvelle date, l'erreur a en moyenne la variance
+$$v^*\;\frac{T-1}{T-K}.$$
+:::
+
+::: {.proof}
+Avec des poids de somme 1, l'erreur combinée est $e_1-\sum_{j\ge2}w_j(e_1-e_j)$. Choisir les poids, c'est donc **régresser** $e_1$ sur les $K-1$ écarts $e_1-e_j$, sans constante. Le résidu théorique a pour variance $v^*$.
+
+Une régression à $p$ variables normales centrées, apprise sur $T$ dates, a sur une nouvelle date une erreur de variance $v^*\big(1+\frac p{T-p-1}\big)$ *(admis)*. Avec $p=K-1$, on obtient $v^*\big(1+\frac{K-1}{T-K}\big)=v^*\frac{T-1}{T-K}$.
+:::
+
+*À la main.* Dix méthodes et trente trimestres. Le prix est $\frac{29}{20}=1{,}45$. Il faut donc que les poids optimaux divisent la variance par plus de $1{,}45$ pour valoir la peine. Avec des méthodes voisines, ils n'y arrivent pas.
+
+Les poids égaux ont un défaut : ils sont faux. Ils ont une qualité : ils ne coûtent rien.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1969); K, R = 10, 4000        # dix experts, construits
+s = np.r_[1, 1, np.full(8, 1.2)]                               # deux un peu meilleurs
+S = np.outer(s, s) * (0.5 + 0.5 * np.eye(K)); L = np.linalg.cholesky(S); u = np.ones(K)
+w = np.linalg.solve(S, u); v = 1 / w.sum(); print("poids optimaux :", (w * v).round(2))
+print("variance : meilleur expert 1.0  poids egaux", round(S.mean(), 3),
+      " poids optimaux", round(v, 3))
+for T in (15, 30, 60, 240):                               # poids appris sur T dates
+    m = 0
+    for _ in range(R):
+        e = rng.normal(size=(T, K)) @ L.T
+        c = np.linalg.solve(e.T @ e, u); c /= c.sum(); m += c @ S @ c / R
+    print(f"T = {T:3d} : poids appris {m:.3f}   theorie {v * (T - 1) / (T - K):.3f}")
+#> poids optimaux : [0.29 0.29 0.05 0.05 0.05 0.05 0.05 0.05 0.05 0.05]
+#> variance : meilleur expert 1.0  poids egaux 0.74  poids optimaux 0.687
+#> T =  15 : poids appris 1.915   theorie 1.925
+#> T =  30 : poids appris 0.994   theorie 0.997
+#> T =  60 : poids appris 0.810   theorie 0.811
+#> T = 240 : poids appris 0.714   theorie 0.714
+```
+
+La théorie et la simulation sont d'accord à quelques millièmes près.
+
+Avec 30 dates, les poids « optimaux » donnent une variance de $0{,}99$ : autant que le meilleur expert tout seul, et bien plus que la moyenne simple, $0{,}74$. Avec 15 dates, c'est un désastre : $1{,}92$. Il faut plus de cent dates pour les rentabiliser. Et même avec 240 dates, soixante ans de trimestres, le gain est minuscule : $0{,}71$ au lieu de $0{,}74$.
+
+**Un compromis.** On peut *rapprocher* les poids appris des poids égaux. Il suffit de mélanger $\hat\Sigma$ avec une matrice diagonale. C'est l'idée du ridge.
+
+## Suivre le meilleur, au fil du temps {#sec-enligne}
+
+Et si le meilleur change ? On commence avec des poids égaux. Puis, à chaque date, on baisse le poids de ceux qui se trompent. On note $\ell_{t,i}$ la perte de la méthode $i$ à la date $t$, entre 0 et 1, et $L_i$ sa perte totale.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-enligne}
+## Les poids exponentiels
+
+On donne à la méthode $i$ un poids proportionnel à $e^{-\eta\times(\text{perte passée})}$, avec $\eta>0$. Alors, pour **toute** suite de pertes, la perte moyenne pondérée, additionnée sur $T$ dates, est au plus
+$$\min_iL_i+\frac{\ln K}\eta+\frac{\eta T}8.$$
+:::
+
+::: {.proof}
+Soit $W_t=\sum_ie^{-\eta\times(\text{perte de }i\text{ jusqu'à }t)}$, et $W_0=K$. Le rapport $\frac{W_t}{W_{t-1}}$ est la moyenne pondérée des $e^{-\eta\ell_{t,i}}$. Par le lemme de Hoeffding, elle est au plus $e^{-\eta m_t+\eta^2/8}$, où $m_t$ est la perte moyenne pondérée du jour. En multipliant, $\ln\frac{W_T}K\le-\eta\sum m_t+\frac{\eta^2T}8$. Mais $W_T\ge e^{-\eta\min L_i}$. On réarrange.
+:::
+
+Avec $\eta=\sqrt{8\ln K/T}$, l'écart au meilleur est au plus $\sqrt{\frac{T\ln K}2}$. Sur 1000 dates et 10 méthodes, 34 pertes de trop, soit $0{,}034$ par date. Sans hypothèse sur l'avenir ! On fait presque aussi bien que le meilleur, sans l'avoir connu.
+
+*À la main.* Deux méthodes. Après trois dates, leurs pertes totales sont 2 et 3. Avec $\eta=0{,}69$, les poids sont dans le rapport $1$ à $e^{-0{,}69}=0{,}5$ : deux tiers et un tiers.
+
+## Le grand concours {#sec-concours}
+
+En 2000, le concours M3 compare 24 méthodes sur des séries réelles. Certaines sont savantes : réseaux de neurones, Box-Jenkins automatique, logiciels du commerce. D'autres tiennent en une ligne. Les auteurs ont publié toutes les prévisions. Nous gardons les 756 séries trimestrielles, et leurs huit horizons.
+
+Pour comparer des séries de tailles différentes, on divise chaque erreur par l'erreur habituelle d'une méthode naïve : répéter la valeur de l'an dernier.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+D <- read.csv("donnees/m3_trimestriel.csv"); E <- (D[, -(1:4)] - D$vrai) / D$echelle
+E <- as.matrix(E); cat(length(unique(D$serie)), "series,", nrow(E), "previsions,",
+                       ncol(E), "methodes\n")
+note <- function(e) round(mean(abs(e)), 3); r <- sort(apply(E, 2, note))
+print(r[c(1, 2, 3, 12, 23, 24)])
+cat("moyenne simple :", note(rowMeans(E)), "  mediane :", note(apply(E, 1, median)), "\n")
+C <- cor(E); cat("correlation moyenne des erreurs :",
+                 round(mean(C[upper.tri(C)]), 2), "\n")
+set.seed(1907); for (k in c(1, 2, 3, 5, 10))
+  cat(k, "methodes au hasard :",
+      round(mean(replicate(300, note(rowMeans(E[, sample(24, k), drop = FALSE])))),
+            3), "\n")
+A <- function(e) tapply(abs(e), D$serie, mean)          # erreur de chaque serie
+m <- A(rowMeans(E)); W <- apply(E, 2, A)
+cat("la moyenne est la meilleure des 25 dans", round(100 * mean(m < apply(W, 1, min))),
+    "% des series, la pire dans", round(100 * mean(m > apply(W, 1, max))), "%\n")
+cat("elle bat une methode donnee dans",
+    round(100 * mean(W > as.vector(m))), "% des cas\n")
+#> 756 series, 6048 previsions, 24 methodes
+#>       THETA  COMB_S_H_D      DAMPEN ForecastPro    AutoBox3    AutoBox1
+#>       1.087       1.105       1.126       1.204       1.272       1.331
+#> moyenne simple : 1.046   mediane : 1.051
+#> correlation moyenne des erreurs : 0.8
+#> 1 methodes au hasard : 1.205
+#> 2 methodes au hasard : 1.129
+#> 3 methodes au hasard : 1.099
+#> 5 methodes au hasard : 1.076
+#> 10 methodes au hasard : 1.057
+#> la moyenne est la meilleure des 25 dans 3 % des series, la pire dans 0 %
+#> elle bat une methode donnee dans 62 % des cas
+```
+
+**La moyenne gagne.** $1{,}046$, contre $1{,}087$ pour la meilleure méthode, Theta. La méthode du milieu est à $1{,}20$. La deuxième du classement, `COMB_S_H_D`, est d'ailleurs déjà une moyenne : celle de trois lissages.
+
+**Il en faut peu.** Deux méthodes au hasard font tomber l'erreur de $1{,}205$ à $1{,}129$. Cinq, à $1{,}076$ : mieux que la meilleure. Ensuite, on ne gagne presque plus : les erreurs ont une corrélation de $0{,}8$.
+
+**Elle ne gagne pourtant presque jamais.** Première dans 3 % des séries seulement. Mais dernière dans aucune. Chaque série a son champion, et l'on ne sait pas lequel d'avance. La moyenne ne cherche pas à gagner : elle évite de perdre.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+Et si l'on apprenait de meilleurs poids ? Voici les outils, livrés dans `combiner.R`.
+
+```r
+# Combiner des previsions, avec R de base (volume Series temporelles II)
+optimaux <- function(E, retrait = 1e-4) {   # E : une colonne d'erreurs par methode
+  S <- crossprod(E) / nrow(E)             # retrait : 0 = donnees seules, 1 = poids egaux
+  S <- (1 - retrait) * S + retrait * mean(diag(S)) * diag(ncol(S))
+  w <- solve(S, rep(1, ncol(S))); w / sum(w) }
+en_ligne <- function(E, eta) {              # poids de chaque date, avec le seul passe
+  perte <- rbind(0, apply(E^2, 2, cumsum))[seq_len(nrow(E)), ]
+  w <- exp(-eta * (perte - apply(perte, 1, min))); w / rowSums(w) }
+dm <- function(e1, e2) {                    # test de Diebold et Mariano, a un pas
+  d <- e1^2 - e2^2; t <- mean(d) / sqrt(var(d) / length(d))
+  c(t = t, p = 2 * pt(-abs(t), length(d) - 1)) }
+englobe <- function(e1, e2)            # part a donner a la methode 2, erreur type, p
+  summary(lm(e1 ~ 0 + I(e1 - e2)))$coef[1, c(1, 2, 4)]
+```
+
+```{=latex}
+\medskip
+```
+
+On apprend les poids sur quelques séries, tirées au hasard. On les juge sur 378 **autres**. On recommence cent fois.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+source("combiner.R"); D <- read.csv("donnees/m3_trimestriel.csv")
+E <- as.matrix((D[, -(1:4)] - D$vrai) / D$echelle); u <- unique(D$serie)
+reqm <- function(e) sqrt(mean(e^2)); set.seed(1989)
+essai <- function(n) {                              # apprendre sur a, juger sur b
+  a <- sample(u, n); b <- sample(setdiff(u, a), 378)
+  P <- E[D$serie %in% a, ]; N <- E[D$serie %in% b, ]
+  c(meilleure = reqm(N[, which.min(colMeans(P^2))]),
+    optimaux = reqm(N %*% optimaux(P)),
+    moitie = reqm(N %*% optimaux(P, 0.5)), egaux = reqm(rowMeans(N))) }
+n <- c(20, 50, 100, 200, 378)
+R <- t(sapply(n, function(n) rowMeans(replicate(100, essai(n)))))
+print(round(cbind(series = n, R), 2))
+#>      series meilleure optimaux moitie egaux
+#> [1,]     20      1.86     3.09   1.71  1.70
+#> [2,]     50      1.84     2.19   1.70  1.69
+#> [3,]    100      1.81     1.91   1.70  1.69
+#> [4,]    200      1.79     1.78   1.69  1.69
+#> [5,]    378      1.79     1.74   1.71  1.71
+```
+
+Ici, on mesure l'erreur par sa racine quadratique moyenne.
+
+**Choisir la meilleure** méthode du passé donne de $1{,}86$ à $1{,}79$. C'est moins bon que les poids égaux, partout.
+
+**Les poids optimaux** sont catastrophiques avec 20 séries, $3{,}09$, alors qu'il y a déjà 160 prévisions pour 24 poids. Avec 378 séries, ils arrivent à $1{,}74$. Ce n'est toujours pas assez : $1{,}71$ pour les poids égaux. Les erreurs d'une même série se ressemblent, et le vrai nombre de données est donc bien plus petit qu'il n'en a l'air.
+
+**À mi-chemin**, on fait presque aussi bien que les poids égaux. Pas mieux. Trois mille prévisions n'ont pas suffi à battre la règle la plus simple du monde.
+
+::: {.attention titre="une moyenne n'est pas une excuse"}
+**1.** On combine des prévisions **raisonnables**. Une prévision absurde abîme la moyenne ; la médiane la supporte mieux. **2.** Des méthodes toutes semblables n'apportent rien : il faut des idées différentes. **3.** Un biais commun ne s'efface pas : si tous oublient la crise, la moyenne l'oublie aussi. **4.** Un poids de $-15$ n'est pas une découverte, c'est une alarme. **5.** « La meilleure méthode de l'an dernier » est un mauvais choix : c'est souvent la plus chanceuse. **6.** On combine aussi les **marges**. La marge combinée n'est pas la moyenne des marges : il faut y ajouter le désaccord.
+:::
+
+::: {.application titre="la foule dans la machine"}
+**En intelligence artificielle.** Une forêt aléatoire est une moyenne d'arbres. Les gagnants de presque tous les concours de prévision assemblent plusieurs modèles. L'égalité de la diversité explique pourquoi on rend les arbres volontairement différents. Les poids exponentiels, eux, servent à choisir une publicité, un itinéraire, ou un modèle, sans connaître l'avenir.
+
+**En économétrie.** Une banque centrale a plusieurs modèles, et l'avis de ses experts. Elle les réunit. Un bon rapport montre la moyenne **et** le désaccord : quand les modèles divergent, c'est une information.
+
+**En Algérie.** Pour prévoir les recettes d'hydrocarbures, on peut réunir un modèle de prix, le marché à terme et les prévisions des organismes internationaux. Pour l'inflation, un ARMA, un modèle de coûts et l'avis de quelques experts. Avec quarante trimestres de données, la proposition du chapitre est nette : des poids égaux, et le temps gagné pour chercher une idée différente.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Situation | Méthode | À retenir |
+|:--|:--|:--|
+| plusieurs prévisions, peu de passé | moyenne simple | elle ne coûte rien |
+| une prévision peut être absurde | médiane | elle résiste |
+| long passé, peu de méthodes | poids optimaux | $\Sigma^{-1}\mathbf 1$ |
+| entre les deux | poids rapprochés | un ridge |
+| le meilleur change | poids exponentiels | presque le meilleur |
+| deux prévisions se valent-elles ? | Diebold et Mariano | tester la différence |
+| l'une ajoute-t-elle à l'autre ? | test d'englobement | un poids, et sa marge |
+
+: {tbl-colwidths="[36,32,32]"}
+
+::: {.retenir titre="rarement première, jamais dernière"}
+**1.** L'erreur de la moyenne est l'erreur d'un membre, moins le désaccord. **2.** Une corrélation $r$ entre les erreurs fixe un plancher : $r\sigma^2$. **3.** Les poids optimaux existent, mais il faut les apprendre. **4.** Leur prix est $\frac{T-1}{T-K}$. **5.** Avec peu de données, des poids égaux font mieux. **6.** Choisir la meilleure méthode du passé est souvent la pire des bonnes idées. **7.** Avant de chercher un meilleur poids, cherchez une idée **différente**.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-egalite7}
+## L'égalité
+
+Quatre prévisions de l'inflation : 3, 5, 6 et 10. La vérité est 5.
+
+1. Calculer l'erreur de la moyenne.
+2. Calculer l'erreur quadratique moyenne des membres, et le désaccord. Vérifier l'égalité.
+3. Un membre fait-il mieux que la moyenne ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyenne 6, erreur au carré : 1.
+2. $\frac{4+0+1+25}4=7{,}5$ ; $\frac{9+1+0+16}4=6{,}5$ ; $7{,}5-6{,}5=1$.
+3. Oui : le deuxième a trouvé 5. Mais on ne le savait pas avant.
+
+La moyenne bat ici deux membres sur quatre, et égale le troisième.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxpoids7}
+## Deux experts sans lien
+
+Deux erreurs indépendantes, de variances 1 et 4.
+
+1. Calculer les poids optimaux et la variance obtenue.
+2. Comparer aux poids égaux, et au meilleur expert seul.
+3. Que se passe-t-il si l'on se trompe et que l'on inverse les poids ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1{1+0{,}25}=0{,}8$ et $0{,}2$ ; $v^*=0{,}8$.
+2. $\frac{1+4}4=1{,}25$ : ici, les poids égaux perdent même contre le meilleur seul, 1.
+3. $0{,}04\times1+0{,}64\times4=2{,}6$.
+
+Les poids égaux ne sont pas magiques. Ils demandent des experts de force voisine.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plancher7}
+## Combien d'experts ?
+
+Toutes les erreurs ont une variance de 4 et une corrélation de $0{,}5$.
+
+1. Calculer la variance de la moyenne pour $K=1,2,10$.
+2. Quel est le plancher ?
+3. Vaut-il mieux dix experts de plus, ou une corrélation de $0{,}3$ au lieu de $0{,}5$, avec dix experts ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4$ ; $4(0{,}5+0{,}25)=3$ ; $4(0{,}5+0{,}05)=2{,}2$.
+2. Le plancher est de 2.
+3. Vingt experts : $2{,}1$. Une corrélation de $0{,}3$ : $4(0{,}3+0{,}07)=1{,}48$.
+
+Inviter quelqu'un qui pense autrement vaut mieux qu'inviter dix personnes de plus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prix7}
+## Faut-il apprendre les poids ?
+
+Cinq méthodes. Les poids optimaux donneraient une variance de 1 ; les poids égaux, $1{,}1$.
+
+1. Combien valent les poids appris sur 25 dates ?
+2. À partir de combien de dates valent-ils la peine ?
+3. Et si les poids égaux donnaient 2 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{24}{20}=1{,}2$ : pires que les poids égaux.
+2. $\frac{T-1}{T-5}<1{,}1$ donne $T>45$.
+3. $\frac{T-1}{T-5}<2$ donne $T>9$ : presque tout de suite.
+
+Tout dépend de ce qu'il y a à gagner.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-enligne7}
+## Des poids qui bougent
+
+Trois méthodes. Pertes totales après dix dates : 2, 3 et 5. On prend $\eta=\ln2$.
+
+1. Calculer les poids.
+2. Que deviennent-ils si $\eta$ est très grand ? Très petit ?
+3. Que perd-on dans chaque cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1$, $\frac12$, $\frac18$, de somme $1{,}625$ : $0{,}62$, $0{,}31$, $0{,}08$.
+2. Tout sur la première ; un tiers chacune.
+3. Trop grand, on suit la chance du moment. Trop petit, on n'apprend jamais.
+
+Le $\eta$ du théorème est entre les deux.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sondages7}
+## Dix instituts, une seule source
+
+Dix instituts prévoient la croissance. Leurs chiffres vont de $2{,}9$ à $3{,}1$ %. Un journal écrit : « dix sur dix sont d'accord, on peut avoir confiance ». Tous utilisent les mêmes données et la même hypothèse de prix du pétrole.
+
+1. Que vaut leur accord ?
+2. Quel est le plancher de l'erreur ?
+3. Que faudrait-il ajouter ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Peu de chose : ils peuvent se tromper ensemble.
+2. $r\sigma^2$, avec $r$ proche de 1 : presque l'erreur d'un seul.
+3. Une prévision construite avec une autre hypothèse de prix.
+
+L'accord des experts mesure leur ressemblance, pas leur justesse.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-champion7}
+## Le champion de l'an dernier
+
+Une entreprise teste 24 méthodes sur l'an dernier, et garde la meilleure. L'année suivante, elle déçoit.
+
+1. Pourquoi est-ce prévisible ?
+2. Est-ce la preuve que la méthode est mauvaise ?
+3. Que faire à la place ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La première de 24 a eu, en partie, de la chance, et la chance ne se répète pas.
+2. Non. Elle est peut-être bonne, mais pas autant qu'il semblait.
+3. Faire la moyenne des cinq premières, ou de toutes les méthodes raisonnables.
+
+C'est le retour vers la moyenne, que Galton connaissait bien.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moinsquinze7}
+## Un poids de $-15$
+
+Un étudiant apprend les poids de six méthodes, très voisines, sur 60 trimestres. Il trouve $10{,}4$ ; $5{,}5$ ; $-14{,}8$ ; $0{,}1$ ; $1{,}4$ ; $-1{,}5$.
+
+1. La somme fait-elle 1 ?
+2. Pourquoi des poids aussi grands ?
+3. Que prévoir pour la suite ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1{,}1$, aux arrondis près : oui.
+2. Les méthodes se ressemblent : $\hat\Sigma$ est presque impossible à inverser. Le calcul joue sur de minuscules différences.
+3. Une mauvaise surprise. Ces différences ne se répéteront pas.
+
+C'est la colinéarité, sous un autre nom.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-pondere7] | Carré | L'égalité, avec des poids |
+| [-@exr-biais7] | Limite | Ce que la moyenne n'efface pas |
+| [-@exr-marge7] | Variance totale | Combiner des marges |
+| [-@exr-englobe7] | Régression | Une prévision en contient-elle une autre ? |
+| [-@exr-regret7] | Dérivée | Le meilleur $\eta$ |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pondere7}
+## L'égalité, avec des poids
+
+Des poids $w_i\ge0$ de somme 1, et $\bar f=\sum w_if_i$.
+
+1. Montrer que $(\bar f-y)^2=\sum w_i(f_i-y)^2-\sum w_i(f_i-\bar f)^2$.
+2. L'égalité reste-t-elle vraie avec des poids négatifs ?
+3. Et l'inégalité « la combinaison fait mieux qu'un membre » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Même calcul : $\sum w_i(f_i-\bar f)=0$.
+2. Oui, le calcul n'utilise pas le signe.
+3. Non : le « désaccord » peut alors être négatif.
+
+Des poids négatifs font perdre la garantie.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-biais7}
+## Une erreur commune
+
+Chaque erreur est $b+u_i$ : un biais commun $b$, plus un bruit indépendant de variance $s^2$.
+
+1. Calculer l'erreur quadratique moyenne de la moyenne de $K$ prévisions.
+2. Que reste-t-il quand $K$ est immense ?
+3. Comment réduire $b$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $b^2+\frac{s^2}K$.
+2. $b^2$.
+3. En regardant le passé : si les erreurs ont toujours le même signe, on corrige. Ou en ajoutant une méthode qui ne partage pas ce biais.
+
+La foule efface le bruit, pas les idées reçues.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-marge7}
+## Combiner des marges
+
+Deux modèles donnent la croissance : $2\pm$ (écart type 1), et $4\pm$ (écart type 1). On leur donne la même confiance : une chance sur deux chacun.
+
+1. Quelle est la moyenne de ce mélange ?
+2. Montrer que sa variance est la moyenne des variances, plus la variance des moyennes.
+3. La calculer. Que serait-elle si les modèles étaient d'accord ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La moyenne est de 3.
+2. C'est la formule de la variance totale : sachant le modèle, variance 1 ; entre les modèles, moyennes 2 et 4.
+3. $1+1=2$, soit un écart type de $1{,}41$. S'ils étaient d'accord : 1.
+
+Quand les modèles se disputent, il faut élargir la marge.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-englobe7}
+## Le test d'englobement
+
+On combine $(1-\lambda)f_1+\lambda f_2$.
+
+1. Montrer que l'erreur est $e_1-\lambda(e_1-e_2)$.
+2. En déduire que le meilleur $\lambda$ s'obtient en régressant $e_1$ sur $e_1-e_2$.
+3. Que veut dire $\lambda=0$ ? Et $\lambda=1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(1-\lambda)e_1+\lambda e_2$, réarrangé.
+2. On minimise $\sum(e_1-\lambda(e_1-e_2))^2$ : des moindres carrés sans constante.
+3. $f_2$ n'apporte rien : $f_1$ l'**englobe**. Et l'inverse.
+
+Perdre contre une autre méthode n'empêche pas de lui être utile : il suffit que $\lambda$ ne soit ni 0, ni 1.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regret7}
+## Le meilleur réglage
+
+Le théorème donne un écart au meilleur d'au plus $\frac{\ln K}\eta+\frac{\eta T}8$.
+
+1. Trouver le $\eta$ qui rend cette borne la plus petite.
+2. Calculer la borne, puis l'écart moyen par date.
+3. Doubler le nombre de méthodes coûte-t-il cher ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On annule la dérivée : $\eta=\sqrt{\frac{8\ln K}T}$.
+2. $\sqrt{\frac{T\ln K}2}$ ; par date, $\sqrt{\frac{\ln K}{2T}}$, qui tend vers zéro.
+3. Non : $\ln K$ grandit très lentement.
+
+On peut écouter mille experts. Il suffit de s'en souvenir.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La moyenne bat toujours chacun des membres.
+2. Elle fait toujours au moins aussi bien qu'un membre pris au hasard, en erreur quadratique moyenne.
+3. Plus les experts sont d'accord, plus la moyenne apporte.
+4. Les poids optimaux font toujours mieux que les poids égaux, une fois appris.
+5. Un poids optimal peut être négatif.
+6. Avec 20 dates et 15 méthodes, il faut apprendre les poids.
+7. La moyenne efface un biais commun.
+8. Les poids exponentiels ne demandent aucune hypothèse sur l'avenir.
+
+**Corrigé.** 1. Faux : pas le meilleur. 2. Vrai : l'égalité. 3. Faux : c'est le désaccord qui apporte. 4. Faux : il y a un prix. 5. Vrai. 6. Faux : le prix est $\frac{19}5=3{,}8$. 7. Faux. 8. Vrai : seulement des pertes bornées.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Trois prévisions : 2, 5 et 8. La vérité : 4. Vérifier l'égalité de la diversité. (7 points)
+2. Quatre méthodes de variance 1, de corrélation $0{,}6$. Calculer la variance de leur moyenne, et le plancher. (6 points)
+3. Des poids optimaux donneraient $0{,}65$. On a 24 dates pour les apprendre. Que choisir ? (7 points)
+
+**Corrigé.** 1. Membres : $\frac{4+1+16}3=7$ ; désaccord : $\frac{9+0+9}3=6$ ; la moyenne, 5, a une erreur de $1=7-6$. 2. $0{,}6+\frac{0{,}4}4=0{,}7$ ; plancher $0{,}6$. 3. Prix : $\frac{23}{20}=1{,}15$, donc $0{,}75$ : on garde les poids égaux.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer l'égalité de la diversité, puis la formule des poids optimaux.
+
+**Exercice 2 (6 points).** Deux méthodes. Variances des erreurs : 4 et 9. Covariance : 3.
+
+1. Calculer les poids optimaux et la variance obtenue. (3 points)
+2. Calculer la variance avec des poids égaux. (1 point)
+3. On apprend les poids sur 10 dates. Que choisir ? (2 points)
+
+**Exercice 3 (6 points).** Sur 756 séries, la moyenne de 24 méthodes est première dans 3 % des séries, et dernière dans aucune. Elle bat une méthode donnée dans 62 % des cas. Pourtant, son erreur moyenne est la plus petite de toutes.
+
+1. Expliquer comment ces faits vont ensemble. (3 points)
+2. Un directeur dit : « elle ne gagne presque jamais, je n'en veux pas ». Que répondre ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-diversite] et [théorème @thm-poids].
+
+*Exercice 2.* 1. $w_1=\frac{9-3}{4+9-6}=\frac67$, et $\frac{4\times9-9}7=3{,}86$. 2. $\frac{4+9+6}4=4{,}75$. 3. Prix : $\frac98$, donc $4{,}34$, mieux que $4{,}75$ : on apprend. Avec deux méthodes seulement, et assez différentes, le prix est faible.
+
+*Exercice 3.* 1. Chaque série a son gagnant, et il change d'une série à l'autre. Les gagnants d'une série perdent beaucoup sur une autre. La moyenne perd toujours un peu, jamais beaucoup. 2. Il ne peut pas connaître d'avance le gagnant de **sa** série. Sans cette information, la moyenne est le meilleur choix.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : tout le livre prévoit le PIB {.unnumbered}
+
+On prévoit la croissance du PIB des États-Unis au trimestre suivant, de 1975 à 2018. Chaque trimestre, on réapprend tout, avec le seul passé. Six méthodes : la moyenne passée, le dernier chiffre, un AR(1), un niveau qui dérive (chapitre 4), deux régimes (chapitre 5), et une mémoire longue (chapitre 6).
+
+1. Classer les six méthodes. L'écart entre les trois meilleures est-il grand ?
+2. Où se place la moyenne des six ? Et les poids « en ligne » ?
+3. Lire le test de Diebold et Mariano entre l'AR(1) et la moyenne. Conclure.
+4. On combine les régimes et l'AR(1). Quelle part l'AR(1) reçoit-il ? Que faut-il en penser ?
+5. On apprend des poids optimaux avant 1990. Les lire. Que donnent-ils après ?
+6. On a utilisé le PIB **révisé**. En quoi cela change-t-il la portée des résultats ?
+7. Quelle conclusion pour ce livre ?
+
+**Corrigé.**
+
+1. Mémoire longue $0{,}711$, AR(1) $0{,}712$, régimes $0{,}728$. Puis le niveau, la constante, et loin derrière, le dernier chiffre. Entre les deux premières, l'écart est d'un millième : elles se valent.
+2. $0{,}709$ : devant les six, de très peu. En ligne : $0{,}715$. Les bonnes méthodes sont trop proches pour qu'il y ait un meilleur à suivre.
+3. $t=0{,}31$, $p=0{,}76$. On ne peut pas dire que la moyenne batte l'AR(1). Elle ne lui est pas inférieure, voilà tout.
+4. $0{,}90$, avec une erreur type de $0{,}32$ et $p=0{,}005$. Pour prévoir, l'AR(1) englobe presque les régimes. Cela confirme le chapitre 5 : les régimes datent, l'AR(1) prévoit.
+5. $10{,}4$, $5{,}5$, $-14{,}8$… Des poids absurdes, car les méthodes sont presque identiques. Après 1990, ils donnent $0{,}651$, contre $0{,}548$ pour les poids égaux : 19 % de plus.
+6. En 1990, on ne connaissait que les premiers chiffres du PIB. La comparaison entre méthodes reste juste, car toutes ont eu le même avantage. Mais les vraies erreurs auraient été plus grandes.
+7. Six idées très différentes donnent presque la même prévision du trimestre suivant : la croissance se prévoit peu, quel que soit l'outil. Un modèle riche se justifie par ce qu'il **explique**. Pour le chiffre du trimestre prochain, la moyenne suffit.
+
+```{=latex}
+\Needspace{46\baselineskip}
+```
+
+```r
+source("combiner.R"); source("regimes.R"); source("memoire.R")
+d <- read.csv("donnees/pib_usa.csv"); g <- 100 * diff(log(d$pib)); n <- length(g)
+debut <- which(d$trimestre[-1] == "1974T4"); y <- g[(debut + 1):n]
+P <- t(sapply(debut:(n - 1), function(t) { x <- g[1:t]            # le seul passe
+  a <- arima(x, c(1, 0, 0), method = "CSS")$coef
+  r <- regimes(x, c(-0.5, 1), tours = 300)
+  c(constante = mean(x), dernier = x[t], AR1 = a[[2]] + a[[1]] * (x[t] - a[[2]]),
+    niveau = HoltWinters(x, beta = FALSE, gamma = FALSE)$coef[[1]],
+    regimes = sum((r$filtre[t, ] %*% r$A) * r$m),
+    memoire = prevoir(x, whittle(x)[[1]], 1)) }))
+E <- P - y; m <- rowMeans(E); reqm <- function(e) round(sqrt(mean(e^2)), 3)
+print(apply(E, 2, reqm)); cat("moyenne des six :", reqm(m), "  en ligne :",
+                              reqm(rowSums(E * en_ligne(E, 0.1))), "\n")
+cat("AR(1) contre moyenne : t et p =", round(dm(E[, "AR1"], m), 2), "\n")
+cat("part a donner a l'AR(1), face aux regimes :",
+    round(englobe(E[, "regimes"], E[, "AR1"]), 3), "\n")
+a <- seq_along(y) <= 60; w <- optimaux(E[a, ], 0)     # appris avant 1990
+print(round(w, 1))
+cat("apres 1990 : poids appris", reqm(E[!a, ] %*% w), "  egaux", reqm(m[!a]), "\n")
+#> constante   dernier       AR1    niveau   regimes   memoire
+#>     0.767     0.854     0.712     0.759     0.728     0.711
+#> moyenne des six : 0.709   en ligne : 0.715
+#> AR(1) contre moyenne : t et p = 0.31 0.76
+#> part a donner a l'AR(1), face aux regimes : 0.901 0.315 0.005
+#> constante   dernier       AR1    niveau   regimes   memoire
+#>      10.4       5.5     -14.8       0.1       1.4      -1.5
+#> apres 1990 : poids appris 0.651   egaux 0.548
+```
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+## Le chemin parcouru {.unnumbered}
+
+Ce livre est parti d'un choc pétrolier, et d'une question : **comment suivre plusieurs choses qui bougent ensemble, dans un monde qui change ?** Il en a tiré sept leçons.
+
+1. Plusieurs séries se poussent l'une l'autre. On suit un choc, mais il faut dire qui bouge en premier.
+2. Deux promeneurs peuvent errer sans se quitter. On cherche la laisse, puis celui qui revient.
+3. On ne prévoit pas le signe, on prévoit la taille.
+4. Ce que l'on veut connaître est souvent caché. On prévoit, on mesure, on corrige.
+5. Le monde change parfois d'état. Un calcul donne une probabilité, avec un peu de retard.
+6. Certaines mémoires ne s'effacent ni vite, ni jamais. Et elles ressemblent à des ruptures.
+7. Quand on hésite entre plusieurs modèles, on peut les écouter tous.
+
+Un même fil relie ces chapitres : **l'honnêteté dans le temps**. Ce que l'on savait ce jour-là n'est pas ce que l'on sait aujourd'hui. Le filtre n'est pas le lisseur. Un seuil choisi après avoir regardé n'est plus un seuil. Un modèle se juge sur des dates qu'il n'a pas vues.
+
+Souvent, un modèle simple a gagné : un GARCH à trois coefficients, un AR(1), une moyenne. Les modèles plus riches ont servi à autre chose : dater, expliquer, dire ce que l'on ignore. C'est aussi un métier.
+
+Et plusieurs fois, le calcul a répondu : « ces données ne le disent pas ». Il faut savoir l'écrire.
+
+La suite du chemin va vers la *Théorie asymptotique*, qui démontre ce que nous avons admis, et vers *Apprentissage statistique II*, où les modèles se comptent par milliers.
