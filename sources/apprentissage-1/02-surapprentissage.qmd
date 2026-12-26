@@ -1,0 +1,900 @@
+# Biais, variance et sur-apprentissage {#sec-surapprentissage2}
+
+En 2009, Google annonce qu'il voit venir la grippe avant les médecins [@ginsberg2009]. L'idée est belle : quand on tousse, on cherche. L'équipe compare 50 millions de recherches à 1 152 mesures officielles, et garde celles qui les suivent le mieux.
+
+Puis tout se dérègle. À partir d'août 2011, l'outil prévoit trop de grippe pendant 100 semaines sur 108 [@lazer2014]. Il avait aussi manqué l'épidémie de 2009, arrivée hors saison. Parmi les recherches qui collaient le mieux aux données, on avait même trouvé le basket des lycées. On y joue en hiver.
+
+Le modèle n'avait pas appris la grippe. Il avait appris l'**hiver**, et un peu de hasard. Combien de hasard ? Fabriquons des séries sans aucun lien avec rien, et gardons la meilleure.
+
+::: {#fig-hasard2}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=62mm,xmin=1,xmax=8.1,ymin=0,ymax=1.02,xtick={1,2,3,4,5,6,7,8},xticklabels={10,100,1 000,$10^4$,$10^5$,$10^6$,$10^7$,$10^8$},ytick={0,.25,.5,.75,1},yticklabels={0,{0,25},{0,5},{0,75},1},xlabel={nombre de séries essayées},ylabel={meilleure corrélation}]
+\addplot[bleu,line width=1.4pt]coordinates{(1,0.475)(1.5,0.565)(2,0.633)(2.5,0.687)(3,0.732)(3.5,0.769)(4,0.800)(4.5,0.827)(5,0.850)(5.5,0.869)(6,0.886)(6.5,0.900)(7,0.913)(7.5,0.924)(8,0.933)};
+\addplot[orange2,line width=1.4pt]coordinates{(1,0.214)(1.5,0.261)(2,0.300)(2.5,0.333)(3,0.363)(3.5,0.389)(4,0.414)(4.5,0.437)(5,0.458)(5.5,0.477)(6,0.496)(6.5,0.513)(7,0.529)(7.5,0.545)(8,0.560)};
+\addplot[encre,line width=1.4pt]coordinates{(1,0.063)(1.5,0.077)(2,0.089)(2.5,0.100)(3,0.109)(3.5,0.118)(4,0.126)(4.5,0.134)(5,0.141)(5.5,0.148)(6,0.154)(6.5,0.160)(7,0.166)(7.5,0.172)(8,0.178)};
+\draw[encre,dashed,line width=.6pt](axis cs:7.7,0)--(axis cs:7.7,1);
+\node[font=\small,anchor=north west,bleu]at(axis cs:4.1,.74){20 observations};
+\node[font=\small,anchor=south east]at(axis cs:7.4,.555){100 observations};
+\node[font=\small,anchor=south east]at(axis cs:7.4,.18){1 152 observations};
+\end{axis}
+\end{tikzpicture}
+```
+
+La meilleure corrélation que l'on trouve en essayant des séries de pur hasard. Le trait vertical est à 50 millions.
+:::
+
+Avec 1 152 observations indépendantes, le hasard seul donne $0{,}17$ : peu de chose. Mais des semaines qui se suivent ne sont **pas** indépendantes. Si elles ne valent que 20 vraies observations, le hasard donne $0{,}93$. Presque parfait, et parfaitement vide.
+
+Ce chapitre explique comment un modèle peut réussir sur le passé et échouer sur l'avenir. Il apprend à prévoir de combien.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Viser, trembler}\\biais et variance};
+\node[b](s) at (0,0){\textbf{L'optimisme}\\le passé flatte};
+\node[b](r) at (5,0){\textbf{Compter}\\combien de libertés ?};
+\node[b](m) at (5,-2.2){\textbf{Chercher partout}\\le prix du choix};
+\node[b](p) at (0,-2.2){\textbf{Au-delà de $n$}\\la seconde descente};
+\node[b](t) at (-5,-2.2){\textbf{Que faire ?}\\données, taille, frein};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Pourquoi le passé ment, et de combien.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="le modèle qui en savait trop"}
+**1931.** Selmer Larson, en psychologie, ajuste des régressions sur un groupe et les essaie sur un autre. Les corrélations fondent [@larson1931].
+
+**1973.** Colin Mallows corrige l'erreur d'ajustement par le nombre de coefficients [@mallows1973].
+
+**1986.** Bradley Efron calcule cette flatterie pour toute règle de prévision [@efron1986].
+
+**1992.** Stuart Geman, Elie Bienenstock et René Doursat parlent d'un « dilemme » entre biais et variance [@geman1992].
+
+**2014.** David Lazer et ses collègues racontent la « parabole » de Google et de la grippe [@lazer2014].
+
+**2019.** Mikhail Belkin et ses collègues montrent que la courbe peut redescendre [@belkin2019].
+:::
+
+```{=latex}
+\begin{portrait}{l'éléphant à quatre paramètres}{JN}{\textbf{John von Neumann}\\1903--1957\\[3pt]Budapest, Berlin,\\Princeton}\tcblower
+```
+
+Enfant, à Budapest, il lit une colonne de l'annuaire, et la récite aux invités. Adulte, il touche à tout : la logique, la mécanique quantique, la théorie des jeux, les premiers ordinateurs. Ses fêtes, à Princeton, sont célèbres et longues [@mactutorneumann].
+
+Au printemps 1953, un jeune physicien, Freeman Dyson, montre à Enrico Fermi des calculs qui suivent bien ses mesures. Fermi demande combien de paramètres il a réglés. Quatre. Fermi cite alors son ami Johnny : avec quatre paramètres, on dessine un éléphant ; avec cinq, on lui fait bouger la trompe. Dyson remercie, reprend l'autocar, et abandonne sa théorie [@dyson2004].
+
+**Dans ce chapitre.** Le prix exact d'un paramètre, section [-@sec-optimisme2].
+
+```{=latex}
+\end{portrait}
+```
+
+## Viser et trembler {#sec-biais2}
+
+On veut prédire $Y=m(X)+\varepsilon$, où $\varepsilon$ a une moyenne nulle et une variance $\sigma^2$. On ajuste $\hat f$ sur un échantillon. Avec un autre échantillon, on aurait eu un autre $\hat f$. Fixons un point $x$, et regardons ce que donne $\hat f(x)$ en moyenne sur tous les échantillons possibles.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-decomposition2}
+## Trois termes, et pas un de plus
+
+Si le nouveau $Y$ est indépendant de l'échantillon, son erreur au point $x$ est
+$$\mathbb E\big(Y-\hat f(x)\big)^2=\underbrace{\sigma^2}_{\text{bruit}}+\underbrace{\big(\mathbb E\hat f(x)-m(x)\big)^2}_{\text{biais au carré}}+\underbrace{\mathrm{Var}\,\hat f(x)}_{\text{variance}}.$$
+:::
+
+::: {.proof}
+$Y-\hat f(x)=\varepsilon+\big(m(x)-\mathbb E\hat f(x)\big)+\big(\mathbb E\hat f(x)-\hat f(x)\big)$. Le premier et le troisième terme ont une moyenne nulle et sont indépendants ; le deuxième est fixe. Les doubles produits disparaissent en moyenne.
+:::
+
+Le **biais** dit où l'on vise. La **variance** dit combien l'on tremble. Un modèle raide vise mal et ne tremble pas. Un modèle souple vise bien et tremble beaucoup. Voici le cas le plus simple où tout se calcule.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-cases2}
+## Des cases sur un segment
+
+$X$ est uniforme sur $[0,1]$ et $m(x)=x$. On découpe $[0,1]$ en $k$ cases égales, et l'on répond la moyenne de chaque case, qui contient $\frac nk$ observations. En moyenne sur $x$, l'erreur au-dessus du bruit vaut à peu près
+$$\frac1{12k^2}+\frac{k\sigma^2}n,\qquad\text{minimale en}\quad k^*=\Big(\frac n{6\sigma^2}\Big)^{1/3}.$$
+:::
+
+::: {.proof}
+Dans une case de largeur $\frac1k$, on répond en moyenne son milieu. L'écart de $x$ au milieu est uniforme : son carré moyen est $\frac1{12k^2}$. La moyenne de $\frac nk$ bruits a pour variance $\frac{\sigma^2k}n$. (On néglige la variation de $x$ dans la case, qui ajoute $\frac1{12k^2}\times\frac kn$.) On dérive : $-\frac1{6k^3}+\frac{\sigma^2}n=0$.
+:::
+
+*À la main.* Avec $n=100$ et $\sigma^2=0{,}1$, on trouve $k^*=\big(\frac{100}{0{,}6}\big)^{1/3}=5{,}5$.
+
+| Nombre de cases | 2 | 5 | 6 | 20 |
+|:--|:-:|:-:|:-:|:-:|
+| biais au carré | 0,0208 | 0,0033 | 0,0023 | 0,0002 |
+| variance | 0,0020 | 0,0050 | 0,0060 | 0,0200 |
+| somme | 0,0228 | **0,0083** | **0,0083** | 0,0202 |
+
+Avec 2 cases, on vise mal. Avec 20, on tremble. Remarquez la forme de $k^*$ : avec **huit fois** plus de données, on ne double que le nombre de cases. La bonne souplesse grandit avec les données, mais lentement.
+
+## L'optimisme {#sec-optimisme2}
+
+On ne connaît ni le biais, ni la variance. On connaît une chose : l'erreur sur les données qui ont servi. Elle est trop belle. De combien ?
+
+::: {#def-optimisme2}
+## Erreur d'ajustement et optimisme
+
+Soit $\hat Y_i$ les valeurs ajustées aux $n$ points observés. L'**erreur d'ajustement** est $\frac1n\sum(Y_i-\hat Y_i)^2$. L'**erreur nouvelle** est $\frac1n\sum(Y_i'-\hat Y_i)^2$, où $Y_i'$ est une nouvelle mesure au même point. L'**optimisme** est la moyenne de leur différence.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-optimisme2}
+## Le prix de la souplesse
+
+Si les $Y_i=m_i+\varepsilon_i$ ont des bruits indépendants de variance $\sigma^2$, l'optimisme vaut
+$$\frac2n\sum_{i=1}^n\mathrm{Cov}(\hat Y_i,Y_i).$$
+Si $\hat Y=HY$, où $H$ est une matrice fixe, il vaut $\dfrac{2\sigma^2\,\mathrm{tr}(H)}n$. Pour les moindres carrés à $q$ coefficients, c'est $\dfrac{2q\sigma^2}n$.
+:::
+
+::: {.proof}
+On développe les deux carrés. $\mathbb E(Y_i'-\hat Y_i)^2=\mathbb EY_i'^2-2m_i\,\mathbb E\hat Y_i+\mathbb E\hat Y_i^2$, car $Y_i'$ est indépendant de $\hat Y_i$. Et $\mathbb E(Y_i-\hat Y_i)^2=\mathbb EY_i^2-2\,\mathbb E(Y_i\hat Y_i)+\mathbb E\hat Y_i^2$. La différence est $2\big(\mathbb E(Y_i\hat Y_i)-m_i\,\mathbb E\hat Y_i\big)=2\,\mathrm{Cov}(\hat Y_i,Y_i)$.
+
+Si $\hat Y=HY$, $\mathrm{Cov}(\hat Y_i,Y_i)=H_{ii}\sigma^2$. Pour les moindres carrés, $H$ est une projection de rang $q$, de trace $q$.
+:::
+
+La formule dit tout. Un modèle est trop optimiste dans la mesure où sa réponse en $i$ **suit** l'observation $i$, bruit compris.
+
+::: {#def-ddl2}
+## Degrés de liberté
+
+Le nombre $\dfrac1{\sigma^2}\sum_i\mathrm{Cov}(\hat Y_i,Y_i)$ s'appelle les **degrés de liberté** de la méthode.
+:::
+
+Pour une régression, c'est le nombre de coefficients. Pour les $k$ plus proches voisins, c'est $\frac nk$. Pour une méthode qui recopie les données, c'est $n$. Fermi demandait à Dyson ce nombre-là.
+
+*À la main.* On ajuste 6 coefficients à 50 observations, avec $\sigma^2=4$. L'erreur d'ajustement est $3{,}5$. L'optimisme est $\frac{2\times6\times4}{50}=0{,}96$. L'erreur à attendre est donc $4{,}46$. C'est la correction de Mallows.
+
+Essayons sur de vraies données. À New York, en 1973, on a mesuré l'ozone de l'air et la température pendant 116 jours. On apprend sur 30 jours tirés au sort, avec un polynôme de degré 1 à 9, et l'on prédit les 86 autres. On recommence 1 000 fois.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+d <- na.omit(airquality[, c("Ozone", "Temp")]); n <- 30     # fichier fourni avec R
+set.seed(2); degres <- 1:9
+s2 <- summary(lm(Ozone ~ poly(Temp, 3), d))$sigma^2          # bruit, estime sur tout
+un <- function(b) { i <- sample(nrow(d), n)
+  sapply(degres, function(k) { m <- lm(Ozone ~ poly(Temp, k), d[i, ])
+    c(ajustement = mean(resid(m)^2), corrige = mean(resid(m)^2) + 2 * (k + 1) * s2 / n,
+      nouveau = mean((d$Ozone[-i] - predict(m, d[-i, ]))^2)) }) }
+r <- sqrt(sapply(1:1000, un, simplify = "array"))            # en unites d'ozone
+bilan <- rbind(round(apply(r[1:2, , ], 1:2, median), 1),
+               nouveau = round(apply(r[3, , ], 1, median), 1))
+colnames(bilan) <- degres; print(bilan)
+round(rbind(pire_nouveau = apply(r[3, , ], 1, max)))
+#>               1    2    3    4    5    6    7    8    9
+#> ajustement 21.5 19.8 19.5 19.0 18.8 18.6 18.4 18.0 17.7
+#> corrige    23.0 22.2 22.7 23.0 23.5 24.1 24.6 25.0 25.5
+#> nouveau    24.5 23.6 24.0 23.8 24.6 26.2 29.7 45.3 79.5
+#>              [,1] [,2] [,3] [,4] [,5] [,6] [,7]  [,8]  [,9]
+#> pire_nouveau   31   32   52   87  222 1733 7897 31942 85226
+```
+
+::: {#fig-ozone2}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.84\linewidth,height=60mm,xmin=.7,xmax=9.3,ymin=8,ymax=60,xtick={1,...,9},ytick={10,20,30,40,50,60},xlabel={degré du polynôme},ylabel={erreur (unités d'ozone)}]
+\addplot[encre,line width=1.3pt,mark=*,mark size=1.6pt]coordinates{(1,21.5)(2,19.8)(3,19.5)(4,19.0)(5,18.8)(6,18.6)(7,18.4)(8,18.0)(9,17.7)};
+\addplot[orange2,line width=1.3pt,mark=*,mark size=1.6pt]coordinates{(1,23.0)(2,22.2)(3,22.7)(4,23.0)(5,23.5)(6,24.1)(7,24.6)(8,25.0)(9,25.5)};
+\addplot[bleu,line width=1.5pt,mark=*,mark size=1.8pt]coordinates{(1,24.5)(2,23.6)(3,24.0)(4,23.8)(5,24.6)(6,26.2)(7,29.7)(8,45.3)(8.4,59)};
+\node[font=\small,anchor=east,bleu]at(axis cs:7.6,42){jours nouveaux};
+\node[font=\small,anchor=south west]at(axis cs:8.15,25.6){corrigé};
+\node[font=\small,anchor=north east]at(axis cs:9.1,17){ajustement};
+\end{axis}
+\end{tikzpicture}
+```
+
+Prédire l'ozone par la température, avec 30 jours. L'ajustement s'améliore toujours ; la prévision, non.
+:::
+
+L'erreur d'ajustement descend toujours, de $21{,}5$ à $17{,}7$. L'erreur sur les jours nouveaux est la plus petite au degré 2, puis elle remonte. La correction de Mallows, calculée sur les 30 jours seulement, choisit elle aussi le **degré 2**.
+
+Elle n'est pourtant pas parfaite. Au degré 9, elle annonce $25{,}5$, et la vérité est $79{,}5$. C'est que la formule suppose de nouvelles mesures **aux mêmes températures**. Un jour plus chaud que tous ceux de l'échantillon, un polynôme de degré 9 peut répondre n'importe quoi. La dernière ligne montre le pire des 1 000 essais : $85\,000$. Un modèle souple est surtout dangereux en dehors de ce qu'il a vu.
+
+## Le prix du choix {#sec-chercher2}
+
+Souvent, on ne règle pas seulement des coefficients. On **choisit** : parmi mille variables, on garde la meilleure. Le modèle final n'a qu'une variable. A-t-il deux degrés de liberté ? Non. Il en a beaucoup plus, car on a cherché.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-chercher2}
+## La meilleure de $M$ séries de hasard
+
+Soit $Y$ une série de $n$ bruits normaux indépendants, et $M$ séries fixées d'avance, non constantes. Notons $r_j$ leurs corrélations avec $Y$. Alors, pour $0<\rho<1$,
+$$P\Big(\max_j|r_j|\ge\rho\Big)\le M\,(1-\rho^2)^{(n-2)/2}.$$
+:::
+
+::: {.proof}
+Pour une série, $r^2=\frac A{A+B}$, où $A\sim\chi^2_1$ et $B\sim\chi^2_{n-2}$ sont indépendantes (*Régression linéaire*). Donc $r^2\ge\rho^2$ équivaut à $A\ge cB$, avec $c=\frac{\rho^2}{1-\rho^2}$. Comme $P(A\ge t)\le e^{-t/2}$, on a
+$$P(|r|\ge\rho)\le\mathbb E\,e^{-cB/2}=(1+c)^{-(n-2)/2}=(1-\rho^2)^{(n-2)/2}.$$
+On additionne sur les $M$ séries.
+:::
+
+Le niveau que la meilleure atteint **typiquement** est celui où la borne vaut 1 :
+$$\rho_M=\sqrt{1-M^{-2/(n-2)}}.$$
+
+*À la main.* Pour Google, $\ln M=\ln(5\times10^7)=17{,}7$. Avec $n=1\,152$ : $\rho_M=\sqrt{1-e^{-2\times17{,}7/1150}}=0{,}17$. Avec $n=20$ : $\sqrt{1-e^{-35{,}5/18}}=0{,}93$. Ce sont les valeurs de la première figure.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+set.seed(3)
+essai <- function(n, M) {                      # tout est du bruit
+  X <- scale(matrix(rnorm(2 * n * M), 2 * n)); y <- rnorm(2 * n); a <- 1:n
+  r <- cor(X[a, ], y[a]); j <- which.max(abs(r))
+  m <- lm.fit(cbind(1, X[a, j]), y[a])
+  c(vue = abs(r[j]), ensuite = sign(r[j]) * cor(X[-a, j], y[-a]),
+    libertes = sum(m$fitted.values * y[a])) }  # somme des covariances, sigma = 1
+cas <- expand.grid(n = c(20, 100), M = c(1, 10, 100, 1000))
+moyenne <- function(n, M) rowMeans(replicate(1000, essai(n, M)))
+round(cbind(cas, theorie = with(cas, sqrt(1 - M^(-2 / (n - 2)))),
+            t(mapply(moyenne, cas$n, cas$M))), 2)
+#>     n    M theorie  vue ensuite libertes
+#> 1  20    1    0.00 0.19    0.01     2.00
+#> 2 100    1    0.00 0.08    0.00     1.97
+#> 3  20   10    0.48 0.42    0.01     4.66
+#> 4 100   10    0.21 0.19   -0.01     4.71
+#> 5  20  100    0.63 0.59    0.00     7.65
+#> 6 100  100    0.30 0.27    0.00     8.40
+#> 7  20 1000    0.73 0.70    0.01    10.03
+#> 8 100 1000    0.36 0.34    0.00    12.35
+```
+
+Trois choses à lire.
+
+- La corrélation **vue** suit la théorie, un peu au-dessous. Avec 20 observations et 1 000 séries, on trouve $0{,}70$ dans du bruit pur.
+- **Ensuite**, sur de nouvelles données, elle est nulle. Toujours.
+- Les **libertés** : une variable choisie d'avance en coûte 2, comme prévu. La meilleure de 1 000 en coûte 10 ou 12, alors que le modèle affiché n'a que deux coefficients.
+
+::: {.attention titre="le nombre d'essais ne se voit pas"}
+Un article montre un modèle à deux variables, simple et élégant. Il ne dit pas que l'auteur en a essayé trois cents. Le lecteur compte deux coefficients ; la vérité en compte bien davantage. Notez **tout** ce que vous essayez : les variables, les périodes, les transformations, les graines aléatoires. C'est la seule façon de connaître le prix de votre résultat.
+:::
+
+## Au-delà de $n$ {#sec-double2}
+
+Continuons à ajouter des variables. À $p=n$, le modèle passe exactement par tous les points. Que se passe-t-il **après** ? On croyait la question sans intérêt. Mais les réseaux de neurones ont souvent plus de paramètres que de données, et ils prédisent bien.
+
+Quand $p>n$, une infinité de coefficients ajustent parfaitement les données. On choisit les plus **petits** : la solution de norme minimale.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-double2}
+## Avant et après le sommet
+
+$Y=X\beta+\varepsilon$, où les $p$ variables sont normales, centrées, réduites et indépendantes. L'erreur sur un nouveau cas, au-dessus du bruit, vaut en moyenne
+$$\frac{p\,\sigma^2}{n-p-1}\quad(p<n-1),\qquad\lVert\beta\rVert^2\Big(1-\frac np\Big)+\frac{n\,\sigma^2}{p-n-1}\quad(p>n+1).$$
+:::
+
+::: {.proof}
+Premier cas. $\hat\beta-\beta=(X^\top X)^{-1}X^\top\varepsilon$. Pour un nouveau $x$ de variance $I$, l'erreur est $\mathbb E\lVert\hat\beta-\beta\rVert^2=\sigma^2\,\mathbb E\,\mathrm{tr}(X^\top X)^{-1}$. Or $\mathbb E(X^\top X)^{-1}=\frac{I}{n-p-1}$ pour des variables normales (*admis*).
+
+Second cas *(admis)* [@hastie2022]. L'idée : on ne voit que la partie de $\beta$ située dans l'espace engendré par les $n$ observations, soit une part $\frac np$. Le reste est perdu, c'est le premier terme. Le second est la variance, avec les rôles de $n$ et $p$ échangés.
+:::
+
+Les deux formules explosent autour de $p=n$. Là, il n'y a qu'**une** façon de passer par tous les points, et elle est folle. Plus loin, il y en a beaucoup, et la plus petite est sage. La variance redescend.
+
+Vérifions, puis regardons de vraies données : 442 malades du diabète, 10 mesures, et la gravité un an plus tard [@efron2004]. Avec les carrés et les produits, on dispose de 64 variables. On apprend sur 40 malades seulement.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(4)
+n, beta2 = 50, 5.0
+print("   p   simule  formule")
+for p in (10, 25, 45, 60, 100, 1000):
+    e = []
+    for _ in range(300):
+        b = rng.normal(size=p); b *= np.sqrt(beta2) / np.linalg.norm(b)
+        X = rng.normal(size=(n, p)); y = X @ b + rng.normal(size=n)
+        e.append(np.sum((np.linalg.lstsq(X, y, rcond=None)[0] - b)**2))   # norme minimale
+    f = p / (n - p - 1) if p < n else beta2 * (1 - n / p) + n / (p - n - 1)
+    print(f"{p:4d} {np.mean(e):8.2f} {f:8.2f}")
+
+d = np.genfromtxt("donnees/diabete.csv", delimiter=",", skip_header=1)
+S, y = d[:, :10], d[:, 10]; S = (S - S.mean(0)) / S.std(0)
+P = [S[:, i] * S[:, j] for i in range(10) for j in range(i, 10) if (i, j) != (1, 1)]
+F = np.column_stack([S] + P); F = (F - F.mean(0)) / F.std(0); n = 40
+tailles = (1, 3, 5, 8, 10, 15, 20, 30, 38, 40, 42, 45, 50, 64); r = []
+for _ in range(500):
+    i = rng.permutation(len(y)); a, t = i[:n], i[n:]
+    ordre = np.r_[rng.permutation(10), 10 + rng.permutation(54)]
+    ligne = []
+    for p in tailles:
+        G = F[:, ordre[:p]]; c = G[a].mean(0); m = y[a].mean()
+        w = np.linalg.lstsq(G[a] - c, y[a] - m, rcond=None)[0]; h = m + (G - c) @ w
+        ligne.append([np.sqrt(np.mean((h[q] - y[q])**2)) for q in (a, t)])
+    r.append(ligne)
+r = np.median(r, axis=0)
+print("   p  ajustement  nouveaux malades")
+for p, (u, v) in zip(tailles, r): print(f"{p:4d} {u:11.1f} {v:17.1f}")
+#>    p   simule  formule
+#>   10     0.26     0.26
+#>   25     1.02     1.04
+#>   45    12.78    11.25
+#>   60     6.53     6.39
+#>  100     3.51     3.52
+#> 1000     4.80     4.80
+#>    p  ajustement  nouveaux malades
+#>    1        69.4              73.2
+#>    3        60.2              67.0
+#>    5        54.7              64.4
+#>    8        48.6              62.9
+#>   10        46.0              63.7
+#>   15        41.7              71.2
+#>   20        36.8              84.3
+#>   30        24.9             150.4
+#>   38         6.2             548.0
+#>   40         0.0             743.0
+#>   42         0.0             468.4
+#>   45         0.0             339.4
+#>   50         0.0             252.3
+#>   64         0.0             185.8
+```
+
+::: {#fig-double2}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,ymode=log,width=.86\linewidth,height=62mm,xmin=0,xmax=66,ymin=40,ymax=900,xtick={1,10,20,30,40,50,64},ytick={50,100,200,400,800},yticklabels={50,100,200,400,800},minor tick style={draw=none},xlabel={nombre de variables},ylabel={erreur sur de nouveaux malades}]
+\draw[encre,dashed,line width=.6pt](axis cs:40,40)--(axis cs:40,743);
+\draw[encre,dashed,line width=.6pt](axis cs:0,62.9)--(axis cs:66,62.9);
+\addplot[bleu,line width=1.5pt,mark=*,mark size=1.8pt]coordinates{(1,73.2)(3,67.0)(5,64.4)(8,62.9)(10,63.7)(15,71.2)(20,84.3)(30,150.4)(38,548.0)(40,743.0)(42,468.4)(45,339.4)(50,252.3)(64,185.8)};
+\node[font=\small,anchor=west]at(axis cs:41,770){40 variables, 40 malades};
+\node[font=\small,anchor=north east]at(axis cs:65,60){le meilleur : 8 variables};
+\end{axis}
+\end{tikzpicture}
+```
+
+Prédire la gravité du diabète avec 40 malades. L'erreur descend, monte jusqu'à 40 variables, puis redescend. Échelle logarithmique.
+:::
+
+La simulation confirme les deux formules. Près du sommet, à $p=45$, la moyenne est instable : quelques échantillons donnent des erreurs énormes.
+
+Sur les malades, l'histoire se lit en trois temps. Jusqu'à 8 variables, on apprend. Entre 10 et 40, on apprend le hasard : l'erreur est multipliée par 12. Après 40, elle redescend, alors que l'ajustement reste parfait. C'est la **seconde descente**.
+
+Mais regardez jusqu'où. À 64 variables, l'erreur est encore de $186$, trois fois celle du petit modèle. Répondre la moyenne à tout le monde donnerait 77. La seconde descente existe ; elle ne garantit pas que l'on arrive plus bas. Dans les grands réseaux, elle y parvient souvent. Ici, non.
+
+## Que faire ? {#sec-faire2}
+
+Quatre remèdes, du plus sûr au plus subtil.
+
+**1. Plus de données.** La variance diminue comme $\frac1n$. Le biais, lui, ne bouge pas : inutile d'ajouter des données à un modèle trop raide.
+
+**2. Un modèle plus petit.** On accepte un peu de biais pour beaucoup moins de variance.
+
+**3. Freiner.** On garde toutes les variables, mais on empêche les coefficients de grandir : c'est le chapitre 4.
+
+**4. Faire la moyenne** de plusieurs modèles souples. Chacun tremble dans son sens : c'est le chapitre 6.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#prp-croisement2}
+## Quand le grand modèle gagne-t-il ?
+
+Un petit modèle a $q_1$ coefficients et un biais au carré $b^2$. Un grand en a $q_2>q_1$ et pas de biais. Au point de vue de l'erreur nouvelle, le grand gagne si
+$$n>\frac{(q_2-q_1)\,\sigma^2}{b^2}.$$
+:::
+
+::: {.proof}
+La variance moyenne aux points observés est $\frac{q\sigma^2}n$. On compare $b^2+\frac{q_1\sigma^2}n$ à $\frac{q_2\sigma^2}n$.
+:::
+
+*À la main.* Avec $b^2=0{,}5$, $\sigma^2=10$, $q_1=3$ et $q_2=23$, il faut $n>\frac{20\times10}{0{,}5}=400$. À 200 observations, le modèle **faux** prédit mieux que le modèle vrai. Et c'est pourquoi une méthode très souple ne brille que dans un très grand fichier.
+
+::: {.application titre="grand ou bien nourri ?"}
+**En intelligence artificielle.** Un grand réseau peut apprendre par cœur des étiquettes tirées au hasard. Pourtant, avec de vraies étiquettes, il prédit bien. La raison ressemble à la seconde descente : parmi toutes les solutions parfaites, l'entraînement tend à en choisir une **simple**. Cela ne dispense pas de tester. Un modèle de langue qui a déjà lu les questions d'un examen semble savoir y répondre.
+
+**En économétrie.** Une régression de croissance porte sur 30 années et propose 15 variables. Son $R^2$ est excellent, et ne prouve rien. Avec 30 observations, chaque coefficient coûte cher, et l'on a rarement essayé un seul modèle. Un modèle à deux variables, ou même « la même croissance que l'an dernier », est souvent un adversaire difficile à battre.
+
+**En Algérie.** On veut prédire l'inflation à partir du prix du pétrole, du taux de change, de la monnaie, des importations. Les séries annuelles commencent après 1962 : une soixantaine de points, avec plusieurs changements de régime. C'est l'histoire de la grippe en petit. Il faut peu de variables, choisies **avant**, et un essai sur les dernières années.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Question | Outil | À retenir |
+|:--|:--|:--|
+| d'où vient l'erreur ? | bruit + biais² + variance | seul le bruit est incompressible |
+| de combien l'ajustement flatte-t-il ? | $\frac2n\sum\mathrm{Cov}(\hat Y_i,Y_i)$ | $\frac{2q\sigma^2}n$ en régression |
+| combien de libertés ? | trace de $H$ | le choix en ajoute |
+| ai-je trouvé du hasard ? | $\sqrt{1-M^{-2/(n-2)}}$ | compter les essais |
+| plus de variables que de données ? | norme minimale | éviter $p\approx n$ |
+| grand ou petit modèle ? | $n>\frac{(q_2-q_1)\sigma^2}{b^2}$ | la réponse dépend de $n$ |
+
+: {tbl-colwidths="[32,34,34]"}
+
+::: {.retenir titre="le passé flatte"}
+**1.** Trop raide, on vise mal ; trop souple, on tremble. **2.** L'erreur sur les données d'apprentissage baisse toujours : elle ne juge rien. **3.** Chaque liberté coûte $\frac{2\sigma^2}n$. **4.** Chercher est une liberté cachée. **5.** Le pire est $p\approx n$. **6.** La bonne souplesse dépend de la quantité de données.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trois2}
+## Trois échantillons
+
+La vérité en $x$ est $m(x)=5$, et $\sigma^2=2$. Trois échantillons, également probables, donnent $\hat f(x)=4$, 6 et 8.
+
+1. Calculer le biais et la variance.
+2. Calculer l'erreur de prévision.
+3. On répond toujours 6. Que gagne-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyenne 6, biais 1. Variance $\frac{4+0+4}3=2{,}67$.
+2. $2+1+2{,}67=5{,}67$.
+3. La variance disparaît : l'erreur tombe à 3, avec le même biais.
+
+Trembler coûtait ici plus cher que viser à côté.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cases2}
+## Le bon nombre de cases
+
+Avec les notations de la [proposition @prp-cases2], $\sigma^2=0{,}5$ et $n=1\,000$.
+
+1. Calculer $k^*$.
+2. Comparer l'erreur pour $k=7$ et $k=50$.
+3. Que devient $k^*$ avec $n=8\,000$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\big(\frac{1000}3\big)^{1/3}=6{,}9$.
+2. $\frac1{588}+0{,}0035=0{,}0052$ ; $\frac1{30\,000}+0{,}025=0{,}0250$.
+3. Il double : 14.
+
+Cinquante cases semblent plus précises. Elles sont cinq fois plus mauvaises.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mallows2}
+## Deux modèles
+
+50 observations, $\sigma^2=4$. Le modèle A a 6 coefficients et une erreur d'ajustement de $3{,}5$. Le modèle B en a 2, et une erreur de $4{,}3$.
+
+1. Corriger les deux erreurs.
+2. Lequel choisir ?
+3. Et si $\sigma^2$ valait 8, avec les mêmes erreurs ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. A : $3{,}5+0{,}96=4{,}46$. B : $4{,}3+0{,}32=4{,}62$.
+2. A, de peu.
+3. A : $3{,}5+1{,}92=5{,}42$. B : $4{,}3+0{,}64=4{,}94$. On choisit B.
+
+Plus le bruit est fort, plus il faut être modeste.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-indicateurs2}
+## Mille indicateurs
+
+Un analyste cherche, parmi 1 000 indicateurs, celui qui suit le mieux la bourse sur 30 mois.
+
+1. Quelle corrélation le hasard seul donne-t-il à peu près ?
+2. Même question sur 300 mois.
+3. Il trouve $0{,}65$ sur 30 mois. Est-ce une découverte ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{1-1000^{-2/28}}=\sqrt{1-0{,}61}=0{,}62$.
+2. $\sqrt{1-1000^{-2/298}}=0{,}21$.
+3. Non : c'est à peine plus que le hasard.
+
+Sans le nombre 1 000, le lecteur aurait crié au miracle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sommet2}
+## Le sommet
+
+$n=100$, $\sigma^2=1$, variables normales indépendantes.
+
+1. Calculer l'erreur au-dessus du bruit pour $p=50$, 90 et 98.
+2. À partir de quel $p$ dépasse-t-elle le bruit lui-même ?
+3. Avec $\lVert\beta\rVert^2=2$, la calculer pour $p=1\,000$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{50}{49}=1{,}02$ ; $\frac{90}9=10$ ; $\frac{98}1=98$.
+2. $p>99-p$ : $p\ge50$.
+3. $2\times0{,}9+\frac{100}{899}=1{,}91$.
+
+Répondre toujours 0 donnerait 2. Le très grand modèle fait à peine mieux.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vingthuit2}
+## $R^2=0{,}98$
+
+Un mémoire explique la consommation annuelle d'électricité avec 25 variables et 28 années. « Le $R^2$ de $0{,}98$ prouve la qualité du modèle. »
+
+1. Quel $R^2$ donneraient 25 variables de pur hasard ?
+2. Que faire pour convaincre ?
+3. Quel adversaire simple proposer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. En moyenne $\frac{25}{27}=0{,}93$ (*Régression linéaire*).
+2. Garder les dernières années à part, et les prédire. Ou réduire à deux ou trois variables choisies d'avance.
+3. L'année d'avant, plus la croissance habituelle.
+
+$0{,}98$ contre $0{,}93$ : la différence est toute l'information du mémoire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-elephant2}
+## Compter les paramètres
+
+Un collègue dit : « Mon modèle n'a que deux paramètres. » Il a choisi la formule parmi 40, la période parmi 5, et retiré 3 points « aberrants ».
+
+1. Son nombre de degrés de liberté est-il 2 ?
+2. Comment le savoir, sans théorie ?
+3. Que lui demander ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : chaque choix fait avec les données en ajoute.
+2. Par simulation : refaire **toute** sa démarche sur des données de hasard, et mesurer la somme des covariances.
+3. Un essai sur des données jamais regardées.
+
+Fermi aurait posé la question autrement : combien de choses avez-vous réglées ?
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-milliard2}
+## Un milliard de paramètres
+
+« Votre réseau a un milliard de paramètres et cent millions d'exemples. D'après votre cours, il ne peut pas marcher. »
+
+1. Que dit exactement le cours ?
+2. Pourquoi le nombre de paramètres est-il une mauvaise mesure ici ?
+3. Quelle preuve accepter ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que le pire se trouve autour de $p=n$, et que l'erreur peut redescendre après.
+2. Ce qui compte est la solution choisie parmi celles qui ajustent les données. Une petite norme se comporte comme un petit modèle.
+3. Une seule : l'erreur sur des exemples nouveaux.
+
+Le cours interdit de croire l'ajustement. Il n'interdit pas les grands modèles.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-voisins2] | Trace | Les libertés des voisins |
+| [-@exr-moyenne2] | Variance | Ce que rapporte une moyenne de modèles |
+| [-@exr-classe2] | Probabilités | Quand trembler aide |
+| [-@exr-norme2] | Algèbre | La plus petite solution parfaite |
+| [-@exr-r22] | Espérance | Le $R^2$ d'un nouveau groupe |
+
+: {tbl-colwidths="[14,30,56]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-voisins2}
+## Les libertés des voisins
+
+Au point $x_i$, on répond la moyenne des $Y$ de ses $k$ plus proches voisins, lui compris. Les $x_i$ sont fixes.
+
+1. Écrire la ligne $i$ de $H$.
+2. Calculer sa trace.
+3. Que se passe-t-il pour $k=1$ et $k=n$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1k$ pour chacun des $k$ voisins, 0 ailleurs.
+2. $H_{ii}=\frac1k$, donc $\mathrm{tr}(H)=\frac nk$.
+3. $k=1$ : $n$ libertés, on recopie. $k=n$ : une seule, la moyenne générale.
+
+Peu de voisins, c'est un grand modèle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moyenne2}
+## La moyenne de $B$ modèles
+
+$B$ modèles ont en $x$ la même espérance, la même variance $v$, et deux à deux la corrélation $\rho\ge0$. On fait leur moyenne.
+
+1. Calculer son biais et sa variance.
+2. Vers quoi tend la variance quand $B$ grandit ?
+3. Que chercher, pour que la moyenne soit utile ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Même biais. Variance $\frac1{B^2}\big(Bv+B(B-1)\rho v\big)=\rho v+\frac{1-\rho}Bv$.
+2. $\rho v$.
+3. Des modèles peu biaisés, et aussi **différents** que possible.
+
+C'est toute l'idée des forêts aléatoires.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-classe2}
+## Quand trembler aide
+
+On classe avec des coûts égaux. En $x$, $\hat f(x)$ dépend de l'échantillon ; soit $a$ la probabilité qu'elle soit différente de la règle de Bayes $f^*(x)$.
+
+1. Montrer que l'erreur moyenne en $x$ est $\min(\eta,1-\eta)+|2\eta-1|\,a$.
+2. $\hat f(x)=1$ si $\hat\eta(x)\ge\frac12$, avec $\hat\eta(x)\sim\mathcal N(\mu,v)$, et $\eta>\frac12$. Calculer $a$.
+3. Si $\mu<\frac12$, que fait une plus grande variance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par le chapitre 1, se tromper de règle ajoute $|2\eta-1|$.
+2. $a=\Phi\Big(\frac{1/2-\mu}{\sqrt v}\Big)$.
+3. L'argument est positif et diminue : $a$ baisse. Trembler **aide**, quand on vise du mauvais côté.
+
+En classification, biais et variance ne s'additionnent pas : ils se combinent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-norme2}
+## La plus petite solution
+
+$X$ a $n$ lignes et $p>n$ colonnes, et $XX^\top$ est inversible. Soit $\hat\beta=X^\top(XX^\top)^{-1}y$.
+
+1. Vérifier que $X\hat\beta=y$.
+2. Soit $\beta$ une autre solution. Montrer que $\beta-\hat\beta$ est orthogonal à $\hat\beta$.
+3. Conclure. Calculer $\hat\beta$ pour $X=(1\ \ 2)$ et $y=5$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $XX^\top(XX^\top)^{-1}y=y$.
+2. $X(\beta-\hat\beta)=0$, et $\hat\beta^\top(\beta-\hat\beta)=y^\top(XX^\top)^{-1}X(\beta-\hat\beta)=0$.
+3. $\lVert\beta\rVert^2=\lVert\hat\beta\rVert^2+\lVert\beta-\hat\beta\rVert^2$. Ici $XX^\top=5$ et $\hat\beta=(1,2)$.
+
+La solution se partage entre les deux variables, au lieu de tout miser sur une.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-r22}
+## Le $R^2$ d'un nouveau groupe
+
+$Y$ a pour variance 1 et ne dépend d'aucune des $p$ variables, normales et indépendantes. On ajuste une régression sans constante sur $n$ cas.
+
+1. Donner l'erreur moyenne sur un nouveau cas.
+2. Définir un $R^2$ de prévision par $1-\frac{\text{erreur}}{\mathrm{Var}(Y)}$. Le calculer.
+3. $n=50$, $p=20$ : comparer au $R^2$ d'ajustement, de moyenne $\frac pn$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1+\frac p{n-p-1}$, par le [théorème @thm-double2].
+2. $-\frac p{n-p-1}$ : **négatif**.
+3. $-0{,}69$ contre $+0{,}40$.
+
+Un $R^2$ négatif sur de nouvelles données n'est pas une erreur de calcul. Il dit : la moyenne aurait fait mieux.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'erreur d'ajustement augmente quand on ajoute une variable.
+2. Un modèle plus souple a en général moins de biais.
+3. Doubler les données divise le biais par deux.
+4. L'optimisme d'une régression est $\frac{2q\sigma^2}n$.
+5. Choisir la meilleure de 100 variables ne coûte qu'un degré de liberté.
+6. Le modèle vrai prédit toujours mieux qu'un modèle faux.
+7. L'erreur de prévision peut redescendre quand $p$ dépasse $n$.
+8. Un $R^2$ de prévision peut être négatif.
+
+**Corrigé.** 1. Faux : elle baisse ou reste égale. 2. Vrai. 3. Faux : il ne change pas. 4. Vrai. 5. Faux : la recherche en ajoute. 6. Faux : à petit $n$, sa variance le perd. 7. Vrai. 8. Vrai.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+On prédit le prix de 80 logements, avec $\sigma^2=16$. Trois modèles ont 3, 8 et 30 coefficients. Leurs erreurs d'ajustement sont 21, 15 et 10.
+
+1. Corriger les trois erreurs, et choisir. (8 points)
+2. Le modèle à 30 coefficients n'a pas de biais. Le petit a un biais au carré de 5. À partir de combien de logements le grand bat-il le petit ? (6 points)
+3. On a en fait essayé 200 modèles à 8 coefficients. Que penser du chiffre 15 ? (6 points)
+
+**Corrigé.** 1. $21+1{,}2=22{,}2$ ; $15+3{,}2=18{,}2$ ; $10+12=22$. On choisit le deuxième. 2. $n>\frac{27\times16}5=86{,}4$ : 87 logements. 3. Il est trop beau, et la correction $3{,}2$ ne suffit pas : on a choisi le meilleur de 200. Il faut l'essayer sur d'autres logements.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).**
+
+1. Démontrer la décomposition en bruit, biais et variance. (4 points)
+2. Démontrer que l'optimisme vaut $\frac2n\sum\mathrm{Cov}(\hat Y_i,Y_i)$. (4 points)
+
+**Exercice 2 (6 points).** $X$ est uniforme sur $[0,1]$, $m(x)=2x$, $\sigma^2=1$. On découpe en $k$ cases.
+
+1. Écrire l'erreur au-dessus du bruit, et le meilleur $k$. (4 points)
+2. Le calculer pour $n=1\,500$. (2 points)
+
+**Exercice 3 (6 points).** Un fonds d'investissement a testé 10 000 stratégies sur 60 mois. La meilleure a une corrélation de $0{,}5$ avec le rendement du mois suivant.
+
+1. Est-ce plus que le hasard ? (3 points)
+2. On l'essaie ensuite sur 24 nouveaux mois. Quelle corrélation attendre si tout est hasard ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-decomposition2] et [théorème @thm-optimisme2].
+
+*Exercice 2.* 1. L'écart au milieu est multiplié par 2 : biais au carré $\frac4{12k^2}=\frac1{3k^2}$, variance $\frac kn$. On annule $-\frac2{3k^3}+\frac1n$ : $k^*=\big(\frac{2n}3\big)^{1/3}$. 2. $k^*=1000^{1/3}=10$.
+
+*Exercice 3.* 1. $\sqrt{1-10\,000^{-2/58}}=\sqrt{1-0{,}728}=0{,}52$. Non. 2. Zéro en moyenne, avec un écart type d'environ $\frac1{\sqrt{23}}=0{,}21$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la parabole de la grippe {.unnumbered}
+
+On refait l'histoire de Google en petit, avec des données **inventées**. La grippe d'une semaine est un hiver, une saison plus ou moins forte et un bruit qui dure. On fabrique 5 000 « recherches » qui n'ont aucun lien avec la grippe : chacune a sa propre saison, au hasard, et son propre bruit. On apprend sur trois ans (156 semaines), et l'on prédit l'année suivante.
+
+1. Avec 156 semaines indépendantes, quelle serait la meilleure corrélation due au hasard ?
+2. Quelle est la meilleure corrélation trouvée ? Pourquoi est-elle bien plus forte ?
+3. Que devient-elle l'année suivante ? Expliquer pourquoi elle ne tombe **pas** à zéro.
+4. On régresse la grippe sur les 1, 5, 20, 60 et 120 meilleures recherches. Comparer les erreurs d'ajustement et de prévision.
+5. Comparer à deux adversaires simples : la même semaine de l'année d'avant, et la semaine d'avant.
+6. La quatrième année, une épidémie arrive en été. Que fait le modèle ?
+7. Quelles leçons pour un projet de données massives ?
+
+**Corrigé.**
+
+1. $\sqrt{1-5000^{-2/154}}=0{,}32$.
+2. $0{,}81$. Les semaines se ressemblent : 156 semaines, c'est à peine trois hivers. Sur 5 000 saisons au hasard, certaines tombent en hiver.
+3. $0{,}76$. L'hiver revient aussi la quatrième année. La recherche a appris une chose vraie, mais banale. Une corrélation qui dure n'est pas une preuve que l'on mesure la grippe.
+4. L'ajustement passe de $1{,}25$ à $0{,}19$ quand on garde de plus en plus de recherches. La prévision empire à chaque pas : $1{,}69$, puis $1{,}96$, $2{,}15$, $2{,}42$, $3{,}25$.
+5. La semaine de l'an dernier : $1{,}82$. La semaine d'avant : $0{,}66$, bien mieux que tout le reste. C'est aussi ce que Lazer reproche à Google : des données officielles vieilles de quelques semaines faisaient mieux.
+6. Il ne voit rien : $0{,}15$, au lieu de $4{,}3$. Il prédisait l'hiver.
+7. Compter les observations **vraiment** indépendantes. Compter les essais. Garder à part toute une année, et pas des semaines au hasard. Se mesurer à un adversaire simple. Et se demander **pourquoi** la variable devrait marcher.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+set.seed(2009); s <- 1:208; a <- 1:156; t <- 157:208      # 3 ans pour apprendre
+saison <- function(phase) cos(2 * pi * (s - phase) / 52)
+lent <- function(v) as.numeric(arima.sim(list(ar = 0.9), 208)) * v
+force <- rep(c(1, 1.5, 0.8, 1.3), each = 52)
+grippe <- 5 * force * pmax(saison(4), 0)^2 + lent(0.4)
+X <- replicate(5000, runif(1, 0, 2) * saison(runif(1, 0, 52)) + lent(0.4))
+r <- cor(X[a, ], grippe[a]); o <- order(-abs(r)); j <- o[1]
+print(round(c(hasard = sqrt(1 - 5000^(-2 / 154)), meilleure = abs(r[j]),
+              annee_4 = sign(r[j]) * cor(X[t, j], grippe[t])), 2))
+rmse <- function(e) sqrt(mean(e^2))
+essai <- function(k, y) { b <- lm.fit(cbind(1, X[a, o[1:k]]), y[a])$coefficients
+  p <- drop(cbind(1, X[, o[1:k], drop = FALSE]) %*% b)
+  c(k = k, ajustement = rmse(y[a] - p[a]), annee_4 = rmse(y[t] - p[t])) }
+print(round(sapply(c(1, 5, 20, 60, 120), essai, y = grippe), 2))
+print(round(c(an_dernier = rmse(grippe[t] - grippe[t - 52]),
+              semaine_avant = rmse(grippe[t] - grippe[t - 1])), 2))
+ete <- grippe; e <- 157 + 22:33; ete[e] <- ete[e] + 5               # epidemie d'ete
+b <- lm.fit(cbind(1, X[a, o[1:20]]), ete[a])$coefficients
+round(c(reel = mean(ete[e]), modele = mean(cbind(1, X[e, o[1:20]]) %*% b)), 2)
+#>    hasard meilleure   annee_4
+#>      0.32      0.81      0.76
+#>            [,1] [,2]  [,3]  [,4]   [,5]
+#> k          1.00 5.00 20.00 60.00 120.00
+#> ajustement 1.25 0.97  0.74  0.40   0.19
+#> annee_4    1.69 1.96  2.15  2.42   3.25
+#>    an_dernier semaine_avant
+#>          1.82          0.66
+#>   reel modele
+#>   4.30   0.15
+```
