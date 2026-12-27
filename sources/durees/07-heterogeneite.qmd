@@ -1,0 +1,851 @@
+# Hétérogénéité non observée {#sec-fragile}
+
+Cent chômeurs. À chaque mois, on compte ceux qui trouvent un emploi. Le premier mois, 30 sur 100 : 30 %. Le quatrième mois, 7 sur 43 : 16 %. Le dixième mois, 2 sur 20 : 10 %.
+
+Un journaliste conclut : « Plus on attend, plus on se décourage. »
+
+Voici ce qu'il ne sait pas. Nous avons fabriqué ces cent personnes. Cinquante sont **rapides** : chaque mois, elles ont une chance sur deux de trouver. Cinquante sont **lentes** : une chance sur dix. Et ces chances ne changent **jamais**. Personne ne se décourage.
+
+::: {#fig-tri}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.88\linewidth,height=60mm,xmin=.5,xmax=12.6,ymin=0,ymax=56,xtick={1,4,8,12},ytick={0,10,30,50},xlabel={mois},ylabel={chance de trouver, en \%}]
+\addplot[orange2,line width=1pt,dashed]coordinates{(1,50)(12,50)};
+\addplot[gray,line width=1pt,dashed]coordinates{(1,10)(12,10)};
+\addplot[bleu,line width=1.7pt,mark=*,mark size=1.8pt]coordinates{(1,30.0)(2,24.3)(3,19.4)(4,15.9)(5,13.5)(6,12.0)(7,11.1)(8,10.6)(9,10.4)(10,10.2)(11,10.1)(12,10.1)};
+\node[font=\sffamily\footnotesize,anchor=north east]at(axis cs:12,49){chaque rapide};
+\node[font=\sffamily\footnotesize,anchor=north east]at(axis cs:12,9){chaque lent};
+\node[font=\sffamily\footnotesize,anchor=south west]at(axis cs:3.3,19){le groupe};
+\end{axis}\end{tikzpicture}
+```
+
+Le risque de chacun est constant. Celui du groupe baisse. Les rapides sortent d'abord, et il ne reste que les lents.
+:::
+
+C'est le **tri**. Ceux qui restent ne sont plus comme ceux du début. Le chapitre 1 l'avait montré ; le chapitre 4 s'était demandé, avec Lancaster : est-ce le temps qui décourage, ou le tri ? Ce dernier chapitre répond. La réponse est en partie inquiétante.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le tri}\\les fragiles d'abord};
+\node[b](s) at (0,0){\textbf{Une loi gamma}\\tout se calcule};
+\node[b](r) at (5,0){\textbf{Un effet qui s'use}\\le rapport fond};
+\node[b](m) at (5,-2.2){\textbf{Impossible à voir}\\deux mondes, une courbe};
+\node[b](p) at (0,-2.2){\textbf{Voir deux fois}\\partager la fragilité};
+\node[b](t) at (-5,-2.2){\textbf{Récidiver}\\le risque remonte};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du tri à ce que l'on peut en savoir.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="ce que l'on ne voit pas"}
+**1978.** David Clayton relie les durées de deux membres d'une même famille [@clayton1978].
+
+**1979.** James Vaupel, Kenneth Manton et Eric Stallard donnent un nom à cette différence cachée : la **fragilité** [@vaupel1979]. La même année, Tony Lancaster l'introduit pour les chômeurs [@lancaster1979].
+
+**1982.** Chris Elbers et Geert Ridder montrent quand on peut séparer le temps et le tri [@elbersridder1982].
+
+**1984.** James Heckman et Burton Singer s'inquiètent : le résultat dépend de la loi choisie pour ce que l'on ne voit pas [@heckmansinger1984].
+
+**1985.** Vaupel et Anatoli Yashin publient un recueil de pièges, les « ruses de l'hétérogénéité » [@vaupelyashin1985].
+
+**1991.** Des patients en dialyse, observés deux fois chacun, deviennent l'exemple classique [@mcgilchrist1991].
+
+**2001.** Gerard van den Berg écrit la grande synthèse pour les économistes [@vandenberg2001].
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{les vieilles voitures}{JV}{\textbf{James Vaupel}\\1945--2022\\[3pt]New York, Durham, Rostock, Odense}\tcblower
+```
+
+On croit que le risque de mourir grandit sans cesse avec l'âge. Vaupel regarde les très vieux. Chez eux, le risque monte de moins en moins. Est-ce que l'on vieillit moins vite à cent ans ? Ou bien ne reste-t-il que les plus solides ?
+
+En 1979, avec deux collègues, il écrit la formule du tri. Puis il cherche le même dessin partout : chez les mouches, chez les vers, et même chez les **automobiles**. Là aussi, les vieilles voitures « meurent » moins vite. Certaines étaient mieux faites, et il ne reste qu'elles.
+
+En Allemagne, il fonde un grand institut de démographie [@vaupelvie].
+
+**Dans ce chapitre.** Sa question : ce qui reste est-il comme ce qui était là au début ?
+
+```{=latex}
+\end{portrait}
+```
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Le tri {#sec-tri}
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-fragilite}
+## Fragilité
+
+Chaque personne a un nombre caché $Z>0$, de moyenne 1, qui ne change pas. Son risque est
+$$h(t\mid Z)=Z\,h_0(t).$$
+$Z=2$ : deux fois plus de risque que la moyenne. $Z=0{,}5$ : deux fois moins. Personne ne voit $Z$.
+:::
+
+On observe seulement le groupe. Quel est son risque ?
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-tri}
+## Le risque du groupe
+
+Le risque observé est
+$$\bar h(t)=h_0(t)\,E[Z\mid T>t].$$
+La fragilité moyenne des présents commence à 1, puis baisse :
+$$\frac{d}{dt}E[Z\mid T>t]=-h_0(t)\,\text{Var}(Z\mid T>t)\le0.$$
+:::
+
+::: {.proof}
+Soit $\mathcal L(s)=E[e^{-sZ}]$. Sachant $Z$, la survie est $e^{-ZH_0(t)}$ ; en moyenne, $S(t)=\mathcal L(H_0(t))$. Donc $\bar h=-\frac{S'}S=h_0\cdot\frac{-\mathcal L'(H_0)}{\mathcal L(H_0)}$. Or $-\mathcal L'(s)=E[Ze^{-sZ}]$ : le rapport est la moyenne de $Z$, chacun avec le poids $e^{-H_0Z}$, sa chance d'être encore là. C'est $E[Z\mid T>t]$. En dérivant $\frac{-\mathcal L'}{\mathcal L}$ en $s$, on trouve $-\Big(\frac{\mathcal L''}{\mathcal L}-\big(\frac{\mathcal L'}{\mathcal L}\big)^2\Big)$, l'opposé de la variance de $Z$ chez les présents. On multiplie par $h_0$.
+:::
+
+Le risque du groupe est donc **toujours plus bas** que celui d'une personne moyenne du début, et l'écart grandit. Plus les gens sont différents, plus le tri est rapide.
+
+*À la main.* Nos cent chômeurs, au deuxième mois. Il reste 25 rapides et 45 lents. $25\times0{,}5+45\times0{,}1=17$ trouvent, sur 70 : 24 %. Au troisième mois, 12,5 rapides et 40,5 lents : 19 %. Personne n'a changé. Le mélange, lui, a changé.
+
+## Une loi commode {#sec-gamma}
+
+Il faut choisir une loi pour $Z$. La loi gamma, de moyenne 1 et de variance $\theta$, donne des formules simples.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-gamma}
+## Fragilité gamma
+
+$$S(t)=\big(1+\theta H_0(t)\big)^{-1/\theta},\qquad\bar h(t)=\frac{h_0(t)}{1+\theta H_0(t)},\qquad E[Z\mid T>t]=\frac1{1+\theta H_0(t)}.$$
+Si l'on observe une personne, ou un groupe de même $Z$, avec $m$ fins et un risque cumulé total $H$, alors $Z$ suit encore une loi gamma, de moyenne $\dfrac{1/\theta+m}{1/\theta+H}$.
+:::
+
+::: {.proof}
+La loi gamma a pour densité $c\,z^{1/\theta-1}e^{-z/\theta}$. Donc $\mathcal L(s)=c\int z^{1/\theta-1}e^{-z(1/\theta+s)}dz=\Big(\frac{1/\theta}{1/\theta+s}\Big)^{1/\theta}=(1+\theta s)^{-1/\theta}$. Le théorème donne le reste. Pour la dernière phrase, la vraisemblance d'un groupe est, en $z$, proportionnelle à $z^me^{-zH}$. On multiplie par la densité : $z^{1/\theta+m-1}e^{-z(1/\theta+H)}$, une loi gamma dont la moyenne est annoncée.
+:::
+
+C'est un calcul de Bayes. Peu de fins pour beaucoup de temps passé : cette personne est sans doute solide.
+
+*À la main.* $h_0=0{,}1$ par mois, constant, et $\theta=2$. À 10 mois, $H_0=1$. Le risque du groupe est $\frac{0{,}1}{1+2}=0{,}033$, trois fois moins qu'au départ. Et $S(10)=3^{-1/2}=0{,}58$, au lieu de $e^{-1}=0{,}37$ si tous étaient pareils.
+
+## Un effet qui s'use {#sec-use}
+
+Un traitement multiplie le risque de **chaque personne** par $\rho$. Que voit-on sur les groupes ?
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-use}
+## Le rapport observé fond
+
+Avec une fragilité gamma, tirée de la même façon dans les deux groupes, le rapport observé est
+$$\rho\,\frac{1+\theta H_0(t)}{1+\theta\rho H_0(t)}.$$
+Il vaut $\rho$ au départ, et se rapproche de 1.
+:::
+
+::: {.proof}
+Le risque cumulé d'une personne moyenne est $H_0$ dans un groupe, $\rho H_0$ dans l'autre. On fait le rapport des deux $\bar h$ de la proposition précédente.
+:::
+
+Pourquoi ? Si $\rho>1$, les fragiles du groupe exposé partent plus vite. Il reste un groupe plus solide, qui se défend mieux. Les deux groupes étaient semblables au départ. **Ils ne le sont plus.**
+
+Trois conséquences :
+
+- un rapport de Cox est une **moyenne** d'un effet qui s'use, et il est trop proche de 1 ;
+- une variable oubliée change le rapport **même si elle est indépendante** du traitement, même après un tirage au sort : c'est la promesse du chapitre 5 ;
+- un rapport qui baisse avec le temps ne prouve pas que le traitement cesse d'agir.
+
+*À la main.* $\rho=3$, $\theta=1$, $H_0=2$ : $3\times\frac3{7}=1{,}29$. Le vrai effet est toujours 3.
+
+## Deux mondes, une seule courbe {#sec-invisible}
+
+Peut-on au moins savoir si le risque baisse à cause du temps, ou à cause du tri ? Avec une seule durée par personne et sans variables, la réponse est **non**.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-invisible}
+## La même courbe
+
+Soit $S$ une courbe de survie continue, jamais nulle. Pour **chaque** $\theta>0$, il existe un modèle de fragilité gamma de variance $\theta$ qui donne exactement $S$ : il suffit de prendre
+$$H_0(t)=\frac{S(t)^{-\theta}-1}\theta.$$
+:::
+
+::: {.proof}
+$S^{-\theta}$ part de 1 et croît : $H_0$ est donc un risque cumulé, nul au départ et croissant. Et $\big(1+\theta H_0\big)^{-1/\theta}=\big(S^{-\theta}\big)^{-1/\theta}=S$.
+:::
+
+*Un exemple parfait.* $S(t)=\frac1{1+t}$.
+
+- **Monde 1.** Tous pareils. Le risque de chacun est $\frac1{1+t}$ : il baisse. Le temps décourage.
+- **Monde 2.** Tous différents, avec $\theta=1$. Alors $H_0(t)=t$ : le risque de chacun est **constant**. Le temps ne fait rien.
+
+Un million d'observations ne les distinguerait pas. Aucun test, aucune machine non plus. Ce n'est pas un manque de données : l'information n'y est pas.
+
+**Comment en sortir ?** Il y a deux portes.
+
+1. **Des variables.** Si $x$ multiplie le risque de chacun par $e^{x'\beta}$, on peut regarder comment son effet s'use. S'il s'use, il y a du tri. Elbers et Ridder ont montré que cela suffit, si la moyenne de $Z$ est finie (*admis*). Mais tout repose alors sur l'hypothèse que l'effet, pour chacun, ne change pas avec le temps.
+2. **Voir deux fois.** Deux durées de la même personne, ou de la même famille, partagent le même $Z$. Si elles se ressemblent, quelque chose de caché les relie.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy.stats import kendalltau
+rng = np.random.default_rng(1979); n = 20000
+# monde 1 : tous pareils, et le risque de chacun baisse, 1 / (1 + t)
+u = rng.random((n, 2)); un = 1 / u - 1
+# monde 2 : le risque de chacun est constant, mais il differe d'une famille a l'autre
+Z = rng.exponential(1, (n, 1)); deux = rng.exponential(1, (n, 2)) / Z
+print("encore la a la date :     0.5    1     3     9")
+for nom, T in (("tous pareils", un), ("tous differents", deux)):
+    part = [(T[:, 0] > t).mean() for t in (.5, 1, 3, 9)]
+    print(f"{nom:<22}", "".join(f"{p:6.2f}" for p in part))
+print("la formule 1 / (1 + t)", "".join(f"{1 / (1 + t):6.2f}" for t in (.5, 1, 3, 9)))
+print("\nlien entre deux durees de la meme famille (tau de Kendall)")
+for nom, T in (("tous pareils", un), ("tous differents", deux)):
+    print(f"{nom:<22} {kendalltau(T[:, 0], T[:, 1])[0]:.2f}")
+#> encore la a la date :     0.5    1     3     9
+#> tous pareils             0.67  0.50  0.25  0.10
+#> tous differents          0.66  0.50  0.25  0.10
+#> la formule 1 / (1 + t)   0.67  0.50  0.25  0.10
+#>
+#> lien entre deux durees de la meme famille (tau de Kendall)
+#> tous pareils           0.01
+#> tous differents        0.33
+```
+
+**Une durée par personne :** les deux mondes sont identiques, à toutes les dates. **Deux durées par famille :** le lien est nul dans le premier monde, et vaut un tiers dans le second. La différence se voit tout de suite, parce que l'on a regardé **deux fois**.
+
+## Partager la même fragilité {#sec-partager}
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-partage}
+## Le frère qui prévient
+
+Deux personnes partagent le même $Z$, de loi gamma. À la date $t$, le risque de la seconde est $1+\theta$ fois plus grand si la première vient de finir en $t$ que si elle est encore là en $t$.
+:::
+
+::: {.proof}
+Le risque de la seconde est $h_0(t)$ fois la moyenne de $Z$, sachant ce que l'on a vu. Dans les deux cas, le risque cumulé total $H$ est le même, $2H_0(t)$. Seul $m$ change : 1 ou 0. Le rapport des moyennes est $\frac{1/\theta+1}{1/\theta}=1+\theta$.
+:::
+
+$\theta$ a donc un sens concret, et il se **voit** : c'est la force du lien entre les durées d'un même groupe.
+
+**Estimer.** Pour chaque groupe, la vraisemblance s'écrit sans $Z$, car l'intégrale de la loi gamma est connue :
+$$\ln L_g=\sum_{i\in g}d_i\ln h_0(y_i\mid x_i)+\ln\frac{\Gamma(\frac1\theta+m_g)}{\Gamma(\frac1\theta)}+m_g\ln\theta-\Big(\frac1\theta+m_g\Big)\ln(1+\theta H_g).$$
+
+Les outils sont dans `fragile.R`, avec un risque de base de Weibull.
+
+```r
+# Durees de Weibull avec une fragilite cachee, de loi gamma (volume Donnees de duree)
+# risque de la personne : Z (a/t) (t/b)^a ; moyenne de Z : 1 ; variance : theta
+# groupe : ceux qui partagent le meme Z (par defaut, chacun a le sien)
+fragile <- function(y, d, X = NULL, groupe = seq_along(y), theta = NA) {
+  X <- cbind(constante = rep(1, length(y)), X); k <- ncol(X); g <- factor(groupe)
+  D <- c(tapply(d, g, sum)); ech <- 1 / c(apply(abs(X), 2, max), 1)
+  valeur <- function(p, q) { a <- exp(p[k + 1]); r <- c(X %*% p[1:k])
+    H <- c(tapply(exp(r) * y^a, g, sum))
+    l <- sum(d * (r + log(a) + (a - 1) * log(y)))
+    if (q < 1e-6) l - sum(H) else
+      l + sum(lgamma(1 / q + D) - lgamma(1 / q) + D * log(q) -
+                (1 / q + D) * log1p(q * H)) }
+  libre <- is.na(theta)
+  perte <- function(p) -valeur(p, if (libre) exp(p[k + 2]) else theta)
+  p0 <- c(log(sum(d) / sum(y)), rep(0, k - 1), 0, if (libre) 0)
+  o <- optim(p0, perte, method = "BFGS", hessian = TRUE, control = list(
+    maxit = 2000, reltol = 1e-13, parscale = c(ech, if (libre) 1)))
+  e <- sqrt(diag(solve(o$hessian))); b <- o$par[1:k]; names(b) <- colnames(X)
+  list(b = b, e = e[1:k], a = exp(o$par[k + 1]), ea = e[k + 1],
+       theta = if (libre) exp(o$par[k + 2]) else theta, logL = -o$value,
+       H = exp(c(X %*% b)) * y^exp(o$par[k + 1]), D = D, g = g) }
+# z_estime : fragilite moyenne de chaque groupe, une fois les durees connues
+z_estime <- function(m) (1 / m$theta + m$D) / (1 / m$theta + c(tapply(m$H, m$g, sum)))
+```
+
+```{=latex}
+\medskip
+```
+
+**Des patients en dialyse.** Trente-huit patients portent un cathéter. On note le nombre de jours avant une infection. Le cathéter est retiré, puis replacé, et l'on recommence. Chaque patient donne donc **deux** durées [@mcgilchrist1991].
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+source("fragile.R"); d <- read.csv("donnees/dialyse.csv")
+X <- cbind(femme = d$femme, age_10ans = d$age / 10); y <- d$jours; r <- d$infection
+s <- fragile(y, r, X, theta = 0); m <- fragile(y, r, X, d$patient)
+g <- d$patient != 21; p <- fragile(y[g], r[g], X[g, ], d$patient[g])
+f <- function(m) c(exp(m$b[-1]), forme_a = m$a, variance = m$theta, logL = m$logL)
+z <- rbind(sans = f(s), partagee = f(m), sans_le_21 = f(p)); print(round(z, 2))
+e <- sort(z_estime(m)); cat("\nfragilites extremes\n")
+print(round(e[c(1:3, 36:38)], 2))
+print(d[d$patient %in% c(21, 28), ], row.names = FALSE)
+#>            femme age_10ans forme_a variance    logL
+#> sans        0.42      1.04    0.91     0.00 -336.55
+#> partagee    0.15      1.07    1.22     0.51 -332.19
+#> sans_le_21  0.13      1.07    1.15     0.16 -313.36
+#>
+#> fragilites extremes
+#>   21   10   15   31    7   28
+#> 0.08 0.36 0.45 1.58 1.63 1.70
+#>  patient jours infection age femme
+#>       21   152         1  46     0
+#>       21   562         1  47     0
+#>       28    34         1  52     1
+#>       28    30         1  52     1
+```
+
+**Le lien.** La variance est de $0{,}51$ : les deux durées d'un patient se ressemblent. Le rapport de vraisemblance vaut $2\times(336{,}55-332{,}19)=8{,}7$ : c'est net.
+
+**L'effet du sexe.** Sans fragilité, le risque des femmes est de $0{,}42$ fois celui des hommes. Avec elle, $0{,}15$. Comme annoncé, l'effet « du groupe » était trop proche de 1.
+
+**La forme.** Elle passe de $0{,}91$ à $1{,}22$. Le risque de chacun ne baisse pas : il monte un peu.
+
+**Mais regardons de près.** Le patient 21 est un homme. Ses deux durées sont 152 et 562 jours, très longues. Sans lui, la variance tombe à $0{,}16$. Une personne sur 38 faisait donc une grande partie du résultat. Il faut l'écrire dans le rapport.
+
+::: {.attention titre="les ruses de ce que l'on ne voit pas"}
+**1.** Un risque qui baisse ne prouve pas que chacun va mieux. **2.** Un effet qui baisse avec le temps ne prouve pas qu'il s'arrête. **3.** Sans durées répétées, $\theta$ vient surtout de vos hypothèses. **4.** Essayez plusieurs lois pour $Z$ : si la conclusion change, dites-le. **5.** Avec des groupes, regardez si une seule personne fait tout. **6.** Quand $\theta$ est au bord, en 0, le rapport de vraisemblance ne suit pas un $\chi^2_1$ : la vraie p-valeur est la moitié. **7.** Le rapport « pour chacun » et le rapport « du groupe » sont deux nombres différents. Dites lequel vous donnez.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.application titre="le tri est partout"}
+**En intelligence artificielle.** Un service constate que ses clients de trois ans partent moins que les nouveaux. Il en conclut que l'ancienneté rend fidèle. C'est peut-être le tri. S'il offre un cadeau pour « faire passer le cap des trois ans », il ne changera personne. Un modèle qui a appris l'ancienneté prévoit bien, mais ne dit pas quoi faire.
+
+**En économétrie.** La politique dépend de la réponse. Si le chômage décourage, il faut agir **tôt**, pour tous. Si c'est le tri, il faut trouver **qui** a besoin d'aide, dès le premier jour. La même courbe conduit à deux dépenses différentes. Une solution : des expériences. On envoie des candidatures semblables, où seule la durée du chômage change.
+
+**En Algérie.** Les entreprises de plus de dix ans ferment moins que les jeunes. Est-ce l'expérience, ou bien les fragiles ont-elles déjà disparu ? Un dispositif d'aide jugé sur les entreprises « encore là après cinq ans » confond les deux. Les banques et les organismes de sécurité sociale voient les mêmes personnes **plusieurs fois** : plusieurs crédits, plusieurs périodes d'emploi. Ce sont ces données répétées qui permettraient de répondre.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| le risque du groupe | $h_0(t)\,E[Z\mid T>t]$ | plus bas que celui de chacun |
+| une formule simple | loi gamma, variance $\theta$ | un choix commode, pas une vérité |
+| l'effet observé | $\rho\,\frac{1+\theta H_0}{1+\theta\rho H_0}$ | il s'use |
+| séparer temps et tri | des variables, ou des répétitions | impossible sans elles |
+| le lien dans un groupe | $1+\theta$ | sensible à un seul groupe |
+| la fragilité d'une personne | $\frac{1/\theta+m}{1/\theta+H}$ | tirée vers 1 |
+
+: {tbl-colwidths="[30,38,32]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="ceux qui restent ne sont plus les mêmes"}
+**1.** Les plus fragiles partent les premiers : c'est le tri. **2.** Le risque du groupe baisse, même si celui de chacun est constant. **3.** L'effet d'une variable s'use, vu sur le groupe. **4.** Une seule durée par personne ne distingue pas le temps et le tri. **5.** Des variables aident, sous une hypothèse forte. **6.** Voir la même personne deux fois aide vraiment. **7.** Avant d'agir, demandez : est-ce que les gens changent, ou est-ce que le mélange change ?
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-melange7}
+## Un autre mélange
+
+60 personnes rapides (une chance sur deux par mois) et 40 lentes (une sur dix).
+
+1. Quelle part trouve le premier mois ?
+2. Et le deuxième, parmi ceux qui restent ?
+3. Vers quoi tend cette part ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{30+4}{100}=34$ %.
+2. Il reste 30 et 36 : $\frac{15+3{,}6}{66}=28$ %.
+3. 10 % : à la longue, il ne reste que des lents.
+
+Le risque du groupe finit toujours par être celui des plus solides.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gam7}
+## Une loi gamma
+
+$h_0=0{,}2$ par an et $\theta=0{,}5$.
+
+1. Calculer $H_0(5)$, puis $S(5)$.
+2. Calculer le risque du groupe à 5 ans.
+3. Quelle est la fragilité moyenne de ceux qui restent ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $H_0=1$ ; $S=(1{,}5)^{-2}=0{,}44$.
+2. $\frac{0{,}2}{1{,}5}=0{,}13$.
+3. $\frac1{1{,}5}=0{,}67$.
+
+Les présents ont perdu un tiers de leur fragilité, sans que personne ait changé.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-vrai7}
+## Retrouver l'effet
+
+Une étude observe un rapport de $1{,}5$, à une date où $H_0=1$. On suppose $\theta=1$.
+
+1. Écrire l'équation du vrai rapport $\rho$.
+2. La résoudre.
+3. Que trouve-t-on avec $\theta=0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{2\rho}{1+\rho}=1{,}5$.
+2. $2\rho=1{,}5+1{,}5\rho$, donc $\rho=3$.
+3. $1{,}5$.
+
+Le « vrai » effet dépend du double, selon une hypothèse que l'on ne voit pas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bayes7}
+## Une personne solide
+
+$\theta=0{,}5$. Le premier patient a eu deux infections, avec un risque cumulé total de $0{,}6$. Le second n'en a eu aucune, avec un total de 3.
+
+1. Estimer les deux fragilités.
+2. Pourquoi la seconde n'est-elle pas nulle ?
+3. Que devient l'estimation si $\theta$ est très petit ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{2+2}{2+0{,}6}=1{,}54$ ; $\frac{2}{2+3}=0{,}40$.
+2. On part de l'idée que les gens sont autour de 1, et l'on corrige.
+3. Elle reste près de 1 : on croit que tous se ressemblent.
+
+C'est le même rétrécissement que dans les modèles mixtes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lien7}
+## Deux frères
+
+On estime $\theta=0{,}51$ pour des durées partagées.
+
+1. De combien le risque de l'un augmente-t-il quand l'autre vient de finir ?
+2. Le tau de Kendall vaut $\frac\theta{\theta+2}$ (*admis*). Le calculer.
+3. Que valent ces deux nombres si $\theta=0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il est multiplié par $1{,}51$.
+2. $\frac{0{,}51}{2{,}51}=0{,}20$.
+3. 1 et 0 : aucun lien.
+
+Le lien ne veut pas dire que l'un agit sur l'autre. Ils partagent une cause cachée.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cent7}
+## À cent ans
+
+Après cent ans, le risque de mourir n'augmente presque plus. Un magazine écrit : « Passé cent ans, on cesse de vieillir. »
+
+1. Donner une autre explication.
+2. Quelle donnée aiderait à choisir ?
+3. Faut-il croire le magazine ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le tri : seuls les plus solides arrivent là. Chacun peut continuer à vieillir.
+2. Suivre l'état de santé des **mêmes** personnes, année après année.
+3. Pas sur cette courbe seule.
+
+C'est la question de Vaupel. Elle est encore discutée.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mariage7}
+## Le cap des sept ans
+
+Le risque de divorce baisse après sept ans de mariage. Un conseiller dit : « Tenez sept ans, et vous serez tranquilles. »
+
+1. Que suppose-t-il ?
+2. Qui est encore marié après sept ans ?
+3. Son conseil aide-t-il un couple en difficulté ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que le temps lui-même protège.
+2. Surtout les couples solides dès le départ.
+3. Peut-être pas : attendre ne rend pas un couple solide.
+
+Un chiffre vrai sur un groupe peut être un mauvais conseil pour une personne.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vaccin7}
+## Un vaccin qui s'use ?
+
+Un vaccin divise le risque par 5 le premier mois. Un an plus tard, on ne mesure plus qu'une division par 2. On propose une deuxième dose.
+
+1. Donner deux explications.
+2. Quel groupe s'est vidé le plus vite de ses fragiles ?
+3. Quelle mesure directe permettrait de trancher ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le vaccin perd de sa force ; ou bien, chez les non-vaccinés, les plus exposés ont déjà été malades.
+2. Celui des non-vaccinés.
+3. Mesurer la protection chez les mêmes personnes, ou comparer à un groupe vacciné récemment.
+
+Les deux explications peuvent être vraies ensemble. Il faut d'autres données que la courbe.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-deuxtypes7] | Limite | Le risque du plus solide |
+| [-@exr-plafond7] | Calcul | Un plafond pour Gompertz |
+| [-@exr-oubli7] | Moyenne | Une variable oubliée, sans lien |
+| [-@exr-copule7] | Loi jointe | Une copule apparaît |
+| [-@exr-loglo7] | Reconnaître | Le chapitre 4, vu autrement |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxtypes7}
+## Deux types
+
+Une part $p$ a un risque constant $\lambda$, le reste un risque constant $\mu<\lambda$.
+
+1. Écrire $S(t)$.
+2. Calculer le risque du groupe.
+3. Montrer qu'il tend vers $\mu$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $pe^{-\lambda t}+(1-p)e^{-\mu t}$.
+2. $\frac{p\lambda e^{-\lambda t}+(1-p)\mu e^{-\mu t}}{pe^{-\lambda t}+(1-p)e^{-\mu t}}$.
+3. On divise par $e^{-\mu t}$ : $e^{-(\lambda-\mu)t}\to0$.
+
+C'est l'idée de Heckman et Singer : remplacer la loi de $Z$ par quelques types seulement.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plafond7}
+## Un plafond
+
+Le risque de chacun suit la loi de Gompertz, $h_0(t)=\alpha e^{\beta t}$, avec une fragilité gamma.
+
+1. Calculer $H_0$, puis le risque du groupe.
+2. Quelle est sa limite quand $t\to\infty$ ?
+3. Calculer pour $\beta=0{,}1$ et $\theta=0{,}2$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $H_0=\frac\alpha\beta(e^{\beta t}-1)$ ; $\bar h=\frac{\alpha e^{\beta t}}{1+\theta\frac\alpha\beta(e^{\beta t}-1)}$.
+2. $\frac\beta\theta$.
+3. $0{,}5$ par an.
+
+Chacun vieillit de plus en plus vite. Le groupe, lui, atteint un plafond.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-oubli7}
+## Une variable oubliée
+
+Après un tirage au sort, le vrai modèle est $h=h_0(t)\,\rho^{x}\,e^{\gamma w}$, où $w$ est indépendante de $x$. On oublie $w$.
+
+1. Quel rôle joue $e^{\gamma w}$ ?
+2. Le rapport observé est-il $\rho$ ?
+3. Que se passe-t-il en régression linéaire, dans le même cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Celui de $Z$, à une constante près.
+2. Au départ, oui. Ensuite, il se rapproche de 1, car $w$ et $x$ ne sont plus indépendantes chez les présents.
+3. Rien : le coefficient reste juste.
+
+Le tirage au sort équilibre le départ. Il n'équilibre pas ceux qui restent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-copule7}
+## Une copule
+
+Deux durées partagent $Z$, de loi gamma. Leurs risques cumulés de base sont $H_1$ et $H_2$.
+
+1. Montrer que $P(T_1>s,T_2>t)=\big(1+\theta(H_1(s)+H_2(t))\big)^{-1/\theta}$.
+2. L'écrire avec $S_1(s)$ et $S_2(t)$.
+3. Que devient-elle quand $\theta\to0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Sachant $Z$, elles sont indépendantes : $E[e^{-Z(H_1+H_2)}]=\mathcal L(H_1+H_2)$.
+2. $\big(S_1^{-\theta}+S_2^{-\theta}-1\big)^{-1/\theta}$.
+3. $S_1S_2$ : l'indépendance.
+
+C'est la copule de Clayton, très utilisée en finance pour les défauts qui arrivent ensemble.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-loglo7}
+## Une vieille connaissance
+
+Le risque de base est celui de Weibull, $H_0(t)=(t/b)^a$, et $\theta=1$.
+
+1. Calculer $S(t)$.
+2. Quelle loi du chapitre 4 reconnaît-on ?
+3. Que dire à quelqu'un qui trouve que « la log-logistique est la vraie loi » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1{1+(t/b)^a}$.
+2. La loi log-logistique.
+3. Qu'elle est aussi une loi de Weibull, chez des gens différents.
+
+Une bonne forme pour le groupe ne dit pas la forme du risque de chacun.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Si le risque du groupe baisse, le risque de chacun baisse.
+2. La fragilité moyenne de ceux qui restent diminue avec le temps.
+3. Avec une fragilité gamma, l'effet observé d'un traitement se rapproche de 1.
+4. Avec assez de données, une seule courbe de survie permet de séparer le temps et le tri.
+5. Un tirage au sort garantit que les présents restent comparables.
+6. Deux durées de la même personne aident à mesurer la fragilité.
+7. $\theta=0$ veut dire que tous les gens ont la même fragilité.
+8. Si l'effet d'un vaccin baisse sur le groupe, sa force baisse chez chacun.
+
+**Corrigé.** 1. Faux : le tri. 2. Vrai. 3. Vrai. 4. Faux : [théorème @thm-invisible]. 5. Faux : seulement au départ. 6. Vrai. 7. Vrai. 8. Faux : pas forcément.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. 80 personnes ont une chance sur quatre de finir chaque mois, 20 ont trois chances sur quatre. Calculer le risque du groupe aux mois 1 et 2. (6 points)
+2. Montrer que $S(t)=(1+\theta H_0(t))^{-1/\theta}$ pour une fragilité gamma. (7 points)
+3. Une usine constate que ses vieilles machines tombent moins en panne que les neuves. Faut-il acheter des machines d'occasion ? (7 points)
+
+**Corrigé.** 1. $\frac{20+15}{100}=35$ % ; il reste 60 et 5 : $\frac{15+3{,}75}{65}=29$ %. 2. [Proposition @prp-gamma]. 3. Les mauvaises machines ont déjà été jetées. Une vieille machine **encore en service** est peut-être bonne, mais elle ne s'est pas améliorée. Il faudrait suivre les mêmes machines.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Démontrer que le risque du groupe est $h_0(t)E[Z\mid T>t]$, et que cette moyenne diminue.
+
+**Exercice 2 (6 points).** Un traitement multiplie le risque de chacun par $\rho=0{,}5$. La fragilité est gamma, avec $\theta=2$.
+
+1. Calculer le rapport observé pour $H_0=0$, $1$ et $4$. (4 points)
+2. Que conclurait un lecteur pressé ? (2 points)
+
+**Exercice 3 (6 points).** Construire deux mondes différents qui donnent tous les deux $S(t)=(1+2t)^{-1/2}$. Quelle observation supplémentaire les séparerait ?
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-tri].
+
+*Exercice 2.* 1. $0{,}5$ ; $0{,}5\times\frac32=0{,}75$ ; $0{,}5\times\frac95=0{,}90$. 2. Que le traitement cesse d'agir. C'est faux : il divise toujours le risque de chacun par deux.
+
+*Exercice 3.* Monde 1 : tous pareils, avec un risque $\frac1{1+2t}$. Monde 2 : fragilité gamma, $\theta=2$, et un risque constant de 1 pour une personne moyenne. Deux durées par personne : dans le monde 2, elles se ressemblent.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le risque baisse-t-il vraiment ? {.unnumbered}
+
+Le chapitre 4 avait ajusté une loi de Weibull aux 1 445 personnes sorties de prison [@chung1991]. La forme était $a=0{,}8$ : le risque de récidive baisse avec le temps. « Tenez bon, cela devient plus facile », dirait-on. On ajoute maintenant une fragilité cachée, propre à chacun.
+
+1. Comment change la forme $a$ quand la variance de $Z$ passe de 0 à la valeur estimée ? Que devient la conclusion ?
+2. Comment changent les effets du mariage et de l'alcool ? Pourquoi ?
+3. Le rapport de vraisemblance est de 107,8. Que montre-t-il ? Que ne montre-t-il pas ?
+4. Pour l'alcool, le rapport de chacun est 3,1. Que voit-on sur le groupe à 6, 24 et 72 mois ?
+5. Chaque personne n'a qu'une seule durée. D'où vient alors l'information sur $\theta$ ?
+6. Au chapitre 4, « deux groupes, dont un ne récidive jamais » marchait bien aussi. Est-ce surprenant ?
+7. Que dire à un service de réinsertion : aider tout le monde les premiers mois, ou chercher qui a besoin d'aide ?
+
+**Corrigé.**
+
+1. Elle passe de $0{,}80$ à $1{,}76$, avec une marge de $1{,}5$ à $2{,}1$. La conclusion se **retourne** : le risque de chacun monterait, au lieu de baisser. La baisse observée viendrait du tri.
+2. Ils s'éloignent de 1. Mariage : $0{,}83$ devient $0{,}43$. Alcool : $1{,}50$ devient $3{,}11$. Ce sont les effets pour **chacun**. Les premiers étaient ceux du groupe, usés par le tri.
+3. Que le modèle avec fragilité décrit bien mieux les données que Weibull seul. Il ne montre pas que la fragilité existe : une autre forme pour le risque pourrait faire aussi bien.
+4. $2{,}2$, puis $1{,}2$, puis $1{,}03$. À six ans, l'effet semble avoir disparu. Chez chacun, le modèle suppose pourtant qu'il est toujours là.
+5. De la façon dont les effets des variables s'usent, et de la forme de Weibull que l'on a **choisie** pour chacun. Une grande partie de la réponse vient donc de nos hypothèses.
+6. Non. Une variance de $6{,}5$ est énorme : beaucoup de gens ont une fragilité presque nulle, et ne récidiveront presque jamais. Les deux modèles racontent la même histoire avec des mots différents.
+7. Que ces données ne suffisent pas pour choisir. La prudence conseille les deux : une aide au début, quand les récidives sont nombreuses, et un effort pour repérer les personnes les plus exposées. Pour savoir, il faudrait suivre plusieurs sorties de la même personne, ou tirer au sort qui est aidé, et quand.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("fragile.R"); d <- read.csv("donnees/recidive.csv")
+v <- c("travail", "marie", "alcool", "drogue", "anterieures", "age", "peine")
+X <- as.matrix(d[v]); y <- d$mois; r <- d$recidive
+M <- c(lapply(c(0, 1, 3), function(q) fragile(y, r, X, theta = q)),
+       list(fragile(y, r, X)))                       # le dernier : variance estimee
+z <- sapply(M, function(m) c(exp(m$b[-1]), forme_a = m$a, variance = m$theta,
+                             logL = m$logL))
+colnames(z) <- c("sans", "var. 1", "var. 3", "estimee"); print(round(z, 2))
+m <- M[[4]]
+cat("\nmarge de la forme a :", round(m$a * exp(c(-1.96, 1.96) * m$ea), 2),
+    "\nrapport de vraisemblance :", round(2 * (m$logL - M[[1]]$logL), 1), "\n")
+# l'effet de l'alcool, vu sur le groupe, a 6, 24 et 72 mois
+H <- exp(sum(m$b * c(1, 0, 0, 0, 0, 1, 28, 18))) * c(6, 24, 72)^m$a
+p <- exp(m$b[["alcool"]]); q <- m$theta
+cat("alcool, rapport observe :", round(p * (1 + q * H) / (1 + q * p * H), 2), "\n")
+#>                 sans   var. 1   var. 3  estimee
+#> travail         1.05     1.02     0.98     0.94
+#> marie           0.83     0.75     0.61     0.43
+#> alcool          1.50     1.78     2.26     3.11
+#> drogue          1.24     1.30     1.30     1.18
+#> anterieures     1.10     1.16     1.23     1.30
+#> age             0.96     0.95     0.94     0.94
+#> peine           1.01     1.02     1.02     1.03
+#> forme_a         0.80     0.95     1.26     1.76
+#> variance        0.00     1.00     3.00     6.52
+#> logL        -3209.41 -3186.22 -3164.00 -3155.53
+#>
+#> marge de la forme a : 1.47 2.1
+#> rapport de vraisemblance : 107.8
+#> alcool, rapport observe : 2.16 1.2 1.03
+```
+
+```{=latex}
+\clearpage
+```
+
+## Le chemin parcouru {.unnumbered}
+
+Ce livre est parti d'une question du trentième jour : **et maintenant, combien de temps encore ?** Il en a tiré sept leçons.
+
+1. Une durée se lit par son risque : la chance que cela s'arrête maintenant, sachant que cela dure encore.
+2. Une durée coupée n'est ni une fin, ni un déchet. Elle dit : « au moins jusque-là ».
+3. On peut dessiner la courbe de survie sans rien supposer. Chacun compte tant qu'il est là, puis se retire.
+4. Une forme permet de parler plus loin que les données. Elle se trompe aussi plus loin.
+5. Pour comparer, on n'a pas besoin de la forme. Il suffit de demander, à chaque fin : parmi les présents, pourquoi celui-ci ?
+6. Une porte ferme les autres. Le total des parts fait toujours 100 %.
+7. Ceux qui restent ne sont plus ceux du début.
+
+Un même fil relie ces chapitres : **parmi ceux qui sont encore là**. Halley, Kaplan, Cox et Vaupel divisent tous par le nombre des présents. C'est la bonne division. Mais elle demande chaque fois : qui sont-ils, ces présents, et pourquoi sont-ils encore là ?
+
+Et un même avertissement. Dans ce livre, les plus grandes erreurs ne venaient pas des formules. Elles venaient de quelqu'un que l'on avait **oublié**, ou compté trop tôt : les 893 personnes sans récidive, les chômeurs partis avant l'enquête, le traité « immortel » avant son traitement, l'emploi à temps partiel, le fragile déjà parti. Avant de calculer, faites la liste de ceux qui manquent.
+
+Une dernière chose. Les 1 445 personnes nous ont suivis pendant cinq chapitres. Chaque modèle a raconté leur histoire un peu autrement : un risque qui baisse, un groupe qui ne récidive jamais, un risque qui monte chez des gens très différents. Les données ne choisissent pas toujours. Il faut le dire, et demander de meilleures données.
+
+La suite du chemin va vers la *Statistique multivariée*, où l'on regarde beaucoup de variables à la fois, et vers *Apprentissage statistique II*, où l'on demande pourquoi un modèle appris sur des données réussit sur d'autres.
