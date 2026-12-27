@@ -1,0 +1,927 @@
+# Risques concurrents {#sec-issues}
+
+Aux États-Unis, 3 343 personnes ont perdu leur emploi et cherchent du travail [@mccall1996]. Combien auront trouvé, après un an ?
+
+Certaines trouvent un emploi à temps plein. D'autres un temps partiel. D'autres un emploi dont on ne sait pas le type. Et certaines cherchent toujours. Une étudiante utilise Kaplan-Meier, une issue à la fois. Pour le temps plein, elle traite les autres sorties comme des durées coupées. Elle trouve, à un an :
+
+- temps plein : 64 % ;
+- temps partiel : 27 % ;
+- autre emploi : 41 %.
+
+Total : **131 %**. Et 15 % des gens sont encore au chômage. Quelque chose ne va pas.
+
+::: {#fig-parts}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.9\linewidth,height=64mm,xmin=0,xmax=52,ymin=0,ymax=100,xtick={0,13,26,39,52},ytick={0,50,100},xlabel={semaines},ylabel={part, en \%}]
+\addplot[name path=z,draw=none]coordinates{(0,0)(52,0)};
+\addplot[name path=a,bleu,line width=1pt]coordinates{(0,0)(2,8.8)(4,14.2)(6,18)(8,20)(10,23.8)(12,25.2)(14,28.9)(16,29.6)(18,31.4)(20,31.5)(22,33.1)(24,33.6)(26,35.4)(28,37.9)(30,39.7)(32,40.8)(34,41.8)(36,42.8)(38,43.4)(40,43.9)(42,44.6)(44,45.5)(46,45.5)(48,45.5)(50,45.5)(52,46.2)};
+\addplot[name path=b,orange2,line width=1pt]coordinates{(0,0)(2,11.7)(4,18.8)(6,23.8)(8,26.5)(10,31.7)(12,33.4)(14,38.2)(16,39.4)(18,41.5)(20,41.8)(22,43.7)(24,44.4)(26,46.8)(28,49.7)(30,51.9)(32,53.3)(34,54.4)(36,55.7)(38,56.6)(40,57.1)(42,58.4)(44,59.5)(46,59.7)(48,59.7)(50,60)(52,60.7)};
+\addplot[name path=c,encre,line width=1pt]coordinates{(0,0)(2,15)(4,25.6)(6,33.8)(8,37.5)(10,44.9)(12,47.3)(14,53.9)(16,55.6)(18,58.7)(20,59.5)(22,61.9)(24,63)(26,66.2)(28,69.9)(30,72.2)(32,74.8)(34,76.4)(36,77.9)(38,79.3)(40,79.9)(42,81.6)(44,82.9)(46,83.6)(48,83.6)(50,83.9)(52,84.9)};
+\addplot[bleu,opacity=.25]fill between[of=a and z];
+\addplot[orange2,opacity=.3]fill between[of=b and a];
+\addplot[gray,opacity=.25]fill between[of=c and b];
+\node[font=\sffamily\footnotesize]at(axis cs:34,20){temps plein : 46 \%};
+\node[font=\sffamily\footnotesize]at(axis cs:41,51){temps partiel : 15 \%};
+\node[font=\sffamily\footnotesize]at(axis cs:41,68){autre emploi : 24 \%};
+\node[font=\sffamily\footnotesize]at(axis cs:22,85){encore au chômage : 15 \%};
+\end{axis}\end{tikzpicture}
+```
+
+Le bon calcul. À chaque date, les parts se partagent les 100 %. Les nombres sont ceux de la 52^e^ semaine.
+:::
+
+L'erreur est subtile. Une durée coupée continue, sans nous. Mais celui qui a trouvé un temps partiel **ne cherche plus**. Il ne trouvera pas un temps plein demain, dans cette période de chômage. L'une des issues empêche les autres. On dit qu'elles sont **concurrentes**.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un risque par issue}\\et une part};
+\node[b](s) at (0,0){\textbf{Compter juste}\\Aalen et Johansen};
+\node[b](r) at (5,0){\textbf{L'erreur}\\de Kaplan-Meier};
+\node[b](m) at (5,-2.2){\textbf{Sans la variole}\\un monde imaginé};
+\node[b](p) at (0,-2.2){\textbf{Deux questions}\\le risque ou la part};
+\node[b](t) at (-5,-2.2){\textbf{Allocation}\\chômage et emploi};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'un total de 131 % à deux questions bien séparées.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="mourir d'autre chose"}
+**1760.** Daniel Bernoulli demande : si la petite vérole disparaissait, combien d'années gagnerait-on ? Son mémoire est imprimé en 1766 [@bernoulli1766].
+
+**1975.** Anastasios Tsiatis montre une limite : les données ne disent pas si les issues sont liées [@tsiatis1975].
+
+**1978.** Ross Prentice et cinq collègues clarifient tout : on peut estimer un risque par issue, sans rien imaginer [@prentice1978]. La même année, Odd Aalen et Søren Johansen donnent l'estimateur des parts [@aalenjohansen1978].
+
+**1988.** Robert Gray propose un test pour comparer les parts de deux groupes [@gray1988].
+
+**1996.** Brian McCall étudie l'allocation de chômage et le temps partiel, avec les données de ce chapitre [@mccall1996].
+
+**1999.** Jason Fine et Robert Gray écrivent un modèle de Cox pour les parts [@finegray1999].
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{le fils et la petite vérole}{DB}{\textbf{Daniel Bernoulli}\\1700--1782\\[3pt]Groningue, Saint-Pétersbourg, Bâle}\tcblower
+```
+
+Son père Johann est un grand mathématicien. Il veut que son fils soit marchand. Daniel refuse. Alors, ce sera la médecine. Daniel devient docteur, avec une thèse sur la respiration, et apprend les mathématiques avec son père et son frère.
+
+En 1734, le père et le fils gagnent **ensemble** le prix de l'Académie de Paris. Le père ne supporte pas d'être mis au même rang. Il interdit sa maison à son fils. Daniel gagnera ce prix dix fois.
+
+À soixante ans, le médecin et le mathématicien se retrouvent. La petite vérole tue beaucoup d'enfants. Faut-il inoculer ? Il fait le calcul [@bernoullivie].
+
+**Dans ce chapitre.** Son idée : séparer une cause de mort de toutes les autres.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un risque pour chaque issue {#sec-causes}
+
+$T$ est la date de fin. $D$ est l'issue : $1,2,\dots,K$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-issues}
+## Le risque et la part
+
+Le **risque de l'issue** $k$ est, parmi ceux qui sont encore là, le risque de finir maintenant et par cette issue :
+$$h_k(t)=\lim_{\varepsilon\to0}\frac{P(t\le T<t+\varepsilon,\ D=k\mid T\ge t)}\varepsilon.$$
+La **part** (ou incidence cumulée) de l'issue $k$ est la proportion de gens déjà finis par $k$ :
+$$F_k(t)=P(T\le t,\ D=k).$$
+:::
+
+Le risque total est la somme : $h=h_1+\cdots+h_K$. La survie de l'ensemble est $S(t)=e^{-\int_0^th}$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#thm-parts}
+## Il faut être encore là
+
+$$F_k(t)=\int_0^th_k(s)\,S(s)\,ds,\qquad\text{et}\qquad F_1(t)+\cdots+F_K(t)+S(t)=1.$$
+:::
+
+::: {.proof}
+Finir par $k$ autour de $s$, c'est être encore là en $s$, probabilité $S(s)$, puis finir par $k$, probabilité $h_k(s)\,ds$. On additionne sur $s$. En sommant sur $k$, on obtient $\int_0^thS=\int_0^tf=1-S(t)$.
+:::
+
+Regardez bien : $F_k$ contient $S$, donc **toutes** les issues. Si le risque d'une autre issue augmente, la part de $k$ baisse, même si $h_k$ n'a pas bougé.
+
+*À la main.* Deux risques constants : temps plein $\lambda_1=0{,}5$, autre issue $\lambda_2=1$. À la longue, la part du temps plein est $\frac{0{,}5}{1{,}5}=\frac13$. Si $\lambda_2$ passe à 2, elle tombe à $\frac{0{,}5}{2{,}5}=\frac15$. Le risque de trouver un temps plein, lui, est resté le même.
+
+## Compter juste {#sec-compterjuste}
+
+On remplace chaque morceau par ce que l'on voit. À la date $t_j$, il y a $n_j$ personnes à risque, $m_j$ fins, dont $m_{kj}$ par l'issue $k$.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-aj}
+## Estimateur d'Aalen et Johansen
+
+$$\hat F_k(t)=\sum_{t_j\le t}\hat S(t_{j-1})\,\frac{m_{kj}}{n_j},$$
+où $\hat S$ est la courbe de Kaplan-Meier de **toutes** les issues ensemble, prise juste avant $t_j$.
+:::
+
+*À la main.* Six personnes. L'issue est entre parenthèses, + veut dire coupée : 2 (1), 3 (2), 4+, 5 (1), 7 (2), 9+.
+
+| date | à risque | $\hat S$ avant | issue | on ajoute | $\hat F_1$ | $\hat F_2$ | $\hat S$ |
+|--:|--:|--:|--:|:--|--:|--:|--:|
+| 2 | 6 | 1 | 1 | $1\times\frac16$ | 0,167 | 0 | 0,833 |
+| 3 | 5 | 0,833 | 2 | $0{,}833\times\frac15$ | 0,167 | 0,167 | 0,667 |
+| 5 | 3 | 0,667 | 1 | $0{,}667\times\frac13$ | 0,389 | 0,167 | 0,444 |
+| 7 | 2 | 0,444 | 2 | $0{,}444\times\frac12$ | 0,389 | 0,389 | 0,222 |
+
+Le total de la dernière ligne : $0{,}389+0{,}389+0{,}222=1$.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-total}
+## Le compte est toujours bon
+
+À chaque date, $\hat F_1+\cdots+\hat F_K+\hat S=1$ exactement. Sans durée coupée, $\hat F_k(t)$ est la part observée des gens finis par $k$ avant $t$.
+:::
+
+::: {.proof}
+En $t_j$, les parts augmentent en tout de $\hat S(t_{j-1})\frac{m_j}{n_j}$. Et $\hat S$ baisse de la même quantité, car $\hat S(t_j)=\hat S(t_{j-1})\big(1-\frac{m_j}{n_j}\big)$. La somme ne bouge pas, et elle vaut 1 au départ. Sans coupure, $\hat S(t_{j-1})=\frac{n_j}n$ : le terme ajouté est $\frac{m_{kj}}n$.
+:::
+
+La marge se calcule comme celle de Greenwood, avec un peu plus de termes (formule *admise*, dans l'outil).
+
+## L'erreur de Kaplan-Meier {#sec-erreur}
+
+Que calcule l'étudiante ? Elle ne garde que les fins par $k$ : $1-\hat S_k(t)$, avec $\hat S_k=\prod\big(1-\frac{m_{kj}}{n_j}\big)$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-trop}
+## Toujours trop
+
+$1-S_k(t)=\int_0^th_k(s)\,S_k(s)\,ds\ \ge\ F_k(t)$, avec $S_k=e^{-\int h_k}$. L'écart est nul seulement si aucune autre issue n'arrive avant.
+:::
+
+::: {.proof}
+L'égalité est la dérivée de $1-e^{-\int h_k}$. Et $S_k\ge S$, car $S=S_1S_2\cdots S_K$ et chaque facteur est au plus 1. On compare les deux intégrales.
+:::
+
+*À la main*, avec nos six personnes : $1-\frac56\cdot\frac23=0{,}44$ pour l'issue 1, et $1-\frac45\cdot\frac12=0{,}60$ pour l'issue 2. La somme dépasse déjà 1.
+
+$1-S_k$ répond à une autre question : « combien finiraient par $k$, si les autres issues **n'existaient pas** ? » C'est un monde imaginé. Et la réponse n'est juste que si les issues sont indépendantes. Or le théorème de Tsiatis (chapitre 2) dit que les données ne peuvent pas le vérifier.
+
+Les outils sont dans `issues.R`.
+
+```r
+# Plusieurs issues possibles (volume Donnees de duree)
+# y : dernier moment ; issue : 0 si coupe, sinon 1, 2, 3...
+# incidence : part de l'issue k, survie de l'ensemble, et marge
+incidence <- function(y, issue, k) {
+  t <- sort(unique(y[issue > 0])); n <- sapply(t, function(u) sum(y >= u))
+  m <- sapply(t, function(u) sum(y == u & issue > 0))
+  mk <- sapply(t, function(u) sum(y == u & issue == k))
+  S <- cumprod(1 - m / n); avant <- c(1, S[-length(S)])   # S juste avant chaque date
+  F <- cumsum(avant * mk / n)
+  v <- sapply(seq_along(t), function(j) { i <- 1:j; e <- F[j] - F[i]
+    sum(e^2 * m[i] / (n[i] * pmax(n[i] - m[i], 1)) + avant[i]^2 * mk[i] *
+          (n[i] - mk[i]) / n[i]^3 - 2 * e * avant[i] * mk[i] / n[i]^2) })
+  data.frame(t, n, mk, S, F, erreur = sqrt(v)) }
+# valeur en escalier a la date u
+en <- function(t, v, u, debut = 0) c(debut, v)[1 + sapply(u, function(x) sum(t <= x))]
+# fine_gray : effet de X sur la part de l'issue k ; les autres sortis restent,
+# avec un poids qui baisse comme la part des non coupes
+fine_gray <- function(y, issue, k, X) {
+  X <- as.matrix(X); b <- numeric(ncol(X)); dates <- sort(unique(y[issue == k]))
+  c0 <- sort(unique(y[issue == 0]))                       # courbe des coupures
+  G <- cumprod(1 - sapply(c0, function(u) sum(y == u & issue == 0) /
+                            sum(y > u | (y == u & issue == 0))))
+  Gav <- function(u) c(1, G)[1 + sapply(u, function(x) sum(c0 < x))]
+  gy <- Gav(y); autre <- issue > 0 & issue != k
+  for (tour in 1:25) { U <- 0 * b; I <- diag(0, length(b))
+    for (u in dates) {
+      p <- ((y >= u) + (autre & y < u) * Gav(u) / gy) * exp(c(X %*% b))
+      p <- p / sum(p)
+      e <- colSums(p * X); f <- y == u & issue == k; m <- sum(f)
+      U <- U + colSums(X[f, , drop = FALSE]) - m * e
+      I <- I + m * (crossprod(X, p * X) - tcrossprod(e)) }
+    pas <- solve(I, U); b <- b + pas; if (max(abs(pas)) < 1e-9) break }
+  e <- sqrt(diag(solve(I))); cbind(coef = b, erreur = e, rapport = exp(b),
+        bas = exp(b - 1.96 * e), haut = exp(b + 1.96 * e)) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("issues.R"); d <- read.csv("donnees/chomage.csv")
+y <- d$quinzaines; i <- d$issue; u <- c(2, 5, 10, 20, 26)
+z <- t(sapply(1:3, function(k) { a <- incidence(y, i, k); en(a$t, a$F, u) }))
+a <- incidence(y, i, 1); z <- rbind(z, en(a$t, a$S, u, 1)); z <- rbind(z, colSums(z))
+naif <- t(sapply(1:3, function(k) { a <- incidence(y, ifelse(i == k, k, 0), k)
+  1 - en(a$t, a$S, u, 1) }))
+dimnames(z) <- list(c("temps plein", "temps partiel", "autre emploi", "au chomage",
+                      "total"), semaines = 2 * u)
+dimnames(naif) <- list(rownames(z)[1:3], semaines = 2 * u)
+cat("parts, en %\n"); print(round(100 * z, 1))
+cat("\n1 - Kaplan-Meier, les autres issues comptees comme des coupures\n")
+print(round(100 * naif, 1))
+#> parts, en %
+#>                semaines
+#>                     4    10    20    40    52
+#>   temps plein    14.2  23.8  31.5  43.9  46.2
+#>   temps partiel   4.6   7.8  10.3  13.2  14.5
+#>   autre emploi    6.8  13.2  17.6  22.8  24.3
+#>   au chomage     74.4  55.1  40.5  20.1  15.1
+#>   total         100.0 100.0 100.0 100.0 100.0
+#>
+#> 1 - Kaplan-Meier, les autres issues comptees comme des coupures
+#>                semaines
+#>                    4   10   20   40   52
+#>   temps plein   14.6 26.2 37.0 58.4 63.5
+#>   temps partiel  4.8  9.3 13.7 21.6 27.1
+#>   autre emploi   7.3 15.7 23.1 35.5 40.5
+```
+
+**Le bon calcul.** À un an, 46 % ont un temps plein, 15 % un temps partiel, 24 % un autre emploi, et 15 % cherchent encore. Le total fait 100, à chaque date.
+
+**L'erreur.** Kaplan-Meier annonce 64, 27 et 41 %. Au début, l'écart est petit : peu de gens sont déjà sortis par une autre porte. Il grandit avec le temps. Pour le temps partiel, le chiffre est presque **doublé**.
+
+**Une vérification.** On fabrique des données, avec les risques $0{,}5$ et $1$ du premier exemple.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1760); n, R, t = 300, 4000, 2.0
+l1, l2 = .5, 1.0                       # deux risques constants
+T = rng.exponential(1 / (l1 + l2), (R, n))
+D = 1 + (rng.random((R, n)) > l1 / (l1 + l2))
+C = rng.uniform(.5, 4, (R, n)); y = np.minimum(T, C); d = np.where(T <= C, D, 0)
+o = np.argsort(y, 1); y, d = np.take_along_axis(y, o, 1), np.take_along_axis(d, o, 1)
+reste = n - np.arange(n); vu = y <= t
+S = np.where((d > 0) & vu, 1 - 1 / reste, 1).cumprod(1)            # toutes les issues
+avant = np.c_[np.ones(R), S[:, :-1]]
+part = (avant * ((d == 1) & vu) / reste).sum(1)
+naif = 1 - np.where((d == 1) & vu, 1 - 1 / reste, 1).prod(1)
+brut = ((d == 1) & vu).mean(1)
+vrai = l1 / (l1 + l2) * (1 - np.exp(-(l1 + l2) * t))
+print(f"vraie part de l'issue 1 a la date 2 : {vrai:.3f}")
+cas = {"incidence": part, "1 - Kaplan-Meier": naif, "comptage brut": brut}
+for nom, z in cas.items():
+    print(f"{nom:<18} moyenne {z.mean():.3f}   ecart type {z.std():.3f}")
+print(f"un monde sans l'issue 2 : {1 - np.exp(-l1 * t):.3f}")
+#> vraie part de l'issue 1 a la date 2 : 0.317
+#> incidence          moyenne 0.317   ecart type 0.029
+#> 1 - Kaplan-Meier   moyenne 0.631   ecart type 0.065
+#> comptage brut      moyenne 0.297   ecart type 0.027
+#> un monde sans l'issue 2 : 0.632
+```
+
+**L'incidence** tombe juste : $0{,}317$. **Kaplan-Meier** donne $0{,}631$, le double. Il vise en fait la dernière ligne : un monde sans l'issue 2. **Le comptage brut** est un peu trop bas, car il oublie que certaines durées ont été coupées avant la fin.
+
+## Un monde sans petite vérole {#sec-variole}
+
+Parfois, le monde imaginé est la vraie question. C'est celle de Bernoulli. Il connaît la table de Halley (chapitre 1) : combien de personnes sont encore en vie, âge après âge, toutes causes ensemble. Il suppose deux choses :
+
+- chaque année, un huitième de ceux qui n'ont jamais eu la maladie l'attrapent ($q=\frac18$) ;
+- un huitième des malades en meurent ($r=\frac18$).
+
+Quelle serait la table **sans** la maladie ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-bernoulli}
+## La formule de Bernoulli
+
+Soit $S(x)$ le nombre de vivants à l'âge $x$, et $Z(x)$ ce qu'il serait sans la maladie. Si les autres causes de mort frappent de la même façon ceux qui l'ont eue et les autres,
+$$Z(x)=\frac{S(x)}{1-r+r\,e^{-qx}}.$$
+:::
+
+::: {.proof}
+Soit $\mu(x)$ le risque des autres causes, et $N(x)$ le nombre de vivants qui n'ont jamais eu la maladie. Alors $N'=-(\mu+q)N$ et $Z'=-\mu Z$. Donc $\frac NZ=e^{-qx}$. Parmi $Z$ personnes, $Z(1-e^{-qx})$ auraient eu la maladie, et une part $1-r$ d'entre elles y survit. En tout, $S=Ze^{-qx}+(1-r)Z(1-e^{-qx})=Z\,(1-r+re^{-qx})$.
+:::
+
+*À la main.* À 10 ans, la table donne 661 vivants. $e^{-10/8}=0{,}2865$. Le diviseur est $\frac78+\frac{0{,}2865}8=0{,}911$. Sans la maladie, il y aurait $\frac{661}{0{,}911}=726$ vivants. Et $726\times0{,}2865=208$ enfants ne l'ont pas encore eue.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/halley.csv"); x <- 0:84
+S <- c(1300, d$vivants)                          # 1300 naissances
+q <- 1/8; r <- 1/8                               # attraper, puis en mourir, par an
+sain <- S / (1 - r + r * exp(-q * x))            # sans petite verole
+jamais <- sain * exp(-q * x)                     # vivants qui ne l'ont pas encore eue
+esp <- function(S) sum((S[-1] + S[-length(S)]) / 2) / S[1]
+a <- c(1, 5, 10, 20, 40)
+z <- rbind(vivants = S, sans_elle = sain, jamais_eue = jamais)
+colnames(z) <- x; print(round(z[, a + 1]))
+morts <- r * q * sum((jamais[-1] + jamais[-85]) / 2)
+cat("\nmorts de petite verole :", round(morts), "sur 1300\n")
+cat("esperance de vie :", round(esp(S), 1),
+    "ans ; sans elle :", round(esp(sain), 1), "\n")
+#>               1   5  10  20  40
+#> vivants    1000 732 661 598 445
+#> sans_elle  1015 777 726 676 508
+#> jamais_eue  896 416 208  55   3
+#>
+#> morts de petite verole : 102 sur 1300
+#> esperance de vie : 26.6 ans ; sans elle : 29.6
+```
+
+**La réponse de Bernoulli.** La petite vérole tue 102 personnes sur 1 300 : une sur treize. Sans elle, l'espérance de vie passerait de $26{,}6$ à $29{,}6$ ans. Bernoulli trouve presque la même chose : de 26 ans et 7 mois à 29 ans et 9 mois. **Trois ans de vie**, pour tout un peuple [@dietz2002].
+
+Trois ans, cela semble peu, pour une maladie si terrible. C'est l'effet des risques concurrents : un enfant sauvé de la petite vérole reste exposé à tout le reste.
+
+::: {#fig-variole}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.88\linewidth,height=56mm,xmin=0,xmax=85,ymin=0,ymax=1340,xtick={0,20,40,60,80},ytick={0,500,1000,1300},xlabel={âge},ylabel={vivants sur 1 300 naissances}]
+\addplot[name path=z,orange2,line width=1.3pt]coordinates{(0,1300)(1,1015)(2,879)(3,830)(4,799)(5,777)(6,760)(7,746)(8,738)(9,732)(10,726)(13,711)(18,687)(23,656)(28,621)(33,578)(38,528)(43,476)(48,419)(53,358)(58,299)(63,242)(68,185)(73,125)(78,66)(83,26)};
+\addplot[name path=s,bleu,line width=1.3pt]coordinates{(0,1300)(1,1000)(2,855)(3,798)(4,760)(5,732)(6,710)(7,692)(8,680)(9,670)(10,661)(13,640)(18,610)(23,579)(28,546)(33,507)(38,463)(43,417)(48,367)(53,313)(58,262)(63,212)(68,162)(73,109)(78,58)(83,23)};
+\addplot[gray,line width=1.1pt,dashed]coordinates{(0,1300)(1,896)(2,685)(3,571)(4,485)(5,416)(6,359)(7,311)(8,272)(9,238)(10,208)(13,140)(18,72)(23,37)(28,19)(33,9)(38,5)(43,2)(48,1)(53,0)(58,0)(63,0)(68,0)(73,0)(78,0)(83,0)};
+\addplot[peche]fill between[of=z and s];
+\node[font=\sffamily\footnotesize,anchor=south west]at(axis cs:26,650){sans la maladie};\node[font=\sffamily\footnotesize,anchor=north east]at(axis cs:34,470){la table de Halley};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:17,190){ne l'ont jamais eue};
+\end{axis}\end{tikzpicture}
+```
+
+Le calcul de 1760. Entre les deux courbes, les vies que la petite vérole a prises.
+:::
+
+Bernoulli **suppose** que la maladie ne choisit pas les plus faibles. Il ne peut pas le vérifier. C'est encore Tsiatis, deux siècles plus tôt.
+
+## Le risque ou la part ? {#sec-deuxquestions}
+
+On ajoute maintenant des variables. Il y a deux modèles, pour deux questions.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-separer}
+## Une issue à la fois
+
+Si la coupure est innocente, la vraisemblance est un produit, avec un morceau par issue :
+$$L=\prod_{k=1}^K\ \prod_ih_k(y_i)^{\mathbf 1(d_i=k)}\,e^{-H_k(y_i)}.$$
+Pour estimer le risque de $k$, on peut donc utiliser tous les outils des chapitres 3 à 5, en traitant les autres issues comme des coupures.
+:::
+
+::: {.proof}
+Une fin par $k$ en $y$ apporte $h_k(y)S(y)$. Une coupure apporte $S(y)$. Et $S(y)=e^{-H_1(y)-\cdots-H_K(y)}$. On regroupe par issue. Aucune indépendance n'est demandée.
+:::
+
+C'est **le risque** que l'on estime ainsi, et lui seul. L'étudiante avait un bon $\hat H_k$. Son erreur était de le transformer en part, sans les autres issues.
+
+Pour modéliser **la part** directement, Fine et Gray définissent un autre risque.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-finegray}
+## Le risque de la part
+
+$$\lambda_k(t)=\frac{F_k'(t)}{1-F_k(t)},\qquad\text{donc}\qquad F_k(t)=1-e^{-\int_0^t\lambda_k}.$$
+Le modèle de Fine et Gray est $\lambda_k(t\mid x)=\lambda_{k0}(t)\,e^{x'\gamma}$.
+:::
+
+En bas, on a $1-F_k$ : les gens encore là, **et** ceux qui sont déjà finis par une autre issue. Ils restent « à risque » pour toujours, comme des fantômes. C'est étrange, mais utile : si $\gamma_1>0$, alors la part $F_k$ est plus grande à **toutes** les dates. Le coefficient se lit sur la part.
+
+| Question | Modèle | Exemple |
+|:--|:--|:--|
+| *Pourquoi ?* Comment la variable agit-elle sur ceux qui sont encore là ? | Cox, une issue à la fois | l'allocation change-t-elle la recherche ? |
+| *Combien ?* Quelle part finira ainsi ? | Fine et Gray, ou les parts | combien d'emplois à temps plein prévoir ? |
+
+: {tbl-colwidths="[42,26,32]"}
+
+Les deux réponses peuvent être différentes. Aucune n'est fausse [@lau2009].
+
+::: {.attention titre="couper n'est pas finir"}
+**1.** Une autre issue n'est pas une coupure. **2.** $1-\hat S_k$ n'est pas une part. **3.** Vérifiez que les parts et la survie font 100 %. **4.** Un médicament peut faire baisser les morts par cancer parce qu'il tue autrement : regardez **toutes** les issues. **5.** Le rapport de Fine et Gray se lit sur la part. Il ne dit pas que la variable agit sur l'issue. **6.** Les deux modèles ne peuvent pas être exacts en même temps, sauf cas rares. **7.** « Si l'autre cause n'existait pas » demande une hypothèse que rien ne vérifie.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.application titre="plusieurs portes de sortie"}
+**En intelligence artificielle.** Un service en ligne veut prévoir les départs. Mais un client peut partir, passer à l'offre supérieure, ou changer de compte. Un modèle qui ignore les autres portes annonce trop de départs. Des réseaux de neurones donnent maintenant une part par issue et par date, avec un total de 100 %.
+
+**En économétrie.** Un crédit finit par un défaut, ou par un remboursement anticipé. Quand les taux baissent, beaucoup remboursent d'avance : la part des défauts baisse, sans que les emprunteurs soient devenus plus solides.
+
+**En Algérie.** Un diplômé au chômage peut trouver un emploi public, un emploi privé, créer une activité, ou cesser de chercher. Compter chaque issue à part, avec Kaplan-Meier, promettrait plus d'emplois qu'il n'y a de diplômés. Et une hausse des recrutements publics ferait baisser la part du privé, sans que le privé recrute moins.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| On cherche | Outil | Attention |
+|:--|:--|:--|
+| le risque d'une issue | fins par $k$, sur les présents | les autres issues sont des coupures |
+| la part d'une issue | $\sum\hat S(t_{j-1})\frac{m_{kj}}{n_j}$ | $\hat S$ de toutes les issues |
+| un contrôle | parts + survie = 1 | à chaque date |
+| un monde sans $k'$ | $1-\hat S_k$, ou Bernoulli | indépendance supposée |
+| l'effet sur le risque | Cox, par issue | répond à « pourquoi » |
+| l'effet sur la part | Fine et Gray | répond à « combien » |
+
+: {tbl-colwidths="[28,38,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="une porte ferme les autres"}
+**1.** Des issues concurrentes : la première qui arrive empêche les autres. **2.** Chaque issue a un risque, et une part. **3.** La part dépend de toutes les issues, car il faut être encore là. **4.** Aalen et Johansen comptent juste : le total fait 100 %. **5.** Kaplan-Meier, une issue à la fois, donne toujours trop. **6.** Imaginer un monde sans une issue demande l'indépendance. **7.** Pour comprendre, le risque. Pour prévoir, la part.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-quatre6}
+## Quatre dossiers
+
+Quatre crédits. En mois : 1 (défaut), 3 (remboursé), 4 (défaut), 6+.
+
+1. Calculer la part des défauts et celle des remboursés à 4 mois.
+2. Vérifier le total.
+3. Que donnerait $1-\hat S_k$ pour le défaut ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Défauts : $\frac14+0{,}5\times\frac12=0{,}50$. Remboursés : $0{,}75\times\frac13=0{,}25$.
+2. $\hat S=0{,}25$ : le total est 1.
+3. $1-\frac34\times\frac12=0{,}625$.
+
+Ici rien n'est coupé avant 4 mois : la part est simplement 2 sur 4.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-constants6}
+## Risques constants
+
+Deux risques constants par an : $\lambda_1=0{,}1$ et $\lambda_2=0{,}3$.
+
+1. Quelle est la part finale de l'issue 1 ?
+2. Calculer $F_1(5)=\frac{\lambda_1}{\lambda_1+\lambda_2}\big(1-e^{-(\lambda_1+\lambda_2)5}\big)$.
+3. Et $1-S_1(5)$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}1}{0{,}4}=0{,}25$.
+2. $0{,}25\times(1-e^{-2})=0{,}216$.
+3. $1-e^{-0{,}5}=0{,}393$.
+
+Presque le double. Plus l'autre issue est rapide, plus l'erreur est grande.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-vingt6}
+## Bernoulli à vingt ans
+
+La table de Halley donne 598 vivants à 20 ans.
+
+1. Calculer le nombre de vivants sans la petite vérole.
+2. Combien n'ont jamais eu la maladie ?
+3. Combien l'ont eue et y ont survécu ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^{-2{,}5}=0{,}0821$ ; $\frac{598}{0{,}875+0{,}0103}=676$.
+2. $676\times0{,}0821=55$.
+3. $598-55=543$.
+
+À vingt ans, neuf personnes sur dix avaient eu la maladie.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-double6}
+## Une porte s'ouvre
+
+Deux risques constants égaux à 1. Une variable double le risque de l'issue 2 et ne touche pas l'issue 1.
+
+1. Calculer la part finale de l'issue 1, sans puis avec la variable.
+2. Que donne Cox pour l'issue 1 ?
+3. Quel sera le signe du coefficient de Fine et Gray pour l'issue 1 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac12$, puis $\frac13$.
+2. Un rapport de 1 : aucun effet.
+3. Négatif : la part baisse.
+
+Les deux modèles ont raison. Ils ne répondent pas à la même question.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ecart6}
+## Un an après
+
+À 52 semaines, la part du temps plein est de $48{,}6$ % sans allocation (erreur type $1{,}7$) et de $44{,}2$ % avec (erreur type $2{,}0$).
+
+1. Calculer l'erreur type de l'écart.
+2. L'écart est-il clair ?
+3. À 4 semaines, on a 25,7 % et 4,9 %. Que se passe-t-il entre les deux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{1{,}7^2+2{,}0^2}=2{,}6$.
+2. Non : $\frac{4{,}4}{2{,}6}=1{,}7$.
+3. Ceux qui touchent l'allocation commencent plus lentement, puis rattrapent presque tout.
+
+Une seule date ne raconte pas l'histoire.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tabac6}
+## Le tabac protège ?
+
+Une étude suit des personnes de 60 ans. La part de celles qui auront un jour la maladie d'Alzheimer est plus petite chez les fumeurs.
+
+1. Quelle autre issue faut-il regarder ?
+2. Le tabac protège-t-il ?
+3. Que faut-il comparer pour le savoir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le décès avant la maladie.
+2. On ne peut pas le dire : les fumeurs meurent plus tôt.
+3. Le risque de la maladie, parmi les vivants du même âge.
+
+La part mélange l'effet sur la maladie et l'effet sur la vie.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pub6}
+## Une promesse
+
+Une agence annonce : « 63 % de nos inscrits trouvent un temps plein en un an ». Elle a compté les autres emplois comme des dossiers coupés.
+
+1. Que mesure ce chiffre ?
+2. Quelle est la bonne valeur, avec les données du chapitre ?
+3. Comment l'agence pourrait-elle être honnête ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un monde sans les autres emplois, avec des issues indépendantes.
+2. 46 %.
+3. Donner les quatre parts, avec un total de 100 %.
+
+Avant de croire un pourcentage, demandez où sont passés les autres.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-essai6}
+## Moins de cancers
+
+Un essai montre un rapport de Fine et Gray de $0{,}7$ pour le décès par cancer. Le rapport de Cox pour ce même décès est de $1{,}0$.
+
+1. Le médicament agit-il sur le cancer ?
+2. D'où peut venir la baisse de la part ?
+3. Quel tableau faut-il demander ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Rien ne le montre : parmi les vivants, le risque est le même.
+2. D'un plus grand nombre de décès par une autre cause.
+3. Les parts et les risques de **toutes** les causes de décès.
+
+Une bonne nouvelle sur une issue peut cacher une mauvaise nouvelle sur une autre.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-memepart6] | Factoriser | Quand l'issue ignore la date |
+| [-@exr-perdu6] | Aires | Le temps perdu, issue par issue |
+| [-@exr-souspart6] | Calcul | Le lien entre les deux risques |
+| [-@exr-loterie6] | Conditionner | Une loterie entre les issues |
+| [-@exr-inoculer6] | Décider | Le prix de l'inoculation |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-memepart6}
+## L'issue ignore la date
+
+On suppose que $\frac{h_k(t)}{h(t)}=\pi_k$ ne dépend pas de $t$.
+
+1. Montrer que $F_k(t)=\pi_k\,(1-S(t))$.
+2. En déduire que $T$ et $D$ sont indépendantes.
+3. Donner un exemple où c'est faux.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\int_0^t\pi_khS=\pi_k(1-S(t))$.
+2. $P(T\le t,D=k)=P(D=k)\,P(T\le t)$, car $\pi_k=F_k(\infty)$.
+3. Au chômage, le temps partiel peut devenir plus fréquent quand on attend depuis longtemps.
+
+Alors, savoir quand cela finit ne dit rien sur la façon dont cela finit.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-perdu6}
+## Le temps perdu
+
+On regarde jusqu'à une date $\tau$.
+
+1. Montrer que $\tau-\int_0^\tau S=\sum_k\int_0^\tau F_k$.
+2. Comment lire $\int_0^\tau F_k$ ?
+3. Pourquoi est-ce commode pour un rapport ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-S=\sum_kF_k$, et l'on intègre.
+2. Le temps moyen passé, avant $\tau$, après être sorti par l'issue $k$ : pour des causes de décès, les années perdues par cette cause.
+3. Ces durées s'additionnent : on peut les partager entre les causes.
+
+On peut dire : « avant 75 ans, le cancer prend 1,2 an, les accidents 0,8 an ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-souspart6}
+## Les deux risques
+
+1. Montrer que $\lambda_k(t)=h_k(t)\,\frac{S(t)}{1-F_k(t)}$.
+2. Lequel des deux est le plus grand ?
+3. Quand sont-ils égaux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $F_k'=h_kS$, et l'on divise par $1-F_k$.
+2. $h_k$, car $S\le1-F_k$.
+3. Au début, ou quand il n'y a qu'une issue.
+
+Le facteur est la part des « encore là » parmi ceux qui ne sont pas finis par $k$ : le reste, ce sont les fantômes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-loterie6}
+## Une loterie entre les issues
+
+Quelqu'un finit en $t$. Les risques suivent chacun un modèle de Cox, $h_{k0}(t)e^{x'\beta_k}$.
+
+1. Quelle est la probabilité que ce soit par l'issue $k$ ?
+2. Avec deux issues, écrire la cote de l'issue 1.
+3. Quel modèle reconnaît-on, à date fixée ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{h_{k0}(t)e^{x'\beta_k}}{\sum_lh_{l0}(t)e^{x'\beta_l}}$.
+2. $\frac{h_{10}(t)}{h_{20}(t)}\,e^{x'(\beta_1-\beta_2)}$.
+3. Une régression logistique, de coefficient $\beta_1-\beta_2$.
+
+Le chapitre 5 demandait « qui ? ». Ici, on demande « comment ? ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-inoculer6}
+## Faut-il inoculer ?
+
+Inoculer protège pour toujours, mais tue une petite part $p$ des enfants. L'espérance de vie est de $26{,}6$ ans avec la maladie, et de $29{,}6$ ans sans elle.
+
+1. Pour quelle valeur de $p$ les deux choix se valent-ils, selon l'espérance de vie ?
+2. À l'époque, on parlait d'un mort sur 200. Que conseille le calcul ?
+3. D'Alembert n'était pas convaincu. Que pouvait-il objecter ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $29{,}6\,(1-p)=26{,}6$, donc $p=0{,}10$.
+2. D'inoculer : $0{,}005$ est vingt fois plus petit.
+3. Le danger est **demain**, le gain est lointain et moyen. Une mère ne raisonne pas comme un roi.
+
+L'espérance résume une loi par un nombre. Elle ne dit pas quel risque chacun accepte.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le risque total est la somme des risques de chaque issue.
+2. La part de l'issue 1 ne dépend que du risque de l'issue 1.
+3. $1-\hat S_k$ est toujours au moins aussi grand que $\hat F_k$.
+4. À chaque date, les parts et la survie font 1.
+5. Pour estimer le risque de $k$, on peut traiter les autres issues comme des coupures.
+6. Les données permettent de vérifier que les issues sont indépendantes.
+7. Un coefficient positif de Fine et Gray veut dire que la part est plus grande.
+8. Si Cox donne un rapport de 1 pour une issue, sa part ne change pas.
+
+**Corrigé.** 1. Vrai. 2. Faux : il faut être encore là. 3. Vrai. 4. Vrai. 5. Vrai. 6. Faux : Tsiatis. 7. Vrai. 8. Faux : une autre issue peut avoir changé.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Cinq personnes : 1 (A), 2 (B), 2 (A), 4+, 5 (B). Calculer les parts de A et de B après la date 5. (8 points)
+2. Démontrer que les parts et la survie estimées font toujours 1. (6 points)
+3. Expliquer la différence entre « pourquoi » et « combien ». Quel modèle pour chaque question ? (6 points)
+
+**Corrigé.** 1. Date 1 : A $=0{,}2$, $\hat S=0{,}8$. Date 2 : quatre à risque, on ajoute $0{,}2$ à A et à B, $\hat S=0{,}4$. Date 5 : une à risque, on ajoute $0{,}4$ à B. A $=0{,}4$, B $=0{,}6$, $\hat S=0$. 2. [Proposition @prp-total]. 3. Cox par issue ; Fine et Gray.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Montrer que $F_k(t)=\int_0^th_kS$, puis que $1-S_k(t)\ge F_k(t)$. Interpréter $1-S_k$.
+
+**Exercice 2 (7 points).** Des crédits ont deux risques constants par an : défaut $0{,}04$, remboursement anticipé $0{,}16$.
+
+1. Calculer la part des défauts à 5 ans, et à la longue. (3 points)
+2. Les taux baissent : le remboursement anticipé passe à $0{,}36$. Refaire le calcul. (2 points)
+3. Le directeur se félicite : « nos clients sont plus solides ». Répondre. (2 points)
+
+**Exercice 3 (6 points).** Refaire la preuve de la formule de Bernoulli. Quelle hypothèse ne peut-on pas vérifier ?
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-parts] et [proposition @prp-trop]. $1-S_k$ est la part dans un monde sans les autres issues, si elles sont indépendantes.
+
+*Exercice 2.* 1. $0{,}2\,(1-e^{-1})=12{,}6$ % ; 20 %. 2. $0{,}1\,(1-e^{-2})=8{,}6$ % ; 10 %. 3. Le risque de défaut n'a pas changé, il est toujours de $0{,}04$. Des clients partent avant d'avoir le temps de faire défaut.
+
+*Exercice 3.* [Théorème @thm-bernoulli]. Que les autres causes frappent de la même façon ceux qui ont eu la maladie et les autres.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : l'allocation freine-t-elle le retour à l'emploi ? {.unnumbered}
+
+On reprend les 3 343 chômeurs [@mccall1996]. Certains touchent une allocation, d'autres non. On connaît aussi l'âge, le salaire de l'emploi perdu (en logarithme) et l'ancienneté. Les durées sont en quinzaines. Pour 102 personnes, l'issue n'est pas notée : on les traite comme coupées.
+
+1. Comparer les parts du temps plein, avec et sans allocation, à 4 et à 52 semaines.
+2. Lire le rapport de l'allocation sur le **risque**, pour le temps plein. Que veut-il dire ?
+3. Lire le rapport sur la **part**. Pourquoi est-il plus proche de 1 ?
+4. Le salaire perdu : comparer ses effets sur le temps plein et sur le temps partiel.
+5. Le rapport de l'allocation reste-t-il le même dans le temps ? Que valent alors les deux premiers modèles ?
+6. Peut-on dire que l'allocation **cause** ce retard ?
+7. Un ministre veut la supprimer pour créer de l'emploi. Que lui répondre ?
+
+**Corrigé.**
+
+1. À 4 semaines : 26 % sans allocation, 5 % avec. À 52 semaines : 49 % et 44 %. L'écart passe de 21 points à moins de 5, et n'est plus clair.
+2. $0{,}36$ : à chaque instant, en moyenne, parmi ceux qui cherchent encore, le risque de trouver un temps plein est presque trois fois plus petit avec l'allocation.
+3. $0{,}51$. L'allocation freine **aussi** les autres sorties. Ceux qui la touchent restent plus longtemps au chômage : ils ont donc plus de temps pour trouver un temps plein. Une partie du retard est rattrapée.
+4. Un salaire plus élevé augmente le risque de trouver un temps plein ($1{,}6$), et diminue celui du temps partiel ($0{,}7$). Sur la part du temps partiel, l'effet est encore plus fort ($0{,}64$) : ces personnes sont déjà sorties par l'autre porte.
+5. Non. $0{,}13$ à deux semaines, $0{,}51$ à dix, au-dessus de 1 à quarante. Un seul rapport résume mal cette histoire. Les courbes la racontent mieux. Et les marges affichées pour la part sont approchées.
+6. Non. On ne touche pas l'allocation au hasard. Celui qui retrouve un emploi en une semaine ne la demande même pas : le groupe « sans allocation » contient des gens déjà presque réembauchés. Une partie du grand écart des premières semaines vient de là. C'est proche du temps immortel du chapitre 5.
+7. Que les données ne mesurent pas l'effet d'une suppression. Qu'à un an, l'écart est petit et incertain. Et qu'il manque une question : la **qualité** des emplois trouvés.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+source("issues.R"); source("cox.R"); d <- read.csv("donnees/chomage.csv")
+y <- d$quinzaines; i <- d$issue; a <- d$allocation; u <- c(2, 5, 13, 26)
+nom <- c("temps plein", "temps partiel")
+cat("parts en % a 4, 10, 26, 52 semaines (marge a 52)\n")
+for (k in 1:2) for (g in 0:1) { f <- incidence(y[a == g], i[a == g], k)
+  cat(sprintf("%-14s %-11s", nom[k], c("sans alloc.", "avec alloc.")[g + 1]),
+      sprintf("%5.1f", 100 * en(f$t, f$F, u)),
+      sprintf("  (+/- %.1f)", 196 * en(f$t, f$erreur, 26)), "\n") }
+X <- cbind(allocation = a, age_10ans = d$age / 10, salaire = d$salaire,
+           anciennete_10ans = d$anciennete / 10)
+for (k in 1:2) { cat("\n", nom[k], ": rapport sur le risque, puis sur la part\n")
+  m <- cox(y, 1 * (i == k), X)$tableau[, 3:5]; p <- fine_gray(y, i, k, X)[, 3:5]
+  print(round(cbind(m, p), 2)) }
+g <- cox(y, 1 * (i == 1), X, xt = function(X, u) cbind(X, X[, 1] * log(u)))
+cat("\ntemps plein, rapport de l'allocation a 2, 10, 40 semaines :",
+    round(exp(g$b[1] + g$b[5] * log(c(1, 5, 20))), 2), "\n")
+#> parts en % a 4, 10, 26, 52 semaines (marge a 52)
+#> temps plein    sans alloc.  25.7  35.0  42.5  48.6   (+/- 3.4)
+#> temps plein    avec alloc.   4.9  15.0  29.9  44.2   (+/- 3.9)
+#> temps partiel  sans alloc.   7.8  12.0  15.1  17.1   (+/- 2.5)
+#> temps partiel  avec alloc.   2.1   4.7   8.7  12.5   (+/- 2.4)
+#>
+#>  temps plein : rapport sur le risque, puis sur la part
+#>                  rapport  bas haut rapport  bas haut
+#> allocation          0.36 0.32 0.41    0.51 0.45 0.58
+#> age_10ans           0.89 0.83 0.95    0.92 0.87 0.99
+#> salaire             1.61 1.43 1.80    1.58 1.41 1.78
+#> anciennete_10ans    1.05 0.93 1.17    1.08 0.97 1.21
+#>
+#>  temps partiel : rapport sur le risque, puis sur la part
+#>                  rapport  bas haut rapport  bas haut
+#> allocation          0.36 0.28 0.45    0.56 0.45 0.70
+#> age_10ans           1.01 0.90 1.13    1.05 0.94 1.17
+#> salaire             0.73 0.59 0.90    0.64 0.52 0.78
+#> anciennete_10ans    1.06 0.86 1.31    1.06 0.86 1.31
+#>
+#> temps plein, rapport de l'allocation a 2, 10, 40 semaines : 0.13 0.51 1.7
+```
