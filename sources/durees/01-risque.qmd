@@ -1,0 +1,810 @@
+# Durées et fonction de risque {#sec-risque}
+
+Une grève commence. En moyenne, dans ce secteur, une grève dure **43 jours**. Trente jours ont passé. Combien de temps reste-t-il ?
+
+La réponse semble facile : $43-30=13$ jours. Elle est fausse. Sur 62 grèves réelles, celles qui avaient déjà tenu trente jours ont duré encore, en moyenne, **49 jours**. Plus que la durée moyenne d'une grève neuve !
+
+Rien de magique. Au trentième jour, les grèves courtes sont déjà finies. Celles qui restent ne sont plus « des grèves en général ». La durée moyenne répond à une question que l'on ne se pose plus.
+
+La bonne question est : **et maintenant ?** Parmi celles qui durent encore, quelle part va s'arrêter demain ? C'est le **risque**.
+
+::: {#fig-halley}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.92\linewidth,height=60mm,xmin=0,xmax=84,ymin=0,ymax=185,xtick={1,10,20,40,60,80},ytick={0,50,100,150},xlabel={âge},ylabel={décès dans l'année, pour 1000}]
+\addplot[orange2,line width=1.3pt]coordinates{(1,145.0)(2,66.7)(3,47.6)(4,36.8)(5,30.1)(6,25.4)(7,17.3)(8,14.7)(9,13.4)(10,12.1)(11,10.7)(12,9.3)(13,9.4)(15,9.6)(18,9.8)(21,10.1)(24,10.5)(27,12.7)(30,15.1)(33,15.8)(36,18.7)(39,19.8)(42,23.4)(45,25.2)(48,27.2)(51,32.8)(54,33.1)(57,36.8)(60,41.3)(63,47.2)(66,54.9)(69,65.8)(71,84.0)(73,100.9)(75,113.6)(77,147.1)(79,163.3)(81,176.5)(82,178.6)};
+\end{axis}\end{tikzpicture}
+```
+
+Le risque de mourir dans l'année, à chaque âge, d'après la table de Halley (Breslau, 1693). Il est énorme au début, minimal vers douze ans, puis il remonte.
+:::
+
+La vie moyenne ne dit rien de cette courbe. Le risque la raconte tout entière. Ce chapitre apprend à passer de l'un à l'autre, et à lire un risque sans se tromper.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Survivre}\\la part qui dure encore};
+\node[b](s) at (0,0){\textbf{Le risque}\\s'arrêter maintenant};
+\node[b](r) at (5,0){\textbf{Des formes}\\avec ou sans mémoire};
+\node[b](m) at (5,-2.2){\textbf{Compter}\\62 grèves};
+\node[b](p) at (0,-2.2){\textbf{Un piège}\\interroger un jour donné};
+\node[b](t) at (-5,-2.2){\textbf{Le prix d'une vie}\\la rente de Halley};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la part des survivants au prix d'une rente.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.reperes titre="de la mort au chômage"}
+**1662.** À Londres, John Graunt étudie les listes de décès de la ville. Il en tire la première table de survie [@graunt1662].
+
+**1693.** Edmond Halley, l'astronome, construit une table à partir des registres de Breslau. Il en déduit le juste prix d'une rente [@halley1693].
+
+**1825.** Benjamin Gompertz remarque que le risque de mourir grandit d'un même pourcentage chaque année [@gompertz1825].
+
+**1951.** Waloddi Weibull propose une loi simple, pour l'acier comme pour les hommes [@weibull1951].
+
+**1963.** Frank Proschan explique un mystère : des machines qui semblent rajeunir en vieillissant [@proschan1963].
+
+**1979.** Tony Lancaster applique ces outils à la durée du chômage [@lancaster1979].
+
+**1985.** John Kennan étudie la durée des grèves américaines [@kennan1985]. Ce sont les données de ce chapitre.
+:::
+
+```{=latex}
+\begin{portrait}{le mercier qui comptait les morts}{JG}{\textbf{John Graunt}\\1620--1674\\[3pt]Londres}\tcblower
+```
+
+Il est mercier, comme son père. Chaque semaine, Londres imprime la liste de ses morts. Les gens la lisent pour savoir si la peste revient. Graunt, lui, garde les listes, et il **compte**.
+
+En 1662, il publie un petit livre. Il y montre qu'il naît un peu plus de garçons que de filles, et que plus d'un tiers des morts sont des enfants. Deux semaines plus tard, la Royal Society élit ce commerçant [@strickgraunt].
+
+En 1666, le grand incendie détruit sa maison et son commerce. Il devient catholique, perd ses charges, et finit ruiné. Son ami William Petty l'aide jusqu'au bout.
+
+**Dans ce chapitre.** Son idée : partir de cent personnes, et regarder combien sont encore là, âge après âge.
+
+```{=latex}
+\end{portrait}
+```
+
+## Survivre {#sec-survivre}
+
+Une **durée** $T$ est un nombre positif, au hasard. On la suppose d'abord continue, de densité $f$.
+
+::: {#def-survie}
+## Survie et risque
+
+La **survie** est la part qui dure encore : $S(t)=P(T>t)$.
+
+Le **risque** en $t$ est la vitesse à laquelle les survivants s'arrêtent :
+$$h(t)=\lim_{\delta\to0}\frac{P(t<T\le t+\delta\mid T>t)}\delta=\frac{f(t)}{S(t)}.$$
+Le **risque cumulé** est $H(t)=\int_0^th(u)\,du$.
+:::
+
+Le risque n'est **pas** une probabilité. C'est une vitesse : « 0,025 par jour ». Pour un petit temps $\delta$, la probabilité de s'arrêter est à peu près $h(t)\,\delta$. Par an, un risque peut très bien dépasser 1.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-risque}
+## Le risque dit tout
+
+$$S(t)=e^{-H(t)},\qquad f(t)=h(t)\,e^{-H(t)},\qquad E[T]=\int_0^\infty S(t)\,dt.$$
+Connaître le risque, c'est connaître la loi entière.
+:::
+
+::: {.proof}
+La dérivée de $\ln S$ est $-\frac{f}{S}=-h$. Comme $S(0)=1$, on a $\ln S(t)=-H(t)$. La deuxième formule suit de $f=hS$. Pour la troisième, $T=\int_0^\infty1\{T>t\}\,dt$. On prend l'espérance, et l'on échange avec l'intégrale : tout est positif.
+:::
+
+**En temps discret.** Si l'on observe mois par mois, le risque $h_j$ est une vraie probabilité : celle de sortir au mois $j$, sachant que l'on est encore là. Pour survivre, il faut passer chaque mois :
+$$S(j)=(1-h_1)(1-h_2)\cdots(1-h_j).$$
+
+*À la main.* Un chômeur sort avec une probabilité de $0{,}3$ le premier mois, $0{,}2$ le deuxième, $0{,}1$ le troisième. Il est encore là après un mois avec la probabilité $0{,}7$ ; après deux, $0{,}7\times0{,}8=0{,}56$ ; après trois, $0{,}56\times0{,}9=0{,}50$.
+
+## Avec ou sans mémoire {#sec-memoire}
+
+La forme du risque raconte une histoire.
+
+- **Constant.** Le passé ne compte pas.
+- **Croissant.** On s'use : une machine, un homme après trente ans.
+- **Décroissant.** Plus cela dure, plus cela va durer : souvent le chômage, ou les jeunes entreprises.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-memoire}
+## Sans mémoire
+
+Trois phrases sont équivalentes :
+
+1. le risque est constant, égal à $\lambda$ ;
+2. $T$ suit la loi exponentielle, $S(t)=e^{-\lambda t}$ ;
+3. pour tous $s,t\ge0$, $\ P(T>s+t\mid T>s)=P(T>t)$.
+
+La durée moyenne restante est alors toujours $\frac1\lambda$.
+:::
+
+::: {.proof}
+La phrase 1 donne la 2 par le théorème. La 2 donne la 3 : $\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}$. Pour finir, la 3 s'écrit $S(s+t)=S(s)S(t)$. On dérive en $s=0$ : $S'(t)=-f(0)S(t)$. Le risque est donc constant. La durée restante a, par la phrase 3, la même loi que $T$.
+:::
+
+Deux autres formes servent souvent. **Weibull** : $H(t)=\big(\frac tb\big)^a$, donc $h(t)=\frac ab\big(\frac tb\big)^{a-1}$ ; le risque croît si $a>1$, décroît si $a<1$. **Gompertz** : $h(t)=\alpha e^{\beta t}$ ; le risque est multiplié par $e^\beta$ chaque année.
+
+**La durée restante.** On note $\rho(s)=E[T-s\mid T>s]$. Le théorème, appliqué aux survivants, donne
+$$\rho(s)=\frac1{S(s)}\int_s^\infty S(t)\,dt.$$
+Si le risque décroît, $\rho$ grandit : plus on a attendu, plus il reste à attendre.
+
+## Compter le risque {#sec-compter}
+
+On a des durées complètes. On coupe le temps en intervalles. Dans chacun, on **suppose** le risque constant. On l'estime par
+$$\hat h=\frac{\text{nombre de fins dans l'intervalle}}{\text{temps total passé dans l'intervalle, par tous}}=\frac dE.$$
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-taux}
+## Fins divisées par temps
+
+Si le risque est constant dans l'intervalle, $\hat h=\frac dE$ est l'estimateur du maximum de vraisemblance. Pour $d$ grand, $\ln\hat h$ a pour erreur type environ $\frac1{\sqrt d}$.
+:::
+
+::: {.proof}
+Une durée qui finit après un temps $x$ dans l'intervalle contribue $he^{-hx}$. Une durée qui le traverse en entier, sur une longueur $c$, contribue $e^{-hc}$. Le produit de tout est $h^d\,e^{-hE}$. Son logarithme $d\ln h-hE$ est maximal en $h=\frac dE$. En posant $\ell=\ln h$, il s'écrit $d\ell-e^\ell E$, de dérivée seconde $-hE=-d$ au maximum : la variance est $\frac1d$ (*Théorie asymptotique*, chapitre 2).
+:::
+
+Seul le nombre de **fins** compte pour la précision, pas le nombre de gens. Avec 12 fins, la marge va de $\hat h$ divisé par $1{,}76$ à $\hat h$ multiplié par $1{,}76$.
+
+*À la main.* Cinq durées : 2, 3, 3, 8 et 14 jours.
+
+- La survie : $S(2)=0{,}8$, $S(3)=0{,}4$, $S(8)=0{,}2$, $S(14)=0$. Moyenne : 6 jours.
+- De 0 à 5 jours : 3 fins. Temps passé : $2+3+3+5+5=18$ jours. $\hat h=\frac3{18}=0{,}167$.
+- De 5 à 15 jours : 2 fins. Temps passé : $3+9=12$. $\hat h=\frac2{12}=0{,}167$.
+
+Le risque est le même. Ces cinq durées ressemblent à des durées sans mémoire. Et la durée restante après 5 jours est $\frac{3+9}2=6$ : la même que la moyenne.
+
+L'outil est dans `risque.R`.
+
+```r
+# Le risque, intervalle par intervalle (volume Donnees de duree)
+# t : durees completes ; bornes : debut du premier intervalle, puis chaque fin
+risque <- function(t, bornes) {
+  k <- length(bornes) - 1; a <- bornes[1:k]; b <- bornes[-1]
+  presents <- sapply(a, function(s) sum(t > s))
+  fins <- presents - sapply(b, function(s) sum(t > s))
+  temps <- sapply(1:k, function(i) sum(pmin(t, b[i]) - pmin(t, a[i])))
+  r <- fins / temps; m <- exp(1.96 / sqrt(fins))
+  data.frame(de = a, a = b, presents, fins, temps, risque = r,
+             bas = r / m, haut = r * m) }
+# reste : duree moyenne restante, pour ceux qui ont deja tenu s
+reste <- function(t, s) sapply(s, function(u) mean(t[t > u] - u))
+```
+
+```{=latex}
+\medskip
+```
+
+Voici les 62 grèves [@kennan1985].
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```r
+source("risque.R"); set.seed(1985)
+t <- read.csv("donnees/greves.csv")$jours; n <- length(t)
+cat(n, "greves : moyenne", round(mean(t), 1), " mediane", median(t),
+    " ecart type", round(sd(t), 1), "\n")
+s <- c(0, 7, 14, 30, 60); cat("deja tenu (jours)  :", format(s, width = 5), "\n")
+r <- sapply(s, function(u) sum(t > u))
+cat("encore en cours    :", format(r, width = 5), "\n")
+cat("reste, en moyenne  :", format(round(reste(t, s), 1), width = 5), "\n\n")
+print(round(risque(t, c(0, 7, 14, 28, 56, 112, 224)), 3), row.names = FALSE)
+D <- function(t) { u <- sort(1 - exp(-t / mean(t))); i <- seq_along(u)
+  max(i / length(u) - u, u - (i - 1) / length(u)) }
+d <- D(t); b <- replicate(5000, D(rexp(n, 1 / mean(t))))
+cat("\nloi sans memoire : plus grand ecart", round(d, 3),
+    "  p", round(mean(b >= d), 2), "\n")
+#> 62 greves : moyenne 42.7  mediane 27  ecart type 45.8
+#> deja tenu (jours)  :     0     7    14    30    60
+#> encore en cours    :    62    50    41    28    14
+#> reste, en moyenne  :  42.7  45.2  47.2  48.9  55.7
+#>
+#>   de   a presents fins temps risque   bas  haut
+#>    0   7       62   12   388  0.031 0.018 0.054
+#>    7  14       50    9   322  0.028 0.015 0.054
+#>   14  28       41   12   509  0.024 0.013 0.042
+#>   28  56       29   15   591  0.025 0.015 0.042
+#>   56 112       14    7   619  0.011 0.005 0.024
+#>  112 224        7    7   217  0.032 0.015 0.068
+#>
+#> loi sans memoire : plus grand ecart 0.077   p 0.68
+```
+
+**La durée restante.** Elle est de $42{,}7$ jours au départ, de $48{,}9$ après un mois, de $55{,}7$ après deux mois. Attendre ne rapproche pas de la fin.
+
+**Le risque.** Il est d'environ $0{,}03$ par jour au début : 3 grèves sur cent s'arrêtent chaque jour. Il baisse un peu, puis semble remonter. Mais regardez les marges : de $0{,}005$ à $0{,}024$, puis de $0{,}015$ à $0{,}068$, avec sept fins chaque fois. On ne peut pas conclure à une remontée.
+
+**Sans mémoire ?** L'écart type, $45{,}8$, est proche de la moyenne, $42{,}7$ : c'est la signature d'une loi exponentielle. Le plus grand écart entre les deux courbes est de 8 points. En tirant 5 000 échantillons exponentiels, et en **réestimant** la moyenne chaque fois, on trouve un écart au moins aussi grand 68 fois sur cent. Rien ne contredit un risque constant. Soixante-deux grèves, c'est peu : un risque qui baisse lentement passerait inaperçu.
+
+## Interroger un jour donné {#sec-stock}
+
+Voici le piège le plus fréquent des durées. Une enquête interroge les chômeurs **présents** un certain jour. Elle leur demande depuis combien de temps ils cherchent. Que mesure-t-elle ?
+
+Elle rencontre surtout les longues durées. Un chômage de deux ans a vingt-quatre fois plus de chances d'être en cours, le jour de l'enquête, qu'un chômage d'un mois.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-stock}
+## Le biais de longueur
+
+Des durées de loi $f$, de moyenne $\mu$ et d'écart type $\sigma$, commencent à un rythme constant, depuis longtemps. On observe celles en cours à une date donnée.
+
+- Leur durée **totale** a pour densité $\frac{t\,f(t)}\mu$, et pour moyenne $\mu+\frac{\sigma^2}\mu$.
+- Leur **ancienneté** a pour densité $\frac{S(a)}\mu$, et pour moyenne la moitié : $\frac12\big(\mu+\frac{\sigma^2}\mu\big)$.
+:::
+
+::: {.proof}
+Soit $\lambda$ le rythme des débuts. Une durée de longueur $t$ est en cours si elle a commencé dans les $t$ derniers instants. Il y en a donc $\lambda\,t\,f(t)\,dt$ en moyenne. On divise par le total, $\lambda\mu$. La moyenne est $\frac{E[T^2]}\mu=\frac{\mu^2+\sigma^2}\mu$. De même, les durées commencées il y a $a$ et encore en cours sont $\lambda\,S(a)\,da$. Enfin, $\int_0^\infty a\,S(a)\,da=\frac12E[T^2]$, en intégrant par parties.
+:::
+
+*À la main.* La moitié des chômeurs sont « rapides » : durée exponentielle, de moyenne 2 mois. L'autre moitié sont « lents » : 14 mois. (Chiffres construits.)
+
+- Pour ceux qui **entrent** : $\mu=8$ mois. Et $E[T^2]=\frac12(2\times2^2)+\frac12(2\times14^2)=200$.
+- Pour les **présents** : durée totale moyenne $\frac{200}8=25$ mois, ancienneté $12{,}5$ mois.
+- Les lents sont la moitié des entrées, mais $\frac{14}{2+14}=87{,}5$ % des présents.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1979)
+n = 2_000_000                                   # entrees au chomage, sur 200 mois
+debut = rng.uniform(0, 200, n); rapide = rng.random(n) < .5
+duree = rng.exponential(np.where(rapide, 2, 14))        # en mois
+la = debut + duree > 200                                # presents le jour de l'enquete
+deja = 200 - debut[la]; ici = duree[la]; lent = ~rapide
+print("                            tous ceux qui entrent   presents a l'enquete")
+print(f"duree totale moyenne {duree.mean():24.1f} {ici.mean():22.1f}")
+print(f"part des lents, en % {100 * lent.mean():24.1f} {100 * lent[la].mean():22.1f}")
+print(f"anciennete moyenne le jour de l'enquete {deja.mean():28.1f}")
+an = [100 * np.mean(u > 12) for u in (duree, deja)]
+print(f"plus d'un an, en %   {an[0]:24.1f} {an[1]:22.1f}")
+print("\nrisque de sortie, chaque mois, parmi ceux qui sont encore la (en %)")
+for m in (0, 1, 3, 6, 12, 24):
+    r = duree > m; print(f"  mois {m:2d} : {100 * np.mean(duree[r] <= m + 1):5.1f}")
+#>                             tous ceux qui entrent   presents a l'enquete
+#> duree totale moyenne                      8.0                   24.9
+#> part des lents, en %                     50.0                   87.4
+#> anciennete moyenne le jour de l'enquete                         12.5
+#> plus d'un an, en %                       21.4                   37.0
+#>
+#> risque de sortie, chaque mois, parmi ceux qui sont encore la (en %)
+#>   mois  0 :  23.1
+#>   mois  1 :  19.6
+#>   mois  3 :  13.9
+#>   mois  6 :   9.2
+#>   mois 12 :   7.1
+#>   mois 24 :   7.0
+```
+
+Le programme retrouve le calcul à la main, au hasard près : 8 mois pour les entrants, 25 pour les présents. Un an de chômage ou plus : 21 % des entrants, mais 37 % des présents. Les deux nombres sont justes. Ils ne parlent pas des mêmes gens.
+
+Regardez la fin. Le risque de sortie tombe de 23 % à 7 % par mois. On dirait que l'attente décourage. Pourtant, dans ce programme, **personne ne change** : chacun a un risque constant toute sa vie.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-melange}
+## Un mélange semble rajeunir
+
+Si chaque personne a un risque constant, mais différent d'une personne à l'autre, le risque observé dans le groupe **décroît**.
+:::
+
+::: {.proof}
+Soit $\Lambda$ le risque, tiré au hasard. Alors $S(t)=E[e^{-\Lambda t}]$, et $h(t)=\frac{E[\Lambda e^{-\Lambda t}]}{E[e^{-\Lambda t}]}$ : c'est la moyenne de $\Lambda$ avec les poids $e^{-\Lambda t}$, c'est-à-dire parmi les survivants. Sa dérivée est l'opposé de la variance de $\Lambda$ avec ces mêmes poids. Elle est donc négative ou nulle.
+:::
+
+Le temps ne change personne : il **trie**. Les rapides partent, les lents restent. C'est l'explication de Proschan. Un risque décroissant peut donc avoir deux causes : chacun s'use dans l'attente, ou bien le groupe se trie. Les données seules ont du mal à dire laquelle. Le chapitre 7 y revient.
+
+::: {.attention titre="de quelles durées parle-t-on ?"}
+**1.** Demandez toujours : a-t-on suivi ceux qui **commencent**, ou interrogé ceux qui sont **là** ? **2.** L'ancienneté n'est pas la durée totale. **3.** Un risque n'est pas une probabilité : donnez son unité de temps. **4.** Un risque qui baisse ne prouve pas que chacun s'améliore, ou se décourage. **5.** La précision dépend du nombre de fins. **6.** Aux derniers intervalles, il reste peu de monde : la courbe y danse. **7.** Ne jetez jamais les durées non finies. Le chapitre suivant dit pourquoi.
+:::
+
+::: {.application titre="quand cela s'arrête-t-il ?"}
+**En intelligence artificielle.** Un service veut savoir quand un client va partir. Prédire « partira, ne partira pas » oublie le temps. On prédit plutôt un risque, semaine après semaine. Et dans un grand centre de calcul, le risque de panne des machines décide de la fréquence des sauvegardes pendant un long apprentissage.
+
+**En économétrie.** Le risque de sortie du chômage dit bien plus que sa durée moyenne. Monte-t-il juste avant la fin des allocations ? C'est une question sur la **forme** du risque [@kiefer1988].
+
+**En Algérie.** Une enquête sur l'emploi demande aux chômeurs depuis combien de temps ils cherchent. Si une grande part répond « plus d'un an », cela ne veut pas dire que la même part des **nouveaux** chômeurs restera plus d'un an. Dans notre exemple, 37 % des présents et 21 % des entrants. Pour connaître le sort des entrants, il faut les suivre, ou corriger. Ce serait un bon sujet de mémoire, à partir de l'ancienneté publiée.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| On cherche | Formule | À partir de |
+|:--|:--|:--|
+| la survie | $S=e^{-H}$ | le risque |
+| le risque | $h=\frac fS=-(\ln S)'$ | la survie |
+| la durée moyenne | $\int_0^\infty S$ | la survie |
+| la durée restante | $\frac1{S(s)}\int_s^\infty S$ | la survie |
+| la survie, en mois | $\prod(1-h_j)$ | les risques mensuels |
+| un risque estimé | $\frac{\text{fins}}{\text{temps passé}}$ | des durées, par intervalle |
+| sa marge | $\hat h\times e^{\pm1{,}96/\sqrt d}$ | le nombre de fins |
+| la moyenne des présents | $\mu+\frac{\sigma^2}\mu$ | la loi des entrants |
+
+: {tbl-colwidths="[30,34,36]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="et maintenant ?"}
+**1.** Le risque est la vitesse à laquelle les survivants s'arrêtent. **2.** Il contient toute la loi : $S=e^{-H}$. **3.** Risque constant : pas de mémoire. **4.** On l'estime par les fins divisées par le temps passé. **5.** Les présents d'un jour donné ont des durées trop longues. **6.** Un mélange de gens différents fait baisser le risque du groupe, sans que personne ne change. **7.** La durée moyenne répond rarement à la question posée.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-quatre1}
+## Quatre durées
+
+Quatre durées : 1, 4, 5 et 10 jours.
+
+1. Donner $S(4)$ et la durée moyenne.
+2. Estimer le risque de 0 à 5 jours, puis de 5 à 10.
+3. Quelle est la durée restante moyenne après 4 jours ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac24=0{,}5$ ; $5$ jours.
+2. $\frac3{1+4+5+5}=0{,}20$ ; $\frac15=0{,}20$.
+3. $\frac{1+6}2=3{,}5$ jours.
+
+Le temps passé compte tout le monde, y compris ceux qui traversent l'intervalle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-weib1}
+## Une machine
+
+Le risque cumulé d'une machine est $H(t)=\big(\frac t{10}\big)^2$, en années.
+
+1. Calculer le risque à 1 an et à 5 ans.
+2. Quelle part survit à 10 ans ?
+3. Une machine a 10 ans. Quelle est la probabilité qu'elle tombe en panne avant 12 ans ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $h(t)=0{,}02\,t$ : $0{,}02$ et $0{,}10$ par an.
+2. $e^{-1}=37$ %.
+3. $1-e^{-(1{,}44-1)}=1-e^{-0{,}44}=36$ %.
+
+Pour un appareil déjà âgé, on n'utilise que le risque **ajouté**.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mois1}
+## Trois mois
+
+Le risque de sortie est de $0{,}4$ le premier mois, puis $0{,}25$, puis $0{,}2$.
+
+1. Calculer la survie après chaque mois.
+2. Quelle est la probabilité de sortir exactement au troisième mois ?
+3. Quel risque constant donnerait la même survie à trois mois ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}60$ ; $0{,}45$ ; $0{,}36$.
+2. $0{,}45\times0{,}2=0{,}09$.
+3. $(1-h)^3=0{,}36$ : $h=0{,}29$.
+
+La probabilité de sortir au mois 3 n'est pas le risque du mois 3 : il faut d'abord y arriver.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-stock1}
+## Deux nombres
+
+La durée du chômage des entrants a une moyenne de 4 mois et un écart type de 6 mois. On interroge les présents.
+
+1. Quelle est leur durée totale moyenne ?
+2. Leur ancienneté moyenne ?
+3. Que devient tout cela si $\sigma=0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4+\frac{36}4=13$ mois.
+2. $6{,}5$ mois.
+3. $4$ et $2$ : sans dispersion, pas de biais.
+
+Le biais vient de l'**inégalité** des durées, pas de leur longueur.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-marge1}
+## Quelle marge ?
+
+Dans un intervalle, 16 fins pour 800 jours passés.
+
+1. Estimer le risque et sa marge à 95 %.
+2. Combien de fins faudrait-il pour une marge de $\pm10$ % environ ?
+3. Faut-il suivre plus de gens, ou plus longtemps ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}020$ par jour ; $e^{1{,}96/4}=1{,}63$ : de $0{,}012$ à $0{,}033$.
+2. $\frac{1{,}96}{\sqrt d}=0{,}1$ : $d=384$.
+3. L'un ou l'autre : seul compte le nombre de fins observées.
+
+Avant une étude, on calcule le nombre de fins attendues, pas seulement le nombre de personnes.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bus1}
+## L'autobus
+
+Une ligne annonce un autobus toutes les dix minutes en moyenne. Un voyageur, qui arrive au hasard, attend souvent dix minutes, et non cinq.
+
+1. Quel théorème explique cela ?
+2. Que faut-il savoir de plus que la moyenne ?
+3. Quand l'attente vaut-elle exactement cinq minutes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le biais de longueur : on arrive plus souvent dans un grand trou entre deux autobus.
+2. L'écart type des intervalles. S'il vaut dix minutes, l'attente moyenne est $\frac12(10+10)=10$.
+3. Si les autobus sont parfaitement réguliers.
+
+La compagnie et le voyageur disent vrai tous les deux. Ils ne comptent pas la même chose.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vieilles1}
+## Les vieilles entreprises
+
+Un journal écrit : « Une entreprise de vingt ans a cinq fois moins de risque de fermer qu'une nouvelle. L'expérience rend solide. »
+
+1. La première phrase peut-elle être vraie ?
+2. La seconde en découle-t-elle ?
+3. Que faudrait-il observer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui : le risque observé décroît souvent.
+2. Non : les entreprises fragiles ont déjà disparu. Le groupe s'est trié.
+3. Des entreprises comparables dès le départ : même secteur, même taille, même capital.
+
+Le temps trie, puis on admire ceux qui restent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cent1}
+## Plus de cent pour cent ?
+
+Un étudiant trouve un risque de sortie de $1{,}5$ par an. « C'est impossible, dit-il, une probabilité ne dépasse pas 1. »
+
+1. A-t-il raison ?
+2. Quelle est la probabilité de sortir dans l'année ?
+3. Et dans le mois ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : un risque est une vitesse.
+2. $1-e^{-1{,}5}=78$ %, si le risque est constant.
+3. $1-e^{-0{,}125}=12$ %, tout près de $\frac{1{,}5}{12}=12{,}5$ %.
+
+Rouler à 90 km/h ne veut pas dire que l'on fera 90 km.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-univ1] | Changement de variable | Toute durée devient exponentielle |
+| [-@exr-min1] | Produit de survies | Les risques s'additionnent |
+| [-@exr-rho1] | Dérivée | De la durée restante au risque |
+| [-@exr-gomp1] | Intégrale | Le temps de doublement |
+| [-@exr-corr1] | Inversion | Retrouver les entrants |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-univ1}
+## Une horloge universelle
+
+Soit $T$ une durée de risque cumulé $H$, continu et croissant.
+
+1. Calculer $P(H(T)>x)$.
+2. Quelle est la loi de $H(T)$ ?
+3. Comment simuler une durée de Weibull ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $P\big(T>H^{-1}(x)\big)=e^{-H(H^{-1}(x))}=e^{-x}$.
+2. Exponentielle, de moyenne 1, quelle que soit la loi de $T$.
+3. On tire $E$ exponentielle, et l'on prend $T=b\,E^{1/a}$.
+
+À l'horloge du risque cumulé, toutes les durées se valent. On s'en servira pour vérifier un modèle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-min1}
+## La première fin
+
+Deux causes peuvent arrêter une durée : $T=\min(T_1,T_2)$, avec $T_1$ et $T_2$ indépendantes, de risques $h_1$ et $h_2$.
+
+1. Calculer la survie de $T$.
+2. Quel est son risque ?
+3. Une machine a 50 pièces, de risque $0{,}001$ par jour chacune. Quelle est sa durée moyenne avant la première panne ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $S_1(t)S_2(t)=e^{-H_1(t)-H_2(t)}$.
+2. $h_1+h_2$.
+3. $\frac1{0{,}05}=20$ jours, alors que chaque pièce tient mille jours en moyenne.
+
+C'est pourquoi un calcul sur mille processeurs s'interrompt souvent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rho1}
+## De l'attente au risque
+
+On connaît la durée restante moyenne $\rho(s)$, dérivable.
+
+1. Dériver $\rho(s)S(s)=\int_s^\infty S$.
+2. En déduire $h(s)=\frac{1+\rho'(s)}{\rho(s)}$.
+3. Quel est le risque si $\rho(s)=20+s$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\rho'S-\rho f=-S$.
+2. On divise par $S$ : $\rho'+1=\rho h$.
+3. $\frac2{20+s}$ : il décroît, et l'attente s'allonge d'un jour par jour attendu.
+
+Si chaque jour d'attente ajoute un jour à l'attente, méfiez-vous des promesses.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gomp1}
+## Doubler
+
+Le risque suit la loi de Gompertz, $h(t)=\alpha e^{\beta t}$.
+
+1. En combien de temps le risque double-t-il ?
+2. Dans la table de Halley, il est de $15{,}1$ pour mille à 30 ans et de $41{,}3$ à 60 ans. Estimer $\beta$, et le temps de doublement.
+3. Calculer $S(t)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\ln2}\beta$.
+2. $\beta=\frac{\ln(41{,}3/15{,}1)}{30}=0{,}0335$ ; environ 21 ans.
+3. $\exp\big(-\frac\alpha\beta(e^{\beta t}-1)\big)$.
+
+Une droite sur le logarithme du risque : c'est ainsi que Gompertz l'a vue.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-corr1}
+## Retrouver les entrants
+
+On n'a que les anciennetés des présents, de densité $g$, supposée continue et décroissante.
+
+1. Rappeler le lien entre $g$ et $S$.
+2. En déduire $\mu$ et $S$ à partir de $g$.
+3. Pourquoi est-ce fragile en pratique ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $g(a)=\frac{S(a)}\mu$.
+2. $S(0)=1$ : $\mu=\frac1{g(0)}$ et $S(a)=\frac{g(a)}{g(0)}$.
+3. Tout repose sur $g(0)$, la densité des anciennetés presque nulles. Et le rythme des entrées doit avoir été constant.
+
+Si les entrées ont beaucoup varié, comme pendant une crise, la correction est fausse.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La survie est une fonction qui ne monte jamais.
+2. Le risque est toujours compris entre 0 et 1.
+3. Si le risque est constant, la durée restante ne dépend pas du temps déjà passé.
+4. Une grève moyenne dure 43 jours. Après 30 jours, il en reste 13 en moyenne.
+5. On estime un risque par le nombre de fins divisé par le nombre de personnes.
+6. Les chômeurs présents un jour donné ont, en moyenne, une durée totale plus longue que les entrants.
+7. Si le risque d'un groupe baisse, le risque de chacun baisse.
+8. Connaître $h$ suffit pour connaître $E[T]$.
+
+**Corrigé.** 1. Vrai. 2. Faux : c'est une vitesse. 3. Vrai. 4. Faux : 49, dans nos données. 5. Faux : par le temps passé. 6. Vrai, sauf si toutes les durées sont égales. 7. Faux : le groupe se trie. 8. Vrai : $E[T]=\int e^{-H}$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Durées : 3, 6, 6, 12 et 13 semaines. Estimer le risque de 0 à 8 semaines, puis de 8 à 16. (7 points)
+2. $h(t)=0{,}1$ pendant les 5 premiers mois, puis $0{,}02$. Calculer $S(5)$ et $S(10)$. (6 points)
+3. Démontrer que $E[T]=\int_0^\infty S(t)\,dt$. (7 points)
+
+**Corrigé.** 1. $\frac3{3+6+6+8+8}=\frac3{31}=0{,}097$ ; $\frac2{4+5}=0{,}22$. 2. $e^{-0{,}5}=0{,}61$ ; $e^{-0{,}6}=0{,}55$. 3. [Théorème @thm-risque].
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème du biais de longueur.
+
+**Exercice 2 (6 points).** Une loi de Weibull a pour risque cumulé $H(t)=\big(\frac t4\big)^{0{,}5}$, en mois.
+
+1. Le risque croît-il ou décroît-il ? (2 points)
+2. Calculer $S(4)$ et $S(16)$. (2 points)
+3. Quelqu'un est encore là après 4 mois. Quelle est la probabilité qu'il y soit encore à 16 mois ? Comparer à $S(12)$. (2 points)
+
+**Exercice 3 (6 points).** Des machines identiques ont un risque de panne constant. Pourtant, leur risque moyen observé diminue avec l'âge.
+
+1. Est-ce possible si elles sont vraiment identiques ? (2 points)
+2. Proposer une explication, et la démontrer. (4 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-stock].
+
+*Exercice 2.* 1. Il décroît, car $a=0{,}5<1$. 2. $e^{-1}=0{,}37$ ; $e^{-2}=0{,}135$. 3. $e^{-1}=0{,}37$, alors que $S(12)=e^{-1{,}73}=0{,}18$ : attendre douze mois de plus est deux fois plus probable quand on a déjà attendu quatre mois.
+
+*Exercice 3.* 1. Non : le risque observé serait constant. 2. Elles ne sont pas identiques. [Proposition @prp-melange].
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le prix d'une vie {.unnumbered}
+
+En 1693, l'État anglais a besoin d'argent. Il vend des **rentes** : vous payez une somme, et vous recevez une livre par an, jusqu'à votre mort. Le prix est le même à tout âge : environ 7 livres. Edmond Halley calcule le juste prix [@halley1693].
+
+Il dispose de sa table : sur 1000 enfants d'un an, combien sont vivants à chaque âge. L'argent rapporte 6 % par an. Une livre reçue dans $k$ ans, **si l'on est encore vivant**, vaut donc aujourd'hui
+$$\frac{L_{x+k}}{L_x}\times\frac1{1{,}06^k}.$$
+Le juste prix, à l'âge $x$, est la somme sur tous les $k$.
+
+1. Lire les risques. À quel âge est-il le plus faible, parmi ceux du tableau ?
+2. Un enfant d'un an vit encore $33{,}4$ ans en moyenne ; un enfant de dix ans, $40{,}3$ ans. Expliquer.
+3. Un homme de 30 ans a une chance sur deux d'atteindre quel âge ? Comparer cette durée à sa durée restante moyenne.
+4. Comparer nos prix à ceux de Halley. Où y a-t-il un écart ? Pourquoi, après 60 ans ?
+5. À quel âge l'offre de l'État est-elle bonne ? Et mauvaise ?
+6. L'État vend au même prix à tous. Qui va acheter ? Quelle conséquence ?
+7. La table suppose que Breslau a une population stable. Où retrouve-t-on cette hypothèse dans le chapitre ?
+
+**Corrigé.**
+
+1. À 20 ans dans le tableau, avec 10 décès pour mille. Sur la table entière, le minimum est vers 12 ans.
+2. Il faut d'abord traverser les premières années, où $14{,}5$ % meurent dès la première. À dix ans, le danger est passé. L'espérance de vie **augmente** quand on a survécu.
+3. 58 ans, soit 28 ans de plus. La durée restante moyenne est de $27{,}7$ ans : presque pareil. Halley disait 27 à 28 ans.
+4. À 1 an et à 10 ans, on retrouve ses nombres exactement : $10{,}28$ et $13{,}44$. À 5 ans, il trouve $13{,}40$, et nous $13{,}01$ : nous ne savons pas expliquer cet écart. Après 60 ans, nos prix sont plus bas, car notre table s'arrête à 84 ans, et Halley comptait aussi les plus âgés.
+5. À 7 livres, elle est excellente pour un enfant de dix ans, dont la rente vaut presque le double. Elle devient mauvaise un peu après 60 ans.
+6. Surtout des jeunes, et ceux qui se savent en bonne santé. L'État perd de l'argent : c'est l'**antisélection**, un des grands problèmes de l'assurance.
+7. Dans le théorème du biais de longueur : des débuts à rythme constant, depuis longtemps. Halley lit la survie dans la population **présente**. Si les naissances avaient beaucoup varié, sa table serait fausse.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+h <- read.csv("donnees/halley.csv"); L <- h$vivants     # L[a] : vivants a l'age a
+risque <- c(1 - L[-1] / L[-84], NA); ages <- c(1, 5, 10, 20, 30, 40, 50, 60, 70)
+f <- function(x) { y <- if (x < 84) (x + 1):84; p <- L[y] / L[x]
+  c(vivants = L[x], risque = round(1000 * risque[x], 1),
+    reste = round(sum(p) + .5, 1),
+    un_sur_deux = min(y[p <= .5]), rente = round(sum(p * 1.06^-(y - x)), 2)) }
+m <- t(sapply(ages, f))
+halley <- c(10.28, 13.40, 13.44, 12.78, 11.72, 10.57, 9.21, 7.60, 5.32)
+print(data.frame(age = ages, m, halley), row.names = FALSE)
+#>  age vivants risque reste un_sur_deux rente halley
+#>    1    1000  145.0  33.4          34 10.28  10.28
+#>    5     732   30.1  41.1          49 13.01  13.40
+#>   10     661   12.1  40.3          52 13.44  13.44
+#>   20     598   10.0  34.1          55 12.77  12.78
+#>   30     531   15.1  27.7          58 11.70  11.72
+#>   40     445   20.2  22.1          62 10.53  10.57
+#>   50     346   31.8  16.9          67  9.14   9.21
+#>   60     242   41.3  12.1          72  7.46   7.60
+#>   70     142   77.5   7.2          77  4.97   5.32
+```
