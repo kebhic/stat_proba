@@ -1,0 +1,948 @@
+# Modèles paramétriques {#sec-param}
+
+On a suivi 1 445 personnes sorties de prison, pendant six ans environ. Après cinq ans, 64 % n'ont pas récidivé. Et après **vingt** ans ?
+
+La courbe de Kaplan-Meier se tait : elle s'arrête au 81^e^ mois. Pour aller plus loin, il faut supposer une **forme**. Nous en essayons quatre. Au bout de cinq ans, elles disent presque la même chose : entre 64 et 66 %.
+
+Au bout de vingt ans, l'une dit 19 %, une autre dit 55 %.
+
+::: {#fig-loin}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.9\linewidth,height=66mm,xmin=0,xmax=262,ymin=0,ymax=1.04,xtick={0,60,120,180,240},ytick={0,.5,1},xlabel={mois depuis la sortie},ylabel={part sans récidive}]
+\fill[peche,opacity=.55](axis cs:0,0)rectangle(axis cs:81,1.04);
+\addplot[gray,line width=1pt,smooth]coordinates{(0,1)(2,0.986)(7,0.953)(12,0.921)(24,0.847)(36,0.78)(48,0.718)(60,0.661)(80,0.576)(100,0.502)(130,0.408)(160,0.332)(200,0.252)(240,0.191)};
+\addplot[orange2,line width=1pt,smooth]coordinates{(0,1)(2,0.97)(4,0.949)(7,0.923)(12,0.885)(18,0.847)(24,0.813)(36,0.753)(48,0.702)(60,0.657)(80,0.593)(100,0.537)(130,0.468)(160,0.41)(200,0.347)(240,0.296)};
+\addplot[encre,line width=1pt,smooth]coordinates{(0,1)(2,0.983)(4,0.961)(7,0.93)(12,0.885)(18,0.84)(24,0.801)(36,0.739)(48,0.69)(60,0.649)(80,0.593)(100,0.549)(130,0.496)(160,0.454)(200,0.409)(240,0.373)};
+\addplot[orangef,line width=1pt,smooth,dashed]coordinates{(0,1)(2,0.992)(4,0.97)(7,0.932)(12,0.872)(18,0.815)(24,0.771)(36,0.709)(48,0.669)(60,0.641)(80,0.611)(100,0.593)(130,0.575)(160,0.565)(200,0.557)(240,0.552)};
+\addplot[bleu,line width=1.7pt,const plot]coordinates{(0,1)(2,0.984)(5,0.954)(8,0.918)(12,0.873)(16,0.828)(20,0.799)(24,0.766)(30,0.727)(36,0.704)(42,0.685)(48,0.668)(54,0.651)(60,0.637)(70,0.622)(81,0.615)};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:241,.552){55};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:241,.373){37};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:241,.296){30};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:241,.191){19};
+\node[font=\sffamily\footnotesize]at(axis cs:41,.09){observé};\node[font=\sffamily\footnotesize]at(axis cs:125,.09){supposé};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:190,.575){deux groupes};\node[font=\sffamily\footnotesize,anchor=south west]at(axis cs:160,.455){log-normale};\node[font=\sffamily\footnotesize,anchor=north east]at(axis cs:240,.185){exponentielle};
+\end{axis}\end{tikzpicture}
+```
+
+La courbe observée, en bleu, et quatre formes : exponentielle, Weibull (en orange), log-normale, et « deux groupes ». À gauche, elles sont proches. À droite, chacune raconte son histoire.
+:::
+
+Une forme donne beaucoup : une prévision, une moyenne, l'effet de chaque variable. Mais elle parle aussi **là où l'on n'a rien vu**. Ce chapitre apprend à s'en servir, et à s'en méfier.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Choisir une forme}\\un papier spécial};
+\node[b](s) at (0,0){\textbf{Estimer}\\avec des coupures};
+\node[b](r) at (5,0){\textbf{Des variables}\\allonger le temps};
+\node[b](m) at (5,-2.2){\textbf{Juger}\\résidus et AIC};
+\node[b](p) at (0,-2.2){\textbf{Gagner, risquer}\\une simulation};
+\node[b](t) at (-5,-2.2){\textbf{Voir loin}\\ceux qui ne finissent pas};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une forme supposée à une prévision prudente.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="donner une forme au temps"}
+**1825.** Benjamin Gompertz propose une loi pour l'âge au décès [@gompertz1825].
+
+**1951.** Waloddi Weibull montre la même loi sur sept exemples très différents, dont l'acier [@weibull1951].
+
+**1952.** Joseph Berkson et Robert Gage étudient des malades du cancer. Ils supposent que certains sont guéris pour toujours [@berksongage1952].
+
+**1965.** Polly Feigl et Marvin Zelen relient la durée de survie à une mesure faite sur chaque malade [@feigl1965].
+
+**1968.** David Cox et Joyce Snell définissent des résidus pour tous les modèles [@coxsnell1968].
+
+**1979.** Tony Lancaster explique la durée du chômage avec une loi de Weibull [@lancaster1979].
+
+**1989.** Peter Schmidt et Ann Witte appliquent l'idée des « deux groupes » à la récidive [@schmidtwitte1989].
+
+**1992.** Lee-Jen Wei défend les modèles où une variable allonge ou raccourcit le temps [@wei1992].
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{l'officier et l'acier}{WW}{\textbf{Waloddi Weibull}\\1887--1979\\[3pt]Suède, France}\tcblower
+```
+
+Il a moins de vingt ans quand il entre chez les gardes-côtes suédois. Il y monte en grade, et étudie en même temps. En 1914, il part en mer sur l'*Albatross*, et écrit son premier article, sur les ondes d'une explosion. Il met au point une méthode : avec de petites charges, on apprend de quoi est fait le fond de la mer.
+
+Ensuite, il s'intéresse à ce qui casse. Il obtient son doctorat en 1932, à plus de quarante ans. En 1951, il présente aux ingénieurs américains sa loi, avec sept exemples.
+
+Sa médaille d'or américaine arrive en 1972. Il a environ 85 ans. Le roi de Suède lui en remet une autre en 1978 [@weibullvie].
+
+**Dans ce chapitre.** Son idée : une seule loi, avec un nombre qui dit si l'on s'use, ou si l'on s'endurcit.
+
+```{=latex}
+\end{portrait}
+```
+
+## Choisir une forme {#sec-formes}
+
+Une durée est positive. Son logarithme peut prendre toutes les valeurs. On écrit donc
+$$\ln T=\mu+\sigma W,$$
+où $W$ est une variable de loi connue. $\mu$ dit où se place la durée. $\sigma$ dit combien elle varie. La loi de $W$ donne le nom du modèle.
+
+| Loi de $T$ | $S(t)$, avec $w=\frac{\ln t-\mu}\sigma$ | Le risque |
+|:--|:--|:--|
+| exponentielle | $\exp(-e^w)$, avec $\sigma=1$ | constant |
+| Weibull | $\exp(-e^w)$ | croît si $\sigma<1$, décroît si $\sigma>1$ |
+| log-normale | $1-\Phi(w)$ | monte, puis descend |
+| log-logistique | $\frac1{1+e^w}$ | monte puis descend si $\sigma<1$, sinon décroît |
+
+: {tbl-colwidths="[22,38,40]"}
+
+Pour Weibull, on retrouve l'écriture du chapitre 1, $S(t)=e^{-(t/b)^a}$, avec $a=\frac1\sigma$ et $b=e^\mu$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-droites}
+## Trois papiers spéciaux
+
+En fonction de $\ln t$, on obtient une **droite** de pente $\frac1\sigma$ si l'on trace :
+
+- $\ln(-\ln S(t))$, pour une loi de Weibull ;
+- $\Phi^{-1}(1-S(t))$, pour une loi log-normale ;
+- $\ln\frac{1-S(t)}{S(t)}$, pour une loi log-logistique.
+:::
+
+::: {.proof}
+Dans les trois cas, la transformation redonne $w=\frac{\ln t-\mu}\sigma$ : il suffit d'inverser la formule de $S$.
+:::
+
+On remplace $S$ par la courbe de Kaplan-Meier. Si les points sont à peu près alignés, la forme est raisonnable.
+
+*À la main.* Les patients traités du chapitre 3 : $\hat S(6)=0{,}857$ et $\hat S(23)=0{,}448$.
+
+- $\ln(-\ln0{,}857)=-1{,}87$ et $\ln(-\ln0{,}448)=-0{,}22$.
+- $\ln6=1{,}79$ et $\ln23=3{,}14$.
+- Pente : $\frac{1{,}65}{1{,}34}=1{,}23$. Donc $a\approx1{,}2$ : le risque de rechute monte un peu avec le temps.
+
+::: {#fig-papier}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.82\linewidth,height=56mm,xmin=-.1,xmax=3.6,ymin=-3.2,ymax=1.5,xtick={0,1.609,2.303,2.996},xticklabels={1,5,10,20},ytick={-3,-1.5,0,1.5},xlabel={semaines (échelle logarithmique)},ylabel={$\ln(-\ln\hat S)$}]
+\addplot[only marks,mark=*,mark size=2pt,bleu]coordinates{(1.792,-1.87)(1.946,-1.538)(2.303,-1.26)(2.565,-0.992)(2.773,-0.763)(3.091,-0.478)(3.135,-0.22)};
+\addplot[only marks,mark=square*,mark size=2pt,orange2]coordinates{(0,-2.302)(0.693,-1.554)(1.099,-1.302)(1.386,-0.903)(1.609,-0.581)(2.079,-0.036)(2.398,0.225)(2.485,0.506)(2.708,0.666)(2.833,0.855)(3.091,1.113)};
+\addplot[bleu,line width=1pt,domain=1.4:3.5]{(x-3.515)/.732};
+\addplot[orange2,line width=1pt,domain=-.02:3.25]{(x-2.248)/.732};
+\node[font=\sffamily\footnotesize,anchor=north west]at(axis cs:2.62,-1.3){traités};\node[font=\sffamily\footnotesize,anchor=south east]at(axis cs:1.85,-.2){témoins};
+\end{axis}\end{tikzpicture}
+```
+
+Le papier de Weibull. Les points viennent de Kaplan-Meier, les droites du modèle. Deux droites **parallèles** : un groupe a toujours le même multiple du risque de l'autre.
+:::
+
+## Estimer avec des durées coupées {#sec-estimer}
+
+Le chapitre 2 a donné la vraisemblance. Une fin apporte la densité, une coupure apporte la survie. Avec $w_i=\frac{\ln y_i-\mu}\sigma$, $\varphi$ la densité de $W$ et $\bar F$ sa survie :
+$$\ell(\mu,\sigma)=\sum_i\Big[d_i\big(\ln\varphi(w_i)-\ln\sigma-\ln y_i\big)+(1-d_i)\ln\bar F(w_i)\Big].$$
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-weibull}
+## Weibull : il ne reste qu'un nombre à chercher
+
+Soit $m$ le nombre de fins. Pour $a$ donné, le meilleur $b$ vérifie
+$$\hat b^{\,a}=\frac1m\sum_iy_i^{\,a}.$$
+Pour $a=1$, on retrouve « le temps total, divisé par le nombre de fins ».
+:::
+
+::: {.proof}
+Avec $\ln h(y)=\ln a-a\ln b+(a-1)\ln y$ et $H(y)=(y/b)^a$, on a $\ell=m\ln a-ma\ln b+(a-1)\sum d_i\ln y_i-b^{-a}\sum y_i^a$. La dérivée en $b$ est $-\frac{ma}b+ab^{-a-1}\sum y_i^a$. Elle s'annule pour la valeur annoncée.
+:::
+
+*À la main.* Cinq durées : 1, 3, 4, 6+, 6+. Trois fins.
+
+| $a$ | $\sum y^a$ | $\hat b$ | $\ell$ |
+|--:|--:|--:|--:|
+| 1 | 20 | 6,67 | −8,69 |
+| 2 | 98 | 5,72 | −8,89 |
+| 3 | 524 | 5,59 | −10,22 |
+
+Le maximum est un peu après 1. L'ordinateur trouve $a=1{,}34$ et $\ell=-8{,}55$.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-concave}
+## Un seul sommet
+
+Pour les lois de Weibull, log-normale et log-logistique, $\ell$ est une fonction **concave** de $\alpha=\frac1\sigma$ et $\gamma=\frac\mu\sigma$. L'ordinateur ne peut pas se tromper de sommet.
+:::
+
+::: {.proof}
+$w_i=\alpha\ln y_i-\gamma$ est linéaire en $(\alpha,\gamma)$. Les fonctions $\ln\varphi$ et $\ln\bar F$ sont concaves pour les trois lois : par exemple, pour Weibull, ce sont $w-e^w$ et $-e^w$. (Pour la loi normale, la concavité de $\ln\bar F$ est *admise*.) Une fonction concave d'une fonction linéaire est concave. Enfin $-\ln\sigma=\ln\alpha$ est concave. On additionne.
+:::
+
+La marge vient de la courbure au sommet, comme dans *Théorie asymptotique*, chapitre 3 : $\hat\theta\pm1{,}96\,\widehat{\text{se}}$. Attention : c'est le nombre de **fins** qui compte, pas le nombre de personnes.
+
+## Des variables qui allongent le temps {#sec-variables}
+
+On laisse maintenant $\mu$ dépendre de la personne :
+$$\ln T=x'\beta+\sigma W.$$
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-accelere}
+## Durée accélérée
+
+Dans ce modèle, $T=e^{x'\beta}\,T_0$, où la loi de $T_0$ est la même pour tous. Une variable **multiplie la durée** par $e^{\beta}$ quand elle augmente de 1. Toutes les durées, la médiane comme les autres, sont multipliées par le même nombre.
+:::
+
+C'est une lecture très simple : « avec ce médicament, on tient trois fois et demie plus longtemps ».
+
+Il existe une autre lecture : la variable **multiplie le risque**, à toutes les dates. Est-ce la même chose ? En général, non.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-deux}
+## Weibull parle les deux langues
+
+Si $T_0$ suit une loi de Weibull, multiplier la durée par $e^\beta$ revient à multiplier le risque par $e^{-\beta/\sigma}$. Réciproquement, parmi les lois dont le risque cumulé $H_0$ est continu et strictement croissant, seule celle de Weibull a cette propriété pour tous les $\beta$.
+:::
+
+::: {.proof}
+La durée $cT_0$ a pour risque cumulé $H_0(t/c)$. Pour Weibull, $\big(\frac t{cb}\big)^a=c^{-a}\big(\frac tb\big)^a$ : le risque est multiplié par $c^{-a}=e^{-\beta/\sigma}$. Réciproquement, supposons $H_0(ut)=\psi(u)H_0(t)$ pour tous $u,t>0$. Avec $t=1$, $\psi(u)=\frac{H_0(u)}{H_0(1)}$. Donc $g(u)=\frac{H_0(u)}{H_0(1)}$ vérifie $g(ut)=g(u)g(t)$. Une fonction croissante qui transforme les produits en produits est une puissance, $g(t)=t^a$. Alors $H_0(t)=H_0(1)\,t^a$ : c'est Weibull.
+:::
+
+*À la main.* Avec $\beta=1{,}27$ et $\sigma=0{,}73$, la durée est multipliée par $e^{1{,}27}=3{,}6$, et le risque par $e^{-1{,}27/0{,}73}=0{,}18$. Les signes sont **opposés** : une durée plus longue, c'est un risque plus petit.
+
+Les outils sont dans `parametrique.R`.
+
+```r
+# Modeles de duree avec une forme (volume Donnees de duree)
+# ln T = X b + s W ; la loi de W donne la forme de T
+lois <- list(
+  weibull   = list(f = function(w) w - exp(w), S = function(w) -exp(w)),
+  lognormal = list(f = function(w) dnorm(w, log = TRUE),
+                   S = function(w) pnorm(w, lower.tail = FALSE, log.p = TRUE)),
+  loglogist = list(f = function(w) dlogis(w, log = TRUE),
+                   S = function(w) plogis(w, lower.tail = FALSE, log.p = TRUE)))
+# ajuste : y duree, d 1 si finie, X variables ; fixe = 1 impose s = 1 (exponentielle)
+ajuste <- function(y, d, X = NULL, loi = "weibull", fixe = NA) {
+  X <- cbind(constante = rep(1, length(y)), X); L <- lois[[loi]]; k <- ncol(X)
+  perte <- function(p) { s <- if (is.na(fixe)) exp(p[k + 1]) else fixe
+    w <- c(log(y) - X %*% p[1:k]) / s
+    -sum(d * (L$f(w) - log(s * y)) + (1 - d) * L$S(w)) }
+  p0 <- c(qr.coef(qr(X), log(y)), if (is.na(fixe)) 0)
+  o <- optim(p0, perte, method = "BFGS", hessian = TRUE,
+             control = list(maxit = 1000, reltol = 1e-13, parscale = 1 / c(
+               apply(abs(X), 2, max), if (is.na(fixe)) 1)))
+  e <- sqrt(diag(solve(o$hessian))); b <- o$par[1:k]
+  list(b = b, e = e[1:k], s = if (is.na(fixe)) exp(o$par[k + 1]) else fixe,
+       logL = -o$value, aic = 2 * o$value + 2 * length(p0), loi = loi, X = X) }
+# survie : part encore en cours a la date t, pour la personne de variables x
+survie <- function(m, t, x = 1) exp(lois[[m$loi]]$S((log(t) - sum(x * m$b)) / m$s))
+# residus de Cox et Snell : risque cumule de chacun a sa date de fin
+residus <- function(m, y) -lois[[m$loi]]$S(c(log(y) - m$X %*% m$b) / m$s)
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+source("parametrique.R"); source("survie.R"); d <- read.csv("donnees/remission.csv")
+X <- cbind(traite = d$traite); y <- d$semaines; r <- d$rechute
+M <- list(exponentielle = ajuste(y, r, X, fixe = 1), weibull = ajuste(y, r, X),
+          lognormale = ajuste(y, r, X, "lognormal"),
+          loglogistique = ajuste(y, r, X, "loglogist"))
+print(t(sapply(M, function(m) round(c(m$b, erreur = m$e[[2]], s = m$s, logL = m$logL,
+                                      AIC = m$aic), 3))))
+w <- M$weibull; cat("\nduree multipliee par", round(exp(w$b[2]), 2), "  risque par",
+  round(exp(-w$b[2] / w$s), 2), "\nforme a =", round(1 / w$s, 2), "\n")
+k <- lapply(1:0, function(g) km(y[X == g], r[X == g]))
+cat("\nsans rechute a 20 semaines, en % : traites, temoins\n")
+cat("Kaplan-Meier ", round(100 * sapply(k, lire, 20)), "\n")
+for (n in names(M)) cat(sprintf("%-13s", n), round(100 * c(
+  survie(M[[n]], 20, c(1, 1)), survie(M[[n]], 20, c(1, 0)))), "\n")
+#>               constante traite erreur     s     logL     AIC
+#> exponentielle     2.159  1.527  0.398 1.000 -108.524 221.048
+#> weibull           2.248  1.267  0.311 0.732 -106.579 219.159
+#> lognormale        1.825  1.347  0.316 0.924 -106.705 219.409
+#> loglogistique     1.893  1.265  0.326 0.547 -107.661 221.323
+#>
+#> duree multipliee par 3.55   risque par 0.18
+#> forme a = 1.37
+#>
+#> sans rechute a 20 semaines, en % : traites, temoins
+#> Kaplan-Meier  63 10
+#> exponentielle 61 10
+#> weibull       61 6
+#> lognormale    58 10
+#> loglogistique 57 12
+```
+
+**L'effet.** Avec Weibull, le traitement multiplie la durée par $3{,}55$, et le risque par $0{,}18$. Les quatre formes donnent un effet net : chaque coefficient vaut au moins $3{,}8$ fois son erreur type.
+
+**La forme.** $a=1{,}37$ : le risque de rechute monte un peu avec le temps. À la main, avec deux points des seuls traités, nous avions trouvé $1{,}23$.
+
+**Laquelle choisir ?** Les AIC vont de $219$ à $221$. C'est presque la même chose. À 20 semaines, elles sont toutes proches de Kaplan-Meier. Avec 30 rechutes, les données ne peuvent pas les départager. On le dit, et l'on montre que la conclusion ne dépend pas du choix.
+
+## Juger la forme {#sec-juger}
+
+Trois regards, du plus simple au plus fin.
+
+**1. Le dessin.** On pose la courbe du modèle sur celle de Kaplan-Meier.
+
+**2. Un nombre.** $\text{AIC}=-2\ell+2k$, où $k$ est le nombre de paramètres. On préfère le plus petit. Pour l'exponentielle contre Weibull, l'une est contenue dans l'autre : on peut tester $\sigma=1$ avec le rapport de vraisemblance.
+
+**3. Les résidus.** Avec des variables, chaque personne a sa propre courbe. Comment les réunir ?
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#prp-residus}
+## Résidus de Cox et Snell
+
+Si le modèle est juste, $H(T\mid x)$ suit une loi exponentielle de risque 1, quelle que soit la personne.
+:::
+
+::: {.proof}
+$H$ est continue et croissante. $P(H(T)>u)=P(T>H^{-1}(u))=S(H^{-1}(u))=e^{-u}$.
+:::
+
+On calcule donc $r_i=\hat H(y_i\mid x_i)$ pour chacun. Une durée coupée donne un résidu coupé. On trace le risque cumulé de ces résidus avec Kaplan-Meier. Si le modèle est bon, on voit la droite $u\mapsto u$.
+
+## Ce que l'on gagne, ce que l'on risque {#sec-gagne}
+
+On fabrique des données, donc on connaît la vérité. Cent personnes, suivies pendant deux unités de temps au plus. On ajuste **toujours** une loi de Weibull. Dans le premier cas, elle est vraie. Dans le second, la vraie loi est log-normale.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import numpy as np
+from math import erf, log, sqrt
+rng = np.random.default_rng(1951); n, R, fin = 100, 4000, 2.0
+def weibull(y, d):                        # R echantillons a la fois, par dichotomie
+    ly = np.log(y); bas, haut = np.full(R, .05), np.full(R, 20.)
+    for _ in range(50):
+        a = (bas + haut) / 2; p = y ** a[:, None]
+        g = 1 / a + (d * ly).sum(1) / d.sum(1) - (p * ly).sum(1) / p.sum(1)
+        bas, haut = np.where(g > 0, a, bas), np.where(g > 0, haut, a)
+    return a, ((y ** a[:, None]).sum(1) / d.sum(1)) ** (1 / a)
+def libre(y, d, t):                       # Kaplan-Meier a la date t
+    o = np.argsort(y, 1); y = np.take_along_axis(y, o, 1)
+    d = np.take_along_axis(d, o, 1)
+    return np.where(d & (y <= t), 1 - 1 / (n - np.arange(n)), 1).prod(1)
+vraies = {"Weibull": (rng.weibull(1.5, (R, n)), lambda t: np.exp(-t ** 1.5)),
+          "log-normale": (rng.lognormal(0, 1, (R, n)),
+                          lambda t: .5 - .5 * erf(log(t) / sqrt(2)))}
+print("vraie loi     date  vrai S   Weibull : moy., erreur   libre : moy., erreur")
+for nom, (T, S) in vraies.items():
+    c = rng.uniform(.5, fin, (R, n)); y, d = np.minimum(T, c), T <= c
+    a, b = weibull(y, d)
+    for t in (.3, 1, 3):
+        w = np.exp(-(t / b) ** a); k = libre(y, d, t); v = S(t); e = lambda x: \
+            f"{x.mean():.3f}  {sqrt(((x - v) ** 2).mean()):.3f}"
+        print(f"{nom:<13}{t:4}   {v:.3f}         {e(w)}            ",
+              e(k) if t < fin else "inconnue")
+#> vraie loi     date  vrai S   Weibull : moy., erreur   libre : moy., erreur
+#> Weibull       0.3   0.848         0.849  0.030             0.848  0.037
+#> Weibull         1   0.368         0.368  0.044             0.368  0.053
+#> Weibull         3   0.006         0.007  0.007             inconnue
+#> log-normale   0.3   0.886         0.883  0.023             0.886  0.032
+#> log-normale     1   0.500         0.520  0.051             0.501  0.053
+#> log-normale     3   0.136         0.057  0.086             inconnue
+```
+
+**Si la forme est vraie**, on gagne. À la date 1, l'erreur est de $0{,}044$ au lieu de $0{,}053$. Kaplan-Meier aurait besoin d'environ 45 % de personnes en plus pour être aussi précis. Et l'on peut parler de la date 3, que personne n'a atteinte dans l'étude.
+
+**Si la forme est fausse**, l'erreur est petite là où l'on a des données : $0{,}520$ au lieu de $0{,}500$. Mais à la date 3, on annonce $5{,}7$ % au lieu de $13{,}6$ %. Rien, dans le résultat, ne prévient. Kaplan-Meier, lui, dit « inconnue ». C'est moins commode, et plus honnête.
+
+## Voir loin {#sec-loin}
+
+Revenons aux vingt ans. L'exponentielle, Weibull et la log-normale disent que **tout le monde** finira par récidiver, si l'on attend assez. Est-ce raisonnable ?
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-deux}
+## Deux groupes
+
+Une part $q$ ne connaîtra jamais l'événement. Les autres suivent une loi de survie $S_0$. On ne sait pas qui est dans quel groupe. La survie de l'ensemble est
+$$S(t)=q+(1-q)\,S_0(t).$$
+:::
+
+La courbe ne descend plus à zéro. Elle s'arrête à $q$. Dans la vraisemblance, une fin apporte $(1-q)f_0(y)$, et une coupure apporte $q+(1-q)S_0(y)$ : « il est peut-être de ceux qui ne finiront pas, ou bien il n'a pas encore fini ».
+
+*À la main.* Avec $q=0{,}54$ et $S_0(60)=0{,}22$ : $S(60)=0{,}54+0{,}46\times0{,}22=0{,}64$. C'est la valeur observée.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+source("parametrique.R"); source("survie.R"); d <- read.csv("donnees/recidive.csv")
+y <- d$mois; r <- d$recidive; k <- km(y, r)
+M <- list(exponentielle = ajuste(y, r, fixe = 1), weibull = ajuste(y, r),
+          lognormale = ajuste(y, r, loi = "lognormal"),
+          loglogistique = ajuste(y, r, loi = "loglogist"))
+# une part q ne recidivera jamais ; les autres suivent une loi log-normale
+perte <- function(p) { q <- plogis(p[1]); s <- exp(p[3]); w <- (log(y) - p[2]) / s
+  -sum(r * (log(1 - q) + dnorm(w, log = TRUE) - log(s * y)) +
+       (1 - r) * log(q + (1 - q) * pnorm(-w))) }
+o <- optim(c(0, 3, 0), perte, method = "BFGS", hessian = TRUE); p <- o$par
+dates <- c(12, 24, 60, 120, 240)
+S <- rbind(t(sapply(M, survie, t = dates)), deux_groupes = plogis(p[1]) +
+             plogis(-p[1]) * pnorm(-(log(dates) - p[2]) / exp(p[3])))
+colnames(S) <- dates; aic <- c(sapply(M, `[[`, "aic"), 2 * o$value + 6)
+cat("Kaplan-Meier a 12, 24, 60 mois :", round(100 * lire(k, dates[1:3]), 1), "\n\n")
+print(cbind(round(100 * S, 1), AIC = round(aic, 1)))
+e <- sqrt(solve(o$hessian)[1, 1])
+cat("\npart qui ne recidive jamais :",
+    round(100 * plogis(p[1] + c(0, -1.96, 1.96) * e)), "%",
+    "\nforme de Weibull :", round(1 / M$weibull$s, 2), "\n")
+#> Kaplan-Meier a 12, 24, 60 mois : 87.3 76.6 63.7
+#>
+#>                 12   24   60  120  240    AIC
+#> exponentielle 92.1 84.7 66.1 43.7 19.1 6599.9
+#> weibull       88.5 81.3 65.7 48.9 29.6 6553.7
+#> lognormale    88.5 80.1 64.9 51.2 37.3 6483.0
+#> loglogistique 88.3 80.4 64.7 49.9 35.1 6523.0
+#> deux_groupes  87.2 77.1 64.1 58.0 55.2 6432.2
+#>
+#> part qui ne recidive jamais : 54 49 58 %
+#> forme de Weibull : 0.77
+```
+
+**Sur la partie vue.** L'exponentielle est mauvaise : 92 % à 12 mois, contre 87 % observés. Les trois suivantes sont meilleures. Le modèle en deux groupes est le plus proche partout, et son AIC est plus petit de 51 points.
+
+**Au-delà.** À vingt ans, on va de 19 % à 55 %. Le modèle en deux groupes dit qu'environ 54 % ne récidiveront jamais, avec une marge de 49 à 58 %.
+
+**Faut-il le croire ?** Il décrit le mieux ce que l'on a vu. Mais « jamais » est un mot très fort, après six ans de suivi. Une autre forme, avec un risque très petit et jamais nul, pourrait convenir aussi. La phrase honnête est : « après six ans, le risque est devenu très faible ; s'il continue ainsi, plus de la moitié ne reviendra pas ».
+
+::: {.attention titre="une forme se trompe avec assurance"}
+**1.** La marge d'un modèle suppose que la forme est **vraie**. Elle ne contient pas l'erreur de forme. **2.** Un bon ajustement sur la partie vue ne garantit rien au-delà. **3.** Donnez une prévision lointaine avec plusieurs formes, et montrez l'écart. **4.** L'AIC classe des modèles : le premier peut être mauvais aussi. **5.** Comparez les AIC sur les **mêmes** données, avec les durées et non leurs logarithmes, ou l'inverse, mais jamais un mélange. **6.** Regardez le signe : durée ou risque ? Les logiciels ne choisissent pas tous le même. **7.** Une durée de zéro n'a pas de logarithme.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.application titre="une forme pour décider"}
+**En intelligence artificielle.** Pour prévoir la panne d'une machine, un réseau de neurones peut donner, au lieu d'une seule date, les deux nombres $a$ et $b$ d'une loi de Weibull. On l'entraîne avec la vraisemblance de ce chapitre. Les machines qui marchent encore servent aussi.
+
+**En économétrie.** Lancaster étudie des chômeurs avec Weibull. Il trouve un risque de sortie qui baisse. Puis il se demande : est-ce le temps qui décourage, ou bien les plus employables qui partent d'abord ? Le chapitre 7 reprendra sa question.
+
+**En Algérie.** Une banque publique veut savoir combien de crédits à de jeunes entreprises seront un jour en défaut. Elle a cinq ans de recul, et des prêts de huit ans. Un modèle en deux groupes est naturel : beaucoup ne feront jamais défaut. Le résultat à huit ans doit être donné avec au moins deux formes.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| choisir une forme | un papier spécial | regarder si les points s'alignent |
+| estimer | $\sum d\ln f+(1-d)\ln S$ | compter les fins |
+| un effet sur la durée | $e^{\beta}$ | même multiple pour toutes les durées |
+| un effet sur le risque | $e^{-\beta/\sigma}$ | Weibull seulement |
+| tester $\sigma=1$ | rapport de vraisemblance | exponentielle dans Weibull |
+| comparer des formes | AIC | mêmes données |
+| vérifier | résidus de Cox et Snell | la droite $u\mapsto u$ |
+| certains ne finissent pas | $q+(1-q)S_0$ | il faut un long suivi |
+
+: {tbl-colwidths="[30,36,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="supposer, c'est parler plus loin"}
+**1.** Une forme s'écrit $\ln T=x'\beta+\sigma W$. **2.** Sur le bon papier, la courbe devient une droite. **3.** Une fin apporte la densité, une coupure la survie. **4.** Une variable multiplie la durée par $e^\beta$. **5.** Weibull est la seule forme où cela multiplie aussi le risque. **6.** On juge avec un dessin, l'AIC et les résidus. **7.** Si la forme est juste, on gagne en précision. Si elle est fausse, l'erreur grandit surtout là où l'on n'a rien vu.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxpoints4}
+## Deux points suffisent
+
+Une loi de Weibull vérifie $S(2)=0{,}8$ et $S(8)=0{,}4$.
+
+1. Calculer $\ln(-\ln S)$ aux deux dates.
+2. Trouver $a$, puis $b$.
+3. Le risque monte-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-1{,}50$ et $-0{,}087$.
+2. $a=\frac{1{,}413}{\ln4}=1{,}02$ ; $\ln b=\ln8+\frac{0{,}087}{1{,}02}$, donc $b=8{,}7$.
+3. Presque pas : on est très près de l'exponentielle.
+
+Deux points donnent toujours une droite. Il en faut plus pour savoir si la forme est bonne.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lognorm4}
+## Une loi log-normale
+
+$\ln T$ suit une loi normale, avec $\mu=2$ et $\sigma=1$.
+
+1. Calculer la médiane de $T$.
+2. Calculer sa moyenne, $e^{\mu+\sigma^2/2}$.
+3. Calculer $S(20)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^2=7{,}4$.
+2. $e^{2{,}5}=12{,}2$.
+3. $1-\Phi(2{,}996-2)=1-\Phi(0{,}996)=0{,}16$.
+
+La moyenne est bien plus grande que la médiane : quelques durées très longues la tirent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-rapport4}
+## Sans ordinateur
+
+Dans l'essai du chapitre 3, les traités ont 9 rechutes pour 359 semaines passées. Les témoins en ont 21 pour 182. On suppose des risques constants.
+
+1. Calculer les deux risques.
+2. Par combien le traitement multiplie-t-il la durée ?
+3. L'erreur type de $\hat\beta$ est $\sqrt{\frac19+\frac1{21}}$. Donner la marge du multiple.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}0251$ et $0{,}1154$ par semaine.
+2. $\frac{0{,}1154}{0{,}0251}=4{,}6$, soit $\hat\beta=1{,}53$.
+3. $0{,}398$ ; $e^{1{,}53\pm0{,}78}$ : de $2{,}1$ à $10$.
+
+Ce sont exactement les nombres de l'ordinateur, ligne « exponentielle ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rv4}
+## Faut-il Weibull ?
+
+Pour les mêmes données, $\ell=-108{,}52$ avec l'exponentielle et $-106{,}58$ avec Weibull.
+
+1. Calculer le rapport de vraisemblance.
+2. Conclure à 5 %.
+3. Calculer les deux AIC, avec deux et trois paramètres.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2\times1{,}94=3{,}89$.
+2. $3{,}89>3{,}84$ : on rejette tout juste $\sigma=1$ ($p=0{,}049$).
+3. $221{,}0$ et $219{,}2$.
+
+Un rejet si juste ne change pas la vie : les deux modèles disent presque la même chose.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-maries4}
+## Une durée allongée
+
+Dans un modèle log-normal, $\sigma=1{,}83$ et le mariage a pour coefficient $0{,}36$. Pour un non marié, la médiane est de 100 mois.
+
+1. Quelle est la médiane d'un marié, toutes choses égales ?
+2. Calculer $S(60)$ pour chacun.
+3. L'écart est-il le même à toutes les dates ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $100\,e^{0{,}36}=143$ mois.
+2. $\Phi\big(\frac{\ln100-\ln60}{1{,}83}\big)=\Phi(0{,}28)=0{,}61$ ; $\Phi(0{,}28+0{,}20)=0{,}68$.
+3. Non. C'est le multiple de la durée qui est le même.
+
+Un multiple de durée se traduit en points de survie, mais la traduction change avec la date.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vingt4}
+## Vingt ans
+
+Un bureau d'études annonce : « Dans vingt ans, 30 % des entreprises seront encore ouvertes, avec une marge de 28 à 32 % ». Il a cinq ans de données et une loi de Weibull.
+
+1. Que contient cette marge ?
+2. Que ne contient-elle pas ?
+3. Que demander au bureau ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'erreur due au tirage, si la loi de Weibull est vraie.
+2. L'erreur de forme, qui est ici la plus grande.
+3. La même prévision avec deux ou trois autres formes.
+
+Une marge étroite sur une hypothèse non vérifiée est une fausse sécurité.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-aic4}
+## Le meilleur
+
+Un étudiant compare trois formes. La log-normale a le plus petit AIC. Il écrit : « La loi log-normale est donc la vraie loi. »
+
+1. Que dit vraiment l'AIC ?
+2. Comment vérifier que ce modèle est acceptable ?
+3. Corriger la phrase.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que cette forme est la moins mauvaise des trois.
+2. Poser sa courbe sur celle de Kaplan-Meier, et tracer les résidus de Cox et Snell.
+3. « Parmi les trois formes essayées, la log-normale décrit le mieux ces données. »
+
+Le premier d'une mauvaise liste n'est pas forcément bon.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-endurcir4}
+## On s'endurcit ?
+
+Pour des pannes d'appareils, on trouve $a=0{,}6$. Le vendeur conclut : « nos appareils deviennent plus solides en vieillissant ».
+
+1. Que dit $a=0{,}6$ sur le risque observé ?
+2. Quelle autre explication le chapitre 1 a-t-il donnée ?
+3. Quel conseil pratique reste vrai dans les deux cas ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il baisse avec le temps.
+2. Un mélange : les mauvais appareils tombent en panne d'abord, et il reste les bons.
+3. Tester les appareils quelques semaines avant de les livrer.
+
+La forme décrit le groupe. Elle ne dit pas pourquoi.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-maillon4] | Minimum | Le maillon le plus faible |
+| [-@exr-cotes4] | Calcul | La log-logistique et les cotes |
+| [-@exr-info4] | Dérivée seconde | L'information vient des fins |
+| [-@exr-retard4] | Conditionner | Une entrée tardive |
+| [-@exr-plateau4] | Limite | Le risque du groupe s'éteint |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-maillon4}
+## Le maillon le plus faible
+
+Une chaîne a $n$ maillons indépendants. Chacun a une durée de Weibull $(a,b)$. La chaîne casse dès qu'un maillon casse.
+
+1. Écrire la survie de la chaîne.
+2. Quelle est sa loi ?
+3. Calculer pour $a=2$, $b=50$ ans et $n=100$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\big(e^{-(t/b)^a}\big)^n=e^{-n(t/b)^a}$.
+2. Weibull, avec le même $a$ et $b'=b\,n^{-1/a}$.
+3. $b'=\frac{50}{10}=5$ ans.
+
+Voilà pourquoi cette loi convient à ce qui casse : elle reste elle-même quand on prend le plus faible.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cotes4}
+## Des cotes
+
+$T$ suit une loi log-logistique : $S(t)=\frac1{1+e^w}$, avec $w=\frac{\ln t-x'\beta}\sigma$.
+
+1. Calculer la cote $\frac{S(t)}{1-S(t)}$.
+2. Comment change-t-elle quand $x_1$ augmente de 1 ?
+3. À quel modèle connu cela ressemble-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^{-w}=t^{-1/\sigma}e^{x'\beta/\sigma}$.
+2. Elle est multipliée par $e^{\beta_1/\sigma}$, à **toutes** les dates.
+3. À la régression logistique : à chaque date fixée, c'en est une.
+
+Weibull multiplie le risque. La log-logistique multiplie la cote. Chacune a sa seconde langue.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-info4}
+## L'information
+
+Durées exponentielles de risque $\lambda$, avec $m$ fins et un temps total $E$. On pose $\theta=\ln\lambda$.
+
+1. Écrire $\ell(\theta)$.
+2. Calculer $-\ell''(\hat\theta)$.
+3. Que devient la marge si l'on ajoute mille personnes suivies un seul jour, sans aucune fin ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $m\theta-Ee^\theta$.
+2. $Ee^{\hat\theta}=m$.
+3. L'erreur type de $\hat\theta$ reste $\frac1{\sqrt m}$ : elle ne change pas.
+
+Pour savoir quand les choses finissent, il faut voir des fins.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retard4}
+## Arrivé en retard
+
+Une personne entre dans l'étude à la date $a$, et finit en $y$. On sait seulement que $T>a$.
+
+1. Écrire sa contribution à la vraisemblance.
+2. L'écrire avec $h$ et $H$.
+3. Pour l'exponentielle, que retrouve-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{f(y)}{S(a)}$.
+2. $h(y)\,e^{-(H(y)-H(a))}$.
+3. $\lambda e^{-\lambda(y-a)}$ : seul compte le temps passé sous observation.
+
+C'est le théorème du chapitre 2, écrit pour une forme donnée.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plateau4}
+## Le risque s'éteint
+
+$S(t)=q+(1-q)e^{-\lambda t}$, avec $0<q<1$.
+
+1. Calculer le risque $h(t)$ de l'ensemble.
+2. Quelle est sa limite quand $t\to\infty$ ?
+3. Que vaut $E[T]$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{(1-q)\lambda e^{-\lambda t}}{q+(1-q)e^{-\lambda t}}$.
+2. Zéro, alors que le risque du second groupe est constant.
+3. L'infini : une part $q$ ne finit jamais.
+
+Encore un mélange : un risque qui baisse peut venir de la composition du groupe.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'exponentielle est une loi de Weibull.
+2. Le risque d'une loi log-normale est toujours croissant.
+3. Une durée coupée apporte $S(y)$ à la vraisemblance.
+4. Dans une loi de Weibull, un coefficient positif sur la durée augmente le risque.
+5. La marge d'une prévision contient l'erreur de forme.
+6. Les résidus de Cox et Snell suivent une loi normale si le modèle est juste.
+7. Dans un modèle en deux groupes, la survie peut ne jamais descendre à zéro.
+8. Le plus petit AIC désigne la vraie loi.
+
+**Corrigé.** 1. Vrai : $a=1$. 2. Faux : il monte, puis descend. 3. Vrai. 4. Faux : il le diminue. 5. Faux. 6. Faux : une loi exponentielle de risque 1. 7. Vrai. 8. Faux : la moins mauvaise des lois essayées.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Quatre durées : 2, 5, 5+, 8. On suppose un risque constant. L'estimer, puis calculer $S(10)$. (7 points)
+2. Montrer que, pour Weibull, $\ln(-\ln S(t))$ est une droite en $\ln t$. (6 points)
+3. Expliquer la différence entre « multiplier la durée » et « multiplier le risque ». Dans quel cas est-ce équivalent ? (7 points)
+
+**Corrigé.** 1. $\hat\lambda=\frac3{20}=0{,}15$ ; $e^{-1{,}5}=0{,}22$. 2. [Proposition @prp-droites]. 3. [Théorème @thm-deux] : pour Weibull seulement.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer que Weibull est la seule loi qui parle les deux langues.
+
+**Exercice 2 (6 points).** Pour un même jeu de données, on obtient les log-vraisemblances suivantes : exponentielle $-412{,}0$ (1 paramètre) ; Weibull $-405{,}5$ (2) ; log-normale $-401{,}2$ (2).
+
+1. Tester l'exponentielle contre Weibull. (3 points)
+2. Peut-on tester Weibull contre la log-normale de la même façon ? Que faire ? (3 points)
+
+**Exercice 3 (6 points).** Un fabricant connaît la durée de ses appareils : Weibull, avec $a=1{,}8$ et $b=10$ ans.
+
+1. Quelle part tombera en panne pendant une garantie de 2 ans ? (3 points)
+2. Quelle garantie donner pour ne pas dépasser 2 % de pannes ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-deux].
+
+*Exercice 2.* 1. $2\times6{,}5=13>3{,}84$ : on rejette l'exponentielle. 2. Non : aucune des deux n'est contenue dans l'autre. On compare les AIC, $815{,}0$ et $806{,}4$ : la log-normale est préférée. Puis on vérifie avec un dessin.
+
+*Exercice 3.* 1. $1-e^{-(0{,}2)^{1{,}8}}=5{,}4$ %. 2. $t=10\,(-\ln0{,}98)^{1/1{,}8}=1{,}14$ an, soit un peu moins de 14 mois.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : qui récidive, et quand ? {.unnumbered}
+
+On reprend les 1 445 personnes, avec toutes leurs variables [@chung1991] : le programme de travail, le mariage, l'alcool, la drogue, le nombre de condamnations antérieures, l'âge en années et la durée de la peine en mois.
+
+1. Comparer les trois formes avec l'AIC.
+2. Quelles variables ont un effet clair sur la durée ? Traduire trois effets en français.
+3. Une peine plus longue d'un an : par combien la durée est-elle multipliée ?
+4. Lire les résidus de Cox et Snell. Les modèles sont-ils bons ?
+5. Au chapitre 3, le mariage donnait dix points d'écart à 60 mois. Que donne-t-il ici ? Pourquoi moins ?
+6. Peut-on dire que l'alcool raccourcit la durée sans récidive ?
+7. Que faudrait-il changer dans le modèle, d'après la section « Voir loin » ?
+
+**Corrigé.**
+
+1. $6\,361$ pour la log-normale, $6\,390$ pour la log-logistique, $6\,437$ pour Weibull. La log-normale est nettement devant : son risque monte, puis descend.
+2. Les condamnations antérieures, l'âge, la peine, l'alcool, et plus modestement le mariage. Le programme de travail n'a pas d'effet visible, la drogue non plus à 5 %. L'alcool divise la durée par presque deux. Chaque condamnation antérieure la réduit de 13 %. Dix ans d'âge en plus la multiplient par $e^{0{,}46}=1{,}6$.
+3. $e^{-0{,}016\times12}=0{,}83$ : 17 % de moins.
+4. Jusqu'à $u=0{,}5$, très bien. Après, les nombres sont trop petits : $0{,}82$ au lieu de $1$ pour la log-normale, $0{,}76$ pour Weibull. Le modèle attend plus de récidives qu'il n'y en a, chez les personnes qu'il juge les plus exposées.
+5. Pour un même profil, 75 % contre 68 % : sept points. Les mariés sont aussi différents par l'âge et le passé. Une partie de l'écart venait de là.
+6. On peut dire que les deux vont ensemble, à âge, passé et peine égaux. Pas que l'un cause l'autre : l'emploi, la famille ou le quartier ne sont pas dans les données.
+7. Ajouter un groupe qui ne récidive pas. Les résidus trop petits de la question 4 vont dans ce sens.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("parametrique.R"); source("survie.R"); d <- read.csv("donnees/recidive.csv")
+v <- c("travail", "marie", "alcool", "drogue", "anterieures", "age", "peine")
+X <- as.matrix(d[v]); y <- d$mois; r <- d$recidive
+m <- ajuste(y, r, X, "lognormal"); w <- ajuste(y, r, X)
+g <- ajuste(y, r, X, "loglogist")
+cat("AIC : Weibull", round(w$aic, 1), "  log-logistique", round(g$aic, 1),
+    "  log-normale", round(m$aic, 1), "\n\n")
+z <- cbind(coef = m$b, erreur = m$e, z = m$b / m$e, duree = exp(m$b))
+print(round(z, 3)[-1, ])
+cat("\ns =", round(m$s, 2), "\n\nrisque cumule des residus (attendu : egal a u)\n")
+u <- c(.1, .25, .5, .75, 1); nom <- c("weibull", "log-normale")
+for (i in 1:2) { k <- km(residus(list(w, m)[[i]], y), r)
+  cat(sprintf("%-12s", nom[i]), sprintf("%.2f", -log(lire(k, u))), "\n") }
+type <- c(1, 0, 0, 0, 0, 1, 28, 18); autre <- replace(type, 3, 1)
+cat("\nsans recidive a 60 mois, non marie, marie, en % :",
+    round(100 * c(survie(m, 60, type), survie(m, 60, autre))), "\n")
+#> AIC : Weibull 6436.8   log-logistique 6390.4   log-normale 6360.7
+#>
+#>               coef erreur      z duree
+#> travail     -0.011  0.120 -0.093 0.989
+#> marie        0.360  0.141  2.556 1.434
+#> alcool      -0.601  0.144 -4.181 0.548
+#> drogue      -0.220  0.132 -1.673 0.802
+#> anterieures -0.143  0.022 -6.593 0.867
+#> age          0.046  0.007  6.374 1.047
+#> peine       -0.016  0.003 -6.078 0.984
+#>
+#> s = 1.83
+#>
+#> risque cumule des residus (attendu : egal a u)
+#> weibull      0.09 0.29 0.51 0.64 0.76
+#> log-normale  0.10 0.27 0.51 0.67 0.82
+#>
+#> sans recidive a 60 mois, non marie, marie, en % : 68 75
+```
