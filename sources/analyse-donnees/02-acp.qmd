@@ -1,0 +1,956 @@
+# Analyse en composantes principales {#sec-acp}
+
+Cinquante États américains, huit nombres pour chacun : population, revenu, analphabétisme, espérance de vie, homicides, diplômés, jours de gel, superficie. Comment **voir** ce tableau ?
+
+Avec deux variables, on dessine un nuage. Avec huit, il y a 28 paires, donc 28 dessins. Et aucun ne montre tout.
+
+Pensez à une chaise au soleil. Son ombre est plate, mais on la reconnaît, si le soleil est au bon endroit. D'un autre côté, l'ombre n'est qu'un trait. Le nuage des États a huit dimensions. On cherche le côté où son **ombre** est la plus parlante.
+
+::: {#fig-etats}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.92\linewidth,height=84mm,xmin=-4.9,xmax=3.6,ymin=-2.2,ymax=6,xtick={-4,-2,0,2},ytick={-2,0,2,4},xlabel={axe 1},ylabel={axe 2}]
+\addplot[gray,line width=.4pt]coordinates{(-4.9,0)(3.6,0)};\addplot[gray,line width=.4pt]coordinates{(0,-2.2)(0,6)};
+\addplot[only marks,mark=*,mark size=2.3pt,orange2]coordinates{(-3.83,-0.24)(-2.41,-1.3)(0.43,-0.51)(-1.18,1.15)(-3.33,0.11)(-2.15,-1.08)(-4.28,-0.35)(0.21,0.39)(-4.07,-1.06)(-2.72,-0.52)(-0.07,-0.65)(-3.75,-0.92)(-2.24,-0.66)(-2.44,2.35)(-1,0.19)(-1.52,-1.62)};
+\addplot[only marks,mark=triangle*,mark size=2.8pt,bleu]coordinates{(1.06,5.51)(-0.88,0.75)(-0.24,3.55)(2.08,0.51)(0.49,0.13)(1.44,-0.62)(1.39,-0.03)(1.14,1.14)(-1.34,-0.3)(1.34,0.23)(2.29,-0.54)(1.35,0.52)(1.5,0.04)};
+\addplot[only marks,mark=square*,mark size=1.8pt,gray]coordinates{(1.92,-0.25)(0.97,-1.72)(1.21,-0.22)(1.69,-1.33)(0.66,0.28)(-1.06,1.91)(-0.08,0.27)(0.75,-1.48)(1.38,-1.52)};
+\addplot[only marks,mark=o,mark size=2pt,encre]coordinates{(-0.12,1.3)(0.48,-0.25)(2.35,-0.54)(1.92,-0.08)(-0.18,0.86)(2.46,-0.37)(-0.31,-0.15)(2.2,-0.55)(2.44,-0.79)(0.27,0.42)(2.03,-1.33)(1.78,-0.64)};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:1.15,5.51){Alaska};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:-.12,3.55){Californie};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:-2.3,2.35){Texas};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:-4.1,-.28){Louisiane};\node[font=\sffamily\footnotesize,anchor=north]at(axis cs:-4.07,-1.12){Mississippi};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:2.5,-.3){Minnesota};
+\end{axis}\end{tikzpicture}
+```
+
+La meilleure ombre des 50 États. Disques orange : le Sud. Triangles : l'Ouest. Carrés : le Nord-Est. Cercles : le Centre. Le calcul ne connaissait pas les régions. Le Sud s'est pourtant rangé à gauche.
+:::
+
+Cette image garde les deux tiers de l'information du tableau. Ce chapitre démontre qu'aucune autre image plane ne garde plus. Puis il apprend à la lire, sans lui faire dire trop.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La meilleure droite}\\la plus grande variance};
+\node[b](s) at (0,0){\textbf{Le meilleur plan}\\perdre le moins};
+\node[b](r) at (5,0){\textbf{Les variables}\\un cercle};
+\node[b](m) at (5,-2.2){\textbf{Bien lire}\\qualité, contribution};
+\node[b](p) at (0,-2.2){\textbf{Combien d'axes ?}\\mieux que le hasard};
+\node[b](t) at (-5,-2.2){\textbf{Les 50 États}\\et l'Alaska};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une ombre bien choisie à une lecture prudente.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="l'ombre d'un nuage"}
+**1873.** Eugenio Beltrami montre que tout tableau de nombres se décompose en morceaux simples [@beltrami1873]. Personne ne pense encore à la statistique.
+
+**1901.** Karl Pearson cherche la droite et le plan les plus proches d'un nuage [@pearson1901].
+
+**1933.** Harold Hotelling retrouve l'idée par un autre chemin, pour des notes d'élèves, et la nomme *composantes principales* [@hotelling].
+
+**1936.** Carl Eckart et Gale Young montrent que l'on obtient ainsi le meilleur tableau simplifié [@eckart].
+
+**1960, 1965, 1966.** Combien d'axes garder ? Henry Kaiser, John Horn et Raymond Cattell proposent trois règles [@kaiser1960; @horn1965; @cattell1966].
+
+**1971.** Ruben Gabriel place les individus et les variables sur le même dessin [@gabriel1971].
+
+**1991.** Matthew Turk et Alex Pentland reconnaissent des visages avec cette méthode [@turk1991].
+
+**2008.** On calcule les deux premiers axes des gènes d'Européens. Le dessin ressemble à la carte de l'Europe [@novembre2008].
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{le secrétaire des chemins de fer}{EB}{\textbf{Eugenio Beltrami}\\1835--1900\\[3pt]Crémone, Bologne, Rome}\tcblower
+```
+
+Son père peint des miniatures. Lui étudie les mathématiques à Pavie, mais l'argent manque. Il doit arrêter. Il devient secrétaire d'un ingénieur des chemins de fer, à Vérone puis à Milan.
+
+Il continue à étudier seul. En 1862, l'université de Bologne l'appelle. En 1868, il rend visible une géométrie que l'on croyait impossible, avec une surface que l'on peut toucher.
+
+En 1873, il écrit un petit article pour des étudiants. Il y découpe un tableau en morceaux simples, du plus grand au plus petit. Un siècle plus tard, les ordinateurs font ce calcul partout [@beltramivie; @stewart1993].
+
+**Dans ce chapitre.** Son découpage. Les premiers morceaux font l'image, les autres sont ce que l'on perd.
+
+```{=latex}
+\end{portrait}
+```
+
+## La meilleure droite {#sec-droite}
+
+On part du tableau **centré réduit** $Z$ du chapitre 1, avec les poids $p_i$. Le centre est l'origine, chaque variable a une variance de 1, et l'inertie totale est $p$. (Pour une autre métrique, on transforme d'abord le tableau : proposition [-@prp-transforme].)
+
+Une direction est un vecteur $u$ de longueur 1. L'ombre de l'individu $i$ sur cette direction est le nombre $c_i=z_i^\top u$. On cherche la direction où les ombres sont **les plus dispersées**.
+
+Pourquoi ? Une ombre raccourcit les distances. Elle ne les allonge jamais. Plus l'ombre est grande, moins on a perdu.
+
+*La variance de l'ombre.* La moyenne des $c_i$ est nulle, et
+$$\sum_ip_ic_i^2=u^\top Z^\top DZ\,u=u^\top Ru,$$
+où $R$ est la matrice des corrélations. Il faut donc rendre $u^\top Ru$ le plus grand possible, avec $\|u\|=1$.
+
+On utilise un résultat d'algèbre linéaire (*admis*) : une matrice symétrique comme $R$ a $p$ directions propres $u_1,\dots,u_p$, de longueur 1 et perpendiculaires deux à deux, avec $Ru_j=\lambda_ju_j$. On les range : $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_p\ge0$.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-axe}
+## Le premier axe
+
+Pour toute direction $u$, la variance de l'ombre est au plus $\lambda_1$. Elle vaut $\lambda_1$ pour $u=u_1$.
+:::
+
+::: {.proof}
+On écrit $u=a_1u_1+\dots+a_pu_p$. Comme les $u_j$ sont perpendiculaires et de longueur 1, $\|u\|^2=\sum_ja_j^2=1$. Et $Ru=\sum_ja_j\lambda_ju_j$, donc
+$$u^\top Ru=\sum_ja_j^2\lambda_j\le\lambda_1\sum_ja_j^2=\lambda_1.$$
+Pour $u=u_1$, on a l'égalité.
+:::
+
+La variance de l'ombre est une **moyenne** des valeurs propres. Une moyenne ne dépasse pas le plus grand nombre. C'est toute la preuve.
+
+*À la main.* Les quatre ménages du chapitre 1 : revenu, personnes, pièces.
+$$R=\begin{pmatrix}1&r&r\\r&1&0\\r&0&1\end{pmatrix},\qquad r=\frac1{\sqrt3}=0{,}577.$$
+On cherche $\lambda$ tel que $\det(R-\lambda I)=0$ :
+$$(1-\lambda)\big[(1-\lambda)^2-2r^2\big]=0,\quad\text{donc}\quad\lambda=1\ \text{ ou }\ \lambda=1\pm r\sqrt2=1\pm0{,}816.$$
+Les trois valeurs propres sont $1{,}816$, $1$ et $0{,}184$. Leur somme est 3, le nombre de variables.
+
+Pour $\lambda_1$, on résout $Ru=1{,}816\,u$. La deuxième ligne donne $r\,u_1+u_2=1{,}816\,u_2$, soit $u_2=\frac{0{,}577}{0{,}816}u_1=0{,}707\,u_1$. De même $u_3=0{,}707\,u_1$. Avec une longueur de 1 :
+$$u_1=(0{,}707\,;\,0{,}5\,;\,0{,}5)^\top.$$
+Pour $\lambda_2=1$, on trouve $(0\,;\,0{,}707\,;\,-0{,}707)^\top$. Le premier axe dit « **grand** ménage » : plus de revenu, de personnes et de pièces. Le second oppose les personnes aux pièces : « **serré** ou **au large** ».
+
+## Le meilleur plan {#sec-plan}
+
+Une droite ne suffit pas toujours. On cherche le meilleur plan, ou le meilleur espace à $k$ dimensions.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-plan}
+## Garder le plus, perdre le moins
+
+L'espace à $k$ dimensions qui garde le plus d'inertie est celui de $u_1,\dots,u_k$. Il garde $\lambda_1+\dots+\lambda_k$. C'est aussi celui dont le nuage est le plus **proche** : la moyenne des carrés des distances à cet espace est $\lambda_{k+1}+\dots+\lambda_p$, la plus petite possible.
+:::
+
+::: {.proof}
+Soit $v_1,\dots,v_k$ des vecteurs perpendiculaires, de longueur 1, qui engendrent un espace. L'inertie gardée est $\sum_mv_m^\top Rv_m=\sum_j\lambda_jh_j$, avec $h_j=\sum_m(v_m^\top u_j)^2$. Or $h_j$ est le carré de la longueur de l'ombre de $u_j$ sur l'espace : $0\le h_j\le1$. Et $\sum_jh_j=\sum_m\|v_m\|^2=k$. On distribue donc $k$ parts, au plus une par valeur propre. Le mieux est de les donner aux $k$ plus grandes. Enfin, par Pythagore, le carré de la distance au centre est la somme du carré de l'ombre et du carré de l'écart à l'espace. L'inertie totale étant fixée, garder le plus, c'est perdre le moins.
+:::
+
+Pearson voulait perdre le moins. Hotelling voulait garder le plus. **C'est le même problème.**
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-composantes}
+## Composantes principales
+
+La **composante** $c_j=Zu_j$ contient les coordonnées des individus sur l'axe $j$. La **part d'inertie** de l'axe est $\frac{\lambda_j}{\lambda_1+\dots+\lambda_p}$, soit $\frac{\lambda_j}p$ pour un tableau réduit.
+:::
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#prp-composantes}
+## Des variables nouvelles, sans lien
+
+Chaque composante a une moyenne nulle et une variance $\lambda_j$. Deux composantes différentes ont une corrélation nulle.
+:::
+
+::: {.proof}
+$c_j^\top Dc_l=u_j^\top Z^\top DZu_l=u_j^\top Ru_l=\lambda_l\,u_j^\top u_l$. C'est $\lambda_j$ si $j=l$, et 0 sinon.
+:::
+
+*À la main.* Le ménage A a pour ligne réduite $\big(\frac{-1}{\sqrt3},-1,-1\big)=(-0{,}577\,;-1\,;-1)$.
+
+- Axe 1 : $-0{,}577\times0{,}707-1\times0{,}5-1\times0{,}5=-1{,}41$.
+- Axe 2 : $0-0{,}707+0{,}707=0$.
+
+De même, B : $(-0{,}41\,;-1{,}41)$, C : $(-0{,}41\,;1{,}41)$, D : $(2{,}22\,;0)$, au signe près de l'axe 2. La variance de l'axe 1 est $\frac{1{,}98+0{,}17+0{,}17+4{,}95}4=1{,}82$. C'est bien $\lambda_1$.
+
+Le plan garde $\frac{1{,}816+1}3=94$ % de l'inertie.
+
+**Le signe d'un axe n'a pas de sens.** Si $u$ est une direction propre, $-u$ aussi. Deux logiciels peuvent donner deux images retournées. Elles disent la même chose.
+
+## Les variables sur un cercle {#sec-cercle}
+
+Que veut dire un axe ? On regarde ses liens avec les variables de départ.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-dualite}
+## Un calcul, deux cartes
+
+La corrélation entre la variable $j$ et la composante $k$ est $\ \sqrt{\lambda_k}\,u_{jk}$, où $u_{jk}$ est le terme $j$ de $u_k$. Pour chaque variable, la somme des carrés de ces corrélations, sur tous les axes, vaut 1. Pour chaque axe, la somme sur les variables vaut $\lambda_k$.
+:::
+
+::: {.proof}
+Les covariances des variables réduites avec $c_k$ sont $Z^\top Dc_k=Z^\top DZu_k=\lambda_ku_k$. On divise par l'écart type de $c_k$, $\sqrt{\lambda_k}$ : il reste $\sqrt{\lambda_k}\,u_k$. Les $u_k$ forment une base perpendiculaire, et $R=\sum_k\lambda_ku_ku_k^\top$ ; le terme $j$ de la diagonale donne $1=\sum_k\lambda_ku_{jk}^2$. Et $\sum_j\lambda_ku_{jk}^2=\lambda_k\|u_k\|^2=\lambda_k$.
+:::
+
+On place chaque variable au point de ses corrélations avec les axes 1 et 2. Elle est toujours **dans** un cercle de rayon 1. Près du bord, elle est bien vue par le plan. Près du centre, le plan ne dit presque rien d'elle.
+
+*À la main.* Le revenu : $\sqrt{1{,}816}\times0{,}707=0{,}95$ avec l'axe 1, et 0 avec l'axe 2. Le nombre de personnes : $\sqrt{1{,}816}\times0{,}5=0{,}67$ et $0{,}71$. Le carré de sa distance au centre est $0{,}67^2+0{,}71^2=0{,}95$ : très bien vu.
+
+Entre deux variables **près du bord**, l'angle donne leur corrélation, comme au chapitre 1.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-reconstruire}
+## Le meilleur tableau simplifié
+
+$Z=c_1u_1^\top+c_2u_2^\top+\dots+c_pu_p^\top$. En gardant les $k$ premiers morceaux, on obtient le tableau de rang $k$ le plus proche de $Z$. L'erreur moyenne au carré est $\lambda_{k+1}+\dots+\lambda_p$.
+:::
+
+::: {.proof}
+Les $u_j$ forment une base : $z_i=\sum_jc_{ij}u_j$. Si toutes les lignes d'un tableau sont dans un espace à $k$ dimensions, chacune est au mieux l'ombre de $z_i$ sur cet espace. Le théorème [-@thm-plan] donne le meilleur espace.
+:::
+
+C'est le découpage de Beltrami. On remplace huit colonnes par deux, et l'on sait exactement ce que l'on perd.
+
+## Bien lire une carte {#sec-lire}
+
+Deux nombres accompagnent chaque point.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-aides}
+## Qualité et contribution
+
+La **qualité** de l'individu $i$ sur l'axe $k$ est $\frac{c_{ik}^2}{\|z_i\|^2}$ : quelle part de lui voit-on ? Elle s'additionne d'un axe à l'autre.
+
+Sa **contribution** à l'axe $k$ est $\frac{p_ic_{ik}^2}{\lambda_k}$ : quelle part de l'axe vient de lui ? Les contributions font 1 en tout.
+:::
+
+Deux points **bien vus** et voisins sur la carte se ressemblent vraiment. Deux points **mal vus** peuvent être voisins sur la carte et loin en réalité, comme deux étoiles dans le ciel.
+
+*À la main.* Le ménage D : $\|z_D\|^2=\frac93+1+1=5$, et $c_{D1}^2=2{,}22^2=4{,}95$. Sa qualité sur l'axe 1 est $\frac{4{,}95}5=0{,}99$. Sa contribution est $\frac{4{,}95/4}{1{,}816}=0{,}68$. À lui seul, il fait les deux tiers du premier axe.
+
+**Des éléments en plus.** On peut placer sur la carte une variable ou un groupe qui n'a **pas** servi au calcul : les régions, dans la figure d'ouverture. On dit qu'ils sont *supplémentaires*. S'ils s'expliquent bien, c'est un vrai résultat, car rien ne les y obligeait.
+
+Les outils sont dans `acp.R`. Il se sert de `nuage.R`, du chapitre 1.
+
+```r
+# Analyse en composantes principales (volume Analyse des donnees) ; il faut nuage.R
+# reduite = TRUE : chaque variable est divisee par son ecart type
+acp <- function(X, p = rep(1 / nrow(X), nrow(X)), reduite = TRUE) {
+  n <- nuage(X, p); Z <- if (reduite) sweep(n$Y, 2, n$s, "/") else n$Y
+  e <- eigen(crossprod(Z, p * Z), symmetric = TRUE)
+  k <- e$values > 1e-10; val <- e$values[k]; U <- e$vectors[, k, drop = FALSE]
+  U <- sweep(U, 2, ifelse(colSums(U) < 0, -1, 1), "*")     # signe : une convention
+  C <- Z %*% U; d2 <- rowSums(Z^2)                         # C : les composantes
+  cor <- crossprod(Z, p * C) / tcrossprod(sqrt(diag(crossprod(Z, p * Z))), sqrt(val))
+  nom <- paste0("axe", seq_along(val)); names(val) <- nom
+  dimnames(U) <- dimnames(cor) <- list(colnames(X), nom)
+  dimnames(C) <- list(rownames(X), nom)
+  list(val = val, part = val / sum(val), U = U, C = C, cor = cor, g = n$g, s = n$s,
+       ctr = sweep(p * C^2, 2, val, "/"), cos2 = C^2 / d2) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("nuage.R"); source("acp.R")
+X <- cbind(revenu = c(10, 10, 10, 14), personnes = c(4, 4, 6, 6),
+           pieces = c(3, 5, 3, 5)); rownames(X) <- c("A", "B", "C", "D")
+a <- acp(X); print(round(rbind(valeur = a$val, part = a$part), 3))
+cat("\naxes\n"); print(round(a$U, 3)); cat("\nindividus\n"); print(round(a$C, 3))
+cat("\nvariables (correlations avec les axes)\n"); print(round(a$cor, 3))
+cat("\ncontributions a l'axe 1 :", round(a$ctr[, 1], 2),
+    "\nqualite dans le plan    :", round(rowSums(a$cos2[, 1:2]), 2), "\n")
+#>         axe1  axe2  axe3
+#> valeur 1.816 1.000 0.184
+#> part   0.605 0.333 0.061
+#>
+#> axes
+#>            axe1   axe2   axe3
+#> revenu    0.707  0.000 -0.707
+#> personnes 0.500 -0.707  0.500
+#> pieces    0.500  0.707  0.500
+#>
+#> individus
+#>     axe1   axe2   axe3
+#> A -1.408  0.000 -0.592
+#> B -0.408  1.414  0.408
+#> C -0.408 -1.414  0.408
+#> D  2.225  0.000 -0.225
+#>
+#> variables (correlations avec les axes)
+#>            axe1   axe2   axe3
+#> revenu    0.953  0.000 -0.303
+#> personnes 0.674 -0.707  0.214
+#> pieces    0.674  0.707  0.214
+#>
+#> contributions a l'axe 1 : 0.27 0.02 0.02 0.68
+#> qualite dans le plan    : 0.85 0.93 0.93 0.99
+```
+
+**On retrouve** les calculs faits à la main. L'axe 2 est retourné : le signe est une convention.
+
+**La carte.** À droite, D, le grand ménage. À gauche, A, le petit. En haut et en bas, B et C, qui ont le même revenu : B a plus de pièces, C plus de personnes. Quatre lignes de nombres sont devenues une phrase.
+
+## Combien d'axes ? {#sec-combien}
+
+Trois règles sont connues.
+
+- **Kaiser** : garder les axes de valeur propre plus grande que 1. Un axe doit faire mieux qu'une seule variable.
+- **Cattell** : dessiner les valeurs propres, et s'arrêter là où la pente se casse.
+- **Horn** : garder les axes qui font mieux que le **hasard**.
+
+La troisième est la plus sûre. Même quand les variables n'ont aucun lien, la première valeur propre dépasse 1 : on a cherché la direction la plus dispersée, et l'on en trouve toujours une. Regardons cinquante individus et huit variables sans lien.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1965); n, p, R = 50, 8, 2000
+val = np.empty((R, p))
+for r in range(R):                              # des colonnes sans aucun lien
+    val[r] = np.linalg.eigvalsh(np.corrcoef(rng.normal(size=(n, p)).T))[::-1]
+print("rang de l'axe            ", "".join(f"{k:6}" for k in range(1, 6)))
+print("hasard seul, en moyenne  ", "".join(f"{v:6.2f}" for v in val.mean(0)[:5]))
+print("hasard seul, 95 % sous   ",
+      "".join(f"{v:6.2f}" for v in np.quantile(val, .95, axis=0)[:5]))
+etats = (3.60, 1.63, 1.11, .71, .38)
+print("les 50 Etats             ", "".join(f"{v:6.2f}" for v in etats))
+plus = (val > 1).sum(1).mean()
+print(f"axes au-dessus de 1, avec le hasard seul : {plus:.1f} sur 8")
+#> rang de l'axe                  1     2     3     4     5
+#> hasard seul, en moyenne     1.64  1.39  1.20  1.04  0.89
+#> hasard seul, 95 % sous      1.87  1.54  1.32  1.14  0.99
+#> les 50 Etats                3.60  1.63  1.11  0.71  0.38
+#> axes au-dessus de 1, avec le hasard seul : 3.8 sur 8
+```
+
+**Le hasard seul** donne une première valeur propre de $1{,}64$, et près de quatre axes au-dessus de 1. La règle de Kaiser les garderait.
+
+**Les 50 États.** Le premier axe est très au-dessus du hasard. Le deuxième est juste au-dessus : $1{,}63$ contre $1{,}54$. Le troisième est en dessous de ce que le hasard donne souvent. Kaiser gardait trois axes. Horn en garde deux.
+
+## Les cinquante États {#sec-etats}
+
+On revient au tableau du début. Les huit variables ont des unités différentes : on réduit. La figure d'ouverture est la carte des individus. Voici celle des variables.
+
+::: {#fig-cercle}
+```{=latex}
+\begin{tikzpicture}[x=36mm,y=36mm,>={Stealth}]
+\draw[encre,line width=.6pt](0,0)circle(1);\draw[gray,line width=.4pt](-1.05,0)--(1.05,0);\draw[gray,line width=.4pt](0,-1.05)--(0,1.05);
+\foreach \x/\y/\n/\a in {-.24/.52/population/south east,.57/.66/revenu/south west,-.89/.07/analphabétisme/east,.78/-.10/{espérance de vie}/west,-.84/.39/homicides/east,.81/.38/diplômés/west,.68/-.20/{jours de gel}/north west,.06/.75/superficie/south}{\draw[->,bleu,line width=1pt](0,0)--(\x,\y);\node[font=\sffamily\footnotesize,anchor=\a]at(\x,\y){\n};}
+\node[font=\sffamily\footnotesize,anchor=south west]at(1.02,0){axe 1};\node[font=\sffamily\footnotesize,anchor=south]at(0,1.05){axe 2};
+\end{tikzpicture}
+```
+
+Le cercle des variables. À droite, l'école et une vie longue ; à gauche, l'analphabétisme et les homicides. En haut, la taille et la richesse.
+:::
+
+```{=latex}
+\Needspace{50\baselineskip}
+```
+
+```r
+source("nuage.R"); source("acp.R"); d <- read.csv("donnees/etats.csv"); X <- d[3:10]
+rownames(X) <- d$etat; a <- acp(X)
+print(round(rbind(valeur = a$val, cumul = cumsum(a$part)), 2))
+cat("\ncorrelations avec les axes\n"); print(round(a$cor[, 1:2], 2))
+haut <- function(v, k = 4) { v <- sort(v, decreasing = TRUE)[1:k]
+  paste(names(v), round(100 * v), collapse = ", ") }
+cat("\ncontributions a l'axe 1, en % :", haut(a$ctr[, 1]),
+    "\ncontributions a l'axe 2, en % :", haut(a$ctr[, 2]), "\n")
+q <- sort(rowSums(a$cos2[, 1:2]))
+cat("mal vus dans le plan :", paste(names(q)[1:3], round(q[1:3], 2)), "\n")
+cat("\ncentres des regions (elles n'ont pas servi au calcul)\n")
+print(round(rowsum(a$C[, 1:2], d$region) / c(table(d$region)), 2))
+b <- acp(X[d$etat != "Alaska", ])
+cat("\nsans l'Alaska : valeurs", round(b$val[1:3], 2), "\n")
+print(round(b$cor[, 1:2], 2))
+#>        axe1 axe2 axe3 axe4 axe5 axe6 axe7 axe8
+#> valeur 3.60 1.63 1.11 0.71 0.38 0.31 0.14 0.11
+#> cumul  0.45 0.65 0.79 0.88 0.93 0.97 0.99 1.00
+#>
+#> correlations avec les axes
+#>                 axe1  axe2
+#> population     -0.24  0.52
+#> revenu          0.57  0.66
+#> analphabetisme -0.89  0.07
+#> esperance_vie   0.78 -0.10
+#> homicides      -0.84  0.39
+#> diplomes        0.81  0.38
+#> jours_gel       0.68 -0.20
+#> superficie      0.06  0.75
+#>
+#> contributions a l'axe 1, en % : Louisiana 10, Mississippi 9, Alabama 8, South Carolina 8
+#> contributions a l'axe 2, en % : Alaska 37, California 15, Texas 7, New York 4
+#> mal vus dans le plan : Hawaii 0.02 Pennsylvania 0.02 Maryland 0.06
+#>
+#> centres des regions (elles n'ont pas servi au calcul)
+#>           axe1  axe2
+#> Centre    1.28 -0.18
+#> Nord-Est  0.83 -0.45
+#> Ouest     0.89  0.84
+#> Sud      -2.15 -0.30
+#>
+#> sans l'Alaska : valeurs 3.74 1.6 0.96
+#>                 axe1  axe2
+#> population     -0.22  0.80
+#> revenu          0.61  0.52
+#> analphabetisme -0.90  0.00
+#> esperance_vie   0.81  0.13
+#> homicides      -0.87  0.29
+#> diplomes        0.81  0.32
+#> jours_gel       0.66 -0.38
+#> superficie     -0.02  0.59
+```
+
+**Le premier axe** garde 45 %. À droite, les diplômes, l'espérance de vie, le froid, le revenu. À gauche, l'analphabétisme et les homicides. On peut l'appeler « conditions de vie ». Les États du Sud sont à gauche : $-2{,}2$ en moyenne. Le calcul ne connaissait pas les régions.
+
+**Le deuxième axe** garde 20 %. Il monte avec la superficie, le revenu et la population. Mais l'Alaska en fait **37 %** à lui seul : c'est un État immense, riche, et presque vide.
+
+**Sans l'Alaska**, le premier axe ne bouge presque pas : il est solide. Le deuxième change. La population passe devant ($0{,}80$), et la superficie recule. Cet axe parlait surtout d'un seul État. Il faut donc publier les deux analyses, ou garder l'Alaska comme point supplémentaire.
+
+**Un piège.** Hawaï est au centre de la carte. Il n'est pourtant pas « moyen » : sa qualité est de $0{,}02$. On ne le voit pas.
+
+::: {.attention titre="une ombre n'est pas l'objet"}
+**1.** Donnez toujours la part d'inertie du plan. **2.** Avant de dire que deux points se ressemblent, regardez leur qualité. **3.** Un seul individu peut faire un axe : cherchez les grandes contributions. **4.** Réduisez les variables, sauf si elles ont la même unité et que leur dispersion compte. **5.** L'ACP ne voit que des liens **droits**. Un nuage en forme de cercle ne se résume pas. **6.** Le nom d'un axe est votre interprétation, pas un résultat du calcul. **7.** Un axe n'est pas une cause.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.application titre="résumer sans trop perdre"}
+**En intelligence artificielle.** Une photo de visage est une ligne de milliers de nombres. Avec quelques dizaines d'axes, on la retrouve presque. Chaque axe est lui-même une image, un « visage fantôme ». Un réseau de neurones simple, avec une petite couche au milieu et sans courbure, apprend le même espace que l'ACP. Et pour regarder ce qu'un grand modèle a appris, on commence souvent par ses deux premiers axes.
+
+**En économétrie.** On suit cent séries : production, prix, crédit, emploi. Elles montent et descendent ensemble. Les premières composantes résument ce mouvement commun, et servent ensuite à prévoir. Elles servent aussi quand des variables explicatives sont trop liées : les composantes, elles, n'ont aucune corrélation.
+
+**En Algérie.** On veut un **indice** de développement des wilayas. Avec les trois variables du chapitre 1, le premier axe garde 54 % de l'inertie. Il oppose les wilayas urbaines et alphabétisées aux autres. Alger est loin en tête. Mais un indice qui garde 54 % oublie 46 %. Avant de répartir un budget, il faut montrer le second axe, les wilayas mal vues, et le classement obtenu avec d'autres variables.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| la meilleure image | axes $u_1,u_2$ de $R$ | donner la part d'inertie |
+| placer les individus | $c_k=Zu_k$ | le signe est libre |
+| nommer un axe | corrélations $\sqrt{\lambda_k}\,u_{jk}$ | un nom est un choix |
+| savoir si un point est bien vu | qualité | ne pas comparer deux points mal vus |
+| savoir qui fait l'axe | contribution | plus que $p_i$ ? regarder |
+| le nombre d'axes | comparer au hasard (Horn) | Kaiser en garde souvent trop |
+| simplifier le tableau | $c_1u_1^\top+\dots+c_ku_k^\top$ | l'erreur est connue |
+
+: {tbl-colwidths="[30,36,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="chercher le bon côté"}
+**1.** On cherche l'ombre la plus grande : c'est celle qui perd le moins. **2.** Les axes sont les directions propres de la matrice des corrélations. **3.** La valeur propre est la variance gardée par l'axe. **4.** Les composantes sont des variables nouvelles, sans corrélation. **5.** Les variables se lisent dans un cercle : près du bord, bien vues. **6.** Qualité : voit-on ce point ? Contribution : fait-il l'axe ? **7.** On garde les axes qui font mieux que le hasard.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deux2}
+## Deux variables
+
+Deux variables réduites ont une corrélation de $0{,}6$.
+
+1. Vérifier que $(1,1)$ et $(1,-1)$ sont des directions propres de $R$.
+2. Donner les valeurs propres.
+3. Quelle part garde le premier axe ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $R(1,1)^\top=(1{,}6\,;1{,}6)^\top$ et $R(1,-1)^\top=(0{,}4\,;-0{,}4)^\top$.
+2. $1{,}6$ et $0{,}4$.
+3. $\frac{1{,}6}2=80$ %.
+
+Avec deux variables réduites, les axes sont toujours les mêmes. Seules les parts changent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-parts2}
+## Cinq valeurs propres
+
+Une ACP réduite donne les valeurs propres $2{,}5$ ; $1{,}1$ ; $0{,}9$ ; $0{,}3$ ; $0{,}2$.
+
+1. Combien y a-t-il de variables ? Vérifier.
+2. Quelle part garde le premier plan ?
+3. Combien d'axes garde la règle de Kaiser ? Est-ce sûr ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Cinq : la somme vaut 5.
+2. $\frac{3{,}6}5=72$ %.
+3. Deux. Mais $1{,}1$ et $0{,}9$ sont très proches : couper entre les deux est fragile.
+
+Quand deux valeurs propres sont presque égales, leurs axes peuvent tourner si les données changent un peu.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#exr-aides2}
+## Un point sur la carte
+
+Une ACP réduite sur 50 individus de même poids, avec $\lambda_1=3{,}6$. Un individu a pour coordonnées $c_1=3$ et $c_2=1$. Le carré de sa distance au centre est $12{,}5$.
+
+1. Quelle est sa qualité dans le plan ?
+2. Quelle est sa contribution au premier axe ?
+3. Est-ce beaucoup ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{9+1}{12{,}5}=0{,}80$.
+2. $\frac{9/50}{3{,}6}=0{,}05$.
+3. La moyenne est $\frac1{50}=0{,}02$ : c'est deux fois et demie plus.
+
+Bien vu et important : on peut parler de lui.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cercle2}
+## Dans le cercle
+
+Deux variables ont pour coordonnées $(0{,}8\,;0{,}5)$ et $(0{,}5\,;-0{,}8)$ dans le premier plan.
+
+1. Sont-elles bien vues ?
+2. Quel est leur angle ?
+3. Que dire de leur corrélation ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}64+0{,}25=0{,}89$ pour chacune : oui.
+2. $0{,}8\times0{,}5-0{,}5\times0{,}8=0$ : un angle droit.
+3. Elle est proche de 0. Elle ne peut pas dépasser $0{,}11$ en valeur absolue.
+
+La borne vient de ce que l'on ne voit pas : $\sqrt{0{,}11\times0{,}11}$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trois2}
+## Trois variables liées
+
+Trois variables réduites ont deux à deux une corrélation de $0{,}5$.
+
+1. Montrer que $(1,1,1)$ est une direction propre. Donner sa valeur propre.
+2. Que valent les deux autres, sachant qu'elles sont égales ?
+3. Que dit le premier axe ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $R(1,1,1)^\top=(2,2,2)^\top$ : $\lambda_1=2$.
+2. La somme est 3, donc $0{,}5$ et $0{,}5$.
+3. C'est, à un facteur près, la **moyenne** des trois variables. Il garde 67 %.
+
+Quand toutes les variables montent ensemble, le premier axe est une taille.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-notes2}
+## Des notes
+
+Une ACP sur les notes de 200 étudiants, dans dix matières. Le premier axe garde 55 %, et toutes les corrélations avec lui sont positives. Le second oppose les matières littéraires aux scientifiques.
+
+1. Que mesure le premier axe ?
+2. Que mesure le second ?
+3. Lequel est le plus utile pour orienter un étudiant ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le niveau général : c'est un effet de **taille**.
+2. Le profil, à niveau égal.
+3. Le second. Le premier dit qui est bon, pas en quoi.
+
+Le premier axe est le plus grand. Il n'est pas toujours le plus intéressant.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-voisins2}
+## Deux voisins
+
+Sur la carte des États, Hawaï et la Pennsylvanie sont tout près du centre. Leur qualité dans le plan est de $0{,}02$.
+
+1. Se ressemblent-ils ?
+2. Que voit-on d'eux sur cette carte ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On ne peut pas le dire avec cette carte.
+2. Presque rien : 2 % de chacun.
+3. Regarder les axes suivants, ou calculer leur vraie distance.
+
+Le centre de la carte réunit deux sortes de points : les moyens, et les mal vus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-axe2}
+## L'axe de la pauvreté
+
+Un article nomme un axe « pauvreté ». Il conclut : « la pauvreté cause les homicides, puisque les homicides sont liés à cet axe ».
+
+1. Qui a donné ce nom ?
+2. De quoi l'axe est-il fait ?
+3. Corriger la conclusion.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'auteur.
+2. Des variables elles-mêmes, homicides compris.
+3. « Les États où l'analphabétisme est élevé sont aussi ceux où les homicides sont nombreux. »
+
+L'axe contient déjà ce qu'il est censé expliquer.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-puissance2] | Répéter | Trouver le premier axe en multipliant |
+| [-@exr-mahal2] | Changer d'axes | Mahalanobis enfin simple |
+| [-@exr-perp2] | Comparer | L'ACP n'est pas la régression |
+| [-@exr-lignes2] | Dualité | Les mêmes valeurs propres |
+| [-@exr-plus2] | Projeter | Un individu en plus |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-puissance2}
+## Multiplier, encore et encore
+
+$V=\begin{pmatrix}2&1\\1&2\end{pmatrix}$. On part de $(1,0)$ et l'on multiplie par $V$, plusieurs fois.
+
+1. Calculer les trois premiers vecteurs.
+2. Vers quelle direction vont-ils ?
+3. Expliquer avec les directions propres.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(2,1)$, $(5,4)$, $(14,13)$.
+2. Vers $(1,1)$, le premier axe.
+3. Le vecteur est un mélange $a_1u_1+a_2u_2$. Chaque multiplication donne $a_1\lambda_1^mu_1+a_2\lambda_2^mu_2$ : avec $3^m$ contre $1^m$, le premier gagne.
+
+Les moteurs de recherche ont classé des milliards de pages avec cette méthode si simple.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mahal2}
+## Mahalanobis, simplement
+
+1. Montrer que $R^{-1}=\sum_k\frac1{\lambda_k}u_ku_k^\top$.
+2. En déduire que le carré de la distance de Mahalanobis au centre est $\sum_k\frac{c_{ik}^2}{\lambda_k}$.
+3. Pourquoi est-elle fragile quand une valeur propre est très petite ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On multiplie par $R=\sum_k\lambda_ku_ku_k^\top$ : il reste $\sum_ku_ku_k^\top=I$.
+2. $z_i^\top R^{-1}z_i=\sum_k\frac{(z_i^\top u_k)^2}{\lambda_k}$.
+3. On divise par un nombre presque nul : un petit bruit devient énorme.
+
+Mahalanobis donne la même importance à tous les axes, même aux plus petits.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-perp2}
+## Pas la régression
+
+Un nuage a deux variables réduites, de corrélation $r=0{,}5$.
+
+1. Quelle est la pente du premier axe ?
+2. Quelle est la pente de la droite de régression de $y$ sur $x$ ?
+3. Pourquoi sont-elles différentes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La pente est 1.
+2. $r=0{,}5$.
+3. La régression mesure les écarts **verticaux** : elle prévoit $y$. L'ACP mesure les écarts **perpendiculaires** : elle ne préfère aucune variable.
+
+On choisit selon la question : prévoir une variable, ou décrire un nuage.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lignes2}
+## Les mêmes valeurs propres
+
+Poids égaux : $R=\frac1nZ^\top Z$ a $p$ lignes, et $W=\frac1nZZ^\top$ en a $n$.
+
+1. Montrer que si $Ru=\lambda u$, alors $W(Zu)=\lambda(Zu)$.
+2. Que contient $Zu$ ?
+3. Quel est l'intérêt, avec 40 images de 10 000 points ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1nZZ^\top Zu=Z(Ru)=\lambda Zu$.
+2. La composante : l'ACP des lignes et celle des colonnes sont un seul calcul.
+3. On travaille avec un tableau de 40 sur 40, au lieu de 10 000 sur 10 000.
+
+C'est ainsi que l'on a pu reconnaître des visages avec les ordinateurs de 1991.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plus2}
+## Un individu en plus
+
+On a fait l'ACP de 48 wilayas. On veut placer une 49^e^ unité, sans refaire le calcul.
+
+1. Quels nombres faut-il garder de la première analyse ?
+2. Écrire sa coordonnée sur l'axe $k$.
+3. Pourquoi ne pas la mettre dans le calcul ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les moyennes $g_j$, les écarts types $s_j$ et les directions $u_k$.
+2. $\sum_j\frac{x_j-g_j}{s_j}\,u_{jk}$.
+3. Pour la **juger** avec les axes des autres, surtout si elle est très particulière.
+
+Un point supplémentaire est vu, mais il ne change pas la vue.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le premier axe est la direction où l'ombre du nuage est la plus dispersée.
+2. La somme des valeurs propres d'une ACP réduite est le nombre de variables.
+3. Deux composantes principales peuvent être corrélées.
+4. Changer le signe d'un axe change les conclusions.
+5. Une variable proche du centre du cercle est mal vue par le plan.
+6. Deux individus voisins sur la carte se ressemblent toujours.
+7. Avec des variables sans aucun lien, aucune valeur propre ne dépasse 1.
+8. L'ACP de Pearson et celle de Hotelling donnent les mêmes axes.
+
+**Corrigé.** 1. Vrai. 2. Vrai : c'est la trace de $R$. 3. Faux. 4. Faux. 5. Vrai. 6. Faux : il faut une bonne qualité. 7. Faux : sur un échantillon, le hasard en crée. 8. Vrai : perdre le moins, c'est garder le plus.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Deux variables réduites ont une corrélation de $0{,}8$. Donner les axes, les valeurs propres et la part du premier. (6 points)
+2. Démontrer que la variance de l'ombre est au plus $\lambda_1$. (8 points)
+3. Un individu a une contribution de 45 % au premier axe. Que faire ? (6 points)
+
+**Corrigé.** 1. $(1,1)$ et $(1,-1)$, à la longueur près ; $1{,}8$ et $0{,}2$ ; 90 %. 2. [Théorème @thm-axe]. 3. Vérifier que ce n'est pas une erreur de saisie, refaire l'analyse sans lui, comparer, et le dire. On peut le garder comme point supplémentaire.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Démontrer que le meilleur plan est celui des deux premières directions propres.
+
+**Exercice 2 (8 points).** On reprend les quatre ménages, **sans** réduire les variables : $V=\begin{pmatrix}3&1&1\\1&1&0\\1&0&1\end{pmatrix}$.
+
+1. Montrer que les valeurs propres sont $2+\sqrt3$, $1$ et $2-\sqrt3$. (3 points)
+2. Vérifier que $(1+\sqrt3,\,1,\,1)$ est une direction propre. (2 points)
+3. Quelle part garde le premier axe ? Comparer à l'ACP réduite, et expliquer. (3 points)
+
+**Exercice 3 (5 points).** Un logiciel affiche une carte qui garde 38 % de l'inertie. Un journaliste écrit : « la carte montre que les régions A et B sont identiques ». Donner trois raisons d'être prudent.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-plan], avec $k=2$.
+
+*Exercice 2.* 1. $\det(V-\lambda I)=(1-\lambda)\big[(3-\lambda)(1-\lambda)-2\big]=(1-\lambda)(\lambda^2-4\lambda+1)$. 2. La première ligne donne $3(1+\sqrt3)+2=5+3\sqrt3$, et $(2+\sqrt3)(1+\sqrt3)=5+3\sqrt3$. La deuxième donne $1+\sqrt3+1=2+\sqrt3$. 3. $\frac{3{,}73}5=75$ %, au lieu de 61 %. Le revenu a la plus grande variance : sans réduire, il attire le premier axe.
+
+*Exercice 3.* 62 % de l'information n'est pas sur la carte ; il faut la qualité des deux points ; voisin ne veut pas dire identique, et le choix des variables compte.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la Suisse de 1888 {.unnumbered}
+
+Le fichier `suisse.csv` décrit 47 districts francophones de la Suisse, vers 1888 [@swiss] : fécondité (un indice), part des hommes dans l'agriculture, part des jeunes recrues bien notées à l'examen de l'armée, part des recrues instruites au-delà de l'école primaire, part des catholiques, mortalité des bébés (pour 100 naissances).
+
+1. Quelle part de l'inertie garde le premier plan ?
+2. Avec le cercle, donner un sens au premier axe.
+3. Qui est à chaque bout de cet axe ? Le tableau de départ le confirme-t-il ?
+4. Que voit le deuxième axe ? Et le troisième ?
+5. Genève (V. De Geneve) contribue pour 21 % au premier axe. Est-ce beaucoup ?
+6. On reconstruit le tableau avec un, deux, puis trois axes. Comparer l'erreur aux valeurs propres.
+7. Sans réduire, le premier axe garde 75 %. L'analyse est-elle meilleure ?
+
+**Corrigé.**
+
+1. 73 %.
+2. À droite : une fécondité élevée, l'agriculture, les catholiques. À gauche : l'examen et l'instruction. C'est l'opposition entre une Suisse rurale et traditionnelle, et une Suisse urbaine et instruite.
+3. À gauche, Genève, La Vallée, Neuchâtel. À droite, Sierre, Hérens, Conthey, en Valais. Oui : à Genève, 1 % des hommes sont dans l'agriculture, et 53 % des recrues ont dépassé l'école primaire ; à Sierre, 85 % et 3 %.
+4. Le deuxième, surtout la mortalité des bébés ($0{,}88$). Le troisième, la part des catholiques et l'instruction ($0{,}74$ et $0{,}49$).
+5. Oui : dix fois la moyenne, $\frac1{47}=2$ %. Il serait prudent de refaire l'analyse sans elle.
+6. $2{,}80$, puis $1{,}61$, puis $0{,}76$. C'est exactement la somme des valeurs propres laissées de côté.
+7. Non. La part des catholiques varie de 2 à 100 : sans réduire, elle fait le premier axe presque seule ($0{,}99$). Une grande part d'inertie n'est pas une preuve de qualité.
+
+```{=latex}
+\Needspace{50\baselineskip}
+```
+
+```r
+source("nuage.R"); source("acp.R"); d <- read.csv("donnees/suisse.csv"); X <- d[2:7]
+rownames(X) <- d$district; a <- acp(X)
+print(round(rbind(valeur = a$val, cumul = cumsum(a$part)), 2))
+cat("\ncorrelations avec les axes\n"); print(round(a$cor[, 1:3], 2))
+cat("\nextremes de l'axe 1\n"); o <- order(a$C[, 1]); o <- o[c(1:3, 45:47)]
+print(cbind(round(a$C[o, 1:2], 1), X[o, ]))
+cat("\ncontribution de La Vallee et de V. De Geneve a l'axe 1 :",
+    round(a$ctr[c("La Vallee", "V. De Geneve"), 1], 2), "\n")
+# reconstruire le tableau avec un, deux, trois axes
+Z <- a$C %*% t(a$U)
+for (k in 1:3) { E <- Z - a$C[, 1:k, drop = FALSE] %*% t(a$U[, 1:k, drop = FALSE])
+  cat("axes :", k, "  erreur moyenne au carre", round(sum(E^2) / 47, 2),
+      "  valeurs laissees", round(sum(a$val[-(1:k)]), 2), "\n") }
+b <- acp(X, reduite = FALSE)
+cat("\nsans reduire : parts", round(b$part[1:3], 2), "\n")
+print(round(b$cor[, 1:2], 2))
+#>        axe1 axe2 axe3 axe4 axe5 axe6
+#> valeur 3.20 1.19 0.85 0.44 0.20 0.12
+#> cumul  0.53 0.73 0.87 0.95 0.98 1.00
+#>
+#> correlations avec les axes
+#>              axe1  axe2  axe3
+#> fecondite    0.82  0.35 -0.16
+#> agriculture  0.76 -0.45  0.04
+#> examen      -0.91  0.14 -0.08
+#> instruction -0.81  0.20  0.49
+#> catholique   0.63  0.16  0.74
+#> mortalite    0.27  0.88 -0.15
+#>
+#> extremes de l'axe 1
+#>              axe1 axe2 fecondite agriculture examen instruction catholique
+#> V. De Geneve -5.7  0.6      35.0         1.2     37          53      42.34
+#> La Vallee    -3.4 -2.1      54.3        15.2     31          20       2.15
+#> Neuchatel    -3.1  1.9      64.4        17.6     35          32      16.92
+#> Conthey       2.4 -2.0      75.5        85.9      3           2      99.71
+#> Herens        2.6 -1.1      77.3        89.7      5           2     100.00
+#> Sierre        3.0 -1.2      92.2        84.6      3           3      99.46
+#>              mortalite
+#> V. De Geneve      18.0
+#> La Vallee         10.8
+#> Neuchatel         23.0
+#> Conthey           15.1
+#> Herens            18.3
+#> Sierre            16.3
+#>
+#> contribution de La Vallee et de V. De Geneve a l'axe 1 : 0.08 0.21
+#> axes : 1   erreur moyenne au carre 2.8   valeurs laissees 2.8
+#> axes : 2   erreur moyenne au carre 1.61   valeurs laissees 1.61
+#> axes : 3   erreur moyenne au carre 0.76   valeurs laissees 0.76
+#>
+#> sans reduire : parts 0.75 0.18 0.06
+#>              axe1  axe2
+#> fecondite    0.53  0.25
+#> agriculture  0.54  0.82
+#> examen      -0.67 -0.48
+#> instruction -0.29 -0.72
+#> catholique   0.99 -0.17
+#> mortalite    0.17 -0.11
+```
