@@ -1,0 +1,974 @@
+# Tableau de données et métrique {#sec-tableau}
+
+Quelle wilaya ressemble le plus à Béjaïa ? On prend trois nombres du recensement de 2008 : la population, la part de citadins et le taux d'analphabétisme [@ons2008]. On calcule la distance entre Béjaïa et chacune des 47 autres. L'ordinateur répond : Skikda, puis **Constantine**.
+
+Constantine ? À Béjaïa, une personne sur deux vit en ville. À Constantine, neuf sur dix. À Béjaïa, 24 % des gens ne savent pas lire ; à Constantine, 15 %.
+
+On ne change qu'une chose : on écrit la population en **millions** au lieu de l'écrire en habitants. Les wilayas n'ont pas bougé. Mais la réponse change : Médéa, puis Sétif. Constantine a disparu.
+
+::: {#fig-wilayas}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.88\linewidth,height=70mm,xmin=32,xmax=100,ymin=8,ymax=38,xtick={40,60,80,100},ytick={10,20,30},xlabel={part de citadins, en \%},ylabel={analphabétisme, en \%}]
+\addplot[only marks,mark=*,mark size=1.6pt,gray]coordinates{(36.49,23.1)(49.75,27.3)(68.97,26.3)(73.15,23.7)(61.17,23.3)(67.84,24.3)(78.55,14.4)(76.94,15.5)(41.04,22.4)(68.63,24.6)(75.01,27.4)(61.67,23.4)(68.63,30.1)(45.15,22.0)(94.3,11.6)(69.67,35.5)(61.13,21.1)(52.91,22.2)(67.24,28.5)(69.07,20.5)(84.07,14.5)(62.33,22.4)(38.11,30.9)(62.42,27.1)(56.61,27.7)(82.42,15.4)(92.42,15.4)(63.27,30.6)(55.29,18.8)(61.94,22.7)(58.04,18.5)(58.93,20.5)(92.8,23.3)(56.82,32.8)(68.76,17.8)(68.08,30.9)(58.65,25.2)(57.82,20.6)(58.28,23.2)(48.07,28.2)(72.44,28.3)(67.0,20.5)(96.2,13.2)(54.12,31.4)};
+\addplot[only marks,mark=*,mark size=3pt,bleu]coordinates{(50.71,24.2)};
+\addplot[only marks,mark=*,mark size=2.6pt,orange2]coordinates{(57.49,21.4)(89.18,14.7)(51.42,27)};
+\node[font=\sffamily\footnotesize,anchor=east,bleu]at(axis cs:50,24.2){Béjaïa};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:51.42,27.5){Médéa};
+\node[font=\sffamily\footnotesize,anchor=north]at(axis cs:56.8,20.8){Skikda};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:87.6,15.4){Constantine};
+\end{axis}\end{tikzpicture}
+```
+
+Les 48 wilayas, avec deux des trois variables. Béjaïa et Constantine sont loin l'une de l'autre. L'ordinateur les disait voisines.
+:::
+
+L'ordinateur n'a pas fait d'erreur. Nous lui avons posé une mauvaise question. « Se ressembler » n'a pas de sens tant que l'on n'a pas dit **comment on mesure**. Ce chapitre transforme un tableau en nuage de points, puis choisit une façon de mesurer. Tout le reste du livre en dépend.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un tableau}\\des points, un centre};
+\node[b](s) at (0,0){\textbf{Une distance}\\trois métriques};
+\node[b](r) at (5,0){\textbf{L'inertie}\\la taille du nuage};
+\node[b](m) at (5,-2.2){\textbf{Les variables}\\des angles};
+\node[b](p) at (0,-2.2){\textbf{Les wilayas}\\qui ressemble à qui ?};
+\node[b](t) at (-5,-2.2){\textbf{Trop de colonnes}\\tous à égale distance};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du tableau à la distance, puis à ses limites.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="mesurer une ressemblance"}
+**1901.** Karl Pearson voit un tableau comme des points dans l'espace, et cherche le plan le plus proche [@pearson1901].
+
+**1906.** Maurice Fréchet définit la distance entre deux objets quelconques : des points, des courbes, des fonctions [@frechet1906].
+
+**1912.** Paul Jaccard compare des prairies des Alpes : quelle part des plantes ont-elles en commun [@jaccard1912] ?
+
+**1936.** Prasanta Mahalanobis propose une distance qui tient compte des liens entre les variables [@mahalanobis1936].
+
+**1966 et 1971.** John Gower montre que les distances suffisent pour retrouver le nuage [@gower1966], puis mélange nombres et mots dans une même mesure [@gower1971].
+
+**1973.** Yves Escoufier compare des tableaux entiers [@escoufier1973].
+
+**1999.** Quatre informaticiens posent une question gênante : avec beaucoup de colonnes, « le plus proche » a-t-il encore un sens [@beyer1999] ?
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{la distance entre n'importe quoi}{MF}{\textbf{Maurice Fréchet}\\1878--1973\\[3pt]Maligny, Strasbourg, Paris}\tcblower
+```
+
+Au lycée, son professeur s'appelle Jacques Hadamard. Il voit le talent du garçon. Puis il part à Bordeaux, et continue par **lettres** : il envoie des problèmes, l'élève renvoie des solutions. Fréchet dira plus tard qu'il vivait dans la peur de ne pas savoir répondre.
+
+En 1906, sa thèse pose une question simple : que faut-il pour parler de distance ? Trois règles suffisent. On peut alors mesurer l'écart entre deux courbes, comme entre deux villes.
+
+Pendant la guerre, il est interprète près du front. Ensuite, à Strasbourg puis à Paris, il s'intéresse à la statistique. Dans les années 1930, il mène campagne contre le mauvais usage du coefficient de corrélation [@frechetvie].
+
+**Dans ce chapitre.** Ses trois règles, et la liberté de choisir sa distance.
+
+```{=latex}
+\end{portrait}
+```
+
+## Du tableau au nuage {#sec-nuage}
+
+On a $n$ individus et $p$ variables. Le tableau $X$ a une ligne par individu, une colonne par variable :
+$$X=\begin{pmatrix}x_{11}&x_{12}&\cdots&x_{1p}\\x_{21}&x_{22}&\cdots&x_{2p}\\\vdots&\vdots&&\vdots\\x_{n1}&x_{n2}&\cdots&x_{np}\end{pmatrix}.$$
+
+- La **ligne** $i$, écrite $x_i=(x_{i1},\dots,x_{ip})^\top$, est un individu. C'est un point dans un espace à $p$ dimensions.
+- La **colonne** $j$ est une variable. C'est un point dans un espace à $n$ dimensions.
+
+On peut donc regarder le même tableau de deux façons. On commence par les lignes.
+
+Chaque individu a un **poids** $p_i>0$, et la somme des poids vaut 1. Le plus souvent, $p_i=\frac1n$. Mais on peut donner à une wilaya le poids de sa population. On range les poids dans une matrice diagonale $D$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-centre}
+## Centre, tableau centré, covariances
+
+Le **centre de gravité** est le point des moyennes : $\ g=\sum_ip_ix_i=X^\top D\mathbf 1$.
+
+Le **tableau centré** $Y$ contient les écarts $y_{ij}=x_{ij}-g_j$. Le centre est devenu l'origine.
+
+La **matrice des covariances** est $\ V=Y^\top DY$. Son terme $v_{jk}=\sum_ip_iy_{ij}y_{ik}$ est la covariance des variables $j$ et $k$. Sur la diagonale, on lit les variances $s_j^2$.
+:::
+
+En divisant chaque colonne de $Y$ par son écart type, on obtient le tableau **centré réduit** $Z$. Sa matrice de covariances est la matrice $R$ des **corrélations**. On divise ici par $n$, et non par $n-1$ : on décrit ces individus, on ne cherche pas à parler d'autres.
+
+*À la main.* Quatre ménages (données construites) : le revenu mensuel (en dizaines de milliers de dinars), le nombre de personnes et le nombre de pièces.
+
+$$X=\begin{pmatrix}10&4&3\\10&4&5\\10&6&3\\14&6&5\end{pmatrix}\begin{matrix}A\\B\\C\\D\end{matrix},\qquad g=\begin{pmatrix}11\\5\\4\end{pmatrix},\qquad Y=\begin{pmatrix}-1&-1&-1\\-1&-1&1\\-1&1&-1\\3&1&1\end{pmatrix}.$$
+
+On calcule deux termes de $V$, avec $p_i=\frac14$ :
+
+- variance du revenu : $\frac{1+1+1+9}4=3$ ;
+- covariance du revenu et du nombre de personnes : $\frac{(-1)(-1)+(-1)(-1)+(-1)(1)+(3)(1)}4=\frac{4}4=1$.
+
+En faisant de même pour les autres :
+$$V=\begin{pmatrix}3&1&1\\1&1&0\\1&0&1\end{pmatrix},\qquad R=\begin{pmatrix}1&0{,}58&0{,}58\\0{,}58&1&0\\0{,}58&0&1\end{pmatrix},\quad\text{car }\frac1{\sqrt3\sqrt1}=0{,}58.$$
+
+## Choisir une distance {#sec-distance}
+
+Que faut-il pour parler de distance ? Fréchet demande trois règles : $d(x,y)=0$ seulement si $x=y$ ; $d(x,y)=d(y,x)$ ; et le détour n'est jamais plus court, $d(x,z)\le d(x,y)+d(y,z)$.
+
+Une grande famille les respecte toutes.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-metrique}
+## Métrique
+
+Soit $M$ une matrice symétrique, telle que $u^\top Mu>0$ pour tout $u\neq0$. La distance associée est
+$$d_M(x,y)=\sqrt{(x-y)^\top M\,(x-y)}.$$
+$M$ s'appelle la **métrique**.
+:::
+
+Trois choix servent presque toujours.
+
+| Nom | $M$ | $d^2(x,y)$ | Idée |
+|:--|:--|:--|:--|
+| brute | $I$ | $\sum_j(x_j-y_j)^2$ | on garde les unités |
+| réduite | $\text{diag}\big(\frac1{s_j^2}\big)$ | $\sum_j\big(\frac{x_j-y_j}{s_j}\big)^2$ | chaque variable compte autant |
+| de Mahalanobis | $V^{-1}$ | $(x-y)^\top V^{-1}(x-y)$ | on ne compte pas deux fois la même chose |
+
+: {tbl-colwidths="[18,20,30,32]"}
+
+*À la main.* Les ménages A et D : $x_D-x_A=(4,2,2)^\top$.
+
+- Brute : $16+4+4=24$.
+- Réduite : $\frac{16}3+\frac41+\frac41=13{,}3$. Le revenu pèse moins, car il varie beaucoup.
+- Mahalanobis : il faut $V^{-1}=\begin{pmatrix}1&-1&-1\\-1&2&1\\-1&1&2\end{pmatrix}$. On vérifie que $VV^{-1}=I$ ; par exemple, première ligne et première colonne, $3\times1+1\times(-1)+1\times(-1)=1$. Puis $V^{-1}(4,2,2)^\top=(0,2,2)^\top$, et $4\times0+2\times2+2\times2=8$.
+
+Pourquoi le revenu ne compte-t-il plus pour rien, dans le dernier cas ? Parce que D a plus de personnes et plus de pièces, et que dans ces données, cela va **avec** un revenu plus grand. Son revenu n'apprend rien de nouveau.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-unites}
+## Changer d'unités
+
+1. La distance réduite ne change pas si l'on change les unités des variables.
+2. La distance de Mahalanobis ne change pas si l'on remplace les variables par $p$ combinaisons de ces variables, $x\mapsto Ax$, avec $A$ inversible.
+3. La distance brute change dans les deux cas, sauf exception.
+:::
+
+::: {.proof}
+1. Si $x_j$ devient $cx_j$, avec $c\neq0$, alors $s_j$ devient $|c|s_j$, et $\big(\frac{cx_j-cy_j}{|c|s_j}\big)^2$ ne bouge pas.
+2. La covariance de $Ax$ est $AVA^\top$, d'inverse $(A^\top)^{-1}V^{-1}A^{-1}$. Avec $u=x-y$, on obtient $(Au)^\top(A^\top)^{-1}V^{-1}A^{-1}(Au)=u^\top V^{-1}u$.
+3. Les wilayas de l'introduction en sont l'exemple.
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-transforme}
+## Changer de métrique, c'est changer de tableau
+
+Pour toute métrique $M$, il existe une matrice $T$ avec $M=T^\top T$. Alors $d_M(x,y)$ est la distance **ordinaire** entre $Tx$ et $Ty$.
+:::
+
+::: {.proof}
+$(x-y)^\top T^\top T(x-y)=\|Tx-Ty\|^2$. L'existence de $T$ est un résultat d'algèbre linéaire (*admis* ; on peut prendre la racine carrée de $M$). Pour la métrique réduite, $T=\text{diag}(\frac1{s_j})$ : on travaille sur le tableau $Z$.
+:::
+
+Cela rassure : $d_M$ est une vraie distance, puisque la distance ordinaire en est une. Et l'on peut toujours transformer le tableau d'abord, puis mesurer avec une règle normale.
+
+## La taille du nuage {#sec-inertie}
+
+Pour une variable, la variance mesure la dispersion. Pour un nuage, on prend la même idée.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#def-inertie}
+## Inertie
+
+L'**inertie** du nuage est la moyenne des carrés des distances au centre :
+$$\mathcal I=\sum_ip_i\,d_M^2(x_i,g).$$
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-inertie}
+## Trois façons de lire l'inertie
+
+1. $\mathcal I=\text{tr}(VM)$, la somme des termes diagonaux de $VM$.
+2. Pour tout point $a$, $\ \sum_ip_i\,d_M^2(x_i,a)=\mathcal I+d_M^2(g,a)$.
+3. $\mathcal I=\frac12\sum_i\sum_kp_ip_k\,d_M^2(x_i,x_k)$ : la moitié du carré moyen des distances entre deux individus.
+:::
+
+::: {.proof}
+1. $y_i^\top My_i$ est un nombre, égal à sa trace, et $\text{tr}(y_i^\top My_i)=\text{tr}(y_iy_i^\top M)$. En sommant avec les poids, $\sum_ip_iy_iy_i^\top=Y^\top DY=V$.
+2. $x_i-a=(x_i-g)+(g-a)$. On développe le carré : $d_M^2(x_i,a)=d_M^2(x_i,g)+d_M^2(g,a)+2(x_i-g)^\top M(g-a)$. En moyenne, le dernier terme est nul, car $\sum_ip_i(x_i-g)=0$.
+3. On prend $a=x_k$ dans le point 2, puis on fait la moyenne sur $k$ : $\sum_kp_k\big(\mathcal I+d_M^2(g,x_k)\big)=2\mathcal I$.
+:::
+
+Avec les trois métriques, le premier point donne :
+
+- brute : $\mathcal I=s_1^2+\cdots+s_p^2$, la somme des variances ;
+- réduite : $\mathcal I=p$, le nombre de variables, car chaque variance vaut 1 ;
+- Mahalanobis : $\mathcal I=\text{tr}(VV^{-1})=p$ aussi.
+
+*À la main.* Les quatre ménages, avec la métrique brute : $3+1+1=5$. Vérifions avec les distances. Leurs carrés sont 4, 4, 24, 8, 20 et 20, de somme 80. Chaque paire compte deux fois dans la double somme : $\frac12\times\frac{2\times80}{16}=5$. C'est bien pareil.
+
+Le deuxième point du théorème s'appelle la **formule de Huygens**. Il dit que le centre est le point le plus proche de tous. Il sert aussi à couper un nuage en groupes.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-groupes}
+## Entre les groupes, dans les groupes
+
+On partage les individus en groupes $1,\dots,K$. Le groupe $k$ a un poids $P_k$, un centre $g_k$ et une inertie $\mathcal I_k$. Alors
+$$\mathcal I=\underbrace{\sum_kP_k\,d_M^2(g_k,g)}_{\text{entre}}+\underbrace{\sum_kP_k\,\mathcal I_k}_{\text{dans}}.$$
+:::
+
+::: {.proof}
+On applique la formule de Huygens à chaque groupe, avec $a=g$, et l'on additionne avec les poids $P_k$.
+:::
+
+Retenez cette formule : les chapitres 5, 6 et 7 sont construits dessus. De bons groupes sont loin les uns des autres, et serrés à l'intérieur.
+
+## Les variables sont des angles {#sec-angles}
+
+Regardons maintenant les **colonnes**. Une variable centrée est un point $y$ dans un espace à $n$ dimensions. On y mesure avec les poids : $\langle y,z\rangle=y^\top Dz=\sum_ip_iy_iz_i$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-angle}
+## La corrélation est un cosinus
+
+Pour deux variables centrées, $\langle y,z\rangle$ est leur covariance. La longueur de $y$ est son écart type. Et le cosinus de l'angle entre $y$ et $z$ est leur **corrélation**.
+:::
+
+::: {.proof}
+La moyenne est nulle : $\sum_ip_iy_iz_i$ est la covariance, et $\langle y,y\rangle$ la variance. Le cosinus est $\frac{\langle y,z\rangle}{\|y\|\,\|z\|}=\frac{\text{cov}(y,z)}{s_ys_z}$.
+:::
+
+::: {#fig-angles}
+```{=latex}
+\begin{tikzpicture}[>={Stealth},x=24mm,y=24mm]
+\foreach \d/\a/\r/\t in {0/25/{0,9}/{presque la même chose},2.1/54.7/{0,58}/{un lien},4.0/90/0/{aucun lien},6.0/120/{$-$0,5}/{un lien contraire}}{
+\begin{scope}[xshift=\d*19mm]\draw[->,bleu,line width=1.4pt](0,0)--(1,0);\draw[->,orange2,line width=1.4pt](0,0)--(\a:1);
+\draw[gray](.28,0)arc(0:\a:.28);\node[font=\sffamily\footnotesize,anchor=north]at(.35,-.12){$r=$ \r};\node[font=\sffamily\scriptsize,anchor=north]at(.35,-.32){\t};\end{scope}}
+\end{tikzpicture}
+```
+
+Quatre angles, quatre corrélations. Deux variables qui disent la même chose ont presque la même direction.
+:::
+
+*À la main.* Pour nos ménages, le revenu et le nombre de personnes ont une corrélation de $0{,}58$ : l'angle est de 55 degrés. Le nombre de personnes et le nombre de pièces ont une corrélation nulle : ils sont à angle droit.
+
+Un même tableau donne donc deux nuages. Dans le premier, des individus proches **se ressemblent**. Dans le second, des variables de même direction **disent la même chose**. Le chapitre 2 les reliera.
+
+Les outils sont dans `nuage.R`.
+
+```r
+# Un tableau vu comme un nuage de points (volume Analyse des donnees)
+# X : individus en lignes, variables en colonnes ; p : poids, de somme 1
+nuage <- function(X, p = rep(1 / nrow(X), nrow(X))) {
+  X <- as.matrix(X); g <- colSums(p * X); Y <- sweep(X, 2, g)   # centrer
+  V <- crossprod(Y, p * Y); s <- sqrt(diag(V))
+  list(g = g, Y = Y, V = V, s = s, R = V / tcrossprod(s), p = p) }
+# les trois metriques du chapitre 1
+metrique <- function(n, type) switch(type, brute = diag(length(n$s)),
+  reduite = diag(1 / n$s^2), mahalanobis = solve(n$V))
+# carres des distances entre tous les individus, pour la metrique M
+distances2 <- function(Y, M) { W <- Y %*% M %*% t(Y); k <- diag(W)
+  D <- pmax(outer(k, k, "+") - 2 * W, 0)
+  dimnames(D) <- list(rownames(Y), rownames(Y)); D }
+inertie <- function(n, M) sum(diag(n$V %*% M))
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+source("nuage.R")
+X <- cbind(revenu = c(10, 10, 10, 14), personnes = c(4, 4, 6, 6),
+           pieces = c(3, 5, 3, 5)); rownames(X) <- c("A", "B", "C", "D")
+n <- nuage(X); cat("centre", n$g, "\n\nV\n"); print(n$V)
+cat("\nR\n"); print(round(n$R, 2)); cat("\ninverse de V\n"); print(solve(n$V))
+for (k in c("brute", "reduite", "mahalanobis")) { M <- metrique(n, k)
+  cat("\n", k, ": inertie", inertie(n, M), "\n")
+  print(round(distances2(n$Y, M), 1)) }
+#> centre 11 5 4
+#>
+#> V
+#>           revenu personnes pieces
+#> revenu         3         1      1
+#> personnes      1         1      0
+#> pieces         1         0      1
+#>
+#> R
+#>           revenu personnes pieces
+#> revenu      1.00      0.58   0.58
+#> personnes   0.58      1.00   0.00
+#> pieces      0.58      0.00   1.00
+#>
+#> inverse de V
+#>           revenu personnes pieces
+#> revenu         1        -1     -1
+#> personnes     -1         2      1
+#> pieces        -1         1      2
+#>
+#>  brute : inertie 5
+#>    A  B  C  D
+#> A  0  4  4 24
+#> B  4  0  8 20
+#> C  4  8  0 20
+#> D 24 20 20  0
+#>
+#>  reduite : inertie 3
+#>      A   B   C    D
+#> A  0.0 4.0 4.0 13.3
+#> B  4.0 0.0 8.0  9.3
+#> C  4.0 8.0 0.0  9.3
+#> D 13.3 9.3 9.3  0.0
+#>
+#>  mahalanobis : inertie 3
+#>   A B C D
+#> A 0 8 8 8
+#> B 8 0 8 8
+#> C 8 8 0 8
+#> D 8 8 8 0
+```
+
+**On retrouve** tous les nombres faits à la main.
+
+**Trois métriques, trois histoires.** Avec la métrique brute, D est loin de tous, à cause de son revenu. Avec la métrique réduite, il est encore le plus loin, mais moins. Avec Mahalanobis, les quatre ménages sont **exactement** à la même distance.
+
+Avec trois variables et seulement quatre individus, c'est toujours ainsi (exercice [-@exr-simplexe1]). Mahalanobis a besoin de beaucoup de données.
+
+## Qui ressemble à Béjaïa ? {#sec-bejaia}
+
+Revenons aux 48 wilayas, avec les trois métriques.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("nuage.R"); d <- read.csv("donnees/wilayas_2008.csv")
+X <- d[c("population", "urbanisation", "analphabetisme")]; rownames(X) <- d$wilaya
+n <- nuage(X); print(round(rbind(centre = n$g, ecart_type = n$s), 1))
+voisins <- function(n, type) { D <- distances2(n$Y, metrique(n, type))["Bejaia", ]
+  paste(names(sort(D))[2:5], collapse = ", ") }
+cat("\nles quatre wilayas les plus proches de Bejaia\n")
+cat("brute, en habitants :", voisins(n, "brute"), "\n")
+X$population <- X$population / 1e6; m <- nuage(X)
+cat("brute, en millions  :", voisins(m, "brute"), "\n")
+cat("reduite             :", voisins(n, "reduite"), "\n")
+cat("   en millions      :", voisins(m, "reduite"), "\n")
+cat("Mahalanobis         :", voisins(n, "mahalanobis"), "\n\n")
+print(d[d$code %in% c(6, 21, 25, 26), c(2, 4:6)], row.names = FALSE)
+r <- sort(rowSums(sweep(n$Y, 2, n$s, "/")^2), decreasing = TRUE)
+cat("\nplus loin du centre :", paste(names(r)[1:3], round(r[1:3], 1)), "\n")
+#>            population urbanisation analphabetisme
+#> centre       710000.6         64.8           23.2
+#> ecart_type   463104.4         14.1            5.5
+#>
+#> les quatre wilayas les plus proches de Bejaia
+#> brute, en habitants : Skikda, Constantine, Tlemcen, Tiaret
+#> brute, en millions  : Médea, Setif, Chlef, Ain Defla
+#> reduite             : Médea, Chlef, Mila, Skikda
+#>    en millions      : Médea, Chlef, Mila, Skikda
+#> Mahalanobis         : Skikda, Médea, Mila, Chlef
+#>
+#>       wilaya population urbanisation analphabetisme
+#>       Bejaia     912577        50.71           24.2
+#>       Skikda     898680        57.49           21.4
+#>  Constantine     938475        89.18           14.7
+#>        Médea     819932        51.42           27.0
+#>
+#> plus loin du centre : Alger 33 Ghardaia 8.8 Oran 8.4
+```
+
+**En habitants**, seule la population compte. Un écart de 26 000 habitants pèse bien plus qu'un écart de 38 points de citadins. Constantine est donc « voisine ».
+
+**En millions**, la population ne compte plus du tout. Les deux autres variables décident.
+
+**Avec la métrique réduite**, la réponse est la même dans les deux unités : Médéa, Chlef, Mila, Skikda. Le théorème l'avait annoncé.
+
+**Avec Mahalanobis**, on trouve les mêmes quatre wilayas, dans un autre ordre. Ici, les trois variables sont peu liées. La réponse est donc solide : elle ne dépend pas du choix entre les deux métriques.
+
+**Alger** est très loin du centre : 33, pour une moyenne de 3. C'est surtout sa population.
+
+## Trop de colonnes {#sec-dimension}
+
+On croit souvent que plus on a de variables, mieux on compare. Il y a un piège.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-loin}
+## Tous à la même distance
+
+Deux individus ont $p$ variables, toutes indépendantes, de même loi et de variance $\sigma^2$. Quand $p$ grandit,
+$$\frac{d^2(x,y)}p\longrightarrow2\sigma^2\qquad\text{(presque sûrement)}.$$
+:::
+
+::: {.proof}
+$\frac{d^2}p=\frac1p\sum_j(x_j-y_j)^2$ est une moyenne de $p$ variables indépendantes, de même loi. Leur espérance est $V(x_j-y_j)=2\sigma^2$. C'est la loi des grands nombres.
+:::
+
+Toutes les distances deviennent donc presque égales. « Le plus proche » n'est plus vraiment proche.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1906); n = 500
+print("variables   plus proche / plus loin   ecart relatif des distances")
+for p in (2, 10, 100, 1000):
+    X = rng.normal(size=(n, p)); d = np.sqrt(((X[1:] - X[0]) ** 2).sum(1))
+    print(f"{p:9}   {d.min() / d.max():18.2f}   {d.std() / d.mean():24.3f}")
+#> variables   plus proche / plus loin   ecart relatif des distances
+#>         2                 0.02                      0.371
+#>        10                 0.31                      0.183
+#>       100                 0.70                      0.062
+#>      1000                 0.89                      0.018
+```
+
+**Avec 2 variables**, le plus proche est cinquante fois plus près que le plus lointain. **Avec 1 000**, il est à 89 % de la distance du plus lointain : presque aussi loin.
+
+Les vraies données souffrent moins, car leurs variables sont liées. Mille colonnes cachent parfois cinq ou six idées. Trouver ces idées : c'est le sujet du chapitre 2.
+
+::: {.attention titre="une distance est un choix"}
+**1.** Avec la métrique brute, la variable aux grands nombres décide seule. **2.** La métrique réduite donne le même poids à toutes les variables, **même aux inutiles**. **3.** Cinq variables qui mesurent la même chose comptent cinq fois. Mahalanobis corrige cela. **4.** Mais $V^{-1}$ n'existe pas si une variable se déduit des autres, ou si l'on a moins d'individus que de variables. **5.** Un seul individu extrême change le centre, les écarts types et toutes les distances. **6.** Un code, comme le numéro de la wilaya, n'est pas une mesure. **7.** Deux wilayas proches ont des moyennes proches. Cela ne dit rien de leurs habitants, un par un.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.application titre="des ressemblances utiles"}
+**En intelligence artificielle.** Un modèle de langue transforme chaque mot, ou chaque texte, en une liste de centaines de nombres. Chercher un document, c'est chercher le point le plus proche. On utilise souvent le **cosinus** de l'angle : la direction compte, pas la longueur. Ces nombres sont fortement liés entre eux ; sinon, toutes les distances seraient presque égales, et la recherche ne marcherait pas.
+
+**En économétrie.** Pour mesurer l'effet d'un programme, on compare chaque bénéficiaire à une personne **semblable** qui n'en a pas profité. « Semblable » veut dire : proche, au sens d'une métrique. Celle de Mahalanobis est un choix classique. Une autre métrique donne d'autres voisins, et parfois un autre résultat.
+
+**En Algérie.** On répartit souvent un budget entre wilayas « comparables ». Il faut alors dire avec quelles variables, dans quelles unités et avec quels poids. Une wilaya comparée sur la population seule, ou sur dix indicateurs réduits, n'aura pas les mêmes voisines. Ce choix est politique autant que technique : il doit être écrit.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| placer le nuage | centre $g$, tableau centré $Y$ | choisir les poids |
+| les liens entre variables | $V=Y^\top DY$, ou $R$ | diviser par $n$ |
+| comparer, mêmes unités | métrique brute | les grands nombres dominent |
+| comparer, unités différentes | métrique réduite | les variables inutiles comptent aussi |
+| tenir compte des liens | Mahalanobis, $V^{-1}$ | beaucoup plus d'individus que de variables |
+| la taille du nuage | inertie, $\text{tr}(VM)$ | $p$ pour les deux dernières |
+| des groupes | entre + dans | la même métrique partout |
+
+: {tbl-colwidths="[30,34,36]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="avant de comparer, dire comment on mesure"}
+**1.** Un tableau est un nuage : une ligne, un point. **2.** On place l'origine au centre de gravité. **3.** Une métrique dit comment on mesure ; il y en a trois principales. **4.** La distance réduite ne dépend pas des unités. Celle de Mahalanobis ne compte pas deux fois la même information. **5.** L'inertie est la taille du nuage. Elle se partage entre les groupes et dans les groupes. **6.** Entre deux variables, la corrélation est un cosinus. **7.** Avec trop de colonnes sans lien, tout le monde est loin de tout le monde.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-quatre1}
+## Quatre magasins
+
+Trois variables, quatre magasins : $(2,1,0)$, $(4,1,2)$, $(2,3,2)$, $(4,3,0)$.
+
+1. Calculer le centre et le tableau centré.
+2. Calculer $V$.
+3. Que peut-on dire des trois métriques ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $g=(3,2,1)$ ; les écarts sont $(-1,-1,-1)$, $(1,-1,1)$, $(-1,1,1)$, $(1,1,-1)$.
+2. Chaque variance vaut 1, chaque covariance vaut 0 : $V=I$.
+3. Elles sont égales, car $V^{-1}=I$.
+
+Quand les variables sont réduites et sans lien, il n'y a plus de choix à faire.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-taille1}
+## Mètres ou centimètres
+
+Trois personnes : A (1,70 m ; 70 kg), B (1,80 m ; 70 kg), C (1,70 m ; 72 kg). Les écarts types sont 0,10 m et 10 kg.
+
+1. Qui est le plus proche de A, en mètres ? En centimètres ?
+2. Refaire avec la distance réduite.
+3. Laquelle garder ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. En mètres : $d(A,B)=0{,}1$ et $d(A,C)=2$, donc B. En centimètres : 10 et 2, donc C.
+2. $\frac{0{,}10}{0{,}10}=1$ et $\frac2{10}=0{,}2$ : c'est C, quelle que soit l'unité.
+3. La réduite.
+
+Dix centimètres de plus, c'est beaucoup. Deux kilos, c'est peu. L'écart type le sait.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#exr-double1}
+## Deux variables liées
+
+$V=\begin{pmatrix}1&0{,}5\\0{,}5&1\end{pmatrix}$. On compare $u=(1,1)$ et $v=(1,-1)$ au centre.
+
+1. Calculer les deux distances brutes, au carré.
+2. Montrer que $V^{-1}=\frac43\begin{pmatrix}1&-0{,}5\\-0{,}5&1\end{pmatrix}$.
+3. Calculer les deux distances de Mahalanobis, au carré.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2$ et $2$.
+2. $1\times1+0{,}5\times(-0{,}5)=0{,}75$, et $\frac43\times0{,}75=1$ ; hors diagonale, $-0{,}5+0{,}5=0$.
+3. $\frac43(1+1-1)=1{,}33$ et $\frac43(1+1+1)=4$.
+
+Les deux variables montent ensemble. Un individu haut sur l'une et bas sur l'autre est donc plus surprenant.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-huygens1}
+## Deux groupes
+
+Deux groupes de même poids. Leurs centres sont $(0,0)$ et $(4,2)$. Leurs inerties sont 2 et 3 (métrique brute).
+
+1. Calculer le centre de l'ensemble.
+2. Calculer l'inertie entre les groupes, puis l'inertie totale.
+3. Quelle part vient des groupes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(2,1)$.
+2. Entre : $\frac12(4+1)+\frac12(4+1)=5$. Dans : $\frac12\times2+\frac12\times3=2{,}5$. Total : $7{,}5$.
+3. $\frac5{7{,}5}=67$ %.
+
+Savoir le groupe d'un individu dit déjà les deux tiers de ce qu'il y a à savoir.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cosinus1}
+## Des angles
+
+1. Quel est l'angle de deux variables de corrélation $0{,}8$ ? $0$ ? $-1$ ?
+2. Trois variables ont deux à deux une corrélation de $-0{,}5$. Dessiner leurs directions dans un plan.
+3. Trois variables peuvent-elles avoir deux à deux une corrélation de $-0{,}9$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $37$, $90$ et $180$ degrés.
+2. Trois flèches à 120 degrés, comme une étoile. Une fois réduites, leur somme est nulle.
+3. Non. L'angle serait de 154 degrés pour chaque paire. Et la variance de la somme serait $3+6\times(-0{,}9)<0$.
+
+La géométrie dit ce qui est possible, avant tout calcul.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-clients1}
+## Des clients
+
+Une banque compare ses clients avec l'âge (en années) et le revenu (en dinars), sans réduire. Elle s'étonne : « Un étudiant de 22 ans et un retraité de 75 ans sont voisins. »
+
+1. Pourquoi ?
+2. Que faut-il faire ?
+3. L'âge aura-t-il alors la bonne importance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un écart de 53 ans est minuscule à côté d'un écart de 10 000 dinars.
+2. Réduire les variables.
+3. Il aura la **même** importance que le revenu. Est-ce la bonne ? C'est à la banque de le dire.
+
+Réduire est un choix raisonnable. Ce n'est pas une absence de choix.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cinqfois1}
+## Cinq fois la même chose
+
+On compare des communes avec six variables réduites : cinq mesurent la richesse, une mesure la santé.
+
+1. Quelle variable domine les distances ?
+2. Que ferait Mahalanobis ?
+3. Citer une autre solution.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La richesse, qui compte cinq fois.
+2. Il compte une seule fois l'information commune.
+3. Garder une seule mesure de richesse, ou un résumé des cinq : ce sera le chapitre 2.
+
+Le choix des colonnes est déjà un choix de distance.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-peu1}
+## Peu d'individus
+
+Un chercheur a 20 entreprises et 40 indicateurs. Il veut la distance de Mahalanobis. Le logiciel affiche une erreur.
+
+1. Pourquoi ?
+2. Que se passe-t-il avec 41 entreprises et 40 indicateurs ? (Revoir les quatre ménages.)
+3. Que lui conseiller ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Avec 20 points, $V$ n'est pas inversible : le nuage est plat dans beaucoup de directions.
+2. $V$ s'inverse, mais toutes les entreprises sont à la même distance.
+3. Garder peu d'indicateurs, ou les résumer d'abord.
+
+La métrique $V^{-1}$ s'apprend sur les données. Il en faut beaucoup.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-jaccard1] | Compter | Des paniers au lieu de nombres |
+| [-@exr-gower1] | Moyenne | Mélanger des nombres et des mots |
+| [-@exr-retrouver1] | Algèbre | Les distances suffisent |
+| [-@exr-trace1] | Trace | Deux nuages, une même inertie |
+| [-@exr-simplexe1] | Projection | Tous à la même distance |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jaccard1}
+## Des paniers
+
+Jaccard mesure la ressemblance de deux ensembles : le nombre d'éléments communs, divisé par le nombre d'éléments présents dans l'un **ou** l'autre.
+
+1. Comparer {pain, lait, café} et {pain, lait, thé, sucre}.
+2. Pourquoi ne pas compter aussi les 5 000 produits que personne n'a pris ?
+3. Quelle distance en tirer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Deux en commun, cinq en tout : $0{,}4$.
+2. Tous les paniers se ressembleraient : ne pas acheter la même chose n'est pas un goût commun.
+3. $1-0{,}4=0{,}6$.
+
+Pour des présences et des absences, une absence commune ne vaut pas une présence commune.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gower1}
+## Nombres et mots
+
+Gower fait la moyenne de ressemblances entre 0 et 1. Pour un nombre : $1-\frac{|x-y|}{\text{étendue}}$. Pour un mot : 1 si c'est le même, 0 sinon.
+
+1. Comparer (30 ans, commerce, propriétaire) et (50 ans, commerce, locataire). L'étendue des âges est 40.
+2. Quel est le poids de l'âge ?
+3. Que se passe-t-il si une personne de 110 ans entre dans l'enquête ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}5+1+0}3=0{,}5$.
+2. Un tiers, comme les autres.
+3. L'étendue grandit, et tous les autres âges se rapprochent.
+
+Un seul individu extrême suffit à changer la mesure de tout le monde.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retrouver1}
+## Les distances suffisent
+
+On connaît seulement les carrés $d_{ik}^2$ des distances, avec des poids égaux. On note $d_{i\cdot}^2$ la moyenne de la ligne $i$, et $d_{\cdot\cdot}^2$ la moyenne générale.
+
+1. Montrer que $d_{i\cdot}^2=\|y_i\|^2+\mathcal I$.
+2. Que vaut $d_{\cdot\cdot}^2$ ?
+3. En déduire que $\langle y_i,y_k\rangle=-\frac12\big(d_{ik}^2-d_{i\cdot}^2-d_{k\cdot}^2+d_{\cdot\cdot}^2\big)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est la formule de Huygens, avec $a=x_i$.
+2. $2\mathcal I$.
+3. $d_{ik}^2=\|y_i\|^2+\|y_k\|^2-2\langle y_i,y_k\rangle$, et l'on remplace.
+
+Avec un tableau des distances entre villes, on peut donc redessiner la carte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trace1}
+## Deux nuages
+
+On pose $W=YMY^\top$, la matrice des produits entre individus.
+
+1. Que contient sa diagonale ?
+2. Montrer que $\text{tr}(WD)=\text{tr}(VM)$.
+3. Interpréter.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les carrés des distances au centre.
+2. $\text{tr}(YMY^\top D)=\text{tr}(Y^\top DYM)$, car $\text{tr}(AB)=\text{tr}(BA)$.
+3. Le nuage des individus et celui des variables ont la même inertie.
+
+Le chapitre 2 montrera bien plus : les deux nuages ont les mêmes axes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-simplexe1}
+## Tous à égale distance
+
+$n=p+1$ individus de même poids, et $V$ inversible. Soit $W=YV^{-1}Y^\top$.
+
+1. Montrer que $\frac Wn$ est une projection : $\frac Wn\cdot\frac Wn=\frac Wn$.
+2. Son image est l'ensemble des vecteurs de somme nulle. En déduire $\frac Wn=I-\frac1n\mathbf 1\mathbf 1^\top$.
+3. Calculer $d^2$ entre deux individus. Vérifier avec les quatre ménages.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $Y^\top Y=nV$, donc $WW=YV^{-1}(nV)V^{-1}Y^\top=nW$.
+2. $W$ est symétrique, de rang $p=n-1$, et les colonnes de $Y$ ont une somme nulle.
+3. $w_{ii}+w_{kk}-2w_{ik}=2(n-1)+2=2n$. Pour $n=4$ : 8.
+
+Avec trop peu d'individus, Mahalanobis efface toutes les différences.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une ligne du tableau est un point dans un espace à $p$ dimensions.
+2. La distance brute ne dépend pas des unités.
+3. Avec la métrique réduite, l'inertie est égale au nombre de variables.
+4. Le centre de gravité est toujours l'un des individus.
+5. Deux variables de corrélation nulle sont à angle droit.
+6. La distance de Mahalanobis se calcule toujours.
+7. L'inertie totale est la somme de l'inertie entre les groupes et de l'inertie dans les groupes.
+8. Réduire les variables revient à n'avoir fait aucun choix.
+
+**Corrigé.** 1. Vrai. 2. Faux : en habitants ou en millions, les voisins changent. 3. Vrai : chaque variance vaut 1. 4. Faux : c'est un point moyen. 5. Vrai : cosinus nul. 6. Faux : il faut $V$ inversible. 7. Vrai. 8. Faux : on a choisi de donner le même poids à toutes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Trois individus de même poids : $(1,2)$, $(3,2)$, $(2,5)$. Calculer $g$, $Y$ et $V$. (7 points)
+2. Calculer l'inertie brute de deux façons : avec $V$, puis avec les distances entre individus. (7 points)
+3. Démontrer que la corrélation est un cosinus. (6 points)
+
+**Corrigé.** 1. $g=(2,3)$ ; écarts $(-1,-1)$, $(1,-1)$, $(0,2)$ ; $V=\begin{pmatrix}\frac23&0\\0&2\end{pmatrix}$. 2. $\frac23+2=2{,}67$. Les carrés des distances sont 4, 10 et 10 : $\frac12\times\frac{2\times24}9=2{,}67$. 3. [Proposition @prp-angle].
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Énoncer et démontrer les trois lectures de l'inertie.
+
+**Exercice 2 (7 points).** Quatre exploitations agricoles : surface (ha), nombre de tracteurs, nombre d'employés. On a $(8,1,4)$, $(8,1,6)$, $(12,3,4)$, $(12,3,6)$, avec des poids égaux.
+
+1. Calculer $g$, $Y$ et $V$. (3 points)
+2. Calculer l'inertie brute, puis l'inertie réduite. (2 points)
+3. Peut-on calculer la distance de Mahalanobis ? Pourquoi ? (2 points)
+
+**Exercice 3 (6 points).** Un rapport classe les wilayas « proches d'Alger » avec dix indicateurs non réduits, dont la population. Écrire trois critiques et une proposition.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-inertie].
+
+*Exercice 2.* 1. $g=(10,2,5)$ ; écarts $(-2,-1,-1)$, $(-2,-1,1)$, $(2,1,-1)$, $(2,1,1)$ ; $V=\begin{pmatrix}4&2&0\\2&1&0\\0&0&1\end{pmatrix}$. 2. $4+1+1=6$, puis 3. 3. Non : la surface centrée est le double du nombre de tracteurs centré. La corrélation vaut 1, et $V$ n'est pas inversible.
+
+*Exercice 3.* La population décide presque seule ; le résultat dépend des unités ; des indicateurs liés comptent plusieurs fois. On peut réduire les variables, dire lesquelles on garde, et montrer si les voisines changent avec une autre métrique.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : cinquante États, huit variables {.unnumbered}
+
+Le fichier `etats.csv` décrit les 50 États américains dans les années 1970 [@statex77] : population (en milliers), revenu par habitant, analphabétisme (%), espérance de vie, homicides (pour 100 000 habitants), diplômés du lycée (%), jours de gel, superficie (en miles carrés).
+
+1. Avec la métrique brute, quelle variable fait presque toute l'inertie ? Pourquoi ?
+2. Quels sont les voisins de la Californie, avec chaque métrique ? Commenter.
+3. Mêmes questions pour l'Iowa. Le choix entre les deux dernières métriques est-il important ici ?
+4. Quel État est le plus loin du centre, avec la métrique réduite ? La distance moyenne au carré est de 8 : pourquoi ?
+5. On groupe les États en quatre régions. Quelle part de l'inertie se trouve **entre** les régions ?
+6. L'analphabétisme et les homicides ont une corrélation de $0{,}70$. Quel est leur angle ? Peut-on conclure que l'un cause l'autre ?
+7. Faut-il retirer l'Alaska avant de continuer ?
+
+**Corrigé.**
+
+1. La superficie : 99,7 % de l'inertie. Elle se compte en dizaines de milliers, et les autres variables en unités ou en milliers.
+2. Brute : le Montana, le Nouveau-Mexique, l'Arizona, qui sont de grands États comme elle. Réduite : New York, la Floride, l'Illinois, des États peuplés. Mahalanobis : New York, l'Ohio, la Pennsylvanie. Seules les deux dernières listes parlent d'autre chose que de la carte.
+3. Brute : le Wisconsin, la Géorgie, l'Arkansas. Avec les deux autres : le Nebraska, le Minnesota et le Wisconsin, dans un ordre différent. Pour l'Iowa, ce choix ne compte presque pas. Pour la Californie, il change deux voisins sur trois.
+4. L'Alaska : 51. La moyenne est l'inertie, donc le nombre de variables, 8.
+5. $2{,}85$ sur 8, soit 36 %. Connaître la région dit déjà un tiers de l'histoire.
+6. $\cos^{-1}(0{,}70)=46$ degrés. Non : la pauvreté, l'histoire et la région peuvent expliquer les deux.
+7. Pas sans le dire. On peut faire l'analyse avec et sans lui, et comparer. S'il change tout, il faut l'écrire.
+
+```{=latex}
+\Needspace{46\baselineskip}
+```
+
+```r
+source("nuage.R"); d <- read.csv("donnees/etats.csv"); X <- d[3:10]
+rownames(X) <- d$etat; n <- nuage(X)
+print(round(cbind(centre = n$g, ecart_type = n$s), 1))
+part <- n$s^2 / inertie(n, metrique(n, "brute"))
+cat("\npart de la superficie dans l'inertie brute :",
+    round(100 * part[["superficie"]], 1), "%\n\n")
+types <- c("brute", "reduite", "mahalanobis")
+for (e in c("California", "Iowa")) for (k in types) {
+  D <- sort(distances2(n$Y, metrique(n, k))[e, ])
+  cat(sprintf("%-11s %-12s", e, k), paste(names(D)[2:4], collapse = ", "), "\n") }
+Z <- sweep(n$Y, 2, n$s, "/"); r <- sort(rowSums(Z^2), decreasing = TRUE)
+cat("\nloin du centre :", paste(names(r)[1:4], round(r[1:4], 1)), "\n")
+G <- rowsum(Z, d$region) / c(table(d$region))        # centres des quatre regions
+inter <- sum(table(d$region) / 50 * rowSums(G^2))
+cat("inertie entre les regions :", round(inter, 2), "sur 8, soit",
+    round(100 * inter / 8), "%\n")
+cat("correlations : analphabetisme et homicides", round(n$R[3, 5], 2),
+    "; diplomes et revenu", round(n$R[2, 6], 2), "\n")
+#>                 centre ecart_type
+#> population      4246.4     4419.6
+#> revenu          4435.8      608.3
+#> analphabetisme     1.2        0.6
+#> esperance_vie     70.9        1.3
+#> homicides          7.4        3.7
+#> diplomes          53.1        8.0
+#> jours_gel        104.5       51.5
+#> superficie     70735.9    84469.7
+#>
+#> part de la superficie dans l'inertie brute : 99.7 %
+#>
+#> California  brute        Montana, New Mexico, Arizona
+#> California  reduite      New York, Florida, Illinois
+#> California  mahalanobis  New York, Ohio, Pennsylvania
+#> Iowa        brute        Wisconsin, Georgia, Arkansas
+#> Iowa        reduite      Nebraska, Minnesota, Wisconsin
+#> Iowa        mahalanobis  Nebraska, Wisconsin, Minnesota
+#>
+#> loin du centre : Alaska 51.3 California 22.1 Louisiana 19.7 Mississippi 19
+#> inertie entre les regions : 2.85 sur 8, soit 36 %
+#> correlations : analphabetisme et homicides 0.7 ; diplomes et revenu 0.62
+```
