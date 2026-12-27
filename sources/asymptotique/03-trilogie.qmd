@@ -1,0 +1,795 @@
+# Trilogie : rapport de vraisemblance, Wald, score {#sec-trilogie}
+
+Vous cherchez un sommet dans le brouillard. Quelqu'un affirme : « le sommet est ici ». Comment vérifier ? Il y a trois façons.
+
+Vous montez jusqu'au vrai sommet, et vous mesurez la **distance**. Ou bien vous comparez les **hauteurs**. Ou bien vous ne montez pas : vous regardez sous vos pieds. Si c'était le sommet, la **pente** serait nulle.
+
+::: {#fig-trois}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.9\linewidth,height=62mm,xmin=.82,xmax=2.55,ymin=-31.2,ymax=-27.2,xtick={1,1.5,2},ytick=\empty,xlabel={paramètre $\theta$},ylabel={log-vraisemblance},clip=false]
+\addplot[encre,line width=1.2pt,domain=.88:2.5,samples=90]{-20*(ln(x)+1.5/x)};
+\addplot[gray,line width=.5pt,dashed]coordinates{(1,-31.2)(1,-30)};\addplot[gray,line width=.5pt,dashed]coordinates{(1.5,-31.2)(1.5,-28.109)};
+\addplot[gray,line width=.5pt,dashed]coordinates{(1.5,-28.109)(2.52,-28.109)};\addplot[gray,line width=.5pt,dashed]coordinates{(1,-30)(2.52,-30)};
+\draw[<->,bleu,line width=1.1pt](axis cs:2.4,-30)--(axis cs:2.4,-28.109);\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:2.42,-29.4){hauteur};
+\draw[<->,orange2,line width=1.1pt](axis cs:1,-30.85)--(axis cs:1.5,-30.85);\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:1.52,-30.85){distance};
+\draw[orangef,line width=1.3pt](axis cs:.94,-30.6)--(axis cs:1.17,-28.3);\node[font=\sffamily\footnotesize,anchor=east]at(axis cs:1.12,-28.3){pente};
+\addplot[only marks,mark=*,mark size=1.8pt,encre]coordinates{(1,-30)(1.5,-28.109)};
+\end{axis}\end{tikzpicture}
+```
+
+Vingt durées, de moyenne $1{,}5$. L'hypothèse dit : $\theta=1$. Trois mesures du même désaccord.
+:::
+
+Ce sont les trois grands tests de la statistique. Le **rapport de vraisemblance** compare les hauteurs. **Wald** mesure la distance. Le **score** regarde la pente. Les logiciels donnent l'un ou l'autre, souvent sans le dire.
+
+De loin, ils se confondent. De près, ils peuvent se contredire. Et l'un d'eux a un grave défaut : il change de réponse quand on écrit la **même** hypothèse autrement.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Trois mesures}\\hauteur, distance, pente};
+\node[b](s) at (0,0){\textbf{Une seule loi}\\de loin};
+\node[b](r) at (5,0){\textbf{De près}\\un ordre fixe};
+\node[b](m) at (5,-2.2){\textbf{Changer d'écriture}\\Wald change d'avis};
+\node[b](p) at (0,-2.2){\textbf{Hors des règles}\\bord, modèle faux};
+\node[b](t) at (-5,-2.2){\textbf{Travailler}\\avec des enfants};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une image à trois tests, puis à leurs pièges.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="trois tests en dix ans"}
+**1938.** Samuel Wilks donne la loi limite du rapport de vraisemblance [@wilks1938].
+
+**1943.** Abraham Wald propose de mesurer la distance [@wald1943].
+
+**1948.** C. R. Rao propose de regarder la pente [@rao1948].
+
+**1954.** Herman Chernoff étudie le cas où l'hypothèse est au **bord** du possible [@chernoff1954].
+
+**1959.** Samuel Silvey retrouve le test de Rao par une autre route, le multiplicateur de Lagrange [@silvey1959]. Les économètres l'appelleront LM.
+
+**1977.** Ernst Berndt et Eugene Savin : en régression, les trois sont toujours dans le même ordre [@berndtsavin1977]. La même année, Walter Hauck et Allan Donner : plus l'effet est grand, plus Wald peut devenir **petit** [@hauckdonner1977].
+
+**1985.** Allan Gregory et Michael Veall montrent que Wald dépend de la façon d'écrire l'hypothèse [@gregoryveall1985].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui ne dessinait pas}{JL}{\textbf{Joseph-Louis Lagrange}\\1736--1813\\[3pt]Turin, Berlin, Paris}\tcblower
+```
+
+Il naît à Turin. Son père a une belle fortune, et la perd en spéculant. Lagrange dira plus tard que, riche, il n'aurait sans doute pas fait de mathématiques. À dix-neuf ans, il est professeur dans une école d'artillerie. À trente, il remplace Euler à Berlin [@mactutorlagrange].
+
+En 1788, il publie sa *Mécanique analytique*. Il prévient le lecteur : aucune figure dans ce livre, seulement des calculs. On y trouve une idée très simple. Pour chercher un sommet **en restant sur un chemin**, on ajoute une inconnue par contrainte. Cette inconnue mesure la force avec laquelle le chemin nous retient.
+
+Pendant la Révolution, son ami Lavoisier est guillotiné. Lagrange, si timide, dit que cent ans ne suffiront peut-être pas à produire une tête pareille.
+
+**Dans ce chapitre.** Sa force. Si l'hypothèse est vraie, elle ne nous retient presque pas.
+
+```{=latex}
+\end{portrait}
+```
+
+## Hauteur, distance, pente {#sec-hauteur}
+
+Le modèle a $p$ paramètres. $L(\theta)$ est la log-vraisemblance totale, $I(\theta)$ l'information de Fisher d'**une** observation. L'hypothèse $H_0$ impose $q$ équations, $r(\theta)=0$. On note $R$ la matrice $q\times p$ des dérivées de $r$. On suppose ses lignes indépendantes.
+
+On maximise deux fois : librement, et l'on trouve $\hat\theta$ ; sous $H_0$, et l'on trouve $\tilde\theta$. On note $s(\theta)=\nabla L(\theta)$ le score.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#def-trilogie}
+## Les trois statistiques
+
+**Rapport de vraisemblance.** $\ RV=2\big(L(\hat\theta)-L(\tilde\theta)\big)$.
+
+**Wald.** $\ W=n\,r(\hat\theta)'\big(\hat R\,\hat I^{-1}\hat R'\big)^{-1}r(\hat\theta)$, avec $\hat R$ et $\hat I$ calculées en $\hat\theta$.
+
+**Score.** $\ S=\frac1n\,s(\tilde\theta)'\,\tilde I^{-1}s(\tilde\theta)$, avec $\tilde I$ calculée en $\tilde\theta$.
+:::
+
+On peut remplacer $nI$ par la courbure observée, $-\nabla^2L$. Wald ne demande que l'estimation libre. Le score, que l'estimation contrainte. Le rapport demande les deux.
+
+*À la main.* Vingt durées exponentielles, de moyenne $\bar x=1{,}5$. $H_0:\theta=1$. Ici $L(\theta)=-n\big(\ln\theta+\frac{\bar x}\theta\big)$ et $I(\theta)=\frac1{\theta^2}$.
+
+- $RV=2n\big(\bar x-1-\ln\bar x\big)=40\,(0{,}5-0{,}405)=3{,}78$.
+- $W=n\,\frac{(\bar x-1)^2}{\bar x^2}=20\times\frac{0{,}25}{2{,}25}=2{,}22$.
+- $S=n\,(\bar x-1)^2=20\times0{,}25=5{,}00$.
+
+Le seuil à 5 % est $3{,}84$. Le score rejette. Les deux autres, non. Trois tests, une donnée, deux réponses.
+
+## De loin, un seul test {#sec-loin}
+
+Pourtant, tous trois ont la même loi limite. Voici pourquoi. Près du sommet, toute vraisemblance est une **parabole**. Et sur une parabole, hauteur, distance et pente disent la même chose.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-projection}
+## Le point le plus proche, sous contrainte
+
+Soit $I$ une matrice symétrique positive, et $z$ un vecteur. Parmi les $\delta$ tels que $R\delta=0$, le minimum de $(z-\delta)'I(z-\delta)$ est atteint en $\tilde\delta$ tel que
+$$I(z-\tilde\delta)=R'\lambda,\quad\lambda=(RI^{-1}R')^{-1}Rz,\qquad\text{et vaut}\quad(Rz)'(RI^{-1}R')^{-1}Rz.$$
+:::
+
+::: {.proof}
+On suit Lagrange : au minimum, la pente $-2I(z-\delta)$ est une combinaison des lignes de $R$, donc $I(z-\tilde\delta)=R'\lambda$. Alors $z-\tilde\delta=I^{-1}R'\lambda$. On multiplie par $R$, avec $R\tilde\delta=0$ : $Rz=RI^{-1}R'\lambda$, ce qui donne $\lambda$. La valeur est $\lambda'RI^{-1}\,I\,I^{-1}R'\lambda=\lambda'RI^{-1}R'\lambda$. La fonction est convexe : c'est bien le minimum.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {#thm-trilogie}
+## La trilogie
+
+Dans un modèle régulier, si $H_0$ est vraie, alors
+$$RV,\ W,\ S\ \Rightarrow\ \chi^2_q,$$
+et les différences entre les trois tendent vers 0 en probabilité.
+:::
+
+::: {.proof}
+Soit $\theta_0$ la vraie valeur, et $\theta=\theta_0+\frac\delta{\sqrt n}$. On pose $U=\frac{s(\theta_0)}{\sqrt n}\Rightarrow\mathcal N(0,I)$, et $Z=I^{-1}U$. La formule de Taylor donne, pour $\delta$ borné *(uniformité admise)*,
+$$L(\theta)-L(\theta_0)=\delta'U-\tfrac12\delta'I\delta+o_P(1)=\tfrac12Z'IZ-\tfrac12(Z-\delta)'I(Z-\delta)+o_P(1).$$
+C'est la parabole. Son sommet libre est $\hat\delta=Z$. Près de $\theta_0$, la contrainte $r(\theta)=0$ devient $R\delta=0$, à $o(1)$ près. Le sommet contraint est donc $\tilde\delta$, le point de la [proposition @prp-projection]. On note $Q=(RZ)'(RI^{-1}R')^{-1}RZ$.
+
+- *Hauteur.* $RV=(Z-\tilde\delta)'I(Z-\tilde\delta)+o_P(1)=Q+o_P(1)$.
+- *Distance.* Par la méthode delta, $\sqrt n\,r(\hat\theta)=RZ+o_P(1)$, donc $W=Q+o_P(1)$.
+- *Pente.* La pente de la parabole en $\tilde\delta$ est $\frac{s(\tilde\theta)}{\sqrt n}=I(Z-\tilde\delta)+o_P(1)$, donc $S=(Z-\tilde\delta)'I(Z-\tilde\delta)+o_P(1)=Q+o_P(1)$.
+
+Enfin, $RZ\Rightarrow\mathcal N(0,RI^{-1}R')$, donc $Q\Rightarrow\chi^2_q$.
+:::
+
+**Pourquoi « multiplicateur de Lagrange » ?** Au point contraint, la pente est $R'\lambda$. Le score est donc nul si et seulement si $\lambda=0$ : la contrainte ne retient rien. Tester la pente ou tester la force, c'est le même test.
+
+**À quoi sert le score ?** À ne pas estimer le modèle compliqué. On garde le modèle simple, et l'on demande : « si je libérais ce paramètre, la vraisemblance monterait-elle vite ? » Presque tous les tests de diagnostic de l'économétrie sont des tests du score : variance inégale, corrélation des erreurs, effet individuel.
+
+## De près, trois tests différents {#sec-pres}
+
+En régression linéaire, on peut tout calculer. On compare un grand modèle, de résidu total $SCR_1$, à un modèle contraint, de résidu $SCR_0\ge SCR_1$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-ordre}
+## Un ordre fixe
+
+En régression linéaire à erreurs normales, avec $u=\dfrac{SCR_0-SCR_1}{SCR_1}\ge0$,
+$$W=n\,u,\qquad RV=n\ln(1+u),\qquad S=n\,\frac u{1+u}.$$
+Donc, toujours, $W\ge RV\ge S$.
+:::
+
+::: {.proof}
+La vraisemblance maximale est $-\frac n2\ln\frac{SCR}n$, plus une constante : d'où $RV=n\ln\frac{SCR_0}{SCR_1}$. Wald et le score divisent le même écart $SCR_0-SCR_1$ par une variance estimée : $\frac{SCR_1}n$ pour le modèle libre, $\frac{SCR_0}n$ pour le modèle contraint. Et l'on sait que $u\ge\ln(1+u)\ge\frac u{1+u}$ : la dérivée de $u$ est 1, celle de $\ln(1+u)$ est $\frac1{1+u}$, celle de $\frac u{1+u}$ est $\frac1{(1+u)^2}$, et toutes valent 0 en 0.
+:::
+
+*À la main.* $n=50$, $SCR_0=120$, $SCR_1=110$ : $u=0{,}091$. $W=4{,}55$, $RV=4{,}35$, $S=4{,}17$. Avec $SCR_0=118{,}8$, on aurait $4{,}00$, $3{,}85$ et $3{,}70$ : de part et d'autre du seuil $3{,}84$.
+
+En dehors de la régression, l'ordre peut changer. L'exemple des durées donnait $S>RV>W$. Combien se trompe chacun, à $n$ fini ? Et que se passe-t-il quand l'effet est très grand ? Comptons.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1943); R = 200_000; c = 3.841
+print("n    rapport  Wald  score   (rejets a tort, en %, loi exponentielle)")
+for n in (5, 10, 30, 100):                    # H0 vraie : moyenne 1
+    x = rng.gamma(n, 1 / n, R)                # moyenne de n durees
+    T = [2 * n * (x - 1 - np.log(x)), n * (x - 1)**2 / x**2, n * (x - 1)**2]
+    print(f"{n:<4d}", " ".join(f"{100 * np.mean(t > c):6.1f}" for t in T))
+
+print("\nsucces sur 100, contre 50 sur 100   rapport   Wald (log-cote)   score")
+xlogx = lambda k, m: k * np.log(k / m) if k > 0 else 0.0
+for k in (70, 85, 95, 98, 99):
+    a, b = k, 50; p = (a + b) / 200
+    rv = 2 * sum(xlogx(o, 100 * q) for o, q in ((a, p), (100 - a, 1 - p),
+                                                (b, p), (100 - b, 1 - p)))
+    d = np.log(a / (100 - a)); w = d**2 / (1 / a + 1 / (100 - a) + 2 / 50)
+    s = ((a - b) / 100)**2 / (p * (1 - p) * 2 / 100)
+    print(f"{k:12d} {rv:27.1f} {w:13.1f} {s:13.1f}")
+#> n    rapport  Wald  score   (rejets a tort, en %, loi exponentielle)
+#> 5       5.3   13.2    4.4
+#> 10      5.1    9.7    4.5
+#> 30      5.1    6.6    4.8
+#> 100     5.0    5.5    4.9
+#>
+#> succes sur 100, contre 50 sur 100   rapport   Wald (log-cote)   score
+#>           70                         8.4           8.2           8.3
+#>           85                        29.1          25.4          27.9
+#>           95                        56.9          34.6          50.8
+#>           98                        71.0          27.5          59.9
+#>           99                        77.3          20.1          63.2
+```
+
+**À $n$ fini.** On annonce 5 % d'erreurs. Le rapport de vraisemblance tient parole dès cinq données : $5{,}3$ %. Le score est un peu prudent. Wald rejette à tort 13 fois sur 100 avec cinq données, et encore $6{,}6$ fois avec trente.
+
+**Quand l'effet grandit.** On compare $a$ succès sur 100 à 50 sur 100. De 70 à 99, l'effet ne cesse de croître. Le rapport et le score aussi. Wald monte jusqu'à $34{,}6$, puis **redescend** : à 99 succès, il est plus petit qu'à 85. L'estimation s'éloigne, mais son erreur type grandit encore plus vite. C'est l'effet Hauck-Donner. Un logiciel qui ne donne que Wald peut manquer l'effet le plus fort.
+
+## Changer d'écriture {#sec-ecriture}
+
+« Le sommet est à 50 ans » s'écrit $-\frac{\beta_1}{2\beta_2}=50$. Ou bien $\beta_1+100\beta_2=0$. C'est la **même** phrase.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-invariance}
+## Qui change d'avis ?
+
+Soit deux écritures $r(\theta)=0$ et $\rho(\theta)=0$ de la même hypothèse. Alors $RV$ et $S$ sont **identiques** pour les deux. $W$, en général, change.
+:::
+
+::: {.proof}
+$RV$ et $S$ ne dépendent de $H_0$ que par $\tilde\theta$, le meilleur point parmi ceux qui la vérifient. Ces points sont les mêmes. $W$ utilise $r(\hat\theta)$, la valeur de $r$ **en dehors** de $H_0$, et celle-ci dépend de l'écriture.
+:::
+
+Le théorème disait que tout se confond « à la limite ». Il ne disait pas quand. On reprend les 245 femmes du chapitre 1. Voici les trois tests, livrés dans `trilogie.R`, puis trois écritures.
+
+```r
+# Trois tests de H0, avec une vraisemblance l(b) (volume Theorie asymptotique)
+# H0 s'ecrit de deux facons : b = h(g), ou bien r(b) = 0
+pentes <- function(f, b) { f0 <- f(b); G <- sapply(seq_along(b), function(j) {
+  e <- replace(0 * b, j, 1e-5 * max(1, abs(b[j])))
+  (f(b + e) - f(b - e)) / (2 * sum(e)) }); matrix(G, length(f0)) }
+trilogie <- function(l, b, h, g, r) {
+  L <- function(b) sum(l(b)); grad <- function(b) colSums(pentes(l, b))
+  monter <- function(f, x) { for (k in 1:5) x <- optim(x, function(x) -f(x),
+    method = "BFGS", control = list(maxit = 1000, reltol = 1e-14))$par; x }
+  b1 <- monter(L, b); b0 <- h(monter(function(g) L(h(g)), g))
+  info <- function(b) { H <- -pentes(grad, b); (H + t(H)) / 2 }     # courbure
+  R <- pentes(r, b1); V <- solve(info(b1)); s <- grad(b0)
+  T <- c(rapport = 2 * (L(b1) - L(b0)),                              # la hauteur
+         wald = drop(r(b1) %*% solve(R %*% V %*% t(R)) %*% r(b1)),   # la distance
+         score = drop(s %*% solve(info(b0)) %*% s))                  # la pente
+  list(libre = b1, contraint = b0, V = V, stat = T,
+       p = pchisq(T, length(r(b1)), lower.tail = FALSE)) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("trilogie.R"); d <- read.csv("donnees/salaires_1985.csv")
+d <- d[d$sexe == "femme", ]
+y <- log(d$salaire); X <- with(d, cbind(1, etudes, experience, experience^2 / 100))
+l <- function(b) dnorm(y, drop(X %*% b[1:4]), exp(b[5]), log = TRUE)     # b[5] = ln(sigma)
+b <- c(coef(lm(y ~ X - 1)), log(sd(y))) |> unname(); m <- 50           # H0 : sommet a 50
+h <- function(g) c(g[1:2], -2 * m / 100 * g[3], g[3], g[4])
+formes <- list("sommet - m" = function(b) -100 * b[3] / (2 * b[4]) - m,
+               "pente en m" = function(b) b[3] + 2 * m / 100 * b[4],
+               "1/sommet - 1/m" = function(b) -2 * b[4] / (100 * b[3]) - 1 / m)
+for (f in names(formes)) { t <- trilogie(l, b, h, b[c(1, 2, 4, 5)], formes[[f]])
+  cat(sprintf("%-15s", f), " rapport", round(t$stat[1], 2), " Wald",
+      round(t$stat[2], 2), " score", round(t$stat[3], 2), "   p :", round(t$p, 3), "\n") }
+#> sommet - m       rapport 1.73  Wald 8.21  score 1.75    p : 0.189 0.004 0.186
+#> pente en m       rapport 1.73  Wald 1.74  score 1.75    p : 0.189 0.188 0.186
+#> 1/sommet - 1/m   rapport 1.73  Wald 3.67  score 1.75    p : 0.189 0.055 0.186
+```
+
+**La même hypothèse, les mêmes données, trois réponses de Wald.** Écrite comme un rapport, $p=0{,}004$ : on rejette avec force. Écrite comme un inverse, $p=0{,}055$ : on hésite. Écrite comme une droite, $p=0{,}19$ : on ne rejette pas.
+
+Le rapport de vraisemblance et le score donnent $0{,}19$ à chaque fois, comme l'écriture en droite.
+
+Ce n'est pas une curiosité. Un chercheur qui essaie plusieurs écritures peut choisir sa conclusion. Et le mauvais résultat est justement celui de l'écriture **naturelle**, celle du sommet.
+
+**Une marge à partir d'un test.** Gardons toutes les valeurs $m$ que le test ne rejette pas : c'est une marge à 95 %. Avec Wald et l'écriture $\beta_1+2m\beta_2=0$, on retrouve l'ensemble de Fieller, à covariances égales. Avec le rapport de vraisemblance, la marge ne dépend d'aucune écriture. C'est souvent la meilleure.
+
+## Hors des règles {#sec-hors}
+
+Le théorème suppose un modèle **régulier**. Deux cas courants ne le sont pas.
+
+**Au bord du possible.** Une variance est positive ou nulle. Tester « cette variance est nulle », c'est se placer au bord. L'estimation ne peut s'écarter que d'un côté.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-bord}
+## La moitié d'un $\chi^2$
+
+Si $\theta\ge0$ est un nombre, et si $H_0:\theta=0$ est vraie, alors $RV\Rightarrow\max(Z,0)^2$, avec $Z$ normal centré réduit : 0 une fois sur deux, et une loi $\chi^2_1$ une fois sur deux.
+:::
+
+::: {.proof}
+La parabole a son sommet en $Z/\sqrt I$. S'il est négatif, le meilleur point permis est 0, et $RV=0$. Sinon, $RV=Z^2$, comme d'habitude. Chaque cas a une probabilité $\frac12$, et la loi de $Z^2$ ne dépend pas du signe de $Z$.
+:::
+
+En pratique, on divise la p-valeur habituelle par deux. Le seuil à 5 % est $2{,}71$, et non $3{,}84$.
+
+**Quand le modèle est faux.** Alors $B\ne-A$ (chapitre 2), et $RV$ ne suit plus un $\chi^2$. Aucune correction simple ne marche, sauf pour une seule contrainte ([exercice @exr-faux3]). Wald, lui, se répare très bien : on met le sandwich à la place de $\hat I^{-1}$. C'est sa grande qualité, et la raison de son succès.
+
+::: {.attention titre="lequel choisir ?"}
+**1.** Par défaut, le rapport de vraisemblance : il ne dépend pas de l'écriture, et sa taille est la plus juste. **2.** Si le modèle est douteux, Wald avec le sandwich, sur une écriture **sans fraction**. **3.** Pour un diagnostic, le score : une seule estimation. **4.** Dans un logit, ne croyez pas une p-valeur de Wald quand le coefficient est énorme. **5.** Si les trois se contredisent, $n$ est trop petit pour la théorie : on simule sous $H_0$. **6.** Ne choisissez jamais le test après avoir vu les trois réponses.
+:::
+
+::: {.application titre="une contrainte, une force"}
+**En intelligence artificielle.** Le multiplicateur de Lagrange y est partout. Pénaliser les poids d'un réseau, c'est imposer une contrainte, et le réglage de la pénalité est sa force. Et l'idée du score sert à élaguer un réseau : on regarde la pente de la perte pour savoir quel poids compte, sans tout réapprendre.
+
+**En économétrie.** Le test de Breusch et Pagan, celui de Breusch et Godfrey, celui des effets individuels d'un panel sont des tests du score. On les calcule par une régression auxiliaire : la statistique vaut $n$ fois son $R^2$ ([exercice @exr-nr23]). Pour une hypothèse non linéaire, comme une élasticité de long terme égale à 1, on évite Wald sur le rapport.
+
+**En Algérie.** « La demande d'électricité a-t-elle une élasticité de long terme égale à 1 ? » C'est $\frac\beta{1-\varphi}=1$, ou bien $\beta+\varphi=1$. Avec quarante années, les deux écritures peuvent donner deux conclusions opposées. On choisit la seconde, ou le rapport de vraisemblance, et on le dit.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| | Rapport | Wald | Score |
+|:--|:--|:--|:--|
+| ce qu'il mesure | la hauteur | la distance | la pente |
+| modèles à estimer | les deux | le grand | le petit |
+| loi limite | $\chi^2_q$ | $\chi^2_q$ | $\chi^2_q$ |
+| change avec l'écriture | non | **oui** | non |
+| très grand effet | sûr | trompeur | sûr |
+| modèle faux | cassé | se répare | se répare |
+| usage | par défaut | marges robustes | diagnostics |
+
+: {tbl-colwidths="[28,24,24,24]"}
+
+::: {.retenir titre="trois regards sur une parabole"}
+**1.** Hauteur, distance, pente : trois mesures du même désaccord. **2.** Sur une parabole, elles sont égales. Près du sommet, toute vraisemblance est une parabole. **3.** À $n$ fini, elles diffèrent. En régression, Wald est toujours la plus grande. **4.** Wald dépend de la façon d'écrire l'hypothèse. **5.** Wald peut baisser quand l'effet grandit. **6.** Au bord du possible, on divise la p-valeur par deux. **7.** Le score ne demande que le modèle simple.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-piece3}
+## Une pièce
+
+60 piles sur 100 lancers. $H_0:p=0{,}5$.
+
+1. Calculer $W$, avec la variance $\hat p(1-\hat p)$.
+2. Calculer $S$, avec la variance sous $H_0$.
+3. Calculer $RV$. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}01}{0{,}24/100}=4{,}17$.
+2. $\frac{0{,}01}{0{,}25/100}=4{,}00$.
+3. $2\,(60\ln1{,}2+40\ln0{,}8)=2\,(10{,}94-8{,}93)=4{,}03$. Tous dépassent $3{,}84$, de peu.
+
+Le test appris en première année, avec $\sqrt{0{,}25/n}$, était un test du score.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regr3}
+## Une régression
+
+$n=80$, $SCR_0=205$, $SCR_1=190$. $H_0$ impose deux contraintes, et le seuil est $5{,}99$.
+
+1. Calculer $u$, puis les trois statistiques.
+2. Que conclut chacune ?
+3. Le test de Fisher, avec 5 coefficients dans le grand modèle, donne $F=\frac{u}{2}\times75$. Le calculer, et le comparer à son seuil, $3{,}12$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $u=0{,}0789$ ; $W=6{,}32$ ; $RV=6{,}08$ ; $S=5{,}85$.
+2. Wald et le rapport rejettent, le score non.
+3. $F=2{,}96$ : on ne rejette pas. C'est le test **exact** si les erreurs sont normales.
+
+Quand un test exact existe, on l'utilise. Les trois autres sont des approximations.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-compte3}
+## Un comptage
+
+On observe un comptage de Poisson égal à 120. $H_0:\lambda=100$.
+
+1. Calculer $W$ et $S$.
+2. Calculer $RV=2\big(x\ln\frac x{100}-(x-100)\big)$.
+3. Lequel rejette au seuil $3{,}84$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{400}{120}=3{,}33$ ; $\frac{400}{100}=4{,}00$.
+2. $2\,(120\times0{,}1823-20)=3{,}76$.
+3. Le score seul. Le rapport est entre les deux.
+
+Un effet à la limite du seuil dépend du test. Il vaut mieux l'écrire que choisir.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-projeter3}
+## Projeter
+
+$I$ est la matrice identité, $z=(3\,;1)$. $H_0:\delta_1=\delta_2$.
+
+1. Trouver le point $\tilde\delta$ de $H_0$ le plus proche de $z$, et le carré de la distance.
+2. Le retrouver par la formule, avec $R=(1\ \ -1)$.
+3. Que vaut $\lambda$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(2\,;2)$ ; $1+1=2$.
+2. $Rz=2$ et $RR'=2$ : $\frac{2^2}2=2$.
+3. $\frac22=1$ : la pente en $\tilde\delta$ est $z-\tilde\delta=(1\,;-1)=R'\lambda$.
+
+Toute la trilogie est dans ce dessin.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bord3}
+## Au bord
+
+On teste si une variance est nulle. $RV=3{,}0$. On donne $P(\chi^2_1>3)=0{,}083$.
+
+1. Quelle est la p-valeur correcte ?
+2. Quel est le seuil à 5 % ?
+3. Quelle est la probabilité que $RV$ soit exactement 0, sous $H_0$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}042$ : on rejette.
+2. Celui que $\chi^2_1$ dépasse avec une probabilité de 10 % : $2{,}71$.
+3. Une chance sur deux, à la limite.
+
+Beaucoup de logiciels donnent $0{,}083$. Ils sont trop prudents.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-auteur3}
+## L'écriture de l'auteur
+
+Un article teste « l'élasticité de long terme vaut 1 » par Wald, sous la forme $\frac\beta{1-\varphi}=1$, et trouve $p=0{,}004$. Un lecteur teste $\beta+\varphi=1$ et trouve $p=0{,}19$.
+
+1. Qui a fait une erreur de calcul ?
+2. Laquelle des deux p-valeurs croire ?
+3. Que demander à l'auteur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Personne.
+2. Plutôt la seconde : son écriture est une droite, et l'approximation normale y est meilleure.
+3. Le rapport de vraisemblance. Il ne dépend pas de l'écriture.
+
+Une hypothèse ne devrait pas changer de sens avec sa typographie.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-enorme3}
+## Un coefficient énorme
+
+Dans un logit, un traitement a un coefficient de 9 et une erreur type de 40. Le logiciel affiche $p=0{,}82$. On remarque que **tous** les traités sont guéris.
+
+1. Le traitement est-il sans effet ?
+2. Que s'est-il passé ?
+3. Quel test utiliser ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : c'est peut-être l'effet le plus fort possible.
+2. L'estimation part à l'infini. La courbe devient plate, et l'erreur type explose plus vite que le coefficient.
+3. Le rapport de vraisemblance, ou le score.
+
+« Non significatif » peut vouloir dire « trop significatif pour Wald ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-diag3}
+## Cent diagnostics
+
+Une équipe estime un modèle simple sur des millions de données. Elle veut savoir laquelle de cent variables ajouter.
+
+1. Quel test choisir ?
+2. Combien de modèles faut-il estimer ?
+3. Quelle autre précaution prendre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le score, variable par variable.
+2. Un seul.
+3. Avec cent tests à 5 %, cinq passent par hasard : il faut un seuil plus sévère.
+
+Un test rapide se répète facilement. C'est aussi son danger.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-log3] | Delta | Une écriture qui rapproche Wald du rapport |
+| [-@exr-faux3] | Sandwich | Le rapport quand le modèle est faux |
+| [-@exr-nr23] | Projection | $n$ fois un $R^2$ |
+| [-@exr-puissance3] | Parabole décalée | La puissance, près de $H_0$ |
+| [-@exr-produit3] | Contre-exemple | Quand $R$ perd son rang |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-log3}
+## Choisir la bonne écriture
+
+Durées exponentielles, $H_0:\theta=1$, soit aussi $\ln\theta=0$.
+
+1. Donner la statistique de Wald pour la seconde écriture.
+2. La calculer pour $n=20$ et $\bar x=1{,}5$.
+3. La comparer à $W=2{,}22$ et à $RV=3{,}78$. Pourquoi est-elle meilleure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt n\ln\bar x\Rightarrow\mathcal N(0,1)$, donc $n(\ln\bar x)^2$.
+2. $20\times0{,}1644=3{,}29$.
+3. Bien plus proche de $RV$. En $\ln\theta$, la vraisemblance ressemble davantage à une parabole.
+
+Wald est bon là où la vraisemblance est une parabole. On choisit l'échelle pour cela.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-faux3}
+## Le rapport, modèle faux
+
+Un paramètre, une contrainte $\theta=\theta_0$. Avec les notations du chapitre 2, on pose $a=-A>0$.
+
+1. Montrer que $RV\approx n\,a\,(\hat\theta-\theta_0)^2$.
+2. En déduire que $RV\Rightarrow\frac Ba\,\chi^2_1$.
+3. Des comptages ont une variance triple de leur moyenne. On utilise la loi de Poisson. Quelle est la probabilité de rejeter à tort, avec le seuil $3{,}84$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La parabole : $2\times\frac12na(\hat\theta-\theta_0)^2$.
+2. $n(\hat\theta-\theta_0)^2\Rightarrow\frac B{a^2}\chi^2_1$.
+3. $\frac Ba=3$ : $P(\chi^2_1>1{,}28)=26$ %.
+
+On rejette une fois sur quatre une hypothèse vraie. Avec une seule contrainte, il suffit de diviser $RV$ par $\frac Ba$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nr23}
+## $n$ fois un $R^2$
+
+On régresse $y$ sur $X_0$, avec une constante : résidus $e$. On veut tester l'ajout de variables $X_1$.
+
+1. Montrer que régresser $e$ sur $(X_0,X_1)$ laisse un résidu de $SCR_1$.
+2. En déduire que $S=nR^2$ de cette régression.
+3. Pourquoi est-ce commode ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e=y-X_0b$ : retirer une combinaison de $X_0$ ne change pas le résidu sur $(X_0,X_1)$.
+2. Le total est $SCR_0$, car $e$ est de moyenne nulle : $R^2=\frac{SCR_0-SCR_1}{SCR_0}=\frac u{1+u}$.
+3. Une seule régression auxiliaire suffit, et tout logiciel donne $R^2$.
+
+C'est la recette de presque tous les tests de diagnostic.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-puissance3}
+## La puissance, de près
+
+Un paramètre. La vraie valeur est $\theta_0+\frac h{\sqrt n}$. On admet que $\sqrt n(\hat\theta-\theta_0)\Rightarrow\mathcal N(h,I^{-1})$.
+
+1. Quelle est la loi limite de $W$ ?
+2. Quelle valeur de $h\sqrt I$ donne une puissance de 80 % ?
+3. Les deux autres tests ont-ils la même puissance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(Z+h\sqrt I)^2$ : un $\chi^2_1$ décentré.
+2. Il faut $h\sqrt I-1{,}96=0{,}84$ : $2{,}8$.
+3. Oui, à la limite : leurs différences tendent encore vers 0 *(admis)*.
+
+Le chapitre 4 étudie ces petites distances, en $\frac1{\sqrt n}$. Ce sont les seules où la question est difficile.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-produit3}
+## Une contrainte qui s'efface
+
+$H_0:\theta_1\theta_2=0$. Les deux estimations sont indépendantes, de variance $\frac1n$.
+
+1. Écrire $R$, et $W$.
+2. Que devient $R$ si les deux paramètres sont nuls ?
+3. On admet que $W\Rightarrow\frac14\chi^2_1$ dans ce cas. Que devient le test à 5 % ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $R=(\theta_2\ \ \theta_1)$ ; $W=n\frac{\hat\theta_1^2\hat\theta_2^2}{\hat\theta_1^2+\hat\theta_2^2}$.
+2. Zéro : la condition du théorème n'est plus vraie.
+3. On rejette si $\chi^2_1>15{,}4$ : moins d'une fois sur dix mille. Le test est presque aveugle.
+
+C'est le problème de l'analyse de **médiation**, où l'on teste le produit de deux effets.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le test du score demande d'estimer le grand modèle.
+2. Si $H_0$ est vraie, les trois statistiques ont la même loi limite.
+3. Pour toute valeur de $n$, elles sont égales.
+4. En régression linéaire, $W\ge RV$.
+5. Le rapport de vraisemblance change si l'on écrit $H_0$ autrement.
+6. Une grande statistique de Wald veut toujours dire un grand effet, et une petite, un petit effet.
+7. Pour tester une variance nulle, la p-valeur habituelle est trop grande.
+8. Si le modèle est faux, $RV$ suit encore un $\chi^2$.
+
+**Corrigé.** 1. Faux : le petit. 2. Vrai. 3. Faux. 4. Vrai. 5. Faux : c'est Wald. 6. Faux : elle peut baisser quand l'effet grandit. 7. Vrai : on la divise par deux. 8. Faux : il faut $B=-A$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. 50 durées exponentielles, de moyenne $0{,}8$. $H_0:\theta=1$. Calculer les trois statistiques. (8 points)
+2. Une régression : $n=100$, $SCR_0=210$, $SCR_1=200$, deux contraintes. Calculer les trois statistiques, et conclure avec le seuil $5{,}99$. (7 points)
+3. On teste si l'effet d'un groupe a une variance nulle. $RV=2{,}9$. Conclure à 5 %. (5 points)
+
+**Corrigé.** 1. $RV=100\,(0{,}8-1+0{,}2231)=2{,}31$ ; $W=50\times\frac{0{,}04}{0{,}64}=3{,}13$ ; $S=2{,}00$. 2. $u=0{,}05$ : $5{,}00$, $4{,}88$, $4{,}76$ ; aucun ne rejette. 3. Le seuil est $2{,}71$ : on rejette.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème de la trilogie, en admettant que la log-vraisemblance est une parabole près de $\theta_0$.
+
+**Exercice 2 (6 points).** 180 oui sur 400 personnes. $H_0:p=\frac12$.
+
+1. Calculer les trois statistiques. (4 points)
+2. On double toutes les données. Que deviennent-elles ? (2 points)
+
+**Exercice 3 (6 points).** Sur 245 femmes, trois écritures de « le sommet du salaire est à 50 ans » donnent, par Wald, $p=0{,}004$, $p=0{,}055$ et $p=0{,}19$. Le rapport de vraisemblance donne $0{,}19$ chaque fois.
+
+1. Expliquer. (3 points)
+2. Que faut-il écrire dans le rapport ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-trilogie] et [proposition @prp-projection].
+
+*Exercice 2.* 1. $\hat p=0{,}45$. $W=\frac{0{,}0025}{0{,}2475/400}=4{,}04$ ; $S=\frac{0{,}0025}{0{,}25/400}=4{,}00$ ; $RV=2\,(180\ln0{,}9+220\ln1{,}1)=4{,}01$. 2. Elles doublent exactement, car $\hat p$ ne change pas.
+
+*Exercice 3.* 1. Wald regarde la contrainte loin de $H_0$, où les écritures diffèrent. Le rapport ne regarde que le meilleur point de $H_0$, qui est le même. 2. Que les données ne rejettent pas un sommet à 50 ans ($p=0{,}19$), avec le test utilisé, et qu'elles sont peu informatives sur ce point.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : travailler avec des enfants {.unnumbered}
+
+On reprend les 753 femmes mariées de 1975 [@mroz1987]. Un modèle probit explique qui travaille : études, expérience, autres revenus, âge, nombre d'enfants de moins de 6 ans, et nombre d'enfants de 6 à 18 ans.
+
+On teste trois hypothèses : (a) les grands enfants n'ont pas d'effet ; (b) aucun enfant n'a d'effet ; (c) un petit et un grand enfant ont le même effet.
+
+1. Écrire $r(\theta)$, $R$ et $q$ pour chaque hypothèse.
+2. Lire les coefficients des deux variables d'enfants, et leur signe.
+3. Lire le test de (a). Pourquoi les trois statistiques sont-elles égales à deux décimales près ?
+4. Lire le test de (b). Les trois statistiques diffèrent. Est-ce grave ?
+5. Lire le test de (c). Que dit-il de plus que (a) et (b) ?
+6. Le nombre d'enfants est-il la **cause** ? Que ne dit pas un test ?
+7. Un collègue propose de tester (c) sous la forme $\frac{\beta_7}{\beta_8}=1$. Que lui répondre ?
+
+**Corrigé.**
+
+1. (a) $\beta_8=0$, $q=1$. (b) $\beta_7=0$ et $\beta_8=0$, $q=2$, et $R$ a deux lignes. (c) $\beta_7-\beta_8=0$, $q=1$, $R=(0,\dots,0,1,-1)$.
+2. $-0{,}87$ par petit enfant, $+0{,}04$ par grand enfant. Un petit enfant retient beaucoup. Un grand, presque pas.
+3. $0{,}69$ partout, $p=0{,}41$. L'estimation libre est tout près de $H_0$ : entre les deux points, la vraisemblance est une parabole presque parfaite.
+4. $63{,}0$ ; $56{,}7$ ; $58{,}6$. Loin de $H_0$, la parabole n'est plus exacte. Ce n'est pas grave : le seuil est $5{,}99$, et tous rejettent très largement.
+5. $61{,}5$ ; $55{,}7$ ; $57{,}4$ : on rejette. (b) disait que l'un des deux au moins compte. (c) dit que l'**âge** des enfants compte. Compter les enfants sans distinguer leur âge serait une erreur.
+6. Non. Une femme qui veut travailler a peut-être moins d'enfants. Le test dit que le lien n'est pas dû au hasard. Il ne dit pas dans quel sens il va.
+7. De ne pas le faire. $\hat\beta_8$ est presque nul : le rapport est très instable. Wald, sur cette écriture, pourrait dire n'importe quoi.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("trilogie.R"); d <- read.csv("donnees/femmes_1975.csv"); t <- d$travaille
+X <- with(d, cbind(1, etudes, experience, experience^2 / 100, autre_revenu / 10,
+                   age / 10, jeunes_enfants, grands_enfants))
+l <- function(b) { q <- drop(X %*% b); pnorm(ifelse(t == 1, q, -q), log.p = TRUE) }
+b <- unname(coef(glm(t ~ X - 1, family = binomial("probit")))); print(round(b, 3))
+dire <- function(nom, z) cat(sprintf("%-26s", nom), "stat :",
+                             round(z$stat, 2), "  p :", signif(z$p, 2), "\n")
+dire("grands enfants sans effet", trilogie(l, b, function(g) c(g, 0), b[1:7],
+                                           function(b) b[8]))
+dire("aucun effet des enfants", trilogie(l, b, function(g) c(g, 0, 0), b[1:6],
+                                         function(b) b[7:8]))
+dire("tous les enfants pareils", trilogie(l, b, function(g) c(g, g[7]), b[1:7],
+                                          function(b) b[7] - b[8]))
+#> [1]  0.270  0.131  0.123 -0.189 -0.120 -0.529 -0.868  0.036
+#> grands enfants sans effet  stat : 0.69 0.69 0.69   p : 0.41 0.41 0.41
+#> aucun effet des enfants    stat : 63.01 56.7 58.58   p : 2.1e-14 4.9e-13 1.9e-13
+#> tous les enfants pareils   stat : 61.53 55.73 57.42   p : 4.4e-15 8.3e-14 3.5e-14
+```
