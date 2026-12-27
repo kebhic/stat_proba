@@ -1,0 +1,868 @@
+# Validité asymptotique du bootstrap {#sec-boot}
+
+Vous avez vingt durées. Certaines sont courtes, quelques-unes très longues. Vous calculez la moyenne, l'erreur type, et la marge habituelle : $\pm1{,}96$ erreurs types. Vous annoncez 95 %. En vérité, cette marge manque la cible plus d'**une fois sur dix**. Et presque toujours du même côté : elle est trop basse.
+
+La table de la loi normale ne connaît pas vos données. Elle les croit symétriques. Mais vos données, elles, **savent** qu'elles ne le sont pas. Peut-on les laisser parler ?
+
+Une idée étrange : retirer, au hasard et avec remise, vingt valeurs parmi ces vingt valeurs. Recommencer mille fois. Regarder comment la moyenne bouge.
+
+::: {#fig-trois7}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.92\linewidth,height=60mm,xmin=-5,xmax=3.4,ymin=0,ymax=.43,xtick={-4,-1.96,0,1.96},ytick=\empty,xlabel={écart entre la moyenne et la vérité, en erreurs types}]
+\addplot[gray,line width=.9pt,dashed,domain=-5:3.4,samples=90]{exp(-x*x/2)/2.5066};
+\addplot[encre,line width=1.3pt,smooth]coordinates{(-5.0,0.004)(-4.6,0.006)(-4.2,0.009)(-3.8,0.013)(-3.4,0.020)(-3.0,0.031)(-2.6,0.044)(-2.2,0.069)(-2.0,0.087)(-1.8,0.103)(-1.6,0.126)(-1.4,0.150)(-1.2,0.181)(-1.0,0.216)(-0.8,0.250)(-0.6,0.288)(-0.4,0.328)(-0.2,0.357)(0.0,0.377)(0.2,0.392)(0.4,0.379)(0.6,0.352)(0.8,0.303)(1.0,0.246)(1.2,0.183)(1.4,0.127)(1.6,0.081)(1.8,0.048)(2.0,0.027)(2.4,0.008)(2.8,0.002)(3.2,0.000)};
+\addplot[only marks,mark=*,mark size=1.3pt,orange2]coordinates{(-5.0,0.004)(-4.6,0.005)(-4.2,0.006)(-3.8,0.011)(-3.4,0.017)(-3.0,0.027)(-2.6,0.041)(-2.2,0.061)(-1.8,0.095)(-1.4,0.145)(-1.0,0.215)(-0.6,0.303)(-0.2,0.369)(0.2,0.396)(0.6,0.350)(1.0,0.239)(1.4,0.130)(1.8,0.056)(2.2,0.018)(2.6,0.005)(3.0,0.001)};
+\node[font=\sffamily\footnotesize,anchor=east]at(axis cs:-2.3,.13){la vraie loi};\node[font=\sffamily\footnotesize,anchor=west,gray]at(axis cs:1.35,.2){loi normale};
+\end{axis}\end{tikzpicture}
+```
+
+La moyenne de vingt durées. Trait plein : la vraie loi de l'écart. Tirets : la loi normale. Points : la loi obtenue en retirant dans **un seul** échantillon de vingt durées.
+:::
+
+Les points suivent la vraie courbe, avec sa longue queue à gauche. Pourtant, ils sortent de vingt nombres. Est-ce de la magie ? Non : c'est un théorème. Il a des conditions, et il échoue parfois, **sans prévenir**.
+
+::: {#fig-carte7}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Deux mondes}\\le vrai et son double};
+\node[b](s) at (0,0){\textbf{Pourquoi}\\même loi limite};
+\node[b](r) at (5,0){\textbf{Mieux}\\voir l'asymétrie};
+\node[b](m) at (5,-2.2){\textbf{Échouer}\\le plus grand};
+\node[b](p) at (0,-2.2){\textbf{Réparer}\\petits morceaux, groupes};
+\node[b](t) at (-5,-2.2){\textbf{Le sommet}\\retour au chapitre 1};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du monde des données à ses limites.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.reperes titre="une idée simple, une longue théorie"}
+**1905.** Francis Edgeworth corrige la loi normale pour les données asymétriques [@edgeworth1905].
+
+**1979.** Bradley Efron propose de retirer dans l'échantillon. Il appelle cela le **bootstrap** [@efron1979].
+
+**1981.** Peter Bickel et David Freedman démontrent quand cela marche, et donnent des cas où cela échoue [@bickelfreedman1981]. Kesar Singh montre que c'est parfois **mieux** que la loi normale [@singh1981].
+
+**1987.** Krishna Athreya : avec une variance infinie, le bootstrap de la moyenne échoue [@athreya1987].
+
+**1992.** Peter Hall relie le bootstrap et la formule d'Edgeworth [@hall1992].
+
+**1994.** Dimitris Politis et Joseph Romano proposent de tirer des morceaux **plus petits**. Presque plus aucune condition [@politisromano1994].
+
+**2000.** Donald Andrews traite les paramètres au bord du possible [@andrews2000].
+
+**2008.** Colin Cameron, Jonah Gelbach et Douglas Miller adaptent la méthode aux données liées par groupes [@cameron2008].
+:::
+
+```{=latex}
+\begin{portrait}{le plus joyeux des hommes}{FE}{\textbf{Francis Edgeworth}\\1845--1926\\[3pt]Irlande, Londres, Oxford}\tcblower
+```
+
+Il naît en Irlande, d'une mère espagnole. Il ne va pas à l'école : des maîtres viennent à la maison. Il étudie les langues, puis le droit. Les mathématiques, il les apprend surtout seul [@mactutoredgeworth].
+
+Il devient professeur d'économie à Oxford. En 1891, il est le premier directeur de l'*Economic Journal*. Il le restera jusqu'à sa mort. Keynes lui succède.
+
+À quatre-vingts ans, il se baigne encore dans la rivière avant le petit déjeuner, et traverse Oxford à bicyclette. On disait qu'il ne se fâchait jamais.
+
+**Dans ce chapitre.** Sa correction de la loi normale. Le bootstrap la calcule tout seul, sans la connaître.
+
+```{=latex}
+\end{portrait}
+```
+
+## Deux mondes {#sec-mondes}
+
+Dans le **monde réel**, une loi inconnue $F$ donne un échantillon $X_1,\dots,X_n$. On calcule une statistique, comme $\sqrt n(\bar X-\mu)$. On voudrait sa loi. Mais on n'a qu'un échantillon.
+
+Dans le **monde du retirage**, la loi est $F_n$, la courbe observée du chapitre 5. Elle est **connue**. On y tire autant d'échantillons que l'on veut.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-boot}
+## Bootstrap
+
+On tire $X_1^*,\dots,X_n^*$ avec remise dans $\{X_1,\dots,X_n\}$. On remplace partout le vrai par son double :
+
+| monde réel | monde du retirage |
+|:--|:--|
+| $F$ | $F_n$ |
+| $\mu$ | $\bar X$ |
+| $\sqrt n(\bar X-\mu)$ | $\sqrt n(\bar X^*-\bar X)$ |
+
+La loi de droite, **à données fixées**, sert d'estimation pour celle de gauche. On note $P^*$, $E^*$ les calculs à données fixées.
+:::
+
+Notez la dernière ligne. On ne regarde pas $\bar X^*-\mu$ : dans le second monde, la vérité est $\bar X$.
+
+*À la main.* Trois données : 1, 2 et 6. Il y a $3^3=27$ retirages, tous aussi probables.
+
+- La moyenne est $\bar X=3$. Un retirage a pour espérance 3, et pour variance $\frac{4+1+9}3=4{,}67$.
+- Donc $E^*[\bar X^*]=3$ et $\text{Var}^*(\bar X^*)=\frac{4{,}67}3=1{,}56$ : une erreur type de $1{,}25$. Aucun ordinateur n'est nécessaire.
+- Le plus grand des trois vaut 6 si l'on tire 6 au moins une fois : $1-\big(\frac23\big)^3=\frac{19}{27}=0{,}70$. Retenez ce nombre.
+
+L'ordinateur ne sert qu'à éviter de compter tous les retirages. Avec vingt données, il y en a $20^{20}$. On en tire quelques milliers.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+## Pourquoi cela marche {#sec-pourquoi}
+
+::: {#thm-boot}
+## Le bootstrap de la moyenne
+
+Si $X$ a une variance finie $\sigma^2>0$, alors, pour presque toute suite de données,
+$$\sqrt n(\bar X^*-\bar X)\Rightarrow\mathcal N(0,\sigma^2)\quad\text{à données fixées.}$$
+C'est la même limite que $\sqrt n(\bar X-\mu)$. L'écart entre les deux fonctions de répartition tend vers 0, partout à la fois.
+:::
+
+::: {.proof}
+À données fixées, $\bar X^*$ est une moyenne de $n$ variables indépendantes et de même loi $F_n$. Cette loi change avec $n$ : il faut le théorème central limite de Lindeberg. Sa variance $\hat\sigma^2=\frac1n\sum(X_i-\bar X)^2$ tend vers $\sigma^2$. Reste la condition de Lindeberg : pour tout $\varepsilon>0$,
+$$\frac1n\sum_i(X_i-\bar X)^2\,1\{|X_i-\bar X|>\varepsilon\sqrt n\}\to0.$$
+Soit $M$ un nombre fixe. Dès que $\varepsilon\sqrt n>M$, cette somme est plus petite que la même avec le seuil $M$, qui tend vers $E[(X-\mu)^21\{|X-\mu|>M\}]$, pour tout $M$ sauf au plus une suite de valeurs. On choisit $M$ grand : cette espérance est aussi petite que l'on veut, car la variance est finie. Enfin, la loi limite est continue : la convergence est donc uniforme.
+:::
+
+**Et au-delà de la moyenne ?**
+
+- **La méthode delta** passe dans le second monde. Si $g$ est dérivable en $\mu$, de dérivée continue, $\sqrt n\big(g(\bar X^*)-g(\bar X)\big)$ a la même limite que $\sqrt n\big(g(\bar X)-g(\mu)\big)$.
+- **La courbe entière** aussi : $\sqrt n(F_n^*-F_n)$ tend vers le même pont brownien que $\sqrt n(F_n-F)$ *(admis)*. Les quantiles suivent, puis les M-estimateurs réguliers.
+
+La règle générale : le bootstrap marche quand la loi limite **change doucement** avec $F$. Alors, remplacer $F$ par $F_n$, qui en est proche, ne change presque rien.
+
+## Quand c'est mieux {#sec-mieux}
+
+Jusqu'ici, le bootstrap fait **aussi bien** que la loi normale. Pourquoi se donner tant de mal ? Pour voir ce que la loi normale ne voit pas : l'asymétrie. On la mesure par $\gamma=\frac{E[(X-\mu)^3]}{\sigma^3}$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-edgeworth}
+## La correction d'Edgeworth
+
+Si $X$ a une densité et assez de moments, et si $Z_n=\frac{\sqrt n(\bar X-\mu)}\sigma$, alors
+$$P(Z_n\le x)=\Phi(x)-\frac{\gamma}{6\sqrt n}(x^2-1)\varphi(x)+O\Big(\frac1n\Big).$$
+Si l'on divise par l'écart type **estimé**, $T_n=\frac{\sqrt n(\bar X-\mu)}{\hat\sigma}$, alors
+$$P(T_n\le x)=\Phi(x)+\frac{\gamma}{6\sqrt n}(2x^2+1)\varphi(x)+O\Big(\frac1n\Big).$$
+:::
+
+::: {.proof}
+Pour $Z_n$. Soit $Y=\frac{X-\mu}\sigma$. Sa fonction caractéristique est $1-\frac{s^2}2+\frac{\gamma(is)^3}6+\cdots$ Celle de $Z_n$ est sa puissance $n$, prise en $\frac s{\sqrt n}$ :
+$$\Big(1-\frac{s^2}{2n}+\frac{\gamma(is)^3}{6n^{3/2}}+\cdots\Big)^n=e^{-s^2/2}\Big(1+\frac{\gamma(is)^3}{6\sqrt n}+\cdots\Big).$$
+Or $(is)^3e^{-s^2/2}$ est la transformée de $-\varphi^{(3)}(x)=(x^3-3x)\varphi(x)$. La densité de $Z_n$ est donc $\varphi(x)\big(1+\frac\gamma{6\sqrt n}(x^3-3x)\big)$, et sa primitive donne la formule. Le contrôle du reste, et le cas de $T_n$, sont *admis*.
+:::
+
+*À la main.* Des durées exponentielles : $\gamma=2$. Avec $n=50$ et $x=-1{,}96$, on a $\varphi(x)=0{,}0584$. La correction de $T_n$ vaut $\frac2{6\times7{,}07}\times8{,}68\times0{,}0584=0{,}024$. À gauche, l'erreur n'est donc pas $2{,}5$ %, mais $4{,}9$ %. À droite, elle n'est presque pas là : $0{,}1$ %.
+
+**Et le bootstrap ?** Dans le second monde, la même formule est vraie, avec $\hat\gamma$ à la place de $\gamma$. Or $\hat\gamma\to\gamma$. En retirant $T_n^*=\frac{\sqrt n(\bar X^*-\bar X)}{\hat\sigma^*}$, on reproduit donc aussi la **correction**, sans la connaître. L'erreur de chaque côté passe de l'ordre de $\frac1{\sqrt n}$ à l'ordre de $\frac1n$ *(admis)*.
+
+Mais il faut retirer la bonne chose. La loi de $\sqrt n(\bar X-\mu)$ dépend de $\sigma$, que l'on estime avec une erreur en $\frac1{\sqrt n}$ : on perd tout l'avantage. $T_n$ est un **pivot** : sa loi limite ne dépend de rien. **On retire un pivot.** La marge est alors
+$$\Big[\bar X-q^*_{0{,}975}\frac{\hat\sigma}{\sqrt n}\ ;\ \bar X-q^*_{0{,}025}\frac{\hat\sigma}{\sqrt n}\Big],$$
+où $q^*$ sont les quantiles de $T_n^*$. Remarquez le croisement : la queue **gauche** de $T^*$ donne la borne de **droite**.
+
+Comptons les échecs. D'abord avec des durées. Puis avec de vrais patrimoines : on tire de petits échantillons parmi les 9 275 ménages du chapitre 6, dont on connaît la vraie moyenne.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import csv, numpy as np
+rng = np.random.default_rng(1992); R, B, z = 4000, 999, 1.96
+with open("donnees/retraite.csv") as f:
+    menages = np.array([float(l["patrimoine"]) for l in csv.DictReader(f)])
+def essai(nom, tirer, vrai, n):
+    x = tirer((R, n)); m, s = x.mean(1), x.std(1, ddof=1) / n**.5
+    P, T = np.empty((2, R)), np.empty((2, R))
+    for r in range(R):
+        e = x[r][rng.integers(0, n, (B, n))]
+        mb, sb = e.mean(1), e.std(1, ddof=1) / n**.5
+        t = (mb - m[r]) / np.where(sb > 0, sb, np.inf)
+        P[:, r], T[:, r] = np.quantile(mb, (.025, .975)), np.quantile(t, (.975, .025))
+    ligne = f"{nom}{n:4d}"
+    for bas, haut in ((m - z * s, m + z * s), P, m - T * s):
+        a, b = 100 * np.mean(bas > vrai), 100 * np.mean(haut < vrai)
+        ligne += f"   {a:4.1f} +{b:5.1f} = {a + b:4.1f}"
+    print(ligne)
+print("la marge manque la vraie moyenne, en % : trop haute + trop basse = total")
+print("               n        normale            percentiles          retirage de t")
+for n in (10, 20, 50, 100):
+    essai("durees      ", lambda t: rng.exponential(1, t), 1, n)
+for n in (50, 200):
+    essai("patrimoine  ", lambda t: rng.choice(menages, t), menages.mean(), n)
+#> la marge manque la vraie moyenne, en % : trop haute + trop basse = total
+#>                n        normale            percentiles          retirage de t
+#> durees        10    0.8 + 12.1 = 12.9    1.7 + 12.1 = 13.8    1.1 +  5.0 =  6.0
+#> durees        20    1.1 +  9.4 = 10.5    2.2 +  8.9 = 11.1    2.2 +  4.8 =  6.9
+#> durees        50    1.1 +  5.1 =  6.3    1.6 +  4.9 =  6.5    2.3 +  2.5 =  4.8
+#> durees       100    1.2 +  4.0 =  5.2    1.6 +  3.7 =  5.2    1.9 +  2.4 =  4.3
+#> patrimoine    50    0.1 + 13.9 = 14.0    0.4 + 13.1 = 13.5    1.1 +  8.0 =  9.1
+#> patrimoine   200    0.3 + 10.6 = 10.9    0.9 +  9.8 = 10.8    1.9 +  7.0 =  8.9
+```
+
+**La loi normale** se trompe surtout d'un côté. Avec vingt durées, sa marge est trop basse $9{,}4$ fois sur cent, au lieu de $2{,}5$. Avec cinquante, $5{,}1$ fois : la formule d'Edgeworth annonçait $4{,}9$. **Les percentiles** ne font pas mieux : on n'a pas retiré un pivot. **Le retirage de $t$** ramène le total près de 5 %, dès vingt données, et répartit mieux les erreurs.
+
+**Les vrais patrimoines** sont une leçon de modestie. Leur asymétrie est énorme, $\gamma\approx10$ : quelques ménages possèdent des centaines de milliers de dollars. Avec 200 ménages, toutes les marges manquent encore la cible bien plus de 5 fois sur cent. Le retirage de $t$ est le meilleur, et il échoue encore $8{,}9$ fois. Si aucun ménage très riche n'est dans l'échantillon, rien ne peut le deviner.
+
+## Quand cela échoue {#sec-echoue}
+
+On cherche $\theta$, le plus grand nombre possible, avec $M=\max X_i$ pour des nombres au hasard entre 0 et $\theta$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-max}
+## Le plus grand
+
+Dans le monde réel, $n(\theta-M)$ tend vers une loi exponentielle de moyenne $\theta$ : elle est continue. Dans le monde du retirage,
+$$P^*(M^*=M)=1-\Big(1-\frac1n\Big)^n\to1-e^{-1}=0{,}63.$$
+Le bootstrap n'a pas la bonne limite.
+:::
+
+::: {.proof}
+$P\big(n(\theta-M)>x\big)=P\big(M<\theta-\frac xn\big)=\big(1-\frac x{n\theta}\big)^n\to e^{-x/\theta}$. Dans un retirage, on évite la plus grande donnée $n$ fois avec une probabilité $\big(1-\frac1n\big)^n$.
+:::
+
+C'est le $0{,}70$ de nos trois données. Et rien ne prévient : l'ordinateur donne une marge, comme d'habitude.
+
+**Les échecs classiques.** Le point commun est clair : la limite ne change pas doucement avec $F$.
+
+- Un **extrême** : maximum, minimum, valeur record.
+- Une **variance infinie** : une seule donnée géante décide de tout [@athreya1987].
+- Un paramètre **au bord** : une variance nulle ([exercice @exr-bord7]).
+- Un **tri** avant l'estimation : la bosse de Hodges, au chapitre 4.
+- Un rapport dont le dénominateur frôle **zéro**, comme on le verra au problème final.
+- Des données **liées**, que l'on retire une à une.
+
+## Réparer {#sec-reparer}
+
+**Des morceaux plus petits.** On tire $m$ données **sans remise**, avec $m$ bien plus petit que $n$. Chaque morceau est alors un vrai échantillon de la vraie loi $F$, seulement plus court.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#thm-sous}
+## Le sous-échantillonnage
+
+Soit $T_n$ un estimateur tel que $\tau_n(T_n-\theta)\Rightarrow J$, une loi continue. On calcule $T_S$ sur les morceaux $S$ de taille $m$. Si $m\to\infty$, $\frac mn\to0$ et $\frac{\tau_m}{\tau_n}\to0$, alors la loi de $\tau_m(T_S-T_n)$, sur tous les morceaux, tend vers $J$.
+:::
+
+::: {.proof}
+Soit $U(x)$ la part des morceaux où $\tau_m(T_S-\theta)\le x$. Son espérance est $P(\tau_m(T_m-\theta)\le x)\to J(x)$. Sa variance est petite. En effet, on coupe les données en $k=\lfloor\frac nm\rfloor$ morceaux séparés : ils sont indépendants, et la part parmi eux a une variance d'au plus $\frac1{4k}$. $U$ est la moyenne de telles parts, sur toutes les façons de ranger les données : sa variance n'est pas plus grande. Comme $k\to\infty$, $U(x)\to J(x)$ en probabilité. Enfin, remplacer $\theta$ par $T_n$ déplace tout de $\tau_m(T_n-\theta)=\frac{\tau_m}{\tau_n}O_P(1)\to0$, et $J$ est continue.
+:::
+
+Presque aucune condition ! Il suffit qu'une limite **existe**. Le prix : il faut connaître la vitesse $\tau_n$, choisir $m$, et l'on perd l'avantage du retirage de $t$.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1994); R, B = 4000, 1000
+def plus_grand_rang(n, m):       # m numeros differents parmi n : loi du plus grand
+    k = np.arange(n, m - 1, -1)
+    p = np.cumprod(np.r_[m / n, (k[:-1] - m) / (k[:-1] - 1)])
+    return rng.choice(k, B, p=p / p.sum())
+print("plus grand de n nombres : la marge contient 1, en %  (annonce : 95)")
+print("    n   retirage ordinaire   petits morceaux, m = racine de n")
+for n in (100, 1000, 10000):
+    m = round(n**.5); a = b = 0
+    for _ in range(R):
+        x = np.sort(rng.random(n)); M = x[-1]
+        # n avec remise, puis m sans remise
+        plein = x[np.ceil(n * rng.random(B)**(1 / n)).astype(int) - 1]
+        petit = x[plus_grand_rang(n, m) - 1]
+        a += M + (M - np.quantile(plein, .05)) >= 1
+        b += M + m / n * (M - np.quantile(petit, .05)) >= 1
+    print(f"{n:5d} {100 * a / R:14.1f} {100 * b / R:22.1f}")
+#> plus grand de n nombres : la marge contient 1, en %  (annonce : 95)
+#>     n   retirage ordinaire   petits morceaux, m = racine de n
+#>   100           78.9                   89.2
+#>  1000           80.3                   93.5
+#> 10000           80.4                   94.0
+```
+
+La marge ordinaire annonce 95 %, et tient 80 %. Et cent fois plus de données n'y changent **rien** : l'erreur ne diminue pas. Les petits morceaux, eux, s'approchent de 95 %, lentement : $89$, $93{,}5$, puis $94$.
+
+**Des données en groupes.** Des élèves d'une même école, des salariés d'une même wilaya se ressemblent. Deux idées.
+
+- On retire des groupes **entiers**. De même, pour une série temporelle, on retire des blocs de dates voisines.
+- Avec peu de groupes, on fait autrement. On estime le modèle **sous l'hypothèse testée**. On garde ses résidus. Puis on change, au hasard, le signe de tous les résidus d'un groupe à la fois. C'est le **bootstrap sauvage** [@cameron2008].
+
+Les outils du chapitre sont dans `retirage.R`.
+
+```r
+# Retirer dans ses propres donnees (volume Theorie asymptotique)
+# marges : f(d) rend une valeur et son erreur type ; trois marges a 95 %
+marges <- function(d, f, B = 1999) {
+  o <- f(d); n <- nrow(d)
+  z <- replicate(B, f(d[sample(n, replace = TRUE), , drop = FALSE]))
+  q <- quantile((z[1, ] - o[1]) / z[2, ], c(.975, .025), names = FALSE)
+  m <- rbind(normale = o[1] + c(-1.96, 1.96) * o[2],
+             percentiles = quantile(z[1, ], c(.025, .975), names = FALSE),
+             "retirage de t" = o[1] - q * o[2])
+  colnames(m) <- c("bas", "haut"); m }
+# sauvage : teste b[j] = 0 quand les donnees sont liees par groupe
+sauvage <- function(y, X, j, groupe, B = 999) {
+  X <- cbind(1, X); j <- j + 1; g <- as.integer(factor(groupe)); G <- max(g)
+  A <- solve(crossprod(X), t(X)); a <- A[j, ]
+  t_groupe <- function(y) { e <- y - X %*% (A %*% y)
+    sum(a * y) / sqrt(sum(rowsum(a * e, g)^2) * G / (G - 1)) }
+  p0 <- X[, -j, drop = FALSE]; f0 <- drop(p0 %*% qr.solve(p0, y)); e0 <- y - f0
+  t <- t_groupe(y)                            # sous l'hypothese, on change des signes
+  s <- replicate(B, t_groupe(f0 + e0 * sample(c(-1, 1), G, TRUE)[g]))
+  c(t = t, p_normale = 2 * pnorm(-abs(t)),
+    p_sauvage = mean(c(abs(s), Inf) >= abs(t))) }
+```
+
+```{=latex}
+\medskip
+```
+
+Un essai. L'hypothèse est **vraie** : la variable $x$ n'a aucun effet. Elle est la même pour tout le groupe, et quelques groupes ont un $x$ très grand.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+source("retirage.R"); set.seed(2008)
+cat("hypothese vraie, rejetee a 5 % (en %)\n")
+for (G in c(6, 10, 30)) { g <- rep(1:G, each = 20)
+  p <- replicate(500, { x <- rlnorm(G)[g]; y <- rnorm(G)[g] + rnorm(20 * G)
+    sauvage(y, x, 1, g, 199)[2:3] })
+  cat(sprintf("%2d groupes : loi normale %4.1f   retirage sauvage %4.1f\n", G,
+              100 * mean(p[1, ] < .05), 100 * mean(p[2, ] <= .05))) }
+#> hypothese vraie, rejetee a 5 % (en %)
+#>  6 groupes : loi normale 28.2   retirage sauvage  5.0
+#> 10 groupes : loi normale 25.0   retirage sauvage  5.2
+#> 30 groupes : loi normale 14.8   retirage sauvage  3.4
+```
+
+Même avec l'erreur type « par groupes » du chapitre 2, la loi normale rejette à tort 28 fois sur cent avec 6 groupes, et encore 15 fois avec 30. Il y a 600 lignes de données, mais seulement 30 groupes, dont quelques-uns pèsent très lourd. Le bootstrap sauvage reste près de 5 %.
+
+::: {.attention titre="retirer n'est pas inventer"}
+**1.** Le bootstrap ne crée aucune information. Avec huit données, il ne connaît que ces huit valeurs. **2.** Il ne corrige ni un échantillon mal choisi, ni un modèle faux. **3.** Pour une marge, retirez un **pivot** : l'estimation divisée par son erreur type. **4.** Pour un test, retirez **sous l'hypothèse**. **5.** Retirez ce qui est indépendant : la personne, l'école, le bloc de dates, jamais la ligne d'un tableau par habitude. **6.** Une limite étrange, un extrême, un bord, un rapport instable : méfiance. **7.** Mille retirages réduisent l'erreur de calcul. Ils ne réduisent pas l'erreur des données.
+:::
+
+::: {.application titre="retirer, partout"}
+**En intelligence artificielle.** Une forêt aléatoire apprend chaque arbre sur un retirage des données : c'est le *bagging*. Les données laissées de côté, environ 37 % à chaque fois, servent d'examen gratuit : c'est notre $e^{-1}$. Et pour comparer deux modèles sur un même jeu de test, on retire les questions, et l'on regarde combien de fois l'ordre change.
+
+**En économétrie.** Le bootstrap sauvage est devenu la règle quand une réforme ne touche que quelques régions. Les bandes autour des réponses à un choc, dans un modèle VAR, viennent aussi d'un retirage.
+
+**En Algérie.** On compare des wilayas. Il y en a peu, elles sont très inégales, et leurs habitants se ressemblent. Les trois difficultés du tableau précédent sont réunies. Une marge calculée comme si chaque ménage était indépendant serait beaucoup trop belle. On retire ou l'on change de signe **par wilaya**.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes7}
+
+| Situation | Que retirer ? | Gain, ou limite |
+|:--|:--|:--|
+| moyenne, régression, données indépendantes | la statistique $t$ | voit l'asymétrie |
+| médiane, estimateur sans formule | l'estimateur | aussi bien que la loi normale |
+| test | $t$, sous l'hypothèse | taille plus juste |
+| groupes nombreux | des groupes entiers | respecte les liens |
+| peu de groupes | des signes, par groupe | bootstrap sauvage |
+| série temporelle | des blocs | longueur à choisir |
+| extrême, limite inconnue | petits morceaux sans remise | il faut connaître la vitesse |
+| rapport instable | rien : Fieller | marge parfois infinie |
+
+: {tbl-colwidths="[38,32,30]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="le double de vos données"}
+**1.** On remplace la loi inconnue par la courbe observée. La vérité du second monde est votre estimation. **2.** Pour une moyenne, les deux mondes ont la même loi limite, si la variance est finie. **3.** La loi normale ignore l'asymétrie. Son erreur, de chaque côté, est de l'ordre de $\frac1{\sqrt n}$. **4.** En retirant un pivot, on descend à l'ordre de $\frac1n$. **5.** Le bootstrap échoue pour un maximum, une variance infinie, un bord, un tri. **6.** De petits morceaux sans remise marchent presque toujours. **7.** On retire ce qui est indépendant.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices7}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trois7}
+## Trois données
+
+Les données sont 2, 4 et 9.
+
+1. Combien y a-t-il de retirages ?
+2. Calculer $E^*[\bar X^*]$ et l'erreur type bootstrap.
+3. Quelle est la probabilité que le maximum du retirage soit 9 ? Que la moyenne soit 9 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 27.
+2. $5$ ; $\sqrt{\frac{(9+1+16)/3}3}=\sqrt{2{,}89}=1{,}70$.
+3. $\frac{19}{27}$ ; $\frac1{27}$.
+
+Pour une moyenne, on n'a pas besoin de tirer. On tire quand la formule manque.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-t7}
+## Une marge, à la main
+
+Une moyenne de 12, une erreur type de 2. On a retiré $T^*$ : ses quantiles à $2{,}5$ % et $97{,}5$ % sont $-3{,}1$ et $1{,}7$.
+
+1. Donner la marge du retirage de $t$.
+2. Donner la marge normale.
+3. De quel côté les données sont-elles étirées ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $[12-1{,}7\times2\,;\,12+3{,}1\times2]=[8{,}6\,;18{,}2]$.
+2. $[8{,}1\,;15{,}9]$.
+3. Vers la droite : quelques grandes valeurs manquent souvent, et la moyenne est alors trop basse.
+
+La queue gauche de $T^*$ allonge la marge à droite. C'est l'erreur la plus fréquente dans les programmes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-edge7}
+## Combien de données ?
+
+Des durées exponentielles, $\gamma=2$. À gauche, l'erreur de la loi normale est à peu près $\frac{0{,}169}{\sqrt n}$, pour $x=-1{,}96$.
+
+1. Vérifier ce nombre avec la formule.
+2. La calculer pour $n=100$.
+3. Quel $n$ faut-il pour une erreur de $0{,}5$ point ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{2\times8{,}68\times0{,}0584}6=0{,}169$.
+2. $0{,}017$ : on manque $4{,}2$ % à gauche, au lieu de $2{,}5$.
+3. $\big(\frac{0{,}169}{0{,}005}\big)^2=1\,142$.
+
+« $n\ge30$ suffit » est une légende. Cela dépend de l'asymétrie.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-maxi7}
+## Le plus grand, bien fait
+
+100 nombres au hasard entre 0 et $\theta$. Le plus grand vaut $0{,}98$.
+
+1. Montrer que $P(M\ge c\,\theta)=1-c^n$.
+2. En déduire une marge exacte à 95 %, de la forme $[M\,;kM]$.
+3. Que donnerait un retirage ordinaire, au mieux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Tous les nombres sont sous $c\,\theta$ avec une probabilité $c^n$.
+2. $k=0{,}05^{-1/100}=1{,}030$ : $[0{,}98\,;1{,}010]$.
+3. Des valeurs toutes inférieures ou égales à $0{,}98$, égales à $0{,}98$ dans 63 % des cas.
+
+Quand on connaît un pivot exact, on n'a pas besoin de retirer.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-combien7}
+## Combien de retirages ?
+
+La vraie p-valeur du bootstrap serait $0{,}04$. On la calcule avec $B$ retirages.
+
+1. Quelle est son erreur type, pour $B=199$ ?
+2. Et pour $B=1\,999$ ?
+3. Que conseiller ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{0{,}04\times0{,}96}{199}}=0{,}014$.
+2. $0{,}0044$.
+3. Au moins $1\,999$, et davantage près du seuil.
+
+Avec 199 retirages, deux collègues peuvent conclure l'inverse l'un de l'autre.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-serie7}
+## Une série mélangée
+
+Un mémoire estime l'inertie de l'inflation, mois après mois. Pour la marge, l'auteur retire les mois au hasard, avec remise.
+
+1. Qu'est-ce qui est détruit ?
+2. Que vaut l'inertie dans les séries retirées ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'ordre du temps, donc le lien entre deux mois voisins.
+2. À peu près zéro, quoi que disent les vraies données.
+3. Retirer des blocs de mois voisins, ou retirer les **innovations** du modèle.
+
+Le second monde doit ressembler au premier. Ici, il lui manque l'essentiel.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-cinq7}
+## Cinq régions
+
+Une réforme touche certaines de 5 régions. On utilise le bootstrap sauvage, avec des signes $\pm1$ par région.
+
+1. Combien y a-t-il de choix de signes ?
+2. Changer tous les signes à la fois change-t-il $|t|$ ?
+3. Quelle est la plus petite p-valeur possible ? Que conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2^5=32$.
+2. Non : il reste 16 valeurs différentes.
+3. $\frac1{16}=6$ %. On ne pourra **jamais** rejeter à 5 %.
+
+Cinq régions ne suffisent pas. Aucune méthode de calcul ne crée des régions.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-huit7}
+## Huit entreprises
+
+Une étude mesure la perte la plus grave possible à partir de 8 entreprises. Elle annonce : « grâce à 100 000 retirages, notre marge est très précise ».
+
+1. Que mesurent les 100 000 retirages ?
+2. Les retirages peuvent-ils montrer une perte jamais observée ?
+3. Que répondre ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La précision du **calcul**, pas celle de l'étude.
+2. Non : aucune valeur nouvelle n'apparaît.
+3. Huit données, et un extrême : deux raisons de ne pas y croire.
+
+Un grand nombre de retirages impressionne. C'est le nombre de données qui compte.
+:::
+
+## Exercices complémentaires {#sec-complementaires7}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-bord7] | Contre-exemple | Une moyenne positive ou nulle |
+| [-@exr-sousH7] | Centrer | Retirer sous l'hypothèse |
+| [-@exr-poids7] | Loi multinomiale | Retirer, c'est donner des poids |
+| [-@exr-perc7] | Symétrie | Percentiles, ou l'inverse |
+| [-@exr-fini7] | Développement | Pourquoi les deux erreurs se compensent |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bord7}
+## Au bord
+
+On sait que $\mu\ge0$. On estime par $T=\max(\bar X,0)$, avec une variance de 1. La vérité est $\mu=0$.
+
+1. Quelle est la limite de $\sqrt n\,T$ ?
+2. Dans le second monde, $\sqrt n(\bar X^*-\bar X)\approx Z^*$. On pose $z=\sqrt n\bar X$. Écrire $\sqrt n(T^*-T)$.
+3. A-t-elle la bonne limite ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\max(Z,0)$.
+2. $\max(Z^*+z,0)-\max(z,0)$.
+3. Non : elle dépend de $z$, qui reste un nombre au hasard. Si $z=1$, elle descend jusqu'à $-1$, alors que la vraie n'est jamais négative.
+
+Avoir plus de données n'aide pas : $z$ ne se calme jamais. C'est l'exemple d'Andrews.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sousH7}
+## Retirer sous l'hypothèse
+
+On teste $\mu=\mu_0$. Un étudiant retire $T'=\frac{\sqrt n(\bar X^*-\mu_0)}{\hat\sigma^*}$, et compare.
+
+1. Où est centré $T'$, si $\bar X$ est loin de $\mu_0$ ?
+2. Que devient la p-valeur ?
+3. Quelle est la bonne statistique ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. En $\frac{\sqrt n(\bar X-\mu_0)}{\hat\sigma}$, la valeur observée elle-même.
+2. Environ $0{,}5$ d'un côté, toujours : le test ne rejette jamais.
+3. $\frac{\sqrt n(\bar X^*-\bar X)}{\hat\sigma^*}$. Elle revient à retirer dans les données déplacées, $X_i-\bar X+\mu_0$.
+
+Le second monde doit être un monde où l'hypothèse est vraie.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids7}
+## Des poids au hasard
+
+Soit $N_i$ le nombre de fois où la donnée $i$ est retirée.
+
+1. Écrire $\bar X^*-\bar X$ avec les $N_i$.
+2. Quelle est la loi de $N_i$, à la limite ? Et $P(N_i=0)$ ?
+3. Par quoi pourrait-on remplacer les $N_i$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1n\sum(N_i-1)X_i$.
+2. Loi de Poisson de moyenne 1 ; $e^{-1}=37$ %.
+3. Par des poids indépendants, de moyenne 1 et de variance 1, divisés par leur moyenne.
+
+C'est commode sur des données immenses : chaque machine tire ses poids sans parler aux autres.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-perc7}
+## Percentiles, ou l'inverse ?
+
+Soit $q_1<q_2$ les quantiles à $2{,}5$ % et $97{,}5$ % de $\hat\theta^*$. La méthode des percentiles donne $[q_1\,;q_2]$.
+
+1. Quelle marge obtient-on en retirant $\hat\theta^*-\hat\theta$, comme dans la définition ?
+2. Quand les deux sont-elles égales ?
+3. Pour des données étirées à droite, laquelle penche du bon côté ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $[2\hat\theta-q_2\,;2\hat\theta-q_1]$.
+2. Si la loi de $\hat\theta^*$ est symétrique autour de $\hat\theta$.
+3. Pour la moyenne, celle des percentiles penche un peu à droite, comme il faut, mais pas assez. L'autre penche à gauche. Seul le retirage de $t$ corrige vraiment.
+
+Trois méthodes, un même mot. Il faut dire laquelle on utilise.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-fini7}
+## Deux erreurs qui se compensent
+
+On pose $c(x)=\frac\gamma{6\sqrt n}(2x^2+1)\varphi(x)$.
+
+1. Écrire $P(T_n\le-1{,}96)$ et $P(T_n>1{,}96)$, à l'ordre de $\frac1{\sqrt n}$.
+2. Calculer leur somme.
+3. Que penser d'une marge « juste à 95 % », mais fausse de chaque côté ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}025+c$ et $0{,}025-c$, car $c(x)$ est paire.
+2. $0{,}05$ : l'erreur totale est seulement de l'ordre de $\frac1n$.
+3. Elle est trompeuse. Si l'on craint surtout une moyenne trop basse, elle ne protège pas.
+
+Voilà pourquoi la loi normale semble souvent meilleure qu'elle ne l'est.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque7}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. On retire avec remise, et le retirage a la même taille que l'échantillon.
+2. Dans le monde du retirage, la vraie moyenne est $\mu$.
+3. Avec plus de retirages, on apprend plus de choses sur la population.
+4. Pour une moyenne à variance finie, le bootstrap a la bonne loi limite.
+5. La loi normale fait la même erreur des deux côtés, même si les données sont asymétriques.
+6. Retirer $t$ est meilleur que retirer la moyenne.
+7. Le bootstrap donne toujours une marge correcte si $n$ est grand.
+8. Avec des élèves dans des écoles, on retire les élèves un par un.
+
+**Corrigé.** 1. Vrai. 2. Faux : c'est $\bar X$. 3. Faux : seul le calcul devient plus précis. 4. Vrai. 5. Faux : elle se trompe surtout d'un côté. 6. Vrai : c'est un pivot. 7. Faux : pas pour un maximum. 8. Faux : des écoles entières.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Les données sont 0, 3, 3 et 10. Calculer $E^*[\bar X^*]$, l'erreur type bootstrap, et la probabilité que le maximum du retirage soit 10. (7 points)
+2. Une moyenne de 40, une erreur type de 5, et des quantiles de $T^*$ égaux à $-2{,}6$ et $1{,}8$. Donner la marge. (6 points)
+3. Expliquer, en cinq lignes, pourquoi le sous-échantillonnage marche pour un maximum. (7 points)
+
+**Corrigé.** 1. $4$ ; la variance est $\frac{16+1+1+36}4=13{,}5$, et l'erreur type $\sqrt{\frac{13{,}5}4}=1{,}84$ ; $1-\big(\frac34\big)^4=0{,}68$. 2. $[31\,;53]$. 3. Un morceau sans remise est un vrai échantillon de la vraie loi. Son maximum a donc la vraie loi, à la taille $m$. Comme $m$ est petit devant $n$, le maximum complet joue le rôle de la vérité.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer le théorème du bootstrap de la moyenne.
+
+**Exercice 2 (6 points).** Des revenus ont une asymétrie $\gamma=6$. On a $n=400$.
+
+1. Calculer la correction d'Edgeworth de $T_n$ en $-1{,}96$. On donne $(2x^2+1)\varphi(x)=0{,}507$. (3 points)
+2. Quelles sont les vraies probabilités de manquer à gauche et à droite ? Que conseiller ? (3 points)
+
+**Exercice 3 (6 points).** On cherche la plus grande crue possible.
+
+1. Montrer que le bootstrap ordinaire échoue. (3 points)
+2. Proposer une autre méthode, et dire ce qu'elle demande de connaître. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-boot].
+
+*Exercice 2.* 1. $\frac6{6\times20}\times0{,}507=0{,}025$. 2. Environ 5 % à gauche, et presque 0 à droite. Retirer $t$, ou travailler sur le logarithme si la question le permet.
+
+*Exercice 3.* 1. [Proposition @prp-max]. 2. De petits morceaux sans remise ([théorème @thm-sous]). Il faut connaître la vitesse $\tau_n$, ou l'estimer. Pour une crue, un modèle de valeurs extrêmes est souvent préférable.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : retour au sommet {.unnumbered}
+
+Ce livre a commencé par une question : à quel âge professionnel gagne-t-on le plus ? Le logarithme du salaire suit une parabole en l'expérience, et le sommet est un **rapport**, $-\frac{\beta_1}{2\beta_2}$. On reprend les 534 personnes de 1985 [@berndt1991], puis les 245 femmes seules, avec quatre marges.
+
+1. Lire les deux sommets. Sont-ils très différents ?
+2. Pour les 534 personnes, comparer les quatre marges. De quel côté la marge normale se trompe-t-elle ?
+3. Pour les femmes, lire les quatre bornes de droite. Que constate-t-on ?
+4. Le retirage de $t$ est « meilleur » selon la section [-@sec-mieux]. Pourquoi n'est-il pas fiable ici ?
+5. Laquelle des quatre marges faut-il publier pour les femmes ? Avec quelle phrase ?
+6. Relier cette réponse au chapitre 3, où l'on testait « le sommet est à 50 ans ».
+
+**Corrigé.**
+
+1. $32{,}6$ et $33{,}4$ ans : presque le même.
+2. La marge normale est symétrique : de $26{,}7$ à $38{,}5$. Les trois autres vont plus loin à droite, jusqu'à 42 ou 43 ans. La marge normale est trop basse, comme pour les durées.
+3. $44{,}9$, $50{,}8$, $83{,}8$ et $107{,}3$. Les méthodes ne sont **plus d'accord** du tout.
+4. Son avantage suppose que $t$ soit un pivot, donc que la méthode delta soit bonne. Ici, le dénominateur n'est qu'à $2{,}3$ erreurs types de zéro (chapitre 1). L'erreur type de la formule delta n'a plus de sens, et le retirage de $t$ hérite de ce défaut. Il donne une marge courte, et trompeuse.
+5. Fieller, de 26 à 107 ans. « Le salaire des femmes de cet échantillon monte longtemps avec l'expérience. Les données ne permettent pas de dire s'il redescend. »
+6. Le rapport de vraisemblance ne rejetait pas 50 ans ($p=0{,}19$). Fieller contient 50, et bien au-delà. Les deux méthodes ne divisent jamais par $\hat\beta_2$ : elles se rejoignent. Quand plusieurs marges se contredisent, le désaccord est lui-même une information.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("retirage.R"); source("delta.R"); set.seed(1985)
+d <- read.csv("donnees/salaires_1985.csv"); d$x <- d$experience; d$x2 <- d$x^2
+g <- function(b) -b[1] / (2 * b[2])
+sommet <- function(d) { m <- lm(log(salaire) ~ x + x2 + etudes, d)
+  delta(g, coef(m)[2:3], vcov(m)[2:3, 2:3])[1:2] }
+for (k in list(c("femme", "homme"), "femme")) {
+  e <- d[d$sexe %in% k, ]; m <- lm(log(salaire) ~ x + x2 + etudes, e)
+  cat("\n", nrow(e), "personnes, sommet :", round(sommet(e)[1], 1), "ans\n")
+  J <- diag(c(-1, 2)); V <- J %*% vcov(m)[2:3, 2:3] %*% J
+  print(round(rbind(marges(e, sommet),
+                    Fieller = fieller(-coef(m)[2], 2 * coef(m)[3], V)), 1)) }
+#>
+#>  534 personnes, sommet : 32.6 ans
+#>                bas haut
+#> normale       26.7 38.5
+#> percentiles   27.9 43.1
+#> retirage de t 29.0 41.7
+#> Fieller       28.2 42.7
+#>
+#>  245 personnes, sommet : 33.4 ans
+#>                bas  haut
+#> normale       22.0  44.9
+#> percentiles   25.3  83.8
+#> retirage de t 29.3  50.8
+#> Fieller       26.5 107.3
+```
+
+```{=latex}
+\clearpage
+```
+
+## Le chemin parcouru {.unnumbered}
+
+Ce livre est parti d'un sommet, et d'une question : **que deviennent nos calculs quand les données s'accumulent ?** Il en a tiré sept leçons.
+
+1. L'erreur traverse un calcul comme une droite, tant que l'on reste près du but. Un rapport instable casse la règle.
+2. Presque tous les estimateurs résolvent une équation. Un seul théorème les traite tous, même quand le modèle est faux.
+3. Hauteur, distance, pente : trois tests n'en font qu'un, de loin. De près, il faut choisir.
+4. La vraie difficulté est à la distance $\frac1{\sqrt n}$. Là, presque tout devient normal, et la précision a une limite.
+5. On peut suivre une courbe entière, et surveiller une infinité de questions, en n'en regardant qu'un nombre fini.
+6. On peut chercher un nombre sans connaître la courbe qui l'entoure. Bien posées, les erreurs se multiplient au lieu de s'ajouter.
+7. Les données peuvent elles-mêmes dire leur marge. Mais seulement si la limite change doucement.
+
+Un même fil relie ces chapitres : **la parabole et la droite**. De près, toute courbe régulière est une droite, et tout sommet est une parabole. C'est de là que vient la loi normale, partout.
+
+Et un même avertissement : une limite est une **promesse**, pas un fait. Elle ne dit pas à partir de quand elle est vraie. Un point fixé peut cacher une bosse à côté. Quatre fois, dans ce livre, une méthode célèbre a donné une réponse fausse avec assurance : la méthode delta près d'un dénominateur nul, le test de Wald mal écrit, la marge après un tri, le retirage d'un maximum. Chaque fois, un petit calcul de vérification l'a montré.
+
+C'est peut-être le meilleur conseil de ce volume. Démontrez la limite. Puis **simulez** à votre taille d'échantillon.
+
+La suite du chemin va vers les *Données de durée*, où le temps est coupé avant la fin, et vers *Apprentissage statistique II*, où le nombre de paramètres dépasse celui des données. Là, plusieurs théorèmes de ce livre cessent d'être vrais, et il faut les refaire.
