@@ -1,0 +1,843 @@
+# Censure et troncature {#sec-censure}
+
+Mille quatre cent quarante-cinq personnes sortent de prison. On les suit pendant six ans environ. Parmi elles, 552 y retournent. En moyenne, elles y retournent au bout de **24 mois**.
+
+Un journal titre : « On récidive au bout de deux ans ». Et les 893 autres ? On ne sait pas. Elles n'avaient pas récidivé à la fin de l'étude. Peut-être le feront-elles après dix ans. Peut-être jamais.
+
+Le journal les a oubliées. Un autre dira : « comptons-les comme si tout s'arrêtait à la fin de l'étude ». C'est faux aussi. Alors, que faire d'une durée qui **n'est pas finie** ?
+
+::: {#fig-vies}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.9\linewidth,height=58mm,xmin=0,xmax=10.4,ymin=.3,ymax=8.9,xtick={0,9.2},xticklabels={début,fin de l'étude},ytick=\empty,clip=false]
+\draw[gray,line width=.8pt,dashed](axis cs:9.2,.3)--(axis cs:9.2,8.7);
+\draw[orange2,line width=1.6pt](axis cs:0,8)--(axis cs:3,8);\addplot[only marks,mark=*,mark size=2.2pt,orange2]coordinates{(3,8)};
+\draw[bleu,line width=1.6pt](axis cs:0.5,7)--(axis cs:9.2,7);\draw[bleu,line width=1.6pt,->](axis cs:9.2,7)--(axis cs:9.75,7);
+\draw[orange2,line width=1.6pt](axis cs:1,6)--(axis cs:4.5,6);\addplot[only marks,mark=*,mark size=2.2pt,orange2]coordinates{(4.5,6)};
+\draw[bleu,line width=1.6pt](axis cs:1.6,5)--(axis cs:9.2,5);\draw[bleu,line width=1.6pt,->](axis cs:9.2,5)--(axis cs:9.75,5);
+\draw[orange2,line width=1.6pt](axis cs:2.2,4)--(axis cs:7,4);\addplot[only marks,mark=*,mark size=2.2pt,orange2]coordinates{(7,4)};
+\draw[bleu,line width=1.6pt](axis cs:3,3)--(axis cs:9.2,3);\draw[bleu,line width=1.6pt,->](axis cs:9.2,3)--(axis cs:9.75,3);
+\draw[orange2,line width=1.6pt](axis cs:3.6,2)--(axis cs:5.4,2);\addplot[only marks,mark=*,mark size=2.2pt,orange2]coordinates{(5.4,2)};
+\draw[bleu,line width=1.6pt](axis cs:4.4,1)--(axis cs:9.2,1);\draw[bleu,line width=1.6pt,->](axis cs:9.2,1)--(axis cs:9.75,1);
+\end{axis}\end{tikzpicture}
+```
+
+Huit personnes entrent dans une étude, à des dates différentes. En orange, celles dont on a vu la fin. En bleu, celles dont la durée est coupée : on sait seulement que « cela dure encore ».
+:::
+
+Une durée coupée n'est pas une durée perdue. Elle dit quelque chose de précis : « **plus de** six ans ». Ce chapitre montre comment utiliser exactement cette information, ni plus, ni moins.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Coupée}\\cela dure encore};
+\node[b](s) at (0,0){\textbf{Deux erreurs}\\jeter, ou finir};
+\node[b](r) at (5,0){\textbf{La bonne part}\\la vraisemblance};
+\node[b](m) at (5,-2.2){\textbf{La condition}\\une coupure sans raison};
+\node[b](p) at (0,-2.2){\textbf{Jamais vues}\\la troncature};
+\node[b](t) at (-5,-2.2){\textbf{Six ans après}\\1 445 personnes};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la durée coupée à celle que l'on n'a jamais vue.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.reperes titre="apprendre à utiliser ce qui n'est pas fini"}
+**1840.** William Farr commence quarante ans de travail au bureau anglais des naissances et des décès. Il compare les métiers et les villes, à âge égal.
+
+**1949.** John Boag étudie des malades du cancer. Certains sont encore vivants, d'autres peut-être guéris [@boag1949].
+
+**1953.** Benjamin Epstein et Milton Sobel testent des lampes. Faut-il attendre que la dernière s'éteigne ? Non [@epsteinsobel1953].
+
+**1958.** James Tobin rencontre le même problème en économie : des dépenses qui ne peuvent pas descendre sous zéro [@tobin1958].
+
+**1975.** Anastasios Tsiatis montre une limite sévère : les données ne peuvent pas dire si la coupure est innocente [@tsiatis1975].
+
+**1976.** Bruce Turnbull traite toutes les coupures à la fois [@turnbull1976].
+
+**1991.** Ching-Fan Chung, Peter Schmidt et Ana Witte étudient la récidive avec ces outils [@chung1991]. Leur domaine est celui de nos données.
+:::
+
+```{=latex}
+\begin{portrait}{quarante ans de registres}{WF}{\textbf{William Farr}\\1807--1883\\[3pt]Shropshire, Paris, Londres}\tcblower
+```
+
+Ses parents travaillent la terre, et sont pauvres. Un notable du village s'attache à l'enfant, et lui fait donner des leçons. À sa mort, il lui laisse de quoi étudier la médecine, à Paris puis à Londres.
+
+Il entre au bureau qui enregistre les naissances et les décès. Il y reste quarante ans. Il construit trois tables de mortalité, et avertit sans cesse : comparer deux taux bruts, sans regarder les **âges**, trompe [@eomfarr].
+
+Il croit longtemps que le choléra vient du mauvais air. Puis ses propres chiffres le convainquent que c'est l'eau, et il le dit. En 1879, on lui refuse la direction du bureau. Il s'en va.
+
+**Dans ce chapitre.** Son réflexe : diviser les décès par le temps vécu, à chaque âge.
+
+```{=latex}
+\end{portrait}
+```
+
+## Coupée {#sec-coupee}
+
+Soit $T$ la vraie durée, et $C$ le moment où l'on cesse d'observer.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-censure}
+## Censure à droite
+
+On observe $Y=\min(T,C)$ et $D=1\{T\le C\}$. Si $D=1$, la durée est finie : $T=Y$. Si $D=0$, elle est **censurée** : on sait seulement que $T>Y$.
+:::
+
+Pourquoi coupe-t-on ? Parce que l'étude finit ; parce que l'on arrête après la dixième panne ; parce que quelqu'un déménage. Il y a aussi d'autres coupures. À **gauche** : « cela a commencé avant ma visite ». Par **intervalle** : « c'était fini entre mars et juin ».
+
+Que valent les deux idées simples ? Prenons un risque constant $\lambda$, et une coupure fixe à la date $c$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-erreurs}
+## Deux idées, deux erreurs
+
+Soit $T$ exponentielle, de moyenne $\mu=\frac1\lambda$, coupée en $c$. Alors
+$$\text{on jette les durées coupées : }\ E[T\mid T\le c]=\mu-\frac{c\,e^{-\lambda c}}{1-e^{-\lambda c}},$$
+$$\text{on les compte comme finies : }\ E[\min(T,c)]=\mu\,(1-e^{-\lambda c}).$$
+Les deux sont trop petites. Et avoir plus de personnes n'y change rien.
+:::
+
+::: {.proof}
+La seconde vient de $E[\min(T,c)]=\int_0^cS(t)\,dt=\int_0^ce^{-\lambda t}dt$. Pour la première, $\min(T,c)$ vaut $T$ si $T\le c$, et $c$ sinon. Donc $E[T\,1\{T\le c\}]=\mu(1-e^{-\lambda c})-c\,e^{-\lambda c}$. On divise par $P(T\le c)=1-e^{-\lambda c}$.
+:::
+
+*À la main.* $\mu=40$ mois, $c=24$. Alors $e^{-0{,}6}=0{,}549$. On voit finir 45 % des durées. En jetant : $40-\frac{24\times0{,}549}{0{,}451}=10{,}8$ mois. En comptant comme finies : $40\times0{,}451=18{,}0$ mois. La vérité est 40.
+
+## La bonne part {#sec-part}
+
+Que dit chaque personne ? Si elle a fini en $y$ : « elle a survécu jusqu'à $y$, puis s'est arrêtée ». Si elle est coupée : « elle a survécu jusqu'à $y$ ».
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-vrais}
+## La vraisemblance censurée
+
+Si $C$ est indépendante de $T$, et si sa loi ne dépend pas du paramètre cherché, la vraisemblance est, à une constante près,
+$$L=\prod_if(y_i)^{d_i}\,S(y_i)^{1-d_i}=\prod_ih(y_i)^{d_i}\,e^{-H(y_i)}.$$
+:::
+
+::: {.proof}
+Soit $g$ la densité de $C$, et $\bar G(y)=P(C\ge y)$. Finir en $y$ demande $T=y$ et $C\ge y$ : la densité est $f(y)\,\bar G(y)$. Être coupé en $y$ demande $C=y$ et $T>y$ : la densité est $g(y)\,S(y)$. Les facteurs $\bar G$ et $g$ ne contiennent pas le paramètre : on les oublie. Enfin $f=hS$ et $S=e^{-H}$.
+:::
+
+Lisez la seconde forme. **Tout le monde** paie $e^{-H(y)}$, pour le temps passé. Seuls ceux qui ont fini ajoutent le risque $h(y)$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-taux2}
+## Risque constant
+
+L'estimateur est encore : fins divisées par temps total,
+$$\hat\lambda=\frac{\sum d_i}{\sum y_i}=\frac DE,\qquad\text{et l'erreur type de }\ln\hat\lambda\text{ est environ }\frac1{\sqrt D}.$$
+:::
+
+::: {.proof}
+$\ln L=D\ln\lambda-\lambda E$. C'est la même fonction qu'au chapitre 1. La seule différence : $E$ contient aussi le temps des durées coupées.
+:::
+
+*À la main.* Cinq personnes : 3, 5+, 7, 10+, 10+. Le signe + veut dire « coupée ».
+
+- On jette : $\frac{3+7}2=5$. On compte comme finies : $\frac{35}5=7$.
+- La bonne méthode : 2 fins, 35 unités de temps. $\hat\lambda=\frac2{35}=0{,}057$, soit une durée moyenne de $17{,}5$.
+
+La durée moyenne estimée dépasse **toutes** les durées observées. Ce n'est pas une erreur. Trois personnes sur cinq n'ont pas fini. Mais ce $17{,}5$ repose entièrement sur l'hypothèse d'un risque constant, bien au-delà de ce que l'on a vu.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1949); n, R = 200, 5000; mu = 40   # vraie moyenne : 40 mois
+print("duree moyenne estimee (vraie : 40 mois), et marge a 95 % juste")
+print("suivi   finies   on jette   on compte comme finies   on utilise tout   marge")
+for c in (12, 24, 60, 120):
+    t = rng.exponential(mu, (R, n)); y = np.minimum(t, c); d = t <= c; D = d.sum(1)
+    jette = (y * d).sum(1) / D; finies = y.mean(1); tout = y.sum(1) / D
+    ok = np.abs(np.log(tout / mu)) < 1.96 / np.sqrt(D)
+    print(f"{c:4d} {100 * d.mean():7.0f} % {jette.mean():9.1f} {finies.mean():18.1f}"
+          f" {tout.mean():20.1f} {100 * ok.mean():10.1f} %")
+print("\ncoupure liee a la duree : on perd de vue ceux dont le risque est double")
+t = rng.exponential(mu, (R, n)); fort = rng.random((R, n)) < .5
+t = np.where(fort, t / 2, t); c = np.where(fort, rng.exponential(20, (R, n)), 60)
+y = np.minimum(t, c); D = (t <= c).sum(1)
+tout = y.sum(1) / D
+print(f"vraie moyenne : {t.mean():.1f}   en utilisant tout : {tout.mean():.1f}")
+#> duree moyenne estimee (vraie : 40 mois), et marge a 95 % juste
+#> suivi   finies   on jette   on compte comme finies   on utilise tout   marge
+#>   12      26 %       5.7               10.4                 40.8       95.0 %
+#>   24      45 %      10.8               18.1                 40.4       95.1 %
+#>   60      78 %      22.7               31.1                 40.1       95.1 %
+#>  120      95 %      33.7               38.0                 40.0       94.7 %
+#>
+#> coupure liee a la duree : on perd de vue ceux dont le risque est double
+#> vraie moyenne : 30.0   en utilisant tout : 32.3
+```
+
+**Jeter** donne $5{,}7$ mois avec un suivi d'un an, $10{,}8$ avec deux ans, au lieu de 40. **Compter comme finies** donne $10{,}4$ et $18{,}1$. Les formules disaient $10{,}8$ et $18{,}0$ pour deux ans. **Tout utiliser** donne 40, même quand 26 % seulement des durées sont finies. Et la marge est juste 95 fois sur cent.
+
+La dernière ligne est un avertissement. Les gens les plus fragiles quittent l'étude plus tôt. La méthode trouve $32{,}3$ au lieu de $30{,}0$. Elle croit que les disparus ressemblent aux autres. Ici, l'erreur est modeste. Elle peut être énorme ([exercice @exr-depend2]).
+
+## Une coupure sans raison {#sec-raison}
+
+Le théorème suppose que la coupure est **innocente** : elle ne dit rien sur la durée. La fin d'une étude à date fixe est innocente. Un malade qui ne vient plus, parce qu'il va trop mal, ne l'est pas.
+
+Peut-on le vérifier dans les données ? Non. C'est un résultat dur, et important.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-tsiatis}
+## Impossible à vérifier
+
+Quelle que soit la dépendance entre $T$ et $C$, il existe des durées $T'$ et $C'$ **indépendantes** qui donnent exactement les mêmes observations $(Y,D)$.
+:::
+
+::: {.proof}
+Soit $f_1(y)$ et $f_0(y)$ les densités de $Y$ quand $D=1$ et $D=0$, et $S_Y$ la survie de $Y$. On prend $T'$ de risque $a_1=\frac{f_1}{S_Y}$ et $C'$ de risque $a_0=\frac{f_0}{S_Y}$, indépendantes. Leur minimum a pour risque $a_1+a_0=\frac{f_1+f_0}{S_Y}$, qui est celui de $Y$ : il a donc la survie $S_Y$. Et la densité de finir en $y$ est $a_1(y)\,S_Y(y)=f_1(y)$. De même pour $f_0$. (L'une des deux durées peut être infinie avec une probabilité positive.)
+:::
+
+Il faut donc un **raisonnement**, pas un test : pourquoi ces personnes ont-elles disparu ? On peut aussi calculer deux cas extrêmes. Les perdus ont tous fini le jour même, ou bien aucun ne finira. La vérité est entre les deux.
+
+*À la main.* 100 personnes. En un an, 40 ont fini, et 20 ont été perdues de vue avant. La survie à un an est entre $\frac{40}{100}$ et $\frac{60}{100}$. C'est large, mais c'est **sûr**.
+
+## Jamais vues {#sec-troncature}
+
+La censure coupe une durée que l'on voit. La **troncature** est pire : certaines personnes n'entrent jamais dans les données, et rien ne les signale.
+
+::: {#def-troncature}
+## Troncature
+
+**À gauche.** On n'observe une personne que si $T>A$, où $A$ est son âge ou son ancienneté quand l'étude la rencontre.
+
+**À droite.** On ne l'observe que si $T\le\tau$ : la fin a déjà eu lieu.
+:::
+
+*À gauche.* Une étude sur les entreprises commence en 2020. Elle rencontre celles qui vivent encore. Celles qui sont mortes à deux ans en 2015 n'y sont pas. Le biais de longueur du chapitre 1 était déjà une troncature à gauche.
+
+*À droite.* On étudie des gens **parce qu'ils** sont morts, ou des clients **parce qu'ils** sont partis.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-tronc}
+## Corriger une entrée tardive
+
+On suppose $A$ indépendante de $T$. À partir d'une entrée en $a$, la contribution d'une personne est
+$$\frac{h(y)^d\,e^{-H(y)}}{S(a)}=h(y)^d\,e^{-(H(y)-H(a))}.$$
+Pour un risque constant, $\hat\lambda=\dfrac{\sum d_i}{\sum(y_i-a_i)}$ : on ne compte que le temps **observé**.
+:::
+
+::: {.proof}
+On raisonne à $T>a$ fixé, puisque l'on ne voit personne d'autre. Les densités du théorème précédent sont divisées par $P(T>a)=S(a)=e^{-H(a)}$.
+:::
+
+Avant l'entrée, une personne ne pouvait pas finir : sinon, on ne l'aurait pas vue. Compter ce temps-là, c'est lui donner une **immortalité** gratuite.
+
+**Le piège des morts célèbres.** « Les vedettes de ce nouveau style de musique meurent à 30 ans, contre 46 pour les musiciens classiques ! » Est-ce le métier ? Prenons deux métiers **également** dangereux. Tous y entrent à 25 ans. L'un existe depuis soixante ans, l'autre depuis quinze. Dans le second, personne n'a encore plus de 40 ans. Ceux qui sont morts sont donc morts jeunes. Vérifions, avec la mortalité de Halley pour tous, et l'outil `suivi.R`.
+
+```r
+# Durees coupees et entrees tardives (volume Donnees de duree)
+# sortie : dernier moment observe ; fin : 1 si cela s'est arrete, 0 si coupe
+# entree : moment ou l'on commence a observer (0 si l'on suit depuis le debut)
+taux <- function(sortie, fin, entree = 0) {
+  d <- sum(fin); E <- sum(sortie - entree); r <- d / E
+  c(fins = d, temps = E, risque = r, bas = r * exp(-1.96 / sqrt(d)),
+    haut = r * exp(1.96 / sqrt(d))) }
+# le meme calcul, dans chaque intervalle entre deux bornes
+taux_par <- function(sortie, fin, bornes, entree = rep(0, length(sortie))) {
+  k <- length(bornes) - 1
+  z <- t(sapply(1:k, function(i) { a <- bornes[i]; b <- bornes[i + 1]
+    la <- sortie > a & entree < b                      # observes dans l'intervalle
+    taux(pmin(sortie, b)[la], (fin == 1 & sortie <= b)[la], pmax(entree, a)[la]) }))
+  data.frame(de = bornes[-(k + 1)], a = bornes[-1], z) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+source("suivi.R"); set.seed(1843); n <- 20000
+L <- read.csv("donnees/halley.csv")$vivants; q <- c(1 - L[-1] / L[-84], 1)
+vie <- function(a) { while (runif(1) > q[a]) a <- a + 1; a }  # meme risque pour tous
+cat("                     age moyen    deces pour 1000 par an\n")
+cat("                    des morts    25-30  30-35  35-40 ans\n")
+for (depuis in c(60, 15)) {              # le metier existe depuis 60 ans, ou 15 ans
+  age <- 25 + runif(n, 0, depuis)           # age atteint aujourd'hui, s'il vit encore
+  mort <- sapply(rep(25, n), vie) + runif(n); fin <- mort <= age
+  r <- taux_par(pmin(mort, age), fin, c(25, 30, 35, 40), rep(25, n))$risque
+  cat("metier de", depuis, "ans :", format(round(mean(mort[fin]), 1), width = 7), "  ",
+      format(round(1000 * r, 1), width = 6), "\n") }
+#>                      age moyen    deces pour 1000 par an
+#>                     des morts    25-30  30-35  35-40 ans
+#> metier de 60 ans :    46.4      13.0   16.2   19.4
+#> metier de 15 ans :    30.3      13.1   16.9   17.9
+```
+
+Seize ans d'écart entre les âges moyens au décès : $46{,}4$ contre $30{,}3$. Et pourtant, à chaque âge, le risque est le **même**, au hasard près : environ 13, 16 puis 19 décès pour mille par an. Le métier neuf n'a tout simplement pas encore de vieux. L'âge moyen des morts ne mesure pas le danger. Il mesure surtout l'âge du métier.
+
+## Six ans après {#sec-sixans}
+
+Revenons aux 1 445 personnes. Elles ont été suivies de 70 à 81 mois. Personne n'est coupé avant 70 mois : la coupure vient seulement de la fin de l'étude. Elle est innocente.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+source("suivi.R"); d <- read.csv("donnees/recidive.csv"); y <- d$mois; f <- d$recidive
+cat(nrow(d), "personnes,", sum(f), "recidives ; suivi de", min(d$suivi),
+    "a", max(d$suivi), "mois\n")
+cat("moyenne, sans les durees coupees :", round(mean(y[f == 1]), 1), "\n")
+cat("moyenne, coupees = finies        :", round(mean(y), 1), "\n")
+r <- taux(y, f); cat("risque par mois :", round(r["risque"], 5),
+    "  moyenne si ce risque durait toujours :", round(1 / r["risque"]), "\n\n")
+print(round(taux_par(y, f, c(0, 6, 12, 24, 36, 48, 60, 81)), 4), row.names = FALSE)
+s <- c(12, 36, 60); cat("\nrecidive avant 12, 36 et 60 mois, en % : observe",
+    round(100 * sapply(s, function(u) mean(f == 1 & y <= u)), 1),
+    " risque constant", round(100 * (1 - exp(-r["risque"] * s)), 1), "\n")
+#> 1445 personnes, 552 recidives ; suivi de 70 a 81 mois
+#> moyenne, sans les durees coupees : 23.9
+#> moyenne, coupees = finies        : 55.4
+#> risque par mois : 0.0069   moyenne si ce risque durait toujours : 145
+#>
+#>  de  a fins temps risque    bas   haut
+#>   0  6   84  8486 0.0099 0.0080 0.0123
+#>   6 12   99  7903 0.0125 0.0103 0.0153
+#>  12 24  155 14219 0.0109 0.0093 0.0128
+#>  24 36   89 12707 0.0070 0.0057 0.0086
+#>  36 48   53 11908 0.0045 0.0034 0.0058
+#>  48 60   44 11326 0.0039 0.0029 0.0052
+#>  60 81   28 13464 0.0021 0.0014 0.0030
+#>
+#> recidive avant 12, 36 et 60 mois, en % : observe 12.7 29.6 36.3  risque constant 7.9 22 33.9
+```
+
+**Les deux mauvaises moyennes** : 24 et 55 mois. **Le risque** est de $0{,}0069$ par mois. S'il était constant, la durée moyenne serait de 145 mois : douze ans, le double du suivi. Faut-il l'écrire ? Non.
+
+Regardez le tableau. Le risque monte un peu, puis il **tombe** : de $0{,}0125$ par mois avant un an, à $0{,}0021$ après cinq ans. Il est divisé par six. Le risque constant est donc faux. Il annonce $7{,}9$ % de récidives en un an ; il y en a $12{,}7$ %. Et la durée moyenne n'a pas de sens : peut-être que la plupart ne récidiveront jamais.
+
+**Que dire, alors ?** Ce que l'on a vu : « après cinq ans, 36 % des personnes ont récidivé ». Ce nombre ne suppose rien, car personne n'est coupé avant 70 mois. Et l'on ajoute : « le danger est concentré dans les deux premières années ».
+
+::: {.attention titre="finie, coupée, ou jamais vue ?"}
+**1.** Une durée non finie est une information. Ne la jetez pas, ne la terminez pas. **2.** « Durée moyenne des clients partis » n'est pas « durée moyenne des clients ». **3.** Demandez **pourquoi** chaque personne a disparu. Aucun test ne répondra à votre place. **4.** Si l'on rencontre les gens tard, le temps d'avant ne compte pas. **5.** L'âge moyen des morts dépend de l'âge des vivants. **6.** Une moyenne calculée au-delà du suivi est une hypothèse, pas un résultat. Donnez plutôt la survie à une date observée. **7.** Notez toujours les trois nombres : entrée, sortie, fin ou non.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.application titre="ce qui dure encore"}
+**En intelligence artificielle.** Un réseau qui prédit la durée de vie d'un client, appris sur les seuls clients partis, apprendra que tout le monde part vite. On change la perte : c'est la vraisemblance censurée, où un client encore présent compte par sa survie. De même, une expérience d'apprentissage arrêtée avant la fin est une mesure coupée.
+
+**En économétrie.** Le modèle de Tobin traite une dépense nulle comme une envie coupée à zéro. Même idée, autre variable. Et une étude d'entreprises tirée d'un annuaire récent oublie toutes celles qui ont fermé : c'est le **biais du survivant**.
+
+**En Algérie.** On veut savoir combien de temps vivent les petites entreprises aidées à leur création. Beaucoup sont encore ouvertes : elles sont coupées. D'autres ont disparu sans le déclarer : leur coupure n'est peut-être pas innocente. Un bon suivi note la date d'aide, la date de la dernière visite, et ce que l'on a vu ce jour-là. Avec ces trois colonnes, tout ce chapitre s'applique.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Ce que l'on sait | Contribution | Exemple |
+|:--|:--|:--|
+| finie en $y$ | $f(y)$ | la panne est vue |
+| coupée en $y$ | $S(y)$ | l'étude s'arrête |
+| finie avant $y$ | $1-S(y)$ | déjà en panne à la visite |
+| finie entre $u$ et $v$ | $S(u)-S(v)$ | visites tous les six mois |
+| rencontrée en $a$ | on divise par $S(a)$ | entrée tardive |
+| vue seulement si finie avant $\tau$ | on divise par $1-S(\tau)$ | registre de décès |
+| risque constant, tous cas | $\hat\lambda=\frac{\text{fins}}{\text{temps observé}}$ | |
+
+: {tbl-colwidths="[36,30,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="utiliser juste ce que l'on sait"}
+**1.** Une durée coupée dit : « plus de $y$ ». **2.** La jeter, ou la dire finie, raccourcit toujours. **3.** Sa contribution est la survie, $S(y)$. **4.** Avec un risque constant, on divise les fins par **tout** le temps observé. **5.** Il faut que la coupure soit innocente, et cela ne se teste pas. **6.** Une entrée tardive se corrige : on ne compte que le temps observé. **7.** Au-delà du suivi, on ne sait rien.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lampes2}
+## Des lampes
+
+On allume 10 lampes. On arrête l'essai à la troisième panne. Les pannes arrivent à 20, 35 et 50 heures.
+
+1. Quel est le temps total observé ?
+2. Estimer le risque et la durée moyenne, avec un risque constant.
+3. Que donnerait la moyenne des trois pannes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $20+35+50+7\times50=455$ heures.
+2. $\frac3{455}=0{,}0066$ par heure ; 152 heures.
+3. $35$ heures : plus de quatre fois trop peu.
+
+Epstein et Sobel ont montré que l'on peut s'arrêter tôt, à condition de compter les lampes qui brillent encore.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-biais2}
+## Deux biais
+
+Durée exponentielle de moyenne 10 ans, étude de 5 ans.
+
+1. Quelle part des durées voit-on finir ? On donne $e^{-0{,}5}=0{,}607$.
+2. Que donne la moyenne des durées finies ?
+3. Et la moyenne en comptant tout comme fini ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $39$ %.
+2. $10-\frac{5\times0{,}607}{0{,}393}=2{,}3$ ans.
+3. $10\times0{,}393=3{,}9$ ans.
+
+Dans une étude courte, les durées finies sont presque au hasard entre 0 et 5 : leur moyenne parle de l'étude, pas de la durée.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-entree2}
+## Quatre entrées
+
+Quatre personnes : (entrée, sortie, fin) = (0 ; 4 ; oui), (2 ; 6 ; oui), (3 ; 10 ; non), (5 ; 8 ; oui).
+
+1. Calculer le temps observé.
+2. Estimer le risque.
+3. Que trouve-t-on si l'on oublie les entrées ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4+4+7+3=18$.
+2. $\frac3{18}=0{,}167$.
+3. $\frac3{28}=0{,}107$ : un tiers de trop peu.
+
+Oublier l'entrée fait toujours paraître la vie plus sûre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plan2}
+## Prévoir une étude
+
+On attend un risque de $0{,}02$ par mois. On suivra tout le monde 24 mois. On veut 100 fins.
+
+1. Quelle est la probabilité de voir finir une personne ?
+2. Combien de personnes faut-il ?
+3. Et avec un suivi de 48 mois ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-e^{-0{,}48}=0{,}38$.
+2. $\frac{100}{0{,}38}=262$.
+3. $1-e^{-0{,}96}=0{,}617$ : 162 personnes.
+
+On achète de la précision avec des personnes, ou avec de la patience.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rapport2}
+## Deux groupes
+
+Groupe A : 30 fins en 1 500 mois. Groupe B : 45 fins en 1 500 mois.
+
+1. Calculer le rapport des risques.
+2. L'erreur type de son logarithme est $\sqrt{\frac1{30}+\frac1{45}}$. Donner la marge à 95 %.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}030}{0{,}020}=1{,}5$.
+2. $0{,}236$ ; $e^{\pm0{,}462}$ : de $0{,}94$ à $2{,}38$.
+3. On ne peut pas exclure un risque égal.
+
+Soixante-quinze fins sont peu pour un rapport de $1{,}5$.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-clients2}
+## Huit mois
+
+Une entreprise dit : « Nos anciens clients sont restés huit mois en moyenne. Un client nous rapporte donc huit mois d'abonnement. »
+
+1. Quelle est l'erreur ?
+2. Dans quel sens va-t-elle ?
+3. Que calculer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle ne regarde que les clients partis.
+2. Elle sous-estime, surtout si l'entreprise est jeune.
+3. Les départs, divisés par le total des mois d'abonnement, clients présents compris.
+
+L'entreprise pourrait refuser une bonne publicité à cause d'un mauvais calcul.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-perdus2}
+## Les perdus de vue
+
+Un programme d'aide suit 500 personnes au chômage. Après un an, 200 ont retrouvé un emploi, 100 ne répondent plus. Le rapport les traite comme « coupées, au hasard ».
+
+1. Quelle raison pourrait rendre cette coupure non innocente ?
+2. Donner deux bornes pour la part de ceux qui n'ont pas trouvé d'emploi en un an.
+3. Que faire de mieux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Ceux qui ont trouvé un emploi n'ont plus besoin de répondre. Ou ceux qui se découragent.
+2. Entre $\frac{200}{500}=40$ % et $\frac{300}{500}=60$ %.
+3. Rechercher un échantillon des 100, par un autre moyen.
+
+Vingt perdus retrouvés valent mieux qu'une hypothèse sur cent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-reines2}
+## Les reines et les étudiants
+
+« L'âge moyen au décès des reines est de 60 ans, celui des étudiants de 21 ans. Les études sont donc dangereuses. »
+
+1. Où est l'erreur ?
+2. De quelle troncature s'agit-il ?
+3. Comment comparer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On ne meurt étudiant que si l'on meurt jeune.
+2. À droite : on ne voit que les décès arrivés pendant les études.
+3. Au même âge : les décès des 20 à 25 ans, divisés par les années vécues, chez les étudiants et chez les autres.
+
+C'est le réflexe de Farr : à chaque âge, son risque.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-info2] | Information | Ce que coûte la coupure |
+| [-@exr-interv2] | Vraisemblance | Des visites espacées |
+| [-@exr-deux2] | Limite | Une étude très courte |
+| [-@exr-droite2] | Conditionner | Des délais de déclaration |
+| [-@exr-depend2] | Contre-exemple | Une coupure coupable |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-info2}
+## Le prix de la coupure
+
+Risque constant $\lambda$, coupure en $c$.
+
+1. Montrer que l'information d'une personne sur $\lambda$ est $\frac{P(T\le c)}{\lambda^2}$.
+2. Quelle part de l'information perd-on si 60 % des durées sont coupées ?
+3. Comparer 1 000 personnes, dont 60 % coupées, à 400 suivies jusqu'au bout.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\ln L=d\ln\lambda-\lambda y$ ; l'opposé de sa dérivée seconde est $\frac d{\lambda^2}$, d'espérance $\frac{P(T\le c)}{\lambda^2}$.
+2. 60 %.
+3. La même précision : 400 fins.
+
+L'information est dans les fins. Mais sans le temps des autres, ces fins mentiraient.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-interv2}
+## Une visite par an
+
+Risque constant. On visite des machines une fois par an. Sur 100 machines neuves, 30 sont en panne à la première visite, et 21 autres à la deuxième.
+
+1. Écrire la contribution de chaque groupe.
+2. On pose $q=e^{-\lambda}$. Montrer que la vraisemblance est $(1-q)^{51}\,q^{119}$.
+3. Estimer $q$, puis $\lambda$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-q$ ; $q-q^2$ ; et $q^2$ pour les 49 dernières.
+2. $(1-q)^{30}\,[q(1-q)]^{21}\,q^{98}$.
+3. $q=\frac{119}{170}=0{,}70$ ; $\lambda=0{,}357$ par an.
+
+170 visites utiles, 51 pannes : encore des fins divisées par des occasions.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deux2}
+## Une étude très courte
+
+On garde les notations de la proposition sur les deux erreurs, et l'on fait tendre $c$ vers 0.
+
+1. Vers quoi tend $\frac{E[T\mid T\le c]}c$ ?
+2. Que devient $\frac{E[\min(T,c)]}c$ ?
+3. Que nous apprennent alors ces deux moyennes sur $\mu$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac12$ : les fins sont presque uniformes entre 0 et $c$.
+2. $1$.
+3. Rien. Elles mesurent la longueur de l'étude.
+
+Seul le **nombre** de fins renseigne : $\lambda\approx\frac Dn\cdot\frac1c$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-droite2}
+## Des déclarations en retard
+
+Un accident est déclaré après un délai $T$. Aujourd'hui, on ne voit que les accidents déjà déclarés. Celui d'il y a $\tau$ jours n'est vu que si $T\le\tau$.
+
+1. Quelle est la contribution d'un délai $t$, pour un accident d'il y a $\tau$ jours ?
+2. Si $P(T\le10)=0{,}8$, et que l'on a vu 160 accidents d'il y a dix jours, combien y en a-t-il eu en tout ?
+3. Que voit-on si l'on oublie cela ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{f(t)}{F(\tau)}$.
+2. $\frac{160}{0{,}8}=200$.
+3. Une fausse baisse dans les jours les plus récents.
+
+Les derniers points d'une courbe d'épidémie, ou d'accidents, baissent presque toujours. Il faut les corriger.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#exr-depend2}
+## Une coupure coupable
+
+La moitié des gens a un risque de 1 par an, l'autre de $0$. Ceux de risque nul s'ennuient, et quittent l'étude dès le premier jour. Les autres restent toujours.
+
+1. Que voit-on dans les données après le premier jour ?
+2. Quelle survie à un an estime-t-on, en croyant la coupure innocente ?
+3. Quelle est la vraie ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Seulement des gens de risque 1.
+2. $e^{-1}=37$ %.
+3. $\frac{1+0{,}37}2=68$ %.
+
+Et le théorème de Tsiatis dit que les données ne montreront jamais la faute.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une durée censurée ne contient aucune information.
+2. Jeter les durées coupées fait paraître les durées plus courtes.
+3. Avec dix fois plus de personnes, l'erreur du point 2 disparaît.
+4. La contribution d'une durée coupée en $y$ est $S(y)$.
+5. Un bon test permet de vérifier que la coupure est innocente.
+6. Dans une entrée tardive, on compte le temps depuis le tout début.
+7. Deux métiers aussi dangereux peuvent avoir des âges moyens au décès très différents.
+8. La censure et la troncature sont la même chose.
+
+**Corrigé.** 1. Faux : elle dit « plus de $y$ ». 2. Vrai. 3. Faux. 4. Vrai. 5. Faux : théorème de Tsiatis. 6. Faux : depuis l'entrée. 7. Vrai. 8. Faux : la personne tronquée n'est jamais vue.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Six durées : 2, 4+, 5, 8+, 9, 12+. Estimer le risque constant et la durée moyenne. Donner les deux mauvaises moyennes. (8 points)
+2. On rencontre des entreprises à l'âge $a$. Écrire la contribution d'une entreprise encore ouverte à l'âge $y$. (5 points)
+3. Démontrer le théorème de la vraisemblance censurée. (7 points)
+
+**Corrigé.** 1. $\frac3{40}=0{,}075$ ; $13{,}3$. En jetant : $5{,}3$ ; en finissant : $6{,}7$. 2. $\frac{S(y)}{S(a)}$. 3. [Théorème @thm-vrais].
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Une durée exponentielle de moyenne $\mu$ est coupée en $c$.
+
+1. Démontrer les deux formules de biais. (5 points)
+2. Calculer les deux moyennes pour $\mu=30$ et $c=30$. On donne $e^{-1}=0{,}368$. (3 points)
+
+**Exercice 2 (6 points).** Une étude suit 300 crédits. On observe 24 défauts, pour un total de 6 000 mois.
+
+1. Estimer le risque, avec sa marge à 95 %. (3 points)
+2. Quelle est la probabilité estimée qu'un crédit n'ait aucun défaut en 36 mois ? Que suppose-t-on ? (3 points)
+
+**Exercice 3 (6 points).** Énoncer le théorème de Tsiatis. Donner un exemple où il oblige à chercher de l'information hors des données.
+
+**Corrigé.**
+
+*Exercice 1.* 1. [Proposition @prp-erreurs]. 2. En jetant : $30-\frac{30\times0{,}368}{0{,}632}=12{,}5$ ; en finissant : $30\times0{,}632=19{,}0$.
+
+*Exercice 2.* 1. $0{,}0040$ par mois ; $e^{1{,}96/\sqrt{24}}=1{,}49$ : de $0{,}0027$ à $0{,}0060$. 2. $e^{-0{,}144}=87$ %. On suppose un risque constant, et une coupure innocente.
+
+*Exercice 3.* [Théorème @thm-tsiatis]. Par exemple, les entreprises qui ne répondent plus : il faut aller voir si elles existent encore.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : qui retourne en prison ? {.unnumbered}
+
+On garde les 1 445 personnes. On compare des groupes : ceux qui ont suivi un programme de travail en prison ; ceux qui ont un problème d'alcool ; de drogue ; ceux qui sont mariés.
+
+Pour chaque groupe, deux mesures : le nombre moyen de mois avant la récidive, **parmi les récidivistes**, et le rapport des risques, calculé avec tout le monde.
+
+1. Pour le programme de travail, que disent les mois ? Que dit le rapport des risques ? Sont-ils d'accord ?
+2. Laquelle des deux mesures faut-il croire ?
+3. Lire les trois autres rapports. Lesquels sont clairement différents de 1 ?
+4. Le mariage protège-t-il de la récidive ? Et l'alcool, en est-il la cause ?
+5. Une autre équipe ne rencontre les gens qu'au douzième mois. Combien en manque-t-il ? Quelle troncature est-ce ?
+6. Comparer les deux estimations du risque pour cette équipe. Laquelle est juste ?
+7. Même juste, elle est plus petite que le risque du chapitre, $0{,}0069$. Pourquoi ?
+
+**Corrigé.**
+
+1. Les mois : $24{,}6$ contre $23{,}2$. Le programme semble **retarder** la récidive. Le rapport : $1{,}05$. Le risque est plutôt un peu plus grand, sans que l'on puisse conclure, car la marge contient 1. Les deux mesures ne vont pas dans le même sens.
+2. Le rapport des risques. Les mois ne regardent que les 552 récidivistes, et oublient ceux qui n'ont pas récidivé, donc l'essentiel.
+3. L'alcool ($1{,}31$) et le mariage ($0{,}70$). Pour la drogue, la marge commence à $1{,}00$ : c'est à la limite.
+4. On ne sait pas. Les gens mariés sont plus âgés, plus entourés, peut-être déjà plus stables. Ces rapports comparent des groupes différents sur beaucoup d'autres points. Le chapitre 5 tiendra compte de plusieurs variables à la fois. Même alors, ce ne sera pas une preuve de cause.
+5. Il en manque 183, qui ont récidivé avant. C'est une troncature à gauche.
+6. $0{,}0047$ si l'on compte depuis la sortie, $0{,}0058$ depuis la rencontre. La seconde est juste : personne ne pouvait être vu en train de récidiver avant le douzième mois.
+7. Parce que le risque baisse avec le temps. Après douze mois, il est vraiment plus faible. Un seul nombre ne suffit pas : il faut toute la courbe. C'est le chapitre 3.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("suivi.R"); d <- read.csv("donnees/recidive.csv")
+for (v in c("travail", "alcool", "drogue", "marie")) {
+  z <- sapply(0:1, function(k) { i <- d[[v]] == k & d$recidive == 1
+    c(taux(d$mois[d[[v]] == k], d$recidive[d[[v]] == k])[c(1, 3)], mean(d$mois[i])) })
+  q <- z[2, 2] / z[2, 1]; m <- exp(1.96 * sqrt(sum(1 / z[1, ])))
+  cat(sprintf("%-8s mois avant : non %.1f, oui %.1f   ", v, z[3, 1], z[3, 2]),
+      sprintf("risques, oui/non : %.2f (%.2f a %.2f)\n", q, q / m, q * m)) }
+e <- d[d$mois > 12, ]
+cat("\non ne rencontre les gens qu'au 12e mois :", nrow(e), "personnes\n")
+cat("risque par mois, depuis la sortie :", round(sum(e$recidive) / sum(e$mois), 5),
+    "  depuis la rencontre :", round(taux(e$mois, e$recidive, 12)["risque"], 5), "\n")
+#> travail  mois avant : non 23.2, oui 24.6   risques, oui/non : 1.05 (0.89 a 1.24)
+#> alcool   mois avant : non 24.5, oui 22.0   risques, oui/non : 1.31 (1.08 a 1.59)
+#> drogue   mois avant : non 24.1, oui 23.3   risques, oui/non : 1.21 (1.00 a 1.46)
+#> marie    mois avant : non 23.1, oui 26.9   risques, oui/non : 0.70 (0.57 a 0.86)
+#>
+#> on ne rencontre les gens qu'au 12e mois : 1262 personnes
+#> risque par mois, depuis la sortie : 0.00468   depuis la rencontre : 0.0058
+```
