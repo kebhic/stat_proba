@@ -1,0 +1,800 @@
+# Efficacité semi-paramétrique {#sec-semi}
+
+Aux États-Unis, certains employeurs proposent un plan d'épargne pour la retraite. Les ménages qui y ont droit possèdent, en moyenne, **18 900 dollars** de plus que les autres. Le plan fait-il épargner ?
+
+Attention : ces ménages gagnent aussi beaucoup plus. Il faut comparer à revenu égal. Mais comment le patrimoine dépend-il du revenu ? Selon une droite ? Alors l'effet du plan tombe à 5 800 dollars. Selon une courbe libre ? Il remonte à près de 8 700.
+
+On cherche **un nombre** : l'effet. Et l'on a besoin d'**une courbe**, que l'on ne connaît pas, et qui ne nous intéresse pas. Se tromper sur la courbe, est-ce se tromper sur le nombre ?
+
+::: {#fig-orthogonal}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.88\linewidth,height=58mm,xmin=0,xmax=.32,ymin=0,ymax=.26,xtick={0,.1,.2,.3},ytick={0,.1,.2},xlabel={erreur sur la courbe},ylabel={erreur sur le nombre}]
+\addplot[orange2,line width=1.3pt,domain=0:.31,samples=60]{x/(1+x)};\addplot[bleu,line width=1.3pt,domain=0:.31,samples=60]{x^2/(1+x^2)};
+\addplot[only marks,mark=*,mark size=2pt,orange2]coordinates{(0,.002)(.024,.028)(.091,.092)(.286,.232)};
+\addplot[only marks,mark=*,mark size=2pt,bleu]coordinates{(0,.001)(.024,.002)(.091,.011)(.286,.085)};
+\node[font=\sffamily\footnotesize,anchor=south east]at(axis cs:.2,.18){une correction};\node[font=\sffamily\footnotesize,anchor=north west]at(axis cs:.2,.032){deux corrections};
+\end{axis}\end{tikzpicture}
+```
+
+L'erreur sur le nombre, quand on se trompe sur la courbe. En bas, la courbe part **à plat** : une petite erreur ne compte presque pas. Points : la simulation de la section [-@sec-produit].
+:::
+
+Tout dépend de la question posée aux données. Bien posée, elle est presque **insensible** aux erreurs sur la courbe. Ce chapitre donne la recette. Il dit aussi combien coûte l'ignorance : la meilleure précision possible, quand une fonction entière est inconnue.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un nombre}\\et une courbe inconnue};
+\node[b](s) at (0,0){\textbf{Le prix}\\ce que coûte l'ignorance};
+\node[b](r) at (5,0){\textbf{Deux restes}\\les erreurs se multiplient};
+\node[b](m) at (5,-2.2){\textbf{Croiser}\\ne pas se corriger seul};
+\node[b](p) at (0,-2.2){\textbf{Deux chances}\\l'effet moyen};
+\node[b](t) at (-5,-2.2){\textbf{Épargner}\\9 275 ménages};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du prix de l'ignorance à la façon de l'éviter.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.reperes titre="un nombre, malgré une courbe"}
+**1956.** Charles Stein pose la question : peut-on estimer un nombre aussi bien, sans connaître la forme de la loi, qu'en la connaissant [@stein1956eff] ?
+
+**1982.** Peter Bickel montre quand et comment c'est possible [@bickel1982].
+
+**1986.** Robert Engle, Clive Granger, John Rice et Andrew Weiss étudient les ventes d'électricité. La température agit par une courbe libre, le reste par des nombres [@engle1986electricite].
+
+**1988.** Peter Robinson démontre que l'on peut estimer ces nombres à la vitesse habituelle [@robinson1988].
+
+**1994.** James Robins, Andrea Rotnitzky et Lue Ping Zhao construisent des estimateurs qui ont deux chances d'avoir raison [@robins1994].
+
+**1998.** Jinyong Hahn calcule la meilleure précision possible pour un effet moyen [@hahn1998].
+
+**2018.** Victor Chernozhukov et ses coauteurs confient les courbes à l'apprentissage automatique, et gardent une marge honnête pour le nombre [@chernozhukov2018].
+:::
+
+```{=latex}
+\begin{portrait}{l'homme qui ne signa pas}{CS}{\textbf{Charles Stein}\\1920--2016\\[3pt]New York, Berkeley, Stanford}\tcblower
+```
+
+Enfant, il aime les nombres. Étudiant à Chicago, il se dira « terriblement paresseux ». Après son diplôme, il reste un an sans emploi, et rate un examen d'actuaire en probabilités. Pendant la guerre, il travaille sur les prévisions du temps, pour l'armée [@mactutorstein].
+
+En 1950, l'université de Californie exige de ses professeurs un serment de loyauté. Stein refuse, et perd son poste à Berkeley avec trente autres. En 1953, il s'installe à Stanford. Il n'acceptera jamais d'argent militaire pour ses recherches.
+
+Il parlait peu et publiait peu. Trois idées, au moins, portent son nom.
+
+**Dans ce chapitre.** Une question de 1956 : combien coûte ce que l'on ignore ?
+
+```{=latex}
+\end{portrait}
+```
+
+## Un nombre et une courbe {#sec-nombrecourbe}
+
+Voici le modèle le plus simple, celui de l'électricité :
+$$y=\theta\,d+g(x)+e,\qquad E[e\mid d,x]=0.$$
+On cherche $\theta$. La fonction $g$ est quelconque : c'est la **nuisance**. On note aussi
+$$m(x)=E[d\mid x],\quad l(x)=E[y\mid x],\quad v=d-m(x).$$
+Le modèle est **semi-paramétrique** : un paramètre, plus une fonction libre.
+
+*À la main.* Deux classes de revenu, de même taille. Dans la classe riche, un ménage sur deux a droit au plan. Dans la classe modeste, un sur dix. Si l'on compare tout le monde, on mélange. Si l'on compare **dans** chaque classe, on ne garde que $v$, la part de $d$ que le revenu n'explique pas. Sa variance est $0{,}5\times0{,}5=0{,}25$ chez les riches, $0{,}1\times0{,}9=0{,}09$ chez les modestes, et $0{,}17$ en moyenne. C'est peu : le revenu a « consommé » une partie de l'information.
+
+## Le prix de l'ignorance {#sec-prix}
+
+Au chapitre 4, un paramètre gênant faisait perdre de l'information. Ici, ce qui gêne est une fonction : une infinité de paramètres. L'idée de Stein est très simple. Si l'on remplace la fonction par une petite famille à **un** paramètre, le problème devient plus **facile**. Le vrai problème est donc au moins aussi difficile que le pire de ces problèmes faciles.
+
+On note $s$ le score de $\theta$. En faisant bouger la fonction inconnue dans une direction, on obtient un score de nuisance, $a$. Tous ces scores forment un espace, $\mathcal T$.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-borne}
+## La borne semi-paramétrique
+
+Soit $\tilde s=s-\Pi s$, où $\Pi s$ est la projection de $s$ sur $\mathcal T$, supposé fermé. On l'appelle le **score efficace**. Tout estimateur régulier dans chacun des petits modèles a une variance limite au moins égale à
+$$\frac1{E[\tilde s^2]}.$$
+:::
+
+::: {.proof}
+Prenons un petit modèle, où la fonction bouge dans la direction $a$. Il a deux paramètres. L'information qui reste pour $\theta$ est (chapitre 4)
+$$E[s^2]-\frac{E[sa]^2}{E[a^2]}.$$
+C'est le carré de la distance de $s$ à la droite portée par $a$. Le théorème de Hájek borne la variance par l'inverse. La borne la plus sévère vient de la direction la plus **proche** de $s$. Cette distance ne descend jamais sous la distance à l'espace entier, $E[\tilde s^2]$, et on l'atteint avec $a=\Pi s$.
+:::
+
+**Quand l'ignorance est gratuite.** Des données symétriques autour de $\theta$, de forme inconnue. Le score de $\theta$ est une fonction **impaire** de $x-\theta$. Changer la forme en restant symétrique donne des scores **pairs**. Le produit d'une fonction paire et d'une impaire a une espérance nulle : $\Pi s=0$. Ne pas connaître la forme ne coûte rien, à la limite. C'était l'exemple de Stein.
+
+**Quand elle coûte.** Dans notre modèle, avec un bruit normal de variance $\sigma^2$ :
+
+- le score de $\theta$ est $\frac{d\,e}{\sigma^2}$ ;
+- si $g$ devient $g+ta$, le score est $\frac{a(x)\,e}{\sigma^2}$ ;
+- la meilleure approximation de $d$ par une fonction de $x$ est $m(x)$ : le score efficace est $\frac{v\,e}{\sigma^2}$.
+
+La borne est donc $\dfrac{\sigma^2}{E[v^2]}$. Avec nos deux classes, et $\sigma=1$ : $\frac1{0{,}17}=5{,}9$. Si $g$ était connue, on aurait $\frac1{E[d^2]}=\frac1{0{,}3}=3{,}3$. Ignorer $g$ oblige à prendre $1{,}8$ fois plus de données.
+
+## Deux restes {#sec-produit}
+
+Le score efficace donne aussi la **méthode**. Il ne contient pas $d$, mais $v=d-m(x)$. On retire donc de $d$ ce que $x$ explique. On fait de même pour $y$. Puis on régresse un reste sur l'autre :
+$$\hat\theta=\frac{\sum(d_i-\hat m_i)(y_i-\hat l_i)}{\sum(d_i-\hat m_i)^2}.$$
+
+Pourquoi est-ce si solide ? On suppose que $\hat m$ et $\hat l$ sont deux fonctions fixes, un peu fausses. On note $\Delta_m=m-\hat m$ et $\Delta_l=l-\hat l$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-double}
+## Les erreurs se multiplient
+
+Avec une infinité de données, l'erreur sur $\theta$ est exactement
+$$\frac{E[\Delta_m\Delta_l]-\theta\,E[\Delta_m^2]}{E[v^2]+E[\Delta_m^2]}.$$
+:::
+
+::: {.proof}
+$y-l=\theta v+e$. Les deux restes sont donc $v+\Delta_m$ et $\theta v+e+\Delta_l$. Or $v$ et $e$ sont d'espérance nulle à $x$ fixé, et $E[ve]=0$. Le produit a pour espérance $\theta E[v^2]+E[\Delta_m\Delta_l]$, et le carré du premier $E[v^2]+E[\Delta_m^2]$. On fait le rapport, et l'on retire $\theta$.
+:::
+
+Il n'y a que des **produits** d'erreurs. Une erreur de 10 % et une autre de 10 % donnent 1 %. On dit que la question est **orthogonale** à la nuisance : sa dérivée, par rapport à la courbe, est nulle.
+
+*À la main.* Soit $s(x)$ une partie commune, de variance 1. On prend $d=s+v$ et $y=d+s+e$, donc $\theta=1$, $m=s$ et $l=2s$. Un outil trop prudent réduit tout d'une part $r$ : $\Delta_m=rs$ et $\Delta_l=2rs$.
+
+- *Deux restes.* $\frac{2r^2-r^2}{1+r^2}$. Avec $r=0{,}1$ : $0{,}010$.
+- *Une seule correction.* On corrige $y$, mais on garde $d$ tel quel. L'erreur devient $\frac r{1+r}$ : $0{,}091$, neuf fois plus.
+
+Vérifions, avec une courbe faite de 40 morceaux et une régression pénalisée, qui réduit exprès.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1988); n, p, R = 400, 40, 2000
+forces = (0, 10, 40, 160); T = {f: [] for f in forces}; c = np.full(p, p**-.5)
+for _ in range(R):
+    X = rng.standard_normal((n, p)); s = X @ c  # la partie inconnue
+    d = s + rng.standard_normal(n)
+    y = d + s + rng.standard_normal(n)                   # vrai effet : 1
+    for f in forces:                                     # f : force de la penalite
+        H = X @ np.linalg.solve(X.T @ X + f * np.eye(p), X.T)
+        une = d @ (y - H @ y) / (d @ (d - H @ d))        # une seule correction
+        a = 1 - np.diag(H)                       # chaque ligne predite sans elle
+        ry, rd = (y - H @ y) / a, (d - H @ d) / a
+        t = rd @ ry / (rd @ rd); e = np.sqrt(rd**2 @ (ry - t * rd)**2) / (rd @ rd)
+        T[f].append((une, t, abs(t - 1) < 1.96 * e))
+print("penalite  une correction : biais (e.t.)  deux restes : biais (e.t.)  marge")
+for f in forces:
+    a, b, m = np.array(T[f]).T
+    print(f"{f:6d} {a.mean() - 1:21.3f} ({a.std():.3f})"
+          f"{b.mean() - 1:20.3f} ({b.std():.3f}) {100 * m.mean():5.0f} %")
+#> penalite  une correction : biais (e.t.)  deux restes : biais (e.t.)  marge
+#>      0                 0.002 (0.053)               0.001 (0.054)    93 %
+#>     10                 0.028 (0.052)               0.002 (0.053)    93 %
+#>     40                 0.092 (0.049)               0.011 (0.053)    92 %
+#>    160                 0.232 (0.044)               0.085 (0.049)    60 %
+```
+
+**Sans pénalité**, les deux méthodes se valent : c'est la régression ordinaire. **Avec une pénalité de 40**, une seule correction se trompe de $0{,}092$, soit deux erreurs types. Les deux restes, de $0{,}011$ seulement. La formule disait $0{,}083$ et $0{,}008$, car la part réduite est $r=\frac{40}{440}=0{,}09$. **Avec 160**, même les deux restes échouent : la marge à 95 % ne contient la vérité que 60 fois sur 100. Un produit de deux **grandes** erreurs n'est pas petit. La méthode est solide, pas magique.
+
+## Croiser {#sec-croiser}
+
+Il reste un piège. Un outil très souple peut **apprendre par cœur**. Confiez $d$ à la méthode du plus proche voisin, sur ses propres données : chacun est son propre voisin, et tous les restes sont nuls. On ne peut plus rien estimer.
+
+Le remède est simple. On coupe les données en morceaux. Pour prédire un morceau, on apprend sur les **autres**. Chaque ligne est prédite par un modèle qui ne l'a jamais vue. On appelle cela le **croisement**.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-dml}
+## Une marge honnête, malgré la courbe
+
+Dans le modèle $y=\theta d+g(x)+e$, avec $v$ bornée, $E[v^2]>0$ et $e$ de variance bornée à $(d,x)$ fixés, on suppose les prédictions croisées, et
+$$\|\Delta_m\|\to0,\quad\|\Delta_l\|\to0,\quad\sqrt n\,\|\Delta_m\|\big(\|\Delta_l\|+\|\Delta_m\|\big)\to0.$$
+Alors
+$$\sqrt n(\hat\theta-\theta)\Rightarrow\mathcal N\Big(0,\frac{E[v^2e^2]}{E[v^2]^2}\Big).$$
+Si le bruit a une variance constante $\sigma^2$, c'est $\frac{\sigma^2}{E[v^2]}$ : la borne est atteinte dans le modèle normal.
+:::
+
+::: {.proof}
+On traite un morceau, en gardant fixes les données des autres : $\hat m$ et $\hat l$ sont alors des fonctions fixes. On pose $\Delta_g=\Delta_l-\theta\Delta_m$. Le numérateur de $\sqrt n(\hat\theta-\theta)$ est $\sqrt n$ fois la moyenne de
+$$(v+\Delta_m)(e+\Delta_g)=ve+\Delta_me+v\Delta_g+\Delta_m\Delta_g.$$
+Le premier terme donne la loi normale. Le deuxième et le troisième sont d'espérance **nulle**, car $E[e\mid d,x]=0$ et $E[v\mid x]=0$. Leur variance est au plus une constante fois $\|\Delta_m\|^2+\|\Delta_g\|^2$, qui tend vers 0. Le dernier est au plus de l'ordre de $\sqrt n\|\Delta_m\|\|\Delta_g\|$, qui tend vers 0. Le dénominateur tend vers $E[v^2]$. On additionne les morceaux.
+:::
+
+**Lire la condition.** Il suffit que chaque erreur soit plus petite que $n^{-1/4}$. Avec 10 000 données, cela veut dire : sous 10 %. C'est bien moins exigeant que le 1 % que l'on demande au nombre. C'est ce qui permet d'utiliser des outils d'apprentissage, qui convergent lentement.
+
+**Sans croisement**, le deuxième terme pose problème : $\Delta_m$ dépendrait de $e$ ou de $v$. Il faudrait alors les outils du chapitre 5, qui demandent une famille de courbes pas trop riche.
+
+L'outil `double.R` contient deux façons d'apprendre, « droites » et « courbes », le croisement, et deux estimateurs. Le second est expliqué à la section [-@sec-moyen].
+
+```r
+# Deux restes, deux chances et un croisement (volume Theorie asymptotique)
+# outil(X, c) apprend c et rend une fonction qui predit
+lineaire <- function(X, c) { b <- lm.fit(cbind(1, X), c)$coefficients
+  function(Z) drop(cbind(1, Z) %*% b) }
+# souple : droites, produits deux a deux, et un coude a chaque quartile
+souple <- function(X, c) {
+  q <- apply(X, 2, quantile, c(.25, .5, .75))
+  u <- which(q[1, ] > apply(X, 2, min))
+  base <- function(Z) { B <- model.matrix(~ .^2 - 1, as.data.frame(unname(Z)))
+    for (j in u) B <- cbind(B, sapply(q[, j], function(a) pmax(Z[, j] - a, 0))); B }
+  B <- base(X); m <- colMeans(B); e <- apply(B, 2, sd); e[e == 0] <- 1; mc <- mean(c)
+  S <- scale(B, m, e); w <- solve(crossprod(S) + diag(ncol(S)), crossprod(S, c - mc))
+  function(Z) drop(scale(base(Z), m, e) %*% w) + mc }
+# croiser : chaque ligne est predite par un modele qui ne l'a pas vue
+croiser <- function(outil, X, c, garde = rep(TRUE, length(c)), K = 5) {
+  bloc <- rep_len(1:K, length(c)); p <- numeric(length(c))
+  for (k in 1:K) p[bloc == k] <-
+    outil(X[bloc != k & garde, ], c[bloc != k & garde])(X[bloc == k, ])
+  p }
+reponse <- function(psi)
+  c(effet = mean(psi), erreur_type = sd(psi) / sqrt(length(psi)))
+# deux_restes : y = theta d + courbe inconnue + bruit
+deux_restes <- function(y, d, X, outil) {
+  ry <- y - croiser(outil, X, y); rd <- d - croiser(outil, X, d)
+  t <- sum(rd * ry) / sum(rd^2); reponse(t + rd * (ry - t * rd) / mean(rd^2)) }
+# effet_moyen : d vaut 0 ou 1, l'effet peut changer d'une personne a l'autre
+effet_moyen <- function(y, d, X, outil, bord = .01) {
+  p <- pmin(pmax(croiser(outil, X, d), bord), 1 - bord)
+  m1 <- croiser(outil, X, y, d == 1); m0 <- croiser(outil, X, y, d == 0)
+  reponse(m1 - m0 + d * (y - m1) / p - (1 - d) * (y - m0) / (1 - p)) }
+```
+
+```{=latex}
+\medskip
+```
+
+Voici le salaire des 534 personnes de 1985 [@berndt1991]. Combien rapporte le **syndicat**, à études, expérience et sexe égaux ?
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("double.R"); set.seed(1985); s <- read.csv("donnees/salaires_1985.csv")
+s <- s[sample(nrow(s)), ]; y <- log(s$salaire); d <- as.numeric(s$syndicat == "oui")
+X <- cbind(s$etudes, s$experience, homme = s$sexe == "homme")
+cat("syndiques :", sum(d), "sur", length(d), "\n")
+z <- rbind("difference brute"     = summary(lm(y ~ d))$coef[2, 1:2],
+           "regression, droites"  = summary(lm(y ~ d + X))$coef[2, 1:2],
+           "deux restes, droites" = deux_restes(y, d, X, lineaire),
+           "deux restes, courbes" = deux_restes(y, d, X, souple))
+print(round(z, 3))
+#> syndiques : 96 sur 534
+#>                      Estimate Std. Error
+#> difference brute        0.286      0.058
+#> regression, droites     0.210      0.051
+#> deux restes, droites    0.208      0.048
+#> deux restes, courbes    0.187      0.047
+```
+
+La différence brute est de $0{,}29$ en log, soit 33 %. À caractéristiques égales, elle tombe à $0{,}21$ avec des droites, et à $0{,}19$ avec des courbes : environ 20 %. L'expérience n'agit pas en ligne droite, et la droite mettait un peu de cette courbure sur le compte du syndicat. L'écart est petit devant l'erreur type, $0{,}05$. La marge est de $0{,}09$ à $0{,}28$.
+
+Un autre découpage donne un nombre un peu différent : entre $0{,}18$ et $0{,}20$ sur six essais. Et rien ne dit que c'est une **cause** : les syndicats sont peut-être plus forts dans les métiers qui payaient déjà mieux. Le métier n'est pas dans $x$.
+
+## Deux chances d'avoir raison {#sec-moyen}
+
+Le modèle précédent suppose le même effet $\theta$ pour tous. Libérons aussi cela. Un traitement $d$ vaut 0 ou 1. On note $\mu_1(x)$ et $\mu_0(x)$ les réponses moyennes avec et sans traitement, et $p(x)=P(d=1\mid x)$. On cherche l'**effet moyen** $\tau=E[\mu_1(x)-\mu_0(x)]$. C'est une cause si, à $x$ fixé, le traitement est donné comme au hasard.
+
+On calcule pour chaque personne
+$$\psi=\hat\mu_1-\hat\mu_0+\frac{d\,(y-\hat\mu_1)}{\hat p}-\frac{(1-d)(y-\hat\mu_0)}{1-\hat p},$$
+et l'on prend la moyenne. On prédit, puis on **corrige** avec les erreurs observées, pondérées.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-dr}
+## Doublement robuste
+
+Si $\hat p$, $\hat\mu_1$ et $\hat\mu_0$ sont des fonctions fixes, l'erreur moyenne sur la partie traitée est
+$$E\Big[\Big(\frac p{\hat p}-1\Big)(\mu_1-\hat\mu_1)\Big].$$
+Elle est nulle si $\hat p=p$, **ou** si $\hat\mu_1=\mu_1$. De même pour l'autre partie.
+:::
+
+::: {.proof}
+À $x$ fixé, $E[d(y-\hat\mu_1)]=p\,(\mu_1-\hat\mu_1)$. Donc
+$$E\Big[\hat\mu_1+\frac{d(y-\hat\mu_1)}{\hat p}-\mu_1\Big]=E\Big[\Big(\frac p{\hat p}-1\Big)(\mu_1-\hat\mu_1)\Big].$$
+:::
+
+Encore un produit de deux erreurs. Et c'est, ici aussi, le score efficace qui a parlé : Hahn a montré que la meilleure variance possible est
+$$E\Big[\frac{\sigma_1^2(x)}{p(x)}+\frac{\sigma_0^2(x)}{1-p(x)}+\big(\mu_1(x)-\mu_0(x)-\tau\big)^2\Big],$$
+et cet estimateur, croisé, l'atteint *(admis)*. Regardez le premier terme : si $p(x)$ est minuscule, il explose. Là où presque personne n'est traité, aucune méthode ne peut savoir.
+
+*À la main.* Une personne traitée : $y=12$, $\hat\mu_1=10$, $\hat\mu_0=7$, $\hat p=0{,}4$. On prédit un effet de 3. Elle fait 2 de mieux que prévu, et elle représente $\frac1{0{,}4}=2{,}5$ personnes : $\psi=3+5=8$.
+
+::: {.attention titre="ce que la méthode ne fait pas"}
+**1.** Elle corrige ce qui est **mesuré** dans $x$. Une cause cachée reste cachée. **2.** Ne mettez pas dans $x$ ce que le traitement a changé. **3.** Regardez toujours les chances $\hat p$. Près de 0 ou de 1, quelques personnes décident de tout. **4.** « Doublement robuste » ne protège pas si les **deux** modèles sont mauvais. **5.** Le découpage est tiré au sort : recommencez-le plusieurs fois, et donnez la médiane. **6.** Un outil qui prédit bien $y$ ne suffit pas : il faut aussi prédire $d$. **7.** La borne est une limite. Avec peu de données, un modèle simple peut gagner.
+:::
+
+::: {.application titre="confier la courbe, garder le nombre"}
+**En intelligence artificielle.** Un réseau de neurones prédit bien, mais ne donne pas de marge. Ici, on lui confie la partie ennuyeuse, la courbe, et l'on garde une marge honnête pour le nombre qui compte. L'idée sert aussi à évaluer une nouvelle règle de recommandation avec les données de l'ancienne.
+
+**En économétrie.** C'est le « double machine learning ». On l'utilise quand il y a beaucoup de contrôles possibles. Il répond au problème du chapitre 4 : le tri des variables devient presque inoffensif, si l'on corrige des **deux** côtés.
+
+**En Algérie.** La consommation d'électricité dépend du prix, du revenu et de la température. La chaleur agit par une courbe : presque rien à 20 degrés, énormément à 45. On laisse cette courbe libre, et l'on garde un seul nombre pour le revenu. C'est exactement l'étude de 1986, avec un climat plus chaud. Ce serait un beau sujet de mémoire.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| Situation | Méthode | Il faut savoir prédire |
+|:--|:--|:--|
+| forme de la loi inconnue, mais symétrique | rien à payer, à la limite | |
+| $y=\theta d+g(x)+e$ | deux restes | $y$ et $d$, par $x$ |
+| effet différent selon les gens | effet moyen, doublement robuste | $y$ dans chaque groupe, et $d$ |
+| outil très souple | croiser | sur les autres morceaux |
+| chances proches de 0 ou 1 | changer de population | |
+| cause cachée | un autre plan d'étude | |
+
+: {tbl-colwidths="[36,34,30]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="un nombre, malgré une courbe"}
+**1.** La nuisance est une fonction inconnue, qui ne nous intéresse pas. **2.** Son prix est la part du score que la nuisance peut imiter. **3.** Parfois, ce prix est nul. **4.** On retire de $y$ **et** de $d$ ce que $x$ explique. **5.** Les deux erreurs se multiplient : il suffit de 10 % sur chaque courbe pour 1 % sur le nombre. **6.** On ne prédit jamais une donnée avec un modèle qui l'a vue. **7.** Rien ne remplace une cause bien identifiée.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-borne6}
+## Le prix
+
+Trois classes de même taille. La part de traités est $0{,}2$, $0{,}5$ et $0{,}8$. Le bruit a une variance de 4.
+
+1. Calculer $E[v^2]$ et la borne.
+2. Combien de données faut-il pour une erreur type de $0{,}2$ ?
+3. Quelle serait la borne si $g$ était connue ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}16+0{,}25+0{,}16}3=0{,}19$ ; $\frac4{0{,}19}=21{,}1$.
+2. $\frac{21{,}1}{0{,}04}=526$.
+3. $\frac4{0{,}5}=8$, car $E[d^2]=E[d]=0{,}5$.
+
+Ici, ignorer la courbe multiplie le coût par $2{,}6$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-produit6}
+## Deux petites erreurs
+
+$\theta=1$ et $E[v^2]=0{,}25$. On suppose $\Delta_m=0{,}1$ et $\Delta_l=0{,}2$ pour tous.
+
+1. Calculer l'erreur sur $\theta$.
+2. Et si $\Delta_m=0$ ?
+3. Et si $\Delta_l=0$, avec $\Delta_m=0{,}1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}02-0{,}01}{0{,}25+0{,}01}=0{,}038$.
+2. Zéro.
+3. $\frac{-0{,}01}{0{,}26}=-0{,}038$.
+
+Prédire parfaitement $d$ suffit. Prédire parfaitement $y$ ne suffit pas tout à fait.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vitesse6}
+## Assez vite ?
+
+$n=10\,000$. Un outil a une erreur de $n^{-0{,}3}$ sur chaque courbe, un autre de $n^{-0{,}2}$.
+
+1. Calculer les deux erreurs.
+2. Calculer leur carré, et le comparer à $\frac1{\sqrt n}$.
+3. Lequel peut-on utiliser ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}063$ et $0{,}158$.
+2. $0{,}004$ et $0{,}025$, contre $0{,}01$.
+3. Le premier. L'exposant doit dépasser $\frac14$.
+
+Plus il y a de variables, plus les outils sont lents. La condition finit par être fausse.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-psi6}
+## Une personne non traitée
+
+$y=6$, $d=0$, $\hat\mu_1=10$, $\hat\mu_0=7$, $\hat p=0{,}4$.
+
+1. Calculer $\psi$.
+2. La même personne, avec $\hat p=0{,}98$ ?
+3. Que remarque-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $3-\frac{6-7}{0{,}6}=4{,}67$.
+2. $3+\frac1{0{,}02}=53$.
+3. Une seule personne pèse 50 fois plus qu'une autre.
+
+Voilà comment une moyenne se fait détruire par trente ménages sur neuf mille.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-robuste6}
+## Deux chances
+
+La vraie chance est $0{,}5$ pour tous, et l'on utilise $\hat p=0{,}4$. La prédiction $\hat\mu_1$ est trop basse de 2.
+
+1. Calculer l'erreur sur la partie traitée.
+2. Et avec $\hat p=0{,}5$ ?
+3. Et sans aucune correction, avec $\hat\mu_1$ seul ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\big(\frac{0{,}5}{0{,}4}-1\big)\times2=0{,}5$.
+2. Zéro.
+3. $-2$.
+
+Même fausse, la correction a divisé l'erreur par quatre.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lasso6}
+## Un seul tri
+
+Un chercheur dispose de 200 contrôles. Il garde ceux qui prédisent bien $y$, puis fait une régression ordinaire avec $d$.
+
+1. Quel contrôle risque-t-il d'oublier ?
+2. Est-ce grave ?
+3. Quel est le remède ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un contrôle qui prédit très bien $d$, et un peu $y$.
+2. Oui : c'est le cas $h=2$ du chapitre 4.
+3. Garder aussi les contrôles qui prédisent $d$, ou travailler avec deux restes.
+
+Corriger d'un seul côté laisse une erreur simple. Des deux côtés, il reste un produit.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cause6}
+## « Notre réseau est excellent »
+
+Une entreprise écrit : « Notre réseau de neurones prédit les ventes à 2 % près. L'effet de la publicité estimé est donc causal. »
+
+1. La phrase est-elle juste ?
+2. Que faudrait-il de plus ?
+3. Donner un exemple de cause cachée.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : prédire n'est pas expliquer.
+2. Que la publicité, à $x$ fixé, soit décidée comme au hasard.
+3. L'entreprise fait plus de publicité quand elle **sait** qu'un bon mois arrive.
+
+Aucune machine ne remplace la question : « pourquoi celui-ci a-t-il été traité ? »
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-decoupe6}
+## Deux découpages
+
+Deux collègues utilisent le même code et les mêmes données. L'un trouve $0{,}187$, l'autre $0{,}178$. Le code tire au sort le découpage en cinq morceaux.
+
+1. Y a-t-il une erreur ?
+2. Est-ce inquiétant, si l'erreur type est $0{,}047$ ?
+3. Que publier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : le découpage est différent.
+2. Non : l'écart est cinq fois plus petit que l'erreur type.
+3. La médiane de plusieurs découpages, et la règle suivie.
+
+Si l'écart était grand, il faudrait se méfier de l'outil ou de la taille de l'échantillon.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-regress6] | Projection | Un vieux théorème sur la régression |
+| [-@exr-derive6] | Dérivée | Vérifier qu'une question est orthogonale |
+| [-@exr-connu6] | Projection | Connaître $p$ n'aide pas |
+| [-@exr-moy6] | Projection | La moyenne, sans aucun modèle |
+| [-@exr-poids6] | Moyenne pondérée | Ce que mesure $\theta$ si l'effet varie |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regress6}
+## Un vieux théorème
+
+On régresse $y$ sur $d$ et sur des variables $X$, par les moindres carrés ordinaires. Soit $M$ la matrice qui retire la partie expliquée par $X$.
+
+1. Rappeler ce que valent $M^2$ et $M'$.
+2. Montrer que le coefficient de $d$ est $\frac{d'My}{d'Md}$.
+3. En déduire que, sans pénalité, « une correction » et « deux restes » sont identiques.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $M^2=M$ et $M'=M$.
+2. C'est le théorème de Frisch, Waugh et Lovell : on régresse $My$ sur $Md$.
+3. $d'My=(Md)'(My)$ et $d'Md=(Md)'(Md)$.
+
+C'est la première ligne du tableau. Dès que l'on pénalise, $M^2\ne M$, et les deux méthodes se séparent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-derive6}
+## Est-elle orthogonale ?
+
+On pose la question $E[(d-m)(y-l-\theta(d-m))]=0$.
+
+1. Remplacer $l$ par $l+ta(x)$. Quelle est la dérivée en $t=0$ ?
+2. Remplacer $m$ par $m+ta(x)$. Même question.
+3. Et pour la question $E[d\,(y-\theta d-g)]=0$, si $g$ devient $g+ta$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-E[v\,a(x)]=0$, car $E[v\mid x]=0$.
+2. $-E[a(x)\,e]+\theta E[v\,a(x)]=0$.
+3. $-E[d\,a(x)]=-E[m\,a]$, qui n'est pas nul en général.
+
+La même équation, écrite autrement, passe d'une erreur simple à un produit d'erreurs.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-connu6}
+## Connaître les chances
+
+Dans une expérience, on connaît $p(x)$. Le score de nuisance de $p$ est de la forme $a(x)(d-p)$.
+
+1. Montrer que $E\big[\frac{d(y-\mu_1)}p\,a(x)(d-p)\big]=0$.
+2. Montrer que $E[(\mu_1-\mu_0-\tau)\,a(x)(d-p)]=0$.
+3. En déduire que connaître $p$ ne change pas la borne.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. À $(d,x)$ fixés, $E[y-\mu_1\mid d=1,x]=0$.
+2. À $x$ fixé, $E[d-p\mid x]=0$.
+3. L'influence efficace est déjà perpendiculaire à cette nuisance : ne pas connaître $p$ ne coûte rien.
+
+Résultat surprenant de Hahn. Connaître $p$ rend l'estimation plus sûre, pas plus précise à la limite.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moy6}
+## Sans aucun modèle
+
+On veut $\theta=E[X]$, sans rien supposer d'autre qu'une variance finie. Bouger la loi dans une direction $a$, avec $E[a]=0$, change $\theta$ de $E[Xa]$.
+
+1. Quelle est l'information sur $\theta$ dans cette direction ?
+2. Pour quelle direction est-elle la plus petite ?
+3. Quelle est la borne ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{E[a^2]}{E[Xa]^2}$ : le score du nombre $\theta$ est $\frac a{E[Xa]}$.
+2. $E[Xa]=E[(X-\theta)a]$, donc par l'inégalité de Cauchy et Schwarz : $a=X-\theta$.
+3. $\text{Var}(X)$.
+
+La simple moyenne l'atteint. Sans modèle, on ne peut pas faire mieux qu'elle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids6}
+## Si l'effet varie
+
+L'effet est $\tau(x)$, différent selon $x$, mais on utilise les deux restes.
+
+1. Montrer que la limite de $\hat\theta$ est $\frac{E[v^2\,\tau(x)]}{E[v^2]}$.
+2. Que vaut $E[v^2\mid x]$ si $d$ vaut 0 ou 1 ?
+3. Qui compte le plus ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $y-l=\tau(x)v+e$. On multiplie par $v$, et l'on prend l'espérance.
+2. $p(x)(1-p(x))$.
+3. Les gens dont la chance d'être traité est proche d'un sur deux.
+
+Voilà pourquoi les deux méthodes peuvent donner deux nombres. Elles moyennent deux populations.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un modèle semi-paramétrique contient une fonction inconnue.
+2. Ignorer une fonction coûte toujours de l'information.
+3. Le score efficace est la part du score que la nuisance ne peut pas imiter.
+4. Avec deux restes, une erreur de 10 % sur chaque courbe donne 20 % sur le nombre.
+5. Croiser, c'est prédire chaque donnée avec un modèle qui ne l'a pas vue.
+6. Doublement robuste veut dire : juste, même si les deux modèles sont faux.
+7. Ces méthodes éliminent les causes cachées.
+8. Une chance de traitement proche de 0 rend l'effet moyen très imprécis.
+
+**Corrigé.** 1. Vrai. 2. Faux : c'est gratuit pour le centre d'une loi symétrique. 3. Vrai. 4. Faux : de l'ordre de 1 %. 5. Vrai. 6. Faux : il en faut un de juste. 7. Faux. 8. Vrai.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Deux classes de même taille, avec des parts de traités de $0{,}3$ et $0{,}7$, et $\sigma^2=1$. Calculer la borne pour $\theta$. (6 points)
+2. $\theta=2$, $E[v^2]=1$, $\Delta_m=0{,}2$ et $\Delta_l=0{,}3$ pour tous. Calculer l'erreur. (7 points)
+3. Une personne traitée : $y=20$, $\hat\mu_1=16$, $\hat\mu_0=15$, $\hat p=0{,}8$. Calculer $\psi$. (7 points)
+
+**Corrigé.** 1. $\frac1{0{,}21}=4{,}76$. 2. $\frac{0{,}06-0{,}08}{1{,}04}=-0{,}019$. 3. $1+\frac4{0{,}8}=6$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer la proposition « les erreurs se multiplient ». Dire ce qu'elle devient quand $\hat m=m$.
+
+**Exercice 2 (6 points).** On teste une aide. Trois classes, de même taille. Chances d'aide : $0{,}5$ ; $0{,}5$ ; $0{,}02$. La variance de la réponse est 1 partout, et l'effet est le même pour tous.
+
+1. Calculer la borne pour l'effet moyen. (3 points)
+2. Que devient-elle si l'on retire la troisième classe ? Que perd-on ? (3 points)
+
+**Exercice 3 (6 points).** Le modèle à score symétrique.
+
+1. Montrer que ne pas connaître la forme de la loi ne coûte rien. (4 points)
+2. Pourquoi l'argument échoue-t-il si la loi n'est pas symétrique ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Proposition @prp-double]. Si $\hat m=m$, l'erreur est nulle, quel que soit $\hat l$.
+
+*Exercice 2.* 1. $\frac1p+\frac1{1-p}$ vaut 4, 4 et $51{,}0$ : la moyenne est $19{,}7$. 2. 4. On ne parle plus que des deux premières classes : la question a changé, et il faut le dire.
+
+*Exercice 3.* 1. Voir la section [-@sec-prix]. 2. Les scores de nuisance ne sont plus tous pairs. Le « centre » lui-même n'est plus bien défini.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le plan fait-il épargner ? {.unnumbered}
+
+Une enquête américaine décrit 9 275 ménages [@abadie2003]. Certains ont **droit** à un plan d'épargne retraite, parce que leur employeur le propose. On mesure leur patrimoine financier net, en milliers de dollars. On connaît le revenu, l'âge, la taille du ménage, le mariage et le sexe.
+
+Des économistes ont proposé un argument : l'employeur décide, pas le ménage. À revenu égal, le droit au plan serait donc presque un hasard [@poterba1995].
+
+1. Lire la différence brute, et les deux revenus moyens. Que penser de cette différence ?
+2. Lire les trois nombres suivants : régression, deux restes par droites, par courbes. Que change la courbe ?
+3. L'effet moyen avec des droites vaut $-9{,}6$, avec une erreur type de $13{,}8$. Que s'est-il passé ? Regarder la plus grande chance estimée.
+4. Comparer « deux restes, courbes » et « effet moyen, courbes ». Pourquoi ne sont-ils pas égaux ?
+5. Donner une marge à 95 % pour le dernier nombre.
+6. Discuter l'argument des économistes.
+7. Peut-on dire : « les gens qui **utilisent** le plan épargnent 7 700 dollars de plus » ?
+
+**Corrigé.**
+
+1. $18{,}9$ milliers de dollars. Mais les ménages qui ont droit au plan gagnent 47 000 dollars, contre 34 000. La différence mélange le plan et le revenu.
+2. Avec des droites : $5{,}8$, par les deux méthodes. Avec des courbes : $8{,}7$. Le patrimoine monte de plus en plus vite avec le revenu, et la part d'ayants droit de moins en moins vite. Une droite ne peut suivre ni l'un ni l'autre.
+3. La droite prédit des « chances » jusqu'à $1{,}29$. On les coupe à $0{,}99$ : un ménage sans plan pèse alors cent fois plus qu'un autre. Quelques ménages très riches décident de tout. Les courbes ne dépassent pas $0{,}84$, et tout rentre dans l'ordre.
+4. Ils ne pèsent pas les ménages de la même façon ([exercice @exr-poids6]). Si l'effet change avec le revenu, les deux moyennes diffèrent. L'écart, $1{,}0$, reste plus petit que l'erreur type.
+5. $7{,}7\pm2{,}6$ : de 5 000 à 10 300 dollars.
+6. Il est sérieux, mais pas parfait. Un ménage qui aime épargner peut **choisir** un employeur qui propose un plan. L'effet serait alors trop grand. Aucun calcul ne peut le dire.
+7. Non. On a mesuré l'effet du **droit** au plan. Parmi ceux qui y ont droit, certains ne l'utilisent pas. L'effet de l'utilisation demande un instrument : c'est l'objet de l'article cité.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+source("double.R"); set.seed(2018); r <- read.csv("donnees/retraite.csv")
+r <- r[sample(nrow(r)), ]; X <- as.matrix(r[, 3:7])
+y <- r$patrimoine; d <- r$eligible
+cat("menages :", nrow(r), "  eligibles :", sum(d), "\n")
+cat("patrimoine moyen :", round(tapply(y, d, mean), 1),
+    "  revenu moyen :", round(tapply(X[, 1], d, mean), 1), "\n")
+z <- rbind("difference brute"         = summary(lm(y ~ d))$coef[2, 1:2],
+           "regression ordinaire"     = summary(lm(y ~ d + X))$coef[2, 1:2],
+           "deux restes, droites"     = deux_restes(y, d, X, lineaire),
+           "deux restes, courbes"     = deux_restes(y, d, X, souple),
+           "effet moyen, droites"     = effet_moyen(y, d, X, lineaire),
+           "effet moyen, courbes"     = effet_moyen(y, d, X, souple))
+print(round(z, 2))
+for (o in c(lineaire, souple)) cat("plus grande chance estimee :",
+                                   round(max(croiser(o, X, d)), 2), "\n")
+#> menages : 9275   eligibles : 3637
+#> patrimoine moyen : 11.7 30.5   revenu moyen : 34.1 47.3
+#>                      Estimate Std. Error
+#> difference brute        18.86       1.35
+#> regression ordinaire     5.77       1.28
+#> deux restes, droites     5.79       1.54
+#> deux restes, courbes     8.65       1.36
+#> effet moyen, droites    -9.60      13.80
+#> effet moyen, courbes     7.67       1.35
+#> plus grande chance estimee : 1.29
+#> plus grande chance estimee : 0.84
+```
