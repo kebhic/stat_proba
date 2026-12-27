@@ -1,0 +1,817 @@
+# Estimateur de Kaplan-Meier {#sec-km}
+
+Des enfants sont malades d'une leucémie. Un premier traitement fait reculer la maladie. Elle reviendra : quand ? En 1963, une équipe essaie un nouveau médicament, le 6-MP. Le hasard choisit : 21 patients le reçoivent, 21 reçoivent un placebo. On compte les semaines avant la rechute [@freireich1963].
+
+Voici les traités. Le signe + veut dire : « toujours pas de rechute, à la dernière nouvelle ».
+
+$$6,\ 6,\ 6,\ 6+,\ 7,\ 9+,\ 10,\ 10+,\ 11+,\ 13,\ 16,\ 17+,\ 19+,\ 20+,\ 22,\ 23,\ 25+,\ 32+,\ 32+,\ 34+,\ 35+$$
+
+Quelle part est encore bien après 20 semaines ? On ne peut pas simplement compter. Celui qui est coupé à 9 semaines, où le met-on ? Avec ceux qui ont tenu, ou avec les autres ?
+
+La réponse tient en une phrase : **il compte tant qu'il est là, puis il se retire**.
+
+::: {#fig-km}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.9\linewidth,height=62mm,xmin=0,xmax=36,ymin=0,ymax=1.04,xtick={0,10,20,30},ytick={0,.5,1},xlabel={semaines},ylabel={part sans rechute}]
+\addplot[bleu,line width=1.4pt,const plot]coordinates{(0,1)(6,.857)(7,.807)(10,.753)(13,.690)(16,.627)(22,.538)(23,.448)(35,.448)};
+\addplot[only marks,mark=|,mark size=3.2pt,bleu,line width=.9pt]coordinates{(6,.857)(9,.807)(10,.753)(11,.753)(17,.627)(19,.627)(20,.627)(25,.448)(32,.448)(34,.448)(35,.448)};
+\addplot[orange2,line width=1.4pt,const plot]coordinates{(0,1)(1,.905)(2,.810)(3,.762)(4,.667)(5,.571)(8,.381)(11,.286)(12,.190)(15,.143)(17,.095)(22,.048)(23,0)};
+\addplot[gray,line width=.5pt,dashed]coordinates{(0,.5)(36,.5)};
+\node[font=\sffamily\footnotesize,anchor=south west]at(axis cs:24,.52){traités};\node[font=\sffamily\footnotesize,anchor=south west]at(axis cs:12.5,.19){témoins};
+\end{axis}\end{tikzpicture}
+```
+
+Les deux courbes de survie. Chaque marche est une rechute. Les petits traits sont les patients coupés. La courbe des traités s'arrête en l'air : on ne sait pas la suite.
+:::
+
+C'est le dessin le plus célèbre de la statistique médicale. Il ne suppose **aucune forme**. Ce chapitre le construit, lui donne une marge, et compare les deux courbes.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Marche par marche}\\un produit};
+\node[b](s) at (0,0){\textbf{La marge}\\Greenwood};
+\node[b](r) at (5,0){\textbf{Lire}\\médiane, aire};
+\node[b](m) at (5,-2.2){\textbf{Comparer}\\le log-rank};
+\node[b](p) at (0,-2.2){\textbf{Quand il échoue}\\des courbes croisées};
+\node[b](t) at (-5,-2.2){\textbf{Récidiver}\\quatre comparaisons};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une courbe en escalier à la comparaison de deux groupes.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.reperes titre="une courbe, puis deux"}
+**1958.** Edward Kaplan et Paul Meier publient l'estimateur qui porte leurs noms [@kaplanmeier1958]. C'est l'un des articles les plus cités de toute la science.
+
+**1963.** L'essai du 6-MP paraît [@freireich1963]. L'essai a été arrêté tôt, parce que la différence était claire.
+
+**1965.** Edmund Gehan, membre de cette équipe, adapte un test de rangs aux durées coupées [@gehan1965].
+
+**1966.** Nathan Mantel propose de comparer les deux groupes à **chaque** rechute [@mantel1966].
+
+**1972.** Richard et Julian Peto étudient ce test, et lui donnent son nom : *log-rank* [@petopeto1972]. La même année, Wayne Nelson trace le risque cumulé des machines [@nelson1972].
+
+**1978.** Odd Aalen réunit tout dans une seule théorie : on compte des événements au fil du temps [@aalen1978].
+:::
+
+```{=latex}
+\begin{portrait}{l'autre nom}{EK}{\textbf{Edward Kaplan}\\1920--2006\\[3pt]Pennsylvanie, Princeton, Oregon}\tcblower
+```
+
+Il est le premier de son lycée. Il joue du piano, écrit des poèmes, et brille dans les concours de mathématiques. Chez Bell, il étudie les lampes des câbles téléphoniques sous-marins. On ne peut pas aller les changer : combien de temps tiendront-elles ? Beaucoup marchent encore quand on fait le calcul.
+
+De son côté, Paul Meier étudie des malades. Les deux envoient leur article à la même revue. Le rédacteur leur demande d'en faire un seul. Il faudra quatre ans de lettres [@kaplanvie].
+
+Meier devient célèbre. Kaplan, timide, enseigne en Oregon, et ne cite jamais son propre article. En 2004, Meier reçoit un grand prix. Kaplan n'est pas invité.
+
+**Dans ce chapitre.** Leur idée : multiplier de petites survies, marche par marche.
+
+```{=latex}
+\end{portrait}
+```
+
+## Marche par marche {#sec-marche}
+
+On range les dates de fin : $t_1<t_2<\cdots$ À la date $t_j$ :
+
+- $m_j$ est le nombre de fins ;
+- $n_j$ est le nombre de personnes **à risque** : encore là juste avant $t_j$, ni finies, ni coupées.
+
+La probabilité de passer la date $t_j$, quand on y arrive, s'estime par $1-\frac{m_j}{n_j}$. Pour survivre jusqu'à $t$, il faut passer toutes les dates.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-km}
+## Kaplan-Meier
+
+$$\hat S(t)=\prod_{t_j\le t}\Big(1-\frac{m_j}{n_j}\Big).$$
+Le risque cumulé s'estime par une somme, dite de **Nelson et Aalen** : $\ \hat H(t)=\sum_{t_j\le t}\frac{m_j}{n_j}$.
+:::
+
+Une personne coupée est dans $n_j$ tant qu'elle est là. Ensuite, elle n'y est plus. Elle ne fait pas de marche. Par convention, si une fin et une coupure ont la même date, la fin passe d'abord.
+
+*À la main.* Les cinq personnes du chapitre 2 : 3, 5+, 7, 10+, 10+.
+
+- En 3 : cinq à risque, une fin. $\hat S=\frac45=0{,}80$.
+- En 5 : une coupure. Rien ne bouge, mais il ne reste que trois personnes.
+- En 7 : trois à risque, une fin. $\hat S=0{,}80\times\frac23=0{,}53$.
+- Après 7 : plus aucune fin. La courbe reste à $0{,}53$, et s'arrête en 10.
+
+La deuxième marche est plus haute que la première : la personne coupée en 5 a « partagé » son poids entre ceux qui restent.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-emv}
+## Le meilleur choix, sans aucune forme
+
+Parmi toutes les lois, $\hat S$ est celle qui rend les données les plus probables. Sans durée coupée, c'est simplement la part observée des durées plus grandes que $t$.
+:::
+
+::: {.proof}
+La vraisemblance (chapitre 2) est la plus grande si la loi ne met du poids qu'aux dates de fin. Soit $h_j$ le risque en $t_j$. Chaque personne à risque en $t_j$ apporte $h_j$ si elle finit, $1-h_j$ sinon. Le produit de tout est $\prod_jh_j^{m_j}(1-h_j)^{n_j-m_j}$. Chaque facteur est celui d'un tirage à pile ou face : il est maximal en $h_j=\frac{m_j}{n_j}$. Sans coupure, $n_j-m_j=n_{j+1}$ : le produit $\frac{n_2}{n_1}\cdot\frac{n_3}{n_2}\cdots$ se simplifie, et il reste $\frac{n_{j+1}}{n_1}$.
+:::
+
+**Pourquoi est-ce juste ?** Si la coupure est innocente, le risque en $u$ est la part des fins parmi les présents :
+$$H(t)=\int_0^t\frac{dP(Y\le u,\ D=1)}{P(Y\ge u)}.$$
+En haut et en bas, il n'y a que des quantités **observées**.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-coh}
+## Convergence
+
+Si $T$ est continue, si la coupure est indépendante de $T$, et si $P(Y\ge\tau)>0$, alors, presque sûrement,
+$$\sup_{t\le\tau}|\hat H(t)-H(t)|\to0\qquad\text{et}\qquad\sup_{t\le\tau}|\hat S(t)-S(t)|\to0.$$
+:::
+
+::: {.proof}
+$\hat H$ s'obtient en remplaçant, dans la formule, les deux probabilités par des parts observées. Celles-ci convergent partout à la fois (Glivenko et Cantelli, *Théorie asymptotique*, chapitre 5). Le bas reste loin de 0 jusqu'à $\tau$ : la première limite en découle. Ensuite, $-\ln(1-x)-x$ est compris entre 0 et $x^2$ pour $x\le\frac12$. L'écart entre $-\ln\hat S$ et $\hat H$ est donc au plus $\max_j\frac{m_j}{n_j}\times\hat H(\tau)$, qui tend vers 0. Et $S=e^{-H}$.
+:::
+
+Après la dernière observation, $\hat S$ ne dit **rien**. La courbe des traités finit à $0{,}45$. Cela ne veut pas dire que 45 % guérissent.
+
+## La marge {#sec-greenwood}
+
+Chaque marche est une petite proportion estimée. On additionne leurs incertitudes, sur l'échelle du logarithme.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-green}
+## Formule de Greenwood
+
+$$\widehat{\text{Var}}\big(\ln\hat S(t)\big)=\sum_{t_j\le t}\frac{m_j}{n_j(n_j-m_j)}.$$
+:::
+
+::: {.proof}
+À $n_j$ fixé, $\hat p_j=1-\frac{m_j}{n_j}$ est une proportion, de variance $\frac{p_j(1-p_j)}{n_j}$. Par la méthode delta, la variance de $\ln\hat p_j$ est $\frac{1-p_j}{n_jp_j}$, que l'on estime par $\frac{m_j}{n_j(n_j-m_j)}$. Et $\ln\hat S$ est la somme des $\ln\hat p_j$. Une marche, à passé fixé, est en moyenne juste : les erreurs des marches ne sont donc pas corrélées, et les variances s'ajoutent. (Le passage à la limite est *admis* ; Aalen l'a démontré avec les martingales.)
+:::
+
+Une marge $\hat S\pm1{,}96\,\hat S\sqrt{v}$ peut dépasser 1, ou descendre sous 0. On la calcule donc pour $\ln(-\ln\hat S)$, puis on revient. Cela donne $\hat S^{\,e^{\pm1{,}96\sqrt v/\ln\hat S}}$, toujours entre 0 et 1.
+
+*À la main.* En 7, avec les cinq personnes : $v=\frac1{5\times4}+\frac1{3\times2}=0{,}217$. L'erreur type de $\hat S$ est $0{,}53\times\sqrt{0{,}217}=0{,}25$. Avec cinq personnes, on ne sait presque rien.
+
+## Lire la courbe {#sec-lire}
+
+- **La survie à une date** : la hauteur. C'est la lecture la plus sûre.
+- **La médiane** : la première date où la courbe passe à $0{,}5$ ou au-dessous. Si elle n'y descend jamais, la médiane est **inconnue**, et on le dit. Sa marge se lit de la même façon, sur les deux bords de la bande.
+- **L'aire** : on a vu que $E[T]=\int_0^\infty S$. Comme la courbe s'arrête, on calcule l'aire jusqu'à une date $\tau$ choisie. C'est la durée moyenne **limitée** à $\tau$ : « sur les 23 premières semaines, combien passe-t-on sans rechute, en moyenne ? »
+
+La moyenne complète, elle, ne se lit pas : elle dépend de la partie que l'on n'a pas vue.
+
+## Comparer deux groupes {#sec-logrank}
+
+On pourrait comparer les deux courbes à une date. Mais laquelle ? Mantel les compare à **toutes** les dates de fin.
+
+À la date $t_j$, il y a $n_j$ personnes à risque, dont $n_{1j}$ dans le groupe 1. Il y a $m_j$ fins. Si les deux groupes ont le même risque, chaque personne à risque a la même chance d'être l'une d'elles.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-logrank}
+## Le test du log-rank
+
+Sous l'hypothèse d'un même risque, à $n_j$, $n_{1j}$ et $m_j$ fixés, le nombre de fins dans le groupe 1 a pour moyenne et variance
+$$E_j=m_j\frac{n_{1j}}{n_j},\qquad V_j=m_j\,\frac{n_{1j}}{n_j}\Big(1-\frac{n_{1j}}{n_j}\Big)\frac{n_j-m_j}{n_j-1}.$$
+Soit $O$ le nombre total de fins observées dans le groupe 1, $E=\sum E_j$, $V=\sum V_j$. Alors
+$$\frac{(O-E)^2}V\Rightarrow\chi^2_1.$$
+:::
+
+::: {.proof}
+On tire $m_j$ personnes parmi $n_j$, sans remise : c'est la loi hypergéométrique, et ce sont sa moyenne et sa variance. À passé fixé, chaque écart $O_j-E_j$ est d'espérance nulle. Les écarts ne sont donc pas corrélés, et leurs variances s'ajoutent. Le théorème central limite pour de telles sommes est *admis*.
+:::
+
+*À la main.* Groupe A : 1, 3, 6+. Groupe B : 2, 5, 7.
+
+| date | à risque, A et B | $E_j$ pour A | $V_j$ |
+|:--|:--|--:|--:|
+| 1 | 3 et 3 | 0,50 | 0,25 |
+| 2 | 2 et 3 | 0,40 | 0,24 |
+| 3 | 2 et 2 | 0,50 | 0,25 |
+| 5 | 1 et 2 | 0,33 | 0,22 |
+| 7 | 0 et 1 | 0 | 0 |
+
+$O=2$, $E=1{,}73$, $V=0{,}96$ : $\frac{(0{,}27)^2}{0{,}96}=0{,}07$. Aucune différence visible.
+
+Les outils sont dans `survie.R`.
+
+```r
+# Survie sans forme supposee (volume Donnees de duree)
+# y : dernier moment observe ; d : 1 fini, 0 coupe ; a : entree (0 si suivi du debut)
+km <- function(y, d, a = rep(0, length(y))) {
+  t <- sort(unique(y[d == 1])); m <- sapply(t, function(u) sum(y == u & d == 1))
+  n <- sapply(t, function(u) sum(y >= u & a < u))          # a risque juste avant u
+  S <- cumprod(1 - m / n); v <- cumsum(m / (n * (n - m)))  # formule de Greenwood
+  e <- sqrt(v) / log(S)                                    # marge sur ln(-ln S)
+  data.frame(t, n, m, S, H = cumsum(m / n),
+             bas = S^exp(-1.96 * e), haut = S^exp(1.96 * e)) }
+# lire : hauteur de la courbe a une date ; aire : duree moyenne limitee a une date
+lire <- function(k, u) sapply(u, function(x) c(1, k$S)[1 + sum(k$t <= x)])
+aire <- function(k, fin) { b <- c(0, k$t[k$t < fin], fin)
+  sum(diff(b) * c(1, k$S)[1:(length(b) - 1)]) }
+# quantile_km : premiere date ou la courbe, et sa marge, passent sous p
+quantile_km <- function(k, p = .5) sapply(k[c("S", "bas", "haut")], function(s)
+  if (any(s <= p, na.rm = TRUE)) k$t[which(s <= p)[1]] else Inf)
+# logrank : groupes 0 et 1 ; poids(n) vaut 1 par defaut, n pour le test de Gehan
+logrank <- function(y, d, g, poids = function(n) 1) {
+  t <- sort(unique(y[d == 1])); z <- sapply(t, function(u) {
+    n <- mean(y >= u) * length(y); p <- mean(g[y >= u] == 1)
+    m <- sum(y == u & d == 1)
+    v <- if (n > 1) m * p * (1 - p) * (n - m) / (n - 1) else 0
+    c(observe = sum(y == u & d == 1 & g == 1), attendu = m * p,
+      v = v, w = poids(n)) })
+  X <- sum(z[4, ] * (z[1, ] - z[2, ]))^2 / sum(z[4, ]^2 * z[3, ])
+  c(rowSums(z[1:3, ]), khi2 = X, p = pchisq(X, 1, lower.tail = FALSE)) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+source("survie.R"); d <- read.csv("donnees/remission.csv")
+traite <- d$traite == 1; k <- km(d$semaines[traite], d$rechute[traite])
+p <- km(d$semaines[!traite], d$rechute[!traite])
+print(round(k, 3), row.names = FALSE)
+cat("\nmediane, et sa marge : traites", quantile_km(k),
+    "  temoins", quantile_km(p), "\n")
+cat("encore en remission a 20 semaines, en % :", round(100 * lire(k, 20)), "et",
+    round(100 * lire(p, 20)), "\n")
+cat("duree moyenne sur les 23 premieres semaines :", round(aire(k, 23), 1), "et",
+    round(aire(p, 23), 1), "\n\nlog-rank\n")
+print(signif(logrank(d$semaines, d$rechute, d$traite), 3))
+#>   t  n m     S     H   bas  haut
+#>   6 21 3 0.857 0.143 0.620 0.952
+#>   7 17 1 0.807 0.202 0.563 0.923
+#>  10 15 1 0.753 0.268 0.503 0.889
+#>  13 12 1 0.690 0.352 0.432 0.849
+#>  16 11 1 0.627 0.443 0.368 0.805
+#>  22  7 1 0.538 0.585 0.268 0.747
+#>  23  6 1 0.448 0.752 0.188 0.680
+#>
+#> mediane, et sa marge : traites 23 13 Inf   temoins 8 4 11
+#> encore en remission a 20 semaines, en % : 63 et 10
+#> duree moyenne sur les 23 premieres semaines : 17.9 et 8.7
+#>
+#> log-rank
+#>  observe  attendu        v     khi2        p
+#> 9.00e+00 1.93e+01 6.26e+00 1.68e+01 4.17e-05
+```
+
+**À 20 semaines**, 63 % des traités sont sans rechute, contre 10 % des témoins. **La médiane** est de 23 semaines contre 8. Pour les traités, la marge va de 13 semaines à « inconnu » : le bord haut de la bande ne descend jamais à $0{,}5$. **Sur 23 semaines**, un traité en passe $17{,}9$ sans rechute, un témoin $8{,}7$ : neuf semaines de gagnées.
+
+**Le log-rank.** Sans effet, on attendait $19{,}3$ rechutes chez les traités. Il y en a 9. Le $\chi^2$ est de $16{,}8$, et $p=0{,}00004$. Le hasard a formé les groupes : on peut parler de **cause**.
+
+Et si l'on avait jeté les douze patients coupés ? La médiane des traités serait tombée à 10 semaines. On aurait presque raté le médicament.
+
+**Quand le log-rank ne voit rien.** Il additionne des écarts **avec leur signe**. Il est excellent quand un groupe a toujours moins de risque que l'autre. Mais si l'avantage change de camp, les écarts se compensent.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1958); n, R, fin = 100, 2000, 2.0
+def logrank(y, d, g):
+    o = np.argsort(y, kind="stable"); d, g = d[o], g[o]; N = len(y)
+    a = N - np.arange(N); a1 = np.cumsum(g[::-1])[::-1]      # presents, dont groupe 1
+    p = a1 / a; return np.sum(d * (g - p))**2 / np.sum(d * p * (1 - p))
+def survie(y, d, u):                                     # Kaplan-Meier a la date u
+    o = np.argsort(y); a = len(y) - np.arange(len(y))
+    q = np.where((d[o] == 1) & (y[o] <= u), 1 - 1 / a, 1); S = q.prod()
+    v = np.sum(np.where(q < 1, 1 / (a * np.maximum(a - 1, 1)), 0)); return S, S**2 * v
+def morceaux(r1, r2, c):                                 # risque r1 avant c, r2 apres
+    e = rng.exponential(1, n)
+    return np.where(e < r1 * c, e / r1, c + (e - r1 * c) / r2)
+cas = {"memes risques": (1, 1), "risque divise par 1,7 partout": (.6, .6),
+       "double au debut, faible ensuite": (2, .35)}
+print("groupe 0 : risque 1. Rejets a 5 %, en %      log-rank   survie a la date 0,5")
+for nom, (r1, r2) in cas.items():
+    z = np.zeros(2)
+    for _ in range(R):
+        t = np.r_[rng.exponential(1, n), morceaux(r1, r2, .5)]
+        g = np.repeat([0, 1], n)
+        c = rng.uniform(.5, fin, 2 * n); y = np.minimum(t, c); d = (t <= c) * 1
+        (s0, v0), (s1, v1) = (survie(y[g == j], d[g == j], .5) for j in (0, 1))
+        z += logrank(y, d, g) > 3.84, (s1 - s0)**2 / (v0 + v1) > 3.84
+    print(f"{nom:<44}{100 * z[0] / R:8.1f}{100 * z[1] / R:16.1f}")
+#> groupe 0 : risque 1. Rejets a 5 %, en %      log-rank   survie a la date 0,5
+#> memes risques                                    5.0             5.0
+#> risque divise par 1,7 partout                   80.2            52.1
+#> double au debut, faible ensuite                 34.9            93.1
+```
+
+**Sans différence**, les deux tests se trompent 5 fois sur cent, comme annoncé. **Si le risque est réduit partout**, le log-rank gagne largement : 80 % contre 52 %, car il utilise toutes les dates. **Si l'avantage change de camp**, il s'effondre : 35 %, alors que comparer les courbes à la date $0{,}5$ détecte la différence 93 fois sur cent.
+
+Il ne faut pas en conclure que la date $0{,}5$ est meilleure. Nous la connaissions, parce que nous avions fabriqué les données. En pratique, on la choisit **avant**, pour une raison.
+
+::: {.attention titre="bien dessiner, bien lire"}
+**1.** Écrivez sous la courbe le nombre de personnes à risque. À droite, il est souvent minuscule. **2.** Un plateau à la fin ne prouve pas une guérison. **3.** Une chute finale à zéro peut venir d'**une seule** personne. **4.** « Médiane non atteinte » est une réponse honnête. **5.** Regardez les courbes **avant** le test : se croisent-elles ? **6.** Ne choisissez pas la date de comparaison après avoir vu les courbes. **7.** Formez les groupes au **départ**, jamais avec ce qui arrive ensuite.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.application titre="des escaliers partout"}
+**En intelligence artificielle.** On trace la part des clients encore abonnés, promotion après promotion : c'est une courbe de Kaplan-Meier. Les **forêts de survie** coupent les données en cherchant, à chaque nœud, la séparation qui a le plus grand log-rank. Dans chaque feuille, elles gardent une courbe, pas un nombre.
+
+**En économétrie.** La courbe de sortie du chômage se trace avant tout modèle. Une marche brusque, juste à la fin des allocations, se voit à l'œil. Aucune loi lisse ne l'aurait montrée.
+
+**En Algérie.** On suit des entreprises créées des années différentes : la première promotion a dix ans de recul, la dernière un an. Avec Kaplan-Meier, toutes servent. La dernière promotion renseigne la première année, et se retire. On obtient la part des entreprises encore ouvertes à un, trois et cinq ans, par wilaya ou par secteur, avec une marge.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| On cherche | Formule | Attention |
+|:--|:--|:--|
+| la survie | $\prod\big(1-\frac{m_j}{n_j}\big)$ | rien après la dernière date |
+| le risque cumulé | $\sum\frac{m_j}{n_j}$ | une droite si le risque est constant |
+| la marge | $v=\sum\frac{m_j}{n_j(n_j-m_j)}$ | sur l'échelle $\ln(-\ln S)$ |
+| la médiane | première date sous $0{,}5$ | peut être inconnue |
+| une moyenne | aire jusqu'à $\tau$ | choisir $\tau$ d'avance |
+| comparer deux groupes | $\frac{(O-E)^2}V$ | faible si les courbes se croisent |
+| une entrée tardive | $n_j$ : entrés avant $t_j$ | peu de monde au début |
+
+: {tbl-colwidths="[28,36,36]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="il compte tant qu'il est là"}
+**1.** La courbe de survie est un produit de petites survies. **2.** Une personne coupée est à risque, puis se retire. Elle ne fait pas de marche. **3.** Aucune forme n'est supposée. Il faut seulement une coupure innocente. **4.** Greenwood additionne les incertitudes des marches. **5.** On lit la survie à une date, la médiane si elle existe, l'aire jusqu'à une date. **6.** Le log-rank compare les fins observées et attendues, à chaque date. **7.** Si les courbes se croisent, il peut ne rien voir.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-six3}
+## Six durées
+
+Six durées : 2, 4+, 5, 8+, 9, 12+.
+
+1. Calculer $\hat S$ après chaque fin.
+2. Quelle est la médiane ?
+3. Que vaut $\hat S(15)$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac56=0{,}83$ ; $0{,}83\times\frac34=0{,}625$ ; $0{,}625\times\frac12=0{,}31$.
+2. $9$.
+3. On ne sait pas : la dernière observation est à 12.
+
+La marche de 9 est la plus haute, car il ne reste que deux personnes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-aire3}
+## Sous la courbe
+
+On garde les six durées. On veut la durée moyenne limitée à 12.
+
+1. Écrire les hauteurs et les largeurs des paliers.
+2. Calculer l'aire.
+3. Pourquoi ne pas aller jusqu'à 20 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1$ sur 2 ; $0{,}833$ sur 3 ; $0{,}625$ sur 4 ; $0{,}3125$ sur 3.
+2. $2+2{,}5+2{,}5+0{,}94=7{,}94$.
+3. La courbe n'existe pas au-delà de 12.
+
+C'est un vrai nombre de jours, facile à expliquer à tout le monde.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lr3}
+## Un essai
+
+Dans un essai, le groupe traité a 12 fins. On en attendait 18. La variance est $7{,}2$.
+
+1. Calculer le log-rank et conclure.
+2. Le rapport des risques vaut à peu près $e^{(O-E)/V}$. Le calculer.
+3. Que dire en une phrase ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{36}{7{,}2}=5{,}0>3{,}84$ : on rejette.
+2. $e^{-0{,}83}=0{,}43$.
+3. Le risque est réduit d'un peu plus de moitié, si le rapport reste le même tout le temps.
+
+Le test dit « il y a une différence ». Le rapport dit laquelle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tard3}
+## Entrées tardives
+
+(entrée ; sortie ; fin) : (0 ; 4 ; oui), (2 ; 6 ; oui), (3 ; 10 ; non), (5 ; 8 ; oui).
+
+1. Qui est à risque en 4, en 6 et en 8 ?
+2. Calculer $\hat S(8)$.
+3. Que trouve-t-on si l'on oublie les entrées ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Trois personnes en 4 ; trois en 6 ; deux en 8.
+2. $\frac23\times\frac23\times\frac12=0{,}22$.
+3. $\frac34\times\frac23\times\frac12=0{,}25$.
+
+La quatrième personne n'était pas là en 4 : elle ne peut pas témoigner de cette date.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plan3}
+## Prévoir un essai
+
+Avec deux groupes égaux, il faut environ $\frac{4\,(1{,}96+0{,}84)^2}{(\ln\rho)^2}$ **fins** pour détecter un rapport de risques $\rho$, avec une puissance de 80 %.
+
+1. Calculer ce nombre pour $\rho=0{,}5$.
+2. Et pour $\rho=0{,}8$ ?
+3. Si 40 % des gens finissent pendant l'étude, combien de personnes faut-il pour $\rho=0{,}8$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{31{,}4}{0{,}480}=66$.
+2. $\frac{31{,}4}{0{,}0498}=630$.
+3. $\frac{630}{0{,}4}=1\,575$.
+
+Les petites différences coûtent très cher. C'est vrai partout en statistique.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-chute3}
+## Tout le monde meurt
+
+La courbe d'une étude descend doucement jusqu'à $0{,}40$, puis tombe à zéro au dernier mois. Un lecteur dit : « À la fin, tout le monde meurt. »
+
+1. Que s'est-il sans doute passé ?
+2. Que faut-il regarder sous le graphique ?
+3. Que peut-on dire vraiment ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il ne restait qu'une personne à risque, et elle a fini : $1-\frac11=0$.
+2. Le nombre de personnes à risque.
+3. La survie est d'environ $0{,}40$ tant qu'il reste assez de monde.
+
+On coupe souvent le dessin quand il reste moins de dix personnes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-repond3}
+## Ceux qui répondent
+
+Une étude compare la survie des patients « qui ont répondu au traitement en six mois » et des autres. Les premiers vivent bien plus longtemps.
+
+1. Que faut-il pour répondre en six mois ?
+2. Quel biais cela crée-t-il ?
+3. Comment corriger ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. D'abord, être vivant à six mois.
+2. Une **immortalité** gratuite de six mois dans le premier groupe.
+3. Partir du sixième mois : garder ceux qui sont encore là, et les classer à cette date.
+
+Un groupe formé avec l'avenir a toujours un avenir meilleur.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-croise3}
+## Rien à signaler
+
+Une chirurgie est comparée à un médicament. Le log-rank donne $p=0{,}61$. L'auteur conclut : « les deux traitements se valent ». Sur le dessin, la courbe de la chirurgie tombe vite, puis passe au-dessus de l'autre après un an.
+
+1. Le test est-il faux ?
+2. La conclusion est-elle juste ?
+3. Que dire au patient ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : il répond à sa question, une moyenne d'écarts.
+2. Non. Les traitements sont très différents.
+3. La chirurgie est plus dangereuse au début, et meilleure ensuite. Le choix dépend de lui.
+
+Un seul nombre ne résume pas deux courbes qui se croisent.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-partage3] | Récurrence | Donner son poids aux suivants |
+| [-@exr-compare3] | Inégalité | Produit ou somme ? |
+| [-@exr-symetrie3] | Calcul | Peu importe le groupe choisi |
+| [-@exr-score3] | Dérivée | Le log-rank est un test du score |
+| [-@exr-gehan3] | Poids | Insister sur le début |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-partage3}
+## Partager son poids
+
+Cinq personnes : 3, 5+, 7, 10+, 10+. Chacune reçoit un poids de $\frac15$. Quand une personne est coupée, elle donne son poids, à parts égales, à celles qui restent après elle.
+
+1. Quels sont les poids après la coupure en 5 ?
+2. Quel poids se trouve après la date 7 ?
+3. Comparer à $\hat S(7)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Celui de 5 se partage en trois : $\frac15+\frac1{15}=\frac4{15}$ pour chacune des trois dernières.
+2. $\frac8{15}=0{,}53$.
+3. C'est la même valeur.
+
+Une autre façon de comprendre la courbe : celui qui part confie sa voix à ceux qui restent.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-compare3}
+## Produit ou somme ?
+
+1. Montrer que $1-x\le e^{-x}$.
+2. En déduire que $\hat S\le e^{-\hat H}$.
+3. Dans l'essai, les traités ont $\hat H(23)=0{,}752$. Comparer les deux survies.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^{-x}$ est convexe : elle est au-dessus de sa tangente en 0.
+2. On multiplie les inégalités, marche par marche.
+3. $e^{-0{,}752}=0{,}47$ contre $0{,}45$.
+
+Les deux méthodes se rejoignent dès qu'il y a beaucoup de monde à risque.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-symetrie3}
+## L'autre groupe
+
+1. Montrer que $E_{0j}+E_{1j}=m_j$, où $E_{0j}$ est le nombre attendu dans l'autre groupe.
+2. En déduire que $O_0-E_0=-(O_1-E_1)$.
+3. Le test change-t-il si l'on échange les deux groupes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $m_j\frac{n_{0j}+n_{1j}}{n_j}=m_j$.
+2. $O_0+O_1=\sum m_j=E_0+E_1$.
+3. Non : le carré est le même, et $V_j$ est symétrique.
+
+On peut donc calculer pour un seul groupe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-score3}
+## Un vieux test
+
+À chaque date, il y a une seule fin. Le groupe 1 a un risque $\rho$ fois celui du groupe 0.
+
+1. Quelle est la probabilité que la fin soit dans le groupe 1 ?
+2. Écrire la log-vraisemblance de $\beta=\ln\rho$, avec $x_j=1$ si la fin $j$ est dans le groupe 1.
+3. Calculer sa dérivée en $\beta=0$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{\rho\,n_{1j}}{\rho\,n_{1j}+n_{0j}}$.
+2. $\sum_j\big(\beta x_j-\ln(n_{1j}e^\beta+n_{0j})\big)$, à une constante près.
+3. $\sum_j\big(x_j-\frac{n_{1j}}{n_j}\big)=O-E$.
+
+Le log-rank est un test du score (*Théorie asymptotique*, chapitre 3). Cette vraisemblance est celle de Cox, au chapitre 5.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gehan3}
+## Des poids
+
+On multiplie chaque écart $O_j-E_j$ par un poids $w_j$, connu avant la date $t_j$.
+
+1. Quelle est la variance de $\sum w_j(O_j-E_j)$ ?
+2. Gehan prend $w_j=n_j$. Quelles dates favorise-t-il ?
+3. Peut-on essayer plusieurs poids et garder le meilleur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum w_j^2V_j$.
+2. Les premières, quand il y a beaucoup de monde.
+3. Non, sans corriger : ce serait choisir le test après avoir vu les données.
+
+Le poids se choisit d'après la question : l'effet attendu est-il précoce, ou tardif ?
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. La courbe de Kaplan-Meier descend à chaque durée coupée.
+2. Sans durée coupée, c'est la part observée des durées plus grandes que $t$.
+3. L'estimateur suppose un risque constant.
+4. La médiane existe toujours.
+5. Une personne coupée en 9 compte à risque à la date 7.
+6. Le log-rank compare les deux courbes à la dernière date seulement.
+7. Si deux courbes se croisent, le log-rank peut donner une grande p-valeur.
+8. Une courbe qui finit à $0{,}45$ prouve que 45 % sont guéris.
+
+**Corrigé.** 1. Faux : seulement aux fins. 2. Vrai. 3. Faux. 4. Faux. 5. Vrai. 6. Faux : à toutes les dates de fin. 7. Vrai. 8. Faux : on ne sait rien après.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Cinq durées : 1, 3, 3+, 6, 8+. Calculer $\hat S$ et tracer la courbe. (7 points)
+2. Calculer l'erreur type de $\hat S(3)$ par la formule de Greenwood. (6 points)
+3. Énoncer le test du log-rank, et dire dans quel cas il est faible. (7 points)
+
+**Corrigé.** 1. $0{,}80$ en 1 ; $0{,}80\times\frac34=0{,}60$ en 3 ; $0{,}60\times\frac12=0{,}30$ en 6. 2. $v=\frac1{20}+\frac1{12}=0{,}133$ ; $0{,}60\times0{,}365=0{,}22$. 3. [Théorème @thm-logrank]. Quand les risques se croisent.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Démontrer que l'estimateur de Kaplan-Meier maximise la vraisemblance. Montrer qu'il redonne la part observée quand rien n'est coupé.
+
+**Exercice 2 (7 points).** Deux machines. A : 2, 4, 7+. B : 1, 3, 5.
+
+1. Calculer les deux courbes. (3 points)
+2. Calculer le log-rank pour A. (4 points)
+
+**Exercice 3 (6 points).** Une étude de crédits annonce : « la durée moyenne avant un défaut est de 14 mois », calculée sur les seuls défauts. 90 % des crédits n'ont pas eu de défaut.
+
+1. Que faut-il calculer à la place ? (3 points)
+2. La médiane sera-t-elle connue ? (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Proposition @prp-emv].
+
+*Exercice 2.* 1. A : $0{,}67$ en 2, $0{,}33$ en 4. B : $0{,}67$ en 1, $0{,}33$ en 3, $0$ en 5. 2. Dates 1, 2, 3, 4, 5 : $E_j=\frac36,\frac35,\frac24,\frac23,\frac12$, soit $E=2{,}77$ ; $V=0{,}25+0{,}24+0{,}25+0{,}22+0{,}25=1{,}21$ ; $O=2$ ; $\frac{0{,}77^2}{1{,}21}=0{,}49$ : rien de visible.
+
+*Exercice 3.* 1. La part des crédits sans défaut à 12, 24 et 36 mois, par Kaplan-Meier. 2. Sans doute pas : la courbe reste probablement bien au-dessus de $0{,}5$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : quatre comparaisons {.unnumbered}
+
+On reprend les 1 445 personnes sorties de prison du chapitre 2 [@chung1991]. On trace la courbe : la part de celles qui n'ont pas récidivé, mois après mois. Puis on compare des groupes, selon l'alcool, la drogue, le mariage, et le programme de travail en prison.
+
+1. Lire la survie à 12, 24 et 60 mois. Comparer avec les pourcentages du chapitre 2.
+2. À quelle date un quart des personnes a-t-il récidivé ? Avec quelle marge ? Et la moitié ?
+3. Combien de personnes sont à risque au 77^e^ mois ? Pourquoi ce nombre baisse-t-il si vite à la fin ?
+4. Lire les quatre tests. Quelles différences sont claires ?
+5. Quatre tests à 5 % : quel est le danger ? Le mariage résiste-t-il à la correction de Bonferroni ? Et l'alcool ?
+6. Le programme de travail ne change rien. Faut-il le supprimer ?
+7. Peut-on dire que le mariage évite dix récidives sur cent ?
+
+**Corrigé.**
+
+1. $87{,}3$ %, $76{,}6$ % et $63{,}7$ %. Le chapitre 2 donnait $12{,}7$ % de récidives à 12 mois et $36{,}3$ % à 60 mois : c'est la même chose, car personne n'est coupé avant 70 mois.
+2. À 27 mois, avec une marge de 24 à 30. La moitié : jamais atteinte. La médiane est inconnue.
+3. 292, contre 706 au 72^e^ mois. Les gens ne récidivent pas soudain : l'étude se termine pour eux, à des dates différentes.
+4. Le mariage ($p=0{,}001$) et l'alcool ($p=0{,}014$). La drogue est à la limite ($0{,}06$). Le programme de travail, rien ($0{,}59$).
+5. Avec quatre tests, on a plus de chances de trouver une fausse différence. Bonferroni demande $p<\frac{0{,}05}4=0{,}0125$. Le mariage passe. L'alcool manque la barre de peu.
+6. Pas sur cette base. Les deux groupes n'ont pas été tirés au sort : les prisonniers choisis pour travailler étaient peut-être différents. Et le programme peut avoir d'autres effets, sur l'emploi par exemple.
+7. Non. À 60 mois, 71 % des mariés n'ont pas récidivé, contre 61 % des autres. C'est un écart entre deux groupes. Les mariés diffèrent aussi par l'âge, le passé, le travail. Le chapitre 5 comparera à âge et passé égaux.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+source("survie.R"); d <- read.csv("donnees/recidive.csv")
+k <- km(d$mois, d$recidive); dates <- c(6, 12, 24, 36, 60, 72, 77)
+print(round(k[k$t %in% dates, ], 3), row.names = FALSE)
+cat("\nun quart a recidive apres", quantile_km(k, .75), "mois ; la moitie :",
+    quantile_km(k), "\n\nsans recidive a 12, 24 et 60 mois, en %\n")
+for (v in c("alcool", "drogue", "marie", "travail")) { g <- d[[v]]
+  s <- sapply(0:1, function(j)
+    lire(km(d$mois[g == j], d$recidive[g == j]), c(12, 24, 60)))
+  r <- logrank(d$mois, d$recidive, g); s <- round(100 * s)
+  cat(sprintf("%-8s non : %s   oui : %s   khi2 %5.2f   p %.4f\n", v,
+              paste(s[, 1], collapse = " "), paste(s[, 2], collapse = " "),
+              r["khi2"], r["p"])) }
+#>   t    n  m     S     H   bas  haut
+#>   6 1379 18 0.942 0.060 0.929 0.953
+#>  12 1276 14 0.873 0.135 0.855 0.889
+#>  24 1119 12 0.766 0.265 0.743 0.787
+#>  36 1024  6 0.704 0.348 0.680 0.727
+#>  60  924  3 0.637 0.448 0.612 0.662
+#>  72  706  1 0.620 0.476 0.594 0.644
+#>  77  292  1 0.615 0.483 0.589 0.640
+#>
+#> un quart a recidive apres 27 24 30 mois ; la moitie : Inf Inf Inf
+#>
+#> sans recidive a 12, 24 et 60 mois, en %
+#> alcool   non : 88 78 65   oui : 83 71 59   khi2  6.05   p 0.0139
+#> drogue   non : 88 78 65   oui : 86 72 59   khi2  3.52   p 0.0608
+#> marie    non : 86 75 61   oui : 92 82 71   khi2 10.74   p 0.0010
+#> travail  non : 87 76 65   oui : 88 77 63   khi2  0.29   p 0.5907
+```
