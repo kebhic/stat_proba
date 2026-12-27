@@ -1,0 +1,864 @@
+# Normalité asymptotique locale {#sec-lan}
+
+Un étudiant propose une astuce. « Je calcule la moyenne. Si elle est toute proche de zéro, je réponds **zéro**. Sinon, je réponds la moyenne. »
+
+L'astuce semble merveilleuse. Si la vraie valeur est 0, il tombe presque toujours **exactement** dessus. Si elle vaut autre chose, il finit par faire aussi bien que la moyenne. Avec beaucoup de données, il ne perd donc jamais, et il gagne en 0.
+
+A-t-il battu la meilleure méthode ?
+
+::: {#fig-astuce}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.9\linewidth,height=60mm,xmin=0,xmax=.6,ymin=0,ymax=20,xtick={0,.2,.4,.6},ytick={1,5,10,15,20},xlabel={vraie valeur $\theta$},ylabel={erreur ($\times n$)}]
+\addplot[gray,line width=.8pt,dashed]coordinates{(0,1)(.6,1)};
+\addplot[bleu,line width=1.2pt,smooth]coordinates{(0.000,0.02)(0.030,0.11)(0.060,0.40)(0.090,0.88)(0.120,1.54)(0.150,2.36)(0.180,3.26)(0.210,4.16)(0.240,4.93)(0.270,5.43)(0.300,5.58)(0.330,5.35)(0.360,4.80)(0.390,4.05)(0.420,3.25)(0.450,2.52)(0.480,1.95)(0.510,1.54)(0.540,1.28)(0.570,1.14)(0.600,1.06)};
+\addplot[orange2,line width=1.2pt,smooth]coordinates{(0.000,0.00)(0.015,0.23)(0.030,0.90)(0.045,2.03)(0.060,3.60)(0.075,5.63)(0.090,8.10)(0.105,10.98)(0.120,14.08)(0.135,16.93)(0.150,18.66)(0.165,18.40)(0.180,15.82)(0.195,11.68)(0.210,7.42)(0.225,4.17)(0.240,2.28)(0.255,1.42)(0.270,1.11)(0.285,1.02)(0.300,1.00)(0.6,1)};
+\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:.19,16){$n=1000$};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:.36,6){$n=100$};\node[font=\sffamily\footnotesize,anchor=south east]at(axis cs:.6,1.1){la moyenne};
+\end{axis}\end{tikzpicture}
+```
+
+L'erreur de l'astuce, comparée à celle de la moyenne, qui vaut toujours 1. Le gain en 0 se paie juste à côté.
+:::
+
+Non. Juste à côté de zéro, son erreur explose. Et plus il y a de données, plus la bosse est **haute**. Pourtant, pour chaque valeur fixée, la bosse finit par passer. La théorie « à $\theta$ fixé » ne voit donc rien.
+
+Il faut regarder **là où la question est difficile** : tout près, à une distance de l'ordre de $\frac1{\sqrt n}$. C'est le microscope de ce chapitre. Et sous ce microscope, presque tous les modèles se ressemblent.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une astuce}\\gagner en un point};
+\node[b](s) at (0,0){\textbf{Le microscope}\\grossir $\sqrt n$ fois};
+\node[b](r) at (5,0){\textbf{Tout est normal}\\une seule expérience};
+\node[b](m) at (5,-2.2){\textbf{Se déplacer}\\la puissance des tests};
+\node[b](p) at (0,-2.2){\textbf{La limite}\\nul ne fait mieux};
+\node[b](t) at (-5,-2.2){\textbf{L'atteindre}\\en un seul pas};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une astuce trop belle à la vraie limite de précision.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.reperes titre="une astuce qui a créé une théorie"}
+**1953.** Lucien Le Cam publie sa thèse. Il y étudie les estimateurs trop beaux, comme celui de Joseph Hodges, qui est notre astuce [@lecam1953]. Il montre qu'on ne peut gagner ainsi qu'en très peu de points.
+
+**1960.** Le Cam définit la **normalité asymptotique locale** [@lecam1960].
+
+**1970.** Jaroslav Hájek démontre que tout estimateur raisonnable est le meilleur, **plus du bruit** [@hajek1970].
+
+**1972.** Hájek donne la seconde moitié de la réponse : près d'un point, le pire cas a un plancher [@hajek1972].
+
+**2005.** Hannes Leeb et Benedikt Pötscher appliquent ce regard à une habitude des économètres : retirer les variables non significatives, puis faire comme si de rien n'était [@leebpotscher2005].
+:::
+
+```{=latex}
+\begin{portrait}{un jour au séminaire}{LC}{\textbf{Lucien Le Cam}\\1924--2000\\[3pt]Creuse, Paris, Berkeley}\tcblower
+```
+
+Ses parents sont paysans dans la Creuse. Au début, la famille n'a pas de quoi acheter des matelas. Son père meurt quand il a treize ans [@mactutorlecam].
+
+Après le lycée, il entre au séminaire. Il y reste un jour : on lui demande une permission pour lire des livres de chimie. À vingt ans, il est statisticien à Électricité de France. Il calcule les risques de crue et de sécheresse pour les barrages [@lecammemoriam].
+
+En 1950, Neyman l'invite un an à Berkeley. Il y restera presque toute sa vie, la porte de son bureau ouverte. Il gardera la nationalité française, et se dira d'abord breton.
+
+**Dans ce chapitre.** Son microscope : grossir $\sqrt n$ fois.
+
+```{=latex}
+\end{portrait}
+```
+
+## Une astuce trop belle {#sec-astuce}
+
+On observe $n$ données normales, de moyenne $\theta$ et de variance 1. La moyenne $\bar X$ a pour variance $\frac1n$ : $n$ fois son erreur quadratique vaut 1.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-hodges}
+## L'estimateur de Hodges
+
+Soit $T=\bar X$ si $|\bar X|>n^{-1/4}$, et $T=0$ sinon. Alors, quand $n$ grandit :
+
+- si $\theta=0$, $\ P(T=0)\to1$ ;
+- si $\theta\ne0$ est fixé, $\ P(T=\bar X)\to1$ ;
+- si $\theta=\frac12n^{-1/4}$, $\ n\,E\big[(T-\theta)^2\big]\to\infty$.
+:::
+
+::: {.proof}
+$\bar X-\theta=\frac Z{\sqrt n}$, avec $Z$ normal centré réduit. Si $\theta=0$, $P(|\bar X|>n^{-1/4})=P(|Z|>n^{1/4})\to0$. Si $\theta\ne0$, $\bar X\to\theta$, et le seuil tend vers 0. Si $\theta=\frac12n^{-1/4}$, l'écart au seuil est $\frac12n^{-1/4}$, soit $\frac12n^{1/4}$ écarts types : on répond 0 avec une probabilité qui tend vers 1. L'erreur est alors $\theta$, et $n\theta^2=\frac{\sqrt n}4\to\infty$.
+:::
+
+*À la main.* $n=10\,000$ : le seuil est $0{,}1$, l'écart type $0{,}01$. Si $\theta=0{,}05$, on répond toujours 0. On se trompe de $0{,}05$, cinq fois l'écart type de la moyenne : l'erreur est $25$ fois plus grande.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1960); R = 400_000
+print("n fois l'erreur quadratique moyenne ; la moyenne ordinaire donne toujours 1")
+theta = [0, .05, .1, .2, .3, .5, 1]
+print("theta    " + "".join(f"{t:8.2f}" for t in theta))
+for n in (100, 1_000, 10_000):
+    ligne = ""
+    for t in theta:
+        m = t + rng.standard_normal(R) / n**.5          # moyenne de n donnees
+        astuce = np.where(abs(m) > n**-.25, m, 0)       # trop petit : on dit zero
+        ligne += f"{n * np.mean((astuce - t)**2):8.2f}"
+    print(f"n = {n:<6d}{ligne[1:]}")
+#> n fois l'erreur quadratique moyenne ; la moyenne ordinaire donne toujours 1
+#> theta        0.00    0.05    0.10    0.20    0.30    0.50    1.00
+#> n = 100      0.02    0.29    1.09    3.87    5.58    1.66    1.00
+#> n = 1000     0.00    2.50    9.99   10.21    1.00    1.00    1.00
+#> n = 10000    0.00   25.00   50.33    1.00    1.00    1.00    1.00
+```
+
+En 0, l'astuce ne se trompe jamais. En 1, elle vaut la moyenne. Entre les deux, son erreur est multipliée par $5{,}6$ avec cent données, par 10 avec mille, et par **50** avec dix mille. Lisez aussi une colonne, celle de $\theta=0{,}2$ : $3{,}87$, puis $10{,}21$, puis $1{,}00$. La bosse arrive, puis passe. À la limite, on ne voit plus rien. C'est ce qui trompait.
+
+## Le microscope {#sec-microscope}
+
+À quelle distance peut-on distinguer deux valeurs ? Pour la moyenne normale, un test à 5 % d'un seul côté de $\theta=0$ contre $\theta=\varepsilon$ a pour puissance $\Phi(\sqrt n\,\varepsilon-1{,}645)$. Avec $n=100$ :
+
+| distance $\varepsilon$ | 0,01 | 0,1 | 0,2 | 0,3 | 0,5 |
+|:--|--:|--:|--:|--:|--:|
+| $h=\sqrt n\,\varepsilon$ | 0,1 | 1 | 2 | 3 | 5 |
+| puissance | 6 % | 26 % | 64 % | 91 % | 99,96 % |
+
+À $0{,}5$, la réponse est évidente. À $0{,}01$, elle est impossible. Entre les deux, tout ne dépend que de $h$. On écrit donc
+$$\theta=\theta_0+\frac h{\sqrt n}.$$
+Le nombre $h$ est la **distance locale**. C'est l'inconnue de tout le chapitre.
+
+Comparons la vraisemblance en $\theta_0$ et en $\theta_0+\frac h{\sqrt n}$. Soit $\Lambda_n(h)$ le logarithme de leur rapport.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-lan}
+## Normalité asymptotique locale
+
+Un modèle est **localement asymptotiquement normal** (LAN) en $\theta_0$ s'il existe $I>0$ et une suite $\Delta_n$ telle que, sous $\theta_0$,
+$$\Lambda_n(h)=h\,\Delta_n-\tfrac12h^2I+o_P(1),\qquad\Delta_n\Rightarrow\mathcal N(0,I),$$
+pour tout $h$. Avec $p$ paramètres, on lit $h'\Delta_n-\frac12h'Ih$.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-lan}
+## Les modèles réguliers sont LAN
+
+Soit des données indépendantes de même loi. On suppose $\ln f(x,\theta)$ deux fois dérivable, de dérivée seconde continue en $\theta$ et dominée près de $\theta_0$ par une fonction d'espérance finie. Alors le modèle est LAN, avec
+$$\Delta_n=\frac1{\sqrt n}\sum_is(X_i,\theta_0),\qquad I=\text{l'information de Fisher.}$$
+:::
+
+::: {.proof}
+La formule de Taylor donne, pour un certain $\bar\theta$ entre $\theta_0$ et $\theta_0+\frac h{\sqrt n}$,
+$$\Lambda_n(h)=\frac h{\sqrt n}\sum_is(X_i,\theta_0)+\frac{h^2}2\cdot\frac1n\sum_is'(X_i,\bar\theta).$$
+Le premier terme est $h\Delta_n$, et le théorème central limite donne sa loi. Le second converge vers $\frac{h^2}2E[s'(X,\theta_0)]=-\frac{h^2}2I$, car $\bar\theta\to\theta_0$ et la loi des grands nombres est uniforme (chapitre 2).
+:::
+
+**Ce que cela veut dire.** Prenons **une seule** observation $Y$, de loi normale de moyenne $h$ et de variance $\frac1I$. Son logarithme de vraisemblance, comparé à $h=0$, est exactement $h\,(IY)-\frac12h^2I$. C'est la même formule. De près, mille données de Poisson, mille durées, mille réponses « oui ou non » valent donc **une seule** donnée normale, dont on cherche la moyenne $h$.
+
+*À la main.* 100 comptages de Poisson, $\lambda_0=4$ et $h=2$ : on compare $\lambda=4{,}2$ à $4$. Le total observé est $415$.
+
+- *Exact.* $415\ln1{,}05-100\times0{,}2=20{,}25-20=0{,}248$.
+- *Par la parabole.* $\Delta=\frac{415-400}{4\times10}=0{,}375$ et $I=\frac14$ : $2\times0{,}375-\frac12\times4\times\frac14=0{,}250$.
+
+**Un modèle qui n'est pas LAN.** Des nombres au hasard entre 0 et $\theta$. Dès qu'une donnée dépasse $\theta_0$, on **sait** que $\theta>\theta_0$. On distingue alors deux valeurs à une distance de $\frac1n$, bien plus petite que $\frac1{\sqrt n}$ ([exercice @exr-unif4]). Le bord du possible bouge : le modèle n'est pas régulier.
+
+## Se déplacer un peu {#sec-deplacer}
+
+On sait calculer une loi limite sous $\theta_0$. Que devient-elle si la vérité est à côté, en $\theta_0+\frac h{\sqrt n}$ ? Il n'y a pas à tout refaire.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-lecam3}
+## Le troisième lemme de Le Cam
+
+On suppose le modèle LAN. Si, sous $\theta_0$, le couple $(T_n,\Delta_n)$ tend vers une loi normale, où $T$ a pour moyenne $\mu$, pour variance $\sigma^2$, et pour covariance $\tau$ avec $\Delta$, alors, sous $\theta_0+\frac h{\sqrt n}$,
+$$T_n\Rightarrow\mathcal N(\mu+h\tau,\ \sigma^2).$$
+:::
+
+::: {.proof}
+Changer de vérité, c'est multiplier par le rapport de vraisemblance :
+$$E_h\big[e^{isT_n}\big]=E_0\big[e^{isT_n}e^{\Lambda_n}\big]\to E\big[e^{isT+h\Delta-\frac12h^2I}\big].$$
+Le passage à la limite est permis car $e^{\Lambda_n}$ est positif, d'espérance 1, et que sa limite $e^{h\Delta-\frac12h^2I}$ est aussi d'espérance 1 *(admis)*. Pour un couple normal, $E[e^{isT+h\Delta}]=\exp\big(is\mu-\frac12s^2\sigma^2+ish\tau+\frac12h^2I\big)$. Les deux termes en $h^2$ se compensent. Il reste $\exp\big(is(\mu+h\tau)-\frac12s^2\sigma^2\big)$.
+:::
+
+La variance ne change pas. Seule la moyenne glisse, de $h$ fois la covariance avec le score. La même preuve montre un fait utile, la **contiguïté** : ce qui est presque impossible sous $\theta_0$ l'est aussi sous $\theta_0+\frac h{\sqrt n}$.
+
+**Comparer deux tests.** Des données normales, de variance 1. On teste $\theta=0$ de deux façons.
+
+- *Par la moyenne.* $T=\sqrt n\,\bar X$ : $\sigma=1$, $\tau=E[X\cdot X]=1$. La moyenne glisse de $h$.
+- *Par les signes.* $T=\frac1{\sqrt n}\sum\text{signe}(X_i)$ : $\sigma=1$, $\tau=E|X|=\sqrt{2/\pi}=0{,}80$. Elle ne glisse que de $0{,}80\,h$.
+
+Il faut donc $\frac1{0{,}80^2}=\frac\pi2=1{,}57$ fois plus de données au test des signes. Ce rapport s'appelle l'**efficacité relative**. Il ne dépend ni de $h$, ni du seuil.
+
+## La limite {#sec-limite}
+
+Quelle est la meilleure précision possible ? Il faut d'abord exclure les astuces. On demande que l'erreur ait la même loi pour des vérités voisines.
+
+::: {#def-regulier}
+## Estimateur régulier
+
+$T_n$ est **régulier** en $\theta_0$ si, sous $\theta_0+\frac h{\sqrt n}$, $\ \sqrt n\big(T_n-\theta_0-\frac h{\sqrt n}\big)\Rightarrow L$, avec la même loi $L$ pour tout $h$.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-hajek}
+## Théorème de convolution de Hájek
+
+Dans un modèle LAN, la loi limite $L$ d'un estimateur régulier est celle d'une somme
+$$\underbrace{\mathcal N\big(0,\tfrac1I\big)}_{\text{le meilleur possible}}+\ W,$$
+où $W$ est indépendant du premier terme. En particulier, sa variance est au moins $\frac1I$.
+:::
+
+::: {.proof}
+Quitte à prendre une sous-suite, $\big(\sqrt n(T_n-\theta_0),\Delta_n\big)$ a une limite $(T,\Delta)$ sous $\theta_0$. Soit $\varphi$ la fonction caractéristique de $L$. Comme au théorème précédent, pour tout $h$ réel,
+$$\varphi(s)=E\big[e^{is(T-h)}\,e^{h\Delta-\frac12h^2I}\big],\quad\text{donc}\quad E\big[e^{isT+h\Delta}\big]=\varphi(s)\,e^{ish+\frac12h^2I}.$$
+Les deux membres sont analytiques en $h$ : l'égalité reste vraie pour $h$ **complexe**. On choisit $h=-\frac{is}I$. À gauche, $isT+h\Delta=isW$, avec $W=T-\frac\Delta I$. À droite, l'exposant est $\frac{s^2}I-\frac{s^2}{2I}=\frac{s^2}{2I}$. Donc
+$$\varphi(s)=e^{-\frac{s^2}{2I}}\;E\big[e^{isW}\big].$$
+C'est le produit de deux fonctions caractéristiques : $L$ est la loi d'une somme de deux termes indépendants.
+:::
+
+C'est l'un des plus beaux résultats de la statistique. Toute méthode raisonnable est **la meilleure, plus un bruit inutile**. On ne peut qu'enlever ce bruit.
+
+**Et l'astuce ?** Autour de $\theta_0=0$, elle répond 0 : son erreur limite est $-h$. Elle dépend de $h$ : l'astuce n'est pas régulière. Hájek montre aussi que, pour **toute** suite d'estimateurs, le pire cas près de $\theta_0$ ne descend pas sous $\frac1I$ *(admis)* :
+$$\lim_{c\to\infty}\ \liminf_n\ \sup_{|h|\le c}\ n\,E_h\Big[\big(T_n-\theta_0-\tfrac h{\sqrt n}\big)^2\Big]\ \ge\ \frac1I.$$
+On peut gagner en un point. On paie toujours à côté.
+
+## L'atteindre en un pas {#sec-unpas}
+
+Le sommet de la vraisemblance atteint $\frac1I$ (chapitre 2). Mais il est parfois long à trouver. Le Cam propose bien plus simple : partir d'un estimateur grossier, et faire **un seul pas**.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-unpas}
+## Un pas suffit
+
+Dans un modèle régulier, soit $\hat\theta_0$ tel que $\hat\theta_0-\theta_0=O_P\big(\frac1{\sqrt n}\big)$. Alors
+$$\hat\theta_1=\hat\theta_0+\frac1{I(\hat\theta_0)}\cdot\frac1n\sum_is(X_i,\hat\theta_0)\qquad\text{vérifie}\qquad\sqrt n(\hat\theta_1-\theta_0)\Rightarrow\mathcal N\big(0,\tfrac1I\big).$$
+:::
+
+::: {.proof}
+La formule de Taylor donne $\frac1n\sum s(X_i,\hat\theta_0)=\frac{\Delta_n}{\sqrt n}-(I+o_P(1))(\hat\theta_0-\theta_0)$. On divise par $I(\hat\theta_0)=I+o_P(1)$, et l'on ajoute $\hat\theta_0$. Les termes en $\hat\theta_0-\theta_0$ se compensent, à $o_P(\frac1{\sqrt n})$ près. Il reste $\hat\theta_1=\theta_0+\frac{\Delta_n}{I\sqrt n}+o_P\big(\frac1{\sqrt n}\big)$.
+:::
+
+*À la main.* Trois données, 0, 1 et 5, d'une loi de Cauchy, très dispersée. Son score est $\frac{2(x-\theta)}{1+(x-\theta)^2}$, et $I=\frac12$. On part de la médiane, 1. Les scores valent $-1$, $0$ et $\frac8{17}=0{,}47$. Leur moyenne est $-0{,}18$. On divise par $\frac12$ : le pas est $-0{,}35$, et l'on arrive en $0{,}65$. La donnée 5 est lointaine, et le score s'en méfie.
+
+L'outil est livré dans `un_pas.R`.
+
+```r
+# Un pas de Newton depuis un depart simple (volume Theorie asymptotique)
+# depart : un nombre ; score(x, t) : pente de la log-vraisemblance de chaque donnee
+# info(t) : information d'une donnee
+un_pas <- function(x, depart, score, info) {
+  t1 <- depart + mean(score(x, depart)) / info(depart)
+  c(depart = depart, un_pas = t1, erreur_type = 1 / sqrt(length(x) * info(t1)))
+}
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+source("un_pas.R"); set.seed(1956)
+score <- function(x, t) 2 * (x - t) / (1 + (x - t)^2); info <- function(t) 1 / 2
+sommet <- function(x) optimize(
+  function(t) sum(log(1 + (x - t)^2)), median(x) + c(-1, 1))$minimum
+cat("loi de Cauchy, n fois la variance (limite possible : 2)\n")
+for (n in c(20, 100, 500)) {
+  z <- replicate(20000, { x <- rcauchy(n)
+    c(mean(x), un_pas(x, median(x), score, info)[1:2], sommet(x)) })
+  v <- n * apply(z, 1, var)
+  cat(sprintf("n = %3d   mediane %.2f   un pas %.2f   sommet %.2f   moyenne %.0f\n",
+              n, v[2], v[3], v[4], v[1])) }
+#> loi de Cauchy, n fois la variance (limite possible : 2)
+#> n =  20   mediane 2.81   un pas 2.40   sommet 2.34   moyenne 513348
+#> n = 100   mediane 2.47   un pas 2.04   sommet 2.03   moyenne 11140179
+#> n = 500   mediane 2.44   un pas 1.99   sommet 1.98   moyenne 9770992
+```
+
+La médiane tourne autour de $2{,}47=\frac{\pi^2}4$. Un seul pas suffit pour descendre près de $2$, la limite de Hájek. Le vrai sommet, trouvé par une longue recherche, ne fait presque pas mieux. Avec vingt données, tous sont encore un peu au-dessus. Quant à la moyenne, elle est inutilisable : cette loi n'a pas de variance, et le nombre affiché n'a pas de sens.
+
+**Sur de vraies données.** Voici 1 859 rendements quotidiens de quatre bourses européennes, de 1991 à 1998, en %. On suppose une loi de Student à 4 degrés, aux queues épaisses.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("un_pas.R"); r <- 100 * diff(log(EuStockMarkets)); nu <- 4
+for (k in colnames(r)) { x <- r[, k]
+  perte <- function(s) -sum(dt((x - median(x)) / s, nu, log = TRUE) - log(s))
+  s <- optimize(perte, c(.1, 3))$minimum                         # l'echelle
+  score <- function(x, t) { z <- (x - t) / s; (nu + 1) * z / (nu + z^2) / s }
+  info <- function(t) (nu + 1) / ((nu + 3) * s^2)
+  p <- un_pas(x, median(x), score, info); n <- length(x)
+  cat(sprintf("%-5s moyenne %.3f (%.3f)  mediane %.3f (%.3f)  un pas %.3f (%.3f)\n",
+              k, mean(x), sd(x) / sqrt(n), p[1],
+              s / (2 * dt(0, nu) * sqrt(n)), p[2], p[3])) }
+cat("journees :", nrow(r), "\n")
+#> DAX   moyenne 0.065 (0.024)  mediane 0.047 (0.023)  un pas 0.079 (0.021)
+#> SMI   moyenne 0.082 (0.021)  mediane 0.089 (0.021)  un pas 0.108 (0.018)
+#> CAC   moyenne 0.044 (0.026)  mediane 0.000 (0.026)  un pas 0.047 (0.023)
+#> FTSE  moyenne 0.043 (0.018)  mediane 0.008 (0.019)  un pas 0.044 (0.017)
+#> journees : 1859
+```
+
+Le pas donne l'erreur type la plus petite, sur les quatre bourses : de 5 à 14 % de moins que la moyenne. À Paris, la médiane est nulle : au moins la moitié des jours est à zéro ou au-dessous.
+
+Un détail doit alerter. À Zurich (SMI), le pas donne $0{,}108$, bien **au-dessus** de la moyenne, $0{,}082$. D'après Hájek, la variance de l'écart est la différence des deux variances : son erreur type est $\sqrt{0{,}021^2-0{,}018^2}=0{,}011$. L'écart vaut donc $2{,}4$ erreurs types. Le modèle symétrique en est sans doute la cause : à Zurich, les grandes baisses sont plus fortes que les grandes hausses. Elles tirent la moyenne vers le bas, et le modèle s'en méfie. Les deux nombres ne mesurent plus la même chose. Un épargnant a besoin de la **moyenne**. L'efficacité ne remplace pas la bonne question.
+
+## Trier, puis conclure {#sec-trier}
+
+Voici l'astuce de Hodges dans la vie d'un économètre. Il régresse $y$ sur $x$ et sur $z$. Le $t$ de $z$ est petit : il **retire** $z$, refait la régression, et publie la marge de $x$. C'est la même astuce : « si c'est proche de zéro, je dis zéro ».
+
+De loin, tout va bien. Si $z$ compte vraiment, on le garde. S'il ne compte pas, on fait bien de le retirer. Mais de près ? Soit $h$ la vraie force de $z$, comptée en erreurs types. Soit $r$ le lien entre les erreurs sur les deux coefficients. Dans la limite normale :
+
+- avec $z$, l'erreur sur $\beta$ est normale, de variance 1 ;
+- sans $z$, elle est normale, de moyenne $-rh$ et de variance $1-r^2$.
+
+Le logiciel, lui, ignore le $-rh$.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(2005); R = 1_000_000; c = 1.96
+u, v = rng.standard_normal((2, R))                      # deux erreurs independantes
+print("couverture reelle d'une marge annoncee a 95 %")
+print("force h de z :" + "".join(f"{h:7d}" for h in range(7)))
+for r in (.35, .7, .9):
+    s = (1 - r**2)**.5; ligne = ""
+    for h in range(7):
+        g = h + u; garde = abs(g) > c            # t de z : on garde z, ou non
+        long, court = r * u + s * v, s * v - r * h      # erreur avec z, puis sans z
+        juste = np.where(garde, abs(long) < c, abs(court) < c * s)
+        ligne += f"{100 * np.mean(juste):7.1f}"
+    print(f"lien = {r:<7.2f}{ligne}")
+#> couverture reelle d'une marge annoncee a 95 %
+#> force h de z :      0      1      2      3      4      5      6
+#> lien = 0.35      94.7   93.3   91.9   93.1   94.6   95.0   95.0
+#> lien = 0.70      93.6   84.1   73.3   84.5   93.7   95.0   95.0
+#> lien = 0.90      92.3   52.4   49.9   82.5   94.3   95.0   95.0
+```
+
+On annonce 95 %. Quand le lien est faible ($0{,}35$), on descend au pire à 92 %. Quand il est fort ($0{,}9$), on tombe à **50 %** : la marge publiée est fausse une fois sur deux.
+
+Le pire n'est ni $h=0$, ni $h=6$. C'est $h=2$ : une variable à la limite de la signification. C'est justement le cas où l'on hésite. Et aucune taille d'échantillon ne protège : avec plus de données, ce sont d'autres variables, plus faibles, qui se retrouvent à $h=2$.
+
+::: {.attention titre="regarder au bon endroit"}
+**1.** « Quand $n$ est grand, la puissance tend vers 100 % » : c'est vrai de tout test convenable, et cela n'aide pas à choisir. On compare à distance $\frac h{\sqrt n}$. **2.** Un résultat « à la limite, pour chaque $\theta$ » peut cacher une bosse qui se déplace. On demande une garantie **uniforme**. **3.** Une méthode qui annonce la précision d'un modèle connu d'avance, alors qu'elle l'a choisi, cache quelque chose. **4.** Ne retirez pas une variable de contrôle parce que son $t$ est petit. **5.** Un pas de Newton demande un bon départ et un modèle à peu près vrai. **6.** L'efficacité est une promesse **du modèle** : s'il est faux, le chapitre 2 reprend la main.
+:::
+
+::: {.application titre="petites différences"}
+**En intelligence artificielle.** On élague un réseau : les petits poids deviennent zéro. C'est l'astuce de Hodges, et elle peut nuire aux cas rares. Le **gradient naturel** multiplie la pente par l'inverse de l'information : c'est le pas de Le Cam, répété.
+
+**En économétrie.** Contre le tri des variables, le remède moderne, le double tri, rend l'estimation presque insensible aux petites erreurs de sélection. On compare aussi les tests de racine unitaire à une distance locale, mais en $\frac1n$ : ce modèle-là n'est pas LAN.
+
+**En Algérie.** « Le chômage est passé de 12 % à 12,5 %. » Imaginons deux enquêtes de 20 000 personnes, tirées au hasard. L'erreur type de la différence est $\sqrt{2\times\frac{0{,}12\times0{,}88}{20\,000}}=0{,}32$ point. La distance locale est $h=1{,}54$, et la puissance $34$ %. Deux fois sur trois, une hausse réelle passerait inaperçue. Un vrai plan de sondage, par grappes, ferait moins bien encore. *(Chiffres construits.)*
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| Question | Outil | Réponse |
+|:--|:--|:--|
+| À quelle distance regarder ? | $\theta_0+\frac h{\sqrt n}$ | ni trop facile, ni impossible |
+| À quoi ressemble le modèle ? | LAN | une seule donnée normale, $\mathcal N(h,\frac1I)$ |
+| Quelle puissance, à côté ? | 3^e^ lemme de Le Cam | la moyenne glisse de $h\tau$ |
+| Quel test choisir ? | efficacité relative | $\big(\frac{\tau_1/\sigma_1}{\tau_2/\sigma_2}\big)^2$ |
+| Quelle précision au mieux ? | Hájek | $\frac1{nI}$, puis du bruit |
+| Comment l'atteindre ? | un pas | départ simple, plus le score |
+
+: {tbl-colwidths="[34,28,38]"}
+
+::: {.retenir titre="grossir racine de n fois"}
+**1.** De loin, toute question est facile. La vraie difficulté est à la distance $\frac1{\sqrt n}$. **2.** De près, un modèle régulier se ramène à une seule donnée normale. **3.** Si la vérité se déplace, les lois limites glissent, sans se déformer. **4.** Tout estimateur régulier est le meilleur, plus un bruit indépendant. **5.** On peut gagner en un point, mais on le paie à côté. **6.** Un bon départ et un seul pas atteignent la limite. **7.** Trier les variables, puis conclure comme si de rien n'était, trompe.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poisson4}
+## Des comptages
+
+400 comptages de Poisson, $\lambda_0=9$. Le total est $3\,630$. On prend $h=3$.
+
+1. Quelle valeur de $\lambda$ compare-t-on à 9 ?
+2. Calculer $\Delta$ et $I$, puis la parabole.
+3. Calculer la valeur exacte. On donne $\ln\frac{9{,}15}9=0{,}016529$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $9+\frac3{20}=9{,}15$.
+2. $\Delta=\frac{30}{9\times20}=0{,}167$ ; $I=\frac19$ ; $0{,}5-0{,}5=0$.
+3. $3\,630\times0{,}016529-400\times0{,}15=60{,}00-60=0{,}00$.
+
+Les données sont à égale distance des deux valeurs : elles ne choisissent pas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-payer4}
+## Le prix de l'astuce
+
+Hodges, avec $n=10\,000$.
+
+1. Quel est le seuil ? Combien d'écarts types représente-t-il ?
+2. Si $\theta=0{,}06$, que répond-on presque toujours ?
+3. Combien vaut $n$ fois l'erreur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}1$, soit 10 écarts types.
+2. Zéro : le seuil est à 4 écarts types.
+3. $10\,000\times0{,}0036=36$, au lieu de 1.
+
+L'astuce est 36 fois moins précise que la moyenne.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-taille4}
+## Combien de données ?
+
+Données normales de variance 1. On veut détecter $\theta=0{,}1$ avec une puissance de 80 %, par un test à 5 % d'un seul côté. Il faut $h=1{,}645+0{,}842=2{,}49$.
+
+1. Trouver $n$.
+2. Et pour détecter $0{,}05$ ?
+3. Et avec le test des signes, pour $0{,}1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt n\times0{,}1=2{,}487$ : $n=619$.
+2. Quatre fois plus : environ $2\,474$.
+3. $619\times1{,}57=972$.
+
+Chercher deux fois plus fin coûte quatre fois plus cher.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pas4}
+## Un pas, à la main
+
+50 données de Cauchy. La médiane est 2, et le score moyen en 2 vaut $0{,}1$. On rappelle que $I=\frac12$.
+
+1. Calculer l'estimation après un pas.
+2. Donner son erreur type.
+3. Celle de la médiane est $\frac\pi{2\sqrt n}$. Comparer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $2+\frac{0{,}1}{0{,}5}=2{,}2$.
+2. $\frac1{\sqrt{25}}=0{,}20$.
+3. $0{,}222$ : le pas gagne 10 % sur la marge.
+
+C'est comme si l'on avait 23 % de données en plus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-laplace4}
+## Des queues épaisses
+
+La densité est $\frac12e^{-|x-\theta|}$. Son score est $\text{signe}(x-\theta)$, et la variance de $x$ est 2.
+
+1. Que vaut $I$ ?
+2. Calculer $\frac\tau\sigma$ pour le test des signes, puis pour la moyenne. On donne $E|X|=1$.
+3. Quelle est l'efficacité du test des signes par rapport à la moyenne ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $E[\text{signe}^2]=1$.
+2. $\frac11=1$ ; $\frac1{\sqrt2}$.
+3. $2$ : la moyenne demande deux fois plus de données.
+
+Avec des données normales, les signes perdaient. Ici ils sont optimaux. Le meilleur test dépend du modèle.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retirer4}
+## « Nous avons retiré… »
+
+Un article dit : « Les contrôles non significatifs ont été retirés. L'effet du programme est de 4 points, avec une marge de 2 à 6. »
+
+1. Quelle est l'astuce cachée ?
+2. Dans quel cas est-elle grave ?
+3. Que demander ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La marge fait comme si le modèle avait été choisi avant de voir les données.
+2. Quand un contrôle retiré est moyennement important, et lié au programme.
+3. Le résultat avec **tous** les contrôles.
+
+Un $t$ de $1{,}5$ ne veut pas dire « sans effet ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-puissant4}
+## « Notre test est puissant »
+
+Une équipe démontre que la puissance de son test tend vers 1 quand $n$ grandit, pour toute alternative fixée.
+
+1. Est-ce une preuve de qualité ?
+2. Que faudrait-il calculer ?
+3. Pourquoi ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Très faible : presque tous les tests ont cette propriété.
+2. La puissance en $\theta_0+\frac h{\sqrt n}$.
+3. À distance fixe et avec beaucoup de données, tout test voit. C'est de près qu'ils diffèrent.
+
+Pour comparer deux vues, on ne montre pas une affiche géante.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bruit4}
+## Une méthode simple
+
+Un estimateur régulier a une variance limite de $1{,}25$ quand $\frac1I=1$.
+
+1. Que dit le théorème de Hájek ?
+2. Peut-on espérer l'améliorer ? De combien ?
+3. Faut-il toujours le faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Son erreur est celle du meilleur, plus un bruit indépendant de variance $0{,}25$.
+2. Oui, jusqu'à 1 : 20 % de variance en moins. Un pas suffit.
+3. Non : si le modèle est douteux, la méthode simple est souvent plus sûre.
+
+On paie parfois 25 % de variance comme une assurance.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-unif4] | Contre-exemple | Une distance en $\frac1n$ |
+| [-@exr-un4] | Espérance | Pourquoi le terme $-\frac12h^2I$ |
+| [-@exr-regul4] | Définition | L'astuce n'est pas régulière |
+| [-@exr-gene4] | Matrice inverse | Le prix d'un paramètre inconnu |
+| [-@exr-bayes4] | Parabole | Pourquoi Bayes finit normal |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-unif4}
+## La loi uniforme
+
+$n$ nombres au hasard entre 0 et $\theta$. On compare $\theta_0=1$ et $\theta=1+\frac cn$.
+
+1. Sous $\theta$, quelle est la probabilité qu'une donnée au moins dépasse 1 ?
+2. Quelle est sa limite ? La calculer pour $c=1$ et $c=3$.
+3. Pourquoi le modèle n'est-il pas LAN ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-\big(\frac1{1+c/n}\big)^n$.
+2. $1-e^{-c}$ : $63$ % et $95$ %.
+3. À la distance $\frac h{\sqrt n}$, qui est bien plus grande, on distingue à coup sûr. Le rapport de vraisemblance n'a pas de limite normale.
+
+Le maximum converge à la vitesse $\frac1n$. Ici, la formule $\frac1I$ n'a pas de sens.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-un4}
+## Une espérance égale à 1
+
+1. Montrer que $E_0[e^{\Lambda_n}]=1$, si les deux lois ont les mêmes valeurs possibles.
+2. Si $\Lambda\sim\mathcal N(m,v)$, on sait que $E[e^\Lambda]=e^{m+v/2}$. Que faut-il pour que ce soit 1 ?
+3. Le vérifier pour la limite LAN.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $E_0\big[\frac{f_h}{f_0}\big]=\int f_h=1$.
+2. $m=-\frac v2$.
+3. $m=-\frac12h^2I$ et $v=h^2I$.
+
+La forme de la limite n'est pas un hasard : dès qu'elle est normale, sa moyenne est imposée.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regul4}
+## L'astuce, vue de près
+
+$T$ est l'estimateur de Hodges, et $\theta=\frac h{\sqrt n}$.
+
+1. Montrer que $P(T=0)\to1$, pour tout $h$ fixé.
+2. Quelle est la limite de $\sqrt n(T-\theta)$ ?
+3. Est-il régulier en 0 ? Et ailleurs ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt n\bar X=h+Z$, et le seuil devient $n^{1/4}\to\infty$.
+2. $-h$.
+3. Non : la limite dépend de $h$. Ailleurs, $T=\bar X$ presque toujours, et il est régulier.
+
+Son défaut tient en un point. C'est exactement ce que Le Cam avait trouvé.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gene4}
+## Un paramètre qui gêne
+
+Deux paramètres, d'information $I=\begin{pmatrix}a&b\\b&d\end{pmatrix}$. On veut le premier.
+
+1. Si le second est connu, quelle est la meilleure variance limite ?
+2. S'il est inconnu, quelle est-elle ?
+3. Quand les deux sont-elles égales ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1a$.
+2. Le premier terme de $I^{-1}$ : $\frac d{ad-b^2}=\frac1{a-b^2/d}$.
+3. Si $b=0$ : les deux scores ne sont pas liés.
+
+Ne pas savoir coûte $\frac{b^2}d$ d'information. Au chapitre 6, ce qui gêne sera une fonction entière.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bayes4}
+## Bayes, de près
+
+On donne à $h$ une loi *a priori* presque plate.
+
+1. Écrire la loi *a posteriori* de $h$, à une constante près, dans la limite LAN.
+2. La reconnaître.
+3. Que devient l'opinion de départ quand $n$ grandit ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\exp\big(h\Delta-\frac12h^2I\big)$.
+2. Une loi normale, de moyenne $\frac\Delta I$ et de variance $\frac1I$.
+3. À l'échelle $\frac1{\sqrt n}$, toute opinion continue et positive paraît plate. Elle s'efface.
+
+De près, bayésiens et fréquentistes donnent la même marge.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'estimateur de Hodges est meilleur que la moyenne partout.
+2. À une distance fixe, avec beaucoup de données, presque tout test distingue deux valeurs.
+3. Un modèle LAN ressemble, de près, à une seule donnée normale.
+4. Sous une vérité voisine, la variance limite d'une statistique change.
+5. Un estimateur régulier peut avoir une variance limite plus petite que $\frac1I$.
+6. Le test des signes est toujours moins bon que celui de la moyenne.
+7. Un seul pas de Newton suffit, si le départ est à une distance de l'ordre de $\frac1{\sqrt n}$.
+8. La marge calculée après avoir retiré des variables non significatives est toujours juste.
+
+**Corrigé.** 1. Faux : bien pire à côté de 0. 2. Vrai. 3. Vrai. 4. Faux : seule la moyenne glisse. 5. Faux : théorème de Hájek. 6. Faux : il est meilleur si les queues sont épaisses. 7. Vrai. 8. Faux.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. 100 comptages de Poisson, $\lambda_0=4$, total $390$, $h=-2$. Calculer $\Delta$, puis la parabole. (7 points)
+2. Énoncer le théorème de convolution de Hájek, et dire ce qu'il exclut. (7 points)
+3. Un score moyen de $-0{,}3$, une information de $1{,}5$, un départ de 10, et 150 données. Faire un pas, et donner l'erreur type. (6 points)
+
+**Corrigé.** 1. $\Delta=\frac{-10}{40}=-0{,}25$ ; $0{,}5-0{,}5=0$. 2. [Théorème @thm-hajek]. Il exclut les astuces du type de Hodges, qui ne sont pas régulières. 3. $10-0{,}2=9{,}8$ ; $\frac1{\sqrt{225}}=0{,}067$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer le troisième lemme de Le Cam, et le démontrer en admettant le passage à la limite. En déduire l'efficacité du test des signes pour des données normales.
+
+**Exercice 2 (6 points).** Un sondage interroge 1 000 personnes, tirées au hasard. La vraie part de « oui » est 52 %. On teste $\frac12$, à 5 %, des deux côtés.
+
+1. Calculer la distance locale, en erreurs types, puis la puissance. On donne $\Phi(-0{,}695)=0{,}244$. (3 points)
+2. Combien de personnes faut-il pour une puissance de 80 % ? Il faut alors $2{,}8$ erreurs types. (3 points)
+
+**Exercice 3 (6 points).** L'estimateur de Hodges.
+
+1. Montrer qu'il gagne en 0. (2 points)
+2. Montrer que son pire cas tend vers l'infini. (2 points)
+3. Où trouve-t-on cette astuce en économétrie ? (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-lecam3]. $\tau=E|X|=\sqrt{2/\pi}$ : l'efficacité est $\frac2\pi=0{,}64$.
+
+*Exercice 2.* 1. L'erreur type est $\frac{0{,}5}{\sqrt{1000}}=0{,}0158$. La distance est $\frac{0{,}02}{0{,}0158}=1{,}265$, et la puissance $\Phi(1{,}265-1{,}96)=24$ %. 2. $\sqrt n=\frac{2{,}8\times0{,}5}{0{,}02}=70$ : $n=4\,900$.
+
+*Exercice 3.* 1. et 2. [Proposition @prp-hodges]. 3. Quand on retire une variable parce que son $t$ est petit.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : trier sur de vraies données {.unnumbered}
+
+On reprend les 534 salariés de 1985 [@berndt1991]. On fait **comme si** ils formaient toute la population. On connaît donc la vérité : la régression du log du salaire sur les études et l'expérience, faite sur les 534.
+
+On tire ensuite 5 000 petits échantillons, de $n$ personnes. Dans chacun, on estime l'effet des **études**, de deux façons.
+
+- *Sans tri.* On garde toujours l'expérience.
+- *Après tri.* On retire l'expérience si son $t$ est plus petit que 2.
+
+Une marge est « juste » si elle contient la vérité.
+
+1. Lire les deux coefficients de la population, et le lien entre études et expérience.
+2. Si l'on oublie l'expérience, l'effet des études est-il trop grand ou trop petit ?
+3. Avec $n=60$, combien de fois retire-t-on l'expérience ? Est-elle pourtant sans effet ?
+4. Lire les marges sans tri. Sont-elles honnêtes ?
+5. Lire les marges après tri. Quand sont-elles les plus mauvaises ?
+6. Pourquoi tout rentre-t-il dans l'ordre à $n=240$ ?
+7. Les dégâts sont ici modérés. D'après la section [-@sec-trier], quand seraient-ils graves ?
+
+**Corrigé.**
+
+1. Une année d'études ajoute environ $9{,}6$ % au salaire, une année d'expérience $1{,}2$ %. Le lien est de $-0{,}35$ : ceux qui ont étudié longtemps ont travaillé moins longtemps.
+2. Trop petit. Les plus instruits ont moins d'expérience, et l'on met ce manque sur le compte des études.
+3. 40 fois sur 100. Elle a pourtant un effet : $0{,}0118$ par an. L'échantillon est trop petit pour le voir à coup sûr.
+4. Oui : entre 94 et 96 %.
+5. $91{,}3$ % et $91{,}7$ %, pour 30 et 60 personnes. C'est quand on hésite le plus : l'expérience est gardée 35 et 60 fois sur 100.
+6. Le $t$ de l'expérience est presque toujours plus grand que 2. On ne la retire plus, et les deux méthodes se confondent.
+7. Avec un lien de $0{,}7$ ou $0{,}9$ : par exemple l'âge et l'expérience, ou le revenu et le patrimoine. Le tableau de cette section annonce alors jusqu'à une marge fausse sur deux.
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```python
+import csv, numpy as np
+rng = np.random.default_rng(2005); R = 5_000
+with open("donnees/salaires_1985.csv") as f:
+    d = np.array([(1, float(l["etudes"]), float(l["experience"]),
+                   np.log(float(l["salaire"]))) for l in csv.DictReader(f)])
+vrai = np.linalg.lstsq(d[:, :3], d[:, 3], rcond=None)[0]
+print("les 534 personnes : etudes %.4f, experience %.4f" % (vrai[1], vrai[2]))
+print("lien etudes-experience : %.2f" % np.corrcoef(d[:, 1], d[:, 2])[0, 1])
+def regle(X, y):                                 # coefficients et erreurs types
+    V = np.linalg.inv(X.T @ X); b = V @ X.T @ y
+    return b, np.sqrt(np.diag(V) * np.sum((y - X @ b)**2) / (len(y) - len(b)))
+print("  n   garde l'experience   marge juste : sans tri   apres tri")
+for n in (30, 60, 120, 240):
+    z = np.empty((R, 3))
+    for k in range(R):
+        e = d[rng.integers(0, len(d), n)]; b, s = regle(e[:, :3], e[:, 3])
+        z[k, 0] = garde = abs(b[2]) > 2 * s[2]
+        z[k, 1] = z[k, 2] = abs(b[1] - vrai[1]) < 2 * s[1]
+        if not garde:
+            b, s = regle(e[:, :2], e[:, 3]); z[k, 2] = abs(b[1] - vrai[1]) < 2 * s[1]
+    print("%4d %14.0f %% %21.1f %% %12.1f %%" % (n, *(100 * z.mean(0))))
+#> les 534 personnes : etudes 0.0964, experience 0.0118
+#> lien etudes-experience : -0.35
+#>   n   garde l'experience   marge juste : sans tri   apres tri
+#>   30             35 %                  94.4 %         91.3 %
+#>   60             60 %                  95.2 %         91.7 %
+#>  120             86 %                  95.8 %         94.2 %
+#>  240             99 %                  96.0 %         95.6 %
+```
