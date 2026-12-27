@@ -1,0 +1,877 @@
+# Analyse factorielle des correspondances {#sec-afc}
+
+Quel métier après quelle école ? On interroge 534 salariés américains, en 1985 [@cps1985]. On compte.
+
+| | avant le bac | bac | bac + 1 à 3 | bac + 4 et plus | total |
+|:--|--:|--:|--:|--:|--:|
+| ouvrier | 47 | 83 | 20 | 6 | 156 |
+| technicien | 1 | 15 | 17 | 72 | 105 |
+| services | 28 | 33 | 18 | 4 | 83 |
+| bureau | 4 | 56 | 23 | 14 | 97 |
+| vente | 2 | 17 | 14 | 5 | 38 |
+| cadre | 1 | 15 | 14 | 25 | 55 |
+
+(« Bac » veut dire ici la fin du lycée, soit douze années d'école.)
+
+Ce tableau n'a pas de mesures. Il a des **comptages**. Les lignes et les colonnes sont des mots. Peut-on faire une ACP ? Mal : les ouvriers seraient loin des vendeurs, simplement parce qu'ils sont **plus nombreux**. Or on ne demande pas « combien ? ». On demande : « ont-ils la même école ? ».
+
+::: {#fig-metiers}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.92\linewidth,height=74mm,xmin=-1.05,xmax=1.45,ymin=-.68,ymax=.62,xtick={-1,-.5,0,.5,1},ytick={-.5,0,.5},xlabel={axe 1 (83 \%)},ylabel={axe 2 (14 \%)}]
+\addplot[gray,line width=.4pt]coordinates{(-1.05,0)(1.45,0)};\addplot[gray,line width=.4pt]coordinates{(0,-.68)(0,.62)};
+\addplot[only marks,mark=*,mark size=2.6pt,bleu]coordinates{(-.57,-.15)(1.07,-.19)(-.53,-.23)(-.10,.42)(-.06,.44)(.61,.10)};
+\addplot[only marks,mark=square*,mark size=2.4pt,orange2]coordinates{(-.77,-.51)(-.34,.16)(.04,.24)(1.06,-.16)};
+\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:-.6,-.13){ouvrier};\node[font=\sffamily\footnotesize,anchor=north]at(axis cs:1.07,-.22){technicien};\node[font=\sffamily\footnotesize,anchor=north west]at(axis cs:-.52,-.24){services};\node[font=\sffamily\footnotesize,anchor=east]at(axis cs:-.12,.42){bureau};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:-.04,.45){vente};\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:.61,.12){cadre};
+\node[font=\sffamily\itshape\footnotesize,anchor=west]at(axis cs:-.74,-.52){avant le bac};\node[font=\sffamily\itshape\footnotesize,anchor=east]at(axis cs:-.37,.17){bac};\node[font=\sffamily\itshape\footnotesize,anchor=west]at(axis cs:.07,.23){bac + 1 à 3};\node[font=\sffamily\itshape\footnotesize,anchor=south]at(axis cs:1.06,-.13){bac + 4};
+\end{axis}\end{tikzpicture}
+```
+
+Six métiers (disques) et quatre niveaux d'école (carrés), sur la même carte. À droite, les longues études. À gauche, les plus courtes. En haut, le bac et un peu plus : le bureau et la vente.
+:::
+
+En une image, on voit qui va avec quoi. Ce chapitre construit cette carte. L'idée : faire une ACP, non sur les nombres, mais sur les **profils**, avec une distance faite pour eux.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Des profils}\\pas des effectifs};
+\node[b](s) at (0,0){\textbf{Une distance}\\le khi-deux};
+\node[b](r) at (5,0){\textbf{Les axes}\\lignes et colonnes};
+\node[b](m) at (5,-2.2){\textbf{Une seule carte}\\chacun au milieu};
+\node[b](p) at (0,-2.2){\textbf{Bien lire}\\poids et pièges};
+\node[b](t) at (-5,-2.2){\textbf{Pères et fils}\\3 498 familles};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Des comptages à une image commune.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="mettre des mots sur une carte"}
+**1935.** Hermann Hirschfeld donne des notes aux lignes et aux colonnes d'un tableau, pour que leur corrélation soit la plus forte [@hirschfeld1935].
+
+**1940.** Ronald Fisher fait de même avec la couleur des yeux et des cheveux d'écoliers écossais [@fisher1940].
+
+**1965.** À Rennes, Brigitte Escofier soutient la première thèse sur l'analyse des correspondances, avec Jean-Paul Benzécri.
+
+**1973.** Benzécri et son équipe publient deux gros volumes [@benzecri1973]. La méthode se répand en France : sociologie, marketing, langues.
+
+**1974.** Mark Hill écrit pour les Anglais un article au titre clair : « une méthode négligée » [@hill1974].
+
+**1984.** Michael Greenacre publie le livre de référence en anglais [@greenacre1984].
+
+**2014.** Omer Levy et Yoav Goldberg montrent qu'une méthode célèbre pour représenter les mots, en IA, découpe en secret un tableau de comptages [@levygoldberg2014].
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{l'enfant d'Oran}{JPB}{\textbf{Jean-Paul Benzécri}\\1932--2019\\[3pt]Oran, Alger, Rennes, Paris}\tcblower
+```
+
+Il naît à Oran, où son père est médecin. Il va au lycée à Oran, puis à Alger. En 1950, il est reçu premier à l'École normale supérieure, à Paris.
+
+Sa thèse parle de géométrie pure. Mais à Rennes, il se passionne pour les **langues**. Peut-on trouver le sens des mots en comptant seulement avec quels autres mots ils vont ? Il range les comptages dans de grands tableaux, et cherche à les voir. L'analyse des correspondances vient de là.
+
+À Paris, il fonde un laboratoire et une école. Ses étudiants apprennent avec lui à laisser parler les données [@benzecrivie].
+
+**Dans ce chapitre.** Sa carte : les lignes et les colonnes ensemble, et une règle simple pour la lire.
+
+```{=latex}
+\end{portrait}
+```
+
+## Des profils, pas des effectifs {#sec-profils}
+
+Le tableau $N$ a $I$ lignes et $J$ colonnes, et $n$ personnes en tout. On travaille avec les **parts** $p_{ij}=\frac{n_{ij}}n$.
+
+- Le **poids** de la ligne $i$ est $r_i=\sum_jp_{ij}$. Le poids de la colonne $j$ est $s_j=\sum_ip_{ij}$.
+- Le **profil** de la ligne $i$ est la suite des $\frac{p_{ij}}{r_i}$ : la répartition des écoles, pour ce métier.
+
+Chaque ligne devient un point : son profil. Son poids est $r_i$. Le centre de gravité est le **profil moyen**, $(s_1,\dots,s_J)$, car $\sum_ir_i\frac{p_{ij}}{r_i}=s_j$.
+
+Il faut maintenant une distance. La distance ordinaire donnerait trop de place aux grandes colonnes. Un écart de 5 points n'est pas grand-chose pour une école suivie par 40 % des gens. Il est énorme pour une école suivie par 6 %.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-khideux}
+## Distance du khi-deux
+
+Entre les profils des lignes $i$ et $k$ :
+$$d^2(i,k)=\sum_j\frac1{s_j}\Big(\frac{p_{ij}}{r_i}-\frac{p_{kj}}{r_k}\Big)^2.$$
+C'est une métrique du chapitre 1, avec $M=\text{diag}\big(\frac1{s_j}\big)$. Pour les colonnes, on échange les rôles.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-khideux}
+## L'inertie est un khi-deux
+
+L'inertie du nuage des profils est
+$$\mathcal I=\sum_i\sum_j\frac{(p_{ij}-r_is_j)^2}{r_is_j}=\frac{\chi^2}n.$$
+C'est la même pour les lignes et pour les colonnes. Elle est nulle seulement si les lignes et les colonnes sont indépendantes.
+:::
+
+::: {.proof}
+$\mathcal I=\sum_ir_i\sum_j\frac1{s_j}\big(\frac{p_{ij}}{r_i}-s_j\big)^2=\sum_{i,j}\frac{r_i}{s_j}\cdot\frac{(p_{ij}-r_is_j)^2}{r_i^2}$. La formule obtenue ne change pas quand on échange les lignes et les colonnes. Et le khi-deux est $\sum\frac{(n_{ij}-nr_is_j)^2}{nr_is_j}$, soit $n$ fois cette somme.
+:::
+
+L'ACP découpait la dispersion des mesures. L'AFC découpe **le lien** entre deux questions.
+
+*À la main.* Trois cents personnes (données construites). Lignes : le diplôme. Colonnes : le métier.
+$$N=\begin{pmatrix}60&30&10\\30&40&30\\10&30&60\end{pmatrix}\begin{matrix}\text{primaire}\\\text{lycée}\\\text{université}\end{matrix}\qquad\text{(ouvrier, employé, cadre)}.$$
+Chaque ligne et chaque colonne a un total de 100 : tous les poids valent $\frac13$. Les profils des lignes sont $(0{,}6\,;0{,}3\,;0{,}1)$, $(0{,}3\,;0{,}4\,;0{,}3)$ et $(0{,}1\,;0{,}3\,;0{,}6)$.
+
+Distance entre « primaire » et « université » : $\frac{(0{,}5)^2}{1/3}+0+\frac{(0{,}5)^2}{1/3}=1{,}5$.
+
+Sans lien, chaque case vaudrait $\frac{100}3=33{,}3$. Le khi-deux est $\frac{26{,}7^2+3{,}3^2+23{,}3^2+\cdots}{33{,}3}=78$, et l'inertie $\frac{78}{300}=0{,}26$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-fusion}
+## Réunir deux colonnes semblables ne change rien
+
+Si deux colonnes ont le même profil, on peut les remplacer par leur somme : les distances entre les lignes ne changent pas.
+:::
+
+::: {.proof}
+Soit $j$ et $l$ ces colonnes. Avoir le même profil, c'est $\frac{p_{ij}}{s_j}=\frac{p_{il}}{s_l}=t_i$ pour tout $i$. Leur part dans $d^2(i,k)$ est $\frac1{s_j}\big(\frac{s_jt_i}{r_i}-\frac{s_jt_k}{r_k}\big)^2+\frac1{s_l}(\cdots)^2=(s_j+s_l)\big(\frac{t_i}{r_i}-\frac{t_k}{r_k}\big)^2$. C'est exactement la part de la colonne somme.
+:::
+
+C'est précieux. Quand on code une enquête, on hésite : faut-il séparer « employé de banque » et « employé de poste » ? S'ils se ressemblent, cela n'a pas d'importance.
+
+## Les axes {#sec-axes}
+
+On fait l'ACP des profils, avec les poids $r_i$ et la distance du khi-deux. D'après le chapitre 2, il suffit de transformer le tableau, puis de découper. Tout tient dans le tableau des **écarts à l'indépendance** :
+$$e_{ij}=\frac{p_{ij}-r_is_j}{\sqrt{r_is_j}}.$$
+La somme de leurs carrés est l'inertie. On découpe ce tableau en morceaux, comme Beltrami : $E=\sum_k\sqrt{\lambda_k}\,u_kv_k^\top$. Les **coordonnées** sont
+$$f_{ik}=\frac{\sqrt{\lambda_k}\,u_{ik}}{\sqrt{r_i}}\ \text{ pour les lignes},\qquad g_{jk}=\frac{\sqrt{\lambda_k}\,v_{jk}}{\sqrt{s_j}}\ \text{ pour les colonnes}.$$
+
+Il y a au plus $\min(I,J)-1$ axes. Un tableau à 6 lignes et 4 colonnes n'a que 3 axes.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-transition}
+## Chacun au milieu des autres
+
+Sur chaque axe,
+$$f_{ik}=\frac1{\sqrt{\lambda_k}}\sum_j\frac{p_{ij}}{r_i}\,g_{jk},\qquad g_{jk}=\frac1{\sqrt{\lambda_k}}\sum_i\frac{p_{ij}}{s_j}\,f_{ik}.$$
+Une ligne est au **centre de gravité des colonnes**, pondérées par son profil, à un facteur près. Et de même pour une colonne. De plus, $\lambda_k\le1$.
+:::
+
+::: {.proof}
+Du découpage, $Ev_k=\sqrt{\lambda_k}\,u_k$. En ligne $i$ : $\sum_j\frac{p_{ij}-r_is_j}{\sqrt{r_is_j}}v_{jk}=\sqrt{\lambda_k}\,u_{ik}$. On remplace $v_{jk}$ par $\frac{\sqrt{s_j}\,g_{jk}}{\sqrt{\lambda_k}}$, et $u_{ik}$ par $\frac{\sqrt{r_i}\,f_{ik}}{\sqrt{\lambda_k}}$. Il vient $\sum_j\frac{p_{ij}-r_is_j}{r_i}g_{jk}=\sqrt{\lambda_k}\,f_{ik}$. Enfin $\sum_js_jg_{jk}=0$, car le centre est à l'origine. L'autre formule est la même, en échangeant les rôles.
+
+Pour la borne : une moyenne ne dépasse pas le plus grand terme. Donc $\sqrt{\lambda_k}\max|f|\le\max|g|$, et $\sqrt{\lambda_k}\max|g|\le\max|f|$. On multiplie : $\lambda_k\le1$.
+:::
+
+Voilà pourquoi on peut dessiner les lignes et les colonnes ensemble. Un métier est attiré par les écoles que ses membres ont suivies.
+
+*À la main.* Avec des poids égaux à $\frac13$, $E=\frac1{100}N-\frac13$ : la matrice $\frac N{100}$, moins une constante. On essaie deux directions.
+
+- $(1,0,-1)$ : première ligne, $0{,}6-0{,}1=0{,}5$ ; deuxième, $0{,}3-0{,}3=0$ ; troisième, $-0{,}5$. C'est $0{,}5\times(1,0,-1)$. Donc $\sqrt{\lambda_1}=0{,}5$ et $\lambda_1=0{,}25$.
+- $(1,-2,1)$ : $0{,}6-0{,}6+0{,}1=0{,}1$ ; puis $0{,}3-0{,}8+0{,}3=-0{,}2$ ; puis $0{,}1$. Donc $\sqrt{\lambda_2}=0{,}1$ et $\lambda_2=0{,}01$.
+
+La somme est $0{,}26$ : c'est bien l'inertie. Le premier axe en garde $\frac{0{,}25}{0{,}26}=96$ %.
+
+Les coordonnées sur l'axe 1 sont $\frac{0{,}5}{\sqrt{1/3}}\cdot\frac{(1,0,-1)}{\sqrt2}=(0{,}61\,;0\,;-0{,}61)$, pour les diplômes comme pour les métiers. Vérifions la règle du milieu pour « primaire » : $\frac{0{,}6\times0{,}61+0{,}3\times0-0{,}1\times0{,}61}{0{,}5}=0{,}61$. C'est juste.
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#prp-reconstituer}
+## Retrouver le tableau
+
+$$p_{ij}=r_is_j\Big(1+\sum_k\frac{f_{ik}\,g_{jk}}{\sqrt{\lambda_k}}\Big).$$
+:::
+
+::: {.proof}
+$p_{ij}=r_is_j+\sqrt{r_is_j}\,e_{ij}$, et $e_{ij}=\sum_k\sqrt{\lambda_k}\,u_{ik}v_{jk}$. On remplace $u$ et $v$ par $f$ et $g$.
+:::
+
+Cette formule dit comment lire une ligne **et** une colonne. Si elles sont du même côté, loin du centre, leur case contient plus de monde que prévu. Si elles sont en face, moins. Près du centre, comme prévu.
+
+Les outils sont dans `afc.R`.
+
+```r
+# Analyse des correspondances (volume Analyse des donnees)
+# N : tableau de comptages, une modalite par ligne et par colonne
+afc <- function(N) {
+  N <- as.matrix(N); P <- N / sum(N); r <- rowSums(P); s <- colSums(P)
+  E <- (P - r %o% s) / sqrt(r %o% s)                       # ecarts a l'independance
+  k <- min(dim(N)) - 1; e <- svd(E, nu = k, nv = k); val <- e$d[1:k]^2
+  signe <- ifelse(colSums(e$u) < 0, -1, 1); nom <- paste0("axe", 1:k)
+  F <- sweep(e$u / sqrt(r), 2, signe * e$d[1:k], "*")      # lignes
+  G <- sweep(e$v / sqrt(s), 2, signe * e$d[1:k], "*")      # colonnes
+  dimnames(F) <- list(rownames(N), nom); dimnames(G) <- list(colnames(N), nom)
+  names(val) <- nom
+  list(val = val, part = val / sum(val), khi2 = sum(N) * sum(val), F = F, G = G,
+       r = r, s = s, ctrF = sweep(r * F^2, 2, val, "/"),
+       ctrG = sweep(s * G^2, 2, val, "/"), cos2F = F^2 / rowSums(F^2),
+       cos2G = G^2 / rowSums(G^2)) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+source("afc.R")
+N <- rbind(primaire = c(60, 30, 10), lycee = c(30, 40, 30),
+           universite = c(10, 30, 60))
+colnames(N) <- c("ouvrier", "employe", "cadre"); a <- afc(N)
+print(round(rbind(valeur = a$val, part = a$part), 3)); cat("khi-deux", a$khi2, "\n")
+cat("\nlignes\n"); print(round(a$F, 3))
+cat("\ncolonnes\n"); print(round(a$G, 3))
+#>         axe1  axe2
+#> valeur 0.250 0.010
+#> part   0.962 0.038
+#> khi-deux 78
+#>
+#> lignes
+#>              axe1   axe2
+#> primaire    0.612 -0.071
+#> lycee       0.000  0.141
+#> universite -0.612 -0.071
+#>
+#> colonnes
+#>           axe1   axe2
+#> ouvrier  0.612 -0.071
+#> employe  0.000  0.141
+#> cadre   -0.612 -0.071
+```
+
+On retrouve les deux valeurs propres, le khi-deux et les coordonnées calculés à la main.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+## Quel métier après quelle école ? {#sec-ecole}
+
+Revenons au tableau du début, et à la figure d'ouverture.
+
+```r
+source("afc.R"); d <- read.csv("donnees/metiers.csv"); N <- as.matrix(d[-1])
+rownames(N) <- d$metier; a <- afc(N)
+cat("profils des metiers et poids, en %\n")
+print(round(100 * cbind(prop.table(N, 1), poids = a$r)))
+cat("\n"); print(round(rbind(valeur = a$val, part = a$part), 3))
+cat("khi-deux", round(a$khi2, 1), "\n\n")
+f <- function(F, c, q) round(cbind(F[, 1:2], ctr1 = 100 * c[, 1],
+  ctr2 = 100 * c[, 2], qualite = 100 * rowSums(q[, 1:2])), 2)
+print(f(a$F, a$ctrF, a$cos2F)); print(f(a$G, a$ctrG, a$cos2G))
+#> profils des metiers et poids, en %
+#>            avant_bac bac bac_1_3 bac_4_plus poids
+#> ouvrier           30  53      13          4    29
+#> technicien         1  14      16         69    20
+#> services          34  40      22          5    16
+#> bureau             4  58      24         14    18
+#> vente              5  45      37         13     7
+#> cadre              2  27      25         45    10
+#>
+#>         axe1  axe2  axe3
+#> valeur 0.403 0.069 0.016
+#> part   0.826 0.141 0.033
+#> khi-deux 260.4
+#>
+#>             axe1  axe2  ctr1  ctr2 qualite
+#> ouvrier    -0.57 -0.15 23.95  9.62   97.18
+#> technicien  1.07 -0.19 55.44 10.73   99.88
+#> services   -0.53 -0.23 10.68 11.77   90.23
+#> bureau     -0.10  0.42  0.45 46.06   94.29
+#> vente      -0.06  0.44  0.06 20.38   76.04
+#> cadre       0.61  0.10  9.41  1.44   98.02
+#>             axe1  axe2  ctr1  ctr2 qualite
+#> avant_bac  -0.77 -0.51 22.89 57.87   99.55
+#> bac        -0.34  0.16 11.43 16.25   91.90
+#> bac_1_3     0.04  0.24  0.07 17.20   54.41
+#> bac_4_plus  1.06 -0.16 65.61  8.68   99.87
+```
+
+**Le lien est fort** : le khi-deux vaut 260, avec 15 degrés de liberté. Le premier plan garde 97 % de l'inertie. On peut donc lire la carte sans crainte.
+
+**L'axe 1** range les écoles, de la plus courte ($-0{,}77$) à la plus longue ($1{,}06$). Les techniciens sont tout à droite : 69 % d'entre eux ont quatre années d'études après le bac. Dans cette enquête, ce groupe réunit des professions qualifiées. Ils font 55 % de l'axe.
+
+**L'axe 2** oppose le bac aux deux extrêmes. En haut, le bureau et la vente : le bac, et un peu plus. En bas, ceux qui se sont arrêtés avant.
+
+**Des voisins.** Les ouvriers et les services ont presque le même profil. Le bureau et la vente aussi. Le tableau des profils le confirme.
+
+**Une prudence.** « Bac + 1 à 3 » est mal vu : 54 %. Il est près du centre, car on le trouve un peu partout.
+
+**Et le hasard ?** Comme au chapitre 2, on compare. On mélange les écoles entre les 534 personnes : le lien disparaît, mais les totaux restent. On recommence deux mille fois.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1973)
+N = np.array([[47, 83, 20, 6], [1, 15, 17, 72], [28, 33, 18, 4],
+              [4, 56, 23, 14], [2, 17, 14, 5], [1, 15, 14, 25]])
+def valeurs(N):
+    P = N / N.sum(); r, c = P.sum(1), P.sum(0)
+    return np.linalg.svd((P - np.outer(r, c)) / np.sqrt(np.outer(r, c)))[1][:3] ** 2
+ligne, col = np.indices(N.shape); a = np.repeat(ligne, N.ravel())
+b = np.repeat(col, N.ravel()); hasard = []
+for _ in range(2000):                     # on melange les ecoles entre les personnes
+    T = np.zeros(N.shape); np.add.at(T, (a, rng.permutation(b)), 1)
+    hasard.append(valeurs(T))
+print("axe                   ", "".join(f"{k:8}" for k in (1, 2, 3)))
+print("tableau observe       ", "".join(f"{v:8.3f}" for v in valeurs(N)))
+print("sans lien, 95 % sous  ",
+      "".join(f"{v:8.3f}" for v in np.quantile(hasard, .95, axis=0)))
+#> axe                           1       2       3
+#> tableau observe           0.403   0.069   0.016
+#> sans lien, 95 % sous      0.032   0.015   0.005
+```
+
+**Sans lien**, le premier axe dépasse rarement $0{,}032$. Ici, il vaut $0{,}403$ : douze fois plus. Les trois axes font mieux que le hasard. Le troisième est pourtant tout petit : 3 % de l'inertie. Il est réel, mais on peut s'en passer pour le dessin.
+
+## Bien lire la carte {#sec-lireafc}
+
+Les **aides** du chapitre 2 servent encore. La contribution de la ligne $i$ à l'axe $k$ est $\frac{r_if_{ik}^2}{\lambda_k}$. Sa qualité est la part de sa distance au centre que l'on voit.
+
+Il y a une règle d'or.
+
+- Deux **lignes** proches (et bien vues) ont des profils semblables. On peut lire leur distance.
+- Deux **colonnes** proches aussi.
+- Une ligne proche d'une colonne : **attention**. Il n'existe pas de distance entre un métier et une école. On lit la direction : du même côté, ils s'attirent.
+
+::: {.attention titre="petits nombres, grandes distances"}
+**1.** Une modalité **rare** a souvent un profil extrême. Elle part loin du centre avec trois personnes. Regardez son poids. **2.** Une valeur propre proche de 1 veut dire que le tableau se coupe en deux blocs presque séparés. **3.** Une valeur propre petite n'est pas un défaut : en AFC, le lien est souvent faible, et la carte reste utile. **4.** Quand les modalités sont ordonnées, les points dessinent souvent un **arc** : le deuxième axe n'apporte alors rien de nouveau. **5.** La carte ne dit pas si le lien est sûr : c'est le rôle du khi-deux. **6.** Des proportions ou des indices ne sont pas des comptages : on doit pouvoir additionner les cases. **7.** Un lien entre l'école et le métier n'est pas une preuve que l'école fait le métier.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.application titre="qui va avec quoi ?"}
+**En intelligence artificielle.** Benzécri comptait quels mots vont ensemble pour en trouver le sens. En 2013, un programme très connu, *word2vec*, place les mots sur une carte à 300 dimensions. L'année suivante, on montre qu'il découpe un tableau de comptages, comparé à l'indépendance [@levygoldberg2014]. C'est presque l'idée de ce chapitre. Les grands modèles de langue partent encore de telles cartes de mots.
+
+**En économétrie.** Quels pays exportent quels produits ? Quelles banques prêtent à quels secteurs ? On compare chaque pays au profil moyen. La case « plus que prévu » est ce que l'on appelle un avantage comparatif révélé. La carte montre d'un coup les pays qui se ressemblent, et donc se concurrencent.
+
+**En Algérie.** Croiser les 48 wilayas et la situation des habitants (occupé, chômeur, étudiant, au foyer, retraité) donne un tableau de comptages parfait pour l'AFC. Les très grandes wilayas ne dominent pas : on compare des profils. Une wilaya du Sud, peu peuplée, garde son vrai profil, mais son petit poids limite son influence sur les axes.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| comparer des lignes | les profils $\frac{p_{ij}}{r_i}$ | jamais les effectifs |
+| une distance | le khi-deux, $\frac1{s_j}$ | les colonnes rares pèsent |
+| mesurer le lien | inertie $=\frac{\chi^2}n$ | tester avec $\chi^2$ |
+| les axes | découper les écarts $e_{ij}$ | au plus $\min(I,J)-1$ axes |
+| une carte commune | la règle du milieu | pas de distance ligne-colonne |
+| lire une case | $1+\sum\frac{f g}{\sqrt\lambda}$ | plus ou moins que prévu |
+
+: {tbl-colwidths="[28,38,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="comparer des profils"}
+**1.** Avec des comptages, on compare des profils, pas des effectifs. **2.** La distance du khi-deux divise par le poids de chaque colonne. **3.** L'inertie est le khi-deux divisé par $n$ : on découpe le lien. **4.** Une ligne est au milieu des colonnes de son profil, et inversement. **5.** Du même côté : plus que prévu. En face : moins. **6.** Une modalité rare peut partir très loin : regardez les poids. **7.** Un arc trahit souvent un ordre, pas une deuxième idée.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-profils3}
+## Deux villes
+
+Deux villes, deux réponses (oui, non). Ville A : 30 et 20. Ville B : 10 et 40.
+
+1. Calculer les poids et les profils des villes.
+2. Calculer le carré de leur distance du khi-deux.
+3. Calculer l'inertie, puis le khi-deux.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Poids : $0{,}5$ et $0{,}5$. Profils : $(0{,}6\,;0{,}4)$ et $(0{,}2\,;0{,}8)$.
+2. Colonnes : $0{,}4$ et $0{,}6$. $\frac{0{,}16}{0{,}4}+\frac{0{,}16}{0{,}6}=0{,}667$.
+3. $0{,}5\times0{,}5\times0{,}667=0{,}167$ ; $\chi^2=100\times0{,}167=16{,}7$.
+
+Avec deux points, l'inertie est le produit des poids par le carré de la distance.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-nombre3}
+## Combien d'axes ?
+
+Un tableau a 5 lignes, 4 colonnes et 500 personnes. Les valeurs propres sont $0{,}20$, $0{,}05$ et $0{,}01$.
+
+1. Pourquoi n'y en a-t-il que trois ?
+2. Calculer le khi-deux.
+3. Quelle part garde le premier axe ? Et le plan ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\min(5,4)-1=3$.
+2. $500\times0{,}26=130$.
+3. $\frac{0{,}20}{0{,}26}=77$ % ; $\frac{0{,}25}{0{,}26}=96$ %.
+
+Un profil a une somme de 1 : on perd une dimension.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-milieu3}
+## La règle du milieu
+
+Une ligne a pour profil $(0{,}5\,;0{,}3\,;0{,}2)$. Les colonnes ont pour coordonnées $1$ ; $0$ ; $-0{,}5$ sur l'axe 1, avec $\lambda_1=0{,}25$.
+
+1. Calculer le centre de gravité des colonnes pour cette ligne.
+2. Calculer sa coordonnée.
+3. Pourquoi diviser par $\sqrt{\lambda_1}$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}5\times1+0-0{,}2\times0{,}5=0{,}4$.
+2. $\frac{0{,}4}{0{,}5}=0{,}8$.
+3. Des moyennes sont toujours serrées vers le centre. On les écarte pour donner aux deux nuages la même taille.
+
+On peut ainsi placer une ligne nouvelle, avec son seul profil.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-contrib3}
+## Une contribution
+
+Une ligne a un poids de $0{,}2$ et une coordonnée de $0{,}9$ sur l'axe 1, avec $\lambda_1=0{,}4$.
+
+1. Calculer sa contribution.
+2. Que serait-elle avec un poids de $0{,}01$ ?
+3. Conclure sur les modalités rares.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}2\times0{,}81}{0{,}4}=0{,}41$.
+2. $0{,}02$.
+3. Loin du centre ne veut pas dire important.
+
+La position frappe l'œil. La contribution dit qui a vraiment fait l'axe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-case3}
+## Lire une case
+
+$r_i=0{,}3$, $s_j=0{,}2$, $f_{i1}=0{,}5$, $g_{j1}=0{,}8$, $\lambda_1=0{,}25$. On néglige les autres axes.
+
+1. Quelle part attend-on dans la case, sans lien ?
+2. Quelle part donne la formule ?
+3. Et si $g_{j1}=-0{,}8$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}06$.
+2. $0{,}06\times\big(1+\frac{0{,}5\times0{,}8}{0{,}5}\big)=0{,}108$.
+3. $0{,}06\times(1-0{,}8)=0{,}012$.
+
+Du même côté, presque deux fois plus que prévu. En face, cinq fois moins.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rare3}
+## Un point très loin
+
+Sur une carte de 30 métiers et 8 journaux, « pilote » est tout seul, très loin. Il y a 4 pilotes sur 6 000 personnes.
+
+1. Pourquoi est-il si loin ?
+2. Fait-il l'axe ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Quatre personnes lisent peut-être le même journal : son profil est extrême, par hasard.
+2. Regarder sa contribution ; son poids est minuscule.
+3. Le regrouper avec un métier voisin, ou le placer en supplémentaire.
+
+Un profil calculé sur quatre personnes n'est pas un profil.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-proche3}
+## Tout près
+
+Sur une carte, le parfum X est juste à côté de « moins de 25 ans ». Le directeur conclut : « les jeunes achètent surtout X ».
+
+1. Quelle distance a-t-il lue ?
+2. Que peut-on dire vraiment ?
+3. Quel calcul simple ferait la preuve ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une distance entre une ligne et une colonne. Elle n'est pas définie.
+2. Les jeunes achètent X **plus que la moyenne** des clients. Ils peuvent acheter encore plus un autre parfum.
+3. Regarder le profil des jeunes dans le tableau.
+
+« Plus que les autres » n'est pas « le plus ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-discours3}
+## Des discours
+
+On compte 200 mots dans 40 discours de présidents. Le premier axe range les discours presque par année.
+
+1. Pourquoi les discours longs ne dominent-ils pas ?
+2. Que voit le premier axe ?
+3. Le second axe dessine un arc. Que penser ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On compare des profils : la longueur est effacée.
+2. Le vocabulaire change peu à peu avec le temps.
+3. L'arc accompagne souvent un ordre. Il faut regarder l'axe 3 avant de chercher une autre idée.
+
+Compter des mots suffit parfois à dater un texte.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-dix3] | Proportion | Dix fois plus de monde |
+| [-@exr-blocs3] | Cas limite | Une valeur propre égale à 1 |
+| [-@exr-notes3] | Corrélation | Les meilleures notes |
+| [-@exr-arc3] | Calcul | D'où vient l'arc |
+| [-@exr-deuxdeux3] | Cas particulier | Un tableau à quatre cases |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-dix3}
+## Dix fois plus
+
+On multiplie tout le tableau par 10.
+
+1. Que deviennent les profils, les axes et la carte ?
+2. Que devient le khi-deux ?
+3. Que retenir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Rien ne change.
+2. Il est multiplié par 10.
+3. La carte décrit la **forme** du lien. Le test dit s'il est **sûr**. Il faut les deux.
+
+Une belle carte peut venir d'un tableau de vingt personnes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-blocs3}
+## Deux mondes
+
+$N=\begin{pmatrix}20&30&0\\30&20&0\\0&0&50\end{pmatrix}$.
+
+1. Donner à la troisième ligne et à la troisième colonne une note $a$, et aux autres une note $b$. Montrer que la règle du milieu est exacte avec $\lambda=1$.
+2. Que veut dire $\lambda=1$ ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le profil de la ligne 3 est tout entier sur la colonne 3 : sa moyenne est $a$. Ceux des lignes 1 et 2 sont sur les colonnes 1 et 2 : leur moyenne est $b$. Les notes sont égales à leurs moyennes, sans rien diviser.
+2. Le tableau contient deux mondes séparés.
+3. Analyser chaque bloc à part.
+
+Le premier axe ne fait alors que dire : « il y a deux mondes ».
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-notes3}
+## Les meilleures notes
+
+On donne une note $a_i$ à chaque ligne et $b_j$ à chaque colonne, de moyenne 0 et de variance 1. Chaque personne reçoit deux notes.
+
+1. Écrire leur corrélation avec les $p_{ij}$.
+2. Montrer qu'elle vaut $\alpha^\top E\beta$, avec $\alpha_i=\sqrt{r_i}\,a_i$ et $\beta_j=\sqrt{s_j}\,b_j$.
+3. Quel est son maximum ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_{i,j}p_{ij}a_ib_j$.
+2. Les moyennes sont nulles : $\sum p_{ij}a_ib_j=\sum(p_{ij}-r_is_j)a_ib_j$, et l'on remplace.
+3. $\alpha$ et $\beta$ sont de longueur 1 : le maximum est $\sqrt{\lambda_1}$, pour $u_1$ et $v_1$.
+
+C'est l'idée de Hirschfeld, trente ans avant la carte. Pour l'école et le métier : $\sqrt{0{,}403}=0{,}63$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-arc3}
+## L'arc
+
+Dans l'exemple à la main, les coordonnées sont $x=(0{,}61\,;0\,;-0{,}61)$ et $y=(-0{,}07\,;0{,}14\,;-0{,}07)$.
+
+1. Dessiner les trois points.
+2. Trouver $\alpha$ et $\beta$ tels que $y=\alpha-\beta x^2$.
+3. Le deuxième axe apporte-t-il une idée nouvelle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un arc : le lycée est au-dessus des deux autres.
+2. $\alpha=0{,}14$ ; $\beta=\frac{0{,}21}{0{,}375}=0{,}57$.
+3. Non. Il dit « milieu ou extrêmes », ce que le premier axe disait déjà.
+
+Le second axe doit être sans corrélation avec le premier. La parabole l'est, tout en dépendant de lui entièrement.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxdeux3}
+## Quatre cases
+
+Un tableau a deux lignes et deux colonnes.
+
+1. Combien d'axes a-t-il ?
+2. Que vaut $\lambda_1$ ?
+3. Vérifier avec le premier exercice : quelle est la corrélation entre « ville A » et « oui » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un seul.
+2. $\frac{\chi^2}n$.
+3. $\sqrt{0{,}167}=0{,}41$.
+
+Pour quatre cases, il n'y a rien à dessiner : un nombre suffit.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'AFC compare les effectifs des lignes.
+2. L'inertie totale est le khi-deux divisé par le nombre de personnes.
+3. Les lignes et les colonnes ont la même inertie.
+4. Un tableau à 10 lignes et 4 colonnes a 9 axes.
+5. Une valeur propre d'AFC peut valoir 1,5.
+6. On peut mesurer la distance entre une ligne et une colonne sur la carte.
+7. Une modalité très rare peut être loin du centre sans faire l'axe.
+8. Si les lignes et les colonnes sont indépendantes, tous les points sont au centre.
+
+**Corrigé.** 1. Faux : les profils. 2. Vrai. 3. Vrai. 4. Faux : 3. 5. Faux : au plus 1. 6. Faux : on lit une direction. 7. Vrai : sa contribution dépend de son poids. 8. Vrai : tous les profils sont égaux au profil moyen.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Deux groupes, deux réponses : $(40,10)$ et $(20,30)$. Calculer les profils, leur distance du khi-deux et l'inertie. (7 points)
+2. Démontrer que l'inertie est $\frac{\chi^2}n$. (7 points)
+3. Expliquer à un non-spécialiste comment lire une ligne et une colonne qui sont du même côté. (6 points)
+
+**Corrigé.** 1. $(0{,}8\,;0{,}2)$ et $(0{,}4\,;0{,}6)$ ; colonnes $0{,}6$ et $0{,}4$ ; $\frac{0{,}16}{0{,}6}+\frac{0{,}16}{0{,}4}=0{,}67$ ; inertie $0{,}25\times0{,}67=0{,}17$. 2. [Théorème @thm-khideux]. 3. « Ces gens choisissent cette réponse plus souvent que la moyenne. » Pas : « ils la choisissent tous ».
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Énoncer et démontrer la règle du milieu. En déduire que les valeurs propres sont au plus égales à 1.
+
+**Exercice 2 (8 points).** On donne
+$$N=\begin{pmatrix}50&30&20\\30&40&30\\20&30&50\end{pmatrix}.$$
+
+1. Calculer les poids et les profils. (2 points)
+2. Montrer que $(1,0,-1)$ et $(1,-2,1)$ donnent les deux axes. Calculer les valeurs propres. (3 points)
+3. En déduire le khi-deux, et la part du premier axe. Comparer avec l'exemple du chapitre. (3 points)
+
+**Exercice 3 (5 points).** Une carte croise 25 professions et 12 loisirs. Elle garde 45 % de l'inertie. « Golf » est très loin, à côté de « chirurgien ». Donner trois questions à poser avant de conclure.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-transition].
+
+*Exercice 2.* 1. Tous les poids valent $\frac13$ ; les profils sont les lignes divisées par 100. 2. $\frac{50-20}{100}=0{,}3$ et $\frac{50-60+20}{100}=0{,}1$ ; $\lambda_1=0{,}09$ et $\lambda_2=0{,}01$. 3. $\chi^2=300\times0{,}10=30$ ; 90 %. Le lien est de même forme, mais plus faible : l'inertie est $0{,}10$ au lieu de $0{,}26$.
+
+*Exercice 3.* Combien de personnes ont cité le golf, et combien sont chirurgiens ? Quelle est leur qualité dans le plan ? Que dit la case du tableau, par rapport à ce que l'on attendait ?
+
+```{=latex}
+\clearpage
+```
+
+### Problème : pères et fils {.unnumbered}
+
+Le fichier `mobilite.csv` croise le métier d'un père et celui de son fils, pour 3 498 familles britanniques [@goodman1979]. Les métiers sont rangés en huit classes, de la plus élevée (1) à la plus basse (8). Lignes : le père. Colonnes : le fils.
+
+1. Quelle part des fils sont dans la même classe que leur père ? Cela suffit-il pour parler d'héritage ?
+2. Combien d'axes y a-t-il ? Quelle part garde le premier plan ?
+3. Que mesure le premier axe ? Les classes sont-elles dans l'ordre ?
+4. Quelle classe fait presque toute seule cet axe ? Pourquoi ?
+5. Regarder la figure. Quelle forme dessinent les points ? Que faut-il en penser ?
+6. Comparer les fils de la classe 1 et ceux de la classe 8.
+7. Sans la classe 1, la première valeur propre passe de $0{,}28$ à $0{,}16$. Conclure.
+
+::: {#fig-mobilite}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.88\linewidth,height=58mm,xmin=-.7,xmax=2.6,ymin=-.65,ymax=1.15,xtick={0,1,2},ytick={-.5,0,.5,1},xlabel={axe 1 (70 \%)},ylabel={axe 2 (19 \%)}]
+\addplot[gray,line width=.4pt]coordinates{(-.7,0)(2.6,0)};\addplot[gray,line width=.4pt]coordinates{(0,-.65)(0,1.15)};
+\addplot[bleu,line width=.8pt,mark=*,mark size=2.2pt]coordinates{(2.1,0.81)(1.13,-0.42)(0.37,-0.41)(0.04,-0.23)(-0.02,-0.18)(-0.19,0.01)(-0.36,0.23)(-0.41,0.32)};
+\addplot[only marks,mark=square*,mark size=2pt,orange2]coordinates{(2.3,0.92)(1.07,-0.44)(0.5,-0.28)(0.03,-0.28)(0.08,-0.24)(-0.21,-0.01)(-0.32,0.23)(-0.39,0.3)};
+\node[font=\sffamily\footnotesize,anchor=north]at(axis cs:2.1,.76){1};\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:1.1,-.38){2};\node[font=\sffamily\footnotesize,anchor=north]at(axis cs:.38,-.45){3};\node[font=\sffamily\footnotesize,anchor=west]at(axis cs:-.17,.05){6};\node[font=\sffamily\footnotesize,anchor=south]at(axis cs:-.41,.36){8};
+\end{axis}\end{tikzpicture}
+```
+
+Pères (disques reliés, de 1 à 8) et fils (carrés). Les classes se suivent le long d'un arc.
+:::
+
+**Corrigé.**
+
+1. 31 %. Non : même sans aucun lien, certains fils auraient la classe de leur père, par hasard, surtout dans les grandes classes.
+2. $\min(8,8)-1=7$. Le premier plan garde $69{,}5+18{,}6=88$ %.
+3. La position sociale. Oui : les classes 1 à 8 se suivent presque parfaitement, pour les pères comme pour les fils. Le calcul ne savait pourtant pas qu'elles étaient rangées.
+4. La classe 1 : 58 % chez les pères. Elle est petite, et son profil est très différent : 39 % des fils y restent.
+5. Un arc. Le deuxième axe oppose les extrêmes au milieu. C'est l'effet habituel d'un ordre. On ne cherche pas une deuxième explication.
+6. Un père de classe 1 : 39 % des fils dans la classe 1, 2 % dans la classe 8. Un père de classe 8 : aucun fils dans la classe 1, 27 % dans la classe 8.
+7. Une grande partie du lien vient du sommet. Mais sans lui, le lien reste clair : l'héritage ne concerne pas seulement les plus favorisés.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+source("afc.R"); d <- read.csv("donnees/mobilite.csv"); N <- as.matrix(d[-1])
+rownames(N) <- d$pere; a <- afc(N)
+cat("couples :", sum(N), "  meme classe :",
+    round(100 * sum(diag(N)) / sum(N)), "%\n\n")
+print(round(rbind(valeur = a$val, part = a$part), 3)[, 1:4])
+cat("khi-deux", round(a$khi2), "\n\n")
+z <- cbind(a$F[, 1:2], a$G[, 1:2])
+colnames(z) <- c("pere1", "pere2", "fils1", "fils2")
+rownames(z) <- 1:8; print(round(z, 2))
+cat("\ncontributions des peres a l'axe 1, en % :", round(100 * a$ctrF[, 1]), "\n")
+cat("fils, en %, pere de classe 1 :", round(100 * N[1, ] / sum(N[1, ])),
+    "\n           pere de classe 8 :", round(100 * N[8, ] / sum(N[8, ])), "\n")
+b <- afc(N[-1, -1]); cat("\nsans la classe 1 : valeurs", round(b$val[1:3], 3), "\n")
+#> couples : 3498   meme classe : 31 %
+#>
+#>         axe1  axe2  axe3  axe4
+#> valeur 0.281 0.075 0.027 0.010
+#> part   0.695 0.186 0.068 0.025
+#> khi-deux 1416
+#>
+#>   pere1 pere2 fils1 fils2
+#> 1  2.10  0.81  2.30  0.92
+#> 2  1.13 -0.42  1.07 -0.44
+#> 3  0.37 -0.41  0.50 -0.28
+#> 4  0.04 -0.23  0.03 -0.28
+#> 5 -0.02 -0.18  0.08 -0.24
+#> 6 -0.19  0.01 -0.21 -0.01
+#> 7 -0.36  0.23 -0.32  0.23
+#> 8 -0.41  0.32 -0.39  0.30
+#>
+#> contributions des peres a l'axe 1, en % : 58 19 5 0 0 5 6 7
+#> fils, en %, pere de classe 1 : 39 15 20 6 5 9 5 2
+#>            pere de classe 8 : 0 1 4 8 4 33 24 27
+#>
+#> sans la classe 1 : valeurs 0.159 0.035 0.01
+```
