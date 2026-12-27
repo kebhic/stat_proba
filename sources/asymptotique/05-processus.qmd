@@ -1,0 +1,830 @@
+# Processus empiriques {#sec-processus}
+
+Un rapport montre la répartition des salaires : pour chaque montant, la part des gens qui gagnent moins. Autour de la courbe, une marge à 95 %. Le lecteur se dit : « la vraie courbe est dans cette bande, avec 95 % de chances ».
+
+Il se trompe. En **chaque point**, la marge est juste. Mais la courbe entière sort de la bande, quelque part, **une fois sur deux**.
+
+::: {#fig-pont}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.92\linewidth,height=62mm,xmin=0,xmax=1,ymin=-1.6,ymax=1.6,xtick={0,.25,.5,.75,1},ytick={-1,0,1},xlabel={part des données au-dessous},ylabel={écart ($\times\sqrt n$)},clip=false]
+\addplot[name path=a,draw=none,domain=0:1,samples=101]{1.96*sqrt(max(x*(1-x),0))};\addplot[name path=b,draw=none,domain=0:1,samples=101]{-1.96*sqrt(max(x*(1-x),0))};
+\addplot[peche]fill between[of=a and b];
+\addplot[gray,line width=.8pt,dashed]coordinates{(0,1.358)(1,1.358)};\addplot[gray,line width=.8pt,dashed]coordinates{(0,-1.358)(1,-1.358)};
+\addplot[bleu,line width=.9pt]coordinates{(0,0.00)(0.025,0.07)(0.05,0.09)(0.0625,0.26)(0.0875,0.10)(0.1125,0.26)(0.1375,0.01)(0.15,-0.09)(0.175,0.02)(0.2,0.22)(0.225,0.34)(0.2375,0.28)(0.2625,0.44)(0.2875,0.41)(0.3125,0.57)(0.3375,0.41)(0.35,0.45)(0.3625,0.35)(0.375,0.38)(0.3875,0.28)(0.4,0.22)(0.425,0.16)(0.4375,0.06)(0.4625,0.21)(0.475,0.42)(0.4875,0.28)(0.5125,0.08)(0.525,0.25)(0.5375,0.06)(0.5625,-0.06)(0.575,-0.02)(0.5875,-0.26)(0.6125,-0.28)(0.625,0.07)(0.65,-0.04)(0.6625,0.08)(0.7,0.13)(0.725,0.07)(0.7375,0.23)(0.75,0.22)(0.7625,0.08)(0.8,0.00)(0.8375,0.15)(0.8625,-0.01)(0.8875,-0.12)(0.9,0.09)(0.9125,0.03)(0.925,0.20)(0.9625,-0.01)(0.975,0.20)(0.9875,0.01)(1,0.00)};
+\addplot[orange2,line width=.9pt]coordinates{(0,0.00)(0.0125,-0.15)(0.025,-0.29)(0.0375,-0.44)(0.05,-0.58)(0.0625,-0.77)(0.075,-0.92)(0.0875,-0.97)(0.1,-0.98)(0.1125,-0.73)(0.125,-0.78)(0.15,-0.63)(0.1625,-0.23)(0.1875,-0.35)(0.2125,-0.19)(0.2375,0.06)(0.25,0.00)(0.275,-0.02)(0.3125,0.03)(0.325,-0.07)(0.35,-0.36)(0.375,-0.29)(0.3875,-0.44)(0.4125,-0.46)(0.425,-0.29)(0.45,-0.31)(0.4625,-0.06)(0.5,-0.09)(0.525,-0.16)(0.55,-0.04)(0.5625,-0.10)(0.575,0.02)(0.5875,-0.21)(0.6,0.04)(0.6375,0.15)(0.6625,0.03)(0.6875,0.23)(0.7125,0.17)(0.725,0.02)(0.75,-0.18)(0.775,-0.29)(0.7875,-0.21)(0.8,-0.31)(0.825,-0.25)(0.85,-0.40)(0.875,-0.38)(0.9125,-0.46)(0.9375,-0.26)(0.95,-0.04)(0.975,-0.02)(0.9875,0.15)(1,0.00)};
+\end{axis}\end{tikzpicture}
+```
+
+L'écart entre la courbe observée et la vraie, pour deux échantillons de 500 données. Zone claire : la marge de chaque point. La courbe orange en sort, à gauche. Tirets : une marge pour toute la courbe.
+:::
+
+Jusqu'ici, on suivait un nombre. Un nombre a une loi limite : souvent la loi normale. Une **courbe entière** a-t-elle une loi limite ? Oui. C'est une courbe au hasard, tenue à ses deux bouts : le **pont brownien**.
+
+Et cette idée va loin. Elle dit quand on peut se fier à une moyenne calculée pour **une infinité** de questions à la fois. C'est la base de la théorie de l'apprentissage.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une courbe}\\pas un point};
+\node[b](s) at (0,0){\textbf{Partout à la fois}\\un nombre fini suffit};
+\node[b](r) at (5,0){\textbf{Le pont brownien}\\la loi d'une courbe};
+\node[b](m) at (5,-2.2){\textbf{Deux courbes}\\femmes et hommes};
+\node[b](p) at (0,-2.2){\textbf{Un piège}\\estimer avant de tester};
+\node[b](t) at (-5,-2.2){\textbf{Plus loin}\\bien apprendre};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'une courbe observée à une infinité de questions.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.reperes titre="de la revue des actuaires à l'apprentissage"}
+**1933.** Une revue italienne d'actuaires publie, la même année, Andreï Kolmogorov, Valery Glivenko et Francesco Cantelli. La courbe observée s'approche de la vraie, **partout à la fois** [@cantelli1933], et l'on connaît la loi du plus grand écart [@kolmogorov1933ks].
+
+**1949.** Joseph Doob a une intuition : remplacer la courbe observée par un pont brownien [@doob1949].
+
+**1952.** Monroe Donsker démontre que Doob avait raison [@donsker1952].
+
+**1971.** Vladimir Vapnik et Alexeï Tchervonenkis comptent les questions vraiment différentes [@vapnik1971]. C'est le début de la théorie de l'apprentissage.
+
+**1973.** James Durbin traite le cas où l'on a d'abord estimé la courbe [@durbin1973].
+
+**1978.** Richard Dudley étend le théorème de Donsker à des familles très générales [@dudley1978].
+:::
+
+```{=latex}
+\begin{portrait}{l'année du voyage de Dante}{FC}{\textbf{Francesco Paolo Cantelli}\\1875--1966\\[3pt]Palerme, Rome}\tcblower
+```
+
+Il commence à l'observatoire de Palerme. L'une de ses premières recherches porte sur un poème. Dans la *Divine Comédie*, Dante décrit la position des astres. En quelle année ? 1300 ou 1301 ? Cantelli calcule, et penche pour 1301 [@mactutorcantelli].
+
+En 1903, il devient actuaire dans une caisse de prévoyance. Il y reste vingt ans, puis enseigne à Catane, à Naples et à Rome. Il fonde l'institut italien des actuaires, et dirige sa revue de 1930 à 1958. C'est elle qui publie, en 1933, les trois articles fondateurs de ce chapitre.
+
+**Dans ce chapitre.** Son idée : pour surveiller une infinité de points, il suffit d'en surveiller quelques-uns, bien choisis.
+
+```{=latex}
+\end{portrait}
+```
+
+## De un point à une courbe {#sec-courbe}
+
+On observe $X_1,\dots,X_n$, de fonction de répartition $F(x)=P(X\le x)$. La **courbe observée** est $F_n(x)$, la part des données au plus égales à $x$. On regarde son écart, grossi :
+$$G_n(x)=\sqrt n\,\big(F_n(x)-F(x)\big).$$
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-cov}
+## Quelques points à la fois
+
+Pour des points $x_1,\dots,x_k$ fixés, $\big(G_n(x_1),\dots,G_n(x_k)\big)$ tend vers une loi normale centrée, où la covariance entre $x\le y$ est
+$$F(x)\,\big(1-F(y)\big).$$
+:::
+
+::: {.proof}
+$F_n(x)$ est la moyenne des variables $1\{X_i\le x\}$ : c'est le théorème central limite à $k$ dimensions. La covariance de $1\{X\le x\}$ et $1\{X\le y\}$ est $P(X\le x)-F(x)F(y)$, car $x\le y$.
+:::
+
+*À la main.* 100 salariés. 20 % gagnent moins de 4, et 50 % moins de 7. En 7, l'écart type de $F_n$ est $\sqrt{\frac{0{,}25}{100}}=5$ points. Entre 4 et 7, la covariance est $0{,}2\times0{,}5=0{,}1$, et la corrélation $\frac{0{,}1}{0{,}4\times0{,}5}=0{,}5$. Deux points voisins se trompent **ensemble**.
+
+**Une seule courbe à étudier.** Si $F$ est continue, $U=F(X)$ est un nombre au hasard entre 0 et 1. Et $G_n(x)$ est l'écart de la courbe des $U_i$, au point $t=F(x)$. Toutes les lois continues se ramènent donc à la loi uniforme. Le plus grand écart a la **même** loi pour des salaires, des durées ou des tailles.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1933); R = 20_000
+t = np.arange(10, 191) / 200                     # de 5 % a 95 % des donnees
+print("la marge a 95 % contient la vraie courbe, en % des tirages")
+print("    n   au milieu   partout   partout, bande large")
+for n in (50, 200, 1000):
+    u = rng.multinomial(n, np.full(200, 1 / 200), R)     # n donnees, 200 cases egales
+    F = np.cumsum(u, 1)[:, 9:190] / n                    # courbe observee
+    ecart = abs(F - t)
+    fine = ecart <= 1.96 * np.sqrt(t * (1 - t) / n)      # la marge de chaque point
+    large = ecart.max(1) <= 1.358 / n**.5                # la meme largeur partout
+    print(f"{n:5d} {100 * fine[:, 90].mean():10.1f} {100 * fine.all(1).mean():9.1f} "
+          f"{100 * large.mean():18.1f}")
+#> la marge a 95 % contient la vraie courbe, en % des tirages
+#>     n   au milieu   partout   partout, bande large
+#>    50       93.8      51.7               96.2
+#>   200       94.5      52.0               96.6
+#>  1000       94.4      50.6               95.8
+```
+
+Au milieu, la marge ordinaire tient sa promesse : environ 94 %. Mais pour toute la courbe, même en laissant de côté les 5 % de chaque bout, elle ne tient qu'**une fois sur deux**. Et plus de données n'y changent rien. La bande de largeur constante, elle, tient partout : 96 %. D'où vient ce nombre, $1{,}358$ ? C'est la suite.
+
+## Partout à la fois {#sec-partout}
+
+En chaque point, $F_n(x)\to F(x)$ : c'est la loi des grands nombres. Mais il y a une **infinité** de points. Une infinité de petites erreurs pourrait en contenir une grande. Cantelli montre que non. Voici l'argument, sous sa forme moderne. Il sert à bien plus qu'aux courbes de répartition.
+
+On note $P_nf=\frac1n\sum f(X_i)$ et $Pf=E[f(X)]$. Un **encadrement** de largeur $\varepsilon$ est une paire de fonctions $l\le u$ avec $P(u-l)\le\varepsilon$. Il contient $f$ si $l\le f\le u$.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-gc}
+## Un nombre fini d'encadrements suffit
+
+Soit $\mathcal F$ une famille de fonctions. Si, pour tout $\varepsilon>0$, un nombre **fini** d'encadrements de largeur $\varepsilon$ contient toute la famille, alors
+$$\sup_{f\in\mathcal F}|P_nf-Pf|\to0\quad\text{presque sûrement.}$$
+:::
+
+::: {.proof}
+Soit $f$ dans l'encadrement $[l,u]$. Alors
+$$P_nf-Pf\le P_nu-Pl=(P_nu-Pu)+P(u-l)\le(P_nu-Pu)+\varepsilon.$$
+De même, $P_nf-Pf\ge(P_nl-Pl)-\varepsilon$. Donc $\sup_f|P_nf-Pf|\le\max|P_ng-Pg|+\varepsilon$, où le maximum porte sur les bords $g$ des encadrements. Ils sont en nombre **fini** : la loi des grands nombres s'applique à tous ensemble, et ce maximum tend vers 0. Il reste $\varepsilon$, aussi petit que l'on veut.
+:::
+
+- **Les courbes de répartition.** $f=1\{\cdot\le x\}$. Si $F$ est continue, on coupe l'axe en morceaux de probabilité $\varepsilon$ : il faut environ $\frac1\varepsilon$ encadrements. C'est le théorème de Glivenko et Cantelli. Il reste vrai si $F$ a des sauts.
+- **Les modèles à paramètres.** $f=m(\cdot,\theta)$, continue en $\theta$, avec $\theta$ dans un ensemble fermé et borné, et une borne d'espérance finie. Autour de chaque $\theta$, une petite boule donne un encadrement étroit. Un nombre fini de boules couvre tout. Voilà l'uniformité dont le chapitre 2 avait besoin, sans supposer de pente bornée.
+
+## Le pont brownien {#sec-pont}
+
+Le **mouvement brownien** $W$ est une marche au hasard continue, qui part de 0 : $W(t)$ a pour variance $t$, et ses accroissements sont indépendants.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#def-pont}
+## Pont brownien
+
+C'est $B(t)=W(t)-t\,W(1)$, pour $0\le t\le1$. Il vaut 0 aux deux bouts. Sa covariance, pour $s\le t$, est $s(1-t)$.
+:::
+
+C'est exactement la covariance de la [proposition @prp-cov]. D'où l'intuition de Doob.
+
+::: {#thm-donsker}
+## Donsker
+
+Si $F$ est continue, la courbe $G_n$ tend en loi vers la courbe $B\circ F$. En particulier, toute fonction **continue** de la courbe suit : par exemple $\sup_x|G_n(x)|\Rightarrow\sup_t|B(t)|$.
+:::
+
+En un nombre fini de points, c'est la [proposition @prp-cov]. Entre les points, il faut vérifier que la courbe ne fait pas de saut brusque : pour deux points très proches, les deux écarts sont presque égaux, **uniformément**. On dit que $G_n$ est **équicontinue**. *(Ce second point est admis.)*
+
+Reste à connaître la loi du maximum. La voici d'un seul côté.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-sup}
+## Le plus haut point du pont
+
+Pour $x>0$, $\ P\big(\sup_tB(t)>x\big)=e^{-2x^2}$.
+:::
+
+::: {.proof}
+Le pont est un mouvement brownien dont on sait qu'il finit en 0. Une trajectoire de $W$ qui atteint $x$ puis finit en 0 peut être **retournée**, comme dans un miroir, à partir de son premier passage en $x$. Elle finit alors en $2x$. Le retournement ne change pas les probabilités, et toute trajectoire qui finit en $2x$ est passée par $x$. La probabilité cherchée est donc le rapport de deux densités de $W(1)$ : $\frac{\varphi(2x)}{\varphi(0)}=e^{-2x^2}$.
+:::
+
+Pour les deux côtés, on répète le miroir une infinité de fois *(admis)*. On trouve la loi de Kolmogorov :
+$$P\big(\sup_t|B(t)|>x\big)=2\big(e^{-2x^2}-e^{-8x^2}+e^{-18x^2}-\cdots\big).$$
+Le seuil à 5 % est $1{,}358$. La marge pour **toute** la courbe est donc $F_n\pm\frac{1{,}358}{\sqrt n}$. Il existe aussi une garantie pour tout $n$ : la probabilité d'un écart plus grand que $\varepsilon$ ne dépasse pas $2e^{-2n\varepsilon^2}$ [@massart1990].
+
+*À la main.* Trois données : $0{,}1$ ; $0{,}4$ ; $0{,}7$. Viennent-elles de la loi uniforme ? Juste après chaque donnée, $F_n$ vaut $0{,}33$, $0{,}67$, $1$ : écarts $0{,}23$, $0{,}27$, $0{,}30$. Juste avant : $0{,}10$, $0{,}07$, $0{,}03$. Le plus grand est $0{,}30$, et $\sqrt3\times0{,}30=0{,}52$ : très loin de $1{,}358$. On ne rejette pas. (Avec trois données, la limite n'est qu'un ordre de grandeur.)
+
+## Comparer deux courbes {#sec-deuxcourbes}
+
+Deux échantillons, de tailles $n$ et $m$, et une question : est-ce la même loi ? Si oui, l'écart des deux courbes, multiplié par $\sqrt{\frac{nm}{n+m}}$, tend aussi vers un pont brownien. C'est le test de Kolmogorov et Smirnov.
+
+::: {#fig-deuxcourbes}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.9\linewidth,height=58mm,xmin=1,xmax=25,ymin=0,ymax=1.02,ytick={0,.5,1},xtick={5,8,10,15,20,25},xlabel={salaire horaire, en dollars},ylabel={part qui gagne moins}]
+\addplot[orange2,line width=1.2pt,const plot]coordinates{(1.0,0.000)(1.8,0.004)(2.6,0.004)(3.4,0.045)(4.2,0.167)(5.0,0.314)(5.8,0.416)(6.6,0.494)(7.4,0.543)(8.2,0.637)(9.0,0.698)(9.8,0.747)(10.6,0.808)(11.4,0.849)(12.2,0.890)(13.0,0.914)(13.8,0.927)(14.6,0.947)(15.4,0.955)(16.2,0.959)(17.0,0.959)(17.8,0.959)(18.6,0.963)(19.4,0.967)(20.2,0.976)(22.6,0.980)(23.4,0.988)(25.0,0.996)};
+\addplot[bleu,line width=1.2pt,const plot]coordinates{(1.0,0.003)(2.6,0.007)(3.4,0.031)(4.2,0.093)(5.0,0.166)(5.8,0.239)(6.6,0.322)(7.4,0.384)(8.2,0.446)(9.0,0.526)(9.8,0.571)(10.6,0.626)(11.4,0.682)(12.2,0.716)(13.0,0.758)(13.8,0.799)(14.6,0.817)(15.4,0.855)(16.2,0.879)(17.0,0.889)(17.8,0.900)(18.6,0.917)(19.4,0.920)(20.2,0.938)(21.0,0.948)(21.8,0.952)(22.6,0.976)(24.2,0.976)(25.0,0.993)};
+\draw[<->,encre,line width=.9pt](axis cs:8,.439)--(axis cs:8,.637);
+\node[font=\sffamily\footnotesize,anchor=south east]at(axis cs:7.2,.6){femmes};\node[font=\sffamily\footnotesize,anchor=north west]at(axis cs:12.4,.7){hommes};
+\end{axis}\end{tikzpicture}
+```
+
+Les salaires de 245 femmes et de 289 hommes, en 1985. Flèche : le plus grand écart, à 8 dollars.
+:::
+
+Avec des **égalités** dans les données, la limite n'est plus exacte. On préfère alors mélanger : on tire au hasard qui est « femme » et qui est « homme », et l'on recommence 2 000 fois. L'outil `courbes.R` fait les deux.
+
+```r
+# Comparer des courbes de repartition (volume Theorie asymptotique)
+# hors_bande : chance que le plus grand ecart d'un pont brownien depasse x
+hors_bande <- function(x) if (x < .2) 1 else {
+  k <- 1:100; min(1, 2 * sum((-1)^(k - 1) * exp(-2 * k^2 * x^2))) }
+# bande : marge a 95 % pour toute la courbe
+bande <- function(x, c = 1.358) { v <- sort(unique(x)); F <- ecdf(x)(v)
+  data.frame(v, bas = pmax(F - c / sqrt(length(x)), 0), F,
+             haut = pmin(F + c / sqrt(length(x)), 1)) }
+# deux_courbes : le plus grand ecart, ou il se trouve, et sa p-valeur par melange
+deux_courbes <- function(x, y, B = 2000) {
+  v <- sort(unique(c(x, y))); z <- c(x, y); n <- length(x); m <- length(y)
+  D <- function(a, b) max(abs(ecdf(a)(v) - ecdf(b)(v)))
+  e <- ecdf(x)(v) - ecdf(y)(v); k <- which.max(abs(e)); d <- abs(e[k])
+  h <- replicate(B, { i <- sample(n + m, n); D(z[i], z[-i]) })
+  c(ecart = d, en = v[k], p_limite = hors_bande(d * sqrt(n * m / (n + m))),
+    p_melange = (1 + sum(h >= d - 1e-12)) / (B + 1)) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("courbes.R"); set.seed(1952); d <- read.csv("donnees/salaires_1985.csv")
+f <- d$salaire[d$sexe == "femme"]; h <- d$salaire[d$sexe == "homme"]
+b <- bande(f); cat("femmes :", length(f), " hommes :", length(h), "\n")
+print(round(b[sapply(c(4, 6, 8, 10, 15), function(s) max(which(b$v <= s))), ], 2),
+      row.names = FALSE)
+cat("salaires, femmes et hommes\n"); print(signif(deux_courbes(f, h), 3))
+cat("annees d'etudes\n"); s <- d$sexe == "homme"
+print(signif(deux_courbes(d$etudes[s], d$etudes[!s]), 3))
+l <- sort(log(f)); n <- length(l); F <- pnorm(l, mean(l), sd(l)); i <- 1:n
+cat("loi log-normale, ecart x racine de n :",
+    round(sqrt(n) * max(i / n - F, F - (i - 1) / n), 2), "\n")
+#> femmes : 245  hommes : 289
+#>   v  bas    F haut
+#>   4 0.06 0.15 0.24
+#>   6 0.35 0.44 0.52
+#>   8 0.55 0.64 0.72
+#>  10 0.69 0.78 0.86
+#>  15 0.86 0.95 1.00
+#> salaires, femmes et hommes
+#>     ecart        en  p_limite p_melange
+#>  1.97e-01  8.00e+00  6.58e-05  5.00e-04
+#> annees d'etudes
+#>     ecart        en  p_limite p_melange
+#>    0.0394   17.0000    0.9860    0.7260
+#> loi log-normale, ecart x racine de n : 0.93
+```
+
+**La bande des femmes.** 64 % gagnent moins de 8 dollars. Pour toute la courbe à la fois, cette part est entre 55 et 72 %.
+
+**Femmes et hommes.** Le plus grand écart est de $19{,}7$ points, à 8 dollars : 64 % des femmes sont au-dessous, contre 44 % des hommes. Les deux p-valeurs sont minuscules. Le mélange ne peut pas descendre sous $\frac1{2001}$ : aucun des 2 000 mélanges n'a fait aussi bien.
+
+**Les études.** L'écart est de 4 points, et le hasard suffit à l'expliquer. Les études ne prennent que quelques valeurs : la limite donne $0{,}99$, et le mélange $0{,}73$. Avec des égalités, la limite est trop prudente. La différence de salaire ne vient donc pas d'une différence visible d'années d'études.
+
+**Une loi log-normale ?** L'écart vaut $0{,}93$. Avec la table de Kolmogorov, dont le seuil est $1{,}36$, on accepte sans hésiter. Est-ce la bonne table ?
+
+## Estimer, puis tester {#sec-estimer}
+
+« Mes données sont-elles normales ? » On calcule leur moyenne et leur écart type, on trace la loi normale correspondante, et l'on mesure le plus grand écart. Puis on ouvre la table de Kolmogorov. C'est une **faute**, et elle est partout.
+
+La courbe comparée a été ajustée **sur les données** : elle les suit. L'écart est plus petit que prévu. Regardons le cas le plus simple : on estime seulement la moyenne, et l'écart type vaut 1. On a $F_{\bar X}(x)=\Phi(x-\bar X)\approx\Phi(x)-\varphi(x)\bar X$. L'écart grossi devient
+$$\sqrt n\big(F_n(x)-F_{\bar X}(x)\big)\approx G_n(x)+\varphi(x)\sqrt n\,\bar X.$$
+Le second terme corrige le premier. Au milieu, la variance tombe de $0{,}25$ à $0{,}25-\varphi(0)^2=0{,}09$ ([exercice @exr-mu5]). La limite n'est plus un pont brownien [@durbin1973].
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy.special import ndtr
+rng = np.random.default_rng(1973); R = 20_000
+def ecart(z, n):           # plus grand ecart a la loi normale, fois racine de n
+    F = ndtr(np.sort(z, 1)); i = np.arange(1, n + 1)
+    return n**.5 * np.maximum(i / n - F, F - (i - 1) / n).max(1)
+print("    n   loi connue : seuil  rejets   loi estimee : seuil  rejets avec 1,358")
+for n in (30, 100, 400):
+    x = rng.standard_normal((R, n))
+    e = (x - x.mean(1, keepdims=True)) / x.std(1, ddof=1, keepdims=True)
+    a, b = ecart(x, n), ecart(e, n)
+    print(f"{n:5d} {np.quantile(a, .95):16.2f} {100 * np.mean(a > 1.358):8.1f} % "
+          f"{np.quantile(b, .95):16.2f} {100 * np.mean(b > 1.358):10.2f} %")
+#>     n   loi connue : seuil  rejets   loi estimee : seuil  rejets avec 1,358
+#>    30             1.32      4.0 %             0.87       0.01 %
+#>   100             1.34      4.5 %             0.90       0.02 %
+#>   400             1.35      4.8 %             0.89       0.01 %
+```
+
+Quand la loi est connue d'avance, le seuil s'approche de $1{,}36$ : la limite est bonne, un peu prudente. Quand on estime la moyenne et l'écart type, le vrai seuil tombe à $0{,}89$. Avec la mauvaise table, on ne rejette **presque jamais** à tort : une ou deux fois sur dix mille, au lieu de 5 sur cent. Cela semble une qualité. C'est un défaut : le test est devenu aveugle.
+
+Revenons aux salaires des femmes. L'écart $0{,}93$ dépasse $0{,}89$ : on **rejette** la loi log-normale, de peu. La mauvaise table disait le contraire. Hubert Lilliefors avait calculé ces seuils par simulation dès 1967 [@lilliefors1967].
+
+## Une infinité de questions {#sec-questions}
+
+Remplaçons les demi-droites par une famille quelconque $\mathcal F$. Trois niveaux de garantie.
+
+1. **Pour une question.** La loi des grands nombres.
+2. **Pour toutes, sans vitesse.** Un nombre fini d'encadrements ([théorème @thm-gc]).
+3. **Pour toutes, avec une loi limite.** La famille est alors dite **de Donsker**. Il suffit que le nombre $N(\varepsilon)$ d'encadrements, de largeur mesurée en écart quadratique, vérifie $\int_0^1\sqrt{\ln N(\varepsilon)}\,d\varepsilon<\infty$ *(admis)*. Les demi-droites et les modèles à $p$ paramètres passent largement : $N(\varepsilon)$ y grandit comme une puissance de $\frac1\varepsilon$.
+
+**À quoi sert le niveau 3 ?** À remplacer un paramètre par son estimation, **même sans dérivée**. Voici la médiane, dont le chapitre 2 avait admis la loi.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-quantile}
+## Tous les quantiles
+
+Soit $q$ le quantile d'ordre $p$ d'une loi de densité $f$ continue, avec $f(q)>0$, et $\hat q$ celui de l'échantillon. Alors
+$$\sqrt n(\hat q-q)=-\frac{G_n(q)}{f(q)}+o_P(1)\Rightarrow\mathcal N\Big(0,\frac{p(1-p)}{f(q)^2}\Big).$$
+:::
+
+::: {.proof}
+$F_n(\hat q)=p$, à $\frac1n$ près, et $F(q)=p$. Donc $\sqrt n\big(F(\hat q)-F(q)\big)=-G_n(\hat q)+o(1)$. Or $\hat q\to q$, et $G_n$ est équicontinue : $G_n(\hat q)=G_n(q)+o_P(1)$. À gauche, la dérivée de $F$ donne $f(q)\sqrt n(\hat q-q)$, à un terme négligeable près.
+:::
+
+La fonction $1\{x\le q\}$ a un saut : aucune formule de Taylor ne s'applique. L'équicontinuité la remplace. C'est la réponse aux « angles » du chapitre 2.
+
+**Et pour apprendre ?** Un programme choisit, parmi une famille de règles, celle qui se trompe le moins sur ses données. Son erreur observée est-elle proche de la vraie ? Seulement si **toutes** les erreurs observées le sont. Vapnik et Tchervonenkis comptent, non les règles, mais les **réponses différentes** qu'elles peuvent donner sur $n$ points. Soit $S(n)$ ce nombre. Pour une famille d'ensembles,
+$$P\Big(\sup_A|P_n(A)-P(A)|>\varepsilon\Big)\le8\,S(n)\,e^{-n\varepsilon^2/32}\quad\textit{(admis)}.$$
+
+| Famille | Réponses différentes sur $n$ points | On apprend ? |
+|:--|:--|:--|
+| demi-droites | $n+1$ | oui |
+| intervalles | $\frac{n(n+1)}2+1$ | oui |
+| règles assez souples pour tout imiter | $2^n$ | pas de garantie |
+
+Si $S(n)$ grandit comme une puissance de $n$, l'exponentielle gagne. S'il vaut $2^n$, elle perd : une règle qui peut tout expliquer n'a rien appris.
+
+::: {.attention titre="une courbe n'est pas un point"}
+**1.** Une marge « à 95 % » autour d'une courbe : demandez si c'est en chaque point, ou partout. **2.** N'utilisez jamais la table de Kolmogorov avec des paramètres estimés. **3.** Chercher l'endroit où l'écart est le plus grand, puis le tester comme s'il était choisi d'avance, est une tricherie. **4.** Le test du plus grand écart voit bien le milieu, et mal les **extrêmes**. **5.** Avec des égalités, on mélange. **6.** Avec des données liées dans le temps, la limite change. **7.** « La même moyenne » ne veut pas dire « la même courbe ».
+:::
+
+::: {.application titre="surveiller une courbe"}
+**En intelligence artificielle.** Les données d'aujourd'hui ressemblent-elles à celles de l'apprentissage ? On compare les deux courbes, variable par variable : c'est un usage quotidien du test de Kolmogorov et Smirnov. Et les bornes de Vapnik disent quand une bonne note d'examen annonce une bonne note dans la vie. Elles sont souvent trop prudentes pour les très grands réseaux, ce qui reste un sujet de recherche.
+
+**En économétrie.** Une politique peut changer la répartition sans changer la moyenne. On compare donc des courbes entières, et l'on calcule les seuils par rééchantillonnage [@abadie2002]. La recherche d'une date de rupture inconnue utilise, elle aussi, le maximum d'un pont brownien.
+
+**En Algérie.** On veut tracer la répartition des dépenses des ménages, à un point près partout. Il faut $\frac{1{,}358}{\sqrt n}=0{,}01$, soit $18\,442$ ménages tirés au hasard. Pour un seul point, le seuil de pauvreté par exemple, moins de $10\,000$ suffisent. Une courbe coûte environ deux fois plus cher qu'un point.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| Question | Outil | Seuil à 5 % |
+|:--|:--|:--|
+| Une marge en un point ? | loi normale | $1{,}96\sqrt{\frac{F(1-F)}n}$ |
+| Une marge pour toute la courbe ? | Kolmogorov | $\frac{1{,}358}{\sqrt n}$ |
+| Un écart d'un seul côté ? | $e^{-2x^2}$ | $\frac{1{,}224}{\sqrt n}$ |
+| Deux courbes égales ? | Kolmogorov et Smirnov | $1{,}358\sqrt{\frac1n+\frac1m}$ |
+| Une loi normale, estimée ? | Lilliefors | environ $\frac{0{,}89}{\sqrt n}$ |
+| Des égalités ? | mélanger | par simulation |
+| Une infinité de règles ? | compter $S(n)$ | borne de Vapnik |
+
+: {tbl-colwidths="[36,32,32]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="tenir une courbe entière"}
+**1.** Une marge en chaque point n'est pas une marge pour la courbe. **2.** Pour surveiller une infinité de fonctions, il suffit d'en encadrer un nombre fini. **3.** L'écart de la courbe observée tend vers un pont brownien : une courbe au hasard, tenue aux deux bouts. **4.** Le plus grand écart a une loi connue, la même pour toutes les lois continues. **5.** Si l'on ajuste avant de tester, le seuil change beaucoup. **6.** L'équicontinuité remplace la dérivée. **7.** On apprend bien quand la famille de règles donne peu de réponses différentes.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cov5}
+## Deux points
+
+400 ménages. $F(a)=0{,}1$ et $F(b)=0{,}6$.
+
+1. Donner l'écart type de $F_n(a)$ et de $F_n(b)$.
+2. Donner leur corrélation.
+3. Donner l'écart type de $F_n(b)-F_n(a)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{0{,}09}{400}}=0{,}015$ ; $\sqrt{\frac{0{,}24}{400}}=0{,}0245$.
+2. $\frac{0{,}1\times0{,}4}{\sqrt{0{,}09\times0{,}24}}=0{,}27$.
+3. C'est une part de $0{,}5$ : $\sqrt{\frac{0{,}25}{400}}=0{,}025$.
+
+La part entre deux bornes est une fréquence comme une autre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ks5}
+## À la main
+
+Trois données : $0{,}2$ ; $0{,}3$ ; $0{,}9$. On teste la loi uniforme.
+
+1. Calculer l'écart juste après chaque donnée.
+2. Et juste avant.
+3. Quel est le plus grand ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}13$ ; $0{,}37$ ; $0{,}10$.
+2. $0{,}20$ ; $0{,}03$ en valeur absolue ; $0{,}23$.
+3. $0{,}37$, juste après $0{,}3$.
+
+Le plus grand écart est toujours au pied ou au sommet d'une marche.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-taillek5}
+## Quelle taille ?
+
+On veut une bande de $\pm2$ points pour toute la courbe.
+
+1. Trouver $n$.
+2. Combien faut-il pour la même marge au milieu seulement ?
+3. Calculer le rapport.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\big(\frac{1{,}358}{0{,}02}\big)^2=4\,611$.
+2. $\frac{0{,}98^2}{0{,}02^2}=2\,401$.
+3. $1{,}92$.
+
+Voir toute la courbe coûte à peine le double d'un point. C'est peu cher.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deux5}
+## Deux petits groupes
+
+Groupe A : 1, 3, 5. Groupe B : 2, 4, 6, 8.
+
+1. Calculer les deux courbes en 1, 3 et 5.
+2. Quel est le plus grand écart ?
+3. Calculer $D\sqrt{\frac{nm}{n+m}}$. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. A : $0{,}33$ ; $0{,}67$ ; $1$. B : $0$ ; $0{,}25$ ; $0{,}5$.
+2. $0{,}5$, en 5.
+3. $0{,}5\times\sqrt{\frac{12}7}=0{,}65$ : on ne rejette pas.
+
+Avec sept données, on ne voit que d'énormes différences.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cote5}
+## D'un seul côté
+
+400 données. Le plus grand écart **vers le haut** est $0{,}07$.
+
+1. Calculer $x$ et la p-valeur, d'un seul côté.
+2. Et si l'on teste des deux côtés, avec le même plus grand écart ?
+3. Quand a-t-on le droit au test d'un seul côté ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $x=1{,}4$ ; $e^{-3{,}92}=0{,}020$.
+2. Environ le double : $0{,}040$.
+3. Si le sens était fixé avant de voir les données.
+
+La même règle que pour un test sur une moyenne.
+:::
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-graphe5}
+## Le graphique du rapport
+
+Un rapport trace une courbe et sa marge à 95 %. En bas : « $F_n\pm1{,}96\sqrt{F_n(1-F_n)/n}$ ». Le texte dit : « La courbe de 2019 sort de la bande autour de 15 000 dinars : la répartition a changé. »
+
+1. Quelle est l'erreur ?
+2. À quelle fréquence arriverait-elle sans aucun changement ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La marge est faite pour un point fixé d'avance, pas pour le pire point.
+2. Environ une fois sur deux, même si la courbe de 2019 était connue sans erreur.
+3. Une bande $\pm\frac{1{,}358}{\sqrt n}$, ou un test de deux courbes si 2019 est aussi un échantillon.
+
+Un graphique peut mentir sans contenir un seul nombre faux.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-normale5}
+## « Les données sont normales »
+
+Un mémoire annonce : « Test de Kolmogorov et Smirnov sur les résidus, $p=0{,}61$. Ils sont normaux. »
+
+1. Quelle question poser ?
+2. La p-valeur est-elle trop grande ou trop petite ?
+3. Et la phrase « ils sont normaux » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La moyenne et l'écart type ont-ils été estimés sur ces mêmes résidus ?
+2. Beaucoup trop grande, dans ce cas.
+3. Elle est fausse de toute façon : ne pas rejeter n'est pas prouver.
+
+Avec la bonne table, la réponse peut changer entièrement.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-seuil5}
+## Le meilleur seuil
+
+Une banque cherche le revenu qui sépare le mieux les bons et les mauvais payeurs. Elle trouve $2\,340$, là où les deux courbes sont le plus écartées. Puis elle teste « au-dessus ou au-dessous de $2\,340$ » par un test ordinaire : $p=0{,}03$.
+
+1. Que penser de cette p-valeur ?
+2. Quel test aurait été correct ?
+3. Comment vérifier le seuil ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle est trop petite : le seuil a été choisi pour cela.
+2. Celui du plus grand écart, qui tient compte de la recherche.
+3. Sur de **nouveaux** clients.
+
+Chercher, puis tester sur les mêmes données : encore la faute du chapitre 4.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-pont5] | Covariance | Pourquoi $W(t)-tW(1)$ |
+| [-@exr-aire5] | Intégrale | Une autre façon de mesurer l'écart |
+| [-@exr-mu5] | Taylor | Estimer la moyenne réduit l'écart |
+| [-@exr-inter5] | Dénombrement | Ce que des intervalles savent faire |
+| [-@exr-iqr5] | Quantiles | La marge d'un écart interquartile |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pont5}
+## La covariance du pont
+
+$W$ a pour covariance $E[W(s)W(t)]=s$, pour $s\le t$.
+
+1. Calculer la covariance de $B(s)$ et $B(t)$.
+2. Montrer que $B$ et $W(1)$ sont indépendants.
+3. En déduire que $B$ est un mouvement brownien « qui finit en 0 ».
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $s-st-st+st=s(1-t)$.
+2. $E[B(t)W(1)]=t-t=0$, et tout est normal.
+3. Savoir que $W(1)=0$ n'apprend rien sur $B$, et alors $W=B$.
+
+Ce troisième point est la clé de la preuve par le miroir.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-aire5}
+## Mesurer une aire
+
+Au lieu du plus grand écart, on calcule $C=\int_0^1B(t)^2dt$. C'est le test de Cramér et von Mises.
+
+1. Calculer $E[C]$.
+2. Pourquoi peut-il être meilleur que le plus grand écart ?
+3. Comment donner plus de poids aux extrêmes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\int_0^1t(1-t)dt=\frac16$.
+2. Il additionne de petits écarts qui vont tous dans le même sens. Le maximum n'en voit qu'un.
+3. On divise par la variance : $\int\frac{B^2}{t(1-t)}dt$. C'est le test d'Anderson et Darling.
+
+Le théorème de Donsker traite les trois d'un seul coup.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mu5}
+## Estimer la moyenne
+
+Données normales, de variance 1. On admet que $E[X\,1\{X\le x\}]=-\varphi(x)$.
+
+1. Calculer la covariance de $G_n(x)$ et $\sqrt n\bar X$, quand la vraie moyenne est 0.
+2. En déduire la variance de $G_n(x)+\varphi(x)\sqrt n\bar X$.
+3. La calculer en 0.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $-\varphi(x)$.
+2. $\Phi(1-\Phi)+\varphi^2-2\varphi^2=\Phi(1-\Phi)-\varphi^2$.
+3. $0{,}25-0{,}159=0{,}091$.
+
+L'écart type est divisé par $1{,}66$. Estimer la moyenne efface une grande partie de l'écart.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-inter5}
+## Des intervalles
+
+On classe des points de la droite : « oui » dans un intervalle, « non » dehors.
+
+1. Combien de réponses différentes sur 2 points ? Et sur 3 ?
+2. Laquelle est impossible, sur 3 points ?
+3. Que dire pour $n$ points ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4=2^2$ ; $7<2^3$.
+2. « oui, non, oui ».
+3. On choisit les deux bouts parmi $n+1$ places : $\frac{n(n+1)}2$, plus la réponse vide.
+
+Le plus grand nombre de points où tout est possible est la **dimension de Vapnik** : ici, 2.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-iqr5}
+## L'écart interquartile
+
+Avec $n=400$, la densité vaut $0{,}08$ au premier quartile et $0{,}05$ au troisième.
+
+1. Donner les variances limites des deux quartiles.
+2. Donner leur covariance limite.
+3. En déduire l'erreur type de leur différence.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{0{,}1875}{0{,}0064}=29{,}3$ ; $\frac{0{,}1875}{0{,}0025}=75$.
+2. $\frac{0{,}25\times0{,}25}{0{,}08\times0{,}05}=15{,}6$.
+3. $29{,}3+75-31{,}2=73{,}0$ ; $\sqrt{73{,}0/400}=0{,}43$.
+
+La courbe entière donne d'un coup toutes les mesures d'inégalité par quantiles.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Si la marge est juste en chaque point, elle est juste pour la courbe.
+2. $F_n$ s'approche de $F$ partout à la fois.
+3. Le pont brownien vaut 0 aux deux bouts.
+4. La loi du plus grand écart dépend de la loi continue des données.
+5. Estimer la moyenne et l'écart type rend le plus grand écart plus petit.
+6. Le test de Kolmogorov et Smirnov voit surtout les différences aux extrêmes.
+7. Une famille infinie de fonctions ne peut pas vérifier une loi des grands nombres uniforme.
+8. Une règle qui peut imiter n'importe quelle réponse garantit une petite erreur future.
+
+**Corrigé.** 1. Faux : elle échoue environ une fois sur deux. 2. Vrai. 3. Vrai. 4. Faux. 5. Vrai. 6. Faux : surtout au milieu. 7. Faux : les demi-droites le font. 8. Faux.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. 900 données. Donner la bande à 95 % pour toute la courbe. (6 points)
+2. Deux groupes de 200. Le plus grand écart est $0{,}15$. Calculer $x$, puis la p-valeur par les deux premiers termes. (7 points)
+3. Montrer que les demi-droites vérifient l'hypothèse du théorème des encadrements, si $F$ est continue. (7 points)
+
+**Corrigé.** 1. $\pm0{,}045$. 2. $x=0{,}15\times\sqrt{100}=1{,}5$ ; $2\,(e^{-4{,}5}-e^{-18})=0{,}022$. 3. On choisit $a_0=-\infty<a_1<\dots<a_k=+\infty$ avec $F(a_{j+1})-F(a_j)\le\varepsilon$. Si $a_j\le x\le a_{j+1}$, alors $1\{\cdot\le a_j\}\le1\{\cdot\le x\}\le1\{\cdot\le a_{j+1}\}$.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer le théorème des encadrements, et le démontrer. En déduire le théorème de Glivenko et Cantelli.
+
+**Exercice 2 (6 points).** 625 durées de chômage. On les compare à une loi donnée d'avance. Le plus grand écart est $0{,}05$.
+
+1. Calculer $x$ et la p-valeur. (3 points)
+2. On apprend que la loi a été ajustée sur ces 625 durées. Que devient la conclusion ? (3 points)
+
+**Exercice 3 (6 points).** Loi du plus haut point du pont.
+
+1. Démontrer la formule $e^{-2x^2}$. (4 points)
+2. En déduire le seuil à 5 % d'un seul côté. (2 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-gc] et le texte qui suit.
+
+*Exercice 2.* 1. $x=25\times0{,}05=1{,}25$ ; $2\,(e^{-3{,}125}-e^{-12{,}5})=0{,}088$. On ne rejette pas. 2. La table ne vaut plus, et la vraie p-valeur est plus petite. Il faut la calculer par simulation : tirer dans la loi ajustée, **réajuster**, et recommencer.
+
+*Exercice 3.* 1. [Proposition @prp-sup]. 2. $x=\sqrt{\frac{\ln20}2}=1{,}224$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : où une formation agit-elle ? {.unnumbered}
+
+Dans les années 1970, aux États-Unis, on propose une formation à des gens en grande difficulté. Le hasard choisit : 185 sont formés, 260 ne le sont pas [@lalonde1986]. On compare leurs revenus de 1978, en milliers de dollars. Beaucoup n'ont rien gagné : il y a de nombreuses égalités, à zéro.
+
+1. Lire les deux moyennes, et leur test.
+2. Lire les parts de gens sans salaire. Calculer la différence.
+3. Où se trouve le plus grand écart entre les deux courbes ? Que veut dire cet endroit ?
+4. Pourquoi les deux p-valeurs du plus grand écart diffèrent-elles ? Laquelle garder ?
+5. Lire les quantiles. La formation semble-t-elle agir partout ?
+6. A-t-on le droit de dire « la formation a **causé** cet écart » ? Et « elle a aidé les plus riches de 4 000 dollars » ?
+7. Le test des moyennes donne $0{,}008$, celui des courbes $0{,}039$. Est-ce contradictoire ?
+
+**Corrigé.**
+
+1. $6{,}35$ contre $4{,}55$ : $1\,800$ dollars de plus, avec $p=0{,}008$.
+2. $24{,}3$ % contre $35{,}4$ % : 11 points de moins chez les formés.
+3. À 446 dollars par an, soit presque rien : $13{,}2$ points. L'écart se joue donc entre **travailler et ne pas travailler**.
+4. À cause des zéros. La limite suppose une loi continue. On garde le mélange : $0{,}039$. Il est d'ailleurs naturel ici, car le hasard a vraiment réparti les gens.
+5. Les cinq quantiles sont tous plus hauts chez les formés : $+0{,}5$, $+1{,}1$, $+2{,}3$, $+3{,}2$, $+4{,}0$. Mais les derniers reposent sur très peu de gens.
+6. La première phrase, oui : le tirage au sort l'autorise. La seconde, non. On compare deux **groupes**, pas la même personne avec et sans formation. Et cet écart, en haut, n'a pas été testé seul.
+7. Non. Ils posent deux questions. Le test des courbes surveille tous les points : il est moins puissant contre un simple décalage de la moyenne. Mais lui seul dit **où** regarder.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+source("courbes.R"); set.seed(1978); d <- read.csv("donnees/formation.csv")
+x <- d$rev78[d$forme == 1] / 1000; y <- d$rev78[d$forme == 0] / 1000
+cat("formes :", length(x), " temoins :", length(y), "\n")
+cat("sans salaire, en % :", round(100 * c(mean(x == 0), mean(y == 0)), 1), "\n")
+cat("moyennes :", round(c(mean(x), mean(y)), 2), " p :",
+    signif(t.test(x, y)$p.value, 2), "\n")
+print(signif(deux_courbes(x, y), 3))
+q <- c(.25, .5, .75, .9, .95); print(round(rbind(quantile(x, q), quantile(y, q)), 1))
+#> formes : 185  temoins : 260
+#> sans salaire, en % : 24.3 35.4
+#> moyennes : 6.35 4.55  p : 0.0079
+#>     ecart        en  p_limite p_melange
+#>    0.1320    0.4460    0.0459    0.0390
+#>      25% 50% 75%  90%  95%
+#> [1,] 0.5 4.2 9.6 14.6 18.8
+#> [2,] 0.0 3.1 7.3 11.4 14.8
+```
