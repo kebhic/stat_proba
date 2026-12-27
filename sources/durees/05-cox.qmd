@@ -1,0 +1,894 @@
+# Modèle de Cox {#sec-cox}
+
+Six personnes. Trois ont reçu une aide (groupe A), trois non (groupe B). On note la date où chacune récidive.
+
+- A : 1, 3, 6+.
+- B : 2, 5, 7.
+
+L'aide change-t-elle le risque ? Au chapitre 4, il fallait d'abord choisir une forme pour le risque. Un mauvais choix pouvait nous tromper. Mais voulons-nous vraiment connaître cette forme ? Non. Nous voulons **comparer** deux personnes au même moment.
+
+David Cox a une idée très simple. À chaque date où quelqu'un finit, il pose une seule question : **parmi ceux qui étaient encore là, pourquoi celui-ci ?**
+
+::: {#fig-loterie}
+```{=latex}
+\begin{tikzpicture}[x=16mm,y=6.4mm]
+\fill[peche](1.88,-.5)rectangle(2.12,6.6);
+\foreach \y/\f/\c in {6/1/bleu,5/3/bleu,4/6/bleu,3/2/orange2,2/5/orange2,1/7/orange2}{\draw[\c,line width=1.8pt](0,\y)--(\f,\y);}
+\foreach \y/\f/\c in {6/1/bleu,5/3/bleu,3/2/orange2,2/5/orange2,1/7/orange2}{\fill[\c](\f,\y)circle(2.6pt);}
+\draw[bleu,line width=1pt,fill=white](6,4)circle(2.6pt);
+\foreach \y in {5,4}{\node[font=\sffamily\scriptsize,fill=white,inner sep=1.5pt]at(2,\y){$\rho$ billets};}
+\foreach \y in {2,1}{\node[font=\sffamily\scriptsize,fill=white,inner sep=1.5pt]at(2,\y){1 billet};}
+\node[font=\sffamily\scriptsize,anchor=west]at(2.12,3){1 billet, et c'est lui};
+\draw[encre,line width=.6pt](0,0)--(7.4,0);\foreach \t in {0,1,...,7}{\draw[encre](\t,0)--(\t,-.12);\node[font=\footnotesize,anchor=north]at(\t,-.12){\t};}
+\node[font=\sffamily\footnotesize,anchor=east]at(-.1,5){A};\node[font=\sffamily\footnotesize,anchor=east]at(-.1,2){B};
+\end{tikzpicture}
+```
+
+Une loterie à la date 2. Cinq personnes sont encore là. Chacune de A a $\rho$ billets, chacune de B en a un. Le gagnant est de B : probabilité $\frac1{2\rho+3}$.
+:::
+
+Chaque date est une petite loterie. Le risque commun change d'une date à l'autre, mais il touche tous les présents. Il **disparaît** du calcul. Voilà tout le secret.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Un rapport}\\le risque commun};
+\node[b](s) at (0,0){\textbf{La loterie}\\vraisemblance partielle};
+\node[b](r) at (5,0){\textbf{La courbe}\\pour une personne};
+\node[b](m) at (5,-2.2){\textbf{Cela change}\\au bon moment};
+\node[b](p) at (0,-2.2){\textbf{Toujours pareil ?}\\vérifier le rapport};
+\node[b](t) at (-5,-2.2){\textbf{Récidiver}\\à passé égal};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la loterie à la comparaison « toutes choses égales ».
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="comparer sans choisir de forme"}
+**1972.** David Cox publie *Regression models and life-tables* [@cox]. C'est l'un des articles les plus cités de toute la science.
+
+**1974.** Norman Breslow montre comment retrouver la courbe de survie, une fois l'effet estimé [@breslow1974].
+
+**1975.** Cox précise son idée, et la nomme « vraisemblance partielle » [@cox1975].
+
+**1977.** Bradley Efron étudie ce que l'on perd en ne choisissant pas de forme : souvent, très peu [@efron1977].
+
+**1982.** Per Andersen et Richard Gill donnent une théorie complète, même quand les variables changent avec le temps [@andersengill1982].
+
+**1994.** Patricia Grambsch et Terry Therneau unifient les tests qui vérifient si le rapport des risques reste le même [@grambsch1994].
+
+**2018.** Une équipe remplace la partie linéaire du modèle par un réseau de neurones [@katzman2018].
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{une idée venue avec la fièvre}{DC}{\textbf{David Cox}\\1924--2022\\[3pt]Birmingham, Londres, Oxford}\tcblower
+```
+
+Il commence par les avions, puis par la laine. Dans un centre de recherche de Leeds, il travaille sur les tissus, et prépare sa thèse.
+
+Plus tard, il cherche à comparer des malades sans supposer de forme. L'idée des loteries lui vient, racontera-t-il, un jour où il a de la fièvre.
+
+Il dirige une grande revue pendant vingt-cinq ans, et lit chaque article reçu. On le dit doux, modeste et drôle. De son article célèbre, il pense qu'il est cité bien plus souvent qu'il n'est lu. Il travaille encore à 97 ans [@coxvie].
+
+**Dans ce chapitre.** Son idée : oublier ce que l'on ne sait pas, et garder la comparaison.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un risque commun, un rapport {#sec-rapport}
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-cox}
+## Modèle de Cox
+
+Le risque d'une personne de variables $x$ est
+$$h(t\mid x)=h_0(t)\,e^{x'\beta}.$$
+$h_0$ est le **risque de base**. Il est le même pour tous, et sa forme est **libre**. Seul $e^{x'\beta}$ change d'une personne à l'autre.
+:::
+
+Prenons deux personnes, à la même date. Leur rapport de risques est
+$$\frac{h(t\mid x)}{h(t\mid z)}=e^{(x-z)'\beta}.$$
+Il ne dépend pas de $t$. On dit que les risques sont **proportionnels**. Si $x_1$ augmente de 1, tout le reste égal, le risque est multiplié par $e^{\beta_1}$, aujourd'hui comme dans cinq ans.
+
+Un rapport de 2 veut dire : « à chaque instant, parmi ceux qui sont encore là, deux fois plus de risque ». Il ne veut **pas** dire « deux fois moins de temps », ni « deux fois plus de monde à la fin ».
+
+*À la main.* Sans l'aide, 70 % n'ont pas récidivé à cinq ans. Avec un rapport de 2, on a $S=0{,}70^2=0{,}49$. La part de ceux qui récidivent passe de 30 à 51 %, pas à 60 %.
+
+## La loterie des présents {#sec-partielle}
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-loterie}
+## Le risque de base disparaît
+
+Soit $R_j$ l'ensemble des présents juste avant la date $t_j$. Sachant qu'**une** personne de $R_j$ finit en $t_j$, la probabilité que ce soit la personne $i$ est
+$$\frac{e^{x_i'\beta}}{\sum_{k\in R_j}e^{x_k'\beta}}.$$
+:::
+
+::: {.proof}
+Pendant un petit instant $\varepsilon$, la personne $k$ finit avec une probabilité proche de $h_0(t_j)e^{x_k'\beta}\varepsilon$. Que ce soit $i$, sachant que c'est l'une d'elles, a pour probabilité le rapport de ce nombre à la somme. $h_0(t_j)$ et $\varepsilon$ sont en haut et en bas : ils s'en vont.
+:::
+
+On multiplie ces probabilités, date après date. C'est la **vraisemblance partielle** :
+$$L(\beta)=\prod_j\frac{e^{x_{i_j}'\beta}}{\sum_{k\in R_j}e^{x_k'\beta}}.$$
+
+Une personne coupée ne gagne aucune loterie. Mais elle y participe, tant qu'elle est là.
+
+*À la main.* Les six personnes du début, avec $\rho=e^\beta$ pour le groupe A.
+
+| date | présents, A et B | qui finit | probabilité |
+|:--|:--|:--|:--|
+| 1 | 3 et 3 | A | $\frac\rho{3\rho+3}$ |
+| 2 | 2 et 3 | B | $\frac1{2\rho+3}$ |
+| 3 | 2 et 2 | A | $\frac\rho{2\rho+2}$ |
+| 5 | 1 et 2 | B | $\frac1{\rho+2}$ |
+| 7 | 0 et 1 | B | $1$ |
+
+On essaie : $\rho=0{,}5$ donne $L=0{,}00185$ ; $\rho=1$ donne $0{,}00278$ ; $\rho=2$ donne $0{,}00265$. Le maximum est entre 1 et 2. L'ordinateur trouve $\hat\rho=1{,}32$. Avec six personnes, cela ne prouve rien.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-score}
+## La pente, la courbure, et le log-rank
+
+Soit $\bar x_j(\beta)$ la moyenne des $x$ des présents, chacun avec le poids $e^{x'\beta}$. Alors :
+
+- la pente de $\ln L$ est $\ U(\beta)=\sum_j\big(x_{i_j}-\bar x_j(\beta)\big)$ ;
+- $\ln L$ est concave : sa courbure est l'opposé d'une somme de variances ;
+- pour une variable qui vaut 0 ou 1, sans ex aequo, le test du score de $\beta=0$ est **exactement** le log-rank.
+:::
+
+::: {.proof}
+Un terme de $\ln L$ est $x_{i_j}'\beta-\ln\sum_ke^{x_k'\beta}$. La dérivée du second morceau est la moyenne pondérée $\bar x_j$, et sa dérivée seconde est la variance pondérée des $x$, qui est positive. Pour $\beta=0$, les poids sont égaux : $\bar x_j=\frac{n_{1j}}{n_j}$ et la variance est $\frac{n_{1j}}{n_j}\big(1-\frac{n_{1j}}{n_j}\big)$. Donc $U(0)=O-E$, et la courbure est $V$. Le test du score est $\frac{U(0)^2}V=\frac{(O-E)^2}V$.
+:::
+
+La pente a un sens clair : à chaque date, on compare **celui qui finit** à la **moyenne des présents**. On retrouve $0{,}07$ pour nos six personnes, comme au chapitre 3.
+
+**Est-ce une vraie vraisemblance ?** Pas tout à fait : on a jeté l'information sur les dates elles-mêmes. Le théorème suivant rassure.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-profil}
+## Partielle, mais entière
+
+Supposons qu'il n'y ait pas d'ex aequo. Dans la vraisemblance complète du chapitre 2, on laisse $h_0$ libre, avec du poids $h_j$ seulement aux dates de fin. Pour $\beta$ donné, le meilleur choix est
+$$\hat h_j(\beta)=\frac1{\sum_{k\in R_j}e^{x_k'\beta}}.$$
+En le remettant dans la vraisemblance, on retrouve $L(\beta)$, à une constante près.
+:::
+
+::: {.proof}
+La vraisemblance est $\prod_jh_je^{x_{i_j}'\beta}\times\exp\big(-\sum_ie^{x_i'\beta}H_0(y_i)\big)$, avec $H_0(y)=\sum_{t_j\le y}h_j$. En changeant l'ordre des sommes, l'exposant devient $-\sum_jh_js_j$, avec $s_j=\sum_{k\in R_j}e^{x_k'\beta}$. Pour chaque $j$, $\ln h_j-h_js_j$ est maximal en $h_j=\frac1{s_j}$. Il reste $\prod_j\frac{e^{x_{i_j}'\beta}}{s_j}\,e^{-1}$.
+:::
+
+Quand $n$ grandit, $\hat\beta$ est donc traité comme un estimateur ordinaire : à peu près normal, avec la courbure pour mesurer la marge. (La démonstration d'Andersen et Gill est *admise*.)
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {#prp-rangs}
+## Seul l'ordre compte
+
+$L(\beta)$ ne dépend que de l'**ordre** des dates. Compter en jours, en mois ou en logarithmes donne le même $\hat\beta$.
+:::
+
+::: {.proof}
+Une transformation croissante ne change ni qui finit, ni qui est présent à ce moment.
+:::
+
+**Des ex aequo.** Quand plusieurs personnes finissent à la même date, on ne sait pas laquelle est partie d'abord. La méthode d'Efron fait une moyenne : elle retire peu à peu du total la part de ceux qui finissent. Notre outil l'utilise.
+
+## La courbe d'une personne {#sec-courbe}
+
+Le théorème précédent donne aussi le risque de base, que l'on croyait perdu :
+$$\hat H_0(t)=\sum_{t_j\le t}\frac1{\sum_{k\in R_j}e^{x_k'\hat\beta}},\qquad\hat S(t\mid x)=\exp\big(-\hat H_0(t)\,e^{x'\hat\beta}\big).$$
+C'est l'estimateur de **Breslow**. Sans variables, on retrouve le risque cumulé de Nelson et Aalen. Comme Kaplan-Meier, il s'arrête à la dernière date observée.
+
+*À la main.* Deux dates de fin. Les sommes des $e^{x'\hat\beta}$ des présents sont 4, puis 2,5. $\hat H_0=\frac14+\frac1{2{,}5}=0{,}65$. Une personne de base a une survie de $e^{-0{,}65}=0{,}52$. Une personne au rapport 2 : $e^{-1{,}30}=0{,}27$.
+
+Les outils sont dans `cox.R`.
+
+```r
+# Modele de Cox (volume Donnees de duree)
+# y : dernier moment ; d : 1 si fini ; X : variables ; a : entree
+# xt(X, u) : valeur des variables a la date u (par defaut, elles ne changent pas)
+cox <- function(y, d, X, a = rep(0, length(y)), xt = function(X, u) X) {
+  X <- as.matrix(X); dates <- sort(unique(y[d == 1])); b <- 0 * xt(X, dates[1])[1, ]
+  for (tour in 0:25) {
+    l <- 0; U <- 0 * b; I <- diag(0, length(b)); base <- NULL
+    for (u in dates) {                                  # a chaque date de fin
+      Z <- xt(X, u); la <- y >= u & a < u; f <- la & y == u & d == 1; m <- sum(f)
+      R <- Z[la, , drop = FALSE]; F <- Z[f, , drop = FALSE]
+      r <- exp(c(R %*% b)); q <- exp(c(F %*% b))
+      h <- 0
+      for (j in 0:(m - 1) / m) {                        # ex aequo : methode d'Efron
+        s <- sum(r) - j * sum(q); e <- (colSums(r * R) - j * colSums(q * F)) / s
+        I <- I + (crossprod(R, r * R) - j * crossprod(F, q * F)) / s - tcrossprod(e)
+        U <- U - e; l <- l - log(s); h <- h + 1 / s }
+      U <- U + colSums(F); l <- l + sum(F %*% b); base <- c(base, h) }
+    if (tour == 0) nul <- c(l = l, score = sum(U * solve(I, U)))
+    pas <- solve(I, U); b <- b + pas; if (max(abs(pas)) < 1e-9) break }
+  e <- sqrt(diag(solve(I)))
+  list(b = b, e = e, l = l, l0 = nul[["l"]], score = nul[["score"]],
+       t = dates, H0 = cumsum(base),
+       tableau = cbind(coef = b, erreur = e, rapport = exp(b),
+                       bas = exp(b - 1.96 * e), haut = exp(b + 1.96 * e))) }
+# survie d'une personne de variables x, a la date t
+survie_cox <- function(m, t, x) sapply(t, function(u)
+  exp(-c(0, m$H0)[1 + sum(m$t <= u)] * exp(sum(x * m$b))))
+# concordance : part des paires bien classees par le score s
+concordance <- function(y, d, s) { z <- sapply(which(d == 1), function(i) {
+  p <- y > y[i]; c(sum(s[p] < s[i]) + sum(s[p] == s[i]) / 2, sum(p)) })
+  sum(z[1, ]) / sum(z[2, ]) }
+```
+
+```{=latex}
+\medskip
+```
+
+On reprend l'essai du chapitre 3 : 42 enfants, un médicament ou un placebo.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+source("cox.R"); source("survie.R"); d <- read.csv("donnees/remission.csv")
+petit <- cox(c(1, 3, 6, 2, 5, 7), c(1, 1, 0, 1, 1, 1), c(1, 1, 1, 0, 0, 0))
+cat("six durees : rapport", round(exp(petit$b), 2), "  score", round(petit$score, 3),
+    "\n\n")
+m <- cox(d$semaines, d$rechute, cbind(traite = d$traite)); print(round(m$tableau, 3))
+cat("\ntest du score", round(m$score, 1), "  log-rank",
+    round(logrank(d$semaines, d$rechute, d$traite)["khi2"], 1),
+    "  rapport de vraisemblance", round(2 * (m$l - m$l0), 1), "\n")
+# les dates changees en rangs : rien ne bouge
+r <- cox(rank(d$semaines, ties.method = "min"), d$rechute, cbind(traite = d$traite))
+cat("avec les rangs seulement :", round(r$b, 3), "\n")
+cat("sans rechute a 20 semaines, en % :",
+    round(100 * c(survie_cox(m, 20, 1), survie_cox(m, 20, 0))), "\n")
+#> six durees : rapport 1.32   score 0.074
+#>
+#>          coef erreur rapport   bas  haut
+#> traite -1.572  0.412   0.208 0.093 0.466
+#>
+#> test du score 17.2   log-rank 16.8   rapport de vraisemblance 16.4
+#> avec les rangs seulement : -1.572
+#> sans rechute a 20 semaines, en % : 63 11
+```
+
+**Le résultat.** À chaque semaine, un enfant traité a cinq fois moins de risque de rechute : rapport $0{,}21$, avec une marge de $0{,}09$ à $0{,}47$.
+
+**Trois tests, une réponse.** Score, rapport de vraisemblance, log-rank : entre 16 et 17. Le score et le log-rank diffèrent un peu, à cause des ex aequo.
+
+**L'ordre suffit.** Avec les rangs à la place des semaines, le coefficient est exactement le même.
+
+**La courbe.** À 20 semaines, 63 % et 11 % sans rechute. Kaplan-Meier disait 63 % et 10 %. Au chapitre 4, Weibull donnait un rapport de $0{,}18$. Les deux méthodes s'accordent.
+
+## Ce qui change en route {#sec-change}
+
+Beaucoup de variables changent : on se marie, on trouve un emploi, on commence un traitement. Dans la loterie, on utilise la valeur **à la date de la loterie** :
+$$h(t\mid x)=h_0(t)\,e^{x(t)'\beta}.$$
+
+Il y a une règle, et une seule : **à la date $t$, on n'utilise que ce que l'on sait à la date $t$**. Jamais l'avenir.
+
+Que se passe-t-il si on l'oublie ? Voici une expérience. Deux cents personnes attendent un traitement. Certaines finissent avant de le recevoir. Le traitement **ne fait rien du tout**. On compare deux analyses :
+
+- la mauvaise : « traité un jour » contre « jamais traité » ;
+- la bonne : « pas encore traité », puis « traité » à partir de sa date.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1972); n, R, fin = 200, 1000, 2.0
+def cox(y, d, x):                      # une variable ; x(i, u) donne sa valeur en u
+    b = 0.0
+    for _ in range(12):
+        U = I = 0.0
+        for i in np.flatnonzero(d):
+            la = y >= y[i]; z = x(la, y[i]); p = np.exp(b * z); p = p / p.sum()
+            e = p @ z; U += x(i, y[i]) - e; I += p @ z ** 2 - e ** 2
+        b += U / I
+    return b, 1 / np.sqrt(I)
+res = {"traite un jour, ou jamais": [], "traite a partir de sa date": []}
+for _ in range(R):
+    T = rng.exponential(1, n); attente = rng.exponential(1, n)      # aucun effet
+    y, d = np.minimum(T, fin), T <= fin; recu = attente < y
+    res["traite un jour, ou jamais"].append(cox(y, d, lambda i, u: 1.0 * recu[i]))
+    res["traite a partir de sa date"].append(
+        cox(y, d, lambda i, u: 1.0 * (attente[i] < u)))
+print("le traitement ne fait rien : le vrai rapport des risques est 1\n")
+for nom, z in res.items():
+    b, e = np.array(z).T
+    print(f"{nom:<28} rapport {np.exp(np.median(b)):.2f}   ",
+          f"declare utile ou nuisible {100 * np.mean(abs(b / e) > 1.96):.1f} %")
+#> le traitement ne fait rien : le vrai rapport des risques est 1
+#>
+#> traite un jour, ou jamais    rapport 0.30    declare utile ou nuisible 100.0 %
+#> traite a partir de sa date   rapport 0.99    declare utile ou nuisible 5.0 %
+```
+
+**La mauvaise analyse** annonce un rapport de $0{,}30$ : le traitement diviserait le risque par trois. Elle se trompe **mille fois sur mille**. Pourtant, il ne fait rien.
+
+**Pourquoi ?** Pour être traité, il faut avoir duré jusqu'à sa date. Pendant l'attente, le groupe « traité un jour » est **immortel** par construction. Ce temps gratuit fait tout l'effet.
+
+**La bonne analyse** trouve $0{,}99$, et se trompe 5 fois sur cent, comme annoncé. Une seule chose a changé : la date à laquelle on change de groupe. Samy Suissa a montré que cette erreur existe dans de vraies études de médicaments [@suissa2008].
+
+## Le rapport est-il toujours le même ? {#sec-proportion}
+
+C'est la seule grande hypothèse du modèle. Trois regards.
+
+**1. Le dessin.** $\ln(-\ln S(t\mid x))=\ln H_0(t)+x'\beta$. Pour deux groupes, les courbes $\ln(-\ln\hat S)$ doivent rester à la même distance. Si les courbes de survie se croisent nettement, l'hypothèse est fausse.
+
+**2. Les résidus.** À chaque date, $x_{i_j}-\bar x_j(\hat\beta)$ est un résidu, étudié par Schoenfeld. S'il monte ou descend avec le temps, le rapport change.
+
+**3. Un test.** On laisse le coefficient bouger : $\beta(t)=\beta+\gamma\ln t$. Il suffit d'ajouter la variable $x\ln t$, qui change avec le temps. On teste $\gamma=0$.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+```r
+source("cox.R"); d <- read.csv("donnees/remission.csv")
+g <- cox(d$semaines, d$rechute, cbind(traite = d$traite),
+         xt = function(X, u) cbind(X, pente = X[, 1] * log(u)))
+cat("pente", round(g$b[2], 2), "  erreur", round(g$e[2], 2), "  z",
+    round(g$b[2] / g$e[2], 2), "\n")
+#> pente 0.28   erreur 0.57   z 0.5
+```
+
+Pour l'essai du 6-MP, la pente ne se distingue pas de zéro ($z=0{,}5$) : rien ne contredit un rapport constant. Mais avec 30 rechutes, le test voit mal.
+
+**Que faire si le rapport change ?**
+
+- Le dire, et donner le rapport à deux ou trois dates.
+- Ou bien **séparer en strates** : chaque groupe a son propre $h_0$, et les loteries se font à l'intérieur de chaque groupe. On perd alors l'effet de la variable qui sépare.
+- Ou bien comparer autre chose, comme la durée moyenne limitée du chapitre 3.
+
+::: {.attention titre="un rapport n'est pas une vie"}
+**1.** Un rapport de risques ne dit pas combien de temps on gagne. Donnez aussi des courbes. **2.** À la date $t$, seulement ce que l'on sait en $t$. **3.** Il faut des **fins** : une dizaine au moins par variable est un conseil courant. **4.** Une variable absente change le rapport, même si elle n'est liée à aucune autre : le chapitre 7 dira pourquoi. **5.** Avec le temps, les plus fragiles partent. Le rapport compare alors des groupes qui ne se ressemblent plus, même après un tirage au sort [@hernan2010]. **6.** Si un groupe ne compte aucune fin, $\hat\beta$ part à l'infini. **7.** « Toutes choses égales » veut dire : égales pour les variables que l'on a.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.application titre="une loterie partout"}
+**En intelligence artificielle.** La formule de la loterie est un *softmax* : c'est celle qui choisit un mot dans un modèle de langue. DeepSurv garde la vraisemblance partielle, et remplace $x'\beta$ par un réseau de neurones [@katzman2018]. On juge ces modèles avec la **concordance** : sur deux personnes prises au hasard, celle qui a le plus grand score finit-elle la première ? Au hasard, on a raison une fois sur deux [@harrell1982].
+
+**En économétrie.** On étudie la sortie du chômage. Les allocations s'arrêtent à une date connue. « Allocation encore versée » est une variable qui change en route. Le modèle de Cox l'accepte, sans supposer de forme pour le découragement.
+
+**En Algérie.** On suit des entreprises et leur fermeture. Le crédit bancaire, la première exportation, un marché public arrivent **en cours de vie**. Comparer « a exporté un jour » à « n'a jamais exporté » referait l'erreur de l'expérience : il faut avoir vécu pour exporter. La bonne variable change le jour de la première exportation.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| comparer sans forme | $h_0(t)\,e^{x'\beta}$ | rapport constant |
+| estimer $\beta$ | la vraisemblance partielle | seul l'ordre compte |
+| tester $\beta=0$ | score, Wald, rapport | score = log-rank à deux groupes |
+| une courbe | l'estimateur de Breslow | pas après la dernière date |
+| une variable qui change | $x(t)$ dans chaque loterie | jamais l'avenir |
+| vérifier le rapport | ajouter $x\ln t$ | peu de fins, peu de force |
+| un rapport qui change | strates, ou plusieurs dates | l'effet séparé est perdu |
+| juger le classement | la concordance | 0,5 au hasard |
+
+: {tbl-colwidths="[30,36,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="parmi les présents, pourquoi celui-ci ?"}
+**1.** Le risque est un risque commun, multiplié par $e^{x'\beta}$. **2.** À chaque date, une loterie entre les présents : le risque commun disparaît. **3.** On compare celui qui finit à la moyenne des présents. **4.** Le test du score, à deux groupes, est le log-rank. **5.** Breslow redonne la courbe de chacun. **6.** Une variable peut changer, mais on n'utilise jamais l'avenir. **7.** On vérifie que le rapport reste le même, et on montre des courbes.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-billets5}
+## Des billets
+
+À une date, quatre personnes sont présentes. Deux ont $x=1$, deux ont $x=0$. Le rapport des risques est 3.
+
+1. Combien de billets chacune a-t-elle ?
+2. Quelle est la probabilité que l'une des personnes $x=1$ finisse ?
+3. Que vaut $\bar x$, la moyenne pondérée ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 3, 3, 1, 1.
+2. $\frac68=0{,}75$.
+3. La même valeur, $0{,}75$.
+
+Si c'est une personne $x=0$ qui finit, la pente reçoit $0-0{,}75$ : le rapport 3 semble trop grand.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trois5}
+## Trois personnes
+
+Trois durées, sans coupure : 2 ($x=1$), 4 ($x=0$), 6 ($x=1$).
+
+1. Écrire $L(\rho)$.
+2. Montrer que le maximum vérifie $2\rho^2=1$.
+3. Que devient $\hat\rho$ si les durées sont 2, 40 et 600 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac\rho{2\rho+1}\times\frac1{\rho+1}\times1$.
+2. $\frac1\rho-\frac2{2\rho+1}-\frac1{\rho+1}=0$ donne $1-2\rho^2=0$, donc $\hat\rho=0{,}71$.
+3. Rien : l'ordre est le même.
+
+Cox ne voit que l'ordre. C'est sa force, et aussi sa limite.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#exr-lire5}
+## Lire une ligne
+
+Une ligne de résultat : coefficient $0{,}392$, erreur type $0{,}105$.
+
+1. Calculer le rapport des risques.
+2. Donner sa marge à 95 %.
+3. L'effet est-il clair ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^{0{,}392}=1{,}48$.
+2. $e^{0{,}392\pm0{,}206}$ : de $1{,}20$ à $1{,}82$.
+3. Oui : $z=3{,}7$, et la marge ne contient pas 1.
+
+On calcule la marge sur le coefficient, puis on prend l'exponentielle.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-puissance5}
+## Une puissance
+
+La survie de base à 60 mois est $0{,}70$.
+
+1. Calculer la survie pour un rapport de $1{,}5$.
+2. Et pour un rapport de $0{,}8$ ?
+3. Pourquoi l'écart en points dépend-il de la date ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}70^{1{,}5}=0{,}59$.
+2. $0{,}70^{0{,}8}=0{,}75$.
+3. Au début, $S_0$ est proche de 1, et toute puissance de 1 vaut 1.
+
+Dans ce modèle, $S(t\mid x)=S_0(t)^{\text{rapport}}$.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-base5}
+## Le risque retrouvé
+
+Trois personnes, avec les rapports 2, 1 et 1. Elles finissent en 1, 2 et 3, dans cet ordre.
+
+1. Calculer les trois sommes sur les présents.
+2. Calculer $\hat H_0(2)$.
+3. En déduire $\hat S(2)$ pour un rapport de 2.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4$, $2$, $1$.
+2. $\frac14+\frac12=0{,}75$.
+3. $e^{-1{,}5}=0{,}22$.
+
+Le saut est petit quand il y a beaucoup de billets en jeu.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-double5}
+## Deux fois plus
+
+Un journal écrit : « Les fumeurs ont un rapport de risques de 2. Ils vivent donc deux fois moins longtemps. »
+
+1. Que dit vraiment le rapport ?
+2. Avec un risque de décès qui double tous les huit ans environ, combien d'années perd-on ?
+3. Dans quel cas le journal aurait-il raison ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. À chaque âge, deux fois plus de risque parmi les vivants.
+2. Environ huit ans : on a le risque d'une personne plus âgée de huit ans.
+3. Si le risque était constant.
+
+Un rapport de risques se traduit en temps seulement si l'on connaît le risque de base.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-prix5}
+## Le prix
+
+Une étude trouve que les acteurs qui ont gagné un grand prix vivent plus longtemps que les autres acteurs, nommés ou non.
+
+1. À quel âge gagne-t-on un prix ?
+2. Quelle erreur du chapitre est possible ?
+3. Comment coder la variable « a gagné » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Souvent à 40 ou 50 ans : il a fallu vivre jusque-là.
+2. L'avenir utilisé trop tôt : ces années sont données gratuitement aux gagnants.
+3. $0$ jusqu'au jour du prix, $1$ ensuite.
+
+Avant de demander « pourquoi vivent-ils plus ? », on vérifie qu'ils vivent plus.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-faux5}
+## Un seul nombre
+
+Une opération est dangereuse les premières semaines, puis très utile. Le modèle de Cox donne un rapport de $0{,}95$, avec une marge de $0{,}80$ à $1{,}13$.
+
+1. Que cache ce nombre ?
+2. Quel test l'aurait montré ?
+3. Que faut-il publier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un rapport supérieur à 1 au début, inférieur à 1 ensuite.
+2. L'ajout de $x\ln t$.
+3. Les deux courbes, et le rapport pour chaque période.
+
+Une moyenne de deux vérités opposées peut n'être vraie pour personne.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-strates5] | Produit | Une loterie par groupe |
+| [-@exr-paires5] | Cas particulier | Des paires, une régression logistique |
+| [-@exr-infini5] | Limite | Quand le maximum s'enfuit |
+| [-@exr-weib5] | Comparer | Le chapitre 4 retrouvé |
+| [-@exr-usure5] | Mélange | Un rapport qui s'use |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-strates5}
+## Des strates
+
+Chaque ville $v$ a son propre risque de base $h_{0v}$. L'effet $\beta$ est le même partout.
+
+1. Qui participe à la loterie quand quelqu'un finit dans la ville $v$ ?
+2. Écrire la vraisemblance partielle.
+3. Peut-on estimer l'effet d'une variable qui est la même pour toute la ville ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les présents de la même ville.
+2. Le produit des vraisemblances partielles des villes.
+3. Non : elle donne le même nombre de billets à tous, et disparaît.
+
+C'est l'équivalent des effets fixes en données de panel.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-paires5}
+## Des paires
+
+Chaque strate contient deux personnes, avec les variables $x$ et $z$. On ne garde que la première fin de chaque paire.
+
+1. Quelle est la probabilité que la personne $x$ finisse d'abord ?
+2. L'écrire comme une fonction de $x-z$.
+3. Quel modèle reconnaît-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{e^{x'\beta}}{e^{x'\beta}+e^{z'\beta}}$.
+2. $\frac1{1+e^{-(x-z)'\beta}}$.
+3. Une régression logistique sur les différences, sans constante.
+
+La même formule classe des joueurs d'échecs, ou des réponses préférées par des lecteurs.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-infini5}
+## Le maximum s'enfuit
+
+Quatre durées : 1 et 2 avec $x=1$ ; 3 et 4+ avec $x=0$.
+
+1. Écrire $L(\rho)$.
+2. Montrer que $L$ croît toujours avec $\rho$.
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac\rho{2\rho+2}\times\frac\rho{\rho+2}\times\frac12$.
+2. $\frac\rho{\rho+1}$ et $\frac\rho{\rho+2}$ sont croissantes. La limite est $\frac14$, jamais atteinte.
+3. Garder le test du score, qui existe toujours, ou pénaliser $\beta$.
+
+Un logiciel affiche alors un coefficient énorme et une erreur type énorme. C'est un signal, pas un résultat.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-weib5}
+## Weibull dans Cox
+
+Au chapitre 4, Weibull s'écrit $\ln T=x'b+\sigma W$.
+
+1. Quel est le coefficient de Cox correspondant ?
+2. Quel est le risque de base ?
+3. Pour l'alcool, on trouve un rapport de $1{,}499$ par Weibull, et $1{,}480$ par Cox. Que conclure ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\beta=-\frac b\sigma$.
+2. $h_0(t)=\frac1\sigma t^{1/\sigma-1}$, si la constante est dans $x'b$ : elle passe alors dans le rapport.
+3. L'effet relatif change très peu, même si la forme de Weibull est mauvaise ici.
+
+On peut se tromper sur la forme et rester juste sur la comparaison.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#exr-usure5}
+## Un rapport qui s'use
+
+Chaque personne a une fragilité cachée $Z$, de moyenne 1. Dans le groupe de rapport $\rho$, le risque observé vaut $\frac{\rho\,h_0(t)}{1+\theta\rho H_0(t)}$, où $\theta$ est la variance de $Z$ (loi gamma, *admis*).
+
+1. Calculer le rapport observé entre les deux groupes.
+2. Que vaut-il en $t=0$ ? Et sa limite quand $H_0\to\infty$ ?
+3. Calculer pour $\rho=2$, $\theta=1$ et $H_0=1$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\rho\,\frac{1+\theta H_0}{1+\theta\rho H_0}$.
+2. $\rho$, puis 1.
+3. $2\times\frac23=1{,}33$.
+
+L'effet n'a pas changé. Ce sont les fragiles qui sont partis plus vite dans un groupe. Le chapitre 7 en fera une théorie.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Dans le modèle de Cox, le risque de base doit être constant.
+2. Une personne coupée en 9 participe à la loterie de la date 7.
+3. Remplacer les mois par des jours change $\hat\beta$.
+4. Un rapport de risques de 2 divise la durée par 2.
+5. À deux groupes sans ex aequo, le test du score est le log-rank.
+6. On peut coder « traité un jour » dès le début du suivi.
+7. On peut retrouver une courbe de survie après l'estimation de $\beta$.
+8. Avec des strates, on estime l'effet de la variable qui sépare les strates.
+
+**Corrigé.** 1. Faux : sa forme est libre. 2. Vrai. 3. Faux : seul l'ordre compte. 4. Faux : seulement si le risque est constant. 5. Vrai. 6. Faux : c'est utiliser l'avenir. 7. Vrai, avec Breslow. 8. Faux : il disparaît.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Trois présents ont les rapports 1, 2 et 3. Quelle est la probabilité que le troisième finisse ? (4 points)
+2. Montrer que $h_0$ disparaît de la vraisemblance partielle. (8 points)
+3. Expliquer pourquoi « a été promu un jour » ne peut pas servir à étudier la durée dans une entreprise. Proposer une solution. (8 points)
+
+**Corrigé.** 1. $\frac36=0{,}5$. 2. [Proposition @prp-loterie]. 3. Pour être promu, il faut être resté : le groupe des promus reçoit des années gratuites. On code 0 avant la promotion, 1 après.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (8 points).** Énoncer et démontrer que la vraisemblance partielle est la vraisemblance complète, une fois le meilleur risque de base choisi.
+
+**Exercice 2 (6 points).** Quatre durées : 1 et 2 dans le groupe traité ; 3 et 4+ dans l'autre.
+
+1. Calculer $O$, $E$ et $V$ pour le groupe traité, puis le test du score. (4 points)
+2. Pourquoi $\hat\beta$ n'existe-t-il pas ? (2 points)
+
+**Exercice 3 (6 points).** On étudie le défaut de crédits. Coefficients : taux d'intérêt, $0{,}12$ par point ; garantie, $-0{,}50$. La part de base sans défaut à 36 mois est $0{,}90$.
+
+1. Donner le rapport des risques pour trois points de taux en plus, puis pour une garantie. (3 points)
+2. Calculer la part sans défaut à 36 mois avec les deux à la fois. (3 points)
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-profil].
+
+*Exercice 2.* 1. $O=2$ ; $E=\frac24+\frac13+0=0{,}83$ ; $V=0{,}25+0{,}22=0{,}47$ ; $\frac{1{,}17^2}{0{,}47}=2{,}9$ : non significatif à 5 %. 2. $L$ croît toujours avec $\rho$ : tous les traités finissent avant les autres.
+
+*Exercice 3.* 1. $e^{0{,}36}=1{,}43$ ; $e^{-0{,}50}=0{,}61$. 2. $e^{-0{,}14}=0{,}87$ et $0{,}90^{0{,}87}=0{,}91$.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : à âge et passé égaux {.unnumbered}
+
+On reprend une dernière fois les 1 445 personnes sorties de prison [@chung1991]. Le chapitre 3 comparait les groupes un par un. Le chapitre 4 supposait une forme. Ici, on met toutes les variables, sans forme.
+
+1. Quels effets sont clairs ? Traduire celui des condamnations antérieures.
+2. Calculer le rapport pour dix ans d'âge en plus, et pour une peine plus longue d'un an.
+3. Comparer aux rapports du modèle de Weibull. Que remarque-t-on ?
+4. L'effet du mariage est-il clair ? Comparer aux chapitres 3 et 4.
+5. Le rapport reste-t-il le même dans le temps ? Lire le tableau, et la figure pour le mariage.
+6. Que vaut la concordance ? Le modèle permet-il de prévoir pour une personne ?
+7. Un juge veut utiliser ce modèle pour décider d'une libération. Que lui répondre ?
+
+::: {#fig-mariage}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.82\linewidth,height=46mm,xmin=0,xmax=80,ymin=.4,ymax=1.3,xtick={6,24,48,72},ytick={.5,.8,1,1.2},xlabel={mois depuis la sortie},ylabel={rapport des risques}]
+\addplot[gray,line width=.6pt,dashed]coordinates{(0,1)(80,1)};
+\addplot[orange2,line width=1pt]coordinates{(2,.834)(80,.834)};
+\addplot[bleu,line width=1.6pt,domain=2:80,samples=60]{exp(-0.892+0.245*ln(x))};
+\node[font=\sffamily\footnotesize,anchor=south east]at(axis cs:79,.70){un seul rapport : 0,83};\node[font=\sffamily\footnotesize,anchor=south east]at(axis cs:40,1.03){rapport libre de changer};
+\end{axis}\end{tikzpicture}
+```
+
+Le mariage et la récidive. Au début, les mariés risquent moins. Ensuite, l'écart semble disparaître.
+:::
+
+**Corrigé.**
+
+1. L'alcool, la drogue, les condamnations antérieures, l'âge et la peine. Chaque condamnation antérieure augmente le risque de 9 à 10 %, à chaque instant, à autres variables égales.
+2. $e^{-0{,}40}=0{,}67$ : un tiers de risque en moins. $e^{0{,}011\times12}=1{,}14$ : 14 % de plus.
+3. Ils sont presque les mêmes, à deux centièmes près. La forme de Weibull était pourtant mauvaise. La comparaison résiste mieux que la prévision.
+4. Pas clair ici : $0{,}83$, avec une marge de $0{,}67$ à $1{,}03$. Au chapitre 3, sans autres variables, $p=0{,}001$. Au chapitre 4, avec la forme log-normale, l'effet passait encore la barre. La réponse dépend donc un peu du modèle. On doit le dire.
+5. Deux variables dépassent la barre de 2 : le mariage ($z=2{,}0$) et les condamnations antérieures ($z=-2{,}5$). Avec sept tests, une ou deux alertes si faibles peuvent être dues au hasard : aucune ne passe Bonferroni ($2{,}7$). Mais l'idée est raisonnable : le mariage protégerait surtout les premiers mois.
+6. $0{,}65$. Sur vingt paires, le modèle classe bien treize fois ; le hasard, dix fois. C'est utile pour un groupe, faible pour une personne.
+7. Que le modèle se trompe souvent pour une personne. Que ces effets ne sont pas des causes. Que la peine est elle-même une décision d'un juge : l'utiliser pour prévoir, c'est punir deux fois. Et que des variables comme l'âge ou l'alcool posent une question de justice, que la statistique ne tranche pas.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("cox.R"); source("parametrique.R"); d <- read.csv("donnees/recidive.csv")
+v <- c("travail", "marie", "alcool", "drogue", "anterieures", "age", "peine")
+X <- as.matrix(d[v]); y <- d$mois; r <- d$recidive
+m <- cox(y, r, X); w <- ajuste(y, r, X)
+print(round(cbind(m$tableau, weibull = exp(-w$b[-1] / w$s)), 3))
+cat("\nconcordance :", round(concordance(y, r, X %*% m$b), 3), "\n")
+# le rapport change-t-il avec le temps ? on ajoute x * ln(u), une variable a la fois
+cat("\nvariable      pente   z      rapport a 6 mois, a 60 mois\n")
+for (j in v) { k <- which(v == j)
+  g <- cox(y, r, X, xt = function(X, u) cbind(X, X[, k] * log(u)))
+  cat(sprintf("%-12s %6.3f %6.2f    %.2f  %.2f\n", j, g$b[8], g$b[8] / g$e[8],
+              exp(g$b[k] + g$b[8] * log(6)), exp(g$b[k] + g$b[8] * log(60)))) }
+type <- c(0, 0, 0, 0, 1, 28, 18)
+cat("\nsans recidive a 60 mois, non marie, marie, en % :",
+    round(100 * c(survie_cox(m, 60, type),
+                  survie_cox(m, 60, replace(type, 2, 1)))), "\n")
+#>               coef erreur rapport   bas  haut weibull
+#> travail      0.047  0.089   1.048 0.881 1.248   1.054
+#> marie       -0.182  0.109   0.834 0.674 1.032   0.835
+#> alcool       0.392  0.105   1.480 1.205 1.818   1.499
+#> drogue       0.211  0.096   1.234 1.022 1.491   1.236
+#> anterieures  0.091  0.013   1.095 1.067 1.125   1.096
+#> age         -0.040  0.006   0.961 0.949 0.972   0.960
+#> peine        0.011  0.002   1.011 1.008 1.014   1.012
+#>
+#> concordance : 0.649
+#>
+#> variable      pente   z      rapport a 6 mois, a 60 mois
+#> travail       0.086   0.93    0.96  1.17
+#> marie         0.245   2.03    0.64  1.12
+#> alcool       -0.170  -1.62    1.75  1.18
+#> drogue        0.056   0.54    1.17  1.33
+#> anterieures  -0.026  -2.45    1.12  1.05
+#> age          -0.003  -0.51    0.96  0.96
+#> peine        -0.002  -1.33    1.01  1.01
+#>
+#> sans recidive a 60 mois, non marie, marie, en % : 69 73
+```
