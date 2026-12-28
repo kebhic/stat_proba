@@ -1,0 +1,951 @@
+# Méthode des k-moyennes {#sec-kmoy}
+
+Une entreprise veut livrer les 48 wilayas. Elle peut construire **quatre dépôts**. Où les mettre ?
+
+Chaque wilaya sera servie par le dépôt le plus proche. On veut que les habitants soient, en moyenne, près de leur dépôt. Il faut donc trouver deux choses à la fois : les quatre endroits, et les quatre groupes de wilayas.
+
+Essayer tous les groupes ? Il y a environ $\frac{4^{48}}{24}\approx3\times10^{27}$ façons de faire quatre groupes avec 48 wilayas. Avec un milliard d'essais par seconde, il faudrait cent milliards d'années.
+
+::: {#fig-depots}
+```{=latex}
+\begin{tikzpicture}
+\draw[gray,line width=.5pt,fill=bleu!6](0.449,8.200)--(-4.000,8.200)--(-4.000,4.103)--(1.437,4.790)--cycle;
+\draw[gray,line width=.5pt,fill=orangef!10](-4.000,-0.100)--(4.400,-0.100)--(4.400,3.603)--(1.929,4.709)--(1.437,4.790)--(-4.000,4.103)--cycle;
+\draw[gray,line width=.5pt,fill=peche!55](4.400,3.603)--(4.400,8.200)--(2.238,8.200)--(1.929,4.709)--cycle;
+\draw[gray,line width=.5pt,fill=gray!10](2.238,8.200)--(0.449,8.200)--(1.437,4.790)--(1.929,4.709)--cycle;
+\fill[orangef](-0.129,3.020)circle(0.077);
+\fill[bleu](0.587,7.522)circle(0.105);
+\fill[encre](1.280,6.242)circle(0.081);
+\fill[orange2](3.159,7.365)circle(0.089);
+\fill[orange2](2.742,7.197)circle(0.109);
+\fill[orange2](2.253,7.842)circle(0.102);
+\fill[orange2](2.546,6.812)circle(0.094);
+\fill[bleu](-0.991,5.049)circle(0.069);
+\fill[encre](1.257,7.691)circle(0.105);
+\fill[encre](1.733,7.636)circle(0.093);
+\fill[orangef](2.453,0.265)circle(0.062);
+\fill[orange2](3.608,7.110)circle(0.090);
+\fill[bleu](-0.587,6.828)circle(0.103);
+\fill[bleu](0.587,7.094)circle(0.099);
+\fill[encre](1.800,7.821)circle(0.110);
+\fill[encre](1.351,7.848)circle(0.160);
+\fill[encre](1.444,6.714)circle(0.108);
+\fill[orange2](2.564,7.880)circle(0.090);
+\fill[orange2](2.404,7.533)circle(0.122);
+\fill[bleu](0.062,6.801)circle(0.073);
+\fill[orange2](3.066,7.908)circle(0.101);
+\fill[bleu](-0.284,6.991)circle(0.088);
+\fill[orange2](3.448,7.924)circle(0.089);
+\fill[orange2](3.301,7.685)circle(0.082);
+\fill[orange2](2.933,7.626)circle(0.103);
+\fill[encre](1.231,7.577)circle(0.098);
+\fill[bleu](0.040,7.398)circle(0.094);
+\fill[encre](2.017,7.273)circle(0.105);
+\fill[bleu](0.062,7.105)circle(0.096);
+\fill[orange2](2.373,5.244)circle(0.086);
+\fill[bleu](-0.275,7.268)circle(0.120);
+\fill[bleu](0.449,6.177)circle(0.066);
+\fill[orangef](3.764,2.277)circle(0.047);
+\fill[encre](2.057,7.463)circle(0.089);
+\fill[encre](1.537,7.848)circle(0.097);
+\fill[orange2](3.697,7.848)circle(0.078);
+\fill[orangef](-3.621,2.912)circle(0.047);
+\fill[encre](0.804,7.224)circle(0.071);
+\fill[orange2](3.048,6.004)circle(0.090);
+\fill[orange2](3.177,7.126)circle(0.077);
+\fill[orange2](3.533,7.588)circle(0.080);
+\fill[encre](1.102,7.734)circle(0.088);
+\fill[orange2](2.782,7.674)circle(0.096);
+\fill[encre](0.871,7.577)circle(0.096);
+\fill[bleu](-0.142,5.949)circle(0.063);
+\fill[bleu](-0.511,7.051)circle(0.076);
+\fill[encre](1.631,5.526)circle(0.075);
+\fill[bleu](0.244,7.295)circle(0.094);
+\node[draw=encre,fill=white,rotate=45,minimum size=6pt,inner sep=0pt,line width=1pt]at(-0.018,7.053){};
+\node[draw=encre,fill=white,rotate=45,minimum size=6pt,inner sep=0pt,line width=1pt]at(0.591,2.237){};
+\node[draw=encre,fill=white,rotate=45,minimum size=6pt,inner sep=0pt,line width=1pt]at(2.881,7.354){};
+\node[draw=encre,fill=white,rotate=45,minimum size=6pt,inner sep=0pt,line width=1pt]at(1.456,7.480){};
+\node[font=\sffamily\itshape\footnotesize,anchor=west]at(2.533,0.265){Tamanrasset};
+\node[font=\sffamily\itshape\footnotesize,anchor=west]at(-3.541,2.912){Tindouf};
+\node[font=\sffamily\itshape\footnotesize,anchor=east]at(-0.209,3.020){Adrar};
+\node[font=\sffamily\itshape\footnotesize,anchor=east]at(3.684,2.277){Illizi};
+\node[font=\sffamily\itshape\footnotesize,anchor=north]at(-0.991,4.999){Béchar};
+\node[font=\sffamily\itshape\footnotesize,anchor=north]at(2.373,5.194){Ouargla};
+\end{tikzpicture}
+```
+
+Les 48 chefs-lieux [@maps]. La taille d'un point suit la population de la wilaya. Les quatre losanges blancs sont les dépôts trouvés. Chaque zone colorée contient les endroits les plus proches d'un même dépôt.
+:::
+
+La carte a été trouvée en moins d'une seconde, avec deux gestes très simples, répétés. C'est l'un des algorithmes les plus utilisés pour faire des groupes. Il a un défaut : il répond toujours, mais **pas toujours la même chose**.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le but}\\des groupes serrés};
+\node[b](s) at (0,0){\textbf{Deux gestes}\\choisir, recentrer};
+\node[b](r) at (5,0){\textbf{Des droites}\\entre les groupes};
+\node[b](m) at (5,-2.2){\textbf{Le départ}\\il décide souvent};
+\node[b](p) at (0,-2.2){\textbf{Combien ?}\\la silhouette};
+\node[b](t) at (-5,-2.2){\textbf{Comparer}\\avec Ward};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Deux gestes, et beaucoup de prudence.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {.reperes titre="choisir, recentrer, recommencer"}
+**1957.** Hugo Steinhaus se demande comment couper un corps en morceaux, chacun près de son centre [@steinhaus1957].
+
+**1965.** Edward Forgy décrit l'algorithme pour classer des individus [@forgy1965].
+
+**1967.** James MacQueen lui donne son nom : *k-means* [@macqueen1967].
+
+**1979.** Hartigan et Wong publient une version plus fine. C'est encore celle de R [@hartigan1979].
+
+**1982.** Stuart Lloyd publie enfin sa méthode pour coder un son en peu de valeurs [@lloyd1982].
+
+**1987.** Peter Rousseeuw invente la silhouette, pour juger des groupes [@rousseeuw1987].
+
+**2007.** Arthur et Vassilvitskii montrent comment bien choisir le départ [@arthur2007].
+
+**2009.** Aloise et ses collègues démontrent que trouver le meilleur découpage est un problème très difficile, même avec deux groupes [@aloise2009].
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{compter sans être vu}{HS}{\textbf{Hugo Steinhaus}\\1887--1972\\[3pt]Jasło, Lwów, Wrocław}\tcblower
+```
+
+En 1916, dans un parc de Cracovie, il entend deux jeunes gens parler de « l'intégrale de Lebesgue ». Il s'arrête. L'un d'eux s'appelle Stefan Banach. Steinhaus dira plus tard que c'est sa plus belle découverte.
+
+Il enseigne à Lwów. Puis vient la guerre. Il est d'origine juive, et doit se cacher pendant des années, avec de faux papiers de garde forestier. Il donne des cours en secret. Sans livres, il réécrit les mathématiques de mémoire.
+
+Il fait aussi de la statistique. Combien de soldats l'armée allemande a-t-elle perdus ? Il lit les avis de décès du journal. Certains disent : « notre deuxième fils ». Avec la fréquence de ces mots, il **estime** les pertes.
+
+Après la guerre, il reconstruit les mathématiques à Wrocław [@steinhausvie].
+
+**Dans ce chapitre.** Son idée : couper une chose en morceaux, pour que chaque point soit près du centre de son morceau.
+
+```{=latex}
+\end{portrait}
+```
+
+## Ce que l'on cherche {#sec-critere}
+
+On a $n$ individus $x_i$, de poids $p_i$ (chapitre 1). On fixe le nombre de groupes $k$. L'individu $i$ va dans le groupe $c(i)$. Chaque groupe a un point de rendez-vous $m_1,\dots,m_k$.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-dans}
+## Le critère des k-moyennes
+
+On cherche les groupes et les points $m$ qui rendent le plus petit possible
+$$W=\sum_ip_i\,d^2\big(x_i,m_{c(i)}\big).$$
+Quand $m_g$ est le centre de gravité du groupe $g$, $W$ est l'inertie **dans** les groupes.
+:::
+
+L'inertie totale ne change pas. Elle est la somme de l'inertie dans les groupes et de l'inertie entre les groupes (chapitre 1). Rendre $W$ petit, c'est donc rendre les groupes serrés **et** éloignés les uns des autres. C'est le même but que Ward. Mais Ward ne revient jamais en arrière. Ici, on pourra changer d'avis.
+
+## Deux gestes {#sec-deuxgestes}
+
+On ne sait pas tout trouver à la fois. Alors on cherche une chose, puis l'autre.
+
+1. **Choisir.** Les points $m$ sont fixés. Chaque individu va vers le plus proche.
+2. **Recentrer.** Les groupes sont fixés. Chaque point $m$ va au centre de gravité de son groupe.
+
+On recommence, jusqu'à ce que rien ne bouge.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-lloyd}
+## L'algorithme s'arrête
+
+À chaque geste, $W$ baisse ou reste égal. Et l'algorithme s'arrête après un nombre fini de tours.
+:::
+
+::: {.proof}
+*Choisir* : chaque terme $d^2(x_i,m_{c(i)})$ est remplacé par le plus petit possible. *Recentrer* : par la formule de Huygens (chapitre 1), le point qui rend la plus petite la somme pondérée des carrés des distances à un groupe est son centre de gravité. Donc $W$ ne monte jamais.
+
+Un individu ne change de groupe que si l'autre centre est **strictement** plus proche. Alors $W$ baisse strictement. On ne revoit donc jamais un découpage déjà quitté. Or il y a un nombre fini de découpages.
+:::
+
+Le théorème dit que l'on s'arrête. Il ne dit **pas** que l'on s'arrête au bon endroit.
+
+*À la main.* Reprenons les cinq points du chapitre 5 : 0, 1, 4, 6, 14. On veut deux groupes. On part des centres 0 et 1.
+
+- **Tour 1.** Seul 0 est plus près de 0. Groupes : $\{0\}$ et $\{1,4,6,14\}$. Nouveaux centres : 0 et $6{,}25$.
+- **Tour 2.** 1 et 0 vont ensemble. Le point 4 est à 4 du premier centre et à $2{,}25$ du second : il reste à droite. Centres : $0{,}5$ et 8.
+- **Tour 3.** Le point 4 est à $3{,}5$ du premier et à 4 du second : il passe à gauche. Centres : $1{,}67$ et 10.
+- **Tour 4.** Le point 6 est à $4{,}33$ du premier et à 4 du second. Il ne bouge pas. C'est fini.
+
+On obtient $\{0,1,4\}$ et $\{6,14\}$, avec $W=\frac{8{,}67+32}5=8{,}13$. Le chapitre 5 avait trouvé $\{0,1,4,6\}$ et $\{14\}$, avec $W=4{,}55$. Nous sommes **coincés** dans une réponse presque deux fois moins bonne. En partant de 0 et 14, on trouve la bonne en un tour.
+
+## Des frontières droites {#sec-frontieres}
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-frontiere}
+## La forme des groupes
+
+La frontière entre deux groupes, de centres $a$ et $b$, est la médiatrice de $[a,b]$ : une droite dans le plan, un point sur une ligne. Chaque groupe occupe une zone sans creux.
+:::
+
+::: {.proof}
+$\|x-a\|^2\le\|x-b\|^2$ s'écrit $2\langle x,b-a\rangle\le\|b\|^2-\|a\|^2$. Les carrés de $x$ ont disparu : c'est un demi-plan. La zone de $a$ est l'intersection de $k-1$ demi-plans, donc elle est convexe.
+:::
+
+On le voit sur la carte des dépôts. Cette forme a un prix. Les k-moyennes ne trouveront jamais un groupe en forme d'anneau ou de croissant. Et la frontière passe **au milieu** des deux centres, même si un groupe est immense et l'autre minuscule.
+
+L'outil est dans `kmoy.R`. La fonction `iterer` fait les deux gestes. La fonction `kmoy` essaie 50 départs et garde le meilleur.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+# Methode des k-moyennes, avec des poids (volume Analyse des donnees)
+# X : une ligne par individu ; p : poids, de somme 1 ; C : centres de depart
+carres <- function(X, C) outer(rowSums(X^2), rowSums(C^2), "+") - 2 * X %*% t(C)
+centres <- function(X, p, g, C) {           # un groupe vide garde son ancien centre
+  C[sort(unique(g)), ] <- rowsum(X * p, g) / c(rowsum(p, g)); C }
+iterer <- function(X, p, C, tours = 100) {
+  suite <- c(); g <- 0
+  for (t in 1:tours) {
+    D <- carres(X, C); h <- max.col(-D, "first")         # 1. le centre le plus proche
+    if (all(h == g)) break
+    g <- h; C <- centres(X, p, g, C)                 # 2. le centre du groupe
+    suite <- c(suite, sum(p * rowSums((X - C[g, , drop = FALSE])^2))) }
+  list(groupe = g, centres = C, dans = min(suite), suite = suite) }
+# departs eloignes les uns des autres (k-means++)
+semer <- function(X, p, k) {
+  i <- sample(nrow(X), 1, prob = p)
+  while (length(i) < k) {
+    D <- apply(carres(X, X[i, , drop = FALSE]), 1, min)
+    i <- c(i, sample(nrow(X), 1, prob = p * pmax(D, 0))) }
+  X[i, , drop = FALSE] }
+kmoy <- function(X, k, p = rep(1 / nrow(X), nrow(X)), essais = 50) {
+  r <- lapply(1:essais, function(e) iterer(X, p, semer(X, p, k)))
+  v <- sapply(r, `[[`, "dans"); a <- r[[which.min(v)]]; a$essais <- v; a }
+silhouette <- function(D, g) {                    # D : tableau des distances
+  M <- sapply(sort(unique(g)), function(k) rowSums(D[, g == k, drop = FALSE]))
+  n <- c(table(g)); i <- cbind(seq_along(g), match(g, sort(unique(g))))
+  m <- n[i[, 2]]
+  a <- M[i] / pmax(m - 1, 1); N <- sweep(M, 2, n, "/"); N[i] <- Inf
+  b <- apply(N, 1, min); ifelse(m == 1, 0, (b - a) / pmax(a, b)) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+source("kmoy.R"); X <- cbind(c(a = 0, b = 1, c = 4, d = 6, e = 14))
+p <- rep(1 / 5, 5)
+for (depart in list(c(0, 1), c(0, 14))) {
+  r <- iterer(X, p, cbind(depart))
+  cat("depart", depart, " groupes", r$groupe, " centres", round(r$centres, 2),
+      "\n  inertie dans les groupes, tour par tour :", round(r$suite, 2), "\n") }
+print(round(silhouette(as.matrix(dist(X)), r$groupe), 2))
+set.seed(6); cat("50 departs :", round(kmoy(X, 2)$dans, 2), "  kmeans de R :",
+                 round(kmeans(X, 2, nstart = 20)$tot.withinss / 5, 2), "\n")
+#> depart 0 1  groupes 1 1 1 2 2  centres 1.67 10
+#>   inertie dans les groupes, tour par tour : 18.55 11.3 8.13
+#> depart 0 14  groupes 1 1 1 1 2  centres 2.75 14
+#>   inertie dans les groupes, tour par tour : 4.55
+#>    1    1    1    1    2
+#> 0.74 0.77 0.70 0.46 0.00
+#> 50 departs : 4.55   kmeans de R : 4.55
+```
+
+On retrouve le calcul à la main, et l'inertie qui baisse à chaque tour. Avec 50 départs, on obtient $4{,}55$, comme la fonction `kmeans` de R.
+
+## Bien partir {#sec-departs}
+
+Le départ décide souvent de l'arrivée. Que faire ? D'abord, **recommencer** plusieurs fois, et garder le plus petit $W$. Ensuite, choisir des points de départ **éloignés**.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-semer}
+## k-means++ *(admis)*
+
+On tire le premier centre au hasard parmi les individus. Puis on tire chaque centre suivant avec une probabilité proportionnelle au carré de la distance au centre déjà choisi le plus proche. En moyenne, le résultat vérifie
+$$\text{moyenne de }W\le8\,(\ln k+2)\times\text{le meilleur }W\text{ possible}.$$
+:::
+
+La borne est large : 25 fois le meilleur, pour trois groupes. En pratique, on est bien plus près. Mais c'est une **garantie**. Un départ simple n'en a aucune.
+
+*À la main.* On garde les cinq points, et le premier centre est 0. Les carrés des distances sont 0, 1, 16, 36, 196, de somme 249. Le deuxième centre sera 14 avec la probabilité $\frac{196}{249}=79$ %, et 1 avec la probabilité $0{,}4$ %. Le mauvais départ du calcul à la main devient très rare.
+
+```{=latex}
+\Needspace{48\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1957)
+def tours(X, C):                           # l'algorithme, depuis des centres C
+    for _ in range(100):
+        g = ((X[:, None] - C) ** 2).sum(2).argmin(1)
+        N = np.array([X[g == k].mean(0) if (g == k).any() else C[k]
+                      for k in range(len(C))])
+        if np.allclose(N, C): break
+        C = N
+    return g, ((X - C[g]) ** 2).sum()
+def semer(X, k):                                    # k-means++
+    C = X[[rng.integers(len(X))]]
+    while len(C) < k:
+        d = ((X[:, None] - C) ** 2).sum(2).min(1)
+        C = np.vstack([C, X[rng.choice(len(X), p=d / d.sum())]])
+    return C
+coins = np.array([(i, j) for i in range(3) for j in range(3)]) * 6.
+X = np.repeat(coins, 40, 0) + rng.normal(size=(360, 2))     # neuf groupes nets
+bon = tours(X, coins)[1]
+for nom, depart in [("au hasard", lambda: X[rng.choice(360, 9, replace=False)]),
+                    ("k-means++", lambda: semer(X, 9))]:
+    v = np.array([tours(X, depart())[1] for _ in range(1000)])
+    print(f"depart {nom} : {100 * np.mean(v < 1.001 * bon):.0f} % de reussite,",
+          f"inertie moyenne {v.mean() / bon:.2f} fois la meilleure")
+gros = rng.normal(size=(2000, 2)) * 2; petit = [7, 0] + rng.normal(size=(50, 2)) * .3
+Y = np.vstack([gros, petit]); g, _ = min((tours(Y, semer(Y, 2)) for _ in range(20)),
+                                         key=lambda r: r[1])
+print("gros groupe de 2000, petit de 50 : tailles trouvees",
+      np.sort(np.bincount(g))[::-1])
+#> depart au hasard : 28 % de reussite, inertie moyenne 1.82 fois la meilleure
+#> depart k-means++ : 57 % de reussite, inertie moyenne 1.43 fois la meilleure
+#> gros groupe de 2000, petit de 50 : tailles trouvees [1182  868]
+```
+
+**Neuf groupes bien nets.** Avec neuf centres tirés au hasard, on ne les retrouve que dans 28 % des essais. Avec k-means++, c'est 57 %. C'est deux fois mieux, mais une fois sur deux, on se trompe encore ! Avec 20 départs k-means++, il ne reste qu'une chance sur vingt millions de tout rater.
+
+**Un gros et un petit.** Il y avait 2 000 points d'un côté et 50 de l'autre. Les k-moyennes en font 1 182 et 868 : elles coupent le gros en deux. Ce n'est pas la faute du départ. C'est le **critère** qui préfère cela.
+
+## Combien de groupes ? {#sec-nombrek}
+
+$W$ baisse toujours quand $k$ augmente. Avec $k=n$, il vaut zéro. Il ne peut donc pas choisir $k$ tout seul. On regarde le coude, on compare à un tableau mélangé (chapitre 5), et l'on peut aussi interroger chaque individu : es-tu bien là où tu es ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-silhouette}
+## La silhouette
+
+Pour un individu $i$, soit $a$ la moyenne de ses distances aux **autres** membres de son groupe. Soit $b$ la moyenne de ses distances au groupe **voisin**, le plus proche des autres groupes. Sa silhouette est
+$$s_i=\frac{b-a}{\max(a,b)}.$$
+Elle va de $-1$ (mal placé) à 1 (très bien placé). Si l'individu est seul dans son groupe, on pose $s_i=0$.
+:::
+
+*À la main.* Groupes $\{0,1,4,6\}$ et $\{14\}$. Pour le point 6 : $a=\frac{6+5+2}3=4{,}33$ et $b=8$. Sa silhouette est $\frac{8-4{,}33}8=0{,}46$. Pour le point 1 : $a=\frac{1+3+5}3=3$, $b=13$, et $s=0{,}77$. Le point 6 est le moins sûr de sa place. C'est ce que la sortie du programme affichait.
+
+## Les quatre dépôts {#sec-lesdepots}
+
+Revenons aux wilayas. Le poids est la population de 2008 [@ons2008]. La position est celle du chef-lieu, en kilomètres. Un degré de latitude fait 111 km. Un degré de longitude en fait un peu moins : on le multiplie par $\cos 35°$. C'est exact vers le nord, approché dans le grand Sud. Dans la base d'origine, Tindouf était placée à l'est du pays : nous avons corrigé le signe de sa longitude. On regarde toujours ses données sur une carte.
+
+```{=latex}
+\Needspace{46\baselineskip}
+```
+
+```r
+source("kmoy.R"); w <- read.csv("donnees/wilayas_2008.csv")
+v <- read.csv("donnees/chefs_lieux.csv"); p <- w$population / sum(w$population)
+km <- 111.2                                   # un degre de latitude, en km
+X <- cbind(km * cos(35 * pi / 180) * v$longitude, km * v$latitude)
+set.seed(4); r <- lapply(1:8, function(k) kmoy(X, k, p))
+cat("depots", sprintf("%5d", 1:8), "\necart ",
+    sprintf("%5.0f", sqrt(sapply(r, `[[`, "dans"))), "km\n\n")
+pres <- function(C) w$wilaya[max.col(-carres(C, X), "first")]    # la ville voisine
+a <- r[[4]]; for (g in 1:4) cat(strwrap(sprintf("Pres de %s, %.1f millions : %s",
+  pres(a$centres)[g], sum(w$population[a$groupe == g]) / 1e6,
+  toString(w$wilaya[a$groupe == g])), 78, exdent = 4), sep = "\n")
+e <- sqrt(a$essais); cat("\n50 departs :", length(unique(round(e, 1))),
+  "reponses, de", round(min(e)), "a", round(max(e)), "km ;", sum(e < min(e) + .05),
+  "fois la meilleure\n")
+cat("sans les poids, pres de :", toString(pres(kmoy(X, 4)$centres)), "\n")
+#> depots     1     2     3     4     5     6     7     8
+#> ecart    315   236   189   153   132   116   105    95 km
+#>
+#> Pres de Mascara, 8.5 millions : Chlef, Bechar, Tlemcen, Tiaret, Saida, Sidi
+#>     Bel Abbes, Mostaganem, Mascara, Oran, El Bayadh, Naâma, Ain Temouchent,
+#>     Relizane
+#> Pres de Adrar, 0.7 millions : Adrar, Tamanrasset, Illizi, Tindouf
+#> Pres de Batna, 12.3 millions : Oum El Bouaghi, Batna, Bejaia, Biskra,
+#>     Tebessa, Jijel, Setif, Skikda, Annaba, Guelma, Constantine, Ouargla, El
+#>     Tarf, El Oued, Khenchela, Souk Ahras, Mila
+#> Pres de Médea, 12.6 millions : Laghouat, Blida, Bouira, Tizi Ouzou, Alger,
+#>     Djelfa, Médea, M’sila, Bordj Bou Arreridj, Boumerdes, Tissemsilt, Tipaza,
+#>     Ain Defla, Ghardaia
+#>
+#> 50 departs : 21 reponses, de 153 a 196 km ; 5 fois la meilleure
+#> sans les poids, pres de : Illizi, Batna, Tiaret, Bechar
+```
+
+**Où sont les dépôts ?** Près de Mascara pour l'Ouest, de Médea pour le Centre, de Batna pour l'Est, d'Adrar pour le grand Sud. L'écart est de 153 km : c'est la racine de la moyenne des carrés des distances. Un cinquième dépôt le ferait descendre à 132 km.
+
+**Sur 50 départs, 21 réponses différentes.** La moins bonne donne 196 km. La meilleure n'est sortie que cinq fois. Avec un seul départ, on l'aurait sans doute manquée. Et rien ne prouve que ce soit la meilleure de toutes : c'est la meilleure que l'on ait **vue**.
+
+**Les poids changent la carte.** Si chaque wilaya compte autant, deux dépôts sur quatre partent dans le Sud, près d'Illizi et de Béchar. Compter les wilayas ou compter les gens : ce n'est pas la même justice.
+
+## Ward ou k-moyennes ? {#sec-wardkmoy}
+
+On reprend enfin les trois variables du chapitre 5 : population, part de citadins, analphabétisme.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+```r
+source("nuage.R"); source("cah.R"); source("kmoy.R"); set.seed(1)
+w <- read.csv("donnees/wilayas_2008.csv"); n <- nuage(w[4:6])
+Y <- sweep(n$Y, 2, n$s, "/")
+D <- as.matrix(dist(Y)); a <- cah(D^2); r <- lapply(2:6, function(k) kmoy(Y, k))
+s <- function(g) mean(silhouette(D, g))
+print(round(rbind(ward = gardee(a, setNames(2:6, 2:6)),
+  k_moyennes = 1 - sapply(r, `[[`, "dans") / 3,
+  silhouette_ward = sapply(2:6, function(k) s(cutree(a, k))),
+  silhouette_k_moyennes = sapply(r, function(b) s(b$groupe))), 3))
+print(table(ward = cutree(a, 4), k_moyennes = r[[3]]$groupe))
+#>                           2     3     4     5     6
+#> ward                  0.370 0.532 0.647 0.717 0.755
+#> k_moyennes            0.371 0.536 0.651 0.734 0.770
+#> silhouette_ward       0.464 0.431 0.272 0.235 0.233
+#> silhouette_k_moyennes 0.443 0.413 0.293 0.282 0.279
+#>     k_moyennes
+#> ward  1  2  3  4
+#>    1 23  1  0  0
+#>    2  3  0  0 12
+#>    3  0  8  0  0
+#>    4  0  0  1  0
+```
+
+**Presque la même chose.** Les k-moyennes gardent 65,1 % de l'inertie avec quatre groupes, contre 64,7 % pour Ward. Elles font toujours un peu mieux ici, car elles peuvent changer d'avis. Quatre wilayas sur 48 changent de groupe : trois passent du groupe 2 au groupe 1, et une du groupe 1 aux villes.
+
+**La silhouette est basse** avec quatre groupes : $0{,}29$. Elle préfère deux groupes. Beaucoup de wilayas sont donc près d'une frontière. C'est la leçon du chapitre 5, dite autrement : un dégradé, pas des familles.
+
+**On peut faire les deux.** Ward donne l'arbre et aide à choisir $k$. Puis on lance les k-moyennes à partir des centres de Ward : les individus mal placés changent de groupe. On appelle cela une **consolidation**.
+
+::: {.attention titre="il répond toujours"}
+**1.** Un seul départ ne suffit pas. Prenez-en 50, et notez la graine du hasard. **2.** Réduisez les variables, sinon la plus grande unité décide seule. **3.** Les numéros des groupes n'ont aucun sens : le groupe 1 d'un essai peut être le groupe 3 d'un autre. **4.** La méthode aime les groupes ronds et de tailles voisines. **5.** Un individu extrême tire son centre vers lui, car on compte des carrés. **6.** Une moyenne de codes, comme « 1 = ouvrier, 2 = cadre », ne veut rien dire : passez d'abord par l'ACM (chapitre 4). **7.** Le nombre $k$ est une décision. Dites pourquoi vous l'avez prise.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.application titre="résumer par des centres"}
+**En intelligence artificielle.** Une photo peut avoir des centaines de milliers de couleurs. On les range en 16 groupes, et l'on remplace chaque couleur par son centre. L'image tient dans beaucoup moins de place. Les moteurs qui cherchent parmi des millions de textes font pareil : ils comparent d'abord la question à quelques milliers de centres, puis ne regardent que les groupes les plus proches.
+
+**En économétrie.** On suit des centaines d'entreprises pendant dix ans. Ont-elles toutes la même évolution ? On peut supposer qu'il existe quelques groupes d'entreprises, chacun avec son évolution, et les trouver en même temps que les coefficients. L'idée est celle des deux gestes : on fixe les groupes et l'on estime ; on fixe les coefficients et l'on reclasse.
+
+**En Algérie.** Placer des dépôts, des centres de soins ou des casernes de pompiers est le même problème. Mais le vol d'oiseau n'est pas la route. Et une moyenne cache les plus éloignés : pour une urgence, on préfère souvent rendre petite la **plus grande** distance. C'est un autre critère, et une autre carte.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| des groupes serrés, $k$ connu | k-moyennes | plusieurs départs |
+| un bon départ | k-means++ | recommencer quand même |
+| choisir $k$ | coude, silhouette, mélange | ils peuvent se contredire |
+| juger un individu | sa silhouette | négative : mal placé |
+| placer des services | k-moyennes avec poids | carrés des distances |
+| les deux avantages | Ward, puis consolidation | $n$ pas trop grand |
+
+: {tbl-colwidths="[30,36,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="choisir, recentrer"}
+**1.** On fixe $k$, et l'on cherche à rendre petite l'inertie dans les groupes. **2.** Deux gestes : chacun va au centre le plus proche ; chaque centre va au milieu des siens. **3.** L'inertie baisse à chaque tour, et l'algorithme s'arrête. **4.** Il peut s'arrêter au mauvais endroit : on essaie beaucoup de départs. **5.** Les frontières sont des droites, au milieu des centres. **6.** La silhouette demande à chacun s'il est bien placé. **7.** Avec des poids, les k-moyennes placent des dépôts.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-tour6}
+## Deux tours
+
+Quatre points : 1, 2, 6, 9. On part des centres 1 et 2.
+
+1. Faire le premier tour.
+2. Continuer jusqu'à l'arrêt.
+3. Calculer $W$, avec des poids égaux.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Groupes $\{1\}$ et $\{2,6,9\}$ ; centres 1 et $5{,}67$.
+2. Le point 2 passe à gauche : centres $1{,}5$ et $7{,}5$. Au tour suivant, rien ne bouge.
+3. $\frac{0{,}5+4{,}5}4=1{,}25$.
+
+Cette fois, un mauvais départ n'a pas empêché une bonne arrivée.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-droite6}
+## La frontière
+
+1. Deux centres sont en 2 et 10 sur une ligne. Où est la frontière ?
+2. Dans le plan, les centres sont $(0,0)$ et $(4,2)$. Écrire l'équation de la frontière.
+3. Où va le point $(1,2)$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. En 6.
+2. $x^2+y^2=(x-4)^2+(y-2)^2$ donne $8x+4y=20$, soit $2x+y=5$.
+3. $2+2=4<5$ : vers $(0,0)$.
+
+Une seule addition suffit pour classer un nouvel individu.
+:::
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids6}
+## Un dépôt sur la route
+
+Trois villes sont sur une route, aux kilomètres 0, 10 et 30. Elles ont 100 000, 50 000 et 50 000 habitants.
+
+1. Où mettre un seul dépôt ?
+2. Calculer $W$, puis l'écart en kilomètres.
+3. Où serait-il sans les poids ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac12\times0+\frac14\times10+\frac14\times30=10$.
+2. $\frac12\times100+0+\frac14\times400=150$ ; $\sqrt{150}=12{,}2$ km.
+3. $\frac{40}3=13{,}3$.
+
+La grande ville attire le dépôt.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sil6}
+## Bien placé ?
+
+Calculer la silhouette dans chaque cas.
+
+1. $a=2$ et $b=5$.
+2. $a=4$ et $b=3$.
+3. $a=b$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac35=0{,}6$ : bien placé.
+2. $-\frac14=-0{,}25$ : le groupe voisin est plus proche.
+3. 0 : à la frontière.
+
+Le signe se lit d'abord.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-coude6}
+## Le coude
+
+Pour $k=1$ à 5, l'inertie dans les groupes vaut 100, 40, 18, 15, 13.
+
+1. Quelle part de l'inertie gardent 2, 3 et 4 groupes ?
+2. Combien de groupes prendre ?
+3. Que vaudrait $W$ avec $k=n$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 60 %, 82 %, 85 %.
+2. Trois : ensuite, on ne gagne presque rien.
+3. Zéro : chacun est son propre centre.
+
+On cherche le dernier groupe qui rapporte vraiment.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-analystes6}
+## Deux analystes
+
+Deux analystes ont le même fichier, le même logiciel et $k=5$. Leurs groupes sont différents.
+
+1. Est-ce une erreur ?
+2. Comment savoir lequel garder ?
+3. Que doivent-ils écrire dans leur rapport ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : ils sont partis de centres différents.
+2. Celui qui a la plus petite inertie dans les groupes.
+3. Le nombre de départs et la graine du hasard. Et si plusieurs réponses très différentes ont presque le même $W$, le dire : les groupes ne sont pas solides.
+
+Un résultat que l'on ne peut pas refaire n'est pas un résultat.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moyen6}
+## Le client moyen
+
+Un groupe de clients a pour centre : 41 ans, $1{,}7$ enfant, 2 300 dinars par achat.
+
+1. Ce client existe-t-il ?
+2. Que faut-il montrer avec le centre ?
+3. Comment choisir un vrai client pour représenter le groupe ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : personne n'a $1{,}7$ enfant.
+2. La dispersion autour du centre, et la taille du groupe.
+3. Prendre l'individu le plus proche du centre.
+
+Un centre est un résumé, pas une personne.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-adrar6}
+## Le dépôt du Sud
+
+Dans la carte des dépôts, un dépôt près d'Adrar sert quatre wilayas et 700 000 habitants. Un autre en sert plus de douze millions.
+
+1. Pourquoi le calcul choisit-il cela ?
+2. Que se passerait-il si l'on comptait les distances sans carré ?
+3. Est-ce une bonne décision ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le Sud est très loin. Au carré, 1 000 km comptent cent fois plus que 100 km.
+2. Les longues distances compteraient moins. Le dépôt du Sud pourrait disparaître.
+3. Le calcul ne le dit pas. Il faut parler de coût, d'égalité entre les citoyens et de routes.
+
+Le critère est un choix politique, écrit avec des mathématiques.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-piege6] | Contre-exemple | Un piège à quatre points |
+| [-@exr-echange6] | Huygens | Déplacer un seul individu |
+| [-@exr-vide6] | Cas limite | Un groupe vide |
+| [-@exr-mediane6] | Autre distance | La médiane à la place de la moyenne |
+| [-@exr-baisse6] | Preuve | Un groupe de plus aide toujours |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-piege6}
+## Le rectangle
+
+Quatre points : $(0,0)$, $(0,1)$, $(4,0)$ et $(4,1)$, de même poids.
+
+1. On part des centres $(2,0)$ et $(2,1)$. Que fait l'algorithme ? Calculer $W$.
+2. Quel est le meilleur découpage ? Calculer $W$.
+3. Comment rendre la mauvaise réponse aussi mauvaise que l'on veut ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les deux points du bas vont en bas, ceux du haut en haut. Les centres ne bougent pas : arrêt au premier tour. $W=\frac{16}4=4$.
+2. Gauche et droite : $W=\frac14\big(4\times0{,}25\big)=0{,}25$, seize fois moins.
+3. On allonge le rectangle.
+
+Sans un bon départ, il n'y a aucune garantie.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-echange6}
+## Changer un seul individu
+
+On compte des sommes de carrés. Un individu $x$ est dans un groupe $A$ de $n_A$ individus et de centre $a$.
+
+1. Avec le théorème de Ward (chapitre 5), montrer qu'enlever $x$ de $A$ fait gagner $\frac{n_A}{n_A-1}\|x-a\|^2$.
+2. Montrer que le mettre dans $B$ coûte $\frac{n_B}{n_B+1}\|x-b\|^2$.
+3. Reprendre les points 0, 3, 5, 8, avec les groupes $\{0,3,5\}$ et $\{8\}$. Que font les deux gestes ? Que fait un échange du point 5 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Soit $a'$ le centre sans $x$. Alors $x-a=\frac{n_A-1}{n_A}(x-a')$. Réunir $x$ et le reste coûte $\frac{n_A-1}{n_A}\|x-a'\|^2=\frac{n_A}{n_A-1}\|x-a\|^2$.
+2. C'est le théorème de Ward avec 1 et $n_B$ individus.
+3. Les centres sont $2{,}67$ et 8 ; 5 est plus près de $2{,}67$ : les deux gestes s'arrêtent. L'échange gagne $\frac32\times5{,}44=8{,}17$ et coûte $\frac12\times9=4{,}5$ : on le fait. On passe de $12{,}67$ à 9.
+
+C'est l'idée de Hartigan et Wong. L'échange voit plus loin que les deux gestes.
+:::
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vide6}
+## Personne
+
+Trois points : 0, 1, 2. On part des centres 1 et 50.
+
+1. Que se passe-t-il au premier tour ?
+2. Où est le centre du groupe vide ?
+3. Que peut faire un programme ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les trois points vont vers 1. Le second groupe est vide.
+2. Il n'est pas défini : on diviserait par zéro.
+3. Garder l'ancien centre, comme ici ; ou le placer sur l'individu le plus éloigné de son centre ; ou recommencer. Partir d'individus évite le problème au premier tour.
+
+Lisez ce que fait votre logiciel dans ce cas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-mediane6}
+## Sans les carrés
+
+Un seul groupe, sur une ligne. On veut rendre petite la somme des distances $\sum|x_i-m|$, sans carré.
+
+1. On a les points 0, 1, 2, 3, 94. Quel $m$ choisir ?
+2. Comparer avec la moyenne.
+3. Quel est l'intérêt ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La médiane, 2. Si l'on s'en écarte, on s'éloigne de plus de points que l'on ne s'approche.
+2. La moyenne est 20 : aucun point n'est là.
+3. Un point extrême ne tire plus le centre. On perd en échange la formule de Huygens.
+
+Changer la distance change le centre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-baisse6}
+## Un groupe de plus
+
+1. Montrer que le meilleur $W$ avec $k+1$ groupes est plus petit ou égal au meilleur $W$ avec $k$ groupes.
+2. Quand est-il strictement plus petit ?
+3. Conclure sur le choix de $k$ avec $W$ seul.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On prend le meilleur découpage en $k$ groupes, et l'on sort un individu pour en faire un groupe : $W$ ne monte pas (@exr-echange6).
+2. Dès qu'un individu n'est pas exactement sur son centre.
+3. $W$ choisirait toujours $k=n$. Il faut un autre juge.
+
+Plus de groupes, c'est toujours mieux pour $W$, et souvent pire pour nous.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'inertie dans les groupes ne monte jamais pendant l'algorithme.
+2. L'algorithme trouve toujours le meilleur découpage.
+3. La frontière entre deux groupes est une droite.
+4. Le groupe 1 est toujours le plus important.
+5. Une silhouette négative veut dire que l'individu est plus près d'un autre groupe.
+6. Avec plus de groupes, on peut toujours faire baisser $W$, ou le garder égal.
+7. Un individu peut changer de groupe pendant l'algorithme.
+8. Le centre d'un groupe est toujours l'un des individus.
+
+**Corrigé.** 1. Vrai : [théorème @thm-lloyd]. 2. Faux : il dépend du départ. 3. Vrai, dans le plan. 4. Faux : les numéros n'ont pas de sens. 5. Vrai, en moyenne des distances. 6. Vrai. 7. Vrai, au contraire de l'arbre. 8. Faux.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Trois villes, aux kilomètres 0, 2 et 8, ont pour poids $\frac12$, $\frac14$ et $\frac14$. Placer un dépôt, puis deux. Calculer $W$ dans les deux cas. (8 points)
+2. Démontrer que l'algorithme s'arrête. (6 points)
+3. Un étudiant applique les k-moyennes à l'âge et au revenu en dinars, sans réduire. Que va-t-il trouver ? (6 points)
+
+**Corrigé.** 1. Un dépôt en $2{,}5$ : $W=\frac12\times6{,}25+\frac14\times0{,}25+\frac14\times30{,}25=10{,}75$. Deux dépôts : $\{0,2\}$ en $0{,}67$ et $\{8\}$ ; $W=\frac{\frac12\times\frac14}{\frac34}\times4=0{,}67$. 2. [Théorème @thm-lloyd]. 3. Des groupes de revenus seulement : l'âge, en dizaines, ne pèse rien à côté de milliers de dinars.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** Écrire le critère des k-moyennes. Montrer que chacun des deux gestes ne peut pas le faire monter.
+
+**Exercice 2 (8 points).** Cinq points de même poids : 0, 1, 2, 9, 12. On part des centres 0 et 1.
+
+1. Faire tourner l'algorithme jusqu'à l'arrêt. (4 points)
+2. Quelle part de l'inertie totale gardent les deux groupes ? (2 points)
+3. Calculer la silhouette du point 9. (2 points)
+
+**Exercice 3 (6 points).** Une ville veut placer trois centres de vaccination. Expliquer comment utiliser les k-moyennes, avec quels poids, et donner deux limites.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-lloyd].
+
+*Exercice 2.* 1. $\{0\}$ et $\{1,2,9,12\}$, centres 0 et 6 ; puis $\{0,1,2\}$ et $\{9,12\}$, centres 1 et $10{,}5$ ; arrêt. 2. $W=\frac{2+4{,}5}5=1{,}3$ ; inertie totale $22{,}96$ ; on garde 94 %. 3. $a=3$ ; $b=\frac{9+8+7}3=8$ ; $s=\frac58=0{,}625$.
+
+*Exercice 3.* Les individus sont les quartiers, les poids leurs habitants à vacciner. On essaie beaucoup de départs. Limites : la distance à vol d'oiseau n'est pas le temps de trajet ; un centre a une capacité, que la méthode ignore ; le point trouvé peut tomber dans un lac.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le geyser a-t-il deux humeurs ? {.unnumbered}
+
+Aux États-Unis, un geyser jaillit plusieurs fois par jour. Pour 272 éruptions, on connaît leur durée et l'attente avant la suivante, en minutes [@faithful].
+
+1. Pourquoi réduire les deux variables, alors qu'elles sont toutes les deux en minutes ?
+2. Combien de groupes choisir ? Utiliser la part gardée, le tableau mélangé et la silhouette.
+3. Décrire les groupes.
+4. Que change-t-on si l'on ne réduit pas ?
+5. Un groupe suit-il l'autre au hasard ? Lire le dernier tableau.
+6. Un touriste arrive à la fin d'une éruption courte. Que lui dire ?
+7. Les deux groupes prouvent-ils qu'il y a deux mécanismes sous la terre ?
+
+**Corrigé.**
+
+1. L'attente varie de dizaines de minutes, la durée de quelques minutes seulement. Sans réduire, l'attente décide presque seule.
+2. Deux. Deux groupes gardent 85 %, contre 45 % après mélange. La silhouette est de $0{,}75$, puis tombe à $0{,}49$. Les trois juges sont d'accord : c'est rare.
+3. 174 éruptions longues ($4{,}3$ minutes), suivies d'une longue attente (80 minutes). 98 courtes ($2{,}1$ minutes), suivies d'une attente de 55 minutes.
+4. Quatre éruptions changent de groupe. Les groupes sont si nets que l'unité compte peu ici.
+5. Non. Après une courte vient presque toujours une longue : 92 fois sur 98. Après une longue, c'est environ moitié-moitié.
+6. D'attendre près d'une heure. Et la prochaine sera sans doute longue.
+7. Non. Ils décrivent deux comportements. Pour le mécanisme, il faut de la géologie. Mais des groupes aussi nets donnent une bonne raison de chercher.
+
+```{=latex}
+\Needspace{48\baselineskip}
+```
+
+```r
+source("kmoy.R"); X <- as.matrix(faithful); S <- scale(X) * sqrt(272 / 271)
+set.seed(1)
+D <- as.matrix(dist(S)); r <- lapply(2:5, function(k) kmoy(S, k, essais = 20))
+melange <- rowMeans(replicate(40, { Z <- apply(S, 2, sample)
+  sapply(2:5, function(k) 1 - kmoy(Z, k, essais = 5)$dans / 2) }))
+print(round(rbind(groupes = 2:5, gardee = 1 - sapply(r, `[[`, "dans") / 2,
+  melange, silhouette = sapply(r, function(b) mean(silhouette(D, b$groupe)))), 2))
+g <- r[[1]]$groupe; cat("\n")
+print(round(cbind(nombre = c(table(g)), rowsum(X, g) / c(table(g))), 1))
+b <- kmoy(X, 2, essais = 20)$groupe; cat("\nsans reduire : ")
+cat(min(sum(b != g), sum(b == g)), "eruptions changent de groupe\n")
+h <- c(NA, head(g, -1)); print(table(avant = h, apres = g))
+#>            [,1] [,2] [,3] [,4]
+#> groupes    2.00 3.00 4.00 5.00
+#> gardee     0.85 0.90 0.92 0.94
+#> melange    0.45 0.72 0.86 0.89
+#> silhouette 0.75 0.49 0.38 0.37
+#>
+#>   nombre eruptions waiting
+#> 1    174       4.3    80.1
+#> 2     98       2.1    54.6
+#>
+#> sans reduire : 4 eruptions changent de groupe
+#>      apres
+#> avant  1  2
+#>     1 81 92
+#>     2 92  6
+```
