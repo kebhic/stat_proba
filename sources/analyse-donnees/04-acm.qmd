@@ -1,0 +1,855 @@
+# Analyse des correspondances multiples {#sec-acm}
+
+On demande à 8 403 personnes ce qu'elles font de leur temps libre [@le2008]. Lire, aller au cinéma, jardiner, pêcher, bricoler, tricoter... Dix-sept activités, où l'on répond oui ou non, et le temps passé devant la télévision, en cinq niveaux. Dix-huit questions en tout.
+
+Le chapitre 3 croisait **deux** questions. Ici, on peut faire 153 tableaux croisés. Personne ne les lira tous. Et surtout, on veut autre chose. On veut voir les **personnes** : qui ressemble à qui ? Quels loisirs vont ensemble ?
+
+::: {#fig-loisirs}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.94\linewidth,height=84mm,xmin=-1.18,xmax=1.15,ymin=-1.0,ymax=1.08,xtick={-1,-.5,0,.5,1},ytick={-.5,0,.5,1},xlabel={axe 1},ylabel={axe 2}]
+\addplot[gray,line width=.4pt]coordinates{(-1.18,0)(1.15,0)};\addplot[gray,line width=.4pt]coordinates{(0,-1.0)(0,1.08)};
+\addplot[only marks,mark=square*,mark size=1.9pt,orange2]coordinates{(-.34,.02)(-.34,-.10)(-.76,-.43)(-.97,-.27)(-.94,.01)(-.74,-.31)(-.70,-.30)(-.42,.33)(-.73,-.01)(-1.00,-.16)(-.62,.48)(-.78,.23)(-.43,.44)(-.27,.83)(-.24,.91)(-.40,.42)(-.04,.82)};
+\addplot[bleu,line width=1pt,mark=*,mark size=2.2pt]coordinates{(-.37,-.86)(-.27,-.31)(-.20,-.02)(-.02,.21)(.15,.38)(.45,.30)(.70,.10)(1.01,-.21)};
+\foreach \x/\y/\n/\a in {-.34/.02/lecture/south,-.34/-.10/musique/north,-.76/-.43/cinéma/north,-.97/-.27/spectacle/north,-.94/.01/exposition/south,-1.0/-.16/instrument/south,-.62/.48/collection/east,-.78/.23/bénévolat/east,-.27/.83/jardin/east,-.24/.91/tricot/west,-.04/.82/pêche/west,-.42/.33/marche/east}{\edef\t{\noexpand\node[font=\noexpand\sffamily\noexpand\itshape\noexpand\footnotesize,anchor=\a]at(axis cs:\x,\y){\n};}\t}
+\node[font=\sffamily\itshape\footnotesize,anchor=south]at(axis cs:-.70,-.30){sport, ordinateur};\node[font=\sffamily\itshape\footnotesize,anchor=south]at(axis cs:-.71,.0){voyage};\node[font=\sffamily\itshape\footnotesize,anchor=west]at(axis cs:-.41,.45){bricolage, cuisine};
+\node[font=\sffamily\footnotesize,anchor=west,bleu]at(axis cs:-.34,-.86){15-25 ans};\node[font=\sffamily\footnotesize,anchor=south,bleu]at(axis cs:.15,.40){56-65};\node[font=\sffamily\footnotesize,anchor=north,bleu]at(axis cs:.98,-.23){86 et plus};\node[font=\sffamily\footnotesize,anchor=west,bleu]at(axis cs:-.25,-.33){26-35};
+\end{axis}\end{tikzpicture}
+```
+
+Les loisirs que l'on pratique (carrés) et les âges (disques reliés). L'âge n'a pas servi au calcul. Les jeunes sont près du cinéma, du sport et de l'ordinateur. Vers soixante ans, on se rapproche du jardin.
+:::
+
+Ce chapitre fait une chose simple : il transforme le questionnaire en un tableau de zéros et de uns, puis lui applique l'AFC. Le reste est une affaire de lecture. Et de prudence : les pourcentages affichés y sont **trompeurs**, dans les deux sens.
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Des 0 et des 1}\\une colonne par réponse};
+\node[b](s) at (0,0){\textbf{Les distances}\\le poids des rares};
+\node[b](r) at (5,0){\textbf{Le meilleur score}\\toutes les questions};
+\node[b](m) at (5,-2.2){\textbf{Deux questions}\\on retrouve l'AFC};
+\node[b](p) at (0,-2.2){\textbf{Corriger}\\des parts trompeuses};
+\node[b](t) at (-5,-2.2){\textbf{Les loisirs}\\8 403 personnes};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. D'un questionnaire à une carte des goûts.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="lire un questionnaire entier"}
+**1941.** Louis Guttman cherche le meilleur score pour résumer des réponses à plusieurs questions [@guttman1941].
+
+**1950.** Cyril Burt range dans un seul grand tableau tous les croisements des questions deux à deux [@burt1950].
+
+**1973.** L'équipe de Benzécri applique l'analyse des correspondances aux questionnaires [@benzecri1973].
+
+**1979.** Pierre Bourdieu publie *La distinction*. Des cartes de goûts y sont liées aux positions sociales [@bourdieu1979].
+
+**1985.** Michel Tenenhaus et Forrest Young montrent que des méthodes nées dans plusieurs pays, sous des noms différents, sont la même [@tenenhaus1985].
+
+**2008.** Sébastien Lê, Julie Josse et François Husson publient *FactoMineR*, un outil libre très utilisé [@le2008].
+
+**2010.** Brigitte Le Roux et Henry Rouanet écrivent un petit livre clair sur la méthode [@lerouxrouanet2010].
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{les goûts et les places}{PB}{\textbf{Pierre Bourdieu}\\1930--2002\\[3pt]Denguin, Alger, Paris}\tcblower
+```
+
+Il naît dans un village du sud-ouest de la France. Son père travaille à la poste. À la maison, on parle béarnais. Il devient élève de l'École normale supérieure, à Paris.
+
+En 1955, l'armée l'envoie en Algérie. Après son service, il reste, et enseigne à l'université d'Alger. Il enquête en Kabylie, dans les villages. Le philosophe devient sociologue. Son premier livre s'appelle *Sociologie de l'Algérie*.
+
+Plus tard, il pose une question simple : nos goûts sont-ils vraiment personnels ? Il trouve dans l'analyse des correspondances l'outil qu'il cherchait. Elle ne regarde pas les choses une par une, disait-il en substance, mais par leurs **relations** [@bourdieuvie].
+
+**Dans ce chapitre.** Son idée : un goût se comprend par ce qui l'entoure, et par ce qui lui est opposé.
+
+```{=latex}
+\end{portrait}
+```
+
+## Des zéros et des uns {#sec-indicatrices}
+
+On a $n$ personnes et $Q$ questions. La question $q$ a $K_q$ réponses possibles, ou **modalités**. En tout, $K=K_1+\dots+K_Q$.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-disjonctif}
+## Tableau disjonctif
+
+$Z$ a une ligne par personne et une colonne par modalité. $z_{ik}=1$ si la personne $i$ a choisi la modalité $k$, et 0 sinon. Le nombre de personnes qui ont choisi $k$ est $n_k$.
+
+L'**analyse des correspondances multiples** (ACM) est l'AFC du tableau $Z$.
+:::
+
+Chaque ligne contient exactement $Q$ fois le nombre 1, car chacun répond une fois à chaque question. Le total du tableau est $nQ$. Toutes les personnes ont donc le même poids, $\frac1n$. La modalité $k$ a le poids $\frac{n_k}{nQ}$.
+
+*À la main.* Quatre personnes, trois questions : a-t-on un ordinateur, va-t-on au cinéma, a-t-on un jardin ?
+$$\begin{matrix}\text{oui, oui, oui}\\\text{oui, oui, non}\\\text{non, non, oui}\\\text{non, non, non}\end{matrix}\qquad\longrightarrow\qquad Z=\begin{pmatrix}1&0&1&0&1&0\\1&0&1&0&0&1\\0&1&0&1&1&0\\0&1&0&1&0&1\end{pmatrix}.$$
+Les colonnes vont par deux : ordinateur (oui, non), cinéma (oui, non), jardin (oui, non). Ici, $n=4$, $Q=3$, $K=6$ et $n_k=2$ partout.
+
+## Qui est loin de qui ? {#sec-distances}
+
+On applique la distance du khi-deux du chapitre 3 à ce tableau.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-distances}
+## Les distances en ACM
+
+1. Entre deux personnes : $\displaystyle d^2(i,l)=\frac1Q\sum_k\frac n{n_k}(z_{ik}-z_{lk})^2$.
+2. D'une modalité au centre : $\displaystyle d^2(k)=\frac n{n_k}-1$.
+3. L'inertie totale est $\displaystyle\frac KQ-1$. Une question à $K_q$ modalités y apporte $\frac{K_q-1}Q$.
+:::
+
+::: {.proof}
+1. Le profil d'une personne est $\frac{z_{ik}}Q$, et l'on divise par le poids $\frac{n_k}{nQ}$ : $\sum_k\frac{nQ}{n_k}\cdot\frac{(z_{ik}-z_{lk})^2}{Q^2}$.
+2. Le profil de $k$ vaut $\frac1{n_k}$ pour ceux qui l'ont choisie, et 0 pour les autres. Le profil moyen vaut $\frac1n$. Avec la métrique $n$ : $n\big[n_k\big(\frac1{n_k}-\frac1n\big)^2+(n-n_k)\frac1{n^2}\big]=\frac n{n_k}-1$.
+3. L'inertie de $k$ est son poids fois cette distance : $\frac{n_k}{nQ}\big(\frac n{n_k}-1\big)=\frac1Q\big(1-\frac{n_k}n\big)$. Dans une question, les $\frac{n_k}n$ ont pour somme 1 : il reste $\frac{K_q-1}Q$. On additionne les questions.
+:::
+
+Le premier point dit que deux personnes s'éloignent quand elles répondent différemment, et surtout quand l'une choisit une réponse **rare**. Le troisième est surprenant : l'inertie totale ne dépend **pas des réponses** ! Elle dépend seulement du questionnaire. Ce n'est donc plus une mesure du lien, comme en AFC.
+
+*À la main.* Les personnes 1 et 2 ne diffèrent que par le jardin : $d^2=\frac13\Big(\frac42\times1+\frac42\times1\Big)=\frac43$. Les personnes 1 et 4 diffèrent partout : $\frac13\times6\times2=4$. L'inertie totale est $\frac63-1=1$.
+
+## Le meilleur score {#sec-score}
+
+Que cherche l'ACM ? Donnons un score $c_i$ à chaque personne. Pour chaque question, on regarde si le score sépare bien les groupes de réponses. Le **rapport de corrélation** $\eta_q^2$ est la part de la variance du score qui se trouve **entre** les groupes de la question $q$. Il va de 0 (la question ne dit rien du score) à 1 (elle dit tout).
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-score}
+## L'ACM cherche le score le mieux lié à toutes les questions
+
+Le premier axe de l'ACM est le score dont la **moyenne** des rapports de corrélation est la plus grande :
+$$\lambda_1=\max_c\ \frac1Q\sum_{q=1}^Q\eta_q^2(c).$$
+Sur chaque axe, $\lambda=\frac1Q\sum_q\eta_q^2$, et la règle du milieu devient : une modalité est la **moyenne des personnes** qui l'ont choisie, une personne est la **moyenne de ses réponses**, chaque fois divisée par $\sqrt\lambda$.
+:::
+
+::: {.proof}
+Soit $c$ un score de moyenne 0 et de variance 1, et $P_qc$ le vecteur où chacun reçoit la moyenne de son groupe pour la question $q$. Alors $\eta_q^2=\frac1n\|P_qc\|^2=\frac1nc^\top P_qc$, car $P_q$ est une projection. La moyenne est $\frac1nc^\top Mc$, avec $M=\frac1Q\sum_qP_q$, une matrice symétrique. Son maximum est la plus grande valeur propre de $M$ (chapitre 2), une fois écarté le score constant. Il reste à voir que les axes de l'ACM sont ceux de $M$. La règle du milieu (chapitre 3) donne $g_k=\frac1{\sqrt\lambda}\times$ moyenne des $f_i$ du groupe $k$, puis $f_i=\frac1{\sqrt\lambda}\cdot\frac1Q\sum_{k\text{ choisi par }i}g_k$. En remplaçant : $\lambda f_i=\frac1Q\sum_q(P_qf)_i$, soit $Mf=\lambda f$.
+:::
+
+C'est l'idée de Guttman, en 1941. L'ACP cherchait la variable la mieux liée à toutes les **mesures**. L'ACM cherche le score le mieux lié à toutes les **questions**.
+
+*À la main.* Dans l'exemple, prenons le score $(1,1,-1,-1)$. Il sépare parfaitement les réponses « ordinateur » et « cinéma » : $\eta^2=1$ et 1. Il ignore le jardin : $\eta^2=0$. La moyenne est $\frac23$. Le score $(1,-1,1,-1)$ ne voit que le jardin : $\frac13$. Les deux valeurs propres sont donc $\frac23$ et $\frac13$. Leur somme est 1 : c'est l'inertie totale.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+## Deux questions : on retrouve l'AFC {#sec-retrouver}
+
+::: {#prp-deuxquestions}
+## Le lien entre les deux méthodes
+
+Avec $Q=2$, chaque valeur propre $\mu$ de l'AFC du tableau croisé donne deux valeurs propres de l'ACM : $\ \frac{1+\sqrt\mu}2\ $ et $\ \frac{1-\sqrt\mu}2$. Les cartes des modalités sont les mêmes, à l'échelle près.
+:::
+
+::: {.proof}
+Soit $a_i$ et $b_j$ des notes de l'AFC, avec $\sqrt\mu\,a_i=\sum_j\frac{p_{ij}}{r_i}b_j$ et $\sqrt\mu\,b_j=\sum_i\frac{p_{ij}}{s_j}a_i$ (notes de même variance). Donnons à une personne de réponses $(i,j)$ le score $a_i+b_j$. Dans le groupe $i$, la moyenne est $a_i+\sqrt\mu\,a_i$. Dans le groupe $j$, elle est $b_j+\sqrt\mu\,b_j$. Donc $Mf=\frac12(1+\sqrt\mu)(a_i+b_j)=\frac{1+\sqrt\mu}2f$. Avec $a_i-b_j$, on trouve l'autre valeur.
+:::
+
+*À la main.* Le tableau diplôme et métier du chapitre 3 avait $\mu_1=0{,}25$ et $\mu_2=0{,}01$. L'ACM donne $\frac{1+0{,}5}2=0{,}75$ ; $\frac{1+0{,}1}2=0{,}55$ ; $0{,}45$ ; $0{,}25$. Leur somme est $2=\frac62-1$.
+
+Et voici le piège. En AFC, le premier axe gardait **96 %**. En ACM, il affiche $\frac{0{,}75}2=$ **37,5 %**. Ce sont pourtant les mêmes données, et la même carte !
+
+## Corriger les pourcentages {#sec-corriger}
+
+La moitié des axes de l'ACM, ceux du signe « moins », ne sont que des échos. Et même les autres sont gonflés.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#prp-hasard}
+## Sans lien, chaque valeur propre vaut $\frac1Q$
+
+Si les questions sont deux à deux indépendantes dans le tableau, les $K-Q$ valeurs propres de l'ACM sont toutes égales à $\frac1Q$.
+:::
+
+::: {.proof}
+Si deux questions sont indépendantes, un score qui ne dépend que de la première a la même moyenne, 0, dans chaque groupe de la seconde. Donc un score fait avec la seule question $q$ a pour rapports de corrélation 1 avec elle, et 0 avec les autres : $Mf=\frac1Qf$. La question $q$ donne $K_q-1$ tels scores. En tout, $K-Q$.
+:::
+
+Une valeur propre n'est donc intéressante que si elle **dépasse** $\frac1Q$. Benzécri propose de corriger :
+$$\lambda^{\text{corr}}=\Big(\frac Q{Q-1}\Big)^2\Big(\lambda-\frac1Q\Big)^2\qquad\text{pour }\lambda>\frac1Q,$$
+puis de recalculer les parts. Avec deux questions, on retrouve exactement l'AFC : $\big(2(0{,}75-0{,}5)\big)^2=0{,}25$, et $\big(2(0{,}55-0{,}5)\big)^2=0{,}01$. On relit 96 % et 4 %.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+Les outils sont dans `acm.R`. Il se sert de `afc.R`, du chapitre 3.
+
+```r
+# Correspondances multiples (volume Analyse des donnees) ; il faut afc.R
+# d : une ligne par personne, une colonne par question
+indicatrices <- function(d) do.call(cbind, lapply(names(d), function(q) {
+  f <- factor(d[[q]]); z <- outer(as.character(f), levels(f), "==") * 1
+  colnames(z) <- paste(q, levels(f), sep = "."); z }))
+acm <- function(d) {
+  Z <- indicatrices(d); a <- afc(Z); Q <- a$Q <- ncol(d)
+  forts <- a$val[a$val > 1 / Q + 1e-9]                     # correction de Benzecri
+  cor <- (Q / (Q - 1) * (forts - 1 / Q))^2; a$corrige <- cor / sum(cor)
+  a$eta2 <- t(sapply(names(d), function(q) {               # rapports de correlation
+    j <- startsWith(colnames(Z), paste0(q, "."))
+    Q * colSums(a$s[j] * a$G[j, 1:2]^2) })); a }
+# groupes supplementaires : moyenne de leurs personnes, sur racine de lambda
+supplement <- function(a, x, k = 1:2)
+  sweep(rowsum(a$F[, k], x) / c(table(x)), 2, sqrt(a$val[k]), "/")
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```r
+source("afc.R"); source("acm.R"); options(digits = 3)
+d <- data.frame(ordinateur = c("oui", "oui", "non", "non"),
+                cinema = c("oui", "oui", "non", "non"),
+                jardin = c("oui", "non", "oui", "non"))
+print(indicatrices(d)); cat("valeurs propres :", round(acm(d)$val, 3), "\n")
+# le tableau diplome x metier du chapitre 3, une ligne par personne
+N <- cbind(ouvrier = c(60, 30, 10), employe = c(30, 40, 30), cadre = c(10, 30, 60))
+t <- as.data.frame(as.table(N)); e <- t[rep(1:9, t$Freq), 1:2]; a <- acm(e)
+cat("\ndeux questions : valeurs", round(a$val[1:4], 3),
+    "\nparts affichees", round(a$part[1:4], 3),
+    "\nparts corrigees", round(a$corrige, 3), "\n")
+#>      ordinateur.non ordinateur.oui cinema.non cinema.oui jardin.non jardin.oui
+#> [1,]              0              1          0          1          0          1
+#> [2,]              0              1          0          1          1          0
+#> [3,]              1              0          1          0          0          1
+#> [4,]              1              0          1          0          1          0
+#> valeurs propres : 0.667 0.333 0
+#>
+#> deux questions : valeurs 0.75 0.55 0.45 0.25
+#> parts affichees 0.375 0.275 0.225 0.125
+#> parts corrigees 0.962 0.038
+```
+
+On retrouve $\frac23$ et $\frac13$ pour les quatre personnes, et les 96 % de l'AFC après correction.
+
+**La correction a aussi un piège.** Fabriquons deux enquêtes de 5 000 personnes et 10 questions. Dans la première, il n'y a aucun lien. Dans la seconde, une seule idée cachée commande toutes les réponses.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1979); n, Q = 5000, 10
+def valeurs(X):                            # X : reponses 0 ou 1
+    Z = np.hstack([X, 1 - X]).astype(float); P = Z / Z.sum()
+    r, c = P.sum(1), P.sum(0)
+    return np.linalg.svd((P - np.outer(r, c)) / np.sqrt(np.outer(r, c)),
+                         compute_uv=False)[:Q] ** 2
+gout = rng.normal(size=(n, 1))             # une seule idee cachee
+mondes = {"aucun lien": rng.random((n, Q)) < .5,
+          "une idee cachee": gout + rng.normal(size=(n, Q)) > 0}
+for nom, X in mondes.items():
+    v = valeurs(X); f = np.maximum(v - 1 / Q, 0) ** 2
+    v1, f1 = 100 * v[0] / v.sum(), 100 * f[0] / f.sum()
+    print(f"{nom:<16} valeurs {v[0]:.3f} {v[1]:.3f} {v[2]:.3f}   axe 1 :",
+          f"affiche {v1:.0f} %, corrige {f1:.0f} %")
+#> aucun lien       valeurs 0.106 0.105 0.103   axe 1 : affiche 11 %, corrige 45 %
+#> une idee cachee  valeurs 0.402 0.073 0.070   axe 1 : affiche 40 %, corrige 100 %
+```
+
+**Une idée cachée :** le logiciel affiche 40 %, la correction dit 100 %. Elle a raison : il n'y a qu'une idée.
+
+**Aucun lien :** le logiciel affiche 11 %. La correction dit **45 %**. Il n'y a pourtant rien ! Elle compare des miettes entre elles. Il faut donc regarder d'abord la valeur propre : $0{,}106$, à peine plus que $\frac1Q=0{,}10$. Rien ne dépasse vraiment : on s'arrête là.
+
+## L'espace des loisirs {#sec-loisirs}
+
+Revenons à l'enquête. Les 18 questions sur les loisirs sont **actives** : elles font la carte. Le sexe, l'âge et le métier sont **supplémentaires** : on les place après.
+
+```{=latex}
+\Needspace{50\baselineskip}
+```
+
+```r
+source("afc.R"); source("acm.R")
+d <- read.csv("donnees/loisirs.csv", colClasses = "character"); a <- acm(d[1:18])
+print(round(rbind(valeur = a$val, part = a$part)[, 1:5], 3))
+cat("parts corrigees :", round(a$corrige, 3), "\n\nrapports de correlation\n")
+print(round(t(a$eta2), 2)[, order(-a$eta2[, 1])[1:9]])
+print(round(t(a$eta2), 2)[, order(-a$eta2[, 1])[10:18]])
+nb <- rowSums(d[1:17] == "1")
+cat("\nnombre de loisirs et axe 1 : correlation", round(cor(nb, a$F[, 1]), 2), "\n\n")
+for (v in c("sexe", "age", "metier")) print(round(supplement(a, d[[v]]), 2))
+#>         axe1  axe2  axe3  axe4  axe5
+#> valeur 0.198 0.081 0.072 0.063 0.058
+#> part   0.169 0.069 0.062 0.054 0.050
+#> parts corrigees : 0.955 0.03 0.013 0.003 0 0
+#>
+#> rapports de correlation
+#>      exposition cinema spectacle voyage ordinateur sport musique lecture
+#> axe1        0.4   0.39      0.38   0.35       0.33  0.29    0.28    0.24
+#> axe2        0.0   0.12      0.03   0.00       0.06  0.05    0.02    0.00
+#>      instrument
+#> axe1       0.21
+#> axe2       0.01
+#>      marche bricolage cuisine benevolat tele jardinage collection tricot peche
+#> axe1   0.17      0.13    0.13      0.11 0.05      0.05       0.04   0.01  0.00
+#> axe2   0.11      0.14    0.14      0.01 0.03      0.45       0.03   0.17  0.08
+#>
+#> nombre de loisirs et axe 1 : correlation -0.98
+#>
+#>    axe1  axe2
+#> F -0.02  0.04
+#> H  0.02 -0.05
+#>        axe1  axe2
+#> 15-25 -0.37 -0.86
+#> 26-35 -0.27 -0.31
+#> 36-45 -0.20 -0.02
+#> 46-55 -0.02  0.21
+#> 56-65  0.15  0.38
+#> 66-75  0.45  0.30
+#> 76-85  0.70  0.10
+#> 86+    1.01 -0.21
+#>               axe1  axe2
+#> autre        -0.10  0.01
+#> cadre        -0.69 -0.19
+#> employe       0.02  0.03
+#> inconnu       0.08 -0.16
+#> maitrise     -0.37  0.02
+#> non_qualifie  0.60  0.11
+#> ouvrier       0.38  0.22
+#> technicien   -0.17 -0.03
+```
+
+**Le premier axe** a une valeur propre de $0{,}198$, bien au-dessus de $\frac1{18}=0{,}056$. Il affiche 17 % ; corrigé, 95 %. Mais que dit-il ? Sa corrélation avec le **nombre de loisirs** est de $-0{,}98$. À gauche, ceux qui font beaucoup de choses. À droite, ceux qui en font peu. C'est un effet de taille.
+
+**Le deuxième axe** est petit ($0{,}081$), mais plus fin. Le jardin en fait la plus grande part ($\eta^2=0{,}45$), puis le tricot, la cuisine, le bricolage. En face, le cinéma. En haut, la maison ; en bas, les sorties.
+
+**L'âge** explique bien la carte. De 15 à 65 ans, on monte : du cinéma vers le jardin. Après 65 ans, on va vers la droite : on fait moins de choses. Attention, ce ne sont pas les mêmes personnes suivies toute leur vie. Ce sont des générations différentes, le même jour.
+
+**Le métier** se lit surtout sur l'axe 1. Les cadres pratiquent plus de loisirs ($-0{,}69$), les ouvriers moins ($0{,}38$), et les non-qualifiés encore moins ($0{,}60$). **Le sexe** ne dit presque rien sur ces deux axes. Le tricot et la pêche existent pourtant : le deuxième axe les met du même côté, car ce sont deux loisirs d'âge mûr. Il faut aller au **troisième axe** pour les séparer : le tricot y est à $1{,}27$ et la pêche à $-1{,}62$, les femmes à $0{,}46$ et les hommes à $-0{,}56$.
+
+::: {.attention titre="lire une carte de réponses"}
+**1.** Les parts affichées sont trop petites. Corrigez-les, et comparez les valeurs propres à $\frac1Q$. **2.** Les parts corrigées sont parfois trop belles : regardez d'abord si $\lambda_1$ dépasse nettement $\frac1Q$. **3.** Une modalité rare part très loin : regroupez les modalités de moins de 5 %. **4.** Une question avec beaucoup de modalités pèse plus que les autres. Équilibrez le questionnaire. **5.** « Ne sait pas » et « sans réponse » se retrouvent souvent ensemble : ils peuvent faire un axe à eux seuls. **6.** Le premier axe est souvent un effet de **taille** : ceux qui disent beaucoup oui, et les autres. **7.** Deux modalités proches ont été choisies par des gens qui se ressemblent, pas forcément par les mêmes personnes.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.application titre="des questions, des goûts, des groupes"}
+**En intelligence artificielle.** Un site de films sait seulement qui a vu quoi : des zéros et des uns. Il cherche quelques axes de goût, puis place les films et les personnes dans le même espace. On recommande un film proche. C'est la même géométrie. Et le même piège : le premier axe est souvent « regarde beaucoup » contre « regarde peu ». Il ne dit rien des goûts.
+
+**En économétrie.** Beaucoup d'enquêtes demandent ce que possède un ménage : réfrigérateur, voiture, eau courante, téléphone. Le premier axe d'une ACM donne un **indice de richesse** sans connaître le revenu. On l'utilise beaucoup dans les pays où le revenu est mal déclaré. Il faut vérifier qu'il range bien les ménages dans l'ordre attendu, à la ville comme à la campagne.
+
+**En Algérie.** On interroge des jeunes entrepreneurs : secteur, financement, diplôme, statut, difficultés rencontrées. L'ACM montre des profils : l'artisan autofinancé, le diplômé aidé par un dispositif public, le commerce familial. On place ensuite la survie à trois ans en supplémentaire. Attention : la carte décrit ceux qui ont répondu. Les entreprises déjà fermées n'y sont pas.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| préparer l'enquête | tableau disjonctif $Z$ | regrouper les modalités rares |
+| faire la carte | AFC de $Z$ | $K-Q$ axes au plus |
+| comprendre un axe | rapports de corrélation $\eta_q^2$ | leur moyenne est $\lambda$ |
+| la part d'un axe | correction de Benzécri | comparer d'abord à $\frac1Q$ |
+| placer un groupe | moyenne de ses personnes, sur $\sqrt\lambda$ | il ne fait pas la carte |
+| deux questions seulement | l'AFC du chapitre 3 | plus simple, même carte |
+
+: {tbl-colwidths="[28,38,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="chacun est la moyenne de ses réponses"}
+**1.** On écrit le questionnaire en zéros et en uns, puis on fait une AFC. **2.** Une réponse rare éloigne beaucoup. **3.** L'inertie totale ne dépend que du questionnaire. **4.** Un axe est un score, le mieux lié en moyenne à toutes les questions. **5.** Une personne est au milieu de ses réponses ; une réponse est au milieu de ses personnes. **6.** Une valeur propre compte si elle dépasse $\frac1Q$. **7.** On place l'âge, le sexe ou le métier après, pour voir s'ils expliquent la carte.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rare4}
+## Réponses rares
+
+Une enquête a 100 personnes et 10 questions. La modalité A a été choisie par 5 personnes, la modalité B par 50.
+
+1. Calculer le carré de leur distance au centre.
+2. Calculer leur inertie.
+3. Comparer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{100}5-1=19$ et $\frac{100}{50}-1=1$.
+2. $\frac1{10}(1-0{,}05)=0{,}095$ et $\frac1{10}(1-0{,}5)=0{,}05$.
+3. A est très loin, et pèse presque deux fois plus que B dans l'analyse.
+
+Cinq personnes peuvent déformer toute une carte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-compte4}
+## Compter les axes
+
+Quatre questions ont 2, 3, 5 et 2 modalités.
+
+1. Donner $Q$, $K$ et le nombre d'axes.
+2. Calculer l'inertie totale.
+3. Quelle est la valeur propre moyenne ? Quelle question pèse le plus ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $Q=4$, $K=12$, 8 axes.
+2. $\frac{12}4-1=2$.
+3. $\frac28=0{,}25=\frac1Q$. La troisième : $\frac{5-1}4=1$, la moitié de l'inertie.
+
+La moyenne est toujours $\frac1Q$. C'est pour cela que l'on compare à ce nombre.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-corrige4}
+## Des parts trop petites
+
+Une ACM sur 10 questions et 25 modalités donne $\lambda_1=0{,}30$, $\lambda_2=0{,}15$ et $\lambda_3=0{,}11$. Les autres sont sous $0{,}10$.
+
+1. Quelle part affiche le logiciel pour l'axe 1 ?
+2. Corriger les trois valeurs propres.
+3. Quelle est la part corrigée du premier axe ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'inertie est $1{,}5$ : $\frac{0{,}30}{1{,}5}=20$ %.
+2. $\big(\frac{10}9\big)^2$ fois $0{,}04$ ; $0{,}0025$ ; $0{,}0001$, soit $0{,}049$ ; $0{,}0031$ ; $0{,}0001$.
+3. $\frac{0{,}04}{0{,}0426}=94$ %.
+
+Ne jetez pas une ACM parce qu'elle affiche 20 %.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-eta4}
+## Une moyenne
+
+Sur un axe, trois questions ont pour rapports de corrélation $0{,}8$ ; $0{,}5$ ; $0{,}2$.
+
+1. Quelle est la valeur propre ?
+2. Est-elle intéressante ?
+3. Quelle question explique le mieux l'axe ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{1{,}5}3=0{,}5$.
+2. Oui : $\frac1Q=0{,}33$.
+3. La première.
+
+On nomme l'axe avec les questions de grand rapport de corrélation.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-place4}
+## Placer une personne
+
+Sur l'axe 1, avec $\lambda_1=0{,}36$, une personne a choisi trois modalités de coordonnées $1$ ; $0{,}5$ ; $-0{,}3$.
+
+1. Calculer la moyenne de ses réponses.
+2. Calculer sa coordonnée.
+3. Peut-on faire de même pour une personne qui n'était pas dans l'enquête ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}4$.
+2. $\frac{0{,}4}{0{,}6}=0{,}67$.
+3. Oui : elle est supplémentaire. Il suffit de ses réponses.
+
+Un nouveau client trouve tout de suite sa place sur la carte.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sans4}
+## Sans réponse
+
+Une ACM sur 12 questions d'opinion. Le premier axe oppose un petit groupe de points, tous « sans réponse », à tout le reste.
+
+1. Que mesure cet axe ?
+2. Est-ce une opinion ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le fait de ne pas répondre.
+2. Non, ou pas celle que l'on croyait mesurer.
+3. Décrire ces personnes, puis refaire l'analyse sans elles, ou placer ces modalités en supplémentaire.
+
+Ne pas répondre est aussi une réponse. Il faut la lire à part.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-taille4}
+## Beaucoup ou peu
+
+Dans l'enquête sur les loisirs, un journaliste écrit : « le premier axe montre que les amateurs d'expositions aiment aussi le sport ».
+
+1. Que mesure surtout cet axe ?
+2. Que peut-on dire de ces deux loisirs ?
+3. Où chercher les différences de goût ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le nombre de loisirs : la corrélation est de $-0{,}98$.
+2. Ceux qui font beaucoup de choses font souvent les deux.
+3. Sur les axes suivants, à nombre de loisirs comparable.
+
+Avant de parler de goût, il faut enlever la quantité.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-classes4}
+## Couper l'âge
+
+Pour mettre l'âge dans une ACM, on le coupe en classes : moins de 30 ans, 30 à 60, plus de 60.
+
+1. Que perd-on ?
+2. Que gagne-t-on ?
+3. Comment choisir les coupures ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La différence entre 31 et 59 ans disparaît ; celle entre 29 et 31 devient grande.
+2. On peut voir un effet qui n'est pas droit : les âges moyens peuvent être différents des deux extrêmes.
+3. Avec des groupes de tailles proches et des seuils qui ont un sens. Puis vérifier que la carte ne change pas avec d'autres seuils.
+
+Couper est un choix. On le dit, et on le teste.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-binaire4] | Comparer | Oui ou non : une ACP suffit |
+| [-@exr-burt4] | Calcul | Le tableau de Burt |
+| [-@exr-jumelle4] | Cas limite | La même question deux fois |
+| [-@exr-deuxmod4] | Calcul | Deux points en face |
+| [-@exr-borne4] | Moyenne | Une valeur propre de 1 |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-binaire4}
+## Oui ou non
+
+Toutes les questions ont deux réponses. On code oui par 1, non par 0, et l'on fait l'ACP réduite de ces $Q$ variables.
+
+1. Pour une question à deux réponses, que vaut $\eta_q^2(c)$ ?
+2. Que maximise l'ACP réduite ?
+3. Comparer les valeurs propres. Vérifier avec les quatre personnes.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le carré de la corrélation entre $c$ et la variable 0-1.
+2. La somme des carrés des corrélations (chapitre 2).
+3. $\lambda^{\text{ACM}}=\frac{\lambda^{\text{ACP}}}Q$. L'ACP donne 2, 1 et 0 ; l'ACM $\frac23$, $\frac13$ et 0.
+
+Pour des questions oui-non, les deux méthodes donnent les mêmes personnes, aux mêmes places.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-burt4}
+## Le tableau de Burt
+
+$B=Z^\top Z$ contient tous les croisements des questions deux à deux.
+
+1. Que contient sa diagonale ? Et la case $(k,l)$ ?
+2. Avec la règle du milieu, montrer que $\lambda g_k=\sum_l\frac{b_{kl}}{Qn_k}\,g_l$.
+3. En déduire que l'AFC de $B$ a les mêmes axes, avec des valeurs propres $\lambda^2$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $n_k$ ; le nombre de personnes qui ont choisi $k$ **et** $l$.
+2. $\sqrt\lambda g_k$ est la moyenne des $f_i$ du groupe $k$, et $\sqrt\lambda f_i=\frac1Q\sum_lz_{il}g_l$. On remplace.
+3. La ligne $k$ de $B$ a pour total $Qn_k$ : c'est la règle du milieu de l'AFC de $B$. La racine de sa valeur propre est donc $\lambda$.
+
+Un logiciel qui part de $B$ affiche des parts plus grandes. Ce sont les mêmes cartes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jumelle4}
+## Deux fois la même question
+
+Dans une enquête de $Q$ questions sans aucun lien, on ajoute une copie exacte de la première.
+
+1. Quel score a un rapport de corrélation de 1 avec les deux copies ?
+2. Quelle est sa valeur propre ?
+3. Que retenir pour un questionnaire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Tout score fait avec la première question seule.
+2. $\frac2{Q+1}$, deux fois plus que les autres : c'est le premier axe.
+3. Des questions qui se répètent fabriquent un axe. Il vient du questionnaire, pas des gens.
+
+Celui qui écrit les questions dessine déjà la carte.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxmod4}
+## En face
+
+Une question a deux modalités, choisies par $n_1$ et $n_2$ personnes.
+
+1. Montrer que $n_1g_1+n_2g_2=0$ sur chaque axe.
+2. Où sont les deux points ?
+3. Dans l'enquête, 11 % des gens pêchent, et leur point est à $0{,}82$ sur l'axe 2. Où est « ne pêche pas » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt\lambda\,n_kg_k$ est la somme des $f_i$ du groupe, et la somme de tous les $f_i$ est nulle.
+2. De part et d'autre du centre, alignés avec lui. Le plus rare est le plus loin.
+3. $-0{,}82\times\frac{0{,}11}{0{,}89}=-0{,}10$.
+
+Inutile de dessiner les « non » : on sait où ils sont.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-borne4}
+## Une valeur propre de 1
+
+1. Montrer que $\lambda_1\le1$, avec les rapports de corrélation.
+2. Que veut dire $\lambda_1=1$ ?
+3. Donner un exemple.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est une moyenne de nombres au plus égaux à 1.
+2. Tous les $\eta_q^2$ valent 1 : le score est constant dans chaque groupe de chaque question. Les personnes se séparent en blocs qui n'ont aucune réponse commune.
+3. Une enquête où les hommes et les femmes ont reçu des listes de réponses différentes.
+
+On retrouve les « deux mondes » du chapitre 3.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'ACM est l'AFC du tableau disjonctif.
+2. Toutes les personnes ont le même poids.
+3. L'inertie totale mesure la force des liens entre les questions.
+4. Une modalité rare est loin du centre.
+5. Une valeur propre plus petite que $\frac1Q$ est intéressante.
+6. Les pourcentages affichés sont en général trop petits.
+7. Une variable supplémentaire modifie les axes.
+8. La valeur propre est la moyenne des rapports de corrélation.
+
+**Corrigé.** 1. Vrai. 2. Vrai : chaque ligne a $Q$ fois le nombre 1. 3. Faux : elle vaut $\frac KQ-1$, quelles que soient les réponses. 4. Vrai : $\frac n{n_k}-1$. 5. Faux : on fait mieux avec une seule question. 6. Vrai. 7. Faux : on la place après. 8. Vrai.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Trois personnes répondent à deux questions : (a, x), (a, y), (b, y). Écrire $Z$. Calculer l'inertie totale et le carré de la distance entre les personnes 1 et 2. (7 points)
+2. Démontrer que le carré de la distance d'une modalité au centre est $\frac n{n_k}-1$. (6 points)
+3. Un logiciel affiche 12 % pour le premier axe. Un collègue dit : « c'est nul, on arrête ». Répondre. (7 points)
+
+**Corrigé.** 1. Colonnes a, b, x, y : $(1,0,1,0)$, $(1,0,0,1)$, $(0,1,0,1)$ ; $\frac42-1=1$ ; les deux personnes diffèrent sur x ($n_k=1$) et y ($n_k=2$) : $\frac12\big(\frac31+\frac32\big)=2{,}25$. 2. [Proposition @prp-distances]. 3. En ACM, ces parts sont toujours petites. On compare la valeur propre à $\frac1Q$, puis on corrige.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Démontrer que l'inertie totale est $\frac KQ-1$. Expliquer pourquoi elle ne mesure pas le lien entre les questions.
+
+**Exercice 2 (7 points).** Un tableau croisé de deux questions à trois modalités a pour valeurs propres d'AFC $0{,}09$ et $0{,}01$.
+
+1. Donner les quatre valeurs propres de l'ACM. Vérifier leur somme. (3 points)
+2. Quelle part le logiciel affiche-t-il pour le premier axe ? (2 points)
+3. Corriger, et retrouver l'AFC. (2 points)
+
+**Exercice 3 (6 points).** On veut un indice de richesse des ménages à partir de dix biens possédés. Décrire les étapes, et deux vérifications à faire avant de s'en servir.
+
+**Corrigé.**
+
+*Exercice 1.* [Proposition @prp-distances]. Le nombre ne dépend que du questionnaire.
+
+*Exercice 2.* 1. $0{,}65$ ; $0{,}55$ ; $0{,}45$ ; $0{,}35$ ; somme 2. 2. $\frac{0{,}65}2=32{,}5$ %. 3. $(2\times0{,}15)^2=0{,}09$ et $(2\times0{,}05)^2=0{,}01$ : 90 % et 10 %.
+
+*Exercice 3.* Coder les biens en oui et non, regrouper les trop rares, faire l'ACM, garder le premier axe, orienter le signe. Vérifier que chaque bien est du côté « riche » ; vérifier que l'indice est lié à une mesure connue (dépenses, revenu d'un sous-échantillon), en ville et à la campagne.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : qui travaille où ? {.unnumbered}
+
+On reprend les 534 salariés américains du chapitre 3 [@cps1985], avec sept questions : métier, école, secteur, syndicat, sexe, mariage et région. Le salaire horaire est supplémentaire.
+
+1. Combien y a-t-il de modalités ? Quelle est l'inertie totale ? À quel nombre compare-t-on les valeurs propres ?
+2. Quelles parts corrigées ont les deux premiers axes ?
+3. Quelles questions expliquent l'axe 1 ? Et l'axe 2 ?
+4. Donner un sens à chaque axe, avec les modalités.
+5. « Construction » est à $-2{,}06$ sur l'axe 1. Combien de personnes sont concernées ? Faut-il s'en méfier ?
+6. Avec quel axe le salaire est-il lié ? Dans quel sens ?
+7. Le mariage et la région sont-ils importants dans cette carte ? Peut-on dire qu'ils n'ont aucun effet sur le salaire ?
+
+**Corrigé.**
+
+1. $6+4+3+2+2+2+2=21$ modalités. $\frac{21}7-1=2$. On compare à $\frac17=0{,}143$.
+2. 65 % et 26 %. Ensemble, 91 %. Affichées : 14 et 11 %.
+3. L'axe 1 : le métier ($0{,}75$), le secteur ($0{,}45$), l'école ($0{,}36$), puis le sexe. L'axe 2 : le métier ($0{,}70$) et l'école ($0{,}53$).
+4. L'axe 1 oppose le travail ouvrier, dans l'industrie et la construction, plus masculin et plus syndiqué, au travail de bureau, plus féminin. L'axe 2 oppose les longues études, chez les techniciens, au bureau et aux services.
+5. 24 personnes, soit 4 % : une modalité rare. Elle fait pourtant 10 % de l'axe 1. On peut la réunir à l'industrie, et vérifier que la carte ne change pas.
+6. Avec l'axe 2 : $-0{,}47$. En bas de la carte, du côté des longues études, on gagne plus. L'axe 1 n'est presque pas lié au salaire ($0{,}08$).
+7. Non : leurs rapports de corrélation vont de $0{,}01$ à $0{,}08$. Cela veut dire qu'ils sont peu liés aux **autres questions**. Cela ne dit rien de leur effet sur le salaire. Pour cela, il faut une régression.
+
+```{=latex}
+\Needspace{48\baselineskip}
+```
+
+```r
+source("afc.R"); source("acm.R"); d <- read.csv("donnees/salaries.csv")
+a <- acm(d[1:7]); print(round(rbind(valeur = a$val, part = a$part)[, 1:4], 3))
+cat("parts corrigees :", round(a$corrige[1:3], 2), "\n\nrapports de correlation\n")
+print(round(t(a$eta2), 2)); cat("\n")
+z <- cbind(a$G[, 1:2], ctr1 = 100 * a$ctrG[, 1], ctr2 = 100 * a$ctrG[, 2],
+           personnes = 534 * 7 * a$s); print(round(z, 2))
+cat("\nsalaire (supplementaire) et axes 1, 2 : correlations",
+    round(cor(d$salaire, a$F[, 1:2]), 2), "\n")
+#>         axe1  axe2  axe3  axe4
+#> valeur 0.279 0.228 0.179 0.172
+#> part   0.139 0.114 0.089 0.086
+#> parts corrigees : 0.65 0.26 0.05
+#>
+#> rapports de correlation
+#>      metier ecole secteur syndicat sexe marie region
+#> axe1   0.75  0.36    0.45     0.12 0.24  0.01   0.01
+#> axe2   0.70  0.53    0.04     0.09 0.13  0.03   0.08
+#>
+#>                       axe1  axe2  ctr1  ctr2 personnes
+#> metier.bureau         0.69  0.99  4.40 11.04        97
+#> metier.cadre          0.65 -0.59  2.22  2.26        55
+#> metier.ouvrier       -1.31 -0.07 25.77  0.09       156
+#> metier.services       0.11  0.84  0.09  6.85        83
+#> metier.technicien     0.74 -1.35  5.53 22.52       105
+#> metier.vente          0.41  0.53  0.62  1.26        38
+#> ecole.avant          -1.12  0.34 10.06  1.10        83
+#> ecole.bac            -0.17  0.48  0.59  5.82       219
+#> ecole.bac13           0.33  0.31  1.12  1.16       106
+#> ecole.bac4            0.75 -1.31  6.84 25.20       126
+#> secteur.autre         0.35  0.10  4.84  0.46       411
+#> secteur.construction -2.06 -0.05  9.76  0.01        24
+#> secteur.industrie    -0.95 -0.39  8.66  1.79        99
+#> syndicat.non          0.16  0.14  1.07  0.98       438
+#> syndicat.oui         -0.73 -0.63  4.89  4.48        96
+#> sexe.F                0.53  0.39  6.71  4.45       245
+#> sexe.H               -0.45 -0.33  5.69  3.77       289
+#> marie.non             0.12  0.24  0.25  1.22       184
+#> marie.oui            -0.06 -0.13  0.13  0.64       350
+#> region.ailleurs       0.08 -0.18  0.22  1.43       378
+#> region.sud           -0.19  0.44  0.53  3.46       156
+#>
+#> salaire (supplementaire) et axes 1, 2 : correlations 0.08 -0.47
+```
