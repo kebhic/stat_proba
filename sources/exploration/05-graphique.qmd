@@ -1,0 +1,1028 @@
+# Principes de lecture d'un graphique {#sec-graphique}
+
+En 2007, l'espérance de vie est de $72{,}3$ ans en Algérie et de $73{,}9$ ans en Tunisie [@gapminder]. Voici deux dessins de ces deux nombres.
+
+::: {#fig-deuxbarres}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,ybar,bar width=13mm,width=.5\linewidth,height=60mm,ymin=72,ymax=74.3,xmin=.4,xmax=2.6,xtick={1,2},xticklabels={Algérie,Tunisie},ytick={72,72.5,73,73.5,74},title={\sffamily\small\bfseries Dessin A}]
+\addplot[fill=orange2,draw=none]coordinates{(1,72.3)(2,73.9)};
+\end{axis}
+\begin{axis}[sobre,at={(g.east)},anchor=west,xshift=14mm,ybar,bar width=13mm,width=.5\linewidth,height=60mm,ymin=0,ymax=88,xmin=.4,xmax=2.6,xtick={1,2},xticklabels={Algérie,Tunisie},ytick={0,20,40,60,80},title={\sffamily\small\bfseries Dessin B}]
+\addplot[fill=bleu,draw=none]coordinates{(1,72.3)(2,73.9)};
+\end{axis}\end{tikzpicture}
+```
+
+Les mêmes nombres. À gauche, l'axe commence à 72. À droite, il commence à zéro.
+:::
+
+Sur le dessin A, la barre de la Tunisie est **six fois** plus haute. Sur le dessin B, les deux pays sont presque pareils. Les deux dessins sont exacts. Un seul est honnête.
+
+Le premier volume de *Statistique descriptive* a présenté les graphiques usuels et l'axe coupé. Ici, on va plus loin. De combien un dessin ment-il ? Quelle forme donner au cadre ? Et le motif que l'on voit est-il vrai, ou est-ce le hasard ?
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{L'œil}\\ce qu'il mesure bien};
+\node[b](s) at (0,0){\textbf{Le mensonge}\\un facteur à calculer};
+\node[b](r) at (5,0){\textbf{Deux axes}\\un accord fabriqué};
+\node[b](m) at (5,-2.2){\textbf{Le cadre}\\sa forme compte};
+\node[b](p) at (0,-2.2){\textbf{Le hasard}\\une planche de vingt};
+\node[b](t) at (-5,-2.2){\textbf{Les couleurs}\\et l'art de refaire};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du regard à la preuve.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {.reperes titre="apprendre à voir"}
+**1858.** Florence Nightingale dessine les morts de l'armée britannique pour convaincre ceux qui ne lisent pas les tableaux [@nightingalevie].
+
+**1957.** Stanley Smith Stevens propose une loi : la sensation est une puissance de la grandeur réelle [@stevens1957].
+
+**1967.** Jacques Bertin écrit une grammaire des dessins, la *Sémiologie graphique* [@bertin1967].
+
+**1983.** Edward Tufte mesure le mensonge d'un graphique [@tufte1983].
+
+**1988.** Cleveland et ses collègues étudient la forme du cadre [@cleveland1988].
+
+**2009.** Andreas Buja, Dianne Cook et leurs collègues font du regard un vrai test [@buja2009].
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{celle qui a dessiné les morts}{FN}{\textbf{Florence Nightingale}\\1820--1910\\[3pt]Florence, Scutari,\\Londres}\tcblower
+```
+
+À 24 ans, elle annonce qu'elle veut soigner. Sa mère et sa sœur sont furieuses : ce n'est pas un métier pour une dame. Elle attend, elle apprend, et elle part quand même.
+
+Fin 1854, elle arrive à l'hôpital militaire de Scutari, près d'Istanbul. Les soldats y meurent en foule, et surtout de maladie : le typhus, le choléra, la dysenterie. Les blessures tuent bien moins.
+
+De retour à Londres, elle veut que l'armée change. Elle a les chiffres. Mais elle sait que les ministres ne lisent pas les tableaux. Alors elle **dessine** : douze parts, une par mois, et une grande surface pour les morts que l'on pouvait éviter. En 1859, elle est la première femme élue à la Société royale de statistique [@nightingalevie].
+
+**Dans ce chapitre.** Son idée : un bon dessin fait agir. Et une question : son dessin était-il le meilleur ? On le refera à la fin.
+
+```{=latex}
+\end{portrait}
+```
+
+## Ce que l'œil mesure {#sec-oeil}
+
+Lire un graphique, c'est **mesurer sans règle**. L'œil compare bien des positions sur un même axe. Il compare moins bien des angles, et mal des surfaces [@cleveland1984].
+
+Stevens a cherché une loi simple. On montre une forme, puis une autre, et l'on demande : « combien de fois plus grande ? » La réponse suit à peu près une puissance :
+$$\text{grandeur perçue}=c\times(\text{grandeur réelle})^{\beta}.$$
+
+| Ce que l'on compare | $\beta$, environ | Une forme 4 fois plus grande paraît… |
+|:--|:--|:--|
+| des longueurs | 1 | 4 fois plus grande |
+| des surfaces | $0{,}7$ | $2{,}6$ fois plus grande |
+
+: {tbl-colwidths="[34,24,42]"}
+
+*À la main.* $4^{0{,}7}=2^{1{,}4}=2{,}64$. Avec des surfaces, une grande différence paraît donc **plus petite** qu'elle n'est.
+
+Ces nombres sont des moyennes. Ils changent d'une personne à l'autre, et d'une expérience à l'autre. Ils donnent une règle, pas une formule de correction : quand on peut choisir, on prend des **positions** ou des **longueurs**.
+
+## Le facteur de mensonge {#sec-mensonge}
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-mensonge}
+## Facteur de mensonge
+
+Une valeur passe de $y_1$ à $y_2$, avec $y_1>0$. Sur le dessin, la grandeur visible passe de $d_1$ à $d_2$. Le **facteur de mensonge** est
+$$M=\frac{(d_2-d_1)/d_1}{(y_2-y_1)/y_1}=\frac{\text{effet dessiné}}{\text{effet réel}}.$$
+Un dessin fidèle a $M=1$.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-mensonge}
+## Deux mensonges que l'on sait calculer
+
+1. Des barres sont coupées à la hauteur $a$, avec $0<a<y_1$. Alors $M=\dfrac{y_1}{y_1-a}$. Il ne dépend pas de $y_2$.
+2. Un objet dessiné voit sa hauteur **et** sa largeur multipliées par $r=\frac{y_2}{y_1}$. Si l'on regarde sa surface, $M=r+1$.
+:::
+
+::: {.proof}
+1. On voit $d_1=y_1-a$ et $d_2=y_2-a$. L'effet dessiné est $\frac{y_2-y_1}{y_1-a}$. On le divise par $\frac{y_2-y_1}{y_1}$.
+2. La surface est multipliée par $r^2$. L'effet dessiné est $r^2-1$, l'effet réel est $r-1$, et $r^2-1=(r-1)(r+1)$.
+:::
+
+*À la main.* Le dessin A coupe à 72. Donc $M=\frac{72{,}3}{0{,}3}=$ **241**. Vérifions. L'effet réel est $\frac{1{,}6}{72{,}3}=2{,}2$ %. L'effet dessiné est $\frac{1{,}6}{0{,}3}=533$ %.
+
+Autre cas : la production double, et l'on dessine un baril deux fois plus haut et deux fois plus large. Le facteur est 3. L'encre a été multipliée par quatre.
+
+**Faut-il toujours partir de zéro ?** Pour des barres, oui : on lit leur **longueur**. Pour une courbe ou des points, non : on lit des **positions**. Une courbe de température n'a pas besoin de montrer zéro. Mais il faut dire où l'axe commence.
+
+## Le piège des deux axes {#sec-deuxaxes}
+
+On voit souvent deux courbes sur un même dessin, avec un axe à gauche et un autre à droite. Elles montent ensemble, elles se croisent. Que faut-il en conclure ? Rien.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#prp-deuxaxes}
+## On peut toujours faire coïncider deux courbes
+
+Soit deux séries $u$ et $v$, et deux dates $s$ et $t$ où $u_s\ne u_t$ et $v_s\ne v_t$. Il existe une seule graduation de l'axe de droite pour laquelle les deux courbes se touchent à la date $s$ **et** à la date $t$.
+:::
+
+::: {.proof}
+Choisir l'axe de droite, c'est dessiner $v$ à la hauteur $a+bv$. On veut $a+bv_s=u_s$ et $a+bv_t=u_t$. En retirant : $b=\frac{u_t-u_s}{v_t-v_s}$. Puis $a=u_s-bv_s$. La solution existe, et elle est unique.
+:::
+
+*À la main.* Données construites. Des abonnés à un journal : 20, puis 60. Des ventes de parapluies : 5, puis 7. On prend $b=\frac{40}2=20$ et $a=20-100=-80$. Les parapluies sont dessinés à $20\times5-80=20$, puis à $20\times7-80=60$. Les deux courbes se confondent.
+
+Si $u$ monte et que $v$ baisse, $b$ est négatif : l'axe de droite est à l'envers. Certains le font. L'endroit où les courbes se croisent n'a donc **aucun sens** : c'est le dessinateur qui l'a choisi.
+
+Que faire ? Deux petits dessins l'un au-dessus de l'autre, avec les mêmes dates. Ou bien un indice : 100 pour tous la première année.
+
+## La forme du cadre {#sec-format}
+
+Voici le nombre de taches du Soleil, chaque année, de 1850 à 1988 [@taches]. C'est deux fois le même dessin. Seule la hauteur du cadre a changé.
+
+::: {#fig-taches}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,scale only axis,width=125mm,height=50mm,xmin=1849,xmax=1989,ymin=0,ymax=195,xtick={1850,1900,1950},xticklabel style={/pgf/number format/1000 sep=},ylabel={taches}]
+\addplot[bleu,line width=.9pt]coordinates{(1850,66.6)(1851,64.5)(1852,54.1)(1853,39)(1854,20.6)(1855,6.7)(1856,4.3)(1857,22.7)(1858,54.8)(1859,93.8)(1860,95.8)(1861,77.2)(1862,59.1)(1863,44)(1864,47)(1865,30.5)(1866,16.3)(1867,7.3)(1868,37.6)(1869,74)(1870,139)(1871,111.2)(1872,101.6)(1873,66.2)(1874,44.7)(1875,17)(1876,11.3)(1877,12.4)(1878,3.4)(1879,6)(1880,32.3)(1881,54.3)(1882,59.7)(1883,63.7)(1884,63.5)(1885,52.2)(1886,25.4)(1887,13.1)(1888,6.8)(1889,6.3)(1890,7.1)(1891,35.6)(1892,73)(1893,85.1)(1894,78)(1895,64)(1896,41.8)(1897,26.2)(1898,26.7)(1899,12.1)(1900,9.5)(1901,2.7)(1902,5)(1903,24.4)(1904,42)(1905,63.5)(1906,53.8)(1907,62)(1908,48.5)(1909,43.9)(1910,18.6)(1911,5.7)(1912,3.6)(1913,1.4)(1914,9.6)(1915,47.4)(1916,57.1)(1917,103.9)(1918,80.6)(1919,63.6)(1920,37.6)(1921,26.1)(1922,14.2)(1923,5.8)(1924,16.7)(1925,44.3)(1926,63.9)(1927,69)(1928,77.8)(1929,64.9)(1930,35.7)(1931,21.2)(1932,11.1)(1933,5.7)(1934,8.7)(1935,36.1)(1936,79.7)(1937,114.4)(1938,109.6)(1939,88.8)(1940,67.8)(1941,47.5)(1942,30.6)(1943,16.3)(1944,9.6)(1945,33.2)(1946,92.6)(1947,151.6)(1948,136.3)(1949,134.7)(1950,83.9)(1951,69.4)(1952,31.5)(1953,13.9)(1954,4.4)(1955,38)(1956,141.7)(1957,190.2)(1958,184.8)(1959,159)(1960,112.3)(1961,53.9)(1962,37.5)(1963,27.9)(1964,10.2)(1965,15.1)(1966,47)(1967,93.8)(1968,105.9)(1969,105.5)(1970,104.5)(1971,66.6)(1972,68.9)(1973,38)(1974,34.5)(1975,15.5)(1976,12.6)(1977,27.5)(1978,92.5)(1979,155.4)(1980,154.7)(1981,140.5)(1982,115.9)(1983,66.6)(1984,45.9)(1985,17.9)(1986,13.4)(1987,29.2)(1988,100.2)};
+\end{axis}
+\begin{axis}[sobre,at={(g.south)},anchor=north,yshift=-13mm,scale only axis,width=125mm,height=11.5mm,xmin=1849,xmax=1989,ymin=0,ymax=195,xtick={1850,1900,1950},xticklabel style={/pgf/number format/1000 sep=},ytick={0,150}]
+\addplot[orange2,line width=.9pt]coordinates{(1850,66.6)(1851,64.5)(1852,54.1)(1853,39)(1854,20.6)(1855,6.7)(1856,4.3)(1857,22.7)(1858,54.8)(1859,93.8)(1860,95.8)(1861,77.2)(1862,59.1)(1863,44)(1864,47)(1865,30.5)(1866,16.3)(1867,7.3)(1868,37.6)(1869,74)(1870,139)(1871,111.2)(1872,101.6)(1873,66.2)(1874,44.7)(1875,17)(1876,11.3)(1877,12.4)(1878,3.4)(1879,6)(1880,32.3)(1881,54.3)(1882,59.7)(1883,63.7)(1884,63.5)(1885,52.2)(1886,25.4)(1887,13.1)(1888,6.8)(1889,6.3)(1890,7.1)(1891,35.6)(1892,73)(1893,85.1)(1894,78)(1895,64)(1896,41.8)(1897,26.2)(1898,26.7)(1899,12.1)(1900,9.5)(1901,2.7)(1902,5)(1903,24.4)(1904,42)(1905,63.5)(1906,53.8)(1907,62)(1908,48.5)(1909,43.9)(1910,18.6)(1911,5.7)(1912,3.6)(1913,1.4)(1914,9.6)(1915,47.4)(1916,57.1)(1917,103.9)(1918,80.6)(1919,63.6)(1920,37.6)(1921,26.1)(1922,14.2)(1923,5.8)(1924,16.7)(1925,44.3)(1926,63.9)(1927,69)(1928,77.8)(1929,64.9)(1930,35.7)(1931,21.2)(1932,11.1)(1933,5.7)(1934,8.7)(1935,36.1)(1936,79.7)(1937,114.4)(1938,109.6)(1939,88.8)(1940,67.8)(1941,47.5)(1942,30.6)(1943,16.3)(1944,9.6)(1945,33.2)(1946,92.6)(1947,151.6)(1948,136.3)(1949,134.7)(1950,83.9)(1951,69.4)(1952,31.5)(1953,13.9)(1954,4.4)(1955,38)(1956,141.7)(1957,190.2)(1958,184.8)(1959,159)(1960,112.3)(1961,53.9)(1962,37.5)(1963,27.9)(1964,10.2)(1965,15.1)(1966,47)(1967,93.8)(1968,105.9)(1969,105.5)(1970,104.5)(1971,66.6)(1972,68.9)(1973,38)(1974,34.5)(1975,15.5)(1976,12.6)(1977,27.5)(1978,92.5)(1979,155.4)(1980,154.7)(1981,140.5)(1982,115.9)(1983,66.6)(1984,45.9)(1985,17.9)(1986,13.4)(1987,29.2)(1988,100.2)};
+\end{axis}\end{tikzpicture}
+```
+
+En haut, on voit la hauteur des pics. En bas, on voit une autre chose : chaque vague monte vite et redescend lentement.
+:::
+
+Pourquoi le dessin plat montre-t-il mieux les pentes ? Parce que l'œil compare des **angles**.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#thm-angle}
+## Le meilleur étirement
+
+Deux droites ont les pentes $p$ et $q$, avec $0<p<q$. On étire le dessin d'un facteur $k$ vers le haut. L'angle entre les deux est le plus grand quand
+$$k=\frac1{\sqrt{pq}}.$$
+Alors une pente égale à la moyenne géométrique $\sqrt{pq}$ est dessinée à **45 degrés**.
+:::
+
+::: {.proof}
+Les pentes dessinées sont $kp$ et $kq$. L'angle $\theta$ entre elles vérifie
+$$\tan\theta=\frac{kq-kp}{1+k^2pq}=\frac{q-p}{\frac1k+kpq}.$$
+Le numérateur ne dépend pas de $k$. Il faut donc rendre le dénominateur le plus petit possible. La somme de deux nombres positifs de produit constant, ici $pq$, est la plus petite quand ils sont égaux : $\frac1k=kpq$, soit $k^2=\frac1{pq}$. Et $k\sqrt{pq}=1$ : c'est la pente d'un angle de 45 degrés.
+:::
+
+*À la main.* Les pentes sont 1 et 4. Le meilleur étirement est $k=\frac12$. Alors $\tan\theta=\frac{0{,}5\times3}{1+0{,}25\times4}=0{,}75$, soit **37 degrés**. Avec $k=4$, $\tan\theta=\frac{12}{65}$, soit 10 degrés : tout paraît vertical.
+
+Avec beaucoup de segments, la règle de Cleveland est simple : on choisit le cadre pour que la pente **médiane**, sans son signe, soit à 45 degrés.
+
+*À la main.* Une ligne en zigzag : 0, 10, 0, 10, 0, aux dates 0 à 4. Toutes les pentes valent 10. Une unité de date doit être aussi longue que 10 unités de hauteur. Le cadre a donc 4 longueurs de large, et 1 de haut : le rapport est $0{,}25$.
+
+La règle sert à comparer des **pentes**. Pour lire des hauteurs, un cadre plus haut est meilleur. On peut montrer les deux.
+
+## Vrai motif, ou hasard ? {#sec-hasard}
+
+L'œil trouve des formes partout : dans les nuages, et dans les nuages de points. Comment savoir si un motif est réel ? On joue à un jeu.
+
+On cache le vrai dessin parmi dix-neuf faux. Dans les faux, on a **mélangé** les valeurs de $y$ : tout lien avec $x$ est détruit. Puis on montre la planche à une personne qui n'a jamais vu les données. On lui demande : « Quel dessin est différent des autres ? »
+
+::: {#fig-planche}
+```{=latex}
+\begin{tikzpicture}
+\draw[gray,line width=.4pt](0.00,-0.00)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(0.00,1.95){1};
+\fill[encre](1.99,0.91)circle(.035) (1.83,0.34)circle(.035) (1.10,0.51)circle(.035) (2.42,0.98)circle(.035) (1.00,0.42)circle(.035) (0.37,0.91)circle(.035) (1.31,0.44)circle(.035) (0.67,1.27)circle(.035) (1.20,0.92)circle(.035) (0.87,0.99)circle(.035) (0.10,1.65)circle(.035) (1.66,1.60)circle(.035) (1.14,0.73)circle(.035) (1.33,0.28)circle(.035) (1.93,1.00)circle(.035) (2.40,0.57)circle(.035) (0.61,1.21)circle(.035) (0.65,0.24)circle(.035) (2.45,0.79)circle(.035) (0.71,1.31)circle(.035) (1.05,0.56)circle(.035) (0.84,1.73)circle(.035) (0.55,1.85)circle(.035) (1.11,0.22)circle(.035) (1.15,0.43)circle(.035) (0.34,0.85)circle(.035) (2.39,1.04)circle(.035) (0.91,1.04)circle(.035) (0.71,0.39)circle(.035) (0.91,0.81)circle(.035) (1.24,0.88)circle(.035) (2.34,0.25)circle(.035) (1.70,0.41)circle(.035) (0.76,1.68)circle(.035) (1.84,0.61)circle(.035) (0.59,0.67)circle(.035) (1.31,0.63)circle(.035) (2.12,0.70)circle(.035) (0.79,1.33)circle(.035) (1.17,0.23)circle(.035) (1.21,0.67)circle(.035) (0.79,0.82)circle(.035) (0.83,0.51)circle(.035) (2.23,1.61)circle(.035) (1.46,0.51)circle(.035) (1.80,1.73)circle(.035) (0.94,0.73)circle(.035) (0.80,0.62)circle(.035) (2.07,0.10)circle(.035) (0.91,0.24)circle(.035) (1.03,1.07)circle(.035) (0.42,0.71)circle(.035);
+\draw[gray,line width=.4pt](2.90,-0.00)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(2.90,1.95){2};
+\fill[encre](4.89,1.68)circle(.035) (4.73,1.65)circle(.035) (4.00,0.99)circle(.035) (5.32,0.85)circle(.035) (3.90,0.22)circle(.035) (3.27,1.27)circle(.035) (4.21,0.91)circle(.035) (3.57,0.92)circle(.035) (4.10,1.85)circle(.035) (3.77,0.70)circle(.035) (3.00,0.42)circle(.035) (4.56,0.88)circle(.035) (4.04,0.73)circle(.035) (4.23,0.34)circle(.035) (4.83,0.79)circle(.035) (5.30,0.10)circle(.035) (3.51,0.51)circle(.035) (3.55,0.57)circle(.035) (5.35,0.62)circle(.035) (3.61,0.82)circle(.035) (3.95,1.04)circle(.035) (3.74,0.44)circle(.035) (3.45,1.60)circle(.035) (4.01,0.56)circle(.035) (4.05,0.51)circle(.035) (3.24,0.91)circle(.035) (5.29,1.73)circle(.035) (3.81,0.43)circle(.035) (3.61,0.51)circle(.035) (3.81,0.28)circle(.035) (4.14,0.41)circle(.035) (5.24,0.61)circle(.035) (4.60,0.67)circle(.035) (3.66,1.31)circle(.035) (4.74,0.67)circle(.035) (3.49,1.33)circle(.035) (4.21,0.73)circle(.035) (5.02,0.71)circle(.035) (3.69,1.73)circle(.035) (4.07,1.21)circle(.035) (4.11,0.63)circle(.035) (3.69,1.61)circle(.035) (3.73,0.24)circle(.035) (5.13,0.98)circle(.035) (4.36,0.81)circle(.035) (4.70,0.23)circle(.035) (3.84,0.24)circle(.035) (3.70,0.25)circle(.035) (4.97,1.04)circle(.035) (3.81,1.07)circle(.035) (3.93,0.39)circle(.035) (3.32,1.00)circle(.035);
+\draw[gray,line width=.4pt](5.80,-0.00)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(5.80,1.95){3};
+\fill[encre](7.79,0.81)circle(.035) (7.63,0.91)circle(.035) (6.90,0.34)circle(.035) (8.22,0.41)circle(.035) (6.80,1.68)circle(.035) (6.17,0.28)circle(.035) (7.11,0.79)circle(.035) (6.47,1.65)circle(.035) (7.00,1.61)circle(.035) (6.67,0.22)circle(.035) (5.90,0.92)circle(.035) (7.46,0.91)circle(.035) (6.94,0.44)circle(.035) (7.13,0.67)circle(.035) (7.73,0.43)circle(.035) (8.20,0.98)circle(.035) (6.41,0.99)circle(.035) (6.45,0.73)circle(.035) (8.25,0.24)circle(.035) (6.51,0.24)circle(.035) (6.85,0.62)circle(.035) (6.64,0.82)circle(.035) (6.35,0.63)circle(.035) (6.91,0.25)circle(.035) (6.95,0.73)circle(.035) (6.14,0.88)circle(.035) (8.19,1.07)circle(.035) (6.71,0.23)circle(.035) (6.51,0.85)circle(.035) (6.71,0.39)circle(.035) (7.04,1.04)circle(.035) (8.14,1.31)circle(.035) (7.50,0.51)circle(.035) (6.56,0.71)circle(.035) (7.64,0.70)circle(.035) (6.39,1.73)circle(.035) (7.11,0.57)circle(.035) (7.92,0.51)circle(.035) (6.59,1.73)circle(.035) (6.97,0.61)circle(.035) (7.01,0.42)circle(.035) (6.59,1.60)circle(.035) (6.63,1.33)circle(.035) (8.03,0.67)circle(.035) (7.26,1.04)circle(.035) (7.60,1.21)circle(.035) (6.74,0.10)circle(.035) (6.60,0.51)circle(.035) (7.87,1.85)circle(.035) (6.71,0.56)circle(.035) (6.83,1.00)circle(.035) (6.22,1.27)circle(.035);
+\draw[gray,line width=.4pt](8.70,-0.00)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(8.70,1.95){4};
+\fill[encre](10.69,0.51)circle(.035) (10.53,0.43)circle(.035) (9.80,0.92)circle(.035) (11.12,0.24)circle(.035) (9.70,0.42)circle(.035) (9.07,0.73)circle(.035) (10.01,1.65)circle(.035) (9.37,0.57)circle(.035) (9.90,0.51)circle(.035) (9.57,0.73)circle(.035) (8.80,1.27)circle(.035) (10.36,0.79)circle(.035) (9.84,1.31)circle(.035) (10.03,0.91)circle(.035) (10.63,0.99)circle(.035) (11.10,0.82)circle(.035) (9.31,0.25)circle(.035) (9.35,1.04)circle(.035) (11.15,0.44)circle(.035) (9.41,0.88)circle(.035) (9.75,1.61)circle(.035) (9.54,1.85)circle(.035) (9.25,1.68)circle(.035) (9.81,0.70)circle(.035) (9.85,0.71)circle(.035) (9.04,0.10)circle(.035) (11.09,0.85)circle(.035) (9.61,1.60)circle(.035) (9.41,1.73)circle(.035) (9.61,0.51)circle(.035) (9.94,0.67)circle(.035) (11.04,0.61)circle(.035) (10.40,0.23)circle(.035) (9.46,0.56)circle(.035) (10.54,0.41)circle(.035) (9.29,0.34)circle(.035) (10.01,0.63)circle(.035) (10.82,0.22)circle(.035) (9.49,0.28)circle(.035) (9.87,1.33)circle(.035) (9.91,1.73)circle(.035) (9.49,1.04)circle(.035) (9.53,0.81)circle(.035) (10.93,0.39)circle(.035) (10.16,1.07)circle(.035) (10.50,0.24)circle(.035) (9.64,1.00)circle(.035) (9.50,0.98)circle(.035) (10.77,1.21)circle(.035) (9.61,0.62)circle(.035) (9.73,0.91)circle(.035) (9.12,0.67)circle(.035);
+\draw[gray,line width=.4pt](11.60,-0.00)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(11.60,1.95){5};
+\fill[encre](13.59,1.27)circle(.035) (13.43,0.57)circle(.035) (12.70,0.63)circle(.035) (14.02,0.28)circle(.035) (12.60,0.73)circle(.035) (11.97,0.24)circle(.035) (12.91,1.31)circle(.035) (12.27,1.65)circle(.035) (12.80,0.56)circle(.035) (12.47,0.79)circle(.035) (11.70,0.73)circle(.035) (13.26,0.44)circle(.035) (12.74,1.21)circle(.035) (12.93,0.39)circle(.035) (13.53,0.22)circle(.035) (14.00,1.04)circle(.035) (12.21,1.04)circle(.035) (12.25,0.62)circle(.035) (14.05,0.70)circle(.035) (12.31,1.68)circle(.035) (12.65,1.00)circle(.035) (12.44,0.81)circle(.035) (12.15,0.71)circle(.035) (12.71,1.85)circle(.035) (12.75,0.41)circle(.035) (11.94,0.42)circle(.035) (13.99,0.24)circle(.035) (12.51,0.82)circle(.035) (12.31,1.07)circle(.035) (12.51,0.67)circle(.035) (12.84,0.67)circle(.035) (13.94,1.60)circle(.035) (13.30,0.99)circle(.035) (12.36,1.61)circle(.035) (13.44,0.61)circle(.035) (12.19,0.51)circle(.035) (12.91,0.25)circle(.035) (13.72,0.98)circle(.035) (12.39,1.33)circle(.035) (12.77,0.51)circle(.035) (12.81,0.43)circle(.035) (12.39,0.51)circle(.035) (12.43,0.23)circle(.035) (13.83,1.73)circle(.035) (13.06,0.34)circle(.035) (13.40,0.85)circle(.035) (12.54,1.73)circle(.035) (12.40,0.91)circle(.035) (13.67,0.91)circle(.035) (12.51,0.10)circle(.035) (12.63,0.92)circle(.035) (12.02,0.88)circle(.035);
+\draw[gray,line width=.4pt](0.00,-2.45)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(0.00,-0.50){6};
+\fill[encre](1.99,-0.84)circle(.035) (1.83,-2.23)circle(.035) (1.10,-1.53)circle(.035) (2.42,-2.02)circle(.035) (1.00,-1.75)circle(.035) (0.37,-2.03)circle(.035) (1.31,-2.04)circle(.035) (0.67,-0.80)circle(.035) (1.20,-1.89)circle(.035) (0.87,-1.24)circle(.035) (0.10,-2.01)circle(.035) (1.66,-2.17)circle(.035) (1.14,-1.18)circle(.035) (1.33,-1.38)circle(.035) (1.93,-1.82)circle(.035) (2.40,-2.21)circle(.035) (0.61,-2.06)circle(.035) (0.65,-1.60)circle(.035) (2.45,-1.88)circle(.035) (0.71,-2.11)circle(.035) (1.05,-1.94)circle(.035) (0.84,-1.94)circle(.035) (0.55,-0.72)circle(.035) (1.11,-0.85)circle(.035) (1.15,-1.63)circle(.035) (0.34,-1.64)circle(.035) (2.39,-1.84)circle(.035) (0.91,-0.60)circle(.035) (0.71,-1.78)circle(.035) (0.91,-1.12)circle(.035) (1.24,-1.78)circle(.035) (2.34,-1.83)circle(.035) (1.70,-1.66)circle(.035) (0.76,-1.54)circle(.035) (1.84,-2.22)circle(.035) (0.59,-1.74)circle(.035) (1.31,-0.72)circle(.035) (2.12,-1.57)circle(.035) (0.79,-1.72)circle(.035) (1.17,-1.72)circle(.035) (1.21,-0.77)circle(.035) (0.79,-1.14)circle(.035) (0.83,-1.54)circle(.035) (2.23,-2.21)circle(.035) (1.46,-1.46)circle(.035) (1.80,-2.20)circle(.035) (0.94,-1.41)circle(.035) (0.80,-2.35)circle(.035) (2.07,-1.45)circle(.035) (0.91,-1.94)circle(.035) (1.03,-1.41)circle(.035) (0.42,-1.47)circle(.035);
+\draw[gray,line width=.4pt](2.90,-2.45)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(2.90,-0.50){7};
+\fill[encre](4.89,-2.22)circle(.035) (4.73,-1.41)circle(.035) (4.00,-2.11)circle(.035) (5.32,-1.64)circle(.035) (3.90,-0.72)circle(.035) (3.27,-1.72)circle(.035) (4.21,-1.66)circle(.035) (3.57,-1.83)circle(.035) (4.10,-1.41)circle(.035) (3.77,-1.14)circle(.035) (3.00,-1.82)circle(.035) (4.56,-1.63)circle(.035) (4.04,-1.84)circle(.035) (4.23,-1.94)circle(.035) (4.83,-1.74)circle(.035) (5.30,-1.46)circle(.035) (3.51,-2.02)circle(.035) (3.55,-1.54)circle(.035) (5.35,-1.78)circle(.035) (3.61,-2.21)circle(.035) (3.95,-0.85)circle(.035) (3.74,-1.38)circle(.035) (3.45,-0.80)circle(.035) (4.01,-2.06)circle(.035) (4.05,-2.01)circle(.035) (3.24,-2.04)circle(.035) (5.29,-2.20)circle(.035) (3.81,-1.57)circle(.035) (3.61,-1.47)circle(.035) (3.81,-1.24)circle(.035) (4.14,-1.94)circle(.035) (5.24,-1.12)circle(.035) (4.60,-2.35)circle(.035) (3.66,-1.54)circle(.035) (4.74,-1.53)circle(.035) (3.49,-1.88)circle(.035) (4.21,-1.45)circle(.035) (5.02,-1.72)circle(.035) (3.69,-2.23)circle(.035) (4.07,-1.78)circle(.035) (4.11,-0.77)circle(.035) (3.69,-0.60)circle(.035) (3.73,-1.18)circle(.035) (5.13,-2.03)circle(.035) (4.36,-0.72)circle(.035) (4.70,-2.17)circle(.035) (3.84,-2.21)circle(.035) (3.70,-0.84)circle(.035) (4.97,-1.94)circle(.035) (3.81,-1.89)circle(.035) (3.93,-1.75)circle(.035) (3.32,-1.60)circle(.035);
+\draw[gray,line width=.4pt](5.80,-2.45)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(5.80,-0.50){8};
+\fill[encre](7.79,-0.72)circle(.035) (7.63,-2.21)circle(.035) (6.90,-2.22)circle(.035) (8.22,-1.46)circle(.035) (6.80,-1.94)circle(.035) (6.17,-1.66)circle(.035) (7.11,-1.12)circle(.035) (6.47,-0.72)circle(.035) (7.00,-1.72)circle(.035) (6.67,-1.64)circle(.035) (5.90,-1.72)circle(.035) (7.46,-1.78)circle(.035) (6.94,-1.84)circle(.035) (7.13,-1.41)circle(.035) (7.73,-1.54)circle(.035) (8.20,-1.89)circle(.035) (6.41,-1.63)circle(.035) (6.45,-1.57)circle(.035) (8.25,-1.82)circle(.035) (6.51,-2.23)circle(.035) (6.85,-0.60)circle(.035) (6.64,-2.02)circle(.035) (6.35,-1.47)circle(.035) (6.91,-1.78)circle(.035) (6.95,-1.94)circle(.035) (6.14,-0.80)circle(.035) (8.19,-1.14)circle(.035) (6.71,-2.04)circle(.035) (6.51,-2.11)circle(.035) (6.71,-1.45)circle(.035) (7.04,-1.83)circle(.035) (8.14,-1.53)circle(.035) (7.50,-2.20)circle(.035) (6.56,-1.18)circle(.035) (7.64,-1.88)circle(.035) (6.39,-0.85)circle(.035) (7.11,-1.38)circle(.035) (7.92,-2.06)circle(.035) (6.59,-0.84)circle(.035) (6.97,-2.17)circle(.035) (7.01,-2.01)circle(.035) (6.59,-1.54)circle(.035) (6.63,-1.60)circle(.035) (8.03,-1.41)circle(.035) (7.26,-2.35)circle(.035) (7.60,-1.94)circle(.035) (6.74,-2.21)circle(.035) (6.60,-1.74)circle(.035) (7.87,-1.24)circle(.035) (6.71,-2.03)circle(.035) (6.83,-1.75)circle(.035) (6.22,-0.77)circle(.035);
+\draw[gray,line width=.4pt](8.70,-2.45)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(8.70,-0.50){9};
+\fill[encre](10.69,-0.84)circle(.035) (10.53,-2.20)circle(.035) (9.80,-0.77)circle(.035) (11.12,-1.24)circle(.035) (9.70,-1.82)circle(.035) (9.07,-1.72)circle(.035) (10.01,-1.83)circle(.035) (9.37,-2.02)circle(.035) (9.90,-1.66)circle(.035) (9.57,-1.54)circle(.035) (8.80,-0.60)circle(.035) (10.36,-1.46)circle(.035) (9.84,-0.72)circle(.035) (10.03,-2.35)circle(.035) (10.63,-1.18)circle(.035) (11.10,-0.80)circle(.035) (9.31,-1.47)circle(.035) (9.35,-1.41)circle(.035) (11.15,-1.84)circle(.035) (9.41,-2.11)circle(.035) (9.75,-1.14)circle(.035) (9.54,-2.22)circle(.035) (9.25,-1.12)circle(.035) (9.81,-1.41)circle(.035) (9.85,-1.75)circle(.035) (9.04,-2.21)circle(.035) (11.09,-2.17)circle(.035) (9.61,-1.60)circle(.035) (9.41,-1.53)circle(.035) (9.61,-1.94)circle(.035) (9.94,-1.88)circle(.035) (11.04,-2.06)circle(.035) (10.40,-2.04)circle(.035) (9.46,-1.57)circle(.035) (10.54,-1.89)circle(.035) (9.29,-1.38)circle(.035) (10.01,-2.03)circle(.035) (10.82,-1.63)circle(.035) (9.49,-1.78)circle(.035) (9.87,-1.54)circle(.035) (9.91,-1.74)circle(.035) (9.49,-0.72)circle(.035) (9.53,-1.94)circle(.035) (10.93,-1.72)circle(.035) (10.16,-0.85)circle(.035) (10.50,-2.01)circle(.035) (9.64,-1.78)circle(.035) (9.50,-2.21)circle(.035) (10.77,-1.45)circle(.035) (9.61,-1.94)circle(.035) (9.73,-1.64)circle(.035) (9.12,-2.23)circle(.035);
+\draw[gray,line width=.4pt](11.60,-2.45)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(11.60,-0.50){10};
+\fill[encre](13.59,-1.18)circle(.035) (13.43,-1.64)circle(.035) (12.70,-2.01)circle(.035) (14.02,-1.54)circle(.035) (12.60,-1.63)circle(.035) (11.97,-2.04)circle(.035) (12.91,-1.41)circle(.035) (12.27,-1.94)circle(.035) (12.80,-0.77)circle(.035) (12.47,-1.78)circle(.035) (11.70,-1.88)circle(.035) (13.26,-1.89)circle(.035) (12.74,-1.66)circle(.035) (12.93,-1.24)circle(.035) (13.53,-0.72)circle(.035) (14.00,-2.21)circle(.035) (12.21,-2.03)circle(.035) (12.25,-1.14)circle(.035) (14.05,-0.72)circle(.035) (12.31,-0.85)circle(.035) (12.65,-1.46)circle(.035) (12.44,-1.54)circle(.035) (12.15,-1.78)circle(.035) (12.71,-1.47)circle(.035) (12.75,-1.12)circle(.035) (11.94,-1.53)circle(.035) (13.99,-2.22)circle(.035) (12.51,-2.20)circle(.035) (12.31,-1.84)circle(.035) (12.51,-2.02)circle(.035) (12.84,-1.82)circle(.035) (13.94,-1.45)circle(.035) (13.30,-2.11)circle(.035) (12.36,-1.57)circle(.035) (13.44,-1.83)circle(.035) (12.19,-0.84)circle(.035) (12.91,-1.41)circle(.035) (13.72,-1.72)circle(.035) (12.39,-1.74)circle(.035) (12.77,-1.94)circle(.035) (12.81,-0.60)circle(.035) (12.39,-2.06)circle(.035) (12.43,-1.75)circle(.035) (13.83,-1.38)circle(.035) (13.06,-0.80)circle(.035) (13.40,-1.60)circle(.035) (12.54,-2.21)circle(.035) (12.40,-2.17)circle(.035) (13.67,-2.35)circle(.035) (12.51,-1.94)circle(.035) (12.63,-2.23)circle(.035) (12.02,-1.72)circle(.035);
+\draw[gray,line width=.4pt](0.00,-4.90)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(0.00,-2.95){11};
+\fill[encre](1.99,-4.65)circle(.035) (1.83,-3.17)circle(.035) (1.10,-4.09)circle(.035) (2.42,-4.56)circle(.035) (1.00,-4.39)circle(.035) (0.37,-4.67)circle(.035) (1.31,-4.33)circle(.035) (0.67,-4.08)circle(.035) (1.20,-4.29)circle(.035) (0.87,-3.99)circle(.035) (0.10,-4.02)circle(.035) (1.66,-4.20)circle(.035) (1.14,-3.25)circle(.035) (1.33,-3.83)circle(.035) (1.93,-4.17)circle(.035) (2.40,-3.29)circle(.035) (0.61,-3.99)circle(.035) (0.65,-4.39)circle(.035) (2.45,-3.30)circle(.035) (0.71,-4.80)circle(.035) (1.05,-4.47)circle(.035) (0.84,-3.86)circle(.035) (0.55,-4.23)circle(.035) (1.11,-3.69)circle(.035) (1.15,-4.51)circle(.035) (0.34,-4.28)circle(.035) (2.39,-4.27)circle(.035) (0.91,-4.48)circle(.035) (0.71,-4.23)circle(.035) (0.91,-3.90)circle(.035) (1.24,-4.46)circle(.035) (2.34,-3.86)circle(.035) (1.70,-4.66)circle(.035) (0.76,-4.05)circle(.035) (1.84,-4.11)circle(.035) (0.59,-3.17)circle(.035) (1.31,-4.19)circle(.035) (2.12,-4.17)circle(.035) (0.79,-3.92)circle(.035) (1.17,-3.59)circle(.035) (1.21,-4.62)circle(.035) (0.79,-3.22)circle(.035) (0.83,-3.63)circle(.035) (2.23,-3.98)circle(.035) (1.46,-4.39)circle(.035) (1.80,-3.05)circle(.035) (0.94,-3.57)circle(.035) (0.80,-4.66)circle(.035) (2.07,-4.68)circle(.035) (0.91,-3.91)circle(.035) (1.03,-4.49)circle(.035) (0.42,-4.34)circle(.035);
+\draw[gray,line width=.4pt](2.90,-4.90)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(2.90,-2.95){12};
+\fill[encre](4.89,-3.98)circle(.035) (4.73,-4.68)circle(.035) (4.00,-3.25)circle(.035) (5.32,-3.90)circle(.035) (3.90,-4.49)circle(.035) (3.27,-4.05)circle(.035) (4.21,-3.17)circle(.035) (3.57,-4.62)circle(.035) (4.10,-3.86)circle(.035) (3.77,-4.23)circle(.035) (3.00,-4.28)circle(.035) (4.56,-3.99)circle(.035) (4.04,-4.17)circle(.035) (4.23,-3.29)circle(.035) (4.83,-3.86)circle(.035) (5.30,-4.19)circle(.035) (3.51,-3.69)circle(.035) (3.55,-4.33)circle(.035) (5.35,-4.67)circle(.035) (3.61,-3.22)circle(.035) (3.95,-3.57)circle(.035) (3.74,-4.66)circle(.035) (3.45,-4.66)circle(.035) (4.01,-4.56)circle(.035) (4.05,-4.65)circle(.035) (3.24,-4.27)circle(.035) (5.29,-3.99)circle(.035) (3.81,-3.63)circle(.035) (3.61,-4.51)circle(.035) (3.81,-4.47)circle(.035) (4.14,-4.29)circle(.035) (5.24,-4.20)circle(.035) (4.60,-3.05)circle(.035) (3.66,-3.92)circle(.035) (4.74,-4.39)circle(.035) (3.49,-4.02)circle(.035) (4.21,-4.17)circle(.035) (5.02,-3.83)circle(.035) (3.69,-4.34)circle(.035) (4.07,-3.30)circle(.035) (4.11,-4.11)circle(.035) (3.69,-4.80)circle(.035) (3.73,-4.46)circle(.035) (5.13,-3.91)circle(.035) (4.36,-4.09)circle(.035) (4.70,-4.39)circle(.035) (3.84,-4.23)circle(.035) (3.70,-4.39)circle(.035) (4.97,-3.59)circle(.035) (3.81,-4.48)circle(.035) (3.93,-4.08)circle(.035) (3.32,-3.17)circle(.035);
+\draw[gray,line width=.4pt](5.80,-4.90)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(5.80,-2.95){13};
+\fill[encre](7.79,-4.27)circle(.035) (7.63,-4.34)circle(.035) (6.90,-3.83)circle(.035) (8.22,-4.17)circle(.035) (6.80,-3.22)circle(.035) (6.17,-4.66)circle(.035) (7.11,-4.17)circle(.035) (6.47,-4.47)circle(.035) (7.00,-4.80)circle(.035) (6.67,-3.63)circle(.035) (5.90,-3.25)circle(.035) (7.46,-4.09)circle(.035) (6.94,-4.51)circle(.035) (7.13,-4.02)circle(.035) (7.73,-4.62)circle(.035) (8.20,-3.69)circle(.035) (6.41,-4.33)circle(.035) (6.45,-4.56)circle(.035) (8.25,-3.91)circle(.035) (6.51,-3.30)circle(.035) (6.85,-4.29)circle(.035) (6.64,-3.92)circle(.035) (6.35,-4.08)circle(.035) (6.91,-4.48)circle(.035) (6.95,-4.39)circle(.035) (6.14,-3.05)circle(.035) (8.19,-4.46)circle(.035) (6.71,-3.99)circle(.035) (6.51,-3.86)circle(.035) (6.71,-4.05)circle(.035) (7.04,-3.59)circle(.035) (8.14,-4.28)circle(.035) (7.50,-3.57)circle(.035) (6.56,-4.39)circle(.035) (7.64,-3.98)circle(.035) (6.39,-4.67)circle(.035) (7.11,-4.23)circle(.035) (7.92,-4.39)circle(.035) (6.59,-4.49)circle(.035) (6.97,-3.29)circle(.035) (7.01,-3.99)circle(.035) (6.59,-4.19)circle(.035) (6.63,-4.20)circle(.035) (8.03,-4.68)circle(.035) (7.26,-3.17)circle(.035) (7.60,-3.90)circle(.035) (6.74,-4.23)circle(.035) (6.60,-3.17)circle(.035) (7.87,-4.65)circle(.035) (6.71,-3.86)circle(.035) (6.83,-4.11)circle(.035) (6.22,-4.66)circle(.035);
+\draw[gray,line width=.4pt](8.70,-4.90)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(8.70,-2.95){14};
+\fill[encre](10.69,-4.05)circle(.035) (10.53,-3.17)circle(.035) (9.80,-3.83)circle(.035) (11.12,-4.33)circle(.035) (9.70,-3.91)circle(.035) (9.07,-4.20)circle(.035) (10.01,-4.08)circle(.035) (9.37,-4.23)circle(.035) (9.90,-4.39)circle(.035) (9.57,-4.17)circle(.035) (8.80,-4.39)circle(.035) (10.36,-3.86)circle(.035) (9.84,-3.90)circle(.035) (10.03,-4.68)circle(.035) (10.63,-3.99)circle(.035) (11.10,-4.80)circle(.035) (9.31,-4.23)circle(.035) (9.35,-4.39)circle(.035) (11.15,-4.46)circle(.035) (9.41,-3.63)circle(.035) (9.75,-3.05)circle(.035) (9.54,-3.99)circle(.035) (9.25,-4.66)circle(.035) (9.81,-4.34)circle(.035) (9.85,-4.49)circle(.035) (9.04,-3.98)circle(.035) (11.09,-4.09)circle(.035) (9.61,-4.48)circle(.035) (9.41,-4.67)circle(.035) (9.61,-3.22)circle(.035) (9.94,-4.51)circle(.035) (11.04,-3.59)circle(.035) (10.40,-4.47)circle(.035) (9.46,-4.65)circle(.035) (10.54,-4.27)circle(.035) (9.29,-4.66)circle(.035) (10.01,-4.28)circle(.035) (10.82,-4.11)circle(.035) (9.49,-3.92)circle(.035) (9.87,-4.19)circle(.035) (9.91,-4.02)circle(.035) (9.49,-3.69)circle(.035) (9.53,-3.86)circle(.035) (10.93,-3.25)circle(.035) (10.16,-4.62)circle(.035) (10.50,-4.29)circle(.035) (9.64,-3.29)circle(.035) (9.50,-3.30)circle(.035) (10.77,-4.17)circle(.035) (9.61,-3.17)circle(.035) (9.73,-3.57)circle(.035) (9.12,-4.56)circle(.035);
+\draw[gray,line width=.4pt](11.60,-4.90)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(11.60,-2.95){15};
+\fill[encre](13.59,-4.27)circle(.035) (13.43,-3.22)circle(.035) (12.70,-3.99)circle(.035) (14.02,-3.59)circle(.035) (12.60,-3.17)circle(.035) (11.97,-4.20)circle(.035) (12.91,-3.69)circle(.035) (12.27,-3.98)circle(.035) (12.80,-4.62)circle(.035) (12.47,-3.63)circle(.035) (11.70,-3.05)circle(.035) (13.26,-4.39)circle(.035) (12.74,-4.11)circle(.035) (12.93,-3.91)circle(.035) (13.53,-4.02)circle(.035) (14.00,-4.49)circle(.035) (12.21,-4.28)circle(.035) (12.25,-4.17)circle(.035) (14.05,-3.99)circle(.035) (12.31,-4.29)circle(.035) (12.65,-3.92)circle(.035) (12.44,-3.90)circle(.035) (12.15,-3.17)circle(.035) (12.71,-3.86)circle(.035) (12.75,-4.39)circle(.035) (11.94,-4.08)circle(.035) (13.99,-4.19)circle(.035) (12.51,-4.39)circle(.035) (12.31,-4.65)circle(.035) (12.51,-4.51)circle(.035) (12.84,-4.23)circle(.035) (13.94,-4.05)circle(.035) (13.30,-4.33)circle(.035) (12.36,-3.57)circle(.035) (13.44,-3.25)circle(.035) (12.19,-4.47)circle(.035) (12.91,-3.83)circle(.035) (13.72,-4.09)circle(.035) (12.39,-4.23)circle(.035) (12.77,-3.30)circle(.035) (12.81,-4.68)circle(.035) (12.39,-4.80)circle(.035) (12.43,-4.56)circle(.035) (13.83,-4.34)circle(.035) (13.06,-3.86)circle(.035) (13.40,-4.46)circle(.035) (12.54,-4.66)circle(.035) (12.40,-3.29)circle(.035) (13.67,-4.67)circle(.035) (12.51,-4.66)circle(.035) (12.63,-4.17)circle(.035) (12.02,-4.48)circle(.035);
+\draw[gray,line width=.4pt](0.00,-7.35)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(0.00,-5.40){16};
+\fill[encre](1.99,-7.25)circle(.035) (1.83,-7.11)circle(.035) (1.10,-5.75)circle(.035) (2.42,-6.14)circle(.035) (1.00,-7.01)circle(.035) (0.37,-6.44)circle(.035) (1.31,-6.02)circle(.035) (0.67,-6.79)circle(.035) (1.20,-6.28)circle(.035) (0.87,-6.65)circle(.035) (0.10,-7.13)circle(.035) (1.66,-6.56)circle(.035) (1.14,-6.43)circle(.035) (1.33,-6.68)circle(.035) (1.93,-6.44)circle(.035) (2.40,-6.94)circle(.035) (0.61,-6.73)circle(.035) (0.65,-5.67)circle(.035) (2.45,-6.84)circle(.035) (0.71,-5.62)circle(.035) (1.05,-6.84)circle(.035) (0.84,-6.04)circle(.035) (0.55,-7.10)circle(.035) (1.11,-6.64)circle(.035) (1.15,-6.54)circle(.035) (0.34,-6.84)circle(.035) (2.39,-6.36)circle(.035) (0.91,-6.31)circle(.035) (0.71,-6.93)circle(.035) (0.91,-6.50)circle(.035) (1.24,-6.72)circle(.035) (2.34,-6.96)circle(.035) (1.70,-5.62)circle(.035) (0.76,-6.92)circle(.035) (1.84,-5.70)circle(.035) (0.59,-6.62)circle(.035) (1.31,-7.11)circle(.035) (2.12,-7.12)circle(.035) (0.79,-6.47)circle(.035) (1.17,-6.78)circle(.035) (1.21,-7.07)circle(.035) (0.79,-6.53)circle(.035) (0.83,-6.08)circle(.035) (2.23,-6.74)circle(.035) (1.46,-5.74)circle(.035) (1.80,-6.35)circle(.035) (0.94,-5.50)circle(.035) (0.80,-6.31)circle(.035) (2.07,-6.37)circle(.035) (0.91,-6.91)circle(.035) (1.03,-6.62)circle(.035) (0.42,-6.68)circle(.035);
+\draw[gray,line width=.4pt](2.90,-7.35)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(2.90,-5.40){17};
+\fill[encre](4.89,-6.43)circle(.035) (4.73,-6.84)circle(.035) (4.00,-6.72)circle(.035) (5.32,-6.14)circle(.035) (3.90,-6.92)circle(.035) (3.27,-7.10)circle(.035) (4.21,-6.68)circle(.035) (3.57,-6.31)circle(.035) (4.10,-7.11)circle(.035) (3.77,-6.47)circle(.035) (3.00,-6.65)circle(.035) (4.56,-6.53)circle(.035) (4.04,-7.13)circle(.035) (4.23,-6.08)circle(.035) (4.83,-6.44)circle(.035) (5.30,-6.37)circle(.035) (3.51,-6.94)circle(.035) (3.55,-6.62)circle(.035) (5.35,-5.50)circle(.035) (3.61,-6.84)circle(.035) (3.95,-7.11)circle(.035) (3.74,-6.73)circle(.035) (3.45,-6.62)circle(.035) (4.01,-6.35)circle(.035) (4.05,-6.79)circle(.035) (3.24,-6.31)circle(.035) (5.29,-6.64)circle(.035) (3.81,-6.96)circle(.035) (3.61,-5.62)circle(.035) (3.81,-6.54)circle(.035) (4.14,-6.74)circle(.035) (5.24,-6.28)circle(.035) (4.60,-5.74)circle(.035) (3.66,-7.25)circle(.035) (4.74,-6.93)circle(.035) (3.49,-6.04)circle(.035) (4.21,-6.02)circle(.035) (5.02,-6.56)circle(.035) (3.69,-7.07)circle(.035) (4.07,-5.67)circle(.035) (4.11,-6.91)circle(.035) (3.69,-5.62)circle(.035) (3.73,-6.36)circle(.035) (5.13,-6.78)circle(.035) (4.36,-7.12)circle(.035) (4.70,-6.84)circle(.035) (3.84,-6.50)circle(.035) (3.70,-6.68)circle(.035) (4.97,-5.70)circle(.035) (3.81,-5.75)circle(.035) (3.93,-7.01)circle(.035) (3.32,-6.44)circle(.035);
+\draw[gray,line width=.4pt](5.80,-7.35)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(5.80,-5.40){18};
+\fill[encre](7.79,-5.67)circle(.035) (7.63,-5.62)circle(.035) (6.90,-6.53)circle(.035) (8.22,-6.74)circle(.035) (6.80,-6.64)circle(.035) (6.17,-7.11)circle(.035) (7.11,-6.36)circle(.035) (6.47,-6.28)circle(.035) (7.00,-7.11)circle(.035) (6.67,-6.43)circle(.035) (5.90,-6.54)circle(.035) (7.46,-6.56)circle(.035) (6.94,-6.04)circle(.035) (7.13,-6.08)circle(.035) (7.73,-7.13)circle(.035) (8.20,-6.72)circle(.035) (6.41,-5.62)circle(.035) (6.45,-6.50)circle(.035) (8.25,-6.31)circle(.035) (6.51,-6.94)circle(.035) (6.85,-6.84)circle(.035) (6.64,-5.74)circle(.035) (6.35,-7.10)circle(.035) (6.91,-6.31)circle(.035) (6.95,-6.73)circle(.035) (6.14,-5.75)circle(.035) (8.19,-6.68)circle(.035) (6.71,-6.02)circle(.035) (6.51,-7.25)circle(.035) (6.71,-6.84)circle(.035) (7.04,-6.91)circle(.035) (8.14,-6.37)circle(.035) (7.50,-6.79)circle(.035) (6.56,-6.65)circle(.035) (7.64,-6.84)circle(.035) (6.39,-6.93)circle(.035) (7.11,-6.62)circle(.035) (7.92,-6.68)circle(.035) (6.59,-6.14)circle(.035) (6.97,-7.07)circle(.035) (7.01,-6.62)circle(.035) (6.59,-6.35)circle(.035) (6.63,-6.92)circle(.035) (8.03,-7.12)circle(.035) (7.26,-6.47)circle(.035) (7.60,-5.50)circle(.035) (6.74,-6.44)circle(.035) (6.60,-6.96)circle(.035) (7.87,-6.44)circle(.035) (6.71,-5.70)circle(.035) (6.83,-6.78)circle(.035) (6.22,-7.01)circle(.035);
+\draw[gray,line width=.4pt](8.70,-7.35)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(8.70,-5.40){19};
+\fill[encre](10.69,-6.93)circle(.035) (10.53,-6.64)circle(.035) (9.80,-7.13)circle(.035) (11.12,-6.53)circle(.035) (9.70,-6.43)circle(.035) (9.07,-6.50)circle(.035) (10.01,-6.84)circle(.035) (9.37,-7.12)circle(.035) (9.90,-5.70)circle(.035) (9.57,-6.31)circle(.035) (8.80,-7.01)circle(.035) (10.36,-6.68)circle(.035) (9.84,-6.74)circle(.035) (10.03,-6.56)circle(.035) (10.63,-6.78)circle(.035) (11.10,-6.73)circle(.035) (9.31,-6.62)circle(.035) (9.35,-5.67)circle(.035) (11.15,-6.02)circle(.035) (9.41,-6.68)circle(.035) (9.75,-6.31)circle(.035) (9.54,-7.25)circle(.035) (9.25,-7.11)circle(.035) (9.81,-6.94)circle(.035) (9.85,-5.74)circle(.035) (9.04,-6.04)circle(.035) (11.09,-6.92)circle(.035) (9.61,-6.28)circle(.035) (9.41,-5.50)circle(.035) (9.61,-7.11)circle(.035) (9.94,-6.36)circle(.035) (11.04,-5.62)circle(.035) (10.40,-6.84)circle(.035) (9.46,-6.65)circle(.035) (10.54,-6.08)circle(.035) (9.29,-6.62)circle(.035) (10.01,-6.14)circle(.035) (10.82,-6.91)circle(.035) (9.49,-6.96)circle(.035) (9.87,-6.54)circle(.035) (9.91,-6.79)circle(.035) (9.49,-5.75)circle(.035) (9.53,-6.72)circle(.035) (10.93,-5.62)circle(.035) (10.16,-6.37)circle(.035) (10.50,-7.07)circle(.035) (9.64,-6.35)circle(.035) (9.50,-6.84)circle(.035) (10.77,-6.44)circle(.035) (9.61,-6.44)circle(.035) (9.73,-7.10)circle(.035) (9.12,-6.47)circle(.035);
+\draw[gray,line width=.4pt](11.60,-7.35)rectangle++(2.55,1.95);
+\node[font=\sffamily\bfseries\scriptsize,anchor=south west,inner sep=1pt]at(11.60,-5.40){20};
+\fill[encre](13.59,-5.70)circle(.035) (13.43,-7.10)circle(.035) (12.70,-6.44)circle(.035) (14.02,-6.72)circle(.035) (12.60,-6.65)circle(.035) (11.97,-6.78)circle(.035) (12.91,-6.74)circle(.035) (12.27,-7.01)circle(.035) (12.80,-6.73)circle(.035) (12.47,-6.04)circle(.035) (11.70,-6.92)circle(.035) (13.26,-6.50)circle(.035) (12.74,-6.84)circle(.035) (12.93,-6.53)circle(.035) (13.53,-5.74)circle(.035) (14.00,-6.68)circle(.035) (12.21,-6.37)circle(.035) (12.25,-6.62)circle(.035) (14.05,-6.44)circle(.035) (12.31,-6.31)circle(.035) (12.65,-6.28)circle(.035) (12.44,-6.47)circle(.035) (12.15,-6.93)circle(.035) (12.71,-6.56)circle(.035) (12.75,-7.11)circle(.035) (11.94,-6.96)circle(.035) (13.99,-5.62)circle(.035) (12.51,-6.31)circle(.035) (12.31,-6.84)circle(.035) (12.51,-6.54)circle(.035) (12.84,-6.08)circle(.035) (13.94,-5.67)circle(.035) (13.30,-5.75)circle(.035) (12.36,-7.13)circle(.035) (13.44,-6.62)circle(.035) (12.19,-6.43)circle(.035) (12.91,-6.91)circle(.035) (13.72,-5.50)circle(.035) (12.39,-6.94)circle(.035) (12.77,-6.02)circle(.035) (12.81,-6.14)circle(.035) (12.39,-7.11)circle(.035) (12.43,-6.84)circle(.035) (13.83,-6.79)circle(.035) (13.06,-6.35)circle(.035) (13.40,-7.25)circle(.035) (12.54,-6.64)circle(.035) (12.40,-6.36)circle(.035) (13.67,-5.62)circle(.035) (12.51,-6.68)circle(.035) (12.63,-7.12)circle(.035) (12.02,-7.07)circle(.035);
+\end{tikzpicture}
+```
+
+À vous de jouer. Un seul de ces vingt dessins est vrai. Les autres sont des mélanges. Choisissez avant de tourner la page.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-planche}
+## Le regard est un test
+
+On suppose qu'il n'y a **aucun lien** : tous les mélanges de $y$ sont aussi probables que l'ordre observé. On cache le vrai dessin, à une place tirée au hasard, parmi $m-1$ mélanges tirés au hasard. Alors une personne qui ne connaît pas les données trouve le vrai dessin avec une probabilité de $\frac1m$, **quelle que soit sa façon de choisir**.
+:::
+
+::: {.proof}
+S'il n'y a pas de lien, le vrai dessin est lui-même un mélange au hasard. Les $m$ dessins ont été tirés de la même façon. Quand on voit la planche, rien n'indique la place du vrai : chacune des $m$ places a la même probabilité, $\frac1m$. La personne en choisit une. Quel que soit son choix, elle a raison une fois sur $m$.
+:::
+
+Avec $m=20$, trouver le vrai dessin, c'est rejeter « aucun lien » au niveau de **5 %**. C'est un vrai test. Il n'a demandé ni formule, ni loi normale. Et il marche pour n'importe quelle forme : une courbe, des groupes, un trou.
+
+**Et avec plusieurs personnes ?** Il faut être prudent. Elles regardent toutes les **mêmes** données. Si, par hasard, les vraies données sont étranges, elles le verront toutes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-jury}
+## Un jury de $K$ personnes
+
+S'il n'y a aucun lien, la probabilité que $k$ personnes sur $K$, ou plus, trouvent le vrai dessin est au plus
+$$\frac K{k\,m}.$$
+:::
+
+::: {.proof}
+Soit $N$ le nombre de personnes qui trouvent. Chacune trouve avec la probabilité $\frac1m$, donc $E[N]=\frac Km$, même si leurs réponses sont liées. Et $E[N]\ge k\,P(N\ge k)$ : c'est l'inégalité de Markov.
+:::
+
+*À la main.* Trois personnes sur cinq trouvent. Si leurs réponses étaient indépendantes, le hasard donnerait cela une fois sur 860. Sans cette hypothèse, on peut seulement dire : au plus $\frac5{60}=8$ %. La vérité est entre les deux.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+Les outils sont dans `graphe.R`.
+
+```r
+# Lire un graphique (volume Exploration des donnees)
+# hauteur / largeur du cadre pour que la pente ordinaire soit a 45 degres
+format45 <- function(x, y) {
+  p <- abs(diff(y) / diff(x))
+  diff(range(y)) / diff(range(x)) / median(p[p > 0]) }
+# angle, en degres, entre deux pentes a et b, dans un dessin etire de k vers le haut
+angle <- function(a, b, k) (atan(k * b) - atan(k * a)) * 180 / pi
+# planche de m dessins : le vrai est cache parmi m - 1 melanges
+planche <- function(y, m = 20) {
+  place <- sample(m, 1)
+  l <- lapply(1:m, function(j) if (j == place) y else sample(y))
+  list(place = place, y = l) }
+# chance que k personnes sur K, ou plus, trouvent le vrai dessin par hasard
+chance <- function(k, K, m = 20) 1 - pbinom(k - 1, K, 1 / m)
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+source("graphe.R"); k <- c(.1, .25, .5, 1, 4)
+print(rbind(etirement = k, angle = round(angle(1, 4, k), 1)))
+x <- 0:4; y <- c(0, 10, 0, 10, 0)
+cat("zigzag : hauteur / largeur", format45(x, y), "\n")
+cat("trois sur cinq : au plus", round(chance(3, 5), 4), "si tout est independant,",
+    round(5 / (3 * 20), 3), "dans tous les cas\n")
+#>           [,1]  [,2] [,3] [,4] [,5]
+#> etirement  0.1  0.25  0.5    1  4.0
+#> angle     16.1 31.00 36.9   31 10.5
+#> zigzag : hauteur / largeur 0.25
+#> trois sur cinq : au plus 0.0012 si tout est independant, 0.083 dans tous les cas
+```
+
+Tous les calculs à la main sont retrouvés.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+**La réponse du jeu.** Les vingt dessins montrent les pays d'Afrique en 2007 : le revenu, en logarithme, et l'espérance de vie.
+
+```r
+source("graphe.R"); d <- read.csv("donnees/pays_2007.csv")
+a <- d[d$continent == "Africa", ]; x <- log2(a$revenu); set.seed(1858)
+p <- planche(a$vie); r <- sapply(p$y, function(y) cor(x, y))
+cat(nrow(a), "pays ; correlations des vingt dessins\n")
+print(matrix(round(r, 2), 4, byrow = TRUE)); o <- order(-abs(r))
+cat("le vrai dessin est le numero", p$place, "; les deux plus nets :", o[1:2], "\n")
+#> 52 pays ; correlations des vingt dessins
+#>       [,1]  [,2]  [,3]  [,4]  [,5]
+#> [1,] -0.16  0.02 -0.04 -0.25  0.00
+#> [2,] -0.23 -0.14 -0.11  0.01  0.11
+#> [3,]  0.10  0.09 -0.16  0.03 -0.04
+#> [4,] -0.03  0.19  0.04  0.09  0.45
+#> le vrai dessin est le numero 20 ; les deux plus nets : 20 4
+```
+
+**C'était le numéro 20.** Aviez-vous trouvé ? Sa corrélation est de $0{,}45$. Dans les dix-neuf mélanges, la plus forte n'est que de $0{,}25$. Le hasard ne fait pas cela facilement.
+
+Le lien est réel, mais il est **modeste**. Beaucoup de lecteurs hésiteront, et ils auront raison d'hésiter. Dans le monde entier, le lien était bien plus net (chapitre 4). En Afrique seule, connaître le revenu d'un pays ne suffit pas pour deviner sa santé.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+**L'œil est-il un bon détective ?** On imagine un œil parfait, qui choisit toujours le lien le plus net. On compte combien de fois il trouve.
+
+```python
+import numpy as np
+rng = np.random.default_rng(1858); essais = 4000
+def trouve(r, n, m=20):      # un oeil parfait : il choisit le lien le plus net
+    x = rng.normal(size=n); y = r * x + np.sqrt(1 - r * r) * rng.normal(size=n)
+    c = [abs(np.corrcoef(x, y)[0, 1])]
+    c += [abs(np.corrcoef(x, rng.permutation(y))[0, 1]) for _ in range(m - 1)]
+    return np.argmax(c) == 0
+print("vrai lien    20 points   50 points   150 points")
+for r in (0, .2, .4, .6):
+    t = [np.mean([trouve(r, n) for _ in range(essais)]) for n in (20, 50, 150)]
+    print(f"{r:7.1f} {100 * t[0]:12.0f} % {100 * t[1]:9.0f} % {100 * t[2]:10.0f} %")
+#> vrai lien    20 points   50 points   150 points
+#>     0.0            5 %         5 %          5 %
+#>     0.2           12 %        26 %         61 %
+#>     0.4           37 %        76 %        100 %
+#>     0.6           75 %        99 %        100 %
+```
+
+**La première ligne** confirme le théorème : sans lien, on trouve 5 fois sur 100, quel que soit le nombre de points. **Les autres** disent la puissance du test. Avec un lien de $0{,}4$, il faut environ 50 points pour trouver trois fois sur quatre. Avec un lien de $0{,}2$, même 150 points ne suffisent pas toujours.
+
+Un œil humain n'est pas parfait. Pour un lien en ligne droite, il fera moins bien. Mais il sait voir des formes auxquelles aucune formule n'avait pensé.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+**Le Soleil.**
+
+```r
+source("graphe.R"); s <- window(sunspot.year, 1850); x <- as.numeric(time(s))
+y <- as.numeric(s); f <- format45(x, y)
+cat("hauteur / largeur :", round(f, 3), "soit un cadre de 130 mm sur",
+    round(130 * f), "\n"); d <- diff(y)
+cat("annees de hausse :", sum(d > 0), " annees de baisse :", sum(d < 0),
+    "\nhausse moyenne :", round(mean(d[d > 0]), 1), " baisse moyenne :",
+    round(mean(d[d < 0]), 1), "taches par an\n")
+#> hauteur / largeur : 0.091 soit un cadre de 130 mm sur 12
+#> annees de hausse : 53  annees de baisse : 85
+#> hausse moyenne : 25.9  baisse moyenne : -15.8 taches par an
+```
+
+La règle donne un cadre très plat : 130 mm sur 12. Et les nombres confirment ce que montre le dessin du bas. Le nombre de taches monte pendant 53 années et descend pendant 85. Il gagne 26 taches par an quand il monte, et n'en perd que 16 quand il descend.
+
+## Les couleurs, et l'art de refaire {#sec-couleurs}
+
+Une couleur doit répondre à une question. Il y a trois cas.
+
+| Les données | Les couleurs | Exemple |
+|:--|:--|:--|
+| des noms, sans ordre | des couleurs bien différentes, six au plus | des secteurs d'activité |
+| de peu à beaucoup | une seule couleur, de clair à foncé | un taux de chômage |
+| autour d'un milieu | deux couleurs, et du blanc au centre | une hausse ou une baisse |
+
+: {tbl-colwidths="[28,42,30]"}
+
+L'arc-en-ciel est un mauvais choix pour des quantités : personne ne sait si le vert vient avant le jaune. Et en Europe, environ un homme sur douze distingue mal le rouge du vert. On ajoute donc toujours une seconde marque : une forme, un trait différent, ou un mot écrit près de la courbe.
+
+**Refaire un mauvais graphique.** Cinq questions suffisent presque toujours.
+
+1. Quelle **phrase** le lecteur doit-il retenir ? On l'écrit : c'est le titre.
+2. Quelle **comparaison** porte cette phrase ? On la met sur un même axe.
+3. Quel est le **facteur de mensonge** ?
+4. Que peut-on **enlever** ? Le relief, les ombres, le fond, les grilles lourdes, la légende si l'on peut écrire le nom près de la courbe.
+5. Que doit-on **ajouter** ? L'unité, la date, la source, le nombre de cas.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.attention titre="avant de croire un graphique"}
+**1.** Lisez les axes avant la forme. **2.** Des barres partent de zéro. **3.** Deux axes ne prouvent rien. **4.** Une surface doit suivre la valeur, pas le carré de la valeur. **5.** Un cadre plat cache les hauteurs, un cadre haut dramatise les pentes. **6.** La planche ne vaut que si la personne n'a **pas vu** les données. **7.** Un motif réel n'est pas encore une cause.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.application titre="lire et faire lire"}
+**En intelligence artificielle.** Pendant l'apprentissage, on regarde la courbe de l'erreur. Le programme choisit souvent l'axe tout seul. Une baisse de $0{,}301$ à $0{,}300$ remplit alors tout l'écran. Même prudence avec un graphique fait par un assistant : il est propre, mais il faut vérifier l'axe, et surtout les nombres.
+
+**En économétrie.** Après une régression, on dessine les résidus. Voit-on une courbe, ou l'imagine-t-on ? On les cache dans une planche, parmi des résidus simulés avec le modèle. Si vos collègues trouvent le vrai dessin, le modèle a oublié quelque chose.
+
+**En Algérie.** Une carte colorée des wilayas trompe l'œil. Sur les cartes à 48 wilayas, Tamanrasset occupe près d'un quart du pays. En 2008, elle avait 176 637 habitants : une personne sur 190 [@ons2008]. Alger, 17 fois plus peuplée, est un point invisible. Des barres rangées, ou un disque par wilaya, disent mieux où vivent les gens.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| comparer des quantités | barres, depuis zéro | jamais d'axe coupé |
+| mesurer une exagération | $M=\frac{\text{effet dessiné}}{\text{effet réel}}$ | $\frac{y_1}{y_1-a}$ pour des barres |
+| montrer deux séries | deux cadres, ou un indice 100 | pas de double axe |
+| comparer des pentes | cadre à 45 degrés | un autre cadre pour les hauteurs |
+| tester un motif | planche de 20 dessins | une personne qui n'a rien vu |
+| réunir plusieurs avis | borne $\frac K{km}$ | mêmes données pour tous |
+
+: {tbl-colwidths="[30,36,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="voir, puis vérifier"}
+**1.** L'œil lit bien les positions et les longueurs, mal les surfaces. **2.** Le mensonge d'un dessin se calcule. **3.** Avec deux axes, on peut faire se toucher n'importe quelles courbes. **4.** La forme du cadre change ce que l'on voit ; 45 degrés est un bon départ pour les pentes. **5.** Cacher le vrai dessin parmi dix-neuf mélanges donne un test à 5 %. **6.** Un bon graphique dit une phrase, et cette phrase est vraie.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-coupe5}
+## Les ventes montent
+
+Les ventes passent de 980 à 1 000. Un dessin en barres commence à 950.
+
+1. Combien de fois la seconde barre est-elle plus haute que la première ?
+2. Calculer l'effet réel et l'effet dessiné.
+3. Donner le facteur de mensonge, de deux façons.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les hauteurs visibles sont 30 et 50 : $1{,}67$ fois.
+2. $\frac{20}{980}=2{,}04$ % ; $\frac{20}{30}=66{,}7$ %.
+3. $\frac{66{,}7}{2{,}04}=32{,}7$, et $\frac{980}{30}=32{,}7$.
+
+Une petite hausse est devenue un triomphe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-icone5}
+## Les maisons
+
+Une ville construit trois fois plus de logements. Un journal dessine une maison trois fois plus haute et trois fois plus large.
+
+1. Par combien la surface est-elle multipliée ?
+2. Quel est le facteur de mensonge ?
+3. Avec la loi de Stevens, combien de fois plus grande paraît la maison ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par 9.
+2. $r+1=4$.
+3. $9^{0{,}7}=4{,}7$ fois : moins que 9, mais bien plus que 3.
+
+Il fallait dessiner trois maisons de la même taille.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-axes5}
+## Fabriquer un accord
+
+Une série $u$ vaut 40, 45, 60. Une série $v$ vaut 10, 11,5, 12.
+
+1. Trouver $a$ et $b$ pour que $a+bv$ touche $u$ à la première et à la dernière date.
+2. Où passe $v$ à la deuxième date ?
+3. Que verra le lecteur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $b=\frac{20}2=10$ ; $a=40-100=-60$.
+2. À $10\times11{,}5-60=55$, alors que $u$ vaut 45.
+3. Deux courbes qui partent et arrivent ensemble. Il croira qu'elles sont liées.
+
+Deux points communs sont toujours gratuits.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cadre5}
+## Deux pentes
+
+Deux droites ont les pentes 2 et 8.
+
+1. Quel est le meilleur étirement ?
+2. Quel est alors l'angle entre elles ?
+3. Et sans étirer, avec $k=1$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $k=\frac1{\sqrt{16}}=\frac14$.
+2. $\tan\theta=\frac{0{,}25\times6}{1+\frac{16}{16}}=0{,}75$ : 37 degrés.
+3. $\tan\theta=\frac6{17}=0{,}353$ : 19 degrés.
+
+Le meilleur angle est le même que pour les pentes 1 et 4 : seul leur rapport compte.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-dix5}
+## Une petite planche
+
+On cache un dessin parmi neuf mélanges.
+
+1. Une personne le trouve. À quel niveau rejette-t-on « aucun lien » ?
+2. Combien de dessins faut-il pour un niveau de 1 % ?
+3. Avec vingt dessins, deux personnes sur deux trouvent. Que peut-on garantir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 10 %.
+2. 100. C'est beaucoup pour un œil humain.
+3. $\frac K{km}=\frac2{2\times20}=5$ %. Pas mieux qu'une seule personne, sans autre hypothèse.
+
+Une seconde personne rassure sur la première. Elle n'apporte pas de nouvelles données.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-envol5}
+## La courbe qui s'envole
+
+Un site montre le prix du pain, en courbe, avec un axe de $14{,}8$ à $15{,}2$ dinars. Le titre dit : « Le pain s'envole ».
+
+1. L'axe coupé est-il interdit ici ?
+2. Où est le mensonge ?
+3. Proposer un titre.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : c'est une courbe, on lit des positions.
+2. Dans le **titre**, et dans le choix de la fenêtre. La hausse est au plus de $\frac{0{,}4}{14{,}8}=2{,}7$ %.
+3. « Le pain augmente de moins de 3 % en un an », si la période est d'un an.
+
+Un dessin exact et un titre faux font un graphique faux.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-relief5}
+## Le camembert en relief
+
+Un rapport montre des parts de marché dans un disque en relief, vu de côté. La part de l'entreprise, 25 %, est devant.
+
+1. Pourquoi paraît-elle plus grande ?
+2. Que lit l'œil dans un disque ?
+3. Que proposer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On voit aussi son **épaisseur**, et la perspective agrandit ce qui est devant.
+2. Des angles et des surfaces : deux choses qu'il mesure mal.
+3. Des barres rangées de la plus grande à la plus petite.
+
+Le relief n'ajoute aucune information. Il en retire.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trop5}
+## Une planche trop tard
+
+Une étudiante étudie ses données pendant un mois. Puis elle fait une planche de vingt dessins, la regarde, et trouve le sien. Elle écrit : « $p=0{,}05$ ».
+
+1. Quelle condition du théorème manque ?
+2. Que faire ?
+3. Et si elle a choisi, parmi dix graphiques, le plus joli pour la planche ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle connaît les données : elle a **reconnu** son dessin.
+2. Montrer la planche à quelqu'un d'autre.
+3. Il faut faire le même choix dans les mélanges, ou le dire. Le plus joli de dix dessins est toujours un peu étrange.
+
+C'est le problème des tests multiples, caché dans un dessin.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-cube5] | Factorisation | Le mensonge des volumes |
+| [-@exr-corrige5] | Équation | Corriger l'œil : bonne idée ? |
+| [-@exr-chute5] | Cas particulier | Une baisse coupée |
+| [-@exr-rapport5] | Calcul exact | L'angle ne dépend que d'un rapport |
+| [-@exr-jury5] | Contre-exemple | Quand la borne est atteinte |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cube5}
+## Des cubes
+
+On représente une valeur par le côté d'un cube. La valeur est multipliée par $r$, et le lecteur regarde le volume.
+
+1. Calculer le facteur de mensonge.
+2. Le calculer pour $r=2$.
+3. Quel côté faut-il dessiner pour que le volume soit juste ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{r^3-1}{r-1}=r^2+r+1$.
+2. Il vaut 7.
+3. Un côté multiplié par $\sqrt[3]r$ : pour $r=2$, $1{,}26$.
+
+Alors le cube double paraît à peine plus grand. Il vaut mieux une barre.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-corrige5}
+## Corriger l'œil
+
+On veut qu'un disque **paraisse** $r$ fois plus grand. On suppose que l'œil suit la loi de Stevens, avec $\beta=0{,}7$.
+
+1. Par combien faut-il multiplier la surface ?
+2. Et le rayon ?
+3. Est-ce une bonne idée ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $s^{0{,}7}=r$, donc $s=r^{1/0{,}7}=r^{1{,}43}$.
+2. $r^{0{,}71}$. Pour $r=4$ : $2{,}69$, au lieu de 2.
+3. Non. Celui qui mesure trouvera un dessin faux, et $\beta$ change selon les personnes. On garde la surface juste, et l'on écrit les nombres.
+
+On ne corrige pas un mauvais choix : on en fait un meilleur.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-chute5}
+## Une baisse
+
+Une valeur passe de 100 à 90. Les barres sont coupées à $a=80$.
+
+1. Quel est l'effet dessiné ?
+2. Le facteur est-il le même que pour une hausse de 100 à 110 ?
+3. Où couper pour que la seconde barre disparaisse ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On voit 20, puis 10 : une baisse de 50 %, au lieu de 10 %.
+2. Oui : $\frac{100}{20}=5$. Il ne dépend que de la première valeur et de la coupe.
+3. À 90. La baisse semble totale.
+
+L'axe coupé exagère les baisses comme les hausses.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rapport5}
+## Le plus grand angle
+
+Dans [le théorème @thm-angle], on pose $\rho=\frac qp$.
+
+1. Montrer que l'angle maximal vérifie $\tan\theta=\frac12\left(\sqrt\rho-\frac1{\sqrt\rho}\right)$.
+2. Le calculer pour $\rho=4$, puis pour $\rho=1{,}1$.
+3. Que dire de deux pentes qui diffèrent de 10 % ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Avec $k=\frac1{\sqrt{pq}}$, le dénominateur vaut $2\sqrt{pq}$, et $\frac{q-p}{2\sqrt{pq}}=\frac12\left(\sqrt{\frac qp}-\sqrt{\frac pq}\right)$.
+2. $0{,}75$, soit 37 degrés ; $0{,}0477$, soit $2{,}7$ degrés.
+3. Même dans le meilleur cadre, l'œil ne les séparera presque pas.
+
+Quand la différence est petite, on dessine directement les pentes, une par une.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jury5}
+## Le pire jury
+
+Cinq personnes regardent la même planche de vingt dessins, avec le même œil : elles choisissent toujours toutes le même dessin.
+
+1. S'il n'y a aucun lien, quelle est la probabilité que les cinq trouvent ?
+2. Comparer à la borne de [la proposition @prp-jury].
+3. Et si elles choisissaient de façon indépendante ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1{20}$.
+2. $\frac5{5\times20}=\frac1{20}$ : la borne est atteinte.
+3. $\left(\frac1{20}\right)^5$ : une chance sur $3{,}2$ millions.
+
+Un jury où tout le monde pense pareil vaut une seule personne.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. L'œil compare mieux des longueurs que des surfaces.
+2. Une courbe doit toujours partir de zéro.
+3. Pour des barres coupées, le facteur de mensonge dépend de la seconde valeur.
+4. Si l'on double la hauteur et la largeur d'une image, sa surface double.
+5. Avec deux axes, on peut faire se toucher deux courbes à deux dates.
+6. Un cadre à 45 degrés est le meilleur pour lire des hauteurs.
+7. Avec vingt dessins, le hasard fait trouver le vrai une fois sur vingt.
+8. Celui qui a préparé les données peut servir de témoin pour la planche.
+
+**Corrigé.** 1. Vrai. 2. Faux : on lit des positions. 3. Faux : [proposition @prp-mensonge]. 4. Faux : elle est multipliée par 4. 5. Vrai : [proposition @prp-deuxaxes]. 6. Faux : pour comparer des pentes. 7. Vrai : [théorème @thm-planche]. 8. Faux : il a déjà vu le dessin.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Deux barres valent 50 et 55. L'axe commence à 45. Calculer le facteur de mensonge de deux façons. (6 points)
+2. Énoncer et démontrer le théorème de la planche. (7 points)
+3. Un article montre la consommation de glaces et les noyades, avec deux axes. « Les courbes sont identiques, donc les glaces sont dangereuses. » Donner deux critiques. (7 points)
+
+**Corrigé.** 1. L'effet dessiné est $\frac{10-5}5=100$ %, l'effet réel est 10 % : 10. Et $\frac{50}{50-45}=10$. 2. [Théorème @thm-planche]. 3. Le choix du second axe fabrique l'accord. Et même réel, le lien a une autre cause : la chaleur.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Définir le facteur de mensonge. Le calculer pour des barres coupées et pour une image agrandie dans les deux sens, avec les démonstrations.
+
+**Exercice 2 (7 points).** Deux droites ont les pentes 1 et 9.
+
+1. Trouver le meilleur étirement, et l'angle obtenu. (4 points)
+2. Quel est l'angle sans étirer ? Conclure. (3 points)
+
+**Exercice 3 (6 points).** Une administration publie le chômage de quatre wilayas : 12 %, 13 %, 11 %, 14 %, dans un disque en relief à quatre couleurs. Dire tout ce qui ne va pas, et décrire un meilleur dessin.
+
+**Corrigé.**
+
+*Exercice 1.* [Définition @def-mensonge] et [proposition @prp-mensonge].
+
+*Exercice 2.* 1. $k=\frac13$ ; $\tan\theta=\frac{\frac13\times8}{1+\frac99}=\frac43$ : 53 degrés. 2. $\tan\theta=\frac8{10}$ : 39 degrés. On perd 14 degrés.
+
+*Exercice 3.* Des taux ne se partagent pas : leur somme, 50 %, n'a aucun sens, donc un disque est **interdit**. Le relief déforme. Les couleurs ne disent rien. Mieux : quatre barres ou quatre points, rangés de 11 % à 14 %, un axe depuis zéro pour les barres, la date et la source, et la marge d'erreur de l'enquête.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : refaire la rose de Florence Nightingale {.unnumbered}
+
+Voici les morts de l'armée britannique en Orient, pendant la guerre de Crimée, d'avril 1854 à mars 1856 [@crimee]. Pour chaque mois, on connaît l'effectif, les morts de maladie, de blessures et d'autres causes.
+
+1. Pourquoi ne pas comparer directement les nombres de morts ?
+2. En janvier 1855, l'armée compte 32 393 hommes, et 2 761 meurent de maladie. Calculer le taux annuel pour 1 000 hommes. Que veut dire ce nombre ?
+3. Quelle part des morts vient des maladies, chaque année ?
+4. Dans une rose, chaque mois est une part de disque. Comparer janvier et juin 1855 : que doit valoir le rapport des rayons ? Que se passe-t-il si le **rayon** suit le taux ?
+5. Comparer la rose et la courbe (@fig-rose). Que voit-on mieux sur chacune ?
+6. Une commission sanitaire arrive en mars 1855. La courbe prouve-t-elle que c'est elle qui a sauvé les soldats ?
+7. Écrire un titre qui soit une phrase.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {#fig-rose}
+```{=latex}
+\begin{tikzpicture}[baseline]
+\begin{scope}
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(90:0.096)arc[start angle=90,end angle=60,radius=0.096]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(90:0.000)arc[start angle=90,end angle=60,radius=0.000]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(60:0.202)arc[start angle=60,end angle=30,radius=0.202]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(60:0.000)arc[start angle=60,end angle=30,radius=0.000]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(30:0.175)arc[start angle=30,end angle=0,radius=0.175]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(30:0.000)arc[start angle=30,end angle=0,radius=0.000]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(0:0.996)arc[start angle=0,end angle=-30,radius=0.996]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(0:0.000)arc[start angle=0,end angle=-30,radius=0.000]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(-30:1.473)arc[start angle=-30,end angle=-60,radius=1.473]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(-30:0.051)arc[start angle=-30,end angle=-60,radius=0.051]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(-60:1.436)arc[start angle=-60,end angle=-90,radius=1.436]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(-60:0.460)arc[start angle=-60,end angle=-90,radius=0.460]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(-90:1.141)arc[start angle=-90,end angle=-120,radius=1.141]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(-90:0.584)arc[start angle=-90,end angle=-120,radius=0.584]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(-120:1.500)arc[start angle=-120,end angle=-150,radius=1.500]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(-120:0.875)arc[start angle=-120,end angle=-150,radius=0.875]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(-150:2.043)arc[start angle=-150,end angle=-180,radius=2.043]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(-150:0.525)arc[start angle=-150,end angle=-180,radius=0.525]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(-180:2.600)arc[start angle=-180,end angle=-210,radius=2.600]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(-180:0.451)arc[start angle=-180,end angle=-210,radius=0.451]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(-210:2.332)arc[start angle=-210,end angle=-240,radius=2.332]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(-210:0.328)arc[start angle=-210,end angle=-240,radius=0.328]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=bleu!55](0,0)--(-240:1.782)arc[start angle=-240,end angle=-270,radius=1.782]--cycle;
+\filldraw[draw=white,line width=.3pt,fill=orange2](0,0)--(-240:0.290)arc[start angle=-240,end angle=-270,radius=0.290]--cycle;
+\foreach \a/\l in {75/avr.,45/mai,15/juin,-15/juil.,-45/août,-75/sept.,-105/oct.,-135/nov.}\node[font=\sffamily\tiny,gray] at (\a:1.95){\l};
+\node[font=\sffamily\tiny,gray] at (-165:2.35){déc.};\node[font=\sffamily\tiny,gray] at (165:2.95){janv.};\node[font=\sffamily\tiny,gray] at (135:2.65){fév.};\node[font=\sffamily\tiny,gray] at (105:2.1){mars};
+\end{scope}
+\begin{axis}[sobre,at={(4.6cm,-2.2cm)},anchor=south west,scale only axis,width=70mm,height=46mm,xmin=0,xmax=23.5,ymin=0,ymax=1100,xtick={0,6,12,18,23},xticklabels={avr. 54,oct.,avr. 55,oct.,mars 56},xticklabel style={font=\sffamily\scriptsize},ylabel={taux annuel pour 1 000}]
+\addplot[gray,dashed,line width=.7pt]coordinates{(11,0)(11,1060)};
+\addplot[bleu,line width=1.3pt]coordinates{(0,1.4)(1,6.2)(2,4.7)(3,150.0)(4,328.5)(5,312.2)(6,197.0)(7,340.6)(8,631.5)(9,1022.8)(10,822.8)(11,480.3)(12,177.5)(13,171.8)(14,247.6)(15,107.5)(16,129.9)(17,47.5)(18,32.8)(19,56.4)(20,25.3)(21,11.4)(22,6.6)(23,3.9)};
+\addplot[orange2,line width=1.3pt]coordinates{(0,0.0)(1,0.0)(2,0.0)(3,0.0)(4,0.4)(5,32.1)(6,51.7)(7,115.8)(8,41.7)(9,30.7)(10,16.3)(11,12.8)(12,17.9)(13,16.6)(14,64.5)(15,37.7)(16,44.1)(17,69.4)(18,13.6)(19,10.5)(20,5.0)(21,0.5)(22,0.0)(23,0.0)};
+\node[font=\sffamily\scriptsize,text=bleu,anchor=east] at (axis cs:7.7,700){maladies};
+\node[font=\sffamily\scriptsize,text=orange2,anchor=west] at (axis cs:14.2,205){blessures};
+\node[font=\sffamily\scriptsize,gray,anchor=west,align=left] at (axis cs:11.3,960){mars 1855 :\\la commission};
+\end{axis}\end{tikzpicture}
+```
+
+Les mêmes morts. À gauche, une rose à surfaces justes, d'avril 1854 à mars 1855. À droite, deux courbes, sur deux ans.
+:::
+
+**Corrigé.**
+
+1. L'effectif change chaque mois. Cent morts sur 1 000 hommes et cent morts sur 30 000, ce n'est pas la même chose.
+2. $\frac{12\times1\,000\times2\,761}{32\,393}=1\,023$. À ce rythme, il mourrait en un an **plus d'hommes que l'armée n'en compte**. Il fallait sans cesse en envoyer d'autres.
+3. 84 % la première année, 71 % la seconde. L'ennemi tuait bien moins que l'hôpital et le camp.
+4. Le taux de janvier est $4{,}1$ fois celui de juin. Pour une surface juste, le rayon doit être seulement 2 fois plus grand. Si le rayon suit le taux, la surface est 17 fois plus grande : le facteur de mensonge est $r+1=5{,}1$.
+5. La rose frappe, et l'on s'en souvient. Mais ses surfaces se comparent mal, et l'on ne voit pas l'ordre du temps d'un coup d'œil. La courbe montre la montée, le sommet et la chute, et l'on y **lit** des nombres.
+6. Non. Le taux baissait **déjà** : 1 023 en janvier, 823 en février, 480 en mars. L'hiver finissait. La baisse continue ensuite, et le second hiver est bien moins meurtrier que le premier, ce qui va dans le sens de la commission. Mais il n'y a pas d'armée témoin. Des historiens en discutent encore.
+7. Par exemple : « En Crimée, la maladie a tué bien plus de soldats que l'ennemi. »
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/crimee.csv"); causes <- c("maladie", "blessures", "autres")
+t <- round(12000 * d[causes] / d$armee); rownames(t) <- d$mois; print(t[6:17, ])
+g <- ifelse(d$mois <= "1855-03", "avril 1854 - mars 1855", "avril 1855 - mars 1856")
+s <- rowsum(d[causes], g); print(s); cat("part des maladies :",
+  round(100 * s$maladie / rowSums(s)), "%\n")
+j <- t["1855-01", "maladie"]; u <- t["1855-06", "maladie"]
+cat("janvier contre juin 1855 : taux", round(j / u, 1), "fois ; rayon a aire juste",
+    round(sqrt(j / u), 1), "fois\naire si le rayon suit le taux :",
+    round((j / u)^2), "fois\n")
+#>         maladie blessures autres
+#> 1854-09     312        32     28
+#> 1854-10     197        52     50
+#> 1854-11     341       116     43
+#> 1854-12     632        42     48
+#> 1855-01    1023        31    120
+#> 1855-02     823        16    140
+#> 1855-03     480        13     69
+#> 1855-04     177        18     21
+#> 1855-05     172        17     13
+#> 1855-06     248        65     10
+#> 1855-07     107        38      9
+#> 1855-08     130        44      7
+#>                        maladie blessures autres
+#> avril 1854 - mars 1855   11157       772   1365
+#> avril 1855 - mars 1856    3319       986    383
+#> part des maladies : 84 71 %
+#> janvier contre juin 1855 : taux 4.1 fois ; rayon a aire juste 2 fois
+#> aire si le rayon suit le taux : 17 fois
+```
