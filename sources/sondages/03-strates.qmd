@@ -1,0 +1,946 @@
+# Stratification {#sec-strates}
+
+On veut compter les habitants de l'Algérie en visitant **dix wilayas** sur 48. Au chapitre 2, on les a tirées au hasard. La marge était de 12 millions, sur 34. Autant ne rien faire.
+
+Le coupable était Alger : 3 millions d'habitants, quatre fois la moyenne. Tantôt elle est tirée, et l'on trouve trop. Tantôt elle ne l'est pas, et l'on trouve trop peu. Alors, ne la laissons pas au hasard. Allons-y **à coup sûr**. Puis rangeons les autres en trois groupes, et tirons dans chacun.
+
+::: {#fig-marges}
+```{=latex}
+\begin{tikzpicture}[x=.235cm,y=1cm,font=\sffamily\small]
+\draw[encre,line width=.6pt](0,-.6)--(50,-.6);\foreach \x in {0,10,20,30,40,50}{\draw(\x,-.6)--(\x,-.72);\node[below]at(\x,-.72){\x};}\node[below]at(25,-1.2){population estimée, en millions};
+\draw[gray,dashed](34.08,-.6)--(34.08,3);\node[gray,above]at(34.08,3){vérité : 34,1};
+\foreach \y/\m/\c/\t in {2.4/12.39/orange2/{au hasard},1.3/9.10/bleu!60/{Alger, puis neuf},.2/3.70/bleu/{Alger et trois groupes}}{\draw[\c,line width=5pt](34.08-\m,\y)--(34.08+\m,\y);\node[anchor=east]at(20.5,\y){\t};\node[anchor=west]at(47,\y){$\pm$\pgfmathprintnumber[/pgf/number format/.cd,fixed,precision=1,use comma,fixed zerofill]{\m}};}
+\end{tikzpicture}
+```
+
+Toujours dix wilayas. Trois façons de les tirer. La barre est la marge à 95 %.
+:::
+
+La marge passe de $12{,}4$ à $3{,}7$ millions. Le nombre de visites n'a pas changé. Le voyage n'est pas plus cher. On a seulement utilisé ce que l'on **savait déjà** : Alger est grande, Illizi est petite.
+
+Ce chapitre explique ce gain, et ses limites. Car les mêmes groupes, si utiles pour une question, peuvent ne servir à rien pour une autre.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Découper}\\un tirage par groupe};
+\node[b](s) at (0,0){\textbf{Le gain}\\ce qui sépare les groupes};
+\node[b](r) at (5,0){\textbf{La répartition}\\plus où c'est varié};
+\node[b](m) at (5,-2.2){\textbf{Les poids}\\une voix n'en vaut pas une};
+\node[b](p) at (0,-2.2){\textbf{Une autre question}\\le plan peut perdre};
+\node[b](t) at (-5,-2.2){\textbf{Les quotas}\\des strates sans hasard};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Des groupes, un gain, et son prix.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {.reperes titre="mettre ce que l'on sait dans le tirage"}
+**1923.** Alexandre Tchouprov trouve combien tirer dans chaque groupe [@tschuprow1923].
+
+**1929.** Gini et Galvani choisissent 29 districts italiens sur 214. Leurs moyennes ressemblent au pays pour sept caractères. Pour les autres, l'accord est souvent mauvais [@neyman1934].
+
+**1934.** Jerzy Neyman explique pourquoi : on ne choisit pas, on **tire**, dans des groupes. Il retrouve la formule de Tchouprov [@neyman1934].
+
+**1959.** Dalenius et Hodges disent où couper pour former les groupes [@dalenius1959].
+
+**1965.** Leslie Kish mesure ce que coûtent des poids inégaux [@kish1965].
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{celui qui l'avait trouvé avant}{AT}{\textbf{Alexandre Tchouprov}\\1874--1926\\[3pt]Mossalsk,\\Saint-Pétersbourg,\\Genève}\tcblower
+```
+
+Son père est un professeur d'économie célèbre. Lui enseigne la statistique à Saint-Pétersbourg. En 1909, il publie un livre. Un jour, il reçoit une carte postale. Elle vient du grand mathématicien Markov. Ils s'écriront pendant des années.
+
+En juin 1917, il part à l'étranger. Il ne reviendra jamais. Il vit à Stockholm, à Oslo, à Dresde, à Prague. En 1923, dans une revue italienne, il démontre combien il faut tirer dans chaque groupe. Sa preuve tient en une inégalité. Il tombe malade à un congrès, à Rome, et meurt à Genève, à 52 ans.
+
+Onze ans après l'article, Neyman publie la même formule, sans citer ce travail [@fienberg1996]. On l'appelle encore « répartition de Neyman ». En 1952, Neyman a reconnu que Tchouprov était le premier [@chuprovvie].
+
+**Dans ce chapitre.** Sa preuve, avec la même inégalité.
+
+```{=latex}
+\end{portrait}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Découper, puis tirer partout {#sec-decouper}
+
+::: {#def-strates}
+## Sondage stratifié
+
+On partage la population en groupes, les **strates**. La strate $h$ a $N_h$ unités, une moyenne $\bar y_h$ et une dispersion $S_h$. Son poids est $W_h=\frac{N_h}N$. Dans **chaque** strate, on fait un sondage aléatoire simple de $n_h$ unités, sans s'occuper des autres. Soit $\hat y_h$ la moyenne trouvée. On estime $\bar y$ par
+$$\hat y_{st}=\sum_hW_h\,\hat y_h.$$
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-strates}
+## La précision d'un sondage stratifié
+
+1. $E[\hat y_{st}]=\bar y$.
+2. $V(\hat y_{st})=\displaystyle\sum_hW_h^2\,(1-f_h)\,\frac{S_h^2}{n_h}$, avec $f_h=\frac{n_h}{N_h}$.
+:::
+
+::: {.proof}
+1. Dans chaque strate, $E[\hat y_h]=\bar y_h$. Et $\sum_hW_h\bar y_h=\frac1N\sum_hN_h\bar y_h=\bar y$.
+2. Les tirages des strates sont indépendants : les variances s'ajoutent. Un coefficient $W_h$ sort au carré. On applique dans chaque strate le théorème du chapitre 2.
+:::
+
+Lisez bien la formule. Il n'y a que des $S_h$ : les dispersions **à l'intérieur** des groupes. Ce qui sépare un groupe d'un autre a disparu. C'est normal : on visite tous les groupes. Les différences entre eux ne sont plus laissées au hasard.
+
+*À la main.* Six fermes. Trois petites, de 1, 2 et 3 hectares. Trois grandes, de 10, 14 et 18 hectares. La moyenne est 8. On en visite quatre.
+
+- **Au hasard.** $S^2=\frac{49+36+25+4+36+100}5=50$. La variance est $\big(1-\frac46\big)\frac{50}4=4{,}17$.
+- **Deux petites et deux grandes.** $S_A^2=1$ et $S_B^2=16$. La variance est $\frac14\times\frac13\times\frac12+\frac14\times\frac13\times\frac{16}2=0{,}71$.
+
+Six fois moins, pour quatre visites dans les deux cas.
+
+Quand une strate est visitée **en entier**, $f_h=1$ : elle n'ajoute aucune erreur. C'est le cas d'Alger.
+
+## D'où vient le gain ? {#sec-gain}
+
+Le partage le plus simple est la **répartition proportionnelle** : on tire la même part dans chaque strate, $n_h=nW_h$. Si une strate fait 20 % du pays, elle fait 20 % de l'échantillon.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+::: {#thm-gain}
+## Le gain de la répartition proportionnelle
+
+Avec $f=\frac nN$, la différence entre la variance du sondage simple et celle du sondage proportionnel vaut
+$$\frac{1-f}n\left[\frac{\sum_hN_h(\bar y_h-\bar y)^2}{N-1}-\sum_h\frac{N-N_h}{N(N-1)}\,S_h^2\right].$$
+Quand les strates sont grandes, il reste environ $\dfrac{1-f}n\displaystyle\sum_hW_h(\bar y_h-\bar y)^2$.
+:::
+
+::: {.proof}
+La variance proportionnelle est $\frac{1-f}n\sum_hW_hS_h^2$. La variance simple est $\frac{1-f}nS^2$. Or la dispersion totale se coupe en deux :
+$$(N-1)S^2=\sum_h(N_h-1)S_h^2+\sum_hN_h(\bar y_h-\bar y)^2.$$
+Donc $S^2-\sum_hW_hS_h^2$ est égal à $\frac{\sum_hN_h(\bar y_h-\bar y)^2}{N-1}+\sum_hS_h^2\Big(\frac{N_h-1}{N-1}-\frac{N_h}N\Big)$. La dernière parenthèse vaut $-\frac{N-N_h}{N(N-1)}$. Elle est très petite quand $N$ est grand.
+:::
+
+**La phrase à retenir :** on gagne exactement ce qui **sépare** les groupes. De bons groupes sont différents entre eux, et semblables à l'intérieur.
+
+*À la main.* Pour les fermes : les moyennes sont 2 et 14. Le premier terme est $\frac{3\times36+3\times36}5=43{,}2$. Le second est $\frac3{30}(1+16)=1{,}7$. Le gain est $\frac{1/3}4\times41{,}5=3{,}46$. Et $4{,}17-0{,}71=3{,}46$.
+
+Peut-on **perdre** ? Oui, un tout petit peu, si toutes les moyennes sont égales : il ne reste que le second terme. Pour une grande population, c'est invisible. On peut donc stratifier sans crainte.
+
+**Et pour une proportion ?** Le gain est souvent décevant. Prenons deux groupes égaux, où 40 % et 60 % des gens travaillent. L'écart est grand. Pourtant, $\sum W_h(\bar y_h-\bar y)^2=0{,}01$, contre $S^2\approx0{,}25$. On gagne 4 % de la variance. Le découpage aide surtout pour des **quantités** très inégales : des revenus, des surfaces, des populations.
+
+## Où tirer davantage ? {#sec-repartition}
+
+Faut-il vraiment tirer la même part partout ? Les petites fermes se ressemblent toutes. En visiter une suffit presque. Les grandes sont très différentes. Il vaut mieux y passer plus de temps.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+::: {#thm-neyman}
+## La meilleure répartition (Tchouprov, 1923 ; Neyman, 1934)
+
+Une visite dans la strate $h$ coûte $c_h$. Le budget est $C=\sum_hc_hn_h$. La variance est la plus petite quand
+$$n_h\;\text{ est proportionnel à }\;\frac{N_h\,S_h}{\sqrt{c_h}}.$$
+Si toutes les visites ont le même coût, $n_h=n\,\dfrac{N_hS_h}{\sum_jN_jS_j}$.
+:::
+
+::: {.proof}
+La variance est $\sum_h\frac{W_h^2S_h^2}{n_h}-\sum_h\frac{W_h^2S_h^2}{N_h}$. Le second terme ne dépend pas des $n_h$. Il faut rendre petit le premier. L'inégalité de Cauchy-Schwarz dit :
+$$\Big(\sum_h\frac{W_h^2S_h^2}{n_h}\Big)\Big(\sum_hc_hn_h\Big)\ge\Big(\sum_hW_hS_h\sqrt{c_h}\Big)^2.$$
+Le second facteur est le budget, il est fixé. Le premier est donc au moins égal à $\frac1C\big(\sum W_hS_h\sqrt{c_h}\big)^2$. Et l'égalité a lieu quand $\frac{W_h^2S_h^2}{n_h}$ et $c_hn_h$ sont proportionnels, c'est-à-dire quand $n_h$ est proportionnel à $\frac{W_hS_h}{\sqrt{c_h}}$.
+:::
+
+En mots : on tire plus là où il y a **plus de monde**, là où c'est **plus varié**, là où c'est **moins cher**.
+
+*À la main.* Pour les fermes, $S_A=1$ et $S_B=4$, et les tailles sont égales. On partage 4 visites dans le rapport 1 à 4 : $0{,}8$ et $3{,}2$. On arrondit : **1** petite et **3** grandes. Les grandes sont alors toutes visitées. La variance est $\frac14\times\frac23\times1=0{,}17$. C'est quatre fois mieux que deux et deux.
+
+Trois précautions.
+
+1. La formule peut demander plus d'unités que la strate n'en a. On prend alors **toute** la strate, et l'on répartit le reste.
+2. On ne connaît pas $S_h$. On le remplace par celui d'une ancienne enquête, ou d'une variable voisine : la surface pour la récolte. Une erreur de 20 % sur $S_h$ change très peu le résultat.
+3. Il faut au moins **deux** unités par strate pour calculer $s_h^2$, et donc la marge.
+
+::: {#fig-groupes}
+```{=latex}
+\begin{tikzpicture}[font=\sffamily\small]
+\draw[encre,line width=.6pt](0,-.8)--(12.8,-.8);\foreach \x/\t in {0/0,4.2/1,8.4/2,12.6/3}{\draw(\x,-.8)--(\x,-.92);\node[below]at(\x,-.92){\t};}\node[below]at(6.4,-1.35){habitants, en millions};
+\fill[orange2](12.550,-0.35)circle(.075);
+\fill[bleu](6.258,0.00)circle(.075);
+\fill[bleu](6.107,0.35)circle(.075);
+\fill[bleu](4.736,-0.35)circle(.075);
+\fill[bleu](4.703,0.00)circle(.075);
+\fill[bleu](4.587,0.35)circle(.075);
+\fill[bleu](4.212,-0.35)circle(.075);
+\fill[bleu](4.209,0.00)circle(.075);
+\fill[bleu](4.160,0.35)circle(.075);
+\fill[bleu](3.986,-0.35)circle(.075);
+\fill[bleu](3.942,0.00)circle(.075);
+\fill[bleu](3.833,0.35)circle(.075);
+\fill[bleu](3.774,-0.35)circle(.075);
+\fill[bleu](3.557,0.00)circle(.075);
+\fill[bleu](3.444,0.35)circle(.075);
+\fill[bleu](3.369,-0.35)circle(.075);
+\fill[gray](3.293,0.00)circle(.075);
+\fill[gray](3.221,0.35)circle(.075);
+\fill[gray](3.217,-0.35)circle(.075);
+\fill[gray](3.096,0.00)circle(.075);
+\fill[gray](3.050,0.35)circle(.075);
+\fill[gray](3.030,-0.35)circle(.075);
+\fill[gray](2.921,0.00)circle(.075);
+\fill[gray](2.725,0.35)circle(.075);
+\fill[gray](2.720,-0.35)circle(.075);
+\fill[gray](2.675,0.00)circle(.075);
+\fill[gray](2.640,0.35)circle(.075);
+\fill[gray](2.611,-0.35)circle(.075);
+\fill[gray](2.560,0.00)circle(.075);
+\fill[gray](2.540,0.35)circle(.075);
+\fill[gray](2.482,-0.35)circle(.075);
+\fill[gray](2.346,0.00)circle(.075);
+\fill[encre](2.026,0.35)circle(.075);
+\fill[encre](1.914,-0.35)circle(.075);
+\fill[encre](1.840,0.00)circle(.075);
+\fill[encre](1.715,0.35)circle(.075);
+\fill[encre](1.679,-0.35)circle(.075);
+\fill[encre](1.624,0.00)circle(.075);
+\fill[encre](1.559,0.35)circle(.075);
+\fill[encre](1.527,-0.35)circle(.075);
+\fill[encre](1.389,0.00)circle(.075);
+\fill[encre](1.237,0.35)circle(.075);
+\fill[encre](1.134,-0.35)circle(.075);
+\fill[encre](0.960,0.00)circle(.075);
+\fill[encre](0.810,0.35)circle(.075);
+\fill[encre](0.742,-0.35)circle(.075);
+\fill[encre](0.220,0.00)circle(.075);
+\fill[encre](0.206,0.35)circle(.075);
+\node[encre]at(1.3,.85){16 petites};\node[gray]at(2.85,1.3){16 moyennes};\node[bleu]at(4.7,.85){15 grandes};\node[orange2]at(12.5,.85){Alger};
+\end{tikzpicture}
+```
+
+Les 48 wilayas en quatre strates. À l'intérieur d'un groupe, les wilayas se ressemblent.
+:::
+
+*À la main, pour l'Algérie.* On a visité Alger. Il reste neuf visites. Les dispersions sont 206 pour les grandes, 71 pour les moyennes, 135 pour les petites (en milliers). Les produits $N_hS_h$ sont $15\times206=3\,090$, $16\times71=1\,136$ et $16\times135=2\,160$. Leur somme est $6\,386$. On trouve $4{,}4$ ; $1{,}6$ ; $3{,}0$. Donc **4, 2 et 3** visites.
+
+## Une voix n'en vaut pas une {#sec-poids}
+
+Avec une répartition inégale, l'échantillon n'est plus une petite photo du pays. Il contient trop de grandes fermes. Est-ce faux ? Non, si l'on donne à chacun son **poids**.
+
+Une personne tirée dans la strate $h$ représente $w_h=\frac{N_h}{n_h}$ personnes. L'estimateur s'écrit
+$$\hat y_{st}=\frac1N\sum_{k\in s}w_k\,y_k.$$
+
+*À la main.* On visite 1 petite ferme, de 2 hectares, et les 3 grandes. La petite a le poids 3, les grandes ont le poids 1. On trouve $\frac{3\times2+10+14+18}6=\frac{48}6=8$. La moyenne simple, $\frac{2+10+14+18}4=11$, serait fausse.
+
+**Oublier les poids** est l'erreur la plus fréquente dans l'utilisation des enquêtes publiques. Le fichier contient presque toujours une colonne « poids ». Elle n'est pas là pour décorer.
+
+Mais des poids inégaux ont un prix.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#prp-kish}
+## L'effet du plan (Kish)
+
+Supposons que, pour une certaine question, toutes les strates aient la même moyenne et la même dispersion. On néglige les taux de sondage. Alors la variance du sondage stratifié est celle du sondage simple, multipliée par
+$$D=n\sum_h\frac{W_h^2}{n_h}=1+\operatorname{cv}^2(w)\ge1,$$
+où $\operatorname{cv}(w)$ est l'écart type des poids de l'échantillon, divisé par leur moyenne.
+:::
+
+::: {.proof}
+La variance stratifiée est $S^2\sum_h\frac{W_h^2}{n_h}$. On divise par $\frac{S^2}n$. Pour les poids : leur moyenne est $\frac1n\sum_hn_h\frac{N_h}{n_h}=\frac Nn$. La moyenne de leurs carrés est $\frac1n\sum_h\frac{N_h^2}{n_h}$. Le rapport de cette dernière au carré de la moyenne est $n\sum_h\frac{W_h^2}{n_h}$. Et ce rapport est toujours $1+\operatorname{cv}^2$.
+:::
+
+*À la main.* Une région a 10 % de la population. On veut des chiffres précis pour elle. On tire donc 500 personnes chez elle, et 500 dans le reste. Pour une question où la région ne compte pas, $D=1\,000\Big(\frac{0{,}81}{500}+\frac{0{,}01}{500}\Big)=1{,}64$. Les 1 000 réponses en valent $\frac{1\,000}{1{,}64}=610$. C'est le prix de la précision régionale. Il peut valoir la peine. Il faut le **savoir**.
+
+## Les quotas {#sec-quotas}
+
+Beaucoup de sondages d'opinion travaillent autrement. L'enquêteur reçoit une feuille : « Trouvez 5 hommes de moins de 35 ans, 6 femmes de plus de 50 ans… » Il les cherche où il veut. Cela ressemble à des strates. Il y a une différence, et elle change tout : dans chaque groupe, personne n'a **tiré**.
+
+- On ne connaît pas la chance de chacun. Le théorème ne s'applique pas. La marge d'erreur n'a pas de base.
+- L'échantillon ressemble au pays pour l'âge et le sexe. Pour le reste, on ne sait pas. Il aura trop de gens faciles à rencontrer.
+
+C'est l'histoire de Gini et Galvani. Leurs 29 districts imitaient l'Italie pour sept caractères. Ils n'imitaient pas le reste. **Ressembler pour ce que l'on connaît ne garantit rien pour ce que l'on cherche.** Les quotas sont rapides et bon marché, et ils donnent parfois de bons résultats. Mais rien, dans les données, ne dit quand.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+Les outils sont dans `strates.R`.
+
+```r
+# Tirer dans des groupes (volume Theorie des sondages)
+# g : groupe de chacun ; nh : nombre tire dans chaque groupe, dans l'ordre de table(g)
+arrondir <- function(x, n) { e <- floor(x); r <- n - sum(e)   # la somme reste n
+  if (r > 0) { k <- order(e - x)[1:r]; e[k] <- e[k] + 1 }; e }
+proportionnelle <- function(N, n) arrondir(n * N / sum(N), n)
+neyman <- function(N, S, n) { plein <- N == 1; nh <- N       # au plus N_h
+  repeat { l <- !plein; nh[l] <- (n - sum(N[plein])) * (N * S)[l] / sum((N * S)[l])
+    trop <- l & nh > N; if (!any(trop)) break
+    plein <- plein | trop; nh[trop] <- N[trop] }
+  arrondir(nh, n) }
+# erreur type exacte de la moyenne
+erreur <- function(N, S, nh)
+  sqrt(sum(ifelse(nh >= N, 0, (N / sum(N))^2 * (1 - nh / N) * S^2 / nh)))
+decrire <- function(y, g) { S <- tapply(y, g, sd); S[is.na(S)] <- 0
+  list(N = tapply(y, g, length), moyenne = tapply(y, g, mean), S = S) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+source("strates.R"); y <- c(1, 2, 3, 10, 14, 18); g <- rep(c("A", "B"), each = 3)
+d <- decrire(y, g); simple <- sqrt((1 - 4 / 6) * var(y) / 4)
+v <- c(simple = simple^2, egal = erreur(d$N, d$S, c(2, 2))^2,
+       neyman = erreur(d$N, d$S, neyman(d$N, d$S, 4))^2)
+print(round(v, 3)); cat("neyman tire :", neyman(d$N, d$S, 4), "\n")
+W <- c(.9, .1); cat("effet du plan :", 1000 * sum(W^2 / c(500, 500)), "\n")
+#> simple   egal neyman
+#>  4.167  0.708  0.167
+#> neyman tire : 1 3
+#> effet du plan : 1.64
+```
+
+Les calculs à la main sont retrouvés.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+**Dix wilayas.**
+
+```r
+source("strates.R"); w <- read.csv("donnees/wilayas.csv"); y <- w$population / 1000
+r <- rank(-y)
+g <- cut(r, c(0, 1, 16, 32, 48), c("Alger", "grandes", "moyennes", "petites"))
+d <- decrire(y, g); print(round(rbind(N = d$N, moyenne = d$moyenne, S = d$S)))
+a <- ifelse(r == 1, "Alger", "autres"); e <- decrire(y, a)
+s <- c("simple" = sqrt((1 - 10 / 48) * var(y) / 10),
+       "Alger, puis 9" = erreur(e$N, e$S, c(1, 9)),
+       "quatre groupes, 1 3 3 3" = erreur(d$N, d$S, c(1, 3, 3, 3)),
+       "quatre groupes, 1 4 2 3" = erreur(d$N, d$S, c(1, 4, 2, 3)))
+print(cbind("ecart type du total" = round(48 * s), marge = round(1.96 * 48 * s)))
+cat("neyman tire :", neyman(d$N, d$S, 10), "\n")
+#>         Alger grandes moyennes petites
+#> N           1      15       16      16
+#> moyenne  2988    1030      672     306
+#> S           0     206       71     135
+#>                         ecart type du total marge
+#> simple                                 6321 12389
+#> Alger, puis 9                          4642  9097
+#> quatre groupes, 1 3 3 3                2035  3988
+#> quatre groupes, 1 4 2 3                1888  3700
+#> neyman tire : 1 4 2 3
+```
+
+**Alger à coup sûr** : l'écart type tombe de $6{,}3$ à $4{,}6$ millions. **Trois groupes de plus** : $2{,}0$. **Mieux répartis** : $1{,}9$. La plus grande partie du gain vient du découpage. La répartition fine n'ajoute presque rien.
+
+Une réserve honnête. Nous avons rangé les wilayas avec leur population de 2008, celle que l'on cherche. Dans la vie, on les rangerait avec un **ancien** recensement. L'ordre serait un peu différent, et le gain un peu plus petit.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+**6 157 écoles.** Voici une vraie population, connue en entier : les écoles de Californie en 2000 [@lumley2004]. Pour chacune, on a le type (primaire E, collège M, lycée H), le nombre d'élèves, et une note de l'école en 1999 et en 2000. Nous avons retiré 37 écoles sans effectif connu. On peut en visiter 200. On essaie deux façons de découper, pour deux questions.
+
+```r
+source("strates.R"); d <- read.csv("donnees/ecoles.csv"); N <- nrow(d); n <- 200
+note <- cut(rank(d$note99), 5, labels = FALSE)
+for (v in c("eleves", "note00")) { y <- d[[v]]
+  s <- sqrt((1 - n / N) * var(y) / n); cat(v, ": moyenne", round(mean(y), 1), "\n")
+  for (k in c("type", "note99")) { g <- if (k == "type") d$type else note
+    z <- decrire(y, g); p <- proportionnelle(z$N, n); o <- neyman(z$N, z$S, n)
+    e <- c(s, erreur(z$N, z$S, p), erreur(z$N, z$S, o))
+    cat("  groupes par", format(k, width = 6), ": simple", round(e[1], 1),
+        " proportionnel", round(e[2], 1), " neyman", round(e[3], 1), " | tires", o,
+        "\n") } }
+#> eleves : moyenne 619
+#>   groupes par type   : simple 32.4  proportionnel 23.3  neyman 19.4  | tires 89 60 51
+#>   groupes par note99 : simple 32.4  proportionnel 32.1  neyman 31.8  | tires 48 43 41 37 31
+#> note00 : moyenne 664.8
+#>   groupes par type   : simple 8.9  proportionnel 8.9  neyman 8.9  | tires 147 21 32
+#>   groupes par note99 : simple 8.9  proportionnel 2.9  neyman 2.9  | tires 47 40 35 34 44
+```
+
+**Le nombre d'élèves.** Le type d'école sépare très bien : un lycée est trois fois plus grand qu'une école primaire. L'erreur passe de $32{,}4$ à $23{,}3$, puis à $19{,}4$ avec Neyman. Pour faire aussi bien au hasard, il faudrait visiter environ **530** écoles au lieu de 200. Découper par note ne sert à rien.
+
+**La note.** C'est l'inverse. Le type ne sert à rien : $8{,}9$ partout. Mais la note de l'an **dernier** est une merveille : l'erreur est divisée par trois. Au hasard, il faudrait environ **1 480** écoles.
+
+La même liste, les mêmes 200 visites. Tout dépend de la question.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+**La formule dit-elle vrai ?** On refait l'enquête sur le nombre d'élèves 10 000 fois, avec les groupes par type.
+
+```python
+import csv, numpy as np
+rng = np.random.default_rng(1923)
+L = list(csv.DictReader(open("donnees/ecoles.csv")))
+y = np.array([float(l["eleves"]) for l in L]); t = np.array([l["type"] for l in L])
+g = [y[t == k] for k in "EHM"]; N = len(y); vrai = y.mean()
+def simple(n):
+    s = rng.choice(y, n, replace=False)
+    return s.mean(), (1 - n / N) * s.var(ddof=1) / n
+def groupes(nh):
+    m = v = 0
+    for u, k in zip(g, nh):
+        s = rng.choice(u, k, replace=False); w = len(u) / N
+        m += w * s.mean(); v += w * w * (1 - k / len(u)) * s.var(ddof=1) / k
+    return m, v
+plans = {"proportionnel": (143, 24, 33), "neyman": (89, 60, 51), "simple": 200}
+for nom, k in plans.items():
+    f = simple if nom == "simple" else groupes
+    r = np.array([f(k) for _ in range(10000)])
+    c = 100 * np.mean(abs(r[:, 0] - vrai) <= 1.96 * np.sqrt(r[:, 1]))
+    m, s = r[:, 0].mean(), r[:, 0].std()
+    print(f"{nom:14s} centre {m:.0f}  ecart type {s:.1f}  juste {c:.0f} %")
+#> proportionnel  centre 619  ecart type 23.3  juste 95 %
+#> neyman         centre 619  ecart type 19.5  juste 95 %
+#> simple         centre 619  ecart type 32.2  juste 94 %
+```
+
+Les trois plans sont centrés sur la vérité, 619 élèves. Leurs écarts types sont ceux de la formule. Et leurs intervalles sont justes 94 ou 95 fois sur 100. Le hasard est toujours là, dans chaque groupe. On l'a seulement empêché de décider combien de lycées on verrait.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.attention titre="avant de découper"}
+**1.** Les groupes doivent être connus **avant** le tirage, pour toute la liste. **2.** Choisissez-les pour votre question principale. **3.** Quelques groupes suffisent : après cinq ou six, on gagne peu. **4.** Au moins deux tirages par groupe. **5.** Gardez les poids dans le fichier, et utilisez-les. **6.** La meilleure répartition pour une question peut être mauvaise pour une autre. **7.** Des quotas ne sont pas des strates.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.application titre="découper partout"}
+**En intelligence artificielle.** Pour séparer des données en apprentissage et en test, on stratifie : même part de fraudes des deux côtés. Sinon, un test de 200 cas peut n'en contenir aucune. Et quand on montre exprès plus de cas rares au modèle, on fait une répartition inégale. Ses probabilités deviennent fausses. Il faut les poids pour les corriger.
+
+**En économétrie.** Les grandes enquêtes tirent plus dans certains groupes. Pour une moyenne, il faut les poids. Pour une régression, cela dépend : si le modèle est juste et contient la variable de découpage, les poids ne sont pas nécessaires, et ils ajoutent du bruit. Faites les deux calculs. S'ils sont très différents, c'est le **modèle** qu'il faut revoir.
+
+**En Algérie.** Une enquête sur les entreprises visite toutes les grandes, et une petite partie des autres. C'est la répartition de Neyman avec une strate prise en entier : quelques entreprises font l'essentiel de la production. Pour les ménages, on découpe d'abord par région et par type d'habitat, ville ou campagne.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| estimer | $\sum_hW_h\hat y_h$ | $W_h$ doit être connu |
+| sa variance | $\sum_hW_h^2(1-f_h)\frac{s_h^2}{n_h}$ | $n_h\ge2$ |
+| un plan sans risque | $n_h=nW_h$ | gagne peu pour une proportion |
+| le meilleur plan | $n_h$ proportionnel à $\frac{N_hS_h}{\sqrt{c_h}}$ | pour **une** question |
+| une unité géante | la prendre à coup sûr | poids 1 |
+| des groupes à comparer | $n_h$ égaux | l'ensemble perd en précision |
+| le prix des poids | $D=1+\operatorname{cv}^2(w)$ | si la strate ne compte pas |
+
+: {tbl-colwidths="[27,40,33]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="ne laisser au hasard que ce que l'on ignore"}
+**1.** Stratifier, c'est tirer dans chaque groupe. **2.** L'erreur ne vient plus que de l'intérieur des groupes. **3.** Le gain est la dispersion **entre** les groupes. **4.** On tire plus où c'est grand, varié et peu cher. **5.** Une unité géante se visite à coup sûr. **6.** Des tirages inégaux demandent des poids. **7.** Un bon découpage pour une question peut être inutile pour une autre.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-villes3}
+## Ville et campagne
+
+Un pays a 60 % de citadins. On interroge 300 citadins, qui dépensent en moyenne 50, et 300 ruraux, qui dépensent en moyenne 30.
+
+1. Estimer la dépense moyenne du pays.
+2. Que donne la moyenne des 600 réponses ?
+3. Les dispersions sont 20 et 10. Donner l'erreur type.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}6\times50+0{,}4\times30=42$.
+2. 40 : trop de ruraux.
+3. $\sqrt{0{,}36\times\frac{400}{300}+0{,}16\times\frac{100}{300}}=\sqrt{0{,}48+0{,}053}=0{,}73$.
+
+Deux échantillons égaux, mais deux groupes inégaux : il faut les poids.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-repartir3}
+## Répartir 100 visites
+
+Trois strates ont pour tailles 500, 300 et 200, et pour dispersions 2, 5 et 20.
+
+1. Donner la répartition proportionnelle.
+2. Donner la répartition de Neyman.
+3. Calculer les deux variances, sans les taux de sondage.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 50, 30, 20.
+2. Produits : 1 000, 1 500, 4 000 ; somme 6 500. Soit $15{,}4$ ; $23{,}1$ ; $61{,}5$ : 15, 23, 62.
+3. Proportionnelle : $\frac{0{,}5\times4+0{,}3\times25+0{,}2\times400}{100}=0{,}895$. Neyman : $\frac{(0{,}5\times2+0{,}3\times5+0{,}2\times20)^2}{100}=0{,}4225$.
+
+La plus petite strate reçoit le plus de visites, car elle est la plus variée.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cout3}
+## Le prix du voyage
+
+Deux strates ont la même taille et la même dispersion. Une visite coûte 1 dans la première, 9 dans la seconde (le Sud). Le budget est de 1 200.
+
+1. Dans quel rapport tirer ?
+2. Combien de visites dans chacune ?
+3. Comparer avec des nombres égaux.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1:\frac1{\sqrt9}$, soit 3 pour 1.
+2. $3m+9m=1\,200$ : $m=100$. Donc 300 et 100.
+3. Égal : 120 et 120. $\frac1{300}+\frac1{100}=0{,}0133$, contre $\frac2{120}=0{,}0167$ : 20 % de variance en moins.
+
+Neuf fois plus cher ne veut pas dire neuf fois moins de visites.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plein3}
+## Trop demander
+
+Trois strates : $N_h=10$, 100, 1 000 ; $S_h=100$, 5, 1. On veut $n=50$.
+
+1. Appliquer la formule de Neyman.
+2. Quel est le problème ?
+3. Corriger.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Produits : 1 000, 500, 1 000. Soit 20, 10, 20.
+2. La première strate n'a que 10 unités.
+3. On la prend en entier. Il reste 40 visites, dans le rapport $500:1\,000$ : $13{,}3$ et $26{,}7$. Donc 10, 13, 27.
+
+Les géants se visitent tous. Le reste se tire.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-effet3}
+## L'effet du plan
+
+Une enquête tire 200 personnes dans chacune de cinq régions, qui forment 40, 30, 15, 10 et 5 % du pays.
+
+1. Calculer $D$ pour une question où la région ne compte pas.
+2. Combien valent les 1 000 réponses ?
+3. Quelle marge annoncer pour une proportion proche de 50 % ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1\,000\times\frac{0{,}16+0{,}09+0{,}0225+0{,}01+0{,}0025}{200}=5\times0{,}285=1{,}425$.
+2. $\frac{1\,000}{1{,}425}=702$.
+3. $1{,}96\sqrt{\frac{0{,}25}{702}}=3{,}7$ points, au lieu de $3{,}1$.
+
+Chaque région a sa marge de 7 points. Le pays paie un peu.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sanspoids3}
+## Le fichier sans les poids
+
+Un étudiant télécharge une enquête. Il calcule que 35 % des ménages vivent dans le Sud. Il s'étonne : le recensement dit 11 %.
+
+1. L'enquête est-elle mauvaise ?
+2. Qu'a-t-il oublié ?
+3. Ses autres moyennes sont-elles fausses ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Elle a tiré plus dans le Sud, exprès, pour avoir des chiffres précis là-bas.
+2. La colonne des poids.
+3. Oui, toutes celles où le Sud est différent.
+
+Avant toute analyse, on retrouve un nombre connu.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-quota3}
+## « Un échantillon représentatif »
+
+Un journal écrit : « Sondage auprès d'un échantillon représentatif de 1 000 personnes, méthode des quotas. Marge d'erreur : 3 points. »
+
+1. Représentatif de quoi ?
+2. D'où viennent les 3 points ?
+3. Quelle question poser à l'institut ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Des caractères des quotas : l'âge, le sexe, le métier, la région.
+2. De la formule du sondage simple. Mais il n'y a pas eu de tirage.
+3. Où et comment les personnes ont-elles été trouvées ? Et : quelle a été votre erreur aux dernières élections ?
+
+Le mot « représentatif » ne remplace pas la description du tirage.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-apres3}
+## Des groupes trouvés après
+
+Une chercheuse a tiré 500 ménages au hasard. Ensuite, elle les range en pauvres et riches, d'après leur réponse. Elle applique la formule du sondage stratifié.
+
+1. Les $n_h$ étaient-ils fixés d'avance ?
+2. Connaît-elle $W_h$ ?
+3. Que peut-elle faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : ils viennent du hasard.
+2. Non. Le nombre de pauvres dans le pays n'est pas dans la liste.
+3. Rester avec le sondage simple. Si elle connaissait $W_h$ par une autre source, elle pourrait corriger après coup : c'est le chapitre 6.
+
+Une strate se décide avant.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-perte3] | Cas limite | Quand découper fait perdre |
+| [-@exr-lagrange3] | Algèbre | Ce que Neyman gagne en plus |
+| [-@exr-couper3] | Énumération | Où couper ? |
+| [-@exr-erreurs3] | Calcul exact | Se tromper sur les dispersions |
+| [-@exr-difference3] | Optimisation | Comparer deux groupes |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-perte3}
+## Quand découper fait perdre
+
+Une population de quatre valeurs : 0, 10, 0, 10. On forme deux strates identiques : $\{0,10\}$ et $\{0,10\}$. On tire $n=2$.
+
+1. Calculer la variance du sondage simple.
+2. Calculer celle du sondage stratifié, une unité par strate.
+3. Expliquer.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $S^2=\frac{100}3$ ; $\frac12\times\frac{33{,}3}2=8{,}33$.
+2. $S_h^2=50$ ; $2\times\frac14\times\frac12\times50=12{,}5$.
+3. Les moyennes sont égales : il n'y a rien à gagner. Et l'on s'interdit de tirer les deux unités de la même strate, qui donnent 0 et 10, une moyenne parfaite.
+
+Cela n'arrive que dans de très petites populations.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lagrange3}
+## Ce que Neyman gagne en plus
+
+On néglige les taux de sondage. Soit $\bar S=\sum_hW_hS_h$.
+
+1. Écrire les variances de la répartition proportionnelle et de celle de Neyman.
+2. Montrer que leur différence est $\frac1n\sum_hW_h(S_h-\bar S)^2$.
+3. Quand est-elle nulle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac1n\sum W_hS_h^2$ et $\frac1n\bar S^2$.
+2. C'est la formule de la variance : moyenne des carrés, moins carré de la moyenne.
+3. Quand toutes les dispersions sont égales.
+
+Le proportionnel gagne la différence des moyennes. Neyman gagne en plus la différence des dispersions.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-couper3}
+## Où couper ?
+
+On range les valeurs 1, 2, 3, 10, 14, 18. On veut deux strates, coupées dans l'ordre, et une unité dans chacune.
+
+1. Calculer $\sum_hN_h(N_h-1)S_h^2$ si l'on coupe après 3.
+2. Et si l'on coupe après 2, puis après 10 ?
+3. Quelle coupe choisir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $3\times2\times1+3\times2\times16=102$.
+2. Après 2 : $2\times0{,}5+4\times3\times S_B^2$ ; pour 3, 10, 14, 18, $S_B^2=\frac{122{,}75}3=40{,}9$ : total 492. Après 10 : pour 1, 2, 3, 10, $S_A^2=\frac{50}3=16{,}7$, soit 200, plus $2\times8=16$ : total 216.
+3. Après 3.
+
+On coupe où il y a un vide.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-erreurs3}
+## Se tromper un peu
+
+Deux strates égales. En vérité, $S_1=1$ et $S_2=2$. On croit que $S_2=3$. On néglige les taux de sondage, et $n=120$.
+
+1. Donner la bonne répartition, et la nôtre.
+2. Calculer les deux variances.
+3. Combien a-t-on perdu ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 40 et 80 ; 30 et 90.
+2. $\frac14\big(\frac1{40}+\frac4{80}\big)=0{,}01875$ ; $\frac14\big(\frac1{30}+\frac4{90}\big)=0{,}01944$.
+3. $3{,}7$ %.
+
+Près d'un minimum, on peut se tromper sans grand dommage.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-difference3}
+## Comparer deux groupes
+
+On ne veut pas la moyenne du pays, mais la **différence** $\bar y_1-\bar y_2$ entre deux strates.
+
+1. Écrire la variance de $\hat y_1-\hat y_2$, sans les taux de sondage.
+2. Quelle répartition la rend la plus petite, à $n$ fixé ?
+3. Que devient-elle si $S_1=S_2$, avec des strates de 90 % et 10 % ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{S_1^2}{n_1}+\frac{S_2^2}{n_2}$.
+2. La même inégalité donne $n_h$ proportionnel à $S_h$ : la taille du groupe ne compte plus.
+3. Moitié, moitié. La répartition proportionnelle, 90 et 10, serait bien moins bonne.
+
+Le meilleur plan dépend de la question. Il faut la poser d'abord.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Dans un sondage stratifié, on tire au hasard quelques groupes.
+2. De bonnes strates sont très différentes entre elles.
+3. La répartition proportionnelle fait gagner beaucoup pour une proportion.
+4. Neyman demande de tirer plus dans une strate variée.
+5. Une strate visitée en entier n'ajoute pas d'erreur.
+6. Avec une répartition inégale, la moyenne simple des réponses est juste.
+7. La meilleure répartition est la même pour toutes les questions.
+8. Les quotas permettent de calculer une marge d'erreur exacte.
+
+**Corrigé.** 1. Faux : on tire dans **tous** les groupes. 2. Vrai : [théorème @thm-gain]. 3. Faux. 4. Vrai : [théorème @thm-neyman]. 5. Vrai. 6. Faux : il faut les poids. 7. Faux. 8. Faux : il n'y a pas de tirage.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Deux strates de tailles 800 et 200 ont des dispersions 5 et 30. Répartir 100 tirages de façon proportionnelle, puis selon Neyman. (6 points)
+2. Démontrer le théorème de la meilleure répartition, avec des coûts égaux. (7 points)
+3. Un ministère veut étudier les salaires des enseignants. Proposer des strates, et dire lesquelles seraient inutiles. (7 points)
+
+**Corrigé.** 1. 80 et 20. Produits : 4 000 et 6 000, donc 40 et 60. 2. [Théorème @thm-neyman]. 3. L'ancienneté et le grade : ils séparent les salaires, et l'administration les connaît. La wilaya ou le sexe séparent peu, si la grille est nationale. Ils peuvent servir quand même, si l'on veut des chiffres pour chacun.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Démontrer la formule de la variance d'un sondage stratifié. Expliquer pourquoi la différence entre les strates n'y apparaît pas.
+
+**Exercice 2 (7 points).** Une population : strate A, $\{4,6\}$ ; strate B, $\{20,30,40\}$.
+
+1. Calculer $\bar y$, $S_A^2$ et $S_B^2$. (2 points)
+2. On tire une unité dans A et deux dans B. Donner la variance. (3 points)
+3. Et avec deux unités dans A et une dans B ? Commenter. (2 points)
+
+**Exercice 3 (6 points).** Une banque a 100 clients géants, 5 000 entreprises et 200 000 particuliers. Elle veut estimer le total des dépôts avec 1 000 contrôles. Décrire un plan.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-strates]. On visite toutes les strates : aucune n'est absente par hasard.
+
+*Exercice 2.* 1. $\bar y=20$ ; $S_A^2=2$ ; $S_B^2=100$. 2. $0{,}16\times\frac12\times2+0{,}36\times\frac13\times\frac{100}2=0{,}16+6=6{,}16$. 3. $0+0{,}36\times\frac23\times100=24$. On a tout vu là où il n'y avait rien à apprendre.
+
+*Exercice 3.* Contrôler les 100 géants : poids 1. Partager 900 contrôles entre les deux autres strates, selon $N_hS_h$, avec les dispersions de l'an dernier. Couper les entreprises en deux ou trois tailles. Estimer chaque total, les ajouter, et donner la marge. Les géants n'y ajoutent rien.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le plan des 200 écoles {.unnumbered}
+
+Le logiciel d'où viennent nos données propose une enquête toute faite : 100 écoles primaires, 50 lycées et 50 collèges [@lumley2004]. On connaît toute la population. On peut donc **noter ce plan**.
+
+1. Quelles sont les tailles, les moyennes et les dispersions du nombre d'élèves, dans les trois strates ?
+2. Quelle répartition donnerait la règle proportionnelle ? Et celle de Neyman, pour le nombre d'élèves ?
+3. Quelle est l'erreur type du plan proposé, pour le nombre moyen d'élèves ? Le comparer aux deux autres, et au sondage simple.
+4. Mêmes questions pour la **note** des écoles.
+5. Expliquer la différence, avec l'effet du plan.
+6. Le plan proposé permet-il de comparer les lycées et les collèges ? Donner les marges.
+7. Quel plan choisir ?
+
+**Corrigé.**
+
+1. 4 397 écoles primaires, 751 lycées, 1 009 collèges. Moyennes : 427, 1 350 et 912 élèves. Dispersions : 176, 688 et 439. Plus l'école est grande, plus son groupe est varié.
+2. Proportionnelle : 143, 24, 33. Neyman : 89, 60, 51.
+3. $19{,}6$ élèves. C'est presque le meilleur plan ($19{,}4$), et bien mieux que le proportionnel ($23{,}3$) et que le hasard ($32{,}4$).
+4. $9{,}8$ points de note. C'est **moins bien** que le proportionnel ($8{,}9$), et moins bien que le simple hasard ($8{,}9$).
+5. Pour la note, les trois types se ressemblent. Il n'y a rien à gagner. Il reste le prix des poids inégaux : $D=1{,}19$. La variance augmente d'environ 20 %, donc l'erreur d'environ 10 %. Le plan de Neyman pour les élèves serait encore pire pour la note : $10{,}3$.
+6. Pour le nombre d'élèves : marge de 184 pour les lycées, de 119 pour les collèges. Leur différence, 438, est bien plus grande. Avec 24 lycées seulement, la marge aurait été de 270 environ.
+7. Celui de l'enquête est un bon **compromis**. Il est presque parfait pour les élèves, il perd peu pour la note, et il permet de parler de chaque type. Une enquête réelle pose cent questions. On ne cherche pas le meilleur plan pour une, mais un plan **acceptable** pour toutes.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+source("strates.R"); d <- read.csv("donnees/ecoles.csv"); N <- nrow(d); n <- 200
+z <- decrire(d$eleves, d$type); q <- decrire(d$note00, d$type)
+print(round(rbind(ecoles = z$N, eleves = z$moyenne, S_eleves = z$S, S_note = q$S)))
+plans <- list(proportionnel = proportionnelle(z$N, n), enquete = c(100, 50, 50),
+              neyman = neyman(z$N, z$S, n))
+t(sapply(plans, function(k) c(k, eleves = round(erreur(z$N, z$S, k), 1),
+  note = round(erreur(q$N, q$S, k), 1), effet = round(n * sum((z$N / N)^2 / k), 2))))
+round(c(simple_eleves = sqrt((1 - n / N) * var(d$eleves) / n),
+        simple_note = sqrt((1 - n / N) * var(d$note00) / n)), 1)
+round(1.96 * z$S * sqrt((1 - plans$enquete / z$N) / plans$enquete))
+#>             E    H    M
+#> ecoles   4397  751 1009
+#> eleves    427 1350  912
+#> S_eleves  176  688  439
+#> S_note    131  107  125
+#>                 E  H  M eleves note effet
+#> proportionnel 143 24 33   23.3  8.9  1.00
+#> enquete       100 50 50   19.6  9.8  1.19
+#> neyman         89 60 51   19.4 10.3  1.30
+#> simple_eleves   simple_note
+#>          32.4           8.9
+#>   E   H   M
+#>  34 184 119
+```
