@@ -1,0 +1,1038 @@
+---
+engine: markdown
+---
+
+# Un rapport reproductible avec Quarto {#sec-rapport}
+
+En 2010, deux économistes connus publient un résultat simple : quand la dette publique dépasse 90 % du PIB, la croissance moyenne tombe à $-0{,}1$ % par an [@reinhart2010]. Dans le monde entier, on cite ce nombre.
+
+En 2013, Thomas Herndon, un étudiant, essaie de le retrouver. Il n'y arrive pas. Il demande le fichier aux auteurs. Il l'ouvre, et il voit ceci.
+
+::: {#fig-feuille}
+```{=latex}
+\begin{tikzpicture}[x=1cm,y=.5cm,font=\sffamily\small]
+\foreach \p/\v [count=\i] in {États-Unis/{$-2,0$},Royaume-Uni/{$2,4$},Nouvelle-Zélande/{$-7,9$},Japon/{$0,7$},Italie/{$1,0$},Irlande/{$2,4$},Grèce/{$2,9$},Danemark/{},Canada/{},Belgique/{$2,6$},Autriche/{},Australie/{}}{
+\draw[gray!50](0,-\i)rectangle(4.2,-\i-1);\draw[gray!50](4.2,-\i)rectangle(6.4,-\i-1);
+\node[anchor=west]at(.1,-\i-.5){\p};\node[anchor=east]at(6.2,-\i-.5){\v};}
+\draw[bleu,line width=1.8pt](4.2,-1)rectangle(6.4,-8);
+\draw[encre,line width=.7pt,fill=peche](4.2,-13)rectangle(6.4,-14);\node[anchor=east,font=\sffamily\small\bfseries]at(6.2,-13.5){$-0,1$};\node[anchor=west,font=\sffamily\small\bfseries]at(.1,-13.5){Moyenne};
+\draw[->,bleu,line width=.8pt](8,-4.5)--(6.5,-4.5);\node[anchor=west,align=left,text=bleu]at(8.1,-4.5){la formule s'arrête ici};
+\draw[->,orange2,line width=.8pt](8,-10.5)--(6.5,-10.5);\node[anchor=west,align=left,text=orange2]at(8.1,-10.5){cinq lignes oubliées};
+\end{tikzpicture}
+```
+
+La feuille de calcul, dessin simplifié. Croissance moyenne quand la dette dépasse 90 % du PIB. Le cadre bleu montre les cases de la formule. Il n'est pas allé jusqu'en bas.
+:::
+
+Avec toutes les données, et un autre calcul des poids, Herndon, Ash et Pollin trouvent **$2{,}2$ %** [@herndon2014]. Le problème de ce chapitre refait le chemin, pas à pas.
+
+Les auteurs ont reconnu l'erreur de formule. Pour le reste, ils ont défendu leurs choix : certaines données n'étaient pas encore prêtes, et chaque pays devait compter autant [@reponse2013]. Le vrai problème est ailleurs. Pendant trois ans, le nombre a voyagé **sans** son calcul. Ce chapitre apprend à ne plus jamais les séparer.
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Recopier}\\la source des fautes};
+\node[b](s) at (0,0){\textbf{Un seul fichier}\\le texte et le calcul};
+\node[b](r) at (5,0){\textbf{La graine}\\un hasard que l'on refait};
+\node[b](m) at (5,-2.2){\textbf{Les arrondis}\\presque égal, c'est égal};
+\node[b](p) at (0,-2.2){\textbf{L'empreinte}\\les données ont-elles bougé ?};
+\node[b](t) at (-5,-2.2){\textbf{L'autre personne}\\elle appuie, elle retrouve};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la main qui recopie à l'inconnu qui refait.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {.reperes titre="garder le calcul avec le texte"}
+**1984.** Donald Knuth propose d'écrire les programmes comme des livres, pour des lecteurs [@knuth1984].
+
+**1992.** Le géophysicien Jon Claerbout veut que chaque figure d'un article puisse être refaite par une commande [@claerbout1992].
+
+**2002.** Friedrich Leisch crée Sweave : du R dans un texte, et le rapport se remplit tout seul [@leisch2002].
+
+**2011.** Roger Peng demande que les revues publient le code et les données [@peng2011].
+
+**2013.** Herndon, Ash et Pollin refont le calcul sur la dette [@herndon2014].
+
+**2022.** Quarto réunit R, Python et d'autres langages dans un même fichier [@quarto]. Ce livre est écrit avec lui.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{l'homme qui paie ses erreurs}{DK}{\textbf{Donald Knuth}\\né en 1938\\[3pt]Milwaukee,\\Stanford}\tcblower
+```
+
+À l'école, un concours demande combien de mots on peut écrire avec les lettres de « Ziegler's Giant Bar », une barre de chocolat. Les juges en connaissent 2 500. Le jeune Donald prend un gros dictionnaire. Il en trouve plus de 4 500.
+
+Il devient informaticien. Il écrit un livre immense sur les algorithmes. Dans les années 1970, on lui montre les épreuves d'une nouvelle édition : les formules sont laides. Il arrête son livre, et il construit TeX, un programme pour bien imprimer les mathématiques. Il voulait que son code se lise comme un texte.
+
+Et il paie : 2,56 dollars à celui qui trouve une erreur dans ses livres. Beaucoup encadrent le chèque au lieu de l'encaisser [@knuthvie].
+
+**Dans ce chapitre.** Son idée : on écrit d'abord pour un humain. Et son exemple : on montre son travail, pour que les autres trouvent les fautes.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le prix d'un nombre recopié {#sec-recopier}
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-refaire}
+## Refaire et retrouver
+
+Un résultat est **reproductible** si une autre personne, avec les **mêmes** données et le **même** code, obtient les mêmes nombres.
+
+Il est **confirmé** si une autre étude, avec de **nouvelles** données, conduit à la même conclusion.
+:::
+
+Le premier est un minimum. Il ne prouve pas que le résultat est vrai. Mais sans lui, on ne peut même pas chercher l'erreur.
+
+Souvent, on calcule dans un logiciel, et l'on recopie dans un autre. Combien cela coûte-t-il ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-copie}
+## La faute presque certaine
+
+Un rapport contient $n$ nombres recopiés à la main. Chacun est faux avec une probabilité $p$, sans lien avec les autres. On refait la copie $u$ fois, car les données changent. La probabilité qu'aucune faute n'ait jamais été écrite est
+$$(1-p)^{nu}.$$
+:::
+
+::: {.proof}
+Il y a $nu$ copies. Chacune est juste avec la probabilité $1-p$. Elles sont indépendantes : on multiplie.
+:::
+
+*À la main.* Avec 60 nombres et une faute sur 100 : $0{,}99^{60}=0{,}55$. Près d'un rapport sur deux contient une faute. Après cinq mises à jour : $0{,}99^{300}=0{,}05$. Le nombre $p=0{,}01$ est un exemple, pas une mesure. Mais la leçon ne dépend pas de lui : il faut que $n$ soit **zéro**.
+
+## Un seul fichier {#sec-fichier}
+
+Un fichier Quarto porte le nom `.qmd`. Il contient trois choses : un **en-tête**, du **texte** et des **morceaux de code**. Voici un petit rapport complet. Il est dans le dossier `rapport` des sources du livre.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```{=latex}
+\begin{tcolorbox}[breakable,sharp corners,boxrule=.7pt,colback=white,colframe=encre,left=6pt,right=4pt,top=0pt,bottom=0pt]
+```
+
+````markdown
+---
+title: "Où vivent les Algériens ?"
+lang: fr
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+params:
+  wilaya: "Bejaia"
+---
+
+```{r}
+source("../temoin.R")
+d <- read.csv("../donnees/wilayas.csv")
+exige(nrow(d) == 48, "il faut 48 wilayas")
+exige(!anyDuplicated(d$code), "une wilaya est en double")
+d <- d[order(-d$population), ]
+rang <- which(d$wilaya == params$wilaya)
+exige(length(rang) == 1, "wilaya inconnue : verifier son nom")
+part <- 100 * cumsum(d$population) / sum(d$population)
+mots <- function(x, k = 0) format(round(x, k), big.mark = " ", decimal.mark = ",")
+```
+
+En 2008, les `r nrow(d)` wilayas ont `r mots(sum(d$population))` habitants.
+**`r params$wilaya`** en a `r mots(d$population[rang])` : elle est au rang
+`r rang`. Les dix premières wilayas réunissent
+`r mots(part[10], 1)` % de la population.
+
+```{r}
+#| label: fig-rang
+#| fig-cap: "Les quinze wilayas les plus peuplées, en milliers d'habitants."
+par(mar = c(3, 7, 0, 1), las = 1); h <- d[15:1, ]
+barplot(h$population / 1000, names.arg = h$wilaya, horiz = TRUE, border = NA,
+        col = ifelse(h$wilaya == params$wilaya, "#f58b3c", "#1c39bb"))
+```
+````
+
+```{=latex}
+\end{tcolorbox}
+```
+
+```{=latex}
+\medskip
+```
+
+Lisons-le de haut en bas.
+
+- L'**en-tête**, entre deux lignes de tirets, donne le titre, la langue, le format, et un réglage : la wilaya.
+- Le **premier morceau** lit les données et les vérifie. Il ne s'affiche pas, car `echo` vaut `false`.
+- Dans le **texte**, chaque nombre est un petit calcul : `` `r nrow(d)` ``. Aucun n'est tapé.
+- Le **second morceau** dessine la figure. Son étiquette commence par `fig-`, et Quarto la numérote.
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+Pour un fichier avec du R, il faut deux paquets, `knitr` et `rmarkdown`, installés une fois. Puis on écrit dans le terminal :
+
+```bash
+quarto render rapport.qmd
+quarto render rapport.qmd -P wilaya:Alger
+```
+
+La première ligne produit la page de la @fig-page. La seconde refait **tout le rapport** pour Alger : le nombre, le rang, et la barre orange. On peut ainsi écrire 48 rapports avec un seul fichier.
+
+::: {#fig-page}
+![](images/rapport.png){width=92%}
+
+Le rapport produit. Aucun nombre n'a été tapé à la main.
+:::
+
+Le chemin est toujours le même. Quarto exécute le code, avec R ou Python. Il écrit les résultats dans un fichier Markdown. Puis Pandoc transforme ce fichier en page web, en PDF ou en document Word.
+
+**Une faute, pendant l'écriture de ce chapitre.** Nous avions écrit « Béjaïa » dans l'en-tête. Dans le fichier, c'est « Bejaia ». Le rapport est sorti sans se plaindre, avec cette phrase : « Béjaïa en a : c'est la wilaya du pays. » Les nombres avaient **disparu**. C'est le piège du chapitre 1. Nous avons donc ajouté une ligne : `exige(length(rang) == 1, …)`. Maintenant, le rapport s'arrête et dit pourquoi.
+
+Un bon rapport ne doit pas seulement calculer. Il doit savoir **refuser**.
+
+## Un hasard que l'on peut refaire {#sec-graine}
+
+Beaucoup de méthodes tirent au hasard : les mélanges, le bootstrap, les réseaux de neurones. Comment retrouver les mêmes nombres ? L'ordinateur ne tire pas vraiment au hasard. Il calcule une suite, à partir d'un premier nombre : la **graine**.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-suite}
+## La graine décide de tout
+
+Soit $f$ une règle qui envoie un ensemble de $m$ nombres dans lui-même. On part de $x_0$, et l'on calcule $x_{i+1}=f(x_i)$.
+
+1. Deux suites qui partent de la même graine $x_0$ sont identiques.
+2. La suite finit par se répéter, et sa période est au plus $m$.
+:::
+
+::: {.proof}
+1. $x_1=f(x_0)$ est le même pour les deux. Puis $x_2$, et ainsi de suite.
+2. Parmi $x_0,x_1,\dots,x_m$, il y a $m+1$ termes pour $m$ valeurs. Deux sont donc égaux : $x_i=x_j$, avec $i<j$ et $j-i\le m$. D'après le premier point, tout ce qui suit $x_i$ est identique à ce qui suit $x_j$ : la suite tourne en rond.
+:::
+
+*À la main.* Prenons $f(x)=5x+3$, et gardons le reste de la division par 16. Avec la graine 7 : $5\times7+3=38$, reste **6**. Puis 33, reste **1**. Puis **8**, **11**, **10**… On passe par les seize nombres avant de revenir à 7.
+
+Avec la graine 0, on obtient 3, 2, 13, 4, 7, puis 6, 1, 8… C'est la même ronde, prise ailleurs. Les vrais générateurs font pareil, avec une ronde si longue que l'on n'en voit jamais la fin.
+
+**Fixer la graine, sans la choisir.** On écrit `set.seed(1938)` une fois, en haut du rapport. Mais la graine ne doit pas changer la **conclusion**.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-graine}
+## Combien la graine fait bouger une fréquence
+
+On estime une probabilité $p$ par une fréquence, sur $B$ tirages indépendants. D'une graine à l'autre, cette fréquence varie avec un écart type de $\sqrt{\frac{p(1-p)}B}$.
+:::
+
+::: {.proof}
+Le nombre de succès suit une loi binomiale, de variance $Bp(1-p)$. On divise par $B$ : la variance devient $\frac{p(1-p)}B$.
+:::
+
+*À la main.* Pour $p=0{,}11$ et $B=99$ : $\sqrt{\frac{0{,}11\times0{,}89}{99}}=0{,}031$. Une graine peut donc donner $0{,}05$, et une autre $0{,}17$. Avec $B=9\,999$, l'écart type est dix fois plus petit.
+
+## Les arrondis {#sec-arrondi}
+
+Un ordinateur garde environ seize chiffres. Il arrondit à **chaque** opération. L'ordre des calculs peut donc changer la fin du nombre.
+
+*À la main.* Imaginons une machine qui garde trois chiffres. On ajoute 100, $0{,}4$ et $0{,}4$. De gauche à droite : $100+0{,}4=100{,}4$, gardé **100**. Encore $0{,}4$ : toujours **100**. De droite à gauche : $0{,}4+0{,}4=0{,}8$, puis $100{,}8$, gardé **101**.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#prp-arrondi}
+## L'erreur d'une somme
+
+Chaque addition a une erreur relative d'au plus $\varepsilon$. On ajoute $x_1,\dots,x_n$ dans un ordre quelconque. La somme calculée $\hat s$ et la somme exacte $s$ vérifient
+$$|\hat s-s|\le\big((1+\varepsilon)^{n-1}-1\big)\sum_{i=1}^n|x_i|.$$
+:::
+
+::: {.proof}
+Une addition calcule $(a+b)(1+\delta)$, avec $|\delta|\le\varepsilon$. Chaque $x_i$ entre dans $n-1$ additions au plus. À la fin, il est donc multiplié par $n-1$ facteurs $(1+\delta)$ au plus. Leur produit est compris entre $(1-\varepsilon)^{n-1}$ et $(1+\varepsilon)^{n-1}$. Il s'éloigne de 1 d'au plus $(1+\varepsilon)^{n-1}-1$. On ajoute les erreurs.
+:::
+
+Avec $\varepsilon\approx10^{-16}$ et mille nombres, la borne est d'environ $10^{-13}$ fois la somme des tailles. C'est minuscule. Mais ce n'est pas zéro.
+
+**La règle.** On ne demande jamais si deux nombres calculés sont **égaux**. On demande s'ils sont **proches** : `all.equal(a, b)` en R, `math.isclose(a, b)` en Python. Et dans le texte, on arrondit : personne n'a besoin de 38,8214 %.
+
+## L'empreinte des données {#sec-empreinte}
+
+Le code n'a pas changé. Mais les données ? Quelqu'un a peut-être corrigé une case. Il faut un petit nombre qui résume tout un fichier : une **empreinte**. L'idée est ancienne. Elle protège aussi les numéros de compte bancaire.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-cle}
+## La clé qui voit les fautes de frappe
+
+La clé d'un nombre est le reste de sa division par 97. La clé change toujours :
+
+1. si l'on se trompe sur **un seul** chiffre ;
+2. si l'on échange deux chiffres **voisins** et différents.
+:::
+
+::: {.proof}
+La clé change si la différence entre les deux nombres n'est pas un multiple de 97. Or 97 est premier : s'il divise un produit, il divise l'un des facteurs.
+
+1. La différence est $\pm d\times10^k$, avec $1\le d\le9$. Le nombre 97 ne divise ni $d$, ni 10.
+2. Deux chiffres $a$ et $b$ sont échangés. La différence est $(10a+b)10^k-(10b+a)10^k=9(a-b)10^k$. Le nombre 97 ne divise ni 9, ni $a-b$, ni 10.
+:::
+
+*À la main.* Tamanrasset : 176 637 habitants. Et $97\times1\,821=176\,637$ : la clé est **0**. On tape 176 **8**37 : la différence est 200, et sa clé est $200-194=$ **6**. La faute se voit.
+
+Pour un fichier entier, on utilise une empreinte plus longue, comme MD5 : 32 signes. Peut-elle être la même pour deux fichiers différents ?
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-collision}
+## Deux empreintes égales, par hasard
+
+On a $n$ fichiers différents. On suppose que leurs empreintes sont tirées au hasard parmi $N$ valeurs. La probabilité que deux d'entre elles soient égales est au plus
+$$\frac{n(n-1)}{2N}.$$
+:::
+
+::: {.proof}
+Il y a $\frac{n(n-1)}2$ paires. Chacune coïncide avec la probabilité $\frac1N$. La probabilité qu'au moins une paire coïncide est au plus la somme.
+:::
+
+*À la main.* MD5 a $N=2^{128}\approx3{,}4\times10^{38}$ valeurs. Pour un million de fichiers : $\frac{10^{12}}{2\times3{,}4\times10^{38}}\approx1{,}5\times10^{-27}$. On peut dormir. Une réserve : MD5 repère un **accident**, pas un tricheur. Contre quelqu'un qui veut tromper, on prend SHA-256.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+Les outils sont dans `temoin.R`.
+
+```r
+# Un rapport que l'on peut refaire (volume Exploration des donnees)
+# suite pseudo-aleatoire x -> (a x + c) modulo m, a partir d'une graine
+suite <- function(graine, n, a = 5, c = 3, m = 16) {
+  x <- numeric(n); for (i in 1:n) x[i] <- graine <- (a * graine + c) %% m
+  x }
+# cle de controle a deux chiffres : le reste de la division par 97
+cle97 <- function(x) x %% 97
+# empreinte de chaque fichier ; ecrire une fois, puis comparer
+empreinte <- function(f) unname(tools::md5sum(f))
+memes <- function(f, attendu) all(empreinte(f) == attendu)
+# arreter le rapport si une phrase n'est plus vraie
+exige <- function(condition, message)
+  if (!isTRUE(condition)) stop(message, call. = FALSE) else invisible(TRUE)
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```r
+source("temoin.R")
+cat("rapport sans faute, 60 nombres :", round(.99^60, 3),
+    " ; apres 5 mises a jour :", round(.99^300, 3), "\n")
+cat("graine 7 :", suite(7, 16), "\ngraine 0 :", suite(0, 16), "\n")
+cat("cles :", cle97(c(176637, 176837, 716637)), "\n")
+cat("0.1 + 0.2 == 0.3 :", .1 + .2 == .3, "\n")
+#> rapport sans faute, 60 nombres : 0.547  ; apres 5 mises a jour : 0.049
+#> graine 7 : 6 1 8 11 10 5 12 15 14 9 0 3 2 13 4 7
+#> graine 0 : 3 2 13 4 7 6 1 8 11 10 5 12 15 14 9 0
+#> cles : 0 6 1
+#> 0.1 + 0.2 == 0.3 : FALSE
+```
+
+Les calculs à la main sont retrouvés. Et une surprise, connue de tous les programmeurs : pour l'ordinateur, $0{,}1+0{,}2$ n'est pas $0{,}3$.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+**Mille ordres pour une même somme.**
+
+```python
+import math, random
+x = [10.0 ** random.Random(1).randint(0, 8) * random.Random(i).random()
+     for i in range(1000)]
+r = random.Random(4); sommes = set()
+for _ in range(1000):
+    r.shuffle(x); s = 0.0
+    for v in x: s += v
+    sommes.add(s)
+print("sommes differentes, dans 1000 ordres :", len(sommes))
+e = (max(sommes) - min(sommes)) / max(sommes)
+print(f"ecart relatif le plus grand : {e:.1e}")
+print("somme exacte arrondie, meme resultat dans tous les ordres :",
+      math.fsum(x) == math.fsum(sorted(x)))
+#> sommes differentes, dans 1000 ordres : 33
+#> ecart relatif le plus grand : 5.5e-15
+#> somme exacte arrondie, meme resultat dans tous les ordres : True
+```
+
+**Trente-trois réponses** pour une seule somme, selon l'ordre. Elles ne diffèrent qu'au quinzième chiffre. Ce n'est pas grave, mais une comparaison avec `==` dirait « faux ». La fonction `fsum` garde tous les restes : elle donne la même valeur dans tous les ordres.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+**La graine et la conclusion.** Vit-on aussi longtemps en Asie que dans les Amériques ? On mélange les 58 pays, comme au chapitre 5, et l'on compte les mélanges qui font aussi bien. On recommence avec cinquante graines.
+
+```r
+d <- read.csv("donnees/pays_2007.csv"); u <- d$vie[d$continent == "Asia"]
+v <- d$vie[d$continent == "Americas"]; x <- c(u, v); n <- length(u)
+p <- function(graine, B) { set.seed(graine)
+  t <- replicate(B, { i <- sample(length(x), n); abs(mean(x[i]) - mean(x[-i])) })
+  (1 + sum(t >= abs(mean(u) - mean(v)) - 1e-9)) / (B + 1) }
+q <- sapply(1:50, p, B = 99); Q <- sapply(1:50, p, B = 9999)
+cat("99 melanges   : p entre", min(q), "et", max(q), "; sous 0.05 :", sum(q <= .05),
+    "graines sur 50\n9999 melanges : p entre", round(min(Q), 3), "et",
+    round(max(Q), 3), "; sous 0.05 :", sum(Q <= .05), "\n")
+m <- mean(Q); cat("erreur prevue pour p :", round(sqrt(m * (1 - m) / 99), 3), "puis",
+    round(sqrt(m * (1 - m) / 9999), 4), "\n")
+#> 99 melanges   : p entre 0.05 et 0.19 ; sous 0.05 : 1 graines sur 50
+#> 9999 melanges : p entre 0.103 et 0.119 ; sous 0.05 : 0
+#> erreur prevue pour p : 0.031 puis 0.0031
+```
+
+**Avec 99 mélanges**, la graine décide presque de tout : $p$ va de $0{,}05$ à $0{,}19$. En cherchant un peu, on trouve une graine « significative » : une sur cinquante. **Avec 9 999 mélanges**, toutes les graines disent la même chose : $p$ est proche de $0{,}11$, et l'on ne conclut pas. L'écart prévu par la formule, $0{,}031$ puis $0{,}003$, est le bon.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+**L'empreinte.**
+
+```r
+source("temoin.R"); f <- "donnees/wilayas.csv"; e <- empreinte(f)
+cat("empreinte :", e, "\n"); copie <- tempfile(); z <- file(copie, "wb")
+writeLines(sub("176637", "176638", readLines(f)), z); close(z)
+cat("un habitant de plus :", empreinte(copie), "\n")
+cat("meme fichier ?", memes(copie, e), "\n")
+r <- try(exige(nrow(read.csv(f)) == 58, "il faut 58 wilayas"), silent = TRUE); cat(r)
+#> empreinte : d98a1ee12949bc8d90b853b8a4c771e0
+#> un habitant de plus : 2f4986fc205bffe74a40262c9040d4fa
+#> meme fichier ? FALSE
+#> Error : il faut 58 wilayas
+```
+
+Un seul habitant de plus à Tamanrasset, et toute l'empreinte change. La dernière ligne montre un contrôle qui refuse. L'Algérie a aujourd'hui 58 wilayas ou plus, mais ce fichier date de 2008 : il en a 48.
+
+## L'autre personne {#sec-autre}
+
+Le vrai test est simple. Une personne qui ne vous connaît pas reçoit votre dossier. Elle lance **une** commande. Obtient-elle les mêmes nombres ?
+
+Le dossier contient toujours les mêmes choses.
+
+| Dans le dossier | Son rôle |
+|:--|:--|
+| `donnees/` | les fichiers d'origine, que l'on ne modifie **jamais** |
+| `rapport.qmd` | le texte et le calcul |
+| `temoin.R` | les fonctions et les contrôles |
+| `LISEZMOI.txt` | d'où viennent les données, quelle commande lancer, combien de temps |
+| les versions | R, Python, Quarto et les paquets : `sessionInfo()` |
+
+: {tbl-colwidths="[28,72]"}
+
+Quatre habitudes font le reste.
+
+1. **Des chemins relatifs.** On écrit `donnees/wilayas.csv`, jamais un chemin qui commence par `C:/Users`.
+2. **Un départ à neuf.** Quarto lance R dans une session vide. Un objet créé hier, à la main, n'existe pas pour lui. C'est une chance.
+3. **Une histoire.** Avec Git, chaque version est gardée, avec sa date et sa raison. On ne nomme plus un fichier `final_v3_vraiment_final.docx`.
+4. **Des contrôles.** Le nombre de lignes, les clés uniques, les totaux connus : ce que les chapitres 1 à 4 ont appris devient une ligne `exige(…)`.
+
+**Et la vérité ?** Un rapport reproductible peut être faux. La feuille de calcul de 2010 donnait $-0{,}1$ chaque fois qu'on l'ouvrait. La reproductibilité ne remplace pas la vérification. Elle la rend **possible**.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.attention titre="avant d'envoyer un rapport"}
+**1.** Fermez tout, et refaites le rapport depuis zéro. **2.** Cherchez les nombres tapés à la main dans le texte. **3.** Changez la graine : la conclusion tient-elle ? **4.** N'écrivez jamais une graine choisie pour son résultat. **5.** Vérifiez qu'un nom inconnu **arrête** le rapport. **6.** Une empreinte peut changer quand seules les fins de ligne changent, entre Windows et Linux. **7.** Ne partagez pas des données personnelles : partagez le code, et des données inventées de même forme.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.application titre="refaire, partout"}
+**En intelligence artificielle.** Un même réseau, avec les mêmes données, donne un score différent à chaque graine. Publier le meilleur, c'est publier la chance. On donne la moyenne et l'écart type sur plusieurs graines. Et même avec la graine, une carte graphique peut additionner dans un autre ordre : les derniers chiffres bougent. Quant au code écrit par un assistant, on le garde dans le fichier, et on le lit.
+
+**En économétrie.** Beaucoup de revues d'économie demandent aujourd'hui les données et le code. Quand les données sont secrètes, on donne le code, et le moyen de demander l'accès. Pensez-y le premier jour, pas le dernier.
+
+**En Algérie.** Chaque mois, un service publie une note sur les prix. Les mêmes phrases, les mêmes tableaux, d'autres nombres. Avec un seul fichier et un réglage `mois`, la note s'écrit en une minute, et sans faute de copie. Le temps gagné sert à **lire** les nombres. Et pour un mémoire, un dossier qui se refait en une commande est la meilleure réponse aux questions du jury.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| zéro nombre recopié | code dans le texte, `.qmd` | $(1-p)^{nu}$ tombe vite |
+| le même hasard | `set.seed()`, une fois | la conclusion doit tenir sans elle |
+| comparer deux résultats | `all.equal()` | jamais `==` sur des calculs |
+| voir une faute de frappe | clé modulo 97 | un chiffre, ou deux voisins |
+| savoir si un fichier a changé | empreinte MD5 | les fins de ligne comptent |
+| arrêter un rapport faux | `exige()` | un message clair |
+| refaire pour un autre cas | `params` et `-P` | vérifier que le nom existe |
+
+: {tbl-colwidths="[32,34,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="un nombre ne voyage jamais seul"}
+**1.** Reproductible veut dire : mêmes données, même code, mêmes nombres. **2.** Recopier à la main finit presque toujours par une faute. **3.** Dans un fichier Quarto, le texte et le calcul vivent ensemble. **4.** La graine rend le hasard identique ; elle ne doit pas décider de la conclusion. **5.** On compare des nombres calculés avec une tolérance. **6.** Une empreinte dit si les données ont bougé. **7.** Reproductible ne veut pas dire vrai : cela veut dire vérifiable.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-copie6}
+## Vingt tableaux
+
+Un mémoire contient 200 nombres recopiés. Une copie sur 500 est fausse.
+
+1. Combien de fautes attend-on ?
+2. Quelle est la probabilité de n'en avoir aucune ?
+3. Et si l'on refait tout trois fois ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{200}{500}=0{,}4$.
+2. $0{,}998^{200}=0{,}67$.
+3. $0{,}998^{600}=0{,}30$.
+
+Même un copiste très soigneux perd, à la longue.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ronde6}
+## Une petite ronde
+
+On prend $f(x)=5x+1$, et l'on garde le reste de la division par 8.
+
+1. Calculer la suite de graine 0, jusqu'au retour à 0.
+2. Quelle est la période ?
+3. Donner la suite de graine 4, sans calcul.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 1, 6, 7, 4, 5, 2, 3, 0.
+2. Huit : la plus longue possible.
+3. 5, 2, 3, 0, 1, 6, 7, 4 : la même ronde, prise après le 4.
+
+Changer de graine, ici, c'est seulement entrer ailleurs.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-chiffres6}
+## Une petite différence
+
+Une machine garde trois chiffres. On veut $(500+0{,}4)-500$.
+
+1. Que donne la machine ?
+2. Que donne $(500-500)+0{,}4$ ?
+3. Quelle est l'erreur relative du premier calcul ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $500{,}4$ est gardé 500. Le résultat est 0.
+2. $0{,}4$ : exact.
+3. 100 %.
+
+Retirer deux grands nombres presque égaux efface les petits.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cle6}
+## Trouver la faute
+
+Un code vaut 12 345.
+
+1. Calculer sa clé modulo 97.
+2. On tape 12 435. La clé voit-elle la faute ?
+3. Expliquer sans calcul pourquoi elle la voit.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $97\times127=12\,319$ : la clé est 26.
+2. $97\times128=12\,416$ : la clé est 19. Oui.
+3. Deux chiffres voisins, 3 et 4, sont échangés : c'est le second cas du [théorème @thm-cle].
+
+Deux chiffres de clé suffisent pour les fautes les plus courantes.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-graine6}
+## Assez de tirages ?
+
+Une simulation estime une probabilité proche de $0{,}05$.
+
+1. Quel est l'écart type entre graines, avec $B=1\,000$ ?
+2. Combien de tirages faut-il pour un écart type de $0{,}001$ ?
+3. Avec combien de chiffres écrire le résultat, si $B=1\,000$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{0{,}0475}{1\,000}}=0{,}0069$.
+2. $\frac{0{,}0475}{0{,}001^2}=47\,500$.
+3. Deux après la virgule : $0{,}05$. Le troisième change avec la graine.
+
+Le nombre de tirages dit combien de chiffres on a le droit d'écrire.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-marche6}
+## « Chez moi, ça marche »
+
+Un étudiant envoie son fichier. Chez l'enseignante, il s'arrête : « objet `base2` introuvable ». Il répond : « Chez moi, ça marche. »
+
+1. Que s'est-il passé ?
+2. Comment l'aurait-il vu avant ?
+3. Que doit-il envoyer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il a créé `base2` à la main, un jour, dans sa session. Le code qui la crée n'est pas dans le fichier.
+2. En fermant R, puis en lançant `quarto render`.
+3. Tout le dossier : les données d'origine, le code qui construit `base2`, le rapport, les versions.
+
+Un rapport qui marche seulement chez son auteur n'est pas fini.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-chance6}
+## La bonne graine
+
+Un article écrit : « Nous fixons la graine à 8 317 pour la reproductibilité. » Avec cette graine, $p=0{,}048$. Avec d'autres, $p$ va de $0{,}05$ à $0{,}19$.
+
+1. Le résultat est-il reproductible ?
+2. Est-il honnête ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui, parfaitement.
+2. Non, si la graine a été choisie. Et même sans cela, il est fragile.
+3. Augmenter le nombre de tirages, jusqu'à ce que la graine ne compte plus.
+
+Une graine étrange pose une question. La réponse est dans le nombre de tirages.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-parfait6}
+## Reproductible, donc vrai ?
+
+Un cabinet livre un rapport Quarto exemplaire : code, données, versions, graine. Il conclut que les diplômés gagnent plus, donc que le diplôme augmente le salaire.
+
+1. Que garantit le dossier ?
+2. Que ne garantit-il pas ?
+3. À quoi sert-il quand même ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que l'on retrouve les nombres.
+2. Que la conclusion est juste. Les diplômés diffèrent aussi par la famille, la ville, le goût du travail.
+3. On peut ajouter ces variables et refaire l'analyse en une heure.
+
+La reproductibilité ouvre la discussion. Elle ne la ferme pas.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-piegee6] | Contre-exemple | Un générateur qui s'endort |
+| [-@exr-neuf6] | Contre-exemple | Les clés qui ne voient rien |
+| [-@exr-deux6] | Probabilités | Deux copistes valent mieux qu'un |
+| [-@exr-vingt6] | Complémentaire | Essayer vingt graines |
+| [-@exr-anniv6] | Borne et valeur exacte | Les anniversaires d'une classe |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-piegee6}
+## Un générateur qui s'endort
+
+On prend $f(x)=2x$, et le reste de la division par 16.
+
+1. Calculer la suite de graine 1.
+2. Et celle de graine 3 ?
+3. Quelle période obtient-on ? Est-ce contraire au théorème ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 2, 4, 8, 0, 0, 0…
+2. 6, 12, 8, 0, 0…
+3. Une période de 1. Non : le théorème dit « au plus $m$ ».
+
+Il ne suffit pas d'une règle compliquée. Il faut une bonne règle.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-neuf6}
+## De mauvaises clés
+
+On remplace 97 par 9, puis par 10.
+
+1. La clé modulo 9 voit-elle l'échange de deux chiffres ?
+2. La clé modulo 10 voit-elle une faute sur le premier chiffre de 4 521 ?
+3. Quelle propriété de 97 a servi ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : la différence, $9(a-b)10^k$, est un multiple de 9.
+2. Non : elle ne regarde que le dernier chiffre.
+3. Il est premier, et il ne divise ni 9, ni 10, ni aucun chiffre.
+
+Une clé se choisit d'après les fautes que l'on craint.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deux6}
+## Deux copistes
+
+Deux personnes recopient les mêmes 1 000 nombres, chacune de son côté. Chacune se trompe une fois sur 100. On compare les deux copies, et l'on corrige chaque différence.
+
+1. Combien de différences attend-on, environ ?
+2. Quand une faute reste-t-elle cachée ?
+3. Donner une borne du nombre de fautes cachées.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Environ 20 : dix pour chacune.
+2. Quand les deux se trompent sur le même nombre, **de la même façon**.
+3. Les deux se trompent au même endroit avec la probabilité $0{,}0001$ : au plus $0{,}1$ faute cachée en moyenne.
+
+C'est la double saisie. Elle reste utile quand la source est en papier.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vingt6}
+## Vingt graines
+
+Il n'y a aucun effet. Une analyse partage les données au hasard, et donne $p<0{,}05$ une fois sur 20. On suppose que vingt graines donnent vingt résultats indépendants.
+
+1. Quelle est la probabilité de trouver au moins un $p<0{,}05$ ?
+2. En réalité, les données sont les mêmes. Que devient l'hypothèse ?
+3. Donner une borne valable dans tous les cas.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1-0{,}95^{20}=0{,}64$.
+2. Les résultats sont liés : la probabilité est différente, souvent plus petite.
+3. Au plus $20\times0{,}05=1$ : la borne ne dit rien. C'est bien le problème.
+
+On décide de la graine **avant** de voir le résultat.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-anniv6}
+## Les anniversaires
+
+Une classe a 23 étudiants. On suppose 365 jours de même probabilité.
+
+1. Donner la borne de la [proposition @prp-collision].
+2. La probabilité exacte est de $0{,}507$. Comparer.
+3. Pourquoi la borne est-elle excellente pour MD5 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{23\times22}{2\times365}=0{,}69$.
+2. La borne est trop grande : elle compte plusieurs fois les classes où plusieurs paires coïncident.
+3. Ces doubles coïncidences deviennent négligeables quand $N$ est immense.
+
+Avec 23 personnes, il y a déjà 253 paires. C'est le nombre de paires qui compte.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Un résultat reproductible est vrai.
+2. Dans un fichier Quarto, un nombre du texte peut être un calcul.
+3. Avec la même graine et le même code, on retrouve les mêmes tirages.
+4. Changer de graine ne doit pas changer la conclusion.
+5. Pour l'ordinateur, l'ordre d'une somme ne compte jamais.
+6. La clé modulo 97 voit toujours une faute sur un seul chiffre.
+7. Deux fichiers différents ont toujours deux empreintes différentes.
+8. Un objet créé à la main dans R est connu de Quarto.
+
+**Corrigé.** 1. Faux : il est vérifiable. 2. Vrai. 3. Vrai : [théorème @thm-suite]. 4. Vrai. 5. Faux : les arrondis changent. 6. Vrai : [théorème @thm-cle]. 7. Faux, mais une égalité par accident est presque impossible. 8. Faux : la session est neuve.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Un rapport contient 100 nombres recopiés, une faute sur 200. Quelle est la probabilité d'un rapport sans faute ? Après quatre mises à jour en tout ? (6 points)
+2. Démontrer qu'une suite calculée sur $m$ valeurs finit par se répéter. (7 points)
+3. Un collègue vous envoie `resultats_final2.xlsx` et vous demande de « juste vérifier ». Que lui demandez-vous ? (7 points)
+
+**Corrigé.** 1. $0{,}995^{100}=0{,}61$ ; $0{,}995^{400}=0{,}13$. 2. [Théorème @thm-suite]. 3. Les données d'origine, leur source, les étapes entre les données et le tableau, les formules, et la version. Sans elles, on ne peut vérifier que l'orthographe.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** On prend $f(x)=3x+1$, et le reste de la division par 8.
+
+1. Donner les suites de graine 0 et de graine 2. (3 points)
+2. Quelles sont les périodes ? Que penser de ce générateur ? (4 points)
+
+**Exercice 2 (7 points).** Énoncer et démontrer le théorème de la clé modulo 97. Donner une faute qu'elle ne voit pas.
+
+**Exercice 3 (6 points).** On vous confie le rapport mensuel sur le chômage. Décrire le dossier, l'en-tête, trois contrôles, et ce que vous écrivez pour votre successeur.
+
+**Corrigé.**
+
+*Exercice 1.* 1. Graine 0 : 1, 4, 5, 0, puis cela recommence. Graine 2 : 7, 6, 3, 2, puis cela recommence. 2. Quatre dans les deux cas. Le générateur est mauvais : selon la graine, on ne voit qu'une moitié des nombres.
+
+*Exercice 2.* [Théorème @thm-cle]. Elle ne voit pas une erreur de 97 : 100 et 197 ont la même clé, 3.
+
+*Exercice 3.* Un dossier `donnees`, jamais modifié ; un fichier `.qmd` ; un réglage `mois`. Contrôles : le nombre de wilayas, des taux entre 0 et 100, un total égal à la somme des parties. Pour le successeur : la source, la commande, les versions, et les pièges déjà rencontrés.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la dette, la croissance et la feuille de calcul {.unnumbered}
+
+Voici la croissance moyenne de dix pays, pendant les années où leur dette dépassait 90 % du PIB, entre 1946 et 2009 [@herndon2014]. À gauche, toutes les années. À droite, ce que le calcul de 2010 avait utilisé.
+
+| Pays | Années | Croissance | Années, 2010 | Croissance, 2010 |
+|:--|--:|--:|--:|--:|
+| Australie | 5 | 3,8 | 0 | |
+| Belgique | 25 | 2,6 | 0 | |
+| Canada | 5 | 3,0 | 0 | |
+| Grèce | 19 | 2,9 | 19 | 2,9 |
+| Irlande | 7 | 2,4 | 7 | 2,4 |
+| Italie | 10 | 1,0 | 10 | 1,0 |
+| Japon | 11 | 0,7 | 11 | 0,7 |
+| Nouvelle-Zélande | 5 | 2,6 | 1 | −7,9 |
+| Royaume-Uni | 19 | 2,4 | 19 | 2,4 |
+| États-Unis | 4 | −2,0 | 4 | −2,0 |
+
+: {tbl-colwidths="[28,14,18,18,22]"}
+
+1. Retrouver à la main le nombre publié, $-0{,}1$.
+2. En 2010, chaque pays comptait autant. Quel est le poids d'une année en Nouvelle-Zélande ? Et au Royaume-Uni ?
+3. La valeur de la Nouvelle-Zélande avait été mal recopiée : c'était $-7{,}6$. La Belgique, à $2{,}6$, avait été oubliée par la formule. Corriger ces deux fautes.
+4. On ajoute les années qui avaient été écartées. Que devient la moyenne ?
+5. On donne le même poids à chaque **année**. Que devient-elle ? L'ancien choix était-il une faute ?
+6. Quelle ligne, dans un rapport Quarto, aurait arrêté l'erreur de formule ?
+7. A-t-on prouvé que la dette est sans danger pour la croissance ?
+
+**Corrigé.**
+
+1. $\frac{2{,}9+2{,}4+1{,}0+0{,}7-7{,}9+2{,}4-2{,}0}7=\frac{-0{,}5}7=-0{,}07$, arrondi à $-0{,}1$.
+2. Chaque pays pèse $\frac17=14{,}3$ %. **Une seule** année de Nouvelle-Zélande pèse donc $14{,}3$ %, et une année du Royaume-Uni $\frac{14{,}3}{19}=0{,}75$ %. Sans cette année-là, la moyenne publiée serait de $1{,}23$.
+3. La copie : $\frac{-0{,}2}7=-0{,}03$. La Belgique : $\frac{-0{,}2+2{,}6}8=0{,}3$. L'erreur de formule, dont tout le monde a parlé, ne change le résultat que de $0{,}3$ point.
+4. $\frac{19{,}4}{10}=1{,}94$. C'est l'étape la plus importante : la Nouvelle-Zélande passe de $-7{,}6$ à $2{,}6$.
+5. $2{,}17$, soit $2{,}2$. Donner le même poids à chaque pays est un **choix**, pas une faute. Les auteurs l'ont défendu : un pays endetté pendant 25 ans ne doit pas écraser les autres. Mais il faut le dire, et montrer ce que donne l'autre choix.
+6. `exige(length(pays_utilises) == length(pays_du_groupe), "il manque des pays")`. Et le code, visible, aurait permis à chacun de voir les années écartées.
+7. Non. Sous 90 %, la même méthode donne environ 3 à 4 % : la croissance reste plus faible au-dessus, comme les auteurs l'ont souligné. Et le sens est inconnu : une dette forte peut freiner la croissance, mais une croissance faible gonfle aussi la dette. On a seulement montré que le **gouffre** n'existait pas dans ces données.
+
+::: {#fig-marches}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,ybar,bar width=13mm,width=.98\linewidth,height=54mm,ymin=-.4,ymax=2.7,xmin=.4,xmax=5.6,axis x line=middle,axis x line*=middle,xtick=\empty,ytick={0,1,2},ylabel={croissance, en \%},nodes near coords,nodes near coords style={font=\sffamily\small,/pgf/number format/.cd,fixed,fixed zerofill,precision=1}]
+\addplot[fill=orange2,draw=none,bar shift=0pt]coordinates{(1,-.0714)};
+\addplot[fill=bleu!55,draw=none,bar shift=0pt]coordinates{(3,.3)(4,1.94)};
+\addplot[fill=bleu,draw=none,bar shift=0pt]coordinates{(5,2.17)};
+\addplot[fill=bleu!55,draw=none,bar shift=0pt,nodes near coords={0,0}]coordinates{(2,-.0286)};
+\end{axis}
+\foreach \x/\t in {1/{publié\\en 2010},2/{la copie\\corrigée},3/{la ligne\\retrouvée},4/{toutes\\les années},5/{chaque année\\compte autant}}\node[align=center,font=\sffamily\scriptsize,anchor=north]at({(\x-.4)/5.2*.9*\linewidth},-.15){\t};
+\end{tikzpicture}
+```
+
+Cinq calculs, les mêmes pays. Les fautes comptent peu. Les **choix** comptent beaucoup.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/dette.csv"); p <- d$annees_publiees > 0
+g <- d$croissance_publiee
+e1 <- mean(g[p]); g[d$pays == "Nouvelle-Zélande"] <- -7.6; e2 <- mean(g[p])
+q <- p | d$pays == "Belgique"; g[d$pays == "Belgique"] <- 2.6; e3 <- mean(g[q])
+e4 <- mean(d$croissance); e5 <- weighted.mean(d$croissance, d$annees)
+r <- c("publie" = e1, "sans la faute de copie" = e2, "avec la ligne oubliee" = e3,
+       "avec toutes les annees" = e4, "chaque annee compte autant" = e5)
+print(cbind(croissance = round(r, 2)))
+z <- d$pays != "Nouvelle-Zélande"; cat("publie, sans la Nouvelle-Zelande :",
+  round(mean(d$croissance_publiee[p & z]), 2), "\npoids d'une annee : ",
+  round(100 / 7, 1), "% en Nouvelle-Zelande,", round(100 / 7 / 19, 2),
+  "% au Royaume-Uni\n")
+#>                            croissance
+#> publie                          -0.07
+#> sans la faute de copie          -0.03
+#> avec la ligne oubliee            0.30
+#> avec toutes les annees           1.94
+#> chaque annee compte autant       2.17
+#> publie, sans la Nouvelle-Zelande : 1.23
+#> poids d'une annee :  14.3 % en Nouvelle-Zelande, 0.75 % au Royaume-Uni
+```
+
+```{=latex}
+\clearpage
+```
+
+## Le chemin parcouru {.unnumbered}
+
+Ce livre a commencé par deux fichiers sur les 48 wilayas, et un ordinateur qui n'en gardait que deux. Il ne protestait pas. Il finit par un rapport qui, lui, **proteste**. Entre les deux, six leçons.
+
+1. Avant de calculer, il faut savoir ce qu'est une ligne, ce qui la désigne, et combien il en reste.
+2. Une case vide a une raison. La bonne méthode dépend de cette raison, et les données ne la disent pas toujours.
+3. Une seule valeur peut renverser une moyenne. On la repère avec des outils qu'elle ne peut pas tromper. Puis on enquête avant d'effacer.
+4. Changer d'échelle peut transformer un tas de points en une phrase. Il faut alors savoir revenir.
+5. Un dessin peut être exact et trompeur. Son mensonge se calcule, et le regard peut devenir un test.
+6. Un nombre ne voyage jamais sans son calcul.
+
+Un même fil relie ces chapitres : **ce qui ne se voit pas**. Les lignes perdues dans une jointure, les malades qui ne répondent pas, la valeur qui se cache derrière l'écart type qu'elle a elle-même gonflé, les pays pauvres écrasés contre le bord, le motif du hasard, les cinq lignes sous le cadre bleu. À chaque fois, l'ordinateur donnait une réponse, propre et sûre.
+
+Explorer des données, ce n'est donc pas une étape avant le vrai travail. C'est l'endroit où la plupart des erreurs se gagnent ou se perdent. Aucune formule plus savante ne les rattrape ensuite.
+
+Il reste à dire ce que ce livre ne sait pas faire. Il apprend à voir, pas à conclure. Une forme trouvée dans des données doit être confirmée sur **d'autres** données. C'est le travail de l'*Inférence statistique*. Et pour passer d'un lien à une cause, il faut l'*Inférence causale*.

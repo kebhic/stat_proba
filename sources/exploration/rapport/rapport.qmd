@@ -1,0 +1,36 @@
+---
+title: "Où vivent les Algériens ?"
+lang: fr
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+params:
+  wilaya: "Bejaia"
+---
+
+```{r}
+source("../temoin.R")
+d <- read.csv("../donnees/wilayas.csv")
+exige(nrow(d) == 48, "il faut 48 wilayas")
+exige(!anyDuplicated(d$code), "une wilaya est en double")
+d <- d[order(-d$population), ]
+rang <- which(d$wilaya == params$wilaya)
+exige(length(rang) == 1, "wilaya inconnue : verifier son nom")
+part <- 100 * cumsum(d$population) / sum(d$population)
+mots <- function(x, k = 0) format(round(x, k), big.mark = " ", decimal.mark = ",")
+```
+
+En 2008, les `r nrow(d)` wilayas ont `r mots(sum(d$population))` habitants.
+**`r params$wilaya`** en a `r mots(d$population[rang])` : elle est au rang
+`r rang`. Les dix premières wilayas réunissent
+`r mots(part[10], 1)` % de la population.
+
+```{r}
+#| label: fig-rang
+#| fig-cap: "Les quinze wilayas les plus peuplées, en milliers d'habitants."
+par(mar = c(3, 7, 0, 1), las = 1); h <- d[15:1, ]
+barplot(h$population / 1000, names.arg = h$wilaya, horiz = TRUE, border = NA,
+        col = ifelse(h$wilaya == params$wilaya, "#f58b3c", "#1c39bb"))
+```
