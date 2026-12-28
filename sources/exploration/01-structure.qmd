@@ -1,0 +1,954 @@
+# Structure d'un jeu de données {#sec-structure}
+
+Deux fichiers parlent de l'Algérie. Le premier donne la population des 48 wilayas [@ons2008]. Le second donne la position de 316 villes [@maps]. On veut faire une carte. Il suffit de les réunir par le nom, non ?
+
+L'ordinateur répond en un instant : **deux lignes**. Adrar et Constantine. Les 46 autres wilayas ont disparu.
+
+::: {#fig-noms}
+```{=latex}
+\begin{tikzpicture}[a/.style={draw=encre,line width=.6pt,fill=white,minimum width=36mm,minimum height=6.6mm,font=\sffamily\small},v/.style={a,fill=peche}]
+\node[font=\sffamily\bfseries\small]at(0,.75){fichier des wilayas};\node[font=\sffamily\bfseries\small]at(7.6,.75){fichier des villes};
+\foreach \x/\y/\i in {Constantine/Constantine/0,Béjaïa/Bijayah/1,Oran/Wahran/2,Khenchela/Hansalah/3,El Oued/al-Wad/4,Chlef/as-Salif/5}{
+\node[a](g\i)at(0,-.78*\i){\x};\node[v](d\i)at(7.6,-.78*\i){\y};}
+\draw[bleu,line width=1.4pt](g0)--node[above,font=\sffamily\footnotesize,bleu]{réunis}(d0);
+\foreach \i in {1,...,5}\draw[gray,dashed](g\i)--(d\i);
+\node[font=\sffamily\footnotesize,gray,fill=white,inner sep=1pt]at(3.8,-1.95){perdus};
+\end{tikzpicture}
+```
+
+Les mêmes lieux, deux façons de les écrire. Pour nous, c'est évident. Pour l'ordinateur, ce sont des mots différents.
+:::
+
+Le plus grave n'est pas l'erreur. C'est le **silence**. Le programme n'a pas protesté. Si le fichier avait eu 3 000 lignes, personne n'aurait vu qu'il en manquait.
+
+Avant de calculer une moyenne, il faut donc savoir ce qu'est une ligne, ce qui la désigne, et ce qui se passe quand on réunit deux tables.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Une ligne}\\une seule chose};
+\node[b](s) at (0,0){\textbf{La clé}\\ce qui la désigne};
+\node[b](r) at (5,0){\textbf{Long ou large}\\deux formes};
+\node[b](m) at (5,-2.2){\textbf{Réunir}\\compter les lignes};
+\node[b](p) at (0,-2.2){\textbf{Des noms}\\qui se ressemblent};
+\node[b](t) at (-5,-2.2){\textbf{Le dictionnaire}\\écrire ce que l'on sait};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la ligne au dictionnaire.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="ranger avant de compter"}
+**1966.** Vladimir Levenshtein compte les corrections qui changent un mot en un autre [@levenshtein1966].
+
+**1970.** Edgar Codd propose de ranger les données dans des tables simples, reliées par des clés [@codd1970].
+
+**2014.** Hadley Wickham décrit les données « bien rangées » pour les statisticiens [@wickham2014].
+
+**2016.** Ziemann, Eren et El-Osta montrent qu'un tableur a changé des noms de gènes en dates. Environ un article sur cinq est touché, parmi ceux qui joignent une liste de gènes sous Excel [@ziemann2016].
+
+**2018.** Karl Broman et Kara Woo écrivent des règles courtes pour bien remplir un tableur [@broman2018].
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{l'homme des tables}{EC}{\textbf{Edgar Codd}\\1923--2003\\[3pt]Portland, Oxford, San José}\tcblower
+```
+
+Il naît sur une petite île du sud de l'Angleterre. Pendant la guerre, il pilote des hydravions. Après, il étudie les mathématiques et la chimie, puis part en Amérique et entre chez IBM.
+
+À cette époque, chercher une information demande de savoir **où** elle est rangée dans la machine. Codd propose autre chose : de simples tables, avec des lignes et des colonnes. On dit ce que l'on veut, et la machine se débrouille.
+
+Son propre employeur n'est pas pressé : il vend déjà un autre système. Il faut des années pour que l'idée gagne. Aujourd'hui, une banque, un hôpital ou un site d'achat reposent sur elle. Codd reçoit le prix Turing en 1981 [@coddvie].
+
+**Dans ce chapitre.** Son idée : une table est un objet mathématique. On peut donc démontrer ce qui arrive quand on la coupe ou qu'on la colle.
+
+```{=latex}
+\end{portrait}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Une ligne, une seule chose {#sec-ligne}
+
+*Statistique descriptive I* a défini l'individu et la variable. On ajoute ici une exigence.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-range}
+## Un tableau bien rangé
+
+1. Chaque **ligne** est une observation, et toutes les lignes sont de même nature.
+2. Chaque **colonne** est une variable, avec une seule unité.
+3. Chaque **case** contient une seule valeur.
+4. Une table parle d'un seul **type** de chose.
+:::
+
+Un tableau est mal rangé quand il a une ligne « Total » au milieu des wilayas, une case « 12 kg », une case « Alger, Oran », ou une couleur qui veut dire quelque chose. L'œil comprend. Le programme, non.
+
+La question la plus utile est donc : **une ligne, c'est quoi ?** Une personne ? Un ménage ? Une visite chez le médecin ? Une personne et une année ? Écrivez la réponse en une phrase, avant tout calcul.
+
+## La clé {#sec-cle}
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-cle}
+## Clé
+
+Une **clé** est une colonne, ou un groupe de colonnes, dont les valeurs désignent **une seule** ligne : deux lignes différentes n'ont jamais la même clé.
+:::
+
+Dans un fichier d'étudiants, le numéro d'inscription est une clé. Le nom n'en est pas une : deux étudiantes peuvent s'appeler Lina. Dans un fichier de notes, il faut deux colonnes : l'étudiant **et** la matière.
+
+Une clé se **vérifie**. On compte les valeurs différentes. S'il y en a autant que de lignes, c'est une clé, au moins pour ce fichier. Sinon, on a trouvé un doublon, ou bien l'on n'a pas compris ce qu'est une ligne.
+
+## Long ou large {#sec-long}
+
+Voici les mêmes notes, sous deux formes.
+
+```{=latex}
+\begin{center}\small
+\begin{tabular}[t]{lcc}\multicolumn{3}{c}{\textbf{large}}\\\toprule nom&janvier&juin\\\midrule Amine&12&14\\Lina&15&13\\Yanis&9&\\\bottomrule\end{tabular}\qquad\qquad
+\begin{tabular}[t]{llc}\multicolumn{3}{c}{\textbf{long}}\\\toprule nom&quoi&valeur\\\midrule Amine&janvier&12\\Lina&janvier&15\\Yanis&janvier&9\\Amine&juin&14\\Lina&juin&13\\Yanis&juin&\\\bottomrule\end{tabular}
+\end{center}
+```
+
+La forme large se lit bien. La forme longue se calcule bien : le mois est devenu une **variable**, et l'on peut faire une moyenne par mois, un graphique, une régression. Dans la forme large, le mois était caché dans le nom des colonnes.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-pivot}
+## On peut aller et revenir
+
+Soit une table large, de clé $i$, avec $J$ colonnes de même nature. Sa forme longue a $nJ$ lignes, et sa clé est le couple $(i,j)$. Inversement, une table longue peut devenir large **si et seulement si** $(i,j)$ est une clé.
+:::
+
+::: {.proof}
+Une table large est une fonction qui, à chaque ligne $i$ et chaque colonne $j$, donne une valeur $x_{ij}$. La forme longue écrit la liste des triplets $(i,j,x_{ij})$. Chaque couple y est une seule fois : c'est une clé, et l'on retrouve la fonction. Si $(i,j)$ n'est pas une clé, il y a deux lignes $(i,j,x)$ et $(i,j,x')$ : la case $(i,j)$ devrait contenir deux valeurs. C'est impossible.
+:::
+
+Quand un logiciel refuse de passer du long au large, ou qu'il répond « 2 » au lieu d'une valeur, il ne faut pas le forcer. Il vient de trouver un doublon.
+
+## Réunir deux tables {#sec-reunir}
+
+On **réunit** (on dit aussi : on joint) deux tables par une colonne commune, le **lien**. On garde tous les couples de lignes, une de chaque table, qui ont le même lien.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-jointure}
+## Combien de lignes ?
+
+Pour chaque valeur $k$ du lien, soit $n_k$ le nombre de lignes dans la première table, et $m_k$ dans la seconde. La réunion a
+$$N=\sum_kn_k\,m_k\quad\text{lignes.}$$
+Si le lien est une clé de la seconde table, aucune ligne de la première n'est répétée, et $N\le n$. On a $N=n$ si, de plus, toutes ses valeurs se retrouvent dans la seconde.
+:::
+
+::: {.proof}
+Pour une valeur $k$, on associe chacune des $n_k$ lignes à chacune des $m_k$ lignes : $n_km_k$ couples. On additionne. Si le lien est une clé de la seconde table, $m_k$ vaut 0 ou 1, donc $N\le\sum_kn_k=n$. Il y a égalité si $m_k=1$ dès que $n_k>0$.
+:::
+
+*À la main.* Quatre élèves et leurs groupes ; quatre salles et leurs groupes.
+
+```{=latex}
+\begin{center}\small
+\begin{tabular}[t]{lc}\toprule nom&groupe\\\midrule Amine&1\\Lina&1\\Yanis&2\\Sara&3\\\bottomrule\end{tabular}\qquad\qquad
+\begin{tabular}[t]{cl}\toprule groupe&salle\\\midrule 1&A12\\2&B05\\2&B07\\4&C01\\\bottomrule\end{tabular}
+\end{center}
+```
+
+Groupe 1 : $2\times1=2$ lignes. Groupe 2 : $1\times2=2$. Groupe 3 : $1\times0=0$. Groupe 4 : $0\times1=0$. En tout, $N=4$.
+
+Regardez bien. On avait quatre élèves, on a quatre lignes. Tout semble en ordre. Pourtant **Sara a disparu**, et **Yanis est là deux fois**. Compter les lignes ne suffit pas : il faut vérifier la clé, et compter les perdus de chaque côté.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-somme}
+## Une somme après une réunion
+
+Si l'on additionne une colonne $y$ de la première table après la réunion, on n'obtient pas $\sum_iy_i$, mais $\sum_iy_i\,m_{k(i)}$ : chaque ligne compte autant de fois qu'elle a trouvé de partenaires.
+:::
+
+::: {.proof}
+La ligne $i$ est répétée $m_{k(i)}$ fois dans la réunion, et zéro fois si elle n'a trouvé personne.
+:::
+
+Une réunion mal faite est donc une **pondération** que personne n'a choisie.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+Les outils sont dans `table.R`. La fonction `reunir` dit toujours ce qui s'est passé.
+
+```r
+# Structure d'un tableau (volume Exploration des donnees)
+# ces colonnes designent-elles une seule ligne ?
+cle <- function(d, noms) !anyDuplicated(d[noms])
+# un nom sans accent ni majuscule
+simple <- function(x) gsub("[^a-z]", "",
+  chartr("àâäéèêëîïôöùûüç", "aaaeeeeiioouuuc", tolower(x)))
+# large vers long : les colonnes autres que 'fixes' deviennent des lignes
+en_long <- function(d, fixes) {
+  a <- setdiff(names(d), fixes); n <- nrow(d)
+  l <- d[rep(1:n, length(a)), fixes, drop = FALSE]; rownames(l) <- NULL
+  l$quoi <- rep(a, each = n); l$valeur <- unlist(d[a], use.names = FALSE); l }
+# long vers large : une cle double donnerait deux valeurs pour une case
+en_large <- function(l, fixes) {
+  stopifnot(cle(l, c(fixes, "quoi"))); d <- unique(l[fixes]); rownames(d) <- NULL
+  colle <- function(x) do.call(paste, c(x[fixes], sep = "|"))
+  for (k in unique(l$quoi)) {
+    m <- l[l$quoi == k, ]; d[[k]] <- m$valeur[match(colle(d), colle(m))] }
+  d }
+# reunir deux tables, et dire ce qui s'est passe
+reunir <- function(a, b, par) {
+  m <- merge(a, b, by = par); x <- a[[par]]; y <- b[[par]]
+  cat(nrow(a), "et", nrow(b), "lignes ->", nrow(m),
+      "| perdues :", sum(!x %in% y), "et", sum(!y %in% x),
+      "| cle unique :", !anyDuplicated(x), "et", !anyDuplicated(y), "\n")
+  m }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{42\baselineskip}
+```
+
+```r
+source("table.R")
+eleves <- data.frame(nom = c("Amine", "Lina", "Yanis", "Sara"),
+                     groupe = c(1, 1, 2, 3))
+salles <- data.frame(groupe = c(1, 2, 2, 4), salle = c("A12", "B05", "B07", "C01"))
+print(reunir(eleves, salles, "groupe"))
+notes <- data.frame(nom = c("Amine", "Lina", "Yanis"), janvier = c(12, 15, 9),
+                    juin = c(14, 13, NA))
+l <- en_long(notes, "nom"); print(l)
+cat("cle nom :", cle(l, "nom"), "  cle nom et quoi :", cle(l, c("nom", "quoi")),
+    "  retour exact :", identical(en_large(l, "nom"), notes), "\n")
+cat("ORAN vers WAHRAN :", adist("ORAN", "WAHRAN"), "  vers ADRAR :",
+    adist("ORAN", "ADRAR"), "\n")
+#> 4 et 4 lignes -> 4 | perdues : 1 et 1 | cle unique : FALSE et FALSE
+#>   groupe   nom salle
+#> 1      1 Amine   A12
+#> 2      1  Lina   A12
+#> 3      2 Yanis   B05
+#> 4      2 Yanis   B07
+#>     nom    quoi valeur
+#> 1 Amine janvier     12
+#> 2  Lina janvier     15
+#> 3 Yanis janvier      9
+#> 4 Amine    juin     14
+#> 5  Lina    juin     13
+#> 6 Yanis    juin     NA
+#> cle nom : FALSE   cle nom et quoi : TRUE   retour exact : TRUE
+#> ORAN vers WAHRAN : 3   vers ADRAR : 3
+```
+
+Le calcul à la main est retrouvé. Le passage au long, puis le retour au large, rend exactement la table de départ.
+
+**Quel est le prix d'un doublon ?** Imaginons 10 000 ménages. Les plus riches ont deux adresses. On réunit le fichier des revenus et celui des adresses.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1970); n = 10000
+revenu = rng.lognormal(3.6, .6, n)                    # en milliers de dinars
+print("menages a deux adresses   lignes   moyenne   erreur")
+for part in (0, .02, .05, .10):              # les plus riches ont deux adresses
+    deux = revenu > np.quantile(revenu, 1 - part) if part else np.zeros(n, bool)
+    lignes = np.repeat(revenu, 1 + deux)              # la reunion repete le menage
+    m = lignes.mean()
+    print(f"{100 * part:15.0f} % {len(lignes):15d} {m:9.1f}",
+          f"{100 * (m / revenu.mean() - 1):7.1f} %")
+#> menages a deux adresses   lignes   moyenne   erreur
+#>               0 %           10000      44.1     0.0 %
+#>               2 %           10200      46.5     5.3 %
+#>               5 %           10500      48.3     9.5 %
+#>              10 %           11000      50.2    13.7 %
+```
+
+**Deux pour cent de lignes en trop, et la moyenne monte de 5 %.** Avec 10 % de ménages répétés, elle monte de 14 %. Le problème n'est pas le nombre de doublons. C'est que ce ne sont pas des ménages **ordinaires**. Des doublons tirés au hasard changeraient peu la moyenne. Dans la vie, ils ne sont presque jamais au hasard.
+
+## Couper sans perdre {#sec-couper1}
+
+On peut aussi faire l'inverse : couper une grande table en deux petites. Est-ce que l'on perd quelque chose ? On dit que $X$ **détermine** $A$ si deux lignes qui ont la même valeur de $X$ ont toujours la même valeur de $A$.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-heath}
+## Quand la coupe est sans perte
+
+Soit une table à trois colonnes $(X,A,B)$, sans ligne répétée. Si $X$ détermine $A$, on peut la couper en deux tables, $(X,A)$ et $(X,B)$, sans doublons. Leur réunion par $X$ redonne exactement la table de départ.
+:::
+
+::: {.proof}
+Une ligne $(x,a,b)$ de départ donne $(x,a)$ et $(x,b)$ : la réunion la retrouve. Inversement, une ligne $(x,a,b)$ de la réunion vient de $(x,a)$ et de $(x,b)$. La seconde vient d'une ligne $(x,a',b)$ de la table de départ. Comme $X$ détermine $A$, $a'=a$ : la ligne $(x,a,b)$ était bien là.
+:::
+
+*À la main.* Un fichier d'achats a trois colonnes : client, ville du client, article.
+
+```{=latex}
+\begin{center}\small\begin{tabular}{lll}\toprule client&ville&article\\\midrule Nadia&Béjaïa&stylo\\Nadia&Béjaïa&cahier\\Karim&Sétif&stylo\\\bottomrule\end{tabular}\end{center}
+```
+
+Le client détermine la ville. On coupe donc en deux : (client, ville), avec deux lignes, et (client, article), avec trois lignes. L'intérêt ? « Béjaïa » n'est plus écrit qu'une fois. Si Nadia déménage, on corrige **une** case. Dans la grande table, on risque d'en oublier une, et Nadia habiterait deux villes.
+
+## Des noms qui se ressemblent {#sec-noms}
+
+Revenons aux wilayas. Le lien était un nom, et les noms ne s'écrivent pas pareil. On peut d'abord **simplifier** : enlever les majuscules, les accents, les tirets. On peut ensuite chercher le nom **le plus proche**. Il faut une distance entre deux mots.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-lev}
+## Distance de Levenshtein
+
+C'est le plus petit nombre de corrections qui changent un mot en un autre. Une correction est : ajouter une lettre, en enlever une, ou en remplacer une.
+:::
+
+*À la main.* De ORAN à WAHRAN : on remplace O par W, on ajoute A, on ajoute H, et l'on garde RAN. Cela fait **3**. De ORAN à ADRAR : on remplace O par A, on ajoute D, on garde RA, on remplace N par R. Cela fait **3** aussi. La distance ne peut pas choisir. Elle compte les lettres ; elle ne connaît pas la géographie.
+
+```{=latex}
+\Needspace{50\baselineskip}
+```
+
+```r
+source("table.R"); w <- read.csv("donnees/wilayas.csv")
+v <- read.csv("donnees/villes.csv")
+names(v) <- c("nom", "pop_ville", "latitude", "longitude")
+a <- w; a$nom <- a$wilaya; m <- reunir(a, v, "nom"); print(m$nom)
+s <- function(x) simple(sub("^(al|as|at|an|ad|ar)-", "", x))     # sans l'article
+cat("\nnoms simplifies :", sum(s(w$wilaya) %in% s(v$nom)), "sur 48\n")
+vrai <- read.csv("donnees/correspondance.csv")                    # faite a la main
+D <- adist(s(w$wilaya), s(v$nom)); d <- apply(D, 1, min)
+p <- v$nom[max.col(-D, "first")]; juste <- p == vrai$nom[match(w$code, vrai$code)]
+cat("nom le plus proche :", sum(juste), "justes sur 48\n")
+print(table(lettres_changees = d, juste)); cat("\n")
+print(data.frame(wilaya = w$wilaya, propose = p, lettres = d)[!juste, ],
+      row.names = FALSE)
+cat("\navec la table de correspondance\n")
+m <- reunir(reunir(w, vrai, "code"), v, "nom")
+cat("villes plus peuplees que leur wilaya :", sum(m$pop_ville > m$population), "\n")
+#> 48 et 316 lignes -> 2 | perdues : 46 et 314 | cle unique : TRUE et FALSE
+#> [1] "Adrar"       "Constantine"
+#>
+#> noms simplifies : 3 sur 48
+#> nom le plus proche : 38 justes sur 48
+#>                 juste
+#> lettres_changees FALSE TRUE
+#>                0     0    3
+#>                1     0   11
+#>                2     1   10
+#>                3     6    9
+#>                4     1    2
+#>                5     1    1
+#>                6     1    1
+#>                7     0    1
+#>
+#>     wilaya   propose lettres
+#>      Chlef     Awlaf       3
+#>     Guelma    Bujima       3
+#>     M’sila     Milah       2
+#>    Mascara    Bassar       3
+#>    Ouargla   Bu Arfa       3
+#>       Oran     Adrar       3
+#>    El Tarf  al-Attaf       3
+#>    El Oued      Aflu       5
+#>  Khenchela Bani Hawa       6
+#>  Ain Defla    Tinduf       4
+#>
+#> avec la table de correspondance
+#> 48 et 48 lignes -> 48 | perdues : 0 et 0 | cle unique : TRUE et TRUE
+#> 48 et 316 lignes -> 48 | perdues : 0 et 268 | cle unique : TRUE et FALSE
+#> villes plus peuplees que leur wilaya : 0
+```
+
+**Pas à pas.** Avec les noms bruts : 2 wilayas. Sans accents, ni majuscules, ni article : 3. Avec le nom le plus proche : 38 justes sur 48.
+
+**Dix erreurs, et aucune alerte.** Oran est envoyée à **Adrar**, à plus de 800 km. Ouargla devient *Bu Arfa*. Et l'on ne peut pas s'en sortir avec un seuil : *M'sila* se trompe à deux lettres, alors que d'autres noms sont justes à six ou sept lettres.
+
+**La solution est humble.** On a fait une **table de correspondance**, à la main : le code de la wilaya, et le nom dans l'autre fichier. Le programme propose, l'humain vérifie. Une fois faite, cette table sert pour toujours. La réunion donne alors 48 lignes, sans perdue. Une dernière vérification de bon sens : aucune ville n'est plus peuplée que sa wilaya.
+
+Il reste un détail dans la sortie : le nom n'est pas une clé du fichier des villes. Deux villes y ont le même nom. Ici, aucun chef-lieu n'est touché. Il fallait le vérifier.
+
+## Le dictionnaire {#sec-dictionnaire}
+
+Un fichier sans explication est une énigme. On écrit donc, à côté des données, un petit texte. Broman et Woo l'appellent un **dictionnaire** des données [@broman2018]. Pour chaque colonne :
+
+| On écrit | Exemple |
+|:--|:--|
+| le nom dans le fichier | `pop` |
+| ce que c'est, en une phrase | population résidente de la wilaya |
+| l'unité | personnes |
+| les valeurs permises | un entier positif |
+| le code d'une valeur absente | case vide, jamais 0 ni 999 |
+| la source et la date | recensement de 2008 |
+
+: {tbl-colwidths="[42,58]"}
+
+On garde aussi le **fichier d'origine**, sans jamais y toucher. Toutes les corrections sont dans un programme. Ainsi, chacun peut voir ce que l'on a changé, et le refaire. Les dates s'écrivent 2026-12-28 : l'année, le mois, le jour. Écrite 03/04/2026, une date est le 3 avril ici, et le 4 mars en Amérique.
+
+::: {.attention titre="cinq minutes qui en font gagner cent"}
+**1.** Dites en une phrase ce qu'est une ligne. **2.** Vérifiez la clé, ne la supposez pas. **3.** Après une réunion, comptez les lignes, les perdus de chaque côté et les répétés. **4.** Un nombre de lignes inchangé ne prouve rien. **5.** Un tableur peut changer vos données en les ouvrant : des codes deviennent des dates, et `01` devient `1`. Un code n'est pas un nombre : lisez-le comme du texte. **6.** Une réunion par ressemblance se relit à la main. **7.** Ne corrigez jamais le fichier d'origine.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.application titre="des tables partout"}
+**En intelligence artificielle.** On apprend sur des millions d'images ou de textes, et l'on juge sur d'autres. Si la même image est dans les deux fichiers, le modèle a déjà vu la réponse, et sa note est trop belle. C'est un problème de clé : il faut trouver les doublons **avant** de couper. Et la même photo, un peu recadrée, est un doublon que l'égalité exacte ne voit pas.
+
+**En économétrie.** Un panel a deux indices : le pays et l'année. Sa clé est le couple. Beaucoup d'erreurs viennent de là : un pays écrit de deux façons devient deux pays ; deux lignes pour la même année doublent un poids. Vérifier la clé est la première ligne de tout programme de panel.
+
+**En Algérie.** Le nom d'une commune s'écrit de plusieurs façons en français, et encore autrement en arabe. On ne réunit donc pas par le nom, mais par le **code** officiel de la commune. Attention aussi aux dates : le nombre de wilayas a changé depuis 2008. Une table de 48 lignes et une table plus récente ne parlent pas des mêmes territoires.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| comprendre un fichier | « une ligne, c'est… » | une seule nature de ligne |
+| désigner une ligne | la clé | la vérifier |
+| calculer par groupe | la forme longue | clé à deux colonnes |
+| réunir deux tables | $N=\sum n_km_k$ | perdus et répétés |
+| ne pas se répéter | couper en deux tables | $X$ doit déterminer $A$ |
+| relier des noms | distance de Levenshtein | relire à la main |
+| être compris plus tard | le dictionnaire | unités et codes d'absence |
+
+: {tbl-colwidths="[30,36,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="une ligne, une clé, un compte"}
+**1.** Toutes les lignes sont de même nature, et chaque case a une seule valeur. **2.** Une clé désigne une seule ligne. **3.** On passe du large au long, et l'on revient, si le couple est une clé. **4.** Une réunion a $\sum n_km_k$ lignes. **5.** Des lignes répétées sont des poids que l'on n'a pas choisis. **6.** Le nom le plus proche n'est pas toujours le bon. **7.** On n'abîme jamais le fichier d'origine, et l'on écrit un dictionnaire.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-compter1}
+## Compter avant de réunir
+
+Le lien vaut a, a, b, c dans la première table, et a, b, b, d dans la seconde.
+
+1. Combien de lignes aura la réunion ?
+2. Quelles valeurs sont perdues, de chaque côté ?
+3. Quelles lignes sont répétées ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. a : $2\times1=2$ ; b : $1\times2=2$. En tout, 4.
+2. c dans la première, d dans la seconde.
+3. La ligne b de la première table, deux fois. La ligne a de la seconde aussi.
+
+Quatre lignes au départ, quatre à l'arrivée : et pourtant tout a changé.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-salaires1}
+## Une moyenne qui monte
+
+Quatre employés gagnent 30, 40, 50 et 80 mille dinars. Le dernier a deux numéros de téléphone. On réunit avec le fichier des téléphones.
+
+1. Quelle est la vraie moyenne ?
+2. Quelle moyenne trouve-t-on après la réunion ?
+3. Comment éviter cela ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{200}4=50$.
+2. $\frac{280}5=56$.
+3. Calculer la moyenne **avant** de réunir, ou garder un seul téléphone par personne.
+
+Personne n'a été augmenté.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-panel1}
+## Long ou large
+
+On a la production de 48 wilayas, pour 12 mois et 3 ans.
+
+1. Une table large a une colonne par mois. Combien a-t-elle de lignes ? Quelle est sa clé ?
+2. Combien de lignes a la table longue ? Quelle est sa clé ?
+3. Laquelle prendre pour dessiner une courbe par mois ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $48\times3=144$ lignes ; clé : wilaya et année.
+2. $144\times12=1\,728$ lignes ; clé : wilaya, année et mois.
+3. La longue : le mois y est une variable.
+
+Le nombre de lignes attendu se calcule avant d'ouvrir le fichier.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lettres1}
+## Compter les corrections
+
+Calculer la distance de Levenshtein.
+
+1. De SETIF à SATIF.
+2. De BLIDA à MILA.
+3. Montrer qu'elle est au moins égale à la différence des longueurs.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une lettre remplacée : 1.
+2. B devient M, on enlève L, on garde I, D devient L, on garde A : 3. On ne peut pas faire mieux : la seule façon de garder deux lettres dans l'ordre est I et A, ou L et A.
+3. Un ajout ou un retrait change la longueur de 1, un remplacement ne la change pas.
+
+Une distance courte ne veut pas dire le même lieu : Blida et Mila sont deux wilayas.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trouver1}
+## Trouver la clé
+
+Un fichier de l'université a les colonnes : matricule, nom, module, session, note.
+
+1. Une ligne, c'est quoi ?
+2. Quelle est la clé ?
+3. Le nom doit-il être dans cette table ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La note d'un étudiant, dans un module, à une session.
+2. Matricule, module et session.
+3. Non : le matricule détermine le nom. On le met dans une autre table (@thm-heath).
+
+Sans la session, un étudiant au rattrapage aurait l'air d'un doublon.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trop1}
+## Trop de lignes
+
+Une enquête a 1 200 ménages. Après une réunion avec le fichier des logements, on a 1 350 lignes.
+
+1. Que s'est-il passé ?
+2. Combien de ménages sont touchés, au moins ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Certains ménages ont plusieurs logements dans le second fichier.
+2. On ne peut pas le dire avec ce seul nombre : des ménages peuvent aussi avoir disparu. Il y a au moins 150 lignes en trop.
+3. Chercher les clés répétées, les regarder, puis décider d'une règle : le logement principal, par exemple. Et l'écrire.
+
+On ne supprime pas un doublon avant de savoir d'où il vient.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rouge1}
+## Les cases rouges
+
+Un collègue envoie un tableur. « Les cases rouges sont des valeurs douteuses », dit-il.
+
+1. Que se passe-t-il quand on enregistre le fichier en texte ?
+2. Que lui proposer ?
+3. Quelle règle du tableau bien rangé est en cause ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les couleurs disparaissent, et les doutes avec.
+2. Une colonne de plus, « douteux », avec oui ou non.
+3. Chaque information doit être dans une case.
+
+Une couleur n'est pas une donnée.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-neuf1}
+## Des gens de 999 ans
+
+L'âge moyen d'un fichier est de 87 ans. La médiane est de 41 ans.
+
+1. Que soupçonner ?
+2. Avec 1 000 personnes de 40 ans en moyenne et des absents codés 999, combien d'absents donnent une moyenne de 87 ?
+3. Où aurait-on dû trouver l'information ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Un code d'absence pris pour un âge.
+2. On cherche $x$, sur 1 000 lignes en tout : $40(1000-x)+999x=87\,000$, donc $x=\frac{47\,000}{959}=49$. Cinq pour cent de codes suffisent.
+3. Dans le dictionnaire.
+
+La médiane a résisté. Le chapitre 3 dira pourquoi.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-perte1] | Contre-exemple | Une coupe qui invente des lignes |
+| [-@exr-triangle1] | Distance | Levenshtein et le triangle |
+| [-@exr-plein1] | Comptage | Garder aussi les perdus |
+| [-@exr-invisible1] | Cas limite | Une absence invisible |
+| [-@exr-ordre1] | Algèbre | L'ordre des réunions |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-perte1}
+## Des lignes inventées
+
+Une table dit quel professeur enseigne quel module, avec quel livre : (Ali, statistique, livre 1), (Ali, algèbre, livre 2).
+
+1. Le professeur détermine-t-il le module ?
+2. On coupe en (professeur, module) et (professeur, livre). Que donne la réunion ?
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non : Ali en a deux.
+2. $2\times2=4$ lignes, dont (Ali, statistique, livre 2), qui est fausse.
+3. La réunion a inventé deux lignes. On a perdu de l'information en ayant **plus** de lignes.
+
+Il manque l'hypothèse du théorème : $X$ détermine $A$.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-triangle1}
+## Une vraie distance
+
+On note $d(u,v)$ la distance de Levenshtein.
+
+1. Montrer que $d(u,v)=0$ seulement si $u=v$.
+2. Montrer que $d(u,v)=d(v,u)$.
+3. Montrer que $d(u,w)\le d(u,v)+d(v,w)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Sans correction, le mot ne change pas.
+2. Chaque correction peut se défaire : un ajout par un retrait, un remplacement par le remplacement inverse.
+3. On corrige $u$ en $v$, puis $v$ en $w$. C'est une façon d'aller de $u$ à $w$ ; la meilleure n'est pas plus longue.
+
+On peut donc faire des groupes de mots, comme dans *Analyse des données*.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plein1}
+## Garder les perdus
+
+On veut une réunion **pleine** : les lignes sans partenaire sont gardées, avec des cases vides.
+
+1. Combien de lignes a-t-elle ?
+2. Calculer pour les élèves et les salles du cours.
+3. Quel est l'avantage ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum n_km_k$, plus les $n_k$ tels que $m_k=0$, plus les $m_k$ tels que $n_k=0$.
+2. $4+1+1=6$.
+3. On voit les perdus : Sara, sans salle ; la salle C01, sans élève.
+
+Une case vide est une question. Une ligne disparue ne pose plus de question.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-invisible1}
+## L'absence invisible
+
+Une table longue contient les cas déclarés par pays et par année. L'Algérie n'a pas de ligne pour 1998.
+
+1. Donner deux explications.
+2. Que dirait une table large ?
+3. Une courbe relie 1997 et 1999. Que cache-t-elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il n'y a eu aucun cas ; ou bien personne n'a rien déclaré. Ce n'est pas la même chose !
+2. Une case vide : on la voit.
+3. Un trou. Le trait fait croire que l'on sait.
+
+Dans une table longue, ce qui manque ne se voit pas. Le chapitre 2 part de là.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ordre1}
+## Dans quel ordre ?
+
+On réunit trois tables par le même lien, avec $n_k$, $m_k$ et $r_k$ lignes.
+
+1. Combien de lignes à la fin ?
+2. L'ordre des réunions compte-t-il ?
+3. Trois tables ont chacune 10 lignes pour la même valeur du lien. Que se passe-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_kn_km_kr_k$.
+2. Non, pour le résultat. Mais les étapes du milieu peuvent être bien plus grandes dans un ordre que dans un autre.
+3. 1 000 lignes à partir de 30. C'est ainsi qu'un ordinateur se bloque.
+
+On vérifie la clé avant, pas après.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une clé peut être faite de deux colonnes.
+2. Si la réunion a autant de lignes que la première table, tout va bien.
+3. Une table longue peut toujours devenir large.
+4. Une réunion peut avoir plus de lignes que chacune des deux tables.
+5. Le nom le plus proche est toujours le bon.
+6. On peut corriger le fichier d'origine, si l'on est sûr de soi.
+7. Un code postal est un nombre comme un autre.
+8. Dans un tableau bien rangé, une ligne « Total » est utile.
+
+**Corrigé.** 1. Vrai : pays et année. 2. Faux : Sara et Yanis. 3. Faux : [proposition @prp-pivot]. 4. Vrai : [théorème @thm-jointure]. 5. Faux : Oran et Adrar. 6. Faux : on écrit un programme. 7. Faux : sa moyenne n'a pas de sens, et le zéro du début compte. 8. Faux : elle n'est pas de même nature que les autres.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Le lien vaut 1, 1, 1, 2, 5 dans une table et 1, 2, 2, 3 dans l'autre. Combien de lignes a la réunion ? Et la réunion pleine ? (6 points)
+2. Démontrer le théorème de la réunion. (7 points)
+3. Un fichier de patients a une ligne par visite. Un étudiant calcule l'âge moyen des patients avec la moyenne de la colonne « âge ». Critiquer. (7 points)
+
+**Corrigé.** 1. $3\times1+1\times2=5$ ; pleine : $5+1+1=7$. 2. [Théorème @thm-jointure]. 3. Une ligne est une visite, pas un patient. Ceux qui viennent souvent comptent plusieurs fois. Ils sont sans doute plus âgés : la moyenne est trop haute. Il faut d'abord une ligne par patient.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** Énoncer et démontrer le théorème de la coupe sans perte. Donner un exemple où l'hypothèse manque.
+
+**Exercice 2 (8 points).** Quatre commandes : c1 (10), c1 (20), c2 (30), c3 (40), en milliers de dinars. Quatre lignes de clients : c1 à Alger, c2 à Oran, c2 à Sétif, c4 à Blida.
+
+1. Calculer le nombre de lignes de la réunion. (2 points)
+2. Calculer le total des commandes avant et après. Expliquer l'écart. (4 points)
+3. Proposer deux vérifications. (2 points)
+
+**Exercice 3 (6 points).** Vous préparez une enquête auprès de 500 ménages. On note des informations sur le ménage et sur chacun de ses membres. Décrire les tables, leurs clés, et trois lignes du dictionnaire.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-heath] et [exercice -@exr-perte1].
+
+*Exercice 2.* 1. $2\times1+1\times2=4$. 2. Avant : 100. Après : $10+20+30+30=90$. On a perdu c3 (40), et compté c2 deux fois (30 de trop). 3. Le code du client est-il une clé de la seconde table ? Quelles commandes n'ont pas trouvé de client ?
+
+*Exercice 3.* Une table des ménages, de clé « ménage » ; une table des personnes, de clé « ménage et numéro de la personne ». Dictionnaire : revenu, en dinars par mois, vide si refus ; surface, en mètres carrés ; date de naissance, sous la forme année-mois-jour.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la tuberculose dans 219 pays {.unnumbered}
+
+L'Organisation mondiale de la santé publie les cas de tuberculose par pays et par année [@omstb]. Les colonnes s'appellent `new_sp_m014` ou `newrel_f65`. Chaque nom cache trois choses : la façon dont le cas a été reconnu (`sp` : le microbe se voit dans le crachat ; `sn` : il ne s'y voit pas ; `ep` : hors du poumon ; `rel` : rechute), le sexe, et l'âge (`014` : de 0 à 14 ans). Un second fichier donne la population.
+
+1. Quelle est la clé de la table ? Est-elle bien rangée ?
+2. Combien de lignes aurait la table longue avec les cases vides ? Combien en reste-t-il sans elles ?
+3. Quel piège se cache dans les noms de colonnes ?
+4. On réunit avec la population. Quels pays sont perdus ? Pourquoi ?
+5. Comment les retrouver ?
+6. Décrire l'Algérie. Quelles années manquent, de 1995 à 2013 ?
+7. En 2013, le taux de l'Algérie semble continuer la courbe. Peut-on le comparer à celui de 2012 ?
+
+**Corrigé.**
+
+1. Pays et année. Elle est mal rangée : l'âge, le sexe et le type sont cachés dans les noms de colonnes.
+2. $4\,060\times56=227\,360$. Il en reste 75 626 : 67 % des cases sont vides.
+3. `newrel` n'a pas de tiret, alors que les autres s'écrivent `new_sp`. Si l'on coupe aux tirets sans regarder, on mélange tout.
+4. La Côte d'Ivoire et Curaçao : 22 lignes. Un fichier met les accents, l'autre non.
+5. En simplifiant les noms des deux côtés. On retrouve les 3 454 lignes. Les 606 lignes de population sans partenaire sont des années sans aucun cas déclaré.
+6. Entre 18 et 29 cas pour 100 000 habitants. Les années 1995, 1996 et 1998 manquent, et rien ne le signale. En 2012, il y a plus d'hommes (4 622) que de femmes (2 888), et beaucoup de jeunes adultes.
+7. **Non.** Jusqu'en 2012, l'Algérie n'a que des cas de type `sp`. En 2013, elle n'a que des cas de type `rel`. Ce ne sont pas les mêmes malades que l'on compte. La courbe est continue ; la définition ne l'est pas. Seul le dictionnaire pouvait nous le dire.
+
+```{=latex}
+\Needspace{54\baselineskip}
+```
+
+```r
+source("table.R"); t <- read.csv("donnees/tuberculose.csv")
+f <- c("country", "iso3", "year")
+p <- read.csv("donnees/populations.csv"); cat(dim(t), " cle pays et annee :",
+  cle(t, c("country", "year")), "\n"); print(names(t)[c(4, 5, 18, 59)])
+l <- en_long(t, f); l <- l[!is.na(l$valeur), ]
+cat("table longue :", nrow(l), "lignes,",
+  round(100 * mean(is.na(t[4:59]))), "% de cases vides\n\n")
+q <- do.call(rbind, strsplit(sub("newrel", "new_rel", l$quoi), "_"))
+l$type <- q[, 2]; l$sexe <- substr(q[, 3], 1, 1); l$age <- substring(q[, 3], 2)
+g <- aggregate(valeur ~ country + year, l, sum)
+g$lien <- paste(g$country, g$year); p$lien <- paste(p$country, p$year)
+m <- reunir(g, p[c("lien", "population")], "lien")
+print(unique(g$country[!g$lien %in% p$lien]))
+print(setdiff(p$country, g$country)[1:2])
+g$lien <- paste(simple(g$country), g$year); p$lien <- paste(simple(p$country), p$year)
+m <- reunir(g, p[c("lien", "population")], "lien")
+m$taux <- 1e5 * m$valeur / m$population; a <- l[l$country == "Algeria", ]
+cat("\nAlgerie, cas pour 100 000 habitants\n"); r <- m[m$country == "Algeria", ]
+print(round(setNames(r$taux, r$year), 1)); u <- a[a$year >= 2010, ]
+print(xtabs(valeur ~ type + year, u))
+print(xtabs(valeur ~ sexe + age, u[u$year == 2012, ]))
+#> 4060 59  cle pays et annee : TRUE
+#> [1] "new_sp_m014"  "new_sp_m1524" "new_sn_m014"  "newrel_f65"
+#> table longue : 75626 lignes, 67 % de cases vides
+#>
+#> 3454 et 4060 lignes -> 3432 | perdues : 22 et 628 | cle unique : TRUE et TRUE
+#> [1] "Cote d'Ivoire" "Curacao"
+#> [1] "Côte d'Ivoire" "Curaçao"
+#> 3454 et 4060 lignes -> 3454 | perdues : 0 et 606 | cle unique : TRUE et TRUE
+#>
+#> Algerie, cas pour 100 000 habitants
+#> 1997 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013
+#> 29.3 22.7 25.4 24.7 25.3 23.2 23.8 25.5 21.4 24.0 24.2 23.1 22.4 20.6 19.5 18.2
+#>      year
+#> type  2010 2011 2012 2013
+#>   rel    0    0    0 7124
+#>   sp  8299 7790 7510    0
+#>     age
+#> sexe  014 1524 2534 3544 4554 5564   65
+#>    f   60  917  773  382  198  229  329
+#>    m   29 1102 1467  857  464  354  349
+```
