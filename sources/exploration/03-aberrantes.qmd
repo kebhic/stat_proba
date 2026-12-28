@@ -1,0 +1,851 @@
+# Valeurs aberrantes et résumés résistants {#sec-aberrantes}
+
+En Belgique, le téléphone se répand. Voici le nombre d'appels chaque année, de 1950 à 1973 [@telephone]. On trace la droite des moindres carrés. Elle dit : 5 millions d'appels de plus par an.
+
+Regardez le dessin. **Cette droite ne passe près de personne.**
+
+::: {#fig-telephone}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.9\linewidth,height=68mm,xmin=1949,xmax=1975,ymin=-18,ymax=225,xtick={1950,1955,1960,1965,1970},ytick={0,50,100,150,200},ylabel={appels},/pgf/number format/1000 sep={}]
+\addplot[only marks,mark=*,mark size=2pt,encre]coordinates{(1950,4.4)(1951,4.7)(1952,4.7)(1953,5.9)(1954,6.6)(1955,7.3)(1956,8.1)(1957,8.8)(1958,10.6)(1959,12)(1960,13.5)(1961,14.9)(1962,16.1)(1963,21.2)(1964,119)(1965,124)(1966,142)(1967,159)(1968,182)(1969,212)(1970,43)(1971,24)(1972,27)(1973,29)};
+\addplot[orange2,line width=1.1pt,domain=1950:1974,samples=2]{-9838.867942+5.041478*x};
+\addplot[bleu,line width=1.4pt,domain=1950:1974,samples=2]{-2704.231+1.3875*x};
+\node[font=\sffamily\footnotesize,orange2,anchor=south east]at(axis cs:1974.9,118){moindres carrés};
+\node[font=\sffamily\footnotesize,bleu,anchor=north]at(axis cs:1961,4){droite des médianes};
+\end{axis}\end{tikzpicture}
+```
+
+Les appels téléphoniques en Belgique. De 1964 à 1969, les points sont très haut. La droite orange est attirée par eux. La droite bleue leur résiste.
+:::
+
+Que s'est-il passé de 1964 à 1969 ? On n'avait pas téléphoné dix fois plus. On avait changé de **compteur** : on notait la durée totale des appels, en minutes, et non leur nombre. Six années sur vingt-quatre parlaient d'autre chose.
+
+Ces points ne sont pas du bruit. Ils sont une découverte. Mais la méthode habituelle fait deux fautes : elle se laisse entraîner, et elle ne prévient pas.
+
+::: {#fig-carte3}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{L'influence}\\un seul point};
+\node[b](s) at (0,0){\textbf{La rupture}\\combien de fautes ?};
+\node[b](r) at (5,0){\textbf{Mesurer l'écart}\\sans se faire avoir};
+\node[b](m) at (5,-2.2){\textbf{Se cacher}\\les intrus masqués};
+\node[b](p) at (0,-2.2){\textbf{Une droite}\\faite de médianes};
+\node[b](t) at (-5,-2.2){\textbf{Décider}\\erreur ou découverte};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Résister, repérer, puis décider.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="résister aux valeurs étranges"}
+**1886.** Simon Newcomb propose de donner moins de poids aux mesures extrêmes, au lieu de les jeter [@newcomb1886].
+
+**1964.** Peter Huber cherche le meilleur compromis entre la moyenne et la médiane [@huber1964].
+
+**1968.** Pranab Kumar Sen étudie la droite dont la pente est une médiane de pentes [@sen1968].
+
+**1974.** Frank Hampel mesure l'influence d'une seule observation [@hampel1974].
+
+**1977.** John Tukey publie *Exploratory data analysis*, et popularise la boîte à moustaches [@tukey1977].
+
+**1984.** Peter Rousseeuw propose une régression qui supporte presque la moitié de fautes [@rousseeuw1984].
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{l'astronome qui pesait les erreurs}{SN}{\textbf{Simon Newcomb}\\1835--1909\\[3pt]Nouvelle-Écosse, Washington}\tcblower
+```
+
+Son père est maître d'école, et va de village en village. Simon apprend à la maison. À 16 ans, on le place chez un guérisseur, pour cinq ans. Au bout de deux ans, il comprend que son maître est un charlatan. Il s'enfuit, et marche près de 200 kilomètres.
+
+Il devient calculateur, puis astronome. Il dirige l'almanach qui donne la position des astres aux marins. Il mesure la vitesse de la lumière. Il écrit aussi un livre d'économie. Et il remarque que les premières pages des tables de logarithmes sont les plus usées : les nombres commencent plus souvent par 1 que par 9.
+
+Des milliers de mesures lui passent entre les mains. Certaines sont étranges. Faut-il les jeter ? Il propose une autre voie : les garder, mais les **peser** moins [@newcombvie].
+
+**Dans ce chapitre.** Son idée : une mesure douteuse n'est ni vraie, ni fausse. Elle mérite moins de confiance.
+
+```{=latex}
+\end{portrait}
+```
+
+## Un seul point {#sec-influence}
+
+*Statistique descriptive I* a comparé la moyenne et la médiane. On mesure ici, exactement, ce qui les sépare. On a $n-1$ valeurs correctes, et l'on en ajoute une, $x$, que l'on déplace. Comment bouge le résumé ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-influence}
+## L'influence d'un point
+
+1. Ajouter $x$ à $n-1$ valeurs de moyenne $m$ change la moyenne de $\dfrac{x-m}n$. Il n'y a pas de limite.
+2. La médiane, elle, reste entre deux valeurs voisines du milieu, où que soit $x$.
+:::
+
+::: {.proof}
+1. $\frac{(n-1)m+x}n-m=\frac{x-m}n$.
+2. Dans une liste rangée, ajouter une valeur décale le milieu d'une demi-place, à gauche ou à droite. La médiane ne dépend donc de $x$ que par le côté où il se trouve, ou bien elle vaut $x$ s'il est lui-même au milieu.
+:::
+
+*À la main.* Cinq salaires : 20, 22, 24, 26, 28. Moyenne et médiane valent 24. Une faute de frappe : 28 devient **280**. La moyenne passe à $74{,}4$. Aucun salarié ne gagne cela. La médiane vaut toujours 24.
+
+## Combien de fautes ? {#sec-rupture}
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-rupture}
+## Point de rupture
+
+Le **point de rupture** d'un résumé est la plus petite part de valeurs qu'il suffit de changer pour l'envoyer aussi loin que l'on veut.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#thm-rupture}
+## Rien ne résiste mieux que la médiane
+
+1. La moyenne a pour point de rupture $\frac1n$ : une seule valeur suffit.
+2. La médiane a pour point de rupture au moins $\frac12$.
+3. Aucun résumé de position ne fait mieux, s'il suit les données quand on les décale toutes.
+:::
+
+::: {.proof}
+1. C'est la proposition précédente.
+2. Si l'on change moins de la moitié des valeurs, les bonnes sont en majorité. Il y a donc une bonne valeur au-dessus du milieu, ou au milieu, et une autre au-dessous, ou au milieu. La médiane reste entre la plus petite et la plus grande des bonnes valeurs.
+3. Prenons $n$ pair, et un tableau où une moitié des valeurs est celle de $x$, et l'autre moitié est décalée de $t$. Vu d'un côté, c'est le fichier $x$ dont on a changé la moitié : si le résumé $S$ résistait, il serait près de $S(x)$. Vu de l'autre, c'est le fichier $x+t$ dont on a changé la moitié : il serait près de $S(x+t)=S(x)+t$. Pour $t$ grand, c'est impossible.
+:::
+
+Le troisième point est profond. Au-delà de la moitié, on ne sait plus qui sont les intrus. La statistique ne peut pas défendre une minorité qui a raison.
+
+**Entre les deux.** La **moyenne rognée** enlève les 10 % les plus petits et les 10 % les plus grands, puis fait la moyenne du reste. Elle supporte 10 % de fautes de chaque côté. C'est ce que font certains sports : on retire la meilleure et la pire note des juges.
+
+## Mesurer l'écart sans se faire avoir {#sec-ecart}
+
+Pour dire qu'un point est loin, il faut une unité. L'écart type en est une, mais il est fait de carrés : il est encore plus fragile que la moyenne.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-mad}
+## L'écart médian
+
+On prend la distance de chaque valeur à la médiane, puis la médiane de ces distances. On multiplie par $1{,}4826$ :
+$$s=1{,}4826\times\operatorname{med}\,|x_i-\operatorname{med}(x)|.$$
+Le **score résistant** de $x_i$ est $\dfrac{x_i-\operatorname{med}(x)}s$.
+:::
+
+Pourquoi $1{,}4826$ ? Pour une loi normale, la moitié des valeurs est à moins de $0{,}6745$ écart type du centre. Or $\frac1{0{,}6745}=1{,}4826$. Ainsi, sans intrus, $s$ et l'écart type disent la même chose. Le point de rupture de $s$ est aussi de $\frac12$.
+
+*À la main.* Pour 20, 22, 24, 26, 280, les distances à 24 sont 4, 2, 0, 2, 256. Rangées : 0, 2, **2**, 4, 256. Donc $s=1{,}4826\times2=2{,}97$. Le score résistant de 280 est $\frac{256}{2{,}97}=86$. Il crie.
+
+Et le score ordinaire, avec la moyenne et l'écart type ? Il vaut $1{,}79$. Il ne dit rien ! Ce n'est pas un hasard.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-borne}
+## Le score ordinaire est muet dans un petit fichier
+
+Avec $n$ valeurs, le score ordinaire $z_i=\frac{x_i-\bar x}{\hat\sigma}$ ne dépasse jamais $\dfrac{n-1}{\sqrt n}$.
+:::
+
+::: {.proof}
+Soit $d=x_i-\bar x$. La somme des écarts est nulle : les $n-1$ autres ont pour somme $-d$, et leurs carrés ont pour somme au moins $\frac{d^2}{n-1}$. Donc $(n-1)\hat\sigma^2\ge d^2+\frac{d^2}{n-1}=\frac{n\,d^2}{n-1}$, et $\frac{|d|}{\hat\sigma}\le\frac{n-1}{\sqrt n}$.
+:::
+
+Avec $n=5$, le maximum est $1{,}79$ ; avec $n=10$, c'est $2{,}85$. La règle célèbre « je signale au-delà de 3 écarts types » ne signale donc **jamais rien** dans un fichier de dix lignes, même si une valeur vaut un milliard. L'intrus agrandit l'unité qui sert à le mesurer.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+Les outils sont dans `resiste.R`.
+
+```r
+# Resumes qui resistent (volume Exploration des donnees)
+# ecart median : la mediane des distances a la mediane, mise a l'echelle normale
+ecart_median <- function(x) 1.4826 * median(abs(x - median(x)))
+score <- function(x) (x - median(x)) / ecart_median(x)      # le score resistant
+rognee <- function(x, a = .1) {                   # sans les a % de chaque bout
+  k <- floor(a * length(x)); mean(sort(x)[(k + 1):(length(x) - k)]) }
+droite_mediane <- function(x, y) {                          # la mediane des pentes
+  p <- outer(y, y, "-") / outer(x, x, "-"); b <- median(p[upper.tri(p)], na.rm = TRUE)
+  c(depart = median(y - b * x), pente = b) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+source("resiste.R"); x <- c(20, 22, 24, 26, 28); y <- c(20, 22, 24, 26, 280)
+r <- function(x) c(moyenne = mean(x), mediane = median(x), rognee = rognee(x, .2),
+                   ecart_type = sd(x), ecart_median = ecart_median(x))
+print(round(rbind(juste = r(x), faute = r(y)), 2))
+cat("score ordinaire de 280 :", round((280 - mean(y)) / sd(y), 2),
+    "  maximum possible :", round(4 / sqrt(5), 2),
+    "  score resistant :", round(score(y)[5], 1), "\n")
+z <- c(10, 11, 12, 13, 14, 15, 16, 50, 52)               # deux intrus se cachent
+cat("scores ordinaires", round((z - mean(z)) / sd(z), 1),
+    "\nscores resistants", round(score(z), 1), "\n")
+#>       moyenne mediane rognee ecart_type ecart_median
+#> juste    24.0      24     24       3.16         2.97
+#> faute    74.4      24     24     114.96         2.97
+#> score ordinaire de 280 : 1.79   maximum possible : 1.79   score resistant : 86.3
+#> scores ordinaires -0.7 -0.6 -0.6 -0.5 -0.4 -0.4 -0.3 1.7 1.8
+#> scores resistants -1.3 -1 -0.7 -0.3 0 0.3 0.7 12.1 12.8
+```
+
+La première partie redonne le calcul à la main. La dernière montre un autre piège : le **masquage**. Dans la liste 10, 11, …, 16, 50, 52, deux valeurs sont énormes. Leurs scores ordinaires sont $1{,}7$ et $1{,}8$ : rien à signaler. À deux, elles gonflent la moyenne et l'écart type, et se cachent l'une l'autre. Les scores résistants sont de 12 et 13.
+
+## Le prix de la résistance {#sec-prix}
+
+Si la médiane résiste si bien, pourquoi garder la moyenne ? Parce que, sans intrus, la médiane est moins précise. Combien ? Faisons l'essai. On tire 50 valeurs normales, et l'on remplace quelques-unes par des intrus, 8 écarts types plus haut.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1886); n, essais = 50, 20000
+def rognee(x, a=.1):
+    k = int(a * x.shape[1]); return np.sort(x, 1)[:, k:n - k].mean(1)
+print("intrus    moyenne   rognee 10 %   mediane      (erreur habituelle)")
+for part in (0, .02, .06, .10, .20):
+    x = rng.normal(size=(essais, n)); x[:, :round(part * n)] += 8   # vraie valeur : 0
+    e = [np.sqrt(np.mean(t ** 2)) for t in (x.mean(1), rognee(x), np.median(x, 1))]
+    print(f"{100 * part:4.0f} % {e[0]:11.2f} {e[1]:12.2f} {e[2]:11.2f}")
+def signales(x):                             # la regle de la boite a moustaches
+    a, b = np.quantile(x, [.25, .75]); return np.mean((x < a - 1.5 * (b - a)) |
+                                                      (x > b + 1.5 * (b - a)))
+z = rng.normal(size=10 ** 6)
+print(f"\nsignales sans aucune erreur : loi normale {100 * signales(z):.1f} %,",
+      f"loi log-normale {100 * signales(np.exp(z)):.1f} %")
+#> intrus    moyenne   rognee 10 %   mediane      (erreur habituelle)
+#>    0 %        0.14         0.14        0.17
+#>    2 %        0.21         0.15        0.18
+#>    6 %        0.50         0.18        0.20
+#>   10 %        0.81         0.26        0.23
+#>   20 %        1.61         1.12        0.37
+#>
+#> signales sans aucune erreur : loi normale 0.7 %, loi log-normale 7.8 %
+```
+
+**Sans intrus**, la moyenne se trompe de $0{,}14$, et la médiane de $0{,}17$. Il faudrait environ la moitié d'observations en plus pour que la médiane rattrape la moyenne. C'est le prix. **Avec un seul intrus sur 50**, la médiane gagne déjà. Avec trois, l'erreur de la moyenne est presque trois fois plus grande. La moyenne rognée est un bon compromis, jusqu'à 10 % d'intrus. À 20 %, elle cède.
+
+**Les faux signaux.** Dans un million de valeurs normales sans aucune erreur, la boîte à moustaches en signale $0{,}7$ %. Avec une loi log-normale, qui ressemble à des revenus, elle en signale **7,8 %**. Ce ne sont pas des erreurs : c'est la forme de la loi.
+
+## Une droite faite de médianes {#sec-droitemediane}
+
+Revenons au téléphone. Les moindres carrés sont une moyenne déguisée : un seul point lointain suffit à les faire tourner. On peut faire autrement. Chaque **paire** de points donne une pente, $\frac{y_j-y_i}{x_j-x_i}$. On prend la **médiane** de toutes ces pentes.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-pentes}
+## Combien de fautes supporte cette droite ?
+
+Pour un grand fichier, la médiane des pentes supporte jusqu'à $1-\frac1{\sqrt2}=29$ % de points faux.
+:::
+
+::: {.proof}
+Si une part $\varepsilon$ des points est fausse, une paire est bonne quand ses deux points le sont. La part des bonnes paires est environ $(1-\varepsilon)^2$. La médiane tient tant que les bonnes paires sont en majorité : $(1-\varepsilon)^2>\frac12$, soit $\varepsilon<1-\frac1{\sqrt2}$.
+:::
+
+*À la main.* Quatre points : $(0,0)$, $(1,1)$, $(2,2)$, $(3,30)$. Les six pentes sont 1, 1, 1, puis $\frac{30}3=10$, $\frac{29}2=14{,}5$ et 28. Leur médiane est entre 1 et 10 : $5{,}5$. Un point faux sur quatre, soit 25 % : on est tout près de la limite, et on le sent. Avec un cinquième point juste, $(4,4)$, il y a dix pentes, dont six valent 1 : la médiane est 1.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("resiste.R"); d <- read.csv("donnees/telephone.csv")
+x <- d$annee; y <- d$appels
+m <- lm(y ~ x); b <- droite_mediane(x, y); e <- y - b[1] - b[2] * x
+cat("pente des moindres carres :", round(coef(m)[2], 2),
+    "  pente mediane :", round(b[2], 2),
+    "\nmoindres carres sans 1963-1970 :",
+    round(coef(lm(y ~ x, subset = x < 1963 | x > 1970))[2], 2), "\n\n")
+print(data.frame(annee = x, appels = y, ordinaire = round(rstandard(m), 1),
+                 resistant = round(e / ecart_median(e), 1))[11:24, ],
+      row.names = FALSE)
+#> pente des moindres carres : 5.04   pente mediane : 1.39
+#> moindres carres sans 1963-1970 : 1.08
+#>
+#>  annee appels ordinaire resistant
+#>   1960   13.5      -0.5      -0.6
+#>   1961   14.9      -0.6      -0.6
+#>   1962   16.1      -0.7      -0.6
+#>   1963   21.2      -0.7       0.6
+#>   1964  119.0       1.0      31.2
+#>   1965  124.0       1.0      32.3
+#>   1966  142.0       1.3      37.6
+#>   1967  159.0       1.5      42.5
+#>   1968  182.0       1.8      49.4
+#>   1969  212.0       2.3      58.5
+#>   1970   43.0      -0.9       4.4
+#>   1971   24.0      -1.4      -2.1
+#>   1972   27.0      -1.5      -1.6
+#>   1973   29.0      -1.5      -1.4
+```
+
+**Les moindres carrés** donnent une pente de $5{,}04$. La médiane des pentes donne $1{,}39$. Sans les années 1963 à 1970, les moindres carrés donnent $1{,}08$. La droite des médianes est donc un peu tirée vers le haut : avec 6 années fausses sur 24, et sans doute deux années mélangées, on est tout près de sa limite de 29 %.
+
+**Les résidus sont la vraie leçon.** Pour les moindres carrés, le plus grand résidu réduit est de $2{,}3$. Aucune année n'a l'air étrange ! La droite s'est penchée vers les intrus, et ils sont devenus normaux. Avec la droite des médianes, leurs scores vont de **31 à 58**. L'année 1970, à $4{,}4$, apparaît aussi : le compteur a sans doute été changé en cours d'année.
+
+## Erreur ou découverte ? {#sec-decider}
+
+Un point est signalé. Que faire ? Le calcul s'arrête ici. Il faut **enquêter**.
+
+```{=latex}
+\begin{center}\small\begin{tabular}{p{46mm}p{88mm}}\toprule Ce que l'on trouve&Ce que l'on fait\\\midrule
+une erreur que l'on sait corriger&on corrige, et on l'écrit : 280 était 28\\
+une erreur que l'on ne sait pas corriger&on en fait une valeur manquante (chapitre 2)\\
+un individu d'une autre population&on le retire, et on dit qui l'on étudie\\
+un individu vrai, mais rare&on le garde, avec un résumé qui résiste\\
+rien&on fait le calcul avec, puis sans, et l'on montre les deux\\\bottomrule\end{tabular}\end{center}
+```
+
+Une chose est interdite : retirer un point **parce qu'il gêne** la conclusion. Et une autre est dangereuse : laisser l'ordinateur effacer tout seul. Alger est très loin des autres wilayas. Ce n'est pas une erreur. C'est la capitale.
+
+::: {.attention titre="ne pas effacer trop vite"}
+**1.** Dessinez d'abord. **2.** N'utilisez pas la règle des trois écarts types : les intrus se cachent eux-mêmes. **3.** Un point signalé n'est pas un point faux. **4.** Des données très dissymétriques, comme les revenus, donnent beaucoup de faux signaux : essayez le logarithme (chapitre 4). **5.** Un point peut être normal pour chaque variable, et étrange pour les deux ensemble : une personne de 1,50 m, ou une personne de 100 kg, c'est courant ; les deux à la fois, moins. **6.** Plus de 30 % de points étranges, ce ne sont plus des intrus : c'est un groupe. **7.** Écrivez toujours combien de points vous avez retirés, et pourquoi.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.application titre="les points qui dérangent"}
+**En intelligence artificielle.** Une banque surveille des millions de paiements. Elle cherche justement les valeurs aberrantes : ce sont peut-être des fraudes. Ici, l'intrus est le trésor, et non le déchet. Mais la fraude est rare. Même une bonne alarme se trompe souvent, comme on l'a vu avec les groupes rares dans *Analyse des données*. Un humain doit regarder.
+
+**En économétrie.** Une régression entre pays peut dépendre d'un seul petit pays pétrolier. On refait donc le calcul en retirant chaque pays, l'un après l'autre. Si la conclusion tombe avec un seul point, elle ne tenait pas. *Régression linéaire* donne les outils : le levier et la distance de Cook.
+
+**En Algérie.** Les importations d'un mois peuvent doubler à cause d'un seul bateau de blé. Le chiffre est vrai. Mais la moyenne des trois derniers mois racontera n'importe quoi. La médiane des douze derniers mois sera plus calme. On garde le mois étrange dans le fichier, avec une note : « livraison exceptionnelle ».
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes3}
+
+| On veut | Résumé ordinaire | Résumé qui résiste |
+|:--|:--|:--|
+| un centre | moyenne (rupture $\frac1n$) | médiane (rupture $\frac12$) |
+| un compromis | | moyenne rognée à 10 % |
+| une dispersion | écart type | écart médian, écart interquartile |
+| repérer un intrus | score ordinaire, muet si $n\le10$ | score résistant, au-delà de $3{,}5$ |
+| une droite | moindres carrés | médiane des pentes (29 %) |
+
+: {tbl-colwidths="[26,36,38]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="résister, repérer, enquêter"}
+**1.** Une seule valeur peut envoyer la moyenne n'importe où. **2.** La médiane supporte presque la moitié de fautes, et rien ne fait mieux. **3.** Le score ordinaire ne dépasse jamais $\frac{n-1}{\sqrt n}$. **4.** Les intrus se cachent en agrandissant l'écart type. **5.** La résistance a un prix, assez petit. **6.** Un point signalé n'est pas un point faux. **7.** On enquête avant d'effacer, et l'on écrit ce que l'on a fait.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices3}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-frappe3}
+## Une faute de frappe
+
+Six notes : 8, 9, 11, 12, 13, 13. On écrit 113 au lieu de 13 pour la dernière.
+
+1. Calculer la moyenne et la médiane, avant et après.
+2. Calculer l'écart médian, avant et après.
+3. Quel est le score résistant de 113 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Moyenne : 11, puis $27{,}7$. Médiane : $11{,}5$ dans les deux cas.
+2. Distances avant : $3{,}5$ ; $2{,}5$ ; $0{,}5$ ; $0{,}5$ ; $1{,}5$ ; $1{,}5$. Leur médiane est $1{,}5$, donc $s=2{,}22$. Après, la dernière distance devient $101{,}5$ ; rangées : $0{,}5$ ; $0{,}5$ ; $1{,}5$ ; $2{,}5$ ; $3{,}5$ ; $101{,}5$, de médiane 2, donc $s=2{,}97$.
+3. $\frac{101{,}5}{2{,}97}=34$.
+
+L'écart médian a bougé un peu. Il n'a pas explosé.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-muet3}
+## Une règle muette
+
+1. Quel est le plus grand score ordinaire possible avec 9 valeurs ?
+2. À partir de combien de valeurs peut-on dépasser 3 ?
+3. Neuf valeurs : huit fois 0, et une fois 1 000 000. Calculer le score ordinaire du million.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac83=2{,}67$.
+2. $\frac{n-1}{\sqrt n}>3$ : avec $n=10$, $2{,}85$ ; avec $n=11$, $3{,}02$. Il faut 11 valeurs.
+3. Exactement $\frac83$ : les autres sont tous égaux, c'est le cas limite.
+
+Le million et le mille ont le même score. Le score ordinaire est aveugle.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-juges3}
+## Les notes des juges
+
+Sept juges donnent : $9{,}0$ ; $9{,}1$ ; $9{,}2$ ; $9{,}2$ ; $9{,}3$ ; $9{,}4$ ; $6{,}0$.
+
+1. Calculer la moyenne.
+2. Calculer la moyenne sans la plus haute et la plus basse.
+3. Combien de juges malhonnêtes cette règle supporte-t-elle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{61{,}2}7=8{,}74$.
+2. $\frac{9{,}0+9{,}1+9{,}2+9{,}2+9{,}3}5=9{,}16$.
+3. Un seul. Avec deux juges complices, l'un des deux reste.
+
+Son point de rupture est de deux sur sept.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moustaches3}
+## La boîte à moustaches
+
+Dans un fichier, les quartiles sont 10 et 18.
+
+1. Donner les limites de la boîte à moustaches : 1,5 fois l'écart interquartile au-delà des quartiles.
+2. Une valeur de 31 est-elle signalée ? Et une valeur de 1 ?
+3. Sur 10 000 valeurs normales, sans aucune erreur, combien en signale-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $10-12=-2$ et $18+12=30$.
+2. 31, oui. 1, non.
+3. Environ 70, puisque la part est de $0{,}7$ %.
+
+Dans un grand fichier, des points signalés sont normaux.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pentes3}
+## La médiane des pentes
+
+Cinq points : $(0,1)$, $(1,3)$, $(2,5)$, $(3,7)$, $(4,0)$.
+
+1. Calculer les dix pentes.
+2. Donner leur médiane.
+3. Calculer la hauteur de départ, puis comparer avec la pente des moindres carrés, qui est de $0{,}2$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les quatre premiers points sont alignés : six pentes de 2. Avec le dernier : $-0{,}25$ ; $-1$ ; $-2{,}5$ ; $-7$.
+2. La médiane est 2.
+3. Médiane de $y-2x$ : 1, 1, 1, 1, $-8$, donc 1. La droite est $y=1+2x$, exacte pour quatre points sur cinq.
+
+Les moindres carrés veulent plaire à tous. Ils ne plaisent à personne.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trou3}
+## L'appareil qui efface
+
+Un appareil mesure un gaz dans l'air. Son programme efface tout seul les valeurs « impossibles », plus basses que toutes celles que l'on connaît.
+
+1. Que se passe-t-il si le gaz commence vraiment à disparaître ?
+2. Qui s'en apercevra ?
+3. Que doit faire un bon programme ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les nouvelles valeurs, vraies, sont effacées.
+2. Personne, avec ce fichier. Peut-être un autre appareil, sans ce programme.
+3. Garder la valeur, la marquer, et prévenir quelqu'un.
+
+La nouveauté ressemble toujours, au début, à une erreur.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retire3}
+## Deux points de moins
+
+Un article écrit : « Après avoir retiré deux valeurs aberrantes, l'effet est significatif. »
+
+1. Quelles questions poser ?
+2. Que devrait montrer l'article ?
+3. Quand aurait-on dû fixer la règle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Comment les a-t-on choisies ? Qui sont-elles ? Que trouve-t-on avec elles ?
+2. Les deux résultats, avec et sans.
+3. Avant de voir le résultat.
+
+Avec assez de points à retirer, on peut prouver ce que l'on veut.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-moyen3}
+## Le salaire moyen
+
+Une entreprise annonce un salaire moyen de 90 000 dinars. Les syndicats disent que la moitié des salariés gagne moins de 45 000 dinars.
+
+1. Quelqu'un ment-il ?
+2. Comment est-ce possible ?
+3. Quel chiffre choisir ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Pas forcément : l'un donne la moyenne, l'autre la médiane.
+2. Quelques très hauts salaires tirent la moyenne.
+3. Pour savoir ce que gagne un salarié ordinaire, la médiane. Pour savoir combien coûtent les salaires, la moyenne : elle seule, multipliée par le nombre de salariés, redonne le total.
+
+Résister n'est pas toujours ce que l'on veut.
+:::
+
+## Exercices complémentaires {#sec-complementaires3}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-atteint3] | Cas limite | Quand la borne est atteinte |
+| [-@exr-quartile3] | Rupture | Le point de rupture d'un quartile |
+| [-@exr-zero3] | Contre-exemple | Un écart médian nul |
+| [-@exr-poids3] | Calcul | Peser au lieu de jeter |
+| [-@exr-levier3] | Géométrie | Un point loin à droite |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-atteint3}
+## La borne est atteinte
+
+1. Dans la preuve du @thm-borne, quand y a-t-il égalité ?
+2. Donner un exemple avec $n=4$, et calculer le score.
+3. Que devient la borne si l'on divise par $n$ au lieu de $n-1$ dans la variance ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Quand les $n-1$ autres valeurs sont toutes égales.
+2. 0, 0, 0, 4 : moyenne 1, variance $\frac{1+1+1+9}3=4$, score $\frac32=1{,}5=\frac3{\sqrt4}$.
+3. $\sqrt{n-1}$.
+
+Un intrus tout seul, face à des gens tous pareils, a le plus grand score possible. Et il reste petit.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-quartile3}
+## La rupture d'un quartile
+
+1. Quel est, environ, le point de rupture du troisième quartile ?
+2. Et celui de l'écart interquartile ?
+3. Comparer avec l'écart médian.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac14$ : si plus d'un quart des valeurs partent vers la droite, il part avec elles.
+2. $\frac14$ aussi.
+3. L'écart médian supporte deux fois plus de fautes.
+
+La boîte à moustaches résiste, mais pas jusqu'au bout.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-zero3}
+## Un écart nul
+
+Dix ménages ont pour nombre de voitures : 0, 0, 0, 0, 0, 0, 1, 1, 2, 5.
+
+1. Calculer la médiane et l'écart médian.
+2. Que devient le score résistant ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La médiane est 0. Les distances sont les valeurs elles-mêmes : leur médiane est 0.
+2. On divise par zéro.
+3. Regarder directement le tableau des valeurs, ou étudier à part ceux qui ont zéro voiture.
+
+Quand plus de la moitié des valeurs sont égales, l'écart médian est aveugle.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids3}
+## L'idée de Newcomb
+
+On calcule une moyenne avec des poids : 1 si le score résistant est au plus 2, et $\frac2{|\text{score}|}$ au-delà. Les valeurs sont 20, 22, 24, 26, 280.
+
+1. Donner les poids.
+2. Calculer la moyenne pondérée.
+3. Comparer avec la moyenne, la médiane, et la moyenne sans 280.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les scores de 20 et 26 sont $-1{,}35$ et $0{,}67$ : poids 1 pour les quatre premiers. Pour 280 : $\frac2{86{,}3}=0{,}023$.
+2. $\frac{92+0{,}023\times280}{4{,}023}=24{,}5$.
+3. $74{,}4$ ; 24 ; 23. On n'a rien jeté, et l'intrus ne commande plus.
+
+C'est presque l'estimateur de Huber. *Théorie asymptotique* l'étudie.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-levier3}
+## Loin à droite
+
+Dix points sont serrés autour de $x=1$, sans pente. Un onzième est en $x=100$, avec une valeur de $y$ quelconque.
+
+1. Par où passe la droite des moindres carrés ?
+2. Son résidu est-il grand ?
+3. Peut-on le repérer avec les résidus ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Tout près du onzième point : c'est lui qui décide de la pente.
+2. Non, il est presque nul.
+3. Non. Il faut regarder sa position en $x$ : son **levier**. La médiane des pentes ne lui obéit pas : il n'entre que dans 10 paires sur 55.
+
+Le point le plus dangereux peut avoir le plus petit résidu.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque3}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Une seule valeur peut changer la moyenne autant que l'on veut.
+2. La médiane résiste à 60 % de valeurs fausses.
+3. Dans un fichier de 8 valeurs, le score ordinaire peut dépasser 3.
+4. Une valeur aberrante est une erreur.
+5. Sans intrus, la médiane est plus précise que la moyenne.
+6. Deux intrus proches peuvent se cacher l'un l'autre.
+7. La boîte à moustaches peut signaler des points dans un fichier sans erreur.
+8. Il faut retirer les points qui changent la conclusion.
+
+**Corrigé.** 1. Vrai. 2. Faux : au plus la moitié. 3. Faux : au plus $\frac7{\sqrt8}=2{,}47$. 4. Faux : Alger. 5. Faux : pour des données normales, c'est l'inverse. 6. Vrai : ils agrandissent l'écart type. 7. Vrai. 8. Faux : on montre les deux résultats.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Pour 3, 4, 5, 6, 7, 8, 90, calculer la médiane, l'écart médian et le score résistant de 90. (7 points)
+2. Démontrer que le score ordinaire ne dépasse pas $\frac{n-1}{\sqrt n}$. (7 points)
+3. Un collègue efface toutes les valeurs au-delà de 2 écarts types, puis recommence, jusqu'à ce qu'il n'y en ait plus. Que risque-t-il ? (6 points)
+
+**Corrigé.** 1. Médiane 6 ; distances 3, 2, 1, 0, 1, 2, 84, de médiane 2 ; $s=2{,}97$ ; score $\frac{84}{2{,}97}=28$. 2. [Théorème @thm-borne]. 3. À chaque tour, l'écart type diminue et de nouvelles valeurs dépassent. Il peut effacer beaucoup de bonnes valeurs, et finir avec une dispersion bien trop petite.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Définir le point de rupture. Démontrer ceux de la moyenne et de la médiane. Expliquer pourquoi on ne peut pas dépasser la moitié.
+
+**Exercice 2 (7 points).** Cinq points : $(1,2)$, $(2,4)$, $(3,6)$, $(4,8)$, $(5,60)$.
+
+1. Calculer la médiane des pentes et la hauteur de départ. (4 points)
+2. Quelle valeur cette droite prévoit-elle en $x=5$ ? Que penser de 60 ? (3 points)
+
+**Exercice 3 (6 points).** Une wilaya déclare dix fois plus de mariages que l'année d'avant. Décrire votre enquête, étape par étape.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-rupture].
+
+*Exercice 2.* 1. Six pentes valent 2 ; les autres sont $14{,}5$ ; $18{,}7$ ; 27 et 52. La médiane est 2. Hauteurs : 0, 0, 0, 0, 50, donc 0. 2. 10. La valeur 60 est très loin ; peut-être un zéro ou un chiffre de trop, peut-être un changement d'unité.
+
+*Exercice 3.* Relire la source ; chercher une faute de frappe (un zéro de trop) ; vérifier l'unité et la période (un an, ou dix ans ?) ; comparer avec les naissances et les wilayas voisines ; appeler le service ; écrire la réponse dans le dictionnaire.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : 44,50 dollars de l'heure {.unnumbered}
+
+On reprend les 534 salariés américains de 1985 [@cps1985], avec leur âge. Le plus haut salaire est de 44,50 dollars de l'heure. C'est celui d'une femme de **21 ans**, avec un an d'expérience, classée dans les cadres.
+
+1. Combien de salaires la boîte à moustaches signale-t-elle ? Sont-ils tous des erreurs ?
+2. Pourquoi le logarithme change-t-il le nombre de signaux ?
+3. Que gagnent les autres salariés de 23 ans ou moins ? Le salaire est-il étrange pour son âge ?
+4. Proposer une explication simple de ce chiffre. Peut-on la prouver ?
+5. Quel est l'effet de ce seul point sur l'écart moyen entre hommes et femmes ?
+6. Et si l'on avait tapé 445 ? Comparer moyennes et médianes.
+7. Que feriez-vous dans un rapport ?
+
+**Corrigé.**
+
+1. 24 salaires, tous vers le haut. Non : beaucoup de cadres gagnent simplement plus. Les salaires sont dissymétriques.
+2. Le logarithme rend la distribution plus régulière. Il ne reste qu'un signal, et ce n'est pas celui que l'on attendait : un salaire de 1 dollar.
+3. La médiane des jeunes est de 5 dollars, et le deuxième plus haut est de 12. Oui : 44,50 est normal pour un très bon cadre, mais étrange **à 21 ans**. C'est un intrus pour les deux variables ensemble.
+4. Une virgule mal placée : 4,45 dollars serait un salaire très ordinaire à cet âge. C'est plausible. On ne peut pas le prouver avec le fichier.
+5. L'écart passe de $2{,}12$ à $2{,}28$ dollars si l'on corrige. Un seul point sur 534 change l'écart de 8 %.
+6. L'écart des moyennes tombe à $0{,}48$ : l'inégalité a presque disparu ! Celui des médianes reste à $2{,}13$.
+7. Donner le résultat avec le point, puis sans, et la médiane. Dire en une phrase pourquoi l'on doute. Ne pas écrire 4,45 à la place : ce serait inventer une donnée.
+
+```{=latex}
+\Needspace{46\baselineskip}
+```
+
+```r
+source("resiste.R"); d <- read.csv("donnees/salaires_age.csv"); w <- d$salaire
+cat("boite a moustaches :", sum(w > quantile(w, .75) + 1.5 * IQR(w)),
+    "salaires signales\nscore resistant au-dela de 3.5 :", sum(score(w) > 3.5),
+    "; en logarithme :", sum(abs(score(log(w))) > 3.5),
+    "(salaire :", w[abs(score(log(w))) > 3.5], ")\n\n")
+o <- order(-w)[1:5]; print(cbind(d[o, ], score = round(score(w)[o], 1),
+  score_log = round(score(log(w))[o], 1)), row.names = FALSE)
+j <- d$age <= 23; cat("\nles", sum(j), "salaries de 23 ans ou moins : mediane",
+  median(w[j]), ", les trois plus grands", sort(w[j], decreasing = TRUE)[1:3], "\n\n")
+r <- function(w, nom) { t <- c(tapply(w, d$sexe, mean), tapply(w, d$sexe, median))
+  data.frame(cas = nom, ecart_moyennes = round(t[2] - t[1], 2),
+             ecart_medianes = round(t[4] - t[3], 2)) }
+k <- which.max(w); v <- replace(w, k, 4.45); print(rbind(r(w, "44.50 garde"),
+  r(v, "remplace par 4.45"), r(replace(w, k, 445), "si 445 etait saisi")),
+  row.names = FALSE)
+#> boite a moustaches : 24 salaires signales
+#> score resistant au-dela de 3.5 : 16 ; en logarithme : 1 (salaire : 1 )
+#>
+#>  salaire age etudes sexe     metier score score_log
+#>    44.50  21     14    F management   8.9       3.1
+#>    26.29  55     17    H management   4.5       2.2
+#>    26.00  41     14    H     worker   4.4       2.1
+#>    25.00  24     14    H   services   4.2       2.1
+#>    24.98  40     16    H management   4.2       2.1
+#>
+#> les 61 salaries de 23 ans ou moins : mediane 5 , les trois plus grands 44.5 12 11.43
+#>
+#>                 cas ecart_moyennes ecart_medianes
+#>         44.50 garde           2.12           2.13
+#>   remplace par 4.45           2.28           2.26
+#>  si 445 etait saisi           0.48           2.13
+```
