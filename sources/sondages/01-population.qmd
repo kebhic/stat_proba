@@ -1,0 +1,986 @@
+# Population finie et base de sondage {#sec-population}
+
+En 1936, un magazine américain, le *Literary Digest*, envoie dix millions de bulletins. Il en reçoit $2{,}4$ millions. Il annonce la défaite du président Roosevelt, avec $40{,}9$ % des voix [@digest1936]. Roosevelt est réélu avec plus de 60 %.
+
+L'explication est célèbre. Les noms venaient surtout des annuaires du téléphone et des listes d'automobilistes. En pleine crise, ces gens étaient plus riches, donc contre Roosevelt. L'histoire est belle. Mais est-elle **vraie** ? L'année suivante, l'institut Gallup a demandé aux Américains pour qui ils avaient voté, et ce qu'ils possédaient [@lusinchi2012].
+
+::: {#fig-digest}
+```{=latex}
+\begin{tikzpicture}[x=.125cm,y=.052cm,font=\sffamily\small]
+\fill[orange2](0,0)rectangle(27.3,46.4);\fill[orange2](27.8,0)rectangle(57,59.2);\fill[orange2](57.5,0)rectangle(62.8,61.9);\fill[bleu](63.8,0)rectangle(101,72.5);
+\draw[gray,dashed](0,50)--(101,50);\node[gray,anchor=west]at(101.3,50){50 \%};
+\foreach \x/\v/\t in {13.6/{46,4}/{auto et\\téléphone},42.4/{59,2}/{auto\\seule},60.1/{61,9}/{tél.\\seul},82.4/{72,5}/{ni l'un\\ni l'autre}}{\node[above,font=\sffamily\small\bfseries]at(\x,0){\color{white}\v};\node[below,align=center,font=\sffamily\footnotesize]at(\x,-1){\t};}
+\draw[encre,line width=.8pt](0,-20)--(62.8,-20);\node[below]at(31.4,-20){dans la liste : 62,8 \%};
+\draw[encre,line width=.8pt](63.8,-20)--(101,-20);\node[below]at(82.4,-20){absents : 37,2 \%};
+\end{tikzpicture}
+```
+
+Part des voix pour Roosevelt, selon ce que l'on possède. La largeur d'une barre est la part du groupe dans l'enquête de 1937.
+:::
+
+Les absents de la liste votaient bien plus pour Roosevelt. Cette partie de l'histoire est juste. Mais regardez les trois barres orange. Leur moyenne est de $53{,}9$ %. Même **dans la liste**, Roosevelt gagnait. La liste a menti de 7 points. Il en manque encore 13.
+
+Avant de tirer un échantillon, il faut donc une question : **de qui parle-t-on, et où est la liste ?** Ce chapitre apprend à mesurer ce qu'une mauvaise liste coûte, et à la réparer quand on peut. Les 13 autres points attendront le problème.
+
+::: {#fig-carte1}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{La population}\\des valeurs fixes};
+\node[b](s) at (0,0){\textbf{La base}\\une liste, quatre défauts};
+\node[b](r) at (5,0){\textbf{Les absents}\\un biais que l'on calcule};
+\node[b](m) at (5,-2.2){\textbf{Les doublons}\\partager le poids};
+\node[b](p) at (0,-2.2){\textbf{Deux listes}\\réunir, ou compter};
+\node[b](t) at (-5,-2.2){\textbf{Le tirage}\\une chance pour chacun};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la population à la première chance.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {.reperes titre="une partie pour le tout"}
+**1895.** À Berne, Anders Kiær défend une idée neuve : observer une partie, bien choisie, au lieu de tout compter [@brewer2013].
+
+**1934.** Jerzy Neyman montre que le hasard, et non le choix d'un expert, donne une précision que l'on peut calculer [@neyman1934].
+
+**1936.** Le *Literary Digest* se trompe avec $2{,}4$ millions de réponses.
+
+**1949.** Chandra Sekar et Deming comptent les naissances que deux listes ont **toutes les deux** oubliées [@chandrasekar1949].
+
+**1952.** Horvitz et Thompson donnent à chacun un poids : l'inverse de sa chance [@horvitz1952].
+
+**2007.** Pierre Lavallée réunit dans un livre l'art de tirer dans une liste pour atteindre une autre population [@lavallee2007].
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{l'homme qui ne voulait pas compter tout le monde}{AK}{\textbf{Anders Kiær}\\1838--1919\\[3pt]Drammen,\\Oslo}\tcblower
+```
+
+Il a étudié le droit. À 28 ans, il dirige déjà le petit bureau de statistique du ministère, en Norvège. Dix ans plus tard, ce bureau devient un institut. Il y travaillera jusqu'en 1913 [@kiaervie].
+
+Un recensement coûte cher, et demande des années. Kiær essaie autre chose. Il observe une partie seulement, choisie avec soin, comme un pays en miniature. Il le fait depuis quinze ans, et cela marche. En 1895, à Berne, il le raconte aux statisticiens du monde entier. L'accueil est très froid. Pour presque tous, seul le compte complet est sérieux. On lui reproche aussi de ne pas avoir de théorie, et ce n'est pas faux.
+
+Il revient, congrès après congrès. L'institut international accepte enfin les sondages en 1925, à Rome [@brewer2013]. Kiær est mort depuis six ans.
+
+**Dans ce chapitre.** Son idée : une partie peut parler du tout. Et la critique : il faut dire comment la partie a été choisie.
+
+```{=latex}
+\end{portrait}
+```
+
+## Une population de valeurs fixes {#sec-fixes}
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-population}
+## Population finie
+
+Une **population finie** est un ensemble de $N$ unités, numérotées de 1 à $N$ : $U=\{1,\dots,N\}$. À chaque unité $k$ est attachée une valeur **fixe** $y_k$. On cherche le plus souvent
+$$T=\sum_{k=1}^N y_k\quad\text{(le total)},\qquad \bar y=\frac TN\quad\text{(la moyenne)}.$$
+:::
+
+Il faut dire trois choses avant tout : **qui** (les ménages, les personnes, les entreprises ?), **où**, et **quand**. « Les Algériens » n'est pas une population. « Les personnes de 15 ans et plus, vivant dans un logement ordinaire en Algérie, le 1^er^ juin » en est une. Les étudiants en résidence y sont-ils ? Les soldats ? Il faut décider, et l'écrire.
+
+Une **proportion** est une moyenne : on prend $y_k=1$ si la personne travaille, et 0 sinon.
+
+Dans les autres volumes, $y_k$ était le résultat d'un hasard. Ici, non. Le revenu de la famille 17 est un nombre. Il existe, même si personne ne le connaît. Le seul hasard sera celui du **tirage**, à la fin du chapitre.
+
+## La liste, et ses quatre défauts {#sec-base}
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#def-base}
+## Base de sondage
+
+Une **base de sondage** est une liste de lignes dans laquelle on tire, avec un moyen d'aller de chaque ligne aux unités de la population.
+:::
+
+La liste parfaite a une ligne par personne, et une personne par ligne. Elle n'existe presque jamais. Il y a quatre défauts, et chacun a son remède.
+
+::: {#fig-defauts}
+```{=latex}
+\begin{tikzpicture}[font=\sffamily\small,l/.style={draw=encre,minimum width=20mm,minimum height=5.5mm,inner sep=1pt},p/.style={circle,draw=encre,fill=white,minimum size=5mm,inner sep=0},>={Stealth}]
+\foreach \d/\t in {0/{Absent},3.6/{Étranger},7.2/{Doublon},10.8/{Grappe}}{\node[font=\sffamily\bfseries]at(\d,1.2){\t};\node[gray,font=\sffamily\scriptsize]at(\d,.55){la liste};\node[gray,font=\sffamily\scriptsize]at(\d,-2.5){la population};}
+\node[l]at(0,0){ligne 1};\node[p]at(-.5,-1.8){};\node[p,fill=orange2]at(.5,-1.8){};\draw[->](-.3,-.3)--(-.5,-1.5);
+\node[l,fill=peche]at(3.6,0){café fermé};\node[p]at(3.6,-1.8){};
+\node[l,minimum width=14mm]at(6.4,0){Amina};\node[l,minimum width=14mm]at(8,0){A. Amina};\node[p]at(7.2,-1.8){};\draw[->](6.5,-.3)--(7.05,-1.52);\draw[->](7.9,-.3)--(7.35,-1.52);
+\node[l]at(10.8,0){un logement};\foreach \x in {10,10.8,11.6}{\node[p]at(\x,-1.8){};\draw[->](10.8,-.3)--(\x,-1.5);}
+\end{tikzpicture}
+```
+
+Les quatre défauts d'une liste. En haut, des lignes. En bas, des personnes.
+:::
+
+| Défaut | Exemple | Que faire ? |
+|:--|:--|:--|
+| **Absent** : une personne sans ligne | une maison construite après le recensement | rien, si on ne le sait pas : c'est le plus grave |
+| **Étranger** : une ligne sans personne | un café fermé, un numéro coupé | compter zéro, et ne **pas** remplacer |
+| **Doublon** : plusieurs lignes, une personne | deux téléphones | partager le poids |
+| **Grappe** : une ligne, plusieurs personnes | un logement | interroger tout le monde, ou en tirer un |
+
+: {tbl-colwidths="[30,34,36]"}
+
+Pourquoi ne pas remplacer un étranger par la ligne suivante ? Parce que cette ligne suivante aurait alors **deux** façons d'être choisie. On ne connaîtrait plus sa chance.
+
+## Le prix des absents {#sec-absents}
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-couverture}
+## Le biais de couverture
+
+La liste contient une partie $L$ de la population. Les absents forment une part $W$ de cette population. On note $\bar y_L$ et $\bar y_A$ les moyennes des présents et des absents. Alors
+$$\bar y_L-\bar y=W\,(\bar y_L-\bar y_A).$$
+:::
+
+::: {.proof}
+La moyenne de tous est un mélange : $\bar y=(1-W)\,\bar y_L+W\,\bar y_A$. On retire :
+$$\bar y_L-\bar y=\bar y_L-(1-W)\bar y_L-W\bar y_A=W(\bar y_L-\bar y_A).$$
+:::
+
+Le biais est un **produit**. Il est nul si personne ne manque. Il est nul aussi si les absents ressemblent aux présents. Il est grave quand ils sont nombreux **et** différents. Et la taille de l'échantillon n'apparaît pas : interroger plus de gens de la même liste ne change **rien**.
+
+*À la main.* Pour l'Amérique de 1936, la liste vaut $\frac{27{,}3\times46{,}4+29{,}7\times59{,}2+5{,}8\times61{,}9}{62{,}8}=\frac{3\,384}{62{,}8}=53{,}9$. Les absents pèsent $W=0{,}372$, et votent Roosevelt à $72{,}5$ %. Le biais est $0{,}372\times(53{,}9-72{,}5)=$ **−6,9 points**. Vérification : $53{,}9+6{,}9=60{,}8$, le résultat de toute l'enquête.
+
+**Et si l'on ne sait rien des absents ?** On peut quand même dire quelque chose.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-bornes}
+## Ce que l'on sait sans hypothèse
+
+Si $\bar y$ est une proportion, alors
+$$(1-W)\,\bar y_L\;\le\;\bar y\;\le\;(1-W)\,\bar y_L+W.$$
+La largeur de cet intervalle est $W$ : la part des absents.
+:::
+
+::: {.proof}
+Dans $\bar y=(1-W)\bar y_L+W\bar y_A$, la proportion $\bar y_A$ est entre 0 et 1.
+:::
+
+*À la main.* Une liste oublie 5 % des ménages. Dans la liste, 30 % ont une voiture. Dans le pays, la part est entre $0{,}95\times0{,}30=28{,}5$ % et $33{,}5$ %. Pour 1936, on aurait : entre $33{,}8$ % et 71 %. Autant dire rien.
+
+Un **total** souffre encore plus qu'une moyenne. Si les absents ressemblent aux présents, la moyenne est juste. Mais le total de la liste est toujours trop petit, dès que les valeurs sont positives.
+
+## Une personne, plusieurs lignes {#sec-doublons}
+
+Amina a deux téléphones. Elle est deux fois dans la liste. Elle a donc deux fois plus de chances d'être appelée. Si les gens à deux téléphones sont plus riches, l'enquête sera trop riche.
+
+Le remède est simple : on **partage**. Chaque ligne d'Amina compte pour une moitié d'Amina.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#thm-partage}
+## Le partage du poids
+
+La liste a $M$ lignes. La personne $k$ occupe $m_k\ge1$ lignes. On donne à chaque ligne la valeur $z=\frac{y_k}{m_k}$ si elle mène à la personne $k$, et $z=0$ si elle est étrangère.
+
+1. La somme des $z$ sur toute la liste est le total $T$.
+2. Si l'on tire une ligne au hasard, toutes avec la même probabilité, alors $E[M z]=T$.
+:::
+
+::: {.proof}
+1. La personne $k$ apporte $m_k$ lignes de valeur $\frac{y_k}{m_k}$ : au total, $y_k$. Les étrangers apportent 0.
+2. Chaque ligne a la probabilité $\frac1M$. Donc $E[Mz]=\sum_{\text{lignes}}\frac1M\,Mz=\sum z=T$.
+:::
+
+On n'a pas besoin de nettoyer la liste. Il suffit de demander à chaque personne tirée : « Combien de numéros avez-vous ? » C'est la question que beaucoup d'enquêtes oublient.
+
+*À la main.* Une liste a cinq lignes : Amina, Amina, Karim, Lina, et un café fermé. Les dépenses sont 10 pour Amina, 4 pour Karim, 4 pour Lina. La vraie moyenne est $\frac{18}3=$ **6**.
+
+- Sans réfléchir : $\frac{10+10+4+4}4=7$. C'est trop.
+- Avec le partage : $5+5+4+4+0=18$. Et l'on compte les personnes de la même façon : $\frac12+\frac12+1+1+0=3$. On trouve $\frac{18}3=6$.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-doublons}
+## De combien se trompe-t-on ?
+
+Sans correction, la moyenne sur les lignes dépasse la vraie moyenne de $\dfrac{\operatorname{cov}(m,y)}{\bar m}$, où la covariance est prise sur la population.
+:::
+
+::: {.proof}
+La moyenne sur les lignes est $\frac{\sum m_ky_k}{\sum m_k}=\frac{\overline{my}}{\bar m}$. On retire $\bar y$ : $\frac{\overline{my}-\bar m\,\bar y}{\bar m}$, et le numérateur est la covariance.
+:::
+
+*À la main.* $\bar m=\frac43$, et $\overline{my}=\frac{20+4+4}3=\frac{28}3$. La covariance est $\frac{28}3-\frac43\times6=\frac43$. L'erreur est $\frac43:\frac43=1$. On passe bien de 6 à 7.
+
+## Deux listes valent mieux qu'une {#sec-listes}
+
+Aucune liste n'est complète ? On peut en prendre **deux** : le téléphone fixe et le téléphone mobile, le registre du commerce et une liste d'adresses. Il y a trois groupes : ceux de la première liste seulement ($a$), ceux de la seconde seulement ($b$), et ceux des deux ($ab$).
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-union}
+## Réunir deux listes
+
+Si toute la population est dans l'une des deux listes au moins, alors, pour tout nombre $\theta$,
+$$T=T_a+\theta\,T_{ab}+(1-\theta)\,T_{ab}+T_b,$$
+où le premier $T_{ab}$ est mesuré avec la première liste, et le second avec la seconde.
+:::
+
+::: {.proof}
+Les trois groupes sont disjoints et couvrent tout : $T=T_a+T_{ab}+T_b$. On coupe ensuite le terme du milieu en deux parts.
+:::
+
+Avec $\theta=\frac12$, c'est encore le partage du poids : ceux qui ont deux lignes comptent pour moitié dans chacune.
+
+*À la main.* Données construites. Fixe seulement : 10 personnes, total 20. Les deux : 50 personnes, total 200. Mobile seulement : 30 personnes, total 180. Ajouter les deux listes donne $220+380=600$. C'est faux : le groupe du milieu est compté deux fois. Le bon total est $20+100+100+180=400$.
+
+**Combien en manque-t-il ?** Deux listes permettent même de compter ceux qui ne sont dans **aucune**.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-comptage}
+## Compter les invisibles
+
+Une première liste voit $n_1$ personnes, une seconde en voit $n_2$, et $n_{12}$ sont vues par les deux. Si être vu par la seconde ne dépend pas d'avoir été vu par la première, alors la taille de la population est environ
+$$\hat N=\frac{n_1\,n_2}{n_{12}}.$$
+:::
+
+::: {.proof}
+La seconde liste voit une part $\frac{n_2}N$ de la population. Si elle ne regarde pas la première, elle voit environ la même part des $n_1$ personnes déjà vues : $\frac{n_{12}}{n_1}\approx\frac{n_2}N$. On en tire $N$. L'égalité est exacte en espérance, et seulement approchée pour un cas donné.
+:::
+
+*À la main.* Un recensement compte 800 habitants dans un quartier. Une seconde équipe repasse, sans connaître les résultats. Elle en compte 500, dont 400 étaient déjà connus. Donc $\hat N=\frac{800\times500}{400}=$ **1 000**. Les deux équipes réunies n'ont vu que $800+500-400=900$ personnes. Il en manque environ 100, que personne n'a jamais vues.
+
+L'hypothèse est forte. Certains se cachent des deux équipes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-invisibles}
+## Quand certains sont plus faciles à voir
+
+Si chaque personne $k$ a la même probabilité $p_k$ d'être vue par chacune des deux listes, mais que $p_k$ change d'une personne à l'autre, alors la formule donne trop **peu** : $\dfrac{E[n_1]\,E[n_2]}{E[n_{12}]}\le N$.
+:::
+
+::: {.proof}
+$E[n_1]=E[n_2]=\sum p_k$, et $E[n_{12}]=\sum p_k^2$. L'inégalité de Cauchy-Schwarz donne $\big(\sum p_k\big)^2\le N\sum p_k^2$.
+:::
+
+Le nombre trouvé est alors un minimum. C'est déjà utile.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Une chance pour chacun {#sec-tirage}
+
+La liste est prête. On tire. C'est ici, et ici seulement, que le hasard entre.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-plan}
+## Plan de sondage
+
+Un **plan de sondage** donne une probabilité $p(s)$ à chaque échantillon $s$ possible, avec $\sum_s p(s)=1$. La **probabilité d'inclusion** de l'unité $k$ est la probabilité qu'elle soit dans l'échantillon :
+$$\pi_k=\sum_{s\ni k}p(s).$$
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-inclusion}
+## Deux égalités pour tous les plans
+
+1. La somme des $\pi_k$ est la taille moyenne de l'échantillon.
+2. La somme des valeurs de l'échantillon a pour espérance $\sum_{k=1}^N\pi_k\,y_k$.
+:::
+
+::: {.proof}
+Soit $I_k=1$ si l'unité $k$ est tirée, et 0 sinon. Alors $E[I_k]=\pi_k$.
+
+1. La taille est $\sum_kI_k$. Son espérance est $\sum_k\pi_k$.
+2. La somme de l'échantillon est $\sum_kI_ky_k$. Les $y_k$ sont **fixes** : l'espérance est $\sum_k\pi_ky_k$.
+:::
+
+*À la main.* Quatre personnes, de valeurs 2, 4, 6, 12. Trois échantillons sont possibles : $\{1,2\}$ avec la probabilité $\frac12$, $\{3,4\}$ avec $\frac14$, $\{1,4\}$ avec $\frac14$. La personne 1 est dans le premier et le troisième : $\pi_1=0{,}75$. Puis $\pi_2=0{,}5$, $\pi_3=0{,}25$, $\pi_4=0{,}5$. La somme est **2** : la taille de l'échantillon. L'espérance de la somme est $\frac12\times6+\frac14\times18+\frac14\times14=11$. Et par la formule : $1{,}5+2+1{,}5+6=11$.
+
+Ici, les chances ne sont pas égales. Ce n'est pas un problème, car on les **connaît**. Le chapitre 5 divisera chaque valeur par sa chance. Mais il y a une limite que rien ne répare.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-zero}
+## Une chance nulle ne se répare pas
+
+Si une unité $j$ a une probabilité d'inclusion nulle, alors **aucun** estimateur du total $T$ n'est sans biais pour toutes les valeurs possibles de la population.
+:::
+
+::: {.proof}
+Un estimateur $\hat T$ est calculé avec les valeurs de l'échantillon. L'unité $j$ n'est jamais tirée : $\hat T$ ne dépend jamais de $y_j$. Son espérance non plus. Supposons-la égale à $T$ pour une certaine population. Ajoutons 1 à $y_j$, sans toucher aux autres. Le total augmente de 1, mais $E[\hat T]$ ne bouge pas. L'égalité n'est plus vraie.
+:::
+
+Voilà pourquoi l'absent est le défaut le plus grave. Ni la taille, ni les poids, ni le calcul ne peuvent parler de quelqu'un que l'on ne peut **jamais** rencontrer. Il faut une autre information, ou une hypothèse, et l'écrire.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+Les outils sont dans `base.R`.
+
+```r
+# Une population et sa liste (volume Theorie des sondages)
+# y : valeur de chacun ; liste : TRUE si la personne est dans la base
+couverture <- function(y, liste, poids = rep(1, length(y))) {
+  tous <- weighted.mean(y, poids); dans <- weighted.mean(y[liste], poids[liste])
+  hors <- weighted.mean(y[!liste], poids[!liste])
+  w <- sum(poids[!liste]) / sum(poids)
+  c(tous = tous, liste = dans, absents = hors, part = w, biais = w * (dans - hors)) }
+# chaque ligne recoit 1/m, m = nombre de lignes de la personne ; 0 si etranger
+partage <- function(personne, y, champ = TRUE) {
+  m <- ave(rep(1, length(personne)), personne, FUN = sum); z <- champ / m
+  c(effectif = sum(z), total = sum(z * y), moyenne = sum(z * y) / sum(z)) }
+# deux comptages independants : n1, n2, et n12 vus deux fois
+deux_comptages <- function(n1, n2, n12) n1 * n2 / n12
+# plan de sondage : liste d'echantillons et leurs probabilites
+inclusion <- function(ech, p, N)
+  sapply(1:N, function(k) sum(p[sapply(ech, function(s) k %in% s)]))
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+source("base.R"); y <- c(2, 4, 6, 12); ech <- list(c(1, 2), c(3, 4), c(1, 4))
+p <- c(1/2, 1/4, 1/4); k <- inclusion(ech, p, 4)
+cat("chances :", k, " somme :", sum(k), "\nsomme moyenne de l'echantillon :",
+    sum(p * sapply(ech, function(s) sum(y[s]))), "et", sum(k * y), "\n")
+nom <- c("Amina", "Amina", "Karim", "Lina", "cafe ferme"); v <- c(10, 10, 4, 4, 0)
+print(partage(nom, v, nom != "cafe ferme"))
+cat("deux comptages :", deux_comptages(800, 500, 400), "\n")
+#> chances : 0.75 0.5 0.25 0.5  somme : 2
+#> somme moyenne de l'echantillon : 11 et 11
+#> effectif    total  moyenne
+#>        3       18        6
+#> deux comptages : 1000
+```
+
+Tous les calculs à la main sont retrouvés.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+**L'Amérique de 1936.**
+
+```r
+source("base.R"); d <- read.csv("donnees/digest.csv")
+liste <- d$groupe != "ni l'un ni l'autre"
+print(round(sapply(d[c("roosevelt", "landon")], couverture, liste, d$part), 3))
+#>         roosevelt landon
+#> tous       60.810 36.553
+#> liste      53.885 43.633
+#> absents    72.500 24.600
+#> part        0.372  0.372
+#> biais      -6.925  7.080
+```
+
+Pour Roosevelt, la liste perd $6{,}9$ points. Pour Landon, elle en gagne $7{,}1$. Mais dans la liste, Roosevelt reste devant : $53{,}9$ contre $43{,}6$. Une enquête parfaite, tirée au hasard dans cette mauvaise liste, aurait donné le bon gagnant.
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+**Plus de réponses, plus de certitude, et toujours faux.** On tire au hasard dans la liste de 1936, avec des réponses parfaites. On calcule l'intervalle de confiance à 95 %. Que contient-il ?
+
+```python
+import numpy as np
+rng = np.random.default_rng(1936); vrai, liste, essais = .608, .539, 20000
+print("personnes   marge   l'intervalle contient")
+print("interrogees         la liste   le pays")
+for n in (100, 400, 1000, 10000, 1000000):
+    f = rng.binomial(n, liste, essais) / n
+    m = 1.96 * np.sqrt(f * (1 - f) / n)
+    c = [100 * np.mean(abs(f - v) <= m) for v in (liste, vrai)]
+    print(f"{n:11d} {100 * m.mean():7.1f} {c[0]:8.0f} % {c[1]:7.0f} %")
+#> personnes   marge   l'intervalle contient
+#> interrogees         la liste   le pays
+#>         100     9.7       95 %      69 %
+#>         400     4.9       94 %      22 %
+#>        1000     3.1       95 %       1 %
+#>       10000     1.0       95 %       0 %
+#>     1000000     0.1       95 %       0 %
+```
+
+L'intervalle fait bien son travail : il contient $53{,}9$ %, la vérité de **la liste**, 95 fois sur 100. Mais le pays a voté à $60{,}8$ %. Avec 100 personnes, l'intervalle est large, et il contient encore le pays deux fois sur trois. Avec 1 000, presque jamais. Avec un million, la marge est de $0{,}1$ point, et la réponse est fausse à coup sûr. **Plus on interroge, plus on est certain de se tromper.**
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+**Une liste sans le Sud.** Imaginons qu'une enquête algérienne, faute de moyens, laisse de côté dix wilayas du Sud. On connaît la vérité de 2008 pour les 48 wilayas [@ons2008]. Combien cet oubli coûte-t-il, pour la part de la population qui vit en ville ?
+
+```r
+source("base.R"); d <- read.csv("donnees/wilayas.csv")
+sud <- c("Adrar", "Laghouat", "Biskra", "Bechar", "Tamanrasset", "Ouargla", "Illizi",
+         "Tindouf", "El Oued", "Ghardaia"); liste <- !d$wilaya %in% sud
+cat(sum(liste), "wilayas dans la liste ; population vue :", sum(d$population[liste]),
+    "sur", sum(d$population), "\n")
+print(round(couverture(d$urbanisation, liste, d$population), 3))
+#> 38 wilayas dans la liste ; population vue : 30385474 sur 34080030
+#>    tous   liste absents    part   biais
+#>  65.936  65.354  70.719   0.108  -0.582
+```
+
+**La moyenne résiste.** Sans le Sud, on trouve $65{,}4$ % de citadins, au lieu de $65{,}9$. Les absents sont plus urbains, mais ils ne sont que 11 % : le biais est de $-0{,}6$ point.
+
+**Le total s'effondre.** La liste voit $30{,}4$ millions d'habitants sur $34{,}1$ : il en manque $3{,}7$ millions. Et ce calcul ne dit rien des autres questions. Pour l'eau, la chaleur ou les distances, le Sud est bien plus différent, et le même oubli coûterait beaucoup plus cher. Une liste n'est pas bonne ou mauvaise en soi. Elle l'est **pour une question**.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.attention titre="avant de tirer"}
+**1.** Écrivez la population : qui, où, quand. **2.** Demandez l'**âge** de la liste, et ce qui a changé depuis. **3.** Un grand échantillon ne répare pas une mauvaise liste. **4.** Ne remplacez jamais une ligne vide par la suivante. **5.** Demandez à chacun combien de fois il est dans la liste. **6.** Deux listes ajoutées sans précaution comptent des gens deux fois. **7.** Dites dans le rapport qui n'avait **aucune** chance d'être choisi.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.application titre="toujours une liste, quelque part"}
+**En intelligence artificielle.** Les données d'un modèle viennent aussi d'une liste : les pages d'un site, les clients d'une application, les patients d'un hôpital. Une langue peu écrite sur Internet a une chance presque nulle d'y entrer. Le théorème s'applique : aucun réglage du modèle ne la fera apparaître. Et les pages copiées mille fois sont des doublons : on les retire, ou l'on partage leur poids.
+
+**En économétrie.** Une base d'entreprises oublie souvent les plus petites, et celles qui viennent de mourir. Une étude des salaires dans les entreprises déclarées ne dit rien du travail informel. Ce n'est pas un détail de données : c'est la population dont parle le résultat.
+
+**En Algérie.** Les enquêtes auprès des ménages partent en général du recensement : on tire des districts, puis des logements. Plus le recensement est ancien, plus la liste oublie de nouveaux quartiers. Une solution est de refaire la liste des logements, seulement dans les districts tirés, juste avant l'enquête.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes1}
+
+| Problème | Outil | Attention |
+|:--|:--|:--|
+| des absents | biais $=W(\bar y_L-\bar y_A)$ | il faut savoir quelque chose d'eux |
+| des absents inconnus | bornes de largeur $W$ | pour une proportion |
+| des doublons | valeur $\frac{y_k}{m_k}$ par ligne | demander $m_k$ à la personne |
+| des étrangers | valeur 0 | ne pas remplacer |
+| deux listes | $T_a+\theta T_{ab}+(1-\theta)T_{ab}+T_b$ | savoir qui est dans les deux |
+| compter les invisibles | $\frac{n_1n_2}{n_{12}}$ | listes indépendantes ; sinon, un minimum |
+| une chance nulle | aucun | changer de liste, ou de population |
+
+: {tbl-colwidths="[27,39,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="d'abord la liste"}
+**1.** Dans un sondage, les valeurs sont fixes ; seul le choix est aléatoire. **2.** Une liste a quatre défauts : absents, étrangers, doublons, grappes. **3.** Le biais de couverture est la part des absents, multipliée par leur différence. **4.** La taille de l'échantillon n'y change rien. **5.** Un doublon se corrige en partageant le poids. **6.** Deux listes indépendantes permettent d'estimer ceux que personne n'a vus. **7.** Une unité de chance nulle condamne tout estimateur sans biais.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices1}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-internet1}
+## Une enquête en ligne
+
+Dans une ville, 70 % des ménages ont Internet. Parmi eux, 20 % ont un membre au chômage. Parmi les autres, 35 %.
+
+1. Que trouvera une enquête en ligne parfaite ?
+2. Quel est le vrai taux ?
+3. Vérifier le biais avec le théorème.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 20 %.
+2. $0{,}7\times20+0{,}3\times35=24{,}5$ %.
+3. $0{,}3\times(20-35)=-4{,}5$ points.
+
+Interroger dix fois plus d'internautes donnerait encore 20 %.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bornes1}
+## Sans rien savoir
+
+Une liste d'entreprises oublie 12 % des entreprises. Dans la liste, 40 % exportent.
+
+1. Donner l'intervalle des valeurs possibles pour le pays.
+2. On apprend que les absentes sont très petites : au plus 5 % exportent. Que devient l'intervalle ?
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. De $0{,}88\times40=35{,}2$ % à $47{,}2$ %.
+2. De $35{,}2$ % à $35{,}2+0{,}12\times5=35{,}8$ %.
+3. Une petite information sur les absents vaut mieux qu'un grand échantillon de présents.
+
+L'information la plus utile concerne ceux que l'on n'a pas.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lignes1}
+## Les abonnés
+
+Une liste de six lignes mène à : Sara (3 lignes, revenu 90), Omar (1 ligne, 30), Nour (1 ligne, 30), et une ligne étrangère.
+
+1. Calculer la moyenne sur les lignes valables.
+2. Calculer la moyenne corrigée.
+3. Retrouver l'écart par la covariance.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{3\times90+30+30}5=66$.
+2. Total : $90+30+30=150$. Effectif : 3. Moyenne : 50.
+3. $\bar m=\frac53$ ; $\overline{my}=\frac{330}3=110$ ; covariance : $110-\frac53\times50=\frac{80}3$ ; écart : $\frac{80}3:\frac53=16$.
+
+Sara parlait trois fois. Le partage lui rend une seule voix.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-comptage1}
+## Les commerces
+
+Une mairie a une liste de 600 commerces. Une équipe marche dans les rues et en compte 450, dont 300 sont dans la liste.
+
+1. Estimer le nombre de commerces.
+2. Combien ne sont dans aucune des deux listes ?
+3. Les commerces cachés dans des cours échappent aux deux. Que dire du résultat ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{600\times450}{300}=900$.
+2. $900-(600+450-300)=150$.
+3. C'est un minimum.
+
+On compte ce que l'on n'a pas vu, avec ce que l'on a vu deux fois.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plan1}
+## Trois échantillons
+
+La population est $\{1,2,3\}$, de valeurs 3, 6 et 9. Le plan tire $\{1\}$ avec la probabilité $0{,}2$, $\{2,3\}$ avec $0{,}5$, et $\{1,2,3\}$ avec $0{,}3$.
+
+1. Calculer les trois probabilités d'inclusion.
+2. Quelle est la taille moyenne ?
+3. Calculer de deux façons l'espérance de la somme de l'échantillon.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\pi_1=0{,}5$ ; $\pi_2=\pi_3=0{,}8$.
+2. $2{,}1$. Et $0{,}2\times1+0{,}5\times2+0{,}3\times3=2{,}1$.
+3. $0{,}2\times3+0{,}5\times15+0{,}3\times18=13{,}5$ ; $1{,}5+4{,}8+7{,}2=13{,}5$.
+
+La taille peut changer d'un tirage à l'autre. Les égalités restent vraies.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-million1}
+## Un million de réponses
+
+Un site d'information titre : « Un million de lecteurs ont répondu : 82 % sont contre. La marge d'erreur est de $0{,}1$ %. »
+
+1. Quelle est la population de cette enquête ?
+2. Que mesure la marge de $0{,}1$ % ?
+3. Récrire le titre.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les lecteurs du site qui ont voulu répondre. Ce n'est pas le pays.
+2. Le hasard d'un tirage qui n'a pas eu lieu. Elle ne mesure rien ici.
+3. « Parmi nos lecteurs qui ont voulu répondre, 82 % sont contre. »
+
+Un grand nombre impressionne. Il ne remplace pas une liste.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-voisin1}
+## La maison d'à côté
+
+Un enquêteur doit visiter 20 maisons tirées au sort. Trois sont vides. Il frappe à la porte d'à côté, « pour avoir ses vingt ».
+
+1. Quel est le problème pour les probabilités ?
+2. Et pour le résultat ?
+3. Que devait-il faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les voisins d'une maison vide ont maintenant deux façons d'être choisis. Leur chance est inconnue.
+2. Les gens souvent absents, ceux qui travaillent, disparaissent de l'enquête.
+3. Noter si la maison est abandonnée (étrangère) ou si les gens sont sortis (non-réponse). Dans le second cas, revenir à une autre heure.
+
+Dix-sept vraies réponses valent mieux que vingt réponses arrangées.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-jeunes1}
+## L'enquête à l'heure du travail
+
+Une étude sur l'emploi appelle les téléphones fixes, de 9 h à 16 h.
+
+1. Qui a une chance nulle d'être interrogé ?
+2. Dans quel sens l'emploi sera-t-il faux ?
+3. Peut-on corriger avec des poids ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Ceux qui n'ont pas de fixe. Et, en pratique, ceux qui vivent seuls et travaillent en journée.
+2. Il sera trop petit : à cette heure, ceux qui travaillent sont absents.
+3. Pas pour une chance nulle, sauf à supposer que les absents ressemblent à d'autres. Il faut changer les heures et la liste.
+
+L'horaire fait partie de la base de sondage.
+:::
+
+## Exercices complémentaires {#sec-complementaires1}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-taille1] | Seuil | Quand la liste coûte plus que le hasard |
+| [-@exr-logement1] | Probabilités | Une personne par logement |
+| [-@exr-total1] | Contre-exemple | Moyenne juste, total faux |
+| [-@exr-cauchy1] | Calcul exact | Deux sortes de gens à compter |
+| [-@exr-reciproque1] | Démonstration | Quand le total s'estime sans biais |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-taille1}
+## Le hasard ou la liste ?
+
+Une proportion est proche de $0{,}5$. La liste a un biais de couverture de 2 points.
+
+1. Pour quelle taille $n$ l'écart type du sondage est-il égal au biais ?
+2. Que gagne-t-on à passer de cette taille à une taille quatre fois plus grande ?
+3. Où mettre l'argent ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{\frac{0{,}25}n}=0{,}02$ donne $n=625$.
+2. L'écart type passe de 2 points à 1 point. L'erreur totale, $\sqrt{\text{biais}^2+\text{variance}}$, passe de $2{,}8$ à $2{,}2$ points. Même avec $n$ infini, elle reste de 2.
+3. Au-delà de 625 personnes, plutôt dans la liste.
+
+Passé un certain point, on paie pour préciser une erreur.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-logement1}
+## Une personne par logement
+
+On tire des logements avec la même probabilité $f$. Dans chacun, on tire un adulte au hasard. Le logement a $a$ adultes.
+
+1. Quelle est la probabilité d'inclusion d'un adulte ?
+2. Qui est trop souvent choisi ?
+3. Quel poids donner à la réponse ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac fa$.
+2. Ceux qui vivent seuls : ils sont pris à coup sûr si leur logement est tiré.
+3. $\frac af$ : un poids proportionnel au nombre d'adultes.
+
+Il faut donc noter $a$, même si l'on n'interroge qu'une personne.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-total1}
+## Moyenne juste, total faux
+
+Une liste oublie 10 % des fermes. Les absentes ont exactement la même surface moyenne que les présentes : 8 hectares. Le pays a 1 000 fermes.
+
+1. Quel est le biais sur la moyenne ?
+2. Quel total donne la liste ?
+3. Que faut-il connaître pour corriger ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Zéro.
+2. $900\times8=7\,200$ hectares, au lieu de $8\,000$.
+3. Le nombre de fermes, $N$ : par un recensement, ou par un second comptage.
+
+Pour un total, il faut savoir combien l'on est.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cauchy1}
+## Les visibles et les discrets
+
+Un quartier a 1 000 personnes. La moitié est vue avec la probabilité $0{,}9$ par chaque équipe, l'autre moitié avec la probabilité $0{,}3$. Les deux équipes sont indépendantes pour chaque personne.
+
+1. Calculer les espérances de $n_1$, $n_2$ et $n_{12}$.
+2. Que donne la formule ?
+3. Et si l'on faisait le calcul séparément dans chaque moitié ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $450+150=600$ pour chacune ; $405+45=450$.
+2. $\frac{600^2}{450}=800$ : il en manque 200.
+3. $\frac{450^2}{405}=500$ et $\frac{150^2}{45}=500$ : on trouve 1 000.
+
+Si l'on connaît les groupes, on compte dans chacun, puis on ajoute.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-reciproque1}
+## La réciproque
+
+On suppose que toutes les probabilités d'inclusion sont positives. On pose $\hat T=\sum_{k\in s}\frac{y_k}{\pi_k}$.
+
+1. Montrer que $E[\hat T]=T$.
+2. Où sert l'hypothèse $\pi_k>0$ ?
+3. Réunir ce résultat et le [théorème @thm-zero] en une phrase.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\hat T=\sum_kI_k\frac{y_k}{\pi_k}$, donc $E[\hat T]=\sum_k\pi_k\frac{y_k}{\pi_k}=T$.
+2. Pour diviser par $\pi_k$, pour **toute** la population.
+3. Le total s'estime sans biais si, et seulement si, chacun a une chance non nulle.
+
+C'est l'estimateur de Horvitz et Thompson. Le chapitre 5 lui est consacré.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque1}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Dans un sondage, le revenu d'un ménage est une variable aléatoire.
+2. Un échantillon plus grand réduit le biais de couverture.
+3. Si les absents ressemblent aux présents, la moyenne de la liste est juste.
+4. Un numéro coupé doit être remplacé par le suivant.
+5. Une personne qui a trois lignes doit compter pour un tiers sur chacune.
+6. Des chances inégales rendent un sondage inutilisable.
+7. La somme des probabilités d'inclusion est toujours 1.
+8. Deux listes incomplètes peuvent dire combien de personnes ne sont dans aucune.
+
+**Corrigé.** 1. Faux : il est fixe ; le choix est aléatoire. 2. Faux : [théorème @thm-couverture]. 3. Vrai. 4. Faux : on compte zéro. 5. Vrai : [théorème @thm-partage]. 6. Faux : il suffit de les connaître, et qu'aucune ne soit nulle. 7. Faux : c'est la taille moyenne de l'échantillon. 8. Vrai, si elles sont indépendantes : [théorème @thm-comptage].
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Une liste couvre 80 % des ménages. Dans la liste, 60 % ont l'eau courante chaque jour ; hors de la liste, 20 %. Calculer le vrai taux et le biais. (6 points)
+2. Démontrer que l'on ne peut pas estimer un total sans biais si une unité a une chance nulle. (7 points)
+3. Vous devez étudier les vendeurs de rue d'une grande ville. Aucune liste n'existe. Proposer une méthode. (7 points)
+
+**Corrigé.** 1. $0{,}8\times60+0{,}2\times20=52$ % ; le biais est $0{,}2\times40=8$ points. 2. [Théorème @thm-zero]. 3. On remplace la liste de personnes par une liste de **lieux** et d'heures : rues, marchés, matin, soir. On en tire au hasard, et l'on compte tous les vendeurs présents. On demande à chacun combien d'endroits il occupe par semaine, pour partager son poids.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Énoncer et démontrer le théorème du biais de couverture. Donner deux cas où le biais est nul.
+
+**Exercice 2 (7 points).** Une liste de huit lignes mène à quatre personnes : A (4 lignes, valeur 20), B (2 lignes, 10), C et D (1 ligne chacune, 6 et 4).
+
+1. Calculer la moyenne sur les lignes, puis la moyenne corrigée. (4 points)
+2. On tire une ligne au hasard. Vérifier que $E[Mz]=T$. (3 points)
+
+**Exercice 3 (6 points).** Un ministère veut connaître la dépense des ménages pour l'école. Il propose d'interroger les parents d'élèves inscrits. Discuter la population, la liste et ses quatre défauts.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-couverture]. Le biais est nul si $W=0$, ou si $\bar y_A=\bar y_L$.
+
+*Exercice 2.* 1. $\frac{80+20+6+4}8=13{,}75$. Corrigée : $\frac{40}4=10$. 2. $z$ vaut 5 (quatre fois), 5 (deux fois), 6 et 4 : la moyenne est $\frac{40}8=5$, et $8\times5=40=T$.
+
+*Exercice 3.* Population : tous les ménages, ou ceux qui ont des enfants scolarisés ? Absents : les ménages dont les enfants ont quitté l'école. Doublons : une famille de trois élèves a trois lignes. Étrangers : les élèves partis à l'étranger. Grappe : un élève mène à deux foyers si les parents sont séparés.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : qui a trompé le *Literary Digest* ? {.unnumbered}
+
+On reprend l'enquête de 1937. Parmi les personnes interrogées, 764 disent avoir reçu un bulletin du *Digest*. Voici leur vote, selon qu'elles l'ont renvoyé ou non [@lusinchi2012].
+
+| | Renvoyé | Non renvoyé, ou oublié |
+|:--|--:|--:|
+| Roosevelt | 236 | 183 |
+| Landon | 251 | 94 |
+| Total | 487 | 277 |
+
+: {tbl-colwidths="[40,30,30]"}
+
+1. Le *Digest* a annoncé 972 897 voix pour Roosevelt, sur 2 376 523 bulletins. Quel pourcentage ? Quel est l'écart avec les $60{,}8$ % de l'enquête de 1937 ?
+2. Quelle partie de cet écart vient de la liste ?
+3. Quelle est la part de Roosevelt parmi ceux qui ont renvoyé le bulletin ? Et parmi les autres ?
+4. Le théorème de couverture s'applique aussi au silence : les « absents » sont ceux qui n'ont pas répondu. Calculer le biais dans ces 764 personnes.
+5. En réalité, seuls 24 % des bulletins sont revenus. Refaire le calcul avec ce taux.
+6. Qui a trompé le *Digest* ?
+7. Que valent ces nombres ? Donner des raisons de rester prudent.
+
+**Corrigé.**
+
+1. $\frac{972\,897}{2\,376\,523}=40{,}9$ %. L'écart est de $-19{,}9$ points.
+2. $-6{,}9$ points : un tiers.
+3. $\frac{236}{487}=48{,}5$ %, contre $\frac{183}{277}=66{,}1$ %. Ceux qui se sont tus votaient Roosevelt.
+4. La part des silencieux est $\frac{277}{764}=0{,}363$. Le biais est $0{,}363\times(48{,}5-66{,}1)=-6{,}4$ points.
+5. $0{,}76\times(48{,}5-66{,}1)=-13{,}4$ points.
+6. La liste compte pour 7 points environ, les silences pour 13. Ensemble : 20, l'ordre de grandeur de l'erreur. La liste seule n'aurait pas changé le gagnant. Ce sont surtout ceux qui n'ont **pas répondu** qui ont fait perdre le *Digest*. Les historiens du sondage arrivent à la même conclusion [@lusinchi2012; @lohr2017]. C'est le sujet du chapitre 7.
+7. On a demandé le vote **après** l'élection : certains se souviennent d'avoir choisi le gagnant. Et dans l'enquête, 64 % disent avoir renvoyé le bulletin, alors que 24 % seulement l'ont fait. De plus, posséder une voiture n'est pas être dans la liste. Le bon accord des nombres est en partie une chance.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+source("base.R"); d <- read.csv("donnees/digest.csv")
+l <- d$groupe != "ni l'un ni l'autre"
+v <- couverture(d$roosevelt, l, d$part)
+cat("la liste :", round(v[["biais"]], 1), "points\n")
+r <- c(oui = 236 / 487, non = 183 / 277); print(round(100 * r, 1))
+for (t in c(487 / 764, .24)) { m <- t * r[["oui"]] + (1 - t) * r[["non"]]
+  cat("taux de reponse", round(100 * t), "% : tous", round(100 * m, 1),
+      "; biais des silences", round(100 * (r[["oui"]] - m), 1), "points\n") }
+cat("annonce :", round(100 * 972897 / 2376523, 1), "; ecart total :",
+    round(100 * 972897 / 2376523 - v[["tous"]], 1), "points\n")
+#> la liste : -6.9 points
+#>  oui  non
+#> 48.5 66.1
+#> taux de reponse 64 % : tous 54.8 ; biais des silences -6.4 points
+#> taux de reponse 24 % : tous 61.8 ; biais des silences -13.4 points
+#> annonce : 40.9 ; ecart total : -19.9 points
+```
