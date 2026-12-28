@@ -1,0 +1,902 @@
+# Transformations de Box et Cox {#sec-boxcox}
+
+Les habitants des pays riches vivent-ils plus longtemps ? Voici 142 pays en 2007 [@gapminder]. À gauche, le revenu par habitant est écrit normalement. À droite, chaque graduation **multiplie** le revenu par quatre.
+
+::: {#fig-pays}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,name=g,width=.53\linewidth,height=62mm,xmin=-1,xmax=52,ymin=37,ymax=85,xtick={0,10,20,30,40,50},ytick={40,50,60,70,80},xlabel={revenu, en milliers de dollars},ylabel={espérance de vie}]
+\addplot[only marks,mark=*,mark size=1.2pt,orange2]coordinates{(6.22,72.301)(4.8,42.731)(1.44,56.728)(12.57,50.728)(1.22,52.295)(0.43,49.58)(2.04,50.43)(0.71,44.741)(1.7,50.651)(0.99,65.152)(0.28,46.462)(3.63,55.322)(1.54,48.328)(2.08,54.791)(5.58,71.338)(12.15,51.579)(0.64,58.04)(0.69,52.947)(13.21,56.735)(0.75,59.448)(1.33,60.022)(0.94,56.007)(0.58,46.388)(1.46,54.11)(1.57,42.592)(0.41,45.678)(12.06,73.952)(1.04,59.443)(0.76,48.303)(1.04,54.467)(1.8,64.164)(10.96,72.801)(3.82,71.164)(0.82,42.082)(4.81,52.906)(0.62,56.867)(2.01,46.859)(7.67,76.442)(0.86,46.242)(1.6,65.528)(1.71,63.062)(0.86,42.568)(0.93,48.159)(9.27,49.339)(2.6,58.556)(4.51,39.613)(1.11,52.517)(0.88,58.42)(7.09,73.923)(1.06,51.542)(1.27,42.384)(0.47,43.487)};
+\addplot[only marks,mark=*,mark size=1.2pt,encre]coordinates{(0.97,43.828)(5.94,76.423)(12.78,75.32)(34.44,81.235)(36.13,79.829)(29.8,75.635)(1.39,64.062)(33.69,79.441)(3.82,65.554)(7.45,74.852)(9.07,72.39)(10.68,73.005)(1.71,59.723)(36.32,80.653)(13.17,78.553)(4.96,72.961)(7.01,72.889)(9.65,78.782)(14.62,75.748)(8.95,78.273)(22.83,76.486)(35.28,78.332)(6.03,72.235)(6.87,74.994)(5.73,71.878)(33.21,79.313)(30.47,80.657)(32.17,79.406)(27.54,79.483)(5.19,70.259)(1.2,60.916)(3.55,70.198)(39.73,82.208)(18.01,73.338)(36.18,81.757)(2.45,64.698)(3.54,70.65)(11.61,70.964)(4.47,59.545)(40.68,78.885)(25.52,80.745)(28.57,80.546)(7.32,72.567)(31.66,82.603)(4.52,72.535)(1.59,67.297)(23.35,78.623)(47.31,77.588)(10.46,71.993)(12.45,74.241)(11.98,76.195)(3.1,66.803)(9.25,74.543)(0.94,62.069)(1.09,63.785)(36.8,79.762)(25.18,80.204)(2.75,72.899)(49.36,80.196)(22.32,75.64)(2.61,65.483)(9.81,75.537)(4.17,71.752)(7.41,71.421)(3.19,71.688)(15.39,75.563)(20.51,78.098)(19.33,78.746)(10.81,72.476)(21.65,72.777)(9.79,74.002)(47.14,79.972)(18.68,74.663)(25.77,77.926)(28.82,80.941)(3.97,72.396)(33.86,80.884)(37.51,81.701)(4.18,74.143)(28.72,78.4)(7.46,70.616)(18.01,69.819)(8.46,71.777)(33.2,79.425)(42.95,78.242)(10.61,76.384)(11.42,73.747)(2.44,74.249)(3.03,73.422)(2.28,62.698)};
+\end{axis}
+\begin{axis}[sobre,at={(g.east)},anchor=west,xshift=9mm,width=.53\linewidth,height=62mm,xmin=7.7,xmax=16.2,ymin=37,ymax=85,xtick={8,10,12,14,16},xticklabels={256,{1 024},{4 096},{16 384},{65 536}},ytick={40,50,60,70,80},yticklabels={},xlabel={revenu, en dollars (graduations : fois 4)}]
+\addplot[only marks,mark=*,mark size=1.2pt,orange2]coordinates{(12.603,72.301)(12.228,42.731)(10.493,56.728)(13.618,50.728)(10.249,52.295)(8.749,49.58)(10.996,50.43)(9.464,44.741)(10.735,50.651)(9.946,65.152)(8.117,46.462)(11.827,55.322)(10.593,48.328)(11.024,54.791)(12.446,71.338)(13.569,51.579)(9.325,58.04)(9.432,52.947)(13.689,56.735)(9.556,59.448)(10.375,60.022)(9.881,56.007)(9.178,46.388)(10.515,54.11)(10.616,42.592)(8.695,45.678)(13.558,73.952)(10.029,59.443)(9.569,48.303)(10.026,54.467)(10.816,64.164)(13.42,72.801)(11.899,71.164)(9.686,42.082)(12.232,52.906)(9.275,56.867)(10.976,46.859)(12.905,76.442)(9.753,46.242)(10.642,65.528)(10.742,63.062)(9.752,42.568)(9.855,48.159)(13.178,49.339)(11.346,58.556)(12.14,39.613)(10.113,52.517)(9.786,58.42)(12.792,73.923)(10.045,51.542)(10.312,42.384)(8.876,43.487)};
+\addplot[only marks,mark=*,mark size=1.2pt,encre]coordinates{(9.929,43.828)(12.536,76.423)(13.642,75.32)(15.072,81.235)(15.141,79.829)(14.863,75.635)(10.442,64.062)(15.04,79.441)(11.9,65.554)(12.862,74.852)(13.146,72.39)(13.383,73.005)(10.743,59.723)(15.148,80.653)(13.685,78.553)(12.276,72.961)(12.774,72.889)(13.236,78.782)(13.836,75.748)(13.127,78.273)(14.479,76.486)(15.106,78.332)(12.557,72.235)(12.747,74.994)(12.484,71.878)(15.019,79.313)(14.895,80.657)(14.973,79.406)(14.749,79.483)(12.34,70.259)(10.231,60.916)(11.793,70.198)(15.278,82.208)(14.136,73.338)(15.143,81.757)(11.26,64.698)(11.79,70.65)(13.503,70.964)(12.126,59.545)(15.312,78.885)(14.64,80.745)(14.802,80.546)(12.838,72.567)(14.95,82.603)(12.142,72.535)(10.638,67.297)(14.511,78.623)(15.53,77.588)(13.353,71.993)(13.604,74.241)(13.548,76.195)(11.596,66.803)(13.176,74.543)(9.883,62.069)(10.092,63.785)(15.167,79.762)(14.62,80.204)(11.425,72.899)(15.591,80.196)(14.446,75.64)(11.348,65.483)(13.26,75.537)(12.027,71.752)(12.855,71.421)(11.64,71.688)(13.91,75.563)(14.324,78.098)(14.238,78.746)(13.4,72.476)(14.402,72.777)(13.257,74.002)(15.525,79.972)(14.189,74.663)(14.653,77.926)(14.815,80.941)(11.955,72.396)(15.047,80.884)(15.195,81.701)(12.031,74.143)(14.81,78.4)(12.865,70.616)(14.136,69.819)(13.046,71.777)(15.019,79.425)(15.39,78.242)(13.373,76.384)(13.479,73.747)(11.254,74.249)(11.563,73.422)(11.155,62.698)};
+\addplot[bleu,line width=1.1pt,domain=8:15.8,samples=2]{4.95+4.99*x};
+\end{axis}\end{tikzpicture}
+```
+
+Les mêmes pays, deux échelles. L'Afrique est en orange. À gauche, une courbe et un tas de points. À droite, presque une droite.
+:::
+
+Les données n'ont pas changé. Seule la **règle graduée** a changé. À gauche, on ne voit rien des pays pauvres : ils sont écrasés contre le bord. À droite, on lit une phrase simple : quand le revenu double, l'espérance de vie augmente d'environ **cinq ans**. Samuel Preston a étudié cette courbe dès 1975 [@preston1975].
+
+Mais pourquoi le logarithme, et pas une racine carrée ? Et quand on a fini, comment revenir aux dollars ?
+
+::: {#fig-carte4}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Le logarithme}\\des rapports égaux};
+\node[b](s) at (0,0){\textbf{Une échelle}\\de puissances};
+\node[b](r) at (5,0){\textbf{La dispersion}\\la rendre égale};
+\node[b](m) at (5,-2.2){\textbf{Choisir}\\avec les données};
+\node[b](p) at (0,-2.2){\textbf{Revenir}\\sans se tromper};
+\node[b](t) at (-5,-2.2){\textbf{Les limites}\\zéros, sens, unités};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Changer d'échelle, puis revenir.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="changer de règle"}
+**1614.** John Napier publie ses logarithmes. Une multiplication devient une addition [@napiervie].
+
+**1947.** Maurice Bartlett explique quand prendre une racine, un logarithme, ou autre chose [@bartlett1947].
+
+**1964.** George Box et David Cox laissent les données choisir la puissance [@boxcox1964].
+
+**1983.** Naihua Duan montre comment revenir à l'unité de départ, sans supposer de loi [@duan1983].
+
+**2006.** Santos Silva et Tenreyro avertissent les économistes : le logarithme peut fausser un effet [@santossilva2006].
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{le lord et le coq noir}{JN}{\textbf{John Napier}\\1550--1617\\[3pt]Édimbourg}\tcblower
+```
+
+Il vit dans un château, près d'Édimbourg. Ses voisins le croient un peu sorcier. On raconte qu'un jour, un domestique avait volé. Napier fait entrer chacun, seul, dans une pièce noire, pour caresser son coq. « Il chantera si vous êtes coupable. » Le coq ne chante jamais. Mais Napier l'avait couvert de suie. Un seul a les mains propres : celui qui n'a pas osé toucher le coq.
+
+À cette époque, les astronomes multiplient à la main des nombres de sept chiffres. Cela prend des mois. Napier construit une table où chaque nombre a un compagnon. Pour multiplier deux nombres, il suffit d'**ajouter** leurs compagnons. Il les appelle logarithmes.
+
+Un an plus tard, Henry Briggs vient le voir. Ensemble, ils préparent une table plus simple, celle des puissances de dix [@napiervie].
+
+**Dans ce chapitre.** Son idée : un problème difficile dans une échelle peut être facile dans une autre.
+
+```{=latex}
+\end{portrait}
+```
+
+## Le logarithme, règle des rapports {#sec-log}
+
+Un salaire passe de 20 000 à 30 000 dinars. Un autre passe de 200 000 à 300 000. Est-ce le même changement ? En dinars, non : dix fois plus pour le second. En **proportion**, oui : moitié plus pour les deux.
+
+Le logarithme voit les proportions : $\ln b-\ln a=\ln\frac ba$. Il convient donc quand les choses **se multiplient** : des prix, des populations, des revenus, des microbes.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-geo}
+## Ce que devient la moyenne
+
+Soit $x_1,\dots,x_n$ des nombres positifs.
+
+1. L'exponentielle de la moyenne des logarithmes est la **moyenne géométrique** $G=\sqrt[n]{x_1\cdots x_n}$.
+2. On a $G\le\bar x$, avec égalité seulement si tous les nombres sont égaux.
+3. La médiane, elle, suit la transformation : pour un nombre impair de valeurs, la médiane des logarithmes est le logarithme de la médiane.
+:::
+
+::: {.proof}
+1. $\exp\big(\frac1n\sum\ln x_i\big)=\big(\prod x_i\big)^{1/n}$.
+2. La courbe du logarithme est sous chacune de ses tangentes. Au point $\bar x$ : $\ln x_i\le\ln\bar x+\frac{x_i-\bar x}{\bar x}$. On prend la moyenne : le dernier terme disparaît, et $\ln G\le\ln\bar x$. Il y a égalité seulement si $x_i=\bar x$ pour tous.
+3. Le logarithme garde l'ordre. La valeur du milieu reste au milieu.
+:::
+
+*À la main.* Prenons 1, 2, 4, 8, 16. La moyenne est $6{,}2$ : elle est tirée par le 16. En logarithme de base 2, ce sont 0, 1, 2, 3, 4. La moyenne est 2, bien au milieu. On revient : $2^2=$ **4**. C'est aussi la médiane.
+
+Le logarithme ne donne donc pas la moyenne. Il donne **autre chose**, souvent plus proche d'une valeur ordinaire. On ne peut pas écrire « le revenu moyen est de 5 500 dollars » si l'on a calculé une moyenne géométrique.
+
+## Une échelle de puissances {#sec-echelle}
+
+Entre « rien » et le logarithme, il y a la racine carrée. Au-delà, il y a l'inverse. Box et Cox rangent tout cela sur une seule ligne.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#def-boxcox}
+## La famille de Box et Cox
+
+Pour $y>0$,
+$$y^{(\lambda)}=\begin{cases}\dfrac{y^\lambda-1}\lambda&\text{si }\lambda\ne0,\\[2mm]\ln y&\text{si }\lambda=0.\end{cases}$$
+:::
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-famille}
+## Une vraie famille
+
+1. Quand $\lambda$ tend vers 0, $\frac{y^\lambda-1}\lambda$ tend vers $\ln y$.
+2. Toutes ces courbes gardent l'ordre, passent par le point $(1,0)$, et y ont la pente 1.
+:::
+
+::: {.proof}
+1. $y^\lambda=e^{\lambda\ln y}=1+\lambda\ln y+\dots$, où la suite est petite devant $\lambda$.
+2. La dérivée est $y^{\lambda-1}$ : elle est positive, et vaut 1 en $y=1$.
+:::
+
+C'est pour cela que l'on retire 1 et que l'on divise par $\lambda$ : on peut glisser d'une puissance à l'autre sans saut.
+
+| $\lambda$ | Transformation | Usage fréquent |
+|:--|:--|:--|
+| 1 | rien | tailles, notes, températures |
+| $\frac12$ | racine carrée | comptages, surfaces |
+| 0 | logarithme | revenus, prix, populations |
+| $-1$ | inverse | durées, qui deviennent des vitesses |
+
+: {tbl-colwidths="[14,34,52]"}
+
+Plus $\lambda$ est petit, plus les grandes valeurs sont ramenées vers les autres.
+
+## Rendre la dispersion égale {#sec-dispersion}
+
+Il y a une seconde raison de changer d'échelle. Souvent, les grandes valeurs bougent plus que les petites. Les ventes d'un grand magasin varient de milliers de dinars, celles d'un kiosque, de quelques dizaines. Or beaucoup de méthodes demandent la même dispersion partout.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-stable}
+## Quelle puissance ?
+
+Supposons que l'écart type de $Y$ soit proportionnel à une puissance de sa moyenne : $\sigma=c\,\mu^a$. Alors $Y^{(\lambda)}$, avec $\lambda=1-a$, a un écart type à peu près constant.
+:::
+
+::: {.proof}
+Près de $\mu$, une courbe se confond avec sa tangente : l'écart type de $Y^{(\lambda)}$ est environ $\sigma$ multiplié par la pente en $\mu$, soit $c\,\mu^a\times\mu^{\lambda-1}=c\,\mu^{a+\lambda-1}$. Il est constant si $\lambda=1-a$. C'est une approximation, bonne quand $\sigma$ est petit devant $\mu$.
+:::
+
+Deux cas à retenir. Pour des **comptages**, la variance est souvent égale à la moyenne : $a=\frac12$, et l'on prend la racine. Quand l'erreur est un **pourcentage**, $a=1$, et l'on prend le logarithme.
+
+*À la main.* Trois magasins vendent en moyenne 10, 100 et 1 000, avec des écarts types de 2, 20 et 200. L'écart type est 20 % de la moyenne : $a=1$. En logarithme, les trois écarts types sont tous à peu près $0{,}2$.
+
+## Laisser les données choisir {#sec-choisir}
+
+On suppose qu'il existe une puissance $\lambda$ pour laquelle $Y^{(\lambda)}$ suit un modèle linéaire, $Y^{(\lambda)}=X\beta+\varepsilon$, avec des erreurs normales de même variance. On cherche la $\lambda$ la plus vraisemblable.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-vrais}
+## La vraisemblance de la puissance
+
+Soit $\hat\sigma^2(\lambda)$ la moyenne des carrés des résidus, quand on régresse $y^{(\lambda)}$ sur $X$. À une constante près, la vraisemblance maximale vaut
+$$\ell(\lambda)=-\frac n2\ln\hat\sigma^2(\lambda)+(\lambda-1)\sum_i\ln y_i.$$
+:::
+
+::: {.proof}
+La densité de $y_i$ est celle de $y_i^{(\lambda)}$, multipliée par la pente de la transformation, $y_i^{\lambda-1}$. On prend le logarithme : la pente donne $(\lambda-1)\sum\ln y_i$. La partie normale est $-\frac n2\ln(2\pi\sigma^2)-\frac{\text{somme des carrés}}{2\sigma^2}$. Pour $\lambda$ fixé, elle est maximale avec les moindres carrés et $\hat\sigma^2(\lambda)$, et vaut $-\frac n2\ln\hat\sigma^2(\lambda)$, plus une constante.
+:::
+
+Le second terme est important. Sans lui, on choisirait toujours la transformation qui écrase tout, car les résidus deviennent minuscules quand l'**unité** devient minuscule. Il corrige le changement d'unité.
+
+*À la main.* Reprenons 1, 2, 4, 8, 16, sans variable $X$. Avec $\lambda=1$ : la variance est $29{,}76$, et $\ell=-2{,}5\ln29{,}76=-8{,}48$. Avec $\lambda=0$ : la variance des logarithmes est $2(\ln2)^2=0{,}961$, et $\sum\ln y_i=10\ln2=6{,}93$. Donc $\ell=-2{,}5\ln0{,}961-6{,}93=-6{,}83$. Le logarithme gagne.
+
+On obtient aussi un **intervalle** : toutes les $\lambda$ dont la vraisemblance est à moins de $1{,}92$ du maximum (c'est la moitié de $3{,}84$, voir *Statistique mathématique*). On n'écrit jamais « $\lambda=0{,}07$ ». On prend une valeur simple dans l'intervalle : 0, $\frac12$ ou 1.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+Les outils sont dans `puissance.R`.
+
+```r
+# Transformations de Box et Cox (volume Exploration des donnees)
+bc <- function(y, l) if (abs(l) < 1e-8) log(y) else (y^l - 1) / l
+retour <- function(z, l) if (abs(l) < 1e-8) exp(z) else (l * z + 1)^(1 / l)
+# vraisemblance de la puissance l, dans le modele y ~ X
+vrais <- function(l, y, X) {
+  e <- lm.fit(X, bc(y, l))$residuals
+  -length(y) / 2 * log(mean(e^2)) + (l - 1) * sum(log(y)) }
+choisir <- function(y, X = matrix(1, length(y))) {
+  f <- function(l) vrais(l, y, X); m <- optimize(f, c(-3, 3), maximum = TRUE)
+  g <- function(l) f(l) - m$objective + qchisq(.95, 1) / 2
+  c(bas = uniroot(g, c(-5, m$maximum))$root, puissance = m$maximum,
+    haut = uniroot(g, c(m$maximum, 5))$root) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+source("puissance.R"); y <- c(1, 2, 4, 8, 16); u <- matrix(1, 5)
+cat("moyenne", mean(y), "  geometrique", exp(mean(log(y))),
+    "  mediane", median(y), "\n")
+cat("vraisemblance : l = 1 :", round(vrais(1, y, u), 2),
+    "  l = 1/2 :", round(vrais(.5, y, u), 2),
+    "  l = 0 :", round(vrais(0, y, u), 2), "\n")
+print(round(choisir(y), 2))
+#> moyenne 6.2   geometrique 4   mediane 4
+#> vraisemblance : l = 1 : -8.48   l = 1/2 : -7.27   l = 0 : -6.83
+#>       bas puissance      haut
+#>     -1.08      0.00      1.08
+```
+
+Le calcul à la main est retrouvé. Avec cinq valeurs, l'intervalle est très large : de $-1{,}08$ à $1{,}08$. Les données ne peuvent presque rien exclure.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+**Les 142 pays.**
+
+```r
+source("puissance.R"); d <- read.csv("donnees/pays_2007.csv"); r <- d$revenu
+f <- function(x) (mean(x) - median(x)) / sd(x)       # dissymetrie simple
+cat("revenu : moyenne", round(mean(r)), " mediane", round(median(r)), " geometrique",
+    round(exp(mean(log(r)))), "\ndissymetrie :", round(f(r), 2), " en logarithme :",
+    round(f(log(r)), 2), "\n"); print(round(choisir(r), 2))
+cat("correlation avec la vie : revenu", round(cor(r, d$vie), 2), "  logarithme",
+    round(cor(log(r), d$vie), 2), "\n"); m <- lm(vie ~ log2(revenu), d)
+print(round(coef(m), 2)); a <- d$pays == "Algeria"
+cat("Algerie : revenu", r[a], " vie", d$vie[a], " ecart a la droite",
+    round(resid(m)[a], 1), "\n")
+e <- resid(m); print(data.frame(d[order(e)[1:4], c(1, 3, 4)],
+                                ecart = round(sort(e)[1:4], 1)), row.names = FALSE)
+#> revenu : moyenne 11680  mediane 6124  geometrique 5518
+#> dissymetrie : 0.43  en logarithme : -0.08
+#>       bas puissance      haut
+#>     -0.07      0.07      0.20
+#> correlation avec la vie : revenu 0.68   logarithme 0.81
+#>  (Intercept) log2(revenu)
+#>         4.95         4.99
+#> Algerie : revenu 6223.4  vie 72.301  ecart a la droite 4.4
+#>          pays  revenu    vie ecart
+#>     Swaziland  4513.5 39.613 -25.9
+#>        Angola  4797.2 42.731 -23.3
+#>      Botswana 12569.9 50.728 -22.2
+#>  South Africa  9269.7 49.339 -21.4
+```
+
+**Le revenu.** La moyenne est de 11 680 dollars, la médiane de 6 124. Quelques pays très riches tirent la moyenne. En logarithme, la dissymétrie a presque disparu. Et les données choisissent $\lambda=0{,}07$, avec un intervalle de $-0{,}07$ à $0{,}20$. Zéro est dedans ; $\frac12$ et 1 n'y sont pas. C'est le logarithme.
+
+**La vie.** La corrélation passe de $0{,}68$ à $0{,}81$. La pente dit : un revenu deux fois plus grand, cinq ans de vie en plus. L'Algérie est $4{,}4$ ans au-dessus de la droite.
+
+**Ceux qui restent loin.** L'Eswatini, qui s'appelait encore Swaziland, l'Angola, le Botswana et l'Afrique du Sud perdent plus de 20 ans. La transformation n'a pas caché ces pays : elle les a **montrés**. Trois d'entre eux étaient alors frappés par l'épidémie de sida, le quatrième sortait d'une longue guerre. Et la droite reste un lien, non une cause.
+
+## Revenir sans se tromper {#sec-revenir}
+
+On a prévu le logarithme d'un salaire. On veut des dollars. On prend l'exponentielle, et c'est fini ? **Non.** L'exponentielle d'une moyenne de logarithmes est trop petite : c'est la moyenne géométrique.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-retour}
+## Trois façons de revenir
+
+Supposons $\ln Y=m+\varepsilon$, où $\varepsilon$ a une moyenne nulle et la même loi pour tous.
+
+1. $e^m$ est la médiane de $Y$, si $\varepsilon$ est symétrique. Ce n'est pas sa moyenne.
+2. La moyenne est $E[Y]=e^m\,E[e^\varepsilon]$. Si $\varepsilon$ est normal de variance $\sigma^2$, c'est $e^{m+\sigma^2/2}$.
+3. Sans supposer de loi, on estime $E[e^\varepsilon]$ par la moyenne des $e^{e_i}$, où les $e_i$ sont les résidus : c'est la correction de **Duan**.
+:::
+
+::: {.proof}
+1. La médiane suit la transformation, et celle de $\varepsilon$ est nulle.
+2. $Y=e^me^\varepsilon$. Pour une loi normale, $E[e^\varepsilon]=\int e^z\frac{e^{-z^2/2\sigma^2}}{\sigma\sqrt{2\pi}}dz=e^{\sigma^2/2}$, en complétant le carré : $z-\frac{z^2}{2\sigma^2}=\frac{\sigma^2}2-\frac{(z-\sigma^2)^2}{2\sigma^2}$.
+3. On remplace une moyenne sur la loi par une moyenne sur l'échantillon.
+:::
+
+*À la main.* Deux résidus : $-0{,}5$ et $0{,}5$. Leur moyenne est nulle. Mais $\frac{e^{-0{,}5}+e^{0{,}5}}2=\frac{0{,}607+1{,}649}2=1{,}13$. Oublier la correction, c'est se tromper de 13 %.
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1614); n, essais = 200, 5000
+def retours(z):                                       # trois facons de revenir
+    g = np.exp(z.mean()); e = z - z.mean()
+    return g, g * np.exp(z.var(ddof=1) / 2), g * np.exp(e).mean()
+cas = [(f"normale, dispersion {s}", lambda s=s: rng.normal(2, s, n),
+        np.exp(2 + s * s / 2)) for s in (.3, .6, 1.0)]
+cas.append(("dissymetrique, 0.5", lambda: 1.5 + .5 * rng.exponential(size=n),
+            np.exp(1.5) / .5))
+print("resultat divise par la vraie moyenne")
+print("erreurs                  exponentielle  correction normale    Duan")
+for nom, tirer, vraie in cas:
+    r = np.mean([retours(tirer()) for _ in range(essais)], 0) / vraie
+    print(f"{nom:<24}{r[0]:14.2f}{r[1]:20.2f}{r[2]:8.2f}")
+#> resultat divise par la vraie moyenne
+#> erreurs                  exponentielle  correction normale    Duan
+#> normale, dispersion 0.3           0.96                1.00    1.00
+#> normale, dispersion 0.6           0.84                1.00    1.00
+#> normale, dispersion 1.0           0.61                1.01    1.00
+#> dissymetrique, 0.5                0.83                0.94    1.00
+```
+
+**Oublier la correction coûte cher.** Avec une dispersion de $0{,}3$, on perd 4 %. Avec $0{,}6$, 16 %. Avec 1, on perd **39 %** : plus d'un tiers. La correction normale est parfaite si la loi est normale. Sinon, elle se trompe : 6 % dans le dernier cas. Celle de Duan marche partout.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+**Les salaires.** On reprend les 534 salariés [@cps1985], avec les études et le sexe.
+
+```r
+source("puissance.R"); d <- read.csv("donnees/salaires_age.csv"); w <- d$salaire
+X <- model.matrix(~ etudes + sexe, d); print(round(choisir(w, X), 2))
+m <- lm(log(w) ~ etudes + sexe, d); b <- coef(m); print(round(b, 3))
+cat("une annee d'etudes :", round(100 * (exp(b[2]) - 1), 1), "%   homme / femme :",
+    round(exp(b[3]), 2), "\n"); e <- resid(m); s <- summary(m)$sigma
+p <- predict(m, data.frame(etudes = 12, sexe = "H"))
+cat("homme, 12 ans d'etudes : exp(prevision)", round(exp(p), 2),
+    "  correction normale",
+    round(exp(p + s^2 / 2), 2), "  Duan", round(exp(p) * mean(exp(e)), 2), "\n")
+k <- d$etudes == 12 & d$sexe == "H"; cat("dans les donnees : mediane", median(w[k]),
+  "  moyenne", round(mean(w[k]), 2), "\n")
+#>       bas puissance      haut
+#>     -0.15     -0.02      0.11
+#> (Intercept)      etudes       sexeH
+#>       0.933       0.077       0.232
+#> une annee d'etudes : 8 %   homme / femme : 1.26
+#> homme, 12 ans d'etudes : exp(prevision) 8.06   correction normale 9.03   Duan 9
+#> dans les donnees : mediane 8.5   moyenne 9.03
+```
+
+Les données choisissent $\lambda=-0{,}02$ : le logarithme, presque exactement. Une année d'études de plus donne **8 %** de salaire en plus. À études égales, un homme gagne $1{,}26$ fois plus qu'une femme.
+
+Pour un homme qui a 12 ans d'études, l'exponentielle de la prévision donne $8{,}06$ dollars. C'est une valeur **ordinaire**, proche de la médiane. Avec la correction, on trouve 9 dollars. Dans les données, la moyenne de ces hommes est $9{,}03$. Le retour est juste.
+
+## Les limites {#sec-limites}
+
+**Les zéros.** Le logarithme de zéro n'existe pas. Beaucoup écrivent $\ln(1+y)$. C'est dangereux : le résultat dépend de l'**unité**. Un revenu de 5, en milliers de dinars, donne $\ln6$. Le même, en dinars, donne $\ln5\,001$. Le 1 que l'on ajoute est énorme dans un cas, et rien dans l'autre. S'il y a beaucoup de zéros, il faut plutôt deux questions : a-t-on un revenu ? Et si oui, combien ?
+
+**Le sens.** Un modèle en logarithme répond à une question sur les proportions. Un modèle ordinaire répond à une question sur les quantités. Ce n'est pas la même question, et il arrive que les réponses s'opposent. Santos Silva et Tenreyro l'ont montré pour le commerce entre pays : quand la dispersion change avec les variables, le logarithme peut fausser les effets [@santossilva2006].
+
+**L'abus.** On ne transforme pas pour « rendre normal » à tout prix. Pour comparer deux moyennes avec beaucoup de données, la loi normale n'est pas nécessaire. On transforme pour rendre une relation **simple**, ou une dispersion **égale**, et parce que l'échelle a un sens.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.attention titre="avant de prendre un logarithme"}
+**1.** Demandez si les choses s'ajoutent ou se multiplient. **2.** Une puissance simple vaut mieux qu'une puissance exacte. **3.** $\hat\lambda$ peut dépendre d'une seule valeur étrange : regardez le dessin. **4.** Une moyenne de logarithmes n'est pas le logarithme de la moyenne. **5.** Corrigez en revenant, ou parlez de médiane. **6.** N'ajoutez pas 1 sans réfléchir à l'unité. **7.** Écrivez l'axe dans l'unité de départ : 1 000, 10 000, 100 000, et non 3, 4, 5.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.application titre="des échelles partout"}
+**En intelligence artificielle.** On fait entrer des prix, des âges et des revenus dans un même réseau. Une variable qui va de 1 à un million écrase les autres, et l'apprentissage devient instable. Le logarithme la ramène entre 0 et 14. Et la fonction que le réseau rend petite est souvent elle-même un logarithme : celui de la probabilité donnée à la bonne réponse.
+
+**En économétrie.** Dans un modèle où $\ln Y$ dépend de $\ln X$, le coefficient est une **élasticité** : 1 % de plus pour $X$ donne environ $\beta$ % de plus pour $Y$. Avec $\ln Y$ et $X$ simple, une unité de plus donne $100(e^\beta-1)$ %. Pour $\beta=0{,}08$, c'est $8{,}3$ %. Mais pour $\beta=0{,}7$, c'est 101 %, et non 70 %.
+
+**En Algérie.** Les prix montent chaque année d'un pourcentage. Sur un dessin ordinaire, la hausse des dernières années semble toujours la plus forte, même quand le taux ne change pas. En logarithme, un taux constant est une **droite**. C'est la bonne échelle pour comparer l'inflation des années 1990 et celle d'aujourd'hui.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes4}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| comparer des proportions | logarithme | valeurs positives seulement |
+| égaliser la dispersion | $\lambda=1-a$ | si $\sigma\propto\mu^a$ |
+| choisir la puissance | vraisemblance $\ell(\lambda)$ | prendre une valeur simple |
+| une valeur ordinaire | $e^m$, la médiane | ce n'est pas la moyenne |
+| une moyenne, un total | correction de Duan | même loi des erreurs pour tous |
+| lire un coefficient | $100(e^\beta-1)$ % | $\beta$ seul si $\beta$ est petit |
+
+: {tbl-colwidths="[30,36,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="changer d'échelle, et revenir"}
+**1.** Le logarithme mesure des rapports. **2.** Sa moyenne redonne la moyenne géométrique, plus petite que la moyenne. **3.** Box et Cox rangent les puissances sur une seule ligne, avec le logarithme en zéro. **4.** Si l'écart type suit $\mu^a$, on prend $\lambda=1-a$. **5.** Les données donnent un intervalle pour $\lambda$ ; on y choisit une valeur simple. **6.** Pour revenir à une moyenne, il faut une correction. **7.** L'échelle doit avoir un sens, pas seulement une belle forme.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices4}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-geom4}
+## Deux moyennes
+
+Un prix est multiplié par 2 la première année, puis par 8 la seconde.
+
+1. Par combien est-il multiplié en deux ans ?
+2. Quel facteur constant donnerait le même résultat ?
+3. Que donnerait la moyenne ordinaire des deux facteurs ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Par 16.
+2. $\sqrt{16}=4$ : la moyenne géométrique.
+3. $\frac{2+8}2=5$, et $5^2=25$ : bien trop.
+
+Des taux se multiplient. On prend leur moyenne géométrique.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-famille4}
+## Quelques puissances
+
+Calculer $4^{(\lambda)}$ pour $\lambda=1$, $\frac12$, 0 et $-1$.
+
+1. Donner les quatre valeurs.
+2. Faire de même pour $y=16$.
+3. Comment évolue l'écart entre 4 et 16 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 3 ; $\frac{2-1}{0{,}5}=2$ ; $1{,}39$ ; $\frac{0{,}25-1}{-1}=0{,}75$.
+2. 15 ; 6 ; $2{,}77$ ; $0{,}94$.
+3. 12 ; 4 ; $1{,}39$ ; $0{,}19$. Il se resserre quand $\lambda$ diminue.
+
+Descendre l'échelle, c'est rapprocher les géants.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-stable4}
+## Quelle transformation ?
+
+Trois groupes ont pour moyennes 4, 25 et 100, et pour écarts types 2, 5 et 10.
+
+1. Trouver $a$ tel que $\sigma=c\mu^a$.
+2. Quelle puissance choisir ?
+3. Calculer l'écart type approché après transformation, avec $y^{(\lambda)}$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sigma=\sqrt\mu$ : $a=\frac12$, $c=1$.
+2. $\lambda=\frac12$, la racine.
+3. 1 dans les trois groupes.
+
+Ce sont sans doute des comptages.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-retour4}
+## Le bon retour
+
+Un modèle prévoit $\ln Y=3$, avec des résidus d'écart type $0{,}8$.
+
+1. Donner la médiane de $Y$.
+2. Donner sa moyenne, si les erreurs sont normales.
+3. De combien se trompe-t-on en oubliant la correction ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^3=20{,}1$.
+2. $e^{3+0{,}32}=27{,}7$.
+3. On donne $\frac{20{,}1}{27{,}7}=73$ % de la vraie moyenne : 27 % de moins.
+
+Pour prévoir un budget total, c'est une grosse erreur.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-coef4}
+## Lire un coefficient
+
+Dans un modèle de $\ln(\text{salaire})$, le coefficient d'une formation est $0{,}05$, et celui d'être cadre est $0{,}60$.
+
+1. Quel est l'effet de la formation, en pourcentage ?
+2. Et celui d'être cadre ?
+3. Quelle est l'erreur si l'on lit directement 5 % et 60 % ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $e^{0{,}05}-1=5{,}1$ %.
+2. $e^{0{,}60}-1=82$ %.
+3. Presque rien pour la formation. Énorme pour les cadres.
+
+Au-delà de $0{,}1$, on calcule l'exponentielle.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-axe4}
+## L'axe caché
+
+Un journal montre une épidémie avec un axe en logarithme : 10, 100, 1 000, 10 000. La courbe est une droite. Le titre dit : « La hausse est régulière ».
+
+1. Que veut dire une droite ici ?
+2. Que va penser un lecteur pressé ?
+3. Que faut-il ajouter ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le nombre est multiplié par le même facteur chaque semaine.
+2. Que le nombre augmente de la même **quantité** chaque semaine. C'est faux, et rassurant.
+3. Une phrase : « le nombre double tous les cinq jours », et l'échelle ordinaire à côté.
+
+Une bonne échelle pour l'expert peut tromper le public.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lambda4}
+## Une puissance trop précise
+
+Un rapport écrit : « Nous avons transformé les revenus avec $\lambda=0{,}13$, choisi par le logiciel. » L'intervalle est de $-0{,}05$ à $0{,}31$.
+
+1. Que penser de ce choix ?
+2. Que proposer ?
+3. Que gagne le lecteur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Il est exact, mais personne ne sait lire un revenu à la puissance $0{,}13$.
+2. Le logarithme : 0 est dans l'intervalle.
+3. Il peut parler de pourcentages.
+
+Les données disent ce qui est possible. L'humain choisit ce qui est lisible.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-un4}
+## Ajouter 1
+
+Un chercheur étudie des dépenses de santé. La moitié des ménages a dépensé 0. Il utilise $\ln(1+y)$, en dinars.
+
+1. Où se placent les zéros par rapport à une dépense de 1 000 dinars ?
+2. Que se passe-t-il s'il compte en milliers de dinars ?
+3. Que proposer ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Zéro devient 0, et 1 000 devient $6{,}9$.
+2. Zéro reste 0, mais 1 devient $0{,}69$. L'écart entre « rien » et « un peu » dépend de l'unité, et les coefficients aussi.
+3. Étudier d'abord qui dépense, puis combien, chez ceux qui dépensent.
+
+Un résultat qui change avec l'unité n'est pas un résultat.
+:::
+
+## Exercices complémentaires {#sec-complementaires4}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-poisson4] | Approximation | La racine d'un comptage |
+| [-@exr-unite4] | Invariance | Changer d'unité, garder la puissance |
+| [-@exr-harmonique4] | Inégalité | Trois moyennes rangées |
+| [-@exr-piege4] | Contre-exemple | Des moyennes égales, des logarithmes différents |
+| [-@exr-carre4] | Cas limite | Quand la transformation ne peut rien |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poisson4}
+## La racine d'un comptage
+
+$Y$ suit une loi de Poisson de moyenne $\mu$, assez grande.
+
+1. Quel est l'écart type de $Y$ ?
+2. Montrer que l'écart type de $\sqrt Y$ est environ $\frac12$.
+3. Deux villes ont compté 100 et 144 accidents. L'écart est-il plus grand que le hasard ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt\mu$.
+2. La pente de la racine est $\frac1{2\sqrt\mu}$ ; le produit est $\frac12$.
+3. Les racines sont 10 et 12 : écart 2. L'écart type de la différence est $\sqrt{\frac14+\frac14}=0{,}71$. L'écart vaut $2{,}8$ écarts types : oui, à villes comparables.
+
+Avec la racine, on compare deux comptages de tête.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-unite4}
+## Dollars ou dinars
+
+On multiplie $y$ par une constante $c$.
+
+1. Que devient $\hat\sigma^2(\lambda)$, si le modèle contient une constante ?
+2. Montrer que $\ell(\lambda)$ change d'une quantité qui ne dépend pas de $\lambda$.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(cy)^{(\lambda)}=c^\lambda y^{(\lambda)}+$ une constante. Donc $\hat\sigma^2$ est multiplié par $c^{2\lambda}$.
+2. Le premier terme change de $-n\lambda\ln c$, le second de $(\lambda-1)n\ln c$. La somme est $-n\ln c$.
+3. La puissance choisie ne dépend pas de l'unité.
+
+C'est le rôle du second terme de la vraisemblance.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-harmonique4}
+## Trois moyennes
+
+La moyenne harmonique $H$ est l'inverse de la moyenne des inverses.
+
+1. À quelle puissance $\lambda$ correspond-elle ?
+2. Montrer que $H\le G\le\bar x$.
+3. On roule 60 km à 30 km/h, puis 60 km à 60 km/h. Quelle est la vitesse moyenne ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\lambda=-1$.
+2. $G\le\bar x$ appliqué aux inverses donne $\frac1G\le\frac1H$.
+3. 120 km en 3 heures : 40 km/h. C'est la moyenne harmonique de 30 et 60, et non 45.
+
+Chaque question a sa moyenne.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-piege4}
+## Un effet qui n'existe pas
+
+Deux programmes d'aide donnent le même revenu moyen, 100. Avec A, tout le monde a 100. Avec B, la moitié a 50, l'autre moitié 150.
+
+1. Calculer la moyenne des logarithmes dans chaque groupe.
+2. Que dirait une régression de $\ln Y$ sur le programme ?
+3. Le programme B est-il moins bon ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4{,}605$ ; $\frac{3{,}912+5{,}011}2=4{,}461$.
+2. Que B fait baisser le revenu de $1-e^{-0{,}144}=13$ %.
+3. En moyenne, non : le total est le même. B est plus inégal. Le logarithme a mêlé les deux choses.
+
+C'est l'avertissement de Santos Silva et Tenreyro, en quatre nombres.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-carre4}
+## Rien à faire
+
+Des données ont deux tas : la moitié près de 1, l'autre près de 10.
+
+1. Une puissance peut-elle les rendre normales ?
+2. Pourquoi ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non.
+2. Elle garde l'ordre, et change seulement les distances : deux tas séparés restent deux tas.
+3. Chercher le groupe caché : hommes et femmes, ville et campagne.
+
+Une transformation change la forme, pas l'histoire.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque4}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Le logarithme transforme les rapports en différences.
+2. La moyenne géométrique est plus grande que la moyenne ordinaire.
+3. La médiane des logarithmes donne la médiane, en revenant.
+4. Avec $\lambda=1$, la transformation de Box et Cox change la forme des données.
+5. Pour des comptages, on prend souvent la racine carrée.
+6. $e^{\text{moyenne des logarithmes}}$ est la moyenne des données.
+7. La puissance choisie dépend de l'unité de mesure.
+8. Un coefficient de $0{,}7$ sur $\ln Y$ veut dire « 70 % de plus ».
+
+**Corrigé.** 1. Vrai. 2. Faux : [théorème @thm-geo]. 3. Vrai. 4. Faux : on retire seulement 1. 5. Vrai : [proposition @prp-stable]. 6. Faux : c'est la moyenne géométrique. 7. Faux. 8. Faux : 101 %.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Pour 1, 10, 100, calculer la moyenne, la moyenne géométrique et la médiane. (6 points)
+2. Démontrer que la moyenne géométrique est plus petite que la moyenne. (7 points)
+3. Un modèle prévoit la dépense de santé en logarithme. Le ministère multiplie l'exponentielle de la prévision par le nombre d'habitants, pour préparer son budget. Que lui dire ? (7 points)
+
+**Corrigé.** 1. 37 ; 10 ; 10. 2. [Théorème @thm-geo]. 3. Il a pris une médiane pour une moyenne. Le budget sera trop petit, et l'erreur est grande car les dépenses sont très dispersées. Il faut la correction de Duan.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Écrire la famille de Box et Cox. Démontrer la formule de la vraisemblance de $\lambda$, et expliquer le rôle du second terme.
+
+**Exercice 2 (7 points).** Quatre valeurs : 1, 1, 4, 4.
+
+1. Calculer $\ell(1)$ et $\ell(0)$. (4 points)
+2. Laquelle est préférée ? L'écart est-il net ? (3 points)
+
+**Exercice 3 (6 points).** On étudie le prix de 500 appartements selon leur surface. Expliquer les étapes, du premier dessin jusqu'à une prévision en dinars.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-vrais].
+
+*Exercice 2.* 1. $\lambda=1$ : variance $2{,}25$ ; $\ell=-2\ln2{,}25=-1{,}62$. $\lambda=0$ : les logarithmes sont 0 et $1{,}386$, de variance $0{,}480$ ; $\sum\ln y=2{,}77$ ; $\ell=-2\ln0{,}480-2{,}77=1{,}47-2{,}77=-1{,}30$. 2. Le logarithme, de très peu : l'écart est de $0{,}32$, bien moins que $1{,}92$. On ne peut pas choisir avec quatre valeurs.
+
+*Exercice 3.* Dessiner le prix et la surface ; regarder si la dispersion augmente ; essayer les logarithmes ; choisir une puissance simple ; faire la régression et regarder les résidus ; lire l'élasticité ; revenir en dinars avec la correction de Duan ; comparer la prévision moyenne et la vraie moyenne.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : de la souris à l'éléphant {.unnumbered}
+
+On connaît le poids du corps (en kilogrammes) et du cerveau (en grammes) de 62 mammifères [@mammals].
+
+1. De combien à combien va le poids du corps ? Que verra-t-on sur un dessin ordinaire ?
+2. La corrélation ordinaire est de $0{,}93$. Que devient-elle sans les deux éléphants ? Et en logarithmes ?
+3. On prend le logarithme du corps. Quelle puissance les données choisissent-elles pour le cerveau ?
+4. Lire la pente. Si le corps est deux fois plus lourd, le cerveau l'est-il aussi ?
+5. La pente 1 est-elle possible ? Et $\frac23$ ? Et $\frac34$ ?
+6. Quels animaux ont le cerveau le plus grand **pour leur taille** ? Le plus petit ?
+7. Peut-on dire que l'homme est sept fois plus intelligent que prévu ?
+
+**Corrigé.**
+
+1. De 5 grammes à 6,6 tonnes : plus d'un million de fois. On verra deux éléphants, et un tas de points dans un coin.
+2. Sans les deux éléphants, elle tombe à $0{,}65$. Elle ne tenait qu'à deux points (chapitre 3). En logarithmes, elle est de $0{,}96$ avec eux, et de $0{,}95$ sans eux.
+3. $\lambda=0{,}01$, avec un intervalle très étroit, de $-0{,}04$ à $0{,}05$. C'est le logarithme, sans discussion.
+4. La pente est de $0{,}75$. Un corps deux fois plus lourd va avec un cerveau multiplié par $1{,}68$, et non par 2. Les gros animaux ont un cerveau plus petit, **en proportion**.
+5. L'intervalle va de $0{,}695$ à $0{,}809$. Ni 1, ni $\frac23=0{,}667$. Oui pour $\frac34$.
+6. L'homme : 7 fois plus que prévu. Puis le singe rhésus, 5 fois, et le babouin. Tout en bas, l'opossum d'eau et le tenrec.
+7. Non. On a mesuré des grammes, pas l'intelligence. Et le « prévu » dépend des 62 espèces choisies.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+source("puissance.R"); d <- read.csv("donnees/mammiferes.csv")
+x <- d$corps; y <- d$cerveau
+cat("corps : de", min(x), "a", max(x), "kg ; correlation", round(cor(x, y), 2),
+    ", en logarithmes", round(cor(log(x), log(y)), 2), "\n")
+i <- order(-x)[1:2]; cat("sans", toString(d$animal[i]), ": correlation",
+  round(cor(x[-i], y[-i]), 2),
+  ", en logarithmes", round(cor(log(x[-i]), log(y[-i])), 2), "\n")
+print(round(choisir(y, cbind(1, log(x))), 2)); m <- lm(log(y) ~ log(x)); b <- coef(m)
+print(round(cbind(b, confint(m)), 3))
+cat("corps deux fois plus lourd : cerveau multiplie par", round(2^b[2], 2), "\n")
+d$rapport <- round(exp(resid(m)), 1)
+o <- order(-d$rapport); print(d[c(o[1:4], tail(o, 3)), ], row.names = FALSE)
+#> corps : de 0.005 a 6654 kg ; correlation 0.93 , en logarithmes 0.96
+#> sans African elephant, Asian elephant : correlation 0.65 , en logarithmes 0.95
+#>       bas puissance      haut
+#>     -0.04      0.01      0.05
+#>                 b 2.5 % 97.5 %
+#> (Intercept) 2.135 1.943  2.327
+#> log(x)      0.752 0.695  0.809
+#> corps deux fois plus lourd : cerveau multiplie par 1.68
+#>           animal  corps cerveau rapport
+#>            Human  62.00  1320.0     7.0
+#>    Rhesus monkey   6.80   179.0     5.0
+#>           Baboon  10.55   179.5     3.6
+#>       Owl monkey   0.48    15.5     3.2
+#>  Brazilian tapir 160.00   169.0     0.4
+#>           Tenrec   0.90     2.6     0.3
+#>    Water opossum   3.50     3.9     0.2
+```
