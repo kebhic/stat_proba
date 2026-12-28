@@ -1,0 +1,893 @@
+# Sondage aléatoire simple {#sec-simple}
+
+Deux enquêtes interrogent chacune **1 000 personnes**, tirées au hasard. La première parle de la wilaya de Béjaïa : $0{,}9$ million d'habitants en 2008. La seconde parle de toute l'Algérie : 34 millions [@ons2008]. Laquelle est la plus précise ?
+
+::: {#fig-taille}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=62mm,xmode=log,xmin=900,xmax=1.2e8,ymin=0,ymax=3.7,ytick={0,1,2,3},xtick={1000,10000,100000,1000000,10000000,100000000},xticklabels={1 000,10 000,100 000,{1 million},{10 millions},{100 millions}},xticklabel style={font=\sffamily\scriptsize},xlabel={taille de la population},ylabel={marge d'erreur, en points}]
+\addplot[bleu,line width=1.4pt,domain=1001:1e8,samples=200]{98*sqrt((1-1000/x)/1000)};
+\addplot[only marks,mark=*,mark size=2.6pt,orange2]coordinates{(2000,2.19)(912577,3.097)(34080030,3.099)};
+\node[anchor=west,font=\sffamily\small]at(axis cs:2300,2.05){un village : 2,2};
+\node[anchor=north,font=\sffamily\small]at(axis cs:912577,2.95){Béjaïa : 3,1};
+\node[anchor=north,font=\sffamily\small]at(axis cs:34080030,2.95){Algérie : 3,1};
+\end{axis}\end{tikzpicture}
+```
+
+La marge d'erreur de 1 000 personnes, selon la taille de la population. Pour une proportion proche de 50 %.
+:::
+
+La réponse surprend : c'est **la même**. $3{,}097$ points pour Béjaïa, $3{,}099$ pour le pays. Pour goûter une soupe, une cuillère suffit, que la casserole soit petite ou grande. À une condition : il faut avoir **bien remué**.
+
+Ce chapitre démontre la première phrase, et prend la seconde au sérieux. À la fin, une loterie mal remuée enverra des jeunes gens à la guerre.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Tirer}\\toutes les poignées égales};
+\node[b](s) at (0,0){\textbf{La variance}\\exacte, sans hypothèse};
+\node[b](r) at (5,0){\textbf{La marge}\\avec un seul échantillon};
+\node[b](m) at (5,-2.2){\textbf{La taille}\\combien interroger ?};
+\node[b](p) at (0,-2.2){\textbf{Un sous-groupe}\\la marge explose};
+\node[b](t) at (-5,-2.2){\textbf{Un pas régulier}\\pratique, parfois dangereux};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Du tirage à la marge, puis à ses pièges.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {.reperes titre="mesurer l'erreur d'une partie"}
+**1906.** Arthur Bowley explique aux économistes que l'on peut calculer l'erreur d'un échantillon tiré au hasard [@bowley1906].
+
+**1912.** Il le fait : à Reading, il visite environ une maison ouvrière sur vingt [@bowley1913; @bowley1915].
+
+**1944.** William et Lillian Madow étudient le tirage à pas régulier [@madow1944].
+
+**1960.** Jaroslav Hájek démontre à quelle condition la moyenne d'un tel sondage suit une loi normale [@hajek1960].
+
+**1971.** Stephen Fienberg montre qu'une loterie militaire n'avait pas été bien mélangée [@fienberg1971].
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{une maison sur vingt}{AB}{\textbf{Arthur Bowley}\\1869--1957\\[3pt]Bristol,\\Reading, Londres}\tcblower
+```
+
+Son père meurt quand il a un an. Des commerçants de Bristol réunissent de l'argent pour la famille. Il est brillant en mathématiques, mais malade. Ses professeurs se cotisent pour l'envoyer se soigner au soleil, en Égypte.
+
+Il veut comprendre la pauvreté. D'autres l'ont mesurée avant lui, en visitant toute une ville. C'est très long. Bowley prend la liste des maisons de Reading, et il visite environ une maison ouvrière sur vingt. Surtout, il écrit la **marge d'erreur** à côté de chaque résultat. Presque personne ne le faisait.
+
+Il est timide. Il aime Bach et le vélo. Ses étudiants le suivent mal : il saute des étapes au tableau. En 1936, il quitte l'École d'économie de Londres, après plus de quarante ans [@bowleyvie].
+
+**Dans ce chapitre.** Son idée : une partie, oui, mais avec son erreur. Et nous n'allons sauter aucune étape.
+
+```{=latex}
+\end{portrait}
+```
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+## Tirer une poignée {#sec-tirer}
+
+::: {#def-simple}
+## Sondage aléatoire simple
+
+On tire $n$ unités parmi $N$, **sans remise**, de sorte que tous les échantillons de taille $n$ ont la même probabilité :
+$$\frac1{\binom Nn}.$$
+Le nombre $f=\frac nN$ est le **taux de sondage**.
+:::
+
+Comment faire ? On donne à chacun un numéro au hasard entre 0 et 1. On range les gens selon ce numéro. On garde les $n$ premiers. Tous les ordres sont aussi probables, donc toutes les poignées aussi.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#prp-chances}
+## Les chances
+
+1. Chacun a la même probabilité d'être tiré : $\pi_k=\frac nN$.
+2. Deux personnes différentes sont tirées ensemble avec la probabilité $\frac{n(n-1)}{N(N-1)}$.
+3. Soit $I_k=1$ si la personne $k$ est tirée. Pour $k\ne l$ : $\operatorname{cov}(I_k,I_l)=-\frac{f(1-f)}{N-1}$.
+:::
+
+::: {.proof}
+1. Parmi les échantillons, $\binom{N-1}{n-1}$ contiennent $k$. Le quotient par $\binom Nn$ est $\frac nN$.
+2. De même, $\binom{N-2}{n-2}$ contiennent $k$ et $l$. Le quotient est $\frac{n(n-1)}{N(N-1)}$.
+3. La somme $\sum_kI_k=n$ est constante : sa variance est nulle. Or $V(I_k)=f(1-f)$. Il y a $N$ variances et $N(N-1)$ covariances égales : $Nf(1-f)+N(N-1)c=0$, donc $c=-\frac{f(1-f)}{N-1}$.
+:::
+
+La covariance est **négative** : si l'un prend une place, il reste moins de places pour l'autre.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+## La variance exacte {#sec-variance}
+
+On note $S^2=\frac1{N-1}\sum_{k=1}^N(y_k-\bar y)^2$ la dispersion dans la population, et $\hat y$ la moyenne de l'échantillon.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-variance}
+## La moyenne d'un sondage simple
+
+1. $E[\hat y]=\bar y$.
+2. $V(\hat y)=(1-f)\,\frac{S^2}n$.
+:::
+
+::: {.proof}
+On écrit $\hat y=\frac1n\sum_kI_ky_k$. Les $y_k$ sont fixes.
+
+1. $E[\hat y]=\frac1n\sum_k\frac nN\,y_k=\bar y$.
+2. Retirer une constante ne change pas une variance : on remplace $y_k$ par $d_k=y_k-\bar y$, dont la somme est nulle. Alors
+$$V\Big(\sum_kI_kd_k\Big)=f(1-f)\sum_kd_k^2-\frac{f(1-f)}{N-1}\sum_{k\ne l}d_kd_l.$$
+Comme $\big(\sum d_k\big)^2=0$, on a $\sum_{k\ne l}d_kd_l=-\sum_kd_k^2$. Il reste $f(1-f)\sum d_k^2\big(1+\frac1{N-1}\big)=f(1-f)\,N S^2$. On divise par $n^2$, et $fN=n$ : $\frac{(1-f)S^2}n$.
+:::
+
+Regardons cette formule. Elle ne suppose **rien** sur les valeurs : ni loi normale, ni grand nombre. Trois choses décident de la précision.
+
+- $n$, la taille de l'échantillon. Pour diviser l'erreur par deux, il faut **quatre** fois plus de monde.
+- $S^2$, la dispersion. Si tout le monde était pareil, une personne suffirait.
+- $1-f$, la part de la population que l'on n'a **pas** vue. Elle vaut presque 1 dès que la population est grande. Voilà pourquoi Béjaïa et l'Algérie ont la même marge.
+
+*À la main.* Cinq villages, avec 1, 3, 4, 6 et 11 puits. La moyenne est 5. La dispersion est $S^2=\frac{16+4+1+1+36}4=14{,}5$. On tire deux villages : $f=0{,}4$, et $V(\hat y)=0{,}6\times\frac{14{,}5}2=$ **4,35**.
+
+Vérifions, en écrivant les dix échantillons. Leurs moyennes sont 2 ; 2,5 ; 3,5 ; 6 ; 3,5 ; 4,5 ; 7 ; 5 ; 7,5 ; 8,5. Leur centre est $\frac{50}{10}=5$. Leurs écarts au carré ont pour somme $43{,}5$, soit une variance de $4{,}35$. C'est exact.
+
+## La marge, avec un seul échantillon {#sec-marge}
+
+Il reste un problème. $S^2$ est la dispersion de toute la population. On ne la connaît pas. On la remplace par celle de l'échantillon.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-essai}
+## La dispersion s'estime sans biais
+
+Soit $s^2=\frac1{n-1}\sum_{k\in s}(y_k-\hat y)^2$. Alors $E[s^2]=S^2$.
+:::
+
+::: {.proof}
+On écrit $(n-1)s^2=\sum_{k\in s}d_k^2-n(\hat y-\bar y)^2$. On prend l'espérance :
+$$(n-1)E[s^2]=\frac nN(N-1)S^2-n\,\frac{(1-f)S^2}n=S^2\Big(n-\frac nN-1+\frac nN\Big)=(n-1)S^2.$$
+:::
+
+*À la main.* Pour deux valeurs $a$ et $b$, $s^2=\frac{(a-b)^2}2$. Les dix échantillons de villages donnent 2 ; 4,5 ; 12,5 ; 50 ; 0,5 ; 4,5 ; 32 ; 2 ; 24,5 ; 12,5. La somme est 145, et la moyenne $14{,}5$. C'est bien $S^2$. Mais regardez comme elles varient : de $0{,}5$ à 50. Avec deux villages, on ne connaît presque pas sa propre marge.
+
+Quand $n$ et $N-n$ sont grands, et qu'aucune valeur n'écrase les autres, $\hat y$ suit à peu près une loi normale *(admis)* [@hajek1960]. On écrit alors l'**intervalle à 95 %** :
+$$\hat y\pm1{,}96\sqrt{(1-f)\frac{s^2}n}.$$
+
+**Pour une proportion**, les valeurs sont 0 et 1, et $s^2=\frac n{n-1}\hat p(1-\hat p)$. Le plus grand cas est $\hat p=\frac12$. C'est lui qui donne la règle célèbre : 1 000 personnes, 3 points.
+
+*À la main.* On interroge 400 étudiants sur 2 000. Parmi eux, 120 travaillent : $\hat p=0{,}30$. Ici $f=0{,}2$. L'erreur type est $\sqrt{0{,}8\times\frac{0{,}21}{399}}=0{,}0205$. L'intervalle est $30\pm4{,}0$ %. Sans le facteur $1-f$, on aurait écrit $4{,}5$ : trop prudent.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Combien de personnes ? {#sec-taille}
+
+::: {#prp-taille}
+## La taille pour une marge donnée
+
+Pour une marge $e$ à 95 %, il faut
+$$n=\frac{n_0}{1+\frac{n_0}N},\qquad n_0=\frac{1{,}96^2\,S^2}{e^2}.$$
+:::
+
+::: {.proof}
+On veut $1{,}96^2\big(1-\frac nN\big)\frac{S^2}n=e^2$, c'est-à-dire $\frac1n-\frac1N=\frac1{n_0}$. Donc $\frac1n=\frac1{n_0}+\frac1N$.
+:::
+
+*À la main.* Une proportion, à 3 points près. On prend le pire cas, $S^2\approx\frac14$. Alors $n_0=\frac{3{,}84\times0{,}25}{0{,}0009}=1\,067$. Pour l'Algérie, on garde 1 067, arrondi au-dessus : 1 068. Pour une université de 1 000 étudiants, $n=\frac{1\,067}{1+1{,}067}=516{,}2$ : 517. La formule finie sert donc surtout aux **petites** populations.
+
+**Attention aux choses rares.** Un chômage de 10 %, à 3 points près, cela va. Mais une maladie qui touche 1 % des gens ? Une marge de 3 points n'a plus de sens. Il faut une marge **relative**.
+
+*À la main.* On veut $1\pm0{,}2$ %. Alors $n_0=\frac{3{,}84\times0{,}01\times0{,}99}{0{,}002^2}\approx9\,500$ personnes. Une chose rare coûte cher.
+
+## Un sous-groupe {#sec-domaine}
+
+L'enquête est finie. 1 000 personnes, marge de 3 points. Un journaliste demande : « Et les jeunes femmes diplômées du Sud ? » On regarde. Il y en a 20.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-domaine}
+## Un échantillon dans l'échantillon
+
+Un sous-groupe $D$ compte $N_D$ personnes dans la population. L'échantillon en contient $n_D$. Quand on fixe $n_D$, ces personnes forment un sondage aléatoire simple de taille $n_D$ dans $D$. Leur moyenne est donc sans biais, de variance $\big(1-\frac{n_D}{N_D}\big)\frac{S_D^2}{n_D}$.
+:::
+
+::: {.proof}
+Prenons deux poignées $a$ et $a'$ de $n_D$ personnes dans $D$. Pour compléter $a$ en un échantillon de taille $n$, il faut choisir $n-n_D$ personnes hors de $D$. Il y a autant de façons de compléter $a'$. Tous les échantillons ont la même probabilité : $a$ et $a'$ aussi. C'est la définition d'un sondage simple dans $D$. On applique le [théorème @thm-variance].
+:::
+
+Le résultat est juste, mais il est pauvre. La marge ne dépend plus de 1 000. Elle dépend de **20**.
+
+*À la main.* Avec $n_D=20$ et une proportion proche de 50 %, la marge est $1{,}96\sqrt{\frac{0{,}25}{20}}=22$ points. On ne peut presque rien dire. Si un sous-groupe est important, il faut le prévoir **avant** de tirer. C'est le chapitre 3.
+
+## Un pas régulier {#sec-systematique}
+
+Tirer 1 000 numéros dans un gros registre est long. Il y a plus simple. On choisit un départ au hasard, puis on prend une ligne sur 20.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#def-systematique}
+## Tirage systématique
+
+La liste a $N=kn$ lignes. On tire un départ $r$ au hasard entre 1 et $k$. On garde les lignes $r$, $r+k$, $r+2k$, et ainsi de suite.
+:::
+
+::: {#prp-systematique}
+## Ce que cela change
+
+1. Chaque ligne a la probabilité $\frac1k$ d'être tirée. La moyenne est sans biais.
+2. Il n'y a que $k$ échantillons possibles, de moyennes $m_1,\dots,m_k$. La variance est $\frac1k\sum_{r=1}^k(m_r-\bar y)^2$.
+:::
+
+::: {.proof}
+1. Chaque ligne est dans un seul des $k$ échantillons. Et la moyenne des $m_r$ est $\bar y$, car les $k$ échantillons ont la même taille et couvrent toute la liste.
+2. C'est la définition de la variance, pour $k$ valeurs de même probabilité.
+:::
+
+Est-ce mieux, ou moins bien, que le hasard complet ? Cela dépend de l'**ordre de la liste**.
+
+*À la main, une liste rangée.* Les valeurs sont 1, 2, …, 12, et le pas est 4. Les quatre échantillons ont pour moyennes 5, 6, 7, 8. La variance est $\frac{2{,}25+0{,}25+0{,}25+2{,}25}4=1{,}25$. Au hasard complet : $S^2=13$, et $\frac34\times\frac{13}3=3{,}25$. Le pas régulier est bien meilleur. Il oblige à prendre des petits, des moyens et des grands.
+
+*À la main, une liste qui se répète.* Un immeuble a trois étages. À chaque étage, quatre logements : 1, 1, 1 et 9 personnes. La liste est 1, 1, 1, 9, 1, 1, 1, 9, 1, 1, 1, 9. Avec un pas de 4, on tombe **toujours** sur le même type de logement. Les moyennes sont 1, 1, 1 et 9. La variance est 12, contre $3{,}27$ au hasard complet. C'est une catastrophe. Et l'échantillon ne le dit pas : ses trois valeurs sont égales, donc $s^2=0$. Il annonce une marge **nulle**.
+
+La règle : on range la liste selon quelque chose d'utile, ou bien on la mélange. Et l'on se méfie des immeubles, des semaines et des mois.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+Les outils sont dans `simple.R`.
+
+```r
+# Sondage aleatoire simple (volume Theorie des sondages)
+tirer <- function(N, n) order(runif(N))[1:n]        # n numeros parmi N, sans remise
+# estimation d'une moyenne : y = valeurs de l'echantillon, N = taille de la population
+estimer <- function(y, N, z = 1.96) {
+  n <- length(y); m <- mean(y); e <- sqrt((1 - n / N) * var(y) / n)
+  c(moyenne = m, erreur_type = e, bas = m - z * e, haut = m + z * e) }
+# taille pour une marge donnee ; S2 = variance dans la population
+taille <- function(marge, S2 = .25, N = Inf, z = 1.96) {
+  n0 <- z^2 * S2 / marge^2; ceiling(n0 / (1 + n0 / N)) }
+# tirage systematique : un depart au hasard, puis un pas k
+systematique <- function(N, k) seq(sample(k, 1), N, by = k)
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+source("simple.R"); y <- c(1, 3, 4, 6, 11); e <- combn(5, 2)
+m <- apply(e, 2, function(s) mean(y[s])); v <- apply(e, 2, function(s) var(y[s]))
+cat("moyennes :", m, "\ncentre :", mean(m), " variance :", mean((m - 5)^2),
+    " formule :", (1 - 2 / 5) * var(y) / 2,
+    "\nmoyenne des s2 :", mean(v), " S2 :", var(y), "\n")
+cat("tailles pour 3 points :", taille(.03), taille(.03, N = 34080030),
+    taille(.03, N = 1000), "\n")
+s <- function(y, k) mean((tapply(y, rep(1:k, length(y) / k), mean) - mean(y))^2)
+h <- function(y, k) (1 - 1 / k) * var(y) / (length(y) / k)
+for (y in list(1:12, rep(c(1, 1, 1, 9), 3)))
+  cat("systematique :", round(s(y, 4), 2), "  au hasard :", round(h(y, 4), 2), "\n")
+#> moyennes : 2 2.5 3.5 6 3.5 4.5 7 5 7.5 8.5
+#> centre : 5  variance : 4.35  formule : 4.35
+#> moyenne des s2 : 14.5  S2 : 14.5
+#> tailles pour 3 points : 1068 1068 517
+#> systematique : 1.25   au hasard : 3.25
+#> systematique : 12   au hasard : 3.27
+```
+
+Tous les calculs à la main sont retrouvés.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+**534 salariés.** On prend les 534 salariés américains de 1985 [@cps1985] comme une petite **population**. On connaît donc la vérité. On en tire 50.
+
+```r
+source("simple.R"); w <- read.csv("donnees/salaries.csv")$salaire; N <- length(w)
+set.seed(1912); s <- tirer(N, 50); print(round(estimer(w[s], N), 2))
+cat("verite :", round(mean(w), 2), " erreur type exacte :",
+    round(sqrt((1 - 50 / N) * var(w) / 50), 2), "\n")
+r <- replicate(20000, estimer(w[tirer(N, 50)], N))
+cat("moyenne des moyennes :", round(mean(r[1, ]), 2), " ecart type :",
+    round(sd(r[1, ]), 2), " intervalles justes :",
+    round(100 * mean(r[3, ] <= mean(w) & r[4, ] >= mean(w)), 1), "%\n")
+#>     moyenne erreur_type         bas        haut
+#>        9.33        0.67        8.02       10.64
+#> verite : 9.02  erreur type exacte : 0.69
+#> moyenne des moyennes : 9.03  ecart type : 0.7  intervalles justes : 93.5 %
+```
+
+**Une fois.** Notre échantillon donne $9{,}33$ dollars de l'heure, et un intervalle de $8{,}02$ à $10{,}64$. La vérité, $9{,}02$, est dedans. L'erreur type calculée avec 50 personnes, $0{,}67$, est proche de la vraie, $0{,}69$.
+
+**Vingt mille fois.** Le centre est juste, et l'écart type est celui de la formule, à l'arrondi près. Mais l'intervalle ne contient la vérité que $93{,}5$ fois sur 100, au lieu de 95. Les salaires ont une longue queue à droite. L'écart est petit ici. Il ne l'est pas toujours.
+
+```{=latex}
+\Needspace{38\baselineskip}
+```
+
+**Compter un pays avec dix wilayas.** Imaginons que l'on ne connaisse pas la population de l'Algérie. On tire dix wilayas sur 48, on compte leurs habitants, et l'on multiplie leur moyenne par 48.
+
+```python
+import csv, numpy as np
+rng = np.random.default_rng(1912)
+y = np.array([float(l["population"]) for l in csv.DictReader(
+    open("donnees/wilayas.csv", encoding="utf-8"))]) / 1000
+def essai(y, n, tours=20000):
+    N = len(y); T = y.sum(); juste = []; est = []
+    for _ in range(tours):
+        s = y[rng.permutation(N)[:n]]
+        e = N * np.sqrt((1 - n / N) * s.var(ddof=1) / n)
+        est.append(N * s.mean()); juste.append(abs(est[-1] - T) <= 1.96 * e)
+    return np.mean(est), np.std(est), 100 * np.mean(juste)
+print("total vrai :", round(y.sum()), "milliers")
+for n in (5, 10, 20, 40):
+    m, e, j = essai(y, n)
+    print(f"{n:3d} wilayas : centre {m:6.0f}  ecart type {e:5.0f}  juste {j:3.0f} %")
+#> total vrai : 34080 milliers
+#>   5 wilayas : centre  34087  ecart type  9425  juste  87 %
+#>  10 wilayas : centre  34143  ecart type  6339  juste  90 %
+#>  20 wilayas : centre  34101  ecart type  3839  juste  90 %
+#>  40 wilayas : centre  34076  ecart type  1440  juste  89 %
+```
+
+**Pas de biais** : le centre est le bon, 34 millions. Mais avec dix wilayas, l'écart type est de $6{,}3$ millions. On annoncerait $34\pm12$ millions. C'est presque inutile.
+
+**Et l'intervalle ment un peu** : il est juste 90 fois sur 100, et non 95. La raison a un nom : **Alger**. Elle a près de 3 millions d'habitants, quatre fois la moyenne. Quand elle n'est pas tirée, on trouve trop peu, et l'on se croit précis. Même avec 40 wilayas sur 48, le défaut reste. La loi normale demande qu'aucune valeur n'écrase les autres.
+
+Que faire ? Prendre Alger **à coup sûr**, et tirer parmi les autres. C'est la première idée du chapitre 3.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.attention titre="avant d'écrire une marge"}
+**1.** La marge ne mesure que le hasard du tirage : ni la mauvaise liste, ni les silences, ni les mensonges. **2.** Elle dépend de $n$, presque jamais de $N$. **3.** Pour un sous-groupe, on prend la taille du sous-groupe. **4.** Avec une valeur géante dans la population, l'intervalle est trop court. **5.** Un pas régulier demande de connaître l'ordre de la liste. **6.** « Au hasard » veut dire avec un procédé, pas avec la main. **7.** Écrivez $n$ à côté de chaque pourcentage.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.application titre="des poignées partout"}
+**En intelligence artificielle.** Un réseau apprend avec de petits paquets, tirés au hasard dans les données. La moyenne d'un paquet est un sondage simple de la vraie pente. Son erreur est en $\frac1{\sqrt n}$ : un paquet quatre fois plus gros coûte quatre fois plus, et divise le bruit par deux seulement. Si l'on oublie de mélanger les données avant de les couper, on fait un tirage à pas régulier dans une liste rangée. Et un score mesuré sur 100 questions a une marge de 10 points.
+
+**En économétrie.** Les erreurs types d'une régression supposent une population infinie. Si l'on a **toutes** les wilayas, ou tous les pays, il n'y a plus de hasard de tirage : $f=1$. La marge que donne le logiciel parle alors d'autre chose, d'un modèle, d'un hasard de la nature. Il faut le dire.
+
+**En Algérie.** Un sondage national de 1 000 personnes donne environ 20 personnes par wilaya, s'il y en a 48. Aucun chiffre par wilaya n'a de sens : la marge est de 22 points. Pour comparer les wilayas, il faudrait 1 000 personnes dans **chacune**.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| On veut | Formule | Attention |
+|:--|:--|:--|
+| une moyenne | $\hat y$ | tirage simple, liste complète |
+| son erreur type | $\sqrt{(1-f)\frac{s^2}n}$ | $s^2$ avec $n-1$ |
+| un total | $N\hat y$, erreur multipliée par $N$ | il faut connaître $N$ |
+| une proportion | $\sqrt{(1-f)\frac{\hat p(1-\hat p)}{n-1}}$ | pire cas : 50 % |
+| la taille | $\frac{n_0}{1+n_0/N}$ | marge relative pour une chose rare |
+| un sous-groupe | mêmes formules, avec $n_D$ | prévu avant le tirage |
+| un pas régulier | variance entre les $k$ départs | pas de marge avec un seul départ |
+
+: {tbl-colwidths="[27,38,35]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="bien remuer, puis goûter"}
+**1.** Dans un sondage simple, toutes les poignées ont la même chance. **2.** La variance est $(1-f)\frac{S^2}n$, sans aucune hypothèse sur les valeurs. **3.** C'est $n$ qui compte, pas la taille du pays. **4.** Un seul échantillon donne la réponse **et** sa marge. **5.** Diviser l'erreur par deux coûte quatre fois plus. **6.** Un sous-groupe a sa propre marge, souvent énorme. **7.** Un pas régulier est excellent dans une liste rangée, dangereux dans une liste qui se répète.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-trois2}
+## Trois valeurs
+
+Une population a trois valeurs : 2, 5 et 11. On en tire deux.
+
+1. Calculer $\bar y$ et $S^2$.
+2. Donner $V(\hat y)$ par la formule.
+3. Vérifier avec les trois échantillons.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\bar y=6$ ; $S^2=\frac{16+1+25}2=21$.
+2. $\big(1-\frac23\big)\times\frac{21}2=3{,}5$.
+3. Moyennes : $3{,}5$ ; $6{,}5$ ; 8. Écarts au carré : $6{,}25$ ; $0{,}25$ ; 4. Moyenne : $\frac{10{,}5}3=3{,}5$.
+
+Avec trois valeurs, tout le hasard tient en trois lignes.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-depense2}
+## La dépense des ménages
+
+Dans une commune de 5 000 ménages, on en tire 100. La dépense moyenne est de 42 (en milliers de dinars), avec $s=15$.
+
+1. Donner l'erreur type.
+2. Donner l'intervalle à 95 %.
+3. Estimer la dépense **totale** de la commune, avec sa marge.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{0{,}98\times\frac{225}{100}}=1{,}485$.
+2. $42\pm2{,}9$ : de $39{,}1$ à $44{,}9$.
+3. $5\,000\times42=210\,000$, plus ou moins $5\,000\times2{,}91=14\,600$ : en millions de dinars, $210\pm15$.
+
+Pour un total, on multiplie tout par $N$, l'erreur aussi.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-budget2}
+## Le budget
+
+Une enquête à 3 points de marge coûte 5 millions de dinars. Le coût est proportionnel au nombre de personnes.
+
+1. Combien coûte une marge de $1{,}5$ point ?
+2. Et de 1 point ?
+3. Que donne un budget de 2 millions ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Quatre fois plus : 20 millions.
+2. Neuf fois plus : 45 millions.
+3. $n$ est multiplié par $0{,}4$ : la marge par $\frac1{\sqrt{0{,}4}}=1{,}58$. Soit $4{,}7$ points.
+
+Les derniers points sont les plus chers.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ecole2}
+## Une petite école
+
+Une école a 300 élèves. On veut une proportion à 5 points près.
+
+1. Calculer $n_0$, dans le pire cas.
+2. Calculer $n$.
+3. Quelle part de l'école faut-il interroger ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{3{,}84\times0{,}25}{0{,}0025}=384$.
+2. $\frac{384}{1+\frac{384}{300}}=168{,}4$ : 169.
+3. 56 %. Autant interroger tout le monde.
+
+Dans une petite population, un sondage n'économise presque rien.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pas2}
+## Deux ordres
+
+Huit valeurs sont dans l'ordre 1, 2, 3, 4, 5, 6, 7, 8. Le pas est 4, donc $n=2$.
+
+1. Donner les quatre moyennes, et la variance.
+2. On réécrit la liste : 1, 3, 5, 7, 2, 4, 6, 8. Refaire le calcul.
+3. Comparer au sondage simple.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 3, 4, 5, 6 ; variance $1{,}25$.
+2. $1{,}5$ ; $3{,}5$ ; $5{,}5$ ; $7{,}5$ ; variance 5.
+3. $S^2=6$ ; $\frac34\times\frac62=2{,}25$. Le premier ordre est meilleur que le hasard, le second est pire.
+
+Les mêmes nombres. Seul l'ordre de la liste a changé.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-grandpays2}
+## « Mille personnes pour un pays entier ! »
+
+Un lecteur écrit : « Mille personnes pour 47 millions d'habitants ! Je ne connais personne qui ait été interrogé. Ce n'est pas sérieux. »
+
+1. Quelle est la chance d'être tiré, si l'on compte 30 millions d'adultes ?
+2. Est-il étonnant de ne connaître personne ?
+3. Que répondre sur le sérieux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Une sur 30 000.
+2. Non. Même avec 300 connaissances, on en trouve une dans l'enquête une fois sur cent.
+3. La précision dépend du nombre de personnes, pas de la part du pays. La bonne question est : comment ont-elles été choisies ?
+
+La critique utile porte sur la liste, pas sur la taille.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-avance2}
+## Deux points d'avance
+
+Un sondage de 1 000 personnes donne A à 51 % et B à 49 %.
+
+1. Quelle est la marge sur A ?
+2. Quelle est la marge sur l'**écart** entre A et B ?
+3. Peut-on titrer « A est en tête » ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $3{,}1$ points.
+2. L'écart est $2\hat p-1$ : sa marge est double, $6{,}2$ points.
+3. Non. L'écart de 2 points est bien plus petit que sa marge.
+
+La marge d'un écart est plus grande que celle de chaque nombre.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-main2}
+## Au hasard, de la main
+
+Un enquêteur se place devant une gare et interroge des passants « au hasard ».
+
+1. Tous les échantillons ont-ils la même probabilité ?
+2. Qui évite-t-il, sans le savoir ?
+3. Peut-il calculer une marge d'erreur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. On ne sait même pas l'écrire.
+2. Les gens pressés, ceux qui ont l'air fermé, ceux qui ne passent pas par la gare.
+3. Il peut appliquer la formule. Mais elle ne veut rien dire : elle suppose un tirage qu'il n'a pas fait.
+
+Le hasard est un procédé. Ce n'est pas une absence d'intention.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-remise2] | Comparaison | Pourquoi sans remise |
+| [-@exr-complement2] | Symétrie | Ceux que l'on n'a pas tirés |
+| [-@exr-gagnant2] | Algèbre | Quand le pas régulier gagne |
+| [-@exr-vus2] | Bornes sûres | Un petit nombre reste à voir |
+| [-@exr-effectif2] | Loi exacte | Combien de personnes du sous-groupe ? |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-remise2}
+## Avec ou sans remise
+
+Avec remise, la variance de la moyenne est $\frac{\sigma^2}n$, où $\sigma^2=\frac{N-1}NS^2$.
+
+1. Montrer que le rapport des variances, sans remise sur avec remise, est $\frac{N-n}{N-1}$.
+2. Le calculer pour $N=100$ et $n=50$.
+3. Pour quel $n$ les deux sont-elles égales ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{(1-\frac nN)S^2/n}{\frac{N-1}NS^2/n}=\frac{N-n}{N-1}$.
+2. $\frac{50}{99}=0{,}51$.
+3. $n=1$ : une seule personne ne peut pas être tirée deux fois.
+
+Interroger deux fois la même personne n'apprend rien de nouveau.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-complement2}
+## Les autres
+
+Soit $\hat y'$ la moyenne des $N-n$ personnes **non** tirées.
+
+1. Écrire $\bar y$ avec $\hat y$ et $\hat y'$.
+2. En déduire que $\hat y-\bar y=(1-f)(\hat y-\hat y')$.
+3. Que devient l'erreur quand $f$ s'approche de 1 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\bar y=f\hat y+(1-f)\hat y'$.
+2. On retire : $\hat y-\bar y=(1-f)\hat y-(1-f)\hat y'$.
+3. Elle tend vers 0, car il reste peu de monde à deviner.
+
+L'erreur vient seulement de ceux que l'on n'a pas vus. C'est le biais de couverture du chapitre 1, mais fabriqué par le hasard.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gagnant2}
+## Quand le pas régulier gagne
+
+Pour chaque départ $r$, soit $w_r$ la variance à l'intérieur de l'échantillon, calculée avec $n$. Soit $W$ leur moyenne, et $\sigma^2$ la variance de toute la liste, calculée avec $N$.
+
+1. Montrer que la variance du tirage systématique est $\sigma^2-W$.
+2. Que faut-il pour qu'elle soit petite ?
+3. Le vérifier pour 1, …, 12 avec un pas de 4.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La variance totale est la moyenne des variances dans les groupes, plus la variance des moyennes : $\sigma^2=W+V$.
+2. $W$ grand : chaque échantillon doit être aussi **varié** que possible.
+3. $\sigma^2=\frac{143}{12}=11{,}92$ ; chaque échantillon, comme 1, 5, 9, a une variance de $\frac{32}3=10{,}67$ ; la différence est $1{,}25$.
+
+On cherche des poignées qui ressemblent chacune à tout le pays.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-vus2}
+## Une soirée électorale
+
+Un village a 1 000 bulletins. On en a dépouillé 900 : A en a 480, B en a 420.
+
+1. A peut-il encore perdre ?
+2. Quel est l'intervalle **certain** pour le score final de A ?
+3. Les 100 derniers viennent d'un seul bureau. Peut-on utiliser la formule du sondage ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui, de justesse : si les 100 votent B, B gagne 520 à 480.
+2. De $\frac{480}{1\,000}=48$ % à 58 %.
+3. Non. Les bulletins déjà vus n'ont pas été tirés au hasard.
+
+Quand le tirage n'est pas au hasard, il reste les bornes du chapitre 1.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-effectif2}
+## Combien seront-ils ?
+
+Un sous-groupe forme 2 % d'une grande population. On tire $n$ personnes.
+
+1. Donner la moyenne et l'écart type de $n_D$ pour $n=1\,000$.
+2. Quelle est la probabilité d'en avoir **aucune** avec $n=100$ ?
+3. Quelle taille $n$ faut-il pour espérer 400 personnes du sous-groupe ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 20, et $\sqrt{1\,000\times0{,}02\times0{,}98}=4{,}4$.
+2. $0{,}98^{100}=0{,}13$.
+3. $20\,000$.
+
+Pour connaître une minorité, on la cherche. On ne l'attend pas.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Pour un pays dix fois plus grand, il faut dix fois plus de personnes.
+2. La formule de la variance suppose que les valeurs suivent une loi normale.
+3. Si l'on interroge toute la population, la variance est nulle.
+4. La dispersion $s^2$ de l'échantillon est en moyenne égale à $S^2$.
+5. Pour diviser la marge par deux, on double $n$.
+6. Dans un sous-groupe de 25 personnes, la marge est celle de l'enquête entière.
+7. Un tirage à pas régulier donne la même chance à chaque ligne.
+8. La marge d'erreur tient compte des gens qui n'ont pas répondu.
+
+**Corrigé.** 1. Faux. 2. Faux : [théorème @thm-variance]. 3. Vrai : $f=1$. 4. Vrai : [théorème @thm-essai]. 5. Faux : on le multiplie par 4. 6. Faux : [théorème @thm-domaine]. 7. Vrai. 8. Faux : elle ne mesure que le tirage.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. On tire 225 clients sur 2 500. Parmi eux, 90 sont mécontents. Donner l'intervalle à 95 %. (6 points)
+2. Démontrer la formule de la variance d'un sondage simple. (7 points)
+3. Un hôpital contrôle un dossier sur 7, dans l'ordre des dates d'entrée. Il entre à peu près le même nombre de malades chaque jour. Quel est le danger ? Que proposer ? (7 points)
+
+**Corrigé.** 1. $\hat p=0{,}40$ ; $f=0{,}09$ ; erreur type $\sqrt{0{,}91\times\frac{0{,}24}{224}}=0{,}031$ ; $40\pm6{,}1$ %. 2. [Théorème @thm-variance]. 3. S'il entre un malade par jour, on tombe toujours sur le même jour de la semaine : jamais le vendredi, ou seulement lui. On prend un pas qui n'est pas un multiple de 7, ou bien un vrai tirage.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Définir le sondage aléatoire simple. Calculer la covariance de $I_k$ et $I_l$, et expliquer son signe. En déduire $V(\hat y)$.
+
+**Exercice 2 (7 points).** Une population a quatre valeurs : 0, 0, 4, 8.
+
+1. Calculer $\bar y$, $S^2$, puis $V(\hat y)$ pour $n=2$. (3 points)
+2. Vérifier avec les six échantillons. (2 points)
+3. Combien d'échantillons donnent $s^2=0$ ? Que penser alors de l'intervalle ? (2 points)
+
+**Exercice 3 (6 points).** Une ONG veut connaître la part des ménages sans eau dans une région de 40 000 ménages, à 4 points près. Elle veut aussi un chiffre pour chacune des dix communes. Que lui dire ?
+
+**Corrigé.**
+
+*Exercice 1.* [Proposition @prp-chances] et [théorème @thm-variance].
+
+*Exercice 2.* 1. $\bar y=3$ ; $S^2=\frac{9+9+1+25}3=14{,}67$ ; $V=\frac12\times\frac{14{,}67}2=3{,}67$. 2. Moyennes : 0, 2, 4, 2, 4, 6 ; écarts au carré : 9, 1, 1, 1, 1, 9 ; moyenne $\frac{22}6=3{,}67$. 3. Un seul : 0 et 0. Il annonce $0\pm0$, avec une fausse certitude.
+
+*Exercice 3.* Pour la région : $n_0=\frac{3{,}84\times0{,}25}{0{,}0016}=600$, et $n=591{,}2$, soit 592 ménages. Pour chaque commune à 4 points, il en faut presque autant dans **chacune** : environ 5 200 en tout, si elles ont 4 000 ménages. On choisit : un seul chiffre précis, ou dix chiffres moins précis. Avec 100 ménages par commune, la marge est proche de 10 points.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la loterie de la guerre {.unnumbered}
+
+Le 1^er^ décembre 1969, les États-Unis tirent au sort l'ordre dans lequel les jeunes hommes partiront à la guerre du Vietnam. On met 366 capsules dans un grand bocal : une par jour de l'année. La première date tirée reçoit le rang 1, la dernière le rang 366. Les petits rangs partent. En 1970, on appellera jusqu'au rang 195 [@fienberg1971; @starr1997].
+
+::: {#fig-loterie}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.96\linewidth,height=58mm,xmin=.4,xmax=12.6,ymin=95,ymax=250,xtick={1,...,12},xticklabels={janv.,fév.,mars,avril,mai,juin,juil.,août,sept.,oct.,nov.,déc.},xticklabel style={font=\sffamily\scriptsize},ytick={100,150,200},ylabel={rang moyen du mois}]
+\addplot[draw=none,fill=bleu!18]coordinates{(0.5,219.1)(1.5,219.1)(1.5,220.4)(2.5,220.4)(2.5,219.1)(3.5,219.1)(3.5,219.8)(4.5,219.8)(4.5,219.1)(5.5,219.1)(5.5,219.8)(6.5,219.8)(6.5,219.1)(7.5,219.1)(7.5,219.1)(8.5,219.1)(8.5,219.8)(9.5,219.8)(9.5,219.1)(10.5,219.1)(10.5,219.8)(11.5,219.8)(11.5,219.1)(12.5,219.1)(12.5,147.9)(11.5,147.9)(11.5,147.2)(10.5,147.2)(10.5,147.9)(9.5,147.9)(9.5,147.2)(8.5,147.2)(8.5,147.9)(7.5,147.9)(7.5,147.9)(6.5,147.9)(6.5,147.2)(5.5,147.2)(5.5,147.9)(4.5,147.9)(4.5,147.2)(3.5,147.2)(3.5,147.9)(2.5,147.9)(2.5,146.6)(1.5,146.6)(1.5,147.9)(0.5,147.9)}--cycle;
+\addplot[only marks,mark=*,mark size=2.4pt,orange2]coordinates{(1,201.2)(2,203.0)(3,225.8)(4,203.7)(5,208.0)(6,195.7)(7,181.5)(8,173.5)(9,157.3)(10,182.5)(11,148.7)(12,121.5)};
+\addplot[encre,dashed,line width=.7pt]coordinates{(.5,183.5)(12.5,183.5)};
+\end{axis}\end{tikzpicture}
+```
+
+Rang moyen des jours de chaque mois. La bande bleue est l'intervalle à 95 % d'un vrai tirage au sort.
+:::
+
+1. Si le tirage est juste, les rangs des 31 jours de décembre sont un sondage simple dans $\{1,\dots,366\}$. Quelle est leur moyenne attendue ?
+2. On admet que $S^2=\frac{N(N+1)}{12}$ pour les nombres de 1 à $N$. Calculer l'erreur type de la moyenne de décembre.
+3. La moyenne observée est de $121{,}5$. À combien d'erreurs types se trouve-t-elle ?
+4. On a regardé douze mois. Faut-il corriger ?
+5. Combien de jours de décembre ont été appelés ? Et de janvier ?
+6. La corrélation entre le jour et le rang est de $-0{,}226$. Que donnent 100 000 mélanges ?
+7. Les capsules avaient été placées dans une boîte mois par mois, de janvier à décembre, puis mal remuées. Expliquer. Que fallait-il faire ?
+
+**Corrigé.**
+
+1. $\frac{366+1}2=183{,}5$.
+2. $S^2=\frac{366\times367}{12}=11\,193{,}5$. La variance est $\big(1-\frac{31}{366}\big)\frac{11\,193{,}5}{31}=330{,}5$, et l'erreur type $18{,}2$.
+3. $\frac{121{,}5-183{,}5}{18{,}2}=-3{,}4$. Un vrai tirage descend aussi bas moins d'une fois sur 2 000.
+4. Oui : en cherchant parmi douze mois, on trouve plus facilement un mois étrange. On multiplie la probabilité par 12. Elle reste sous 1 %. Et ce n'est pas un seul mois : les six premiers sont tous au-dessus de la moyenne, les six derniers tous au-dessous.
+5. **26** jours de décembre sur 31. Et 14 jours de janvier. Naître en décembre envoyait presque deux fois plus souvent à la guerre.
+6. Un seul mélange sur 100 000 descend aussi bas. Le hasard n'est pas une explication sérieuse.
+7. Les derniers mois sont entrés les derniers, et sont restés près du dessus. On les a tirés plus tôt. Il fallait mélanger longtemps, ou mieux : tirer l'ordre avec une table de nombres au hasard. La procédure a été changée pour la loterie suivante, et le défaut a disparu [@starr1997]. Une soupe mal remuée trompe le cuisinier. Ici, elle a décidé de vies.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+```r
+d <- read.csv("donnees/loterie.csv"); N <- 366; S2 <- N * (N + 1) / 12
+m <- tapply(d$rang, d$mois, mean); n <- table(d$mois)
+e <- sqrt((1 - n / N) * S2 / n); z <- (m - (N + 1) / 2) / e
+print(rbind(moyenne = round(m, 1), ecarts = round(z, 1)))
+print(rbind("appeles (rang <= 195)" = tapply(d$rang <= 195, d$mois, sum)))
+r <- cor(d$jour, d$rang); set.seed(1970)
+p <- replicate(1e5, cor(d$jour, sample(d$rang)))
+cat("correlation :", round(r, 3), "; melanges aussi bas :",
+    sum(p <= r), "sur 100000\n")
+#>             1   2     3     4     5     6     7     8     9    10    11    12
+#> moyenne 201.2 203 225.8 203.7 208.0 195.7 181.5 173.5 157.3 182.5 148.7 121.5
+#> ecarts    1.0   1   2.3   1.1   1.3   0.7  -0.1  -0.6  -1.4  -0.1  -1.9  -3.4
+#>                        1  2  3  4  5  6  7  8  9 10 11 12
+#> appeles (rang <= 195) 14 13 10 12 14 14 18 19 19 14 22 26
+#> correlation : -0.226 ; melanges aussi bas : 1 sur 100000
+```
