@@ -1,0 +1,958 @@
+# Valeurs manquantes et mécanismes d'absence {#sec-manquantes}
+
+New York, été 1973. Chaque jour, on mesure l'ozone dans l'air [@airquality]. Sur 153 jours, **37 cases sont vides**. En juin, il en manque 21 sur 30.
+
+Quelle est la moyenne de l'été ? R répond d'abord : `NA`, « je ne sais pas ». C'est honnête. On ajoute alors `na.rm = TRUE`, et il donne 42,1. On a oublié les 37 jours. Mais a-t-on le droit ?
+
+::: {#fig-ozone}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.95\linewidth,height=62mm,xmin=0,xmax=154,ymin=-16,ymax=175,xtick={16,46.5,77,108,138.5},xticklabels={mai,juin,juillet,août,septembre},ytick={0,50,100,150},ylabel={ozone},tick style={draw=none}]
+\fill[peche](axis cs:31.5,-16)rectangle(axis cs:61.5,175);
+\addplot[only marks,mark=*,mark size=1.3pt,encre]coordinates{(1,41)(2,36)(3,12)(4,18)(6,28)(7,23)(8,19)(9,8)(11,7)(12,16)(13,11)(14,14)(15,18)(16,14)(17,34)(18,6)(19,30)(20,11)(21,1)(22,11)(23,4)(24,32)(28,23)(29,45)(30,115)(31,37)(38,29)(40,71)(41,39)(44,23)(47,21)(48,37)(49,20)(50,12)(51,13)(62,135)(63,49)(64,32)(66,64)(67,40)(68,77)(69,97)(70,97)(71,85)(73,10)(74,27)(76,7)(77,48)(78,35)(79,61)(80,79)(81,63)(82,16)(85,80)(86,108)(87,20)(88,52)(89,82)(90,50)(91,64)(92,59)(93,39)(94,9)(95,16)(96,78)(97,35)(98,66)(99,122)(100,89)(101,110)(104,44)(105,28)(106,65)(108,22)(109,59)(110,23)(111,31)(112,44)(113,21)(114,9)(116,45)(117,168)(118,73)(120,76)(121,118)(122,84)(123,85)(124,96)(125,78)(126,73)(127,91)(128,47)(129,32)(130,20)(131,23)(132,21)(133,24)(134,44)(135,21)(136,28)(137,9)(138,13)(139,46)(140,18)(141,13)(142,24)(143,16)(144,13)(145,23)(146,36)(147,7)(148,14)(149,30)(151,14)(152,18)(153,20)};
+\addplot[only marks,mark=square*,mark size=1.5pt,orange2]coordinates{(5,-9)(10,-9)(25,-9)(26,-9)(27,-9)(32,-9)(33,-9)(34,-9)(35,-9)(36,-9)(37,-9)(39,-9)(42,-9)(43,-9)(45,-9)(46,-9)(52,-9)(53,-9)(54,-9)(55,-9)(56,-9)(57,-9)(58,-9)(59,-9)(60,-9)(61,-9)(65,-9)(72,-9)(75,-9)(83,-9)(84,-9)(102,-9)(103,-9)(107,-9)(115,-9)(119,-9)(150,-9)};
+\node[font=\sffamily\footnotesize,orange2,anchor=south west]at(axis cs:62,-7){jours sans mesure};
+\end{axis}\end{tikzpicture}
+```
+
+L'ozone jour par jour. Les carrés orange, en bas, sont les jours sans mesure. Le mois de juin est presque vide.
+:::
+
+Une case vide n'est pas rien. Elle a une **raison** : l'appareil est en panne, la personne a refusé de répondre, le malade est parti. Et la bonne façon de calculer dépend de cette raison, que le fichier ne dit pas.
+
+::: {#fig-carte2}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Pourquoi vide ?}\\trois mécanismes};
+\node[b](s) at (0,0){\textbf{Effacer}\\ce que l'on perd};
+\node[b](r) at (5,0){\textbf{Corriger}\\par groupe, par poids};
+\node[b](m) at (5,-2.2){\textbf{Remplir}\\la moyenne ment};
+\node[b](p) at (0,-2.2){\textbf{Remplir plusieurs fois}\\dire son ignorance};
+\node[b](t) at (-5,-2.2){\textbf{La limite}\\l'hypothèse invisible};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. De la raison de l'absence à ce que l'on peut dire.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="penser à ceux qui manquent"}
+**1952.** Horvitz et Thompson donnent à chaque personne un poids : l'inverse de sa chance d'être observée [@horvitz1952].
+
+**1976.** Donald Rubin classe les raisons d'une absence, et dit quand on peut les oublier [@rubin1976].
+
+**1979.** James Heckman corrige une moyenne quand les gens **choisissent** d'être observés ou non [@heckman1979].
+
+**1987.** Rubin propose de remplir chaque case plusieurs fois [@rubin1987].
+
+**1989.** Charles Manski demande ce que l'on peut dire **sans** hypothèse [@manski1989].
+
+**2011.** Le paquet *mice* rend le remplissage multiple facile dans R [@vanbuuren2011].
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{ceux que l'on ne voit pas}{JH}{\textbf{James Heckman}\\né en 1944\\[3pt]Chicago}\tcblower
+```
+
+Il étudie les mathématiques, puis l'économie. Il enseigne à l'université de Chicago depuis 1973.
+
+Une question l'arrête. On veut savoir ce que les études rapportent aux femmes. On prend les salaires. Mais on ne voit que les salaires de celles qui **travaillent**. Or elles ne travaillent pas par hasard : elles ont choisi, et leur salaire possible a compté dans ce choix. Le tableau des salaires est donc déjà trié.
+
+Heckman écrit deux équations : l'une pour le salaire, l'autre pour la chance de le voir. Cette idée lui vaut le prix Nobel d'économie en 2000. Il étudie ensuite les programmes pour les très jeunes enfants [@heckmanvie].
+
+**Dans ce chapitre.** Son idée : avant d'analyser les données, demandez comment elles sont arrivées jusqu'à vous.
+
+```{=latex}
+\end{portrait}
+```
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Pourquoi cette case est-elle vide ? {#sec-pourquoi}
+
+On note $Y$ la variable à trous, et $X$ les variables toujours connues. On ajoute une variable au tableau : $R=1$ si $Y$ est observé, $R=0$ sinon.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#def-mecanismes}
+## Trois mécanismes
+
+1. L'absence est **au pur hasard** si la chance d'observer $Y$ est la même pour tous.
+2. Elle est **au hasard sachant $X$** si cette chance dépend de $X$, mais plus de $Y$ une fois $X$ connu : $\ P(R=1\mid X,Y)=\pi(X)$.
+3. Elle est **informative** si elle dépend encore de $Y$, même quand $X$ est connu.
+:::
+
+Un exemple : le revenu dans une enquête.
+
+1. Un café renversé a effacé quelques fiches : pur hasard.
+2. Les personnes âgées répondent moins. Mais, à âge égal, riches et pauvres répondent autant : au hasard sachant l'âge.
+3. Les plus riches refusent, même à âge égal : informative. La case est vide **à cause** de ce qu'elle contient.
+
+Le nom du deuxième cas est trompeur. « Au hasard sachant $X$ » ne veut pas dire « sans raison ». Cela veut dire : la raison est dans le fichier.
+
+## Effacer les lignes {#sec-effacer}
+
+C'est ce que font presque tous les logiciels, sans le dire. Le premier prix est la **quantité**. Avec 20 variables, et 5 % de trous dans chacune, au hasard, il ne reste que $0{,}95^{20}=36$ % de lignes complètes. Le second prix est plus grave.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-biais}
+## Le biais de ceux qui répondent
+
+$$E[Y\mid R=1]-E[Y]=\frac{\operatorname{cov}(Y,R)}{P(R=1)}.$$
+:::
+
+::: {.proof}
+Comme $R$ vaut 0 ou 1, $E[YR]=E[Y\mid R=1]\,P(R=1)$. Donc $\operatorname{cov}(Y,R)=E[YR]-E[Y]\,E[R]=P(R=1)\big(E[Y\mid R=1]-E[Y]\big)$.
+:::
+
+La moyenne de ceux qui répondent est juste si la réponse n'est pas liée à $Y$. Avec le pur hasard, tout va bien : on perd seulement de la précision. Dans les deux autres cas, la moyenne est fausse, et **un plus grand échantillon n'y change rien**.
+
+*À la main.* Dix personnes, cinq jeunes et cinq anciennes. Les revenus des jeunes : 2, 3, 4, 3, 3. Ceux des anciens : 7, 9, et trois cases vides. La moyenne des réponses est $\frac{15+16}7=4{,}43$. Les jeunes, qui gagnent moins, répondent plus. La moyenne est tirée vers le bas.
+
+## Corriger avec ce que l'on sait {#sec-corriger}
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#thm-mar}
+## Deux façons de réparer
+
+Supposons l'absence au hasard sachant $X$, et $\pi(x)>0$ partout. Alors :
+
+1. dans chaque groupe de $X$, ceux qui répondent ressemblent aux autres : $E[Y\mid X]=E[Y\mid X,R=1]$, et $E[Y]=E\big[E[Y\mid X,R=1]\big]$ ;
+2. on peut aussi **peser** chaque réponse par l'inverse de sa chance : $E[Y]=E\Big[\dfrac{R\,Y}{\pi(X)}\Big]$.
+:::
+
+::: {.proof}
+1. Sachant $X$, $R$ et $Y$ sont indépendants. Savoir que $R=1$ n'apprend rien de plus sur $Y$. On prend ensuite la moyenne sur $X$.
+2. $E\big[\frac{RY}{\pi(X)}\mid X\big]=\frac{E[R\mid X]\,E[Y\mid X]}{\pi(X)}=E[Y\mid X]$. On prend la moyenne sur $X$.
+:::
+
+*À la main.* **Par groupe.** La moyenne des jeunes est 3, celle des anciens qui répondent est 8. Il y a autant de jeunes que d'anciens : $\frac{3+8}2=$ **5,5**. **Par les poids.** Un jeune compte 1, car tous ont répondu. Un ancien qui répond compte $\frac52$ : il parle pour lui, et pour ceux qui se taisent. On trouve $\frac{15\times1+16\times2{,}5}{10}=$ **5,5**. C'est la même réponse.
+
+Tout repose sur une phrase : « les anciens qui se taisent gagnent, en moyenne, comme les anciens qui répondent ». Il faut y croire.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#prp-regression}
+## Une régression peut survivre
+
+Si l'absence de $Y$ ne dépend que de $X$, la régression de $Y$ sur $X$, faite avec les seules lignes complètes, est juste.
+:::
+
+::: {.proof}
+La régression cherche $E[Y\mid X]$. Par le théorème, c'est $E[Y\mid X,R=1]$.
+:::
+
+Effacer des lignes peut donc fausser une moyenne, et laisser une pente intacte. Mais si l'absence dépend de $Y$, la pente aussi est fausse.
+
+## Remplir les trous {#sec-remplir}
+
+L'idée la plus simple : mettre la moyenne dans chaque trou. C'est aussi l'une des pires.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-moyenne}
+## Ce que détruit la moyenne
+
+On remplit les trous de $Y$ par la moyenne $\bar y$ des $r\,n$ réponses. La moyenne ne change pas. Mais la variance est multipliée par $r$, et la covariance de $Y$ avec toute autre variable aussi, si l'absence est au pur hasard.
+:::
+
+::: {.proof}
+La somme des carrés des écarts à $\bar y$ ne change pas : chaque case remplie ajoute zéro. On la divise par $n$ au lieu de $rn$. Pour la covariance, c'est la même chose : chaque produit $(x_i-\bar x)(\bar y-\bar y)$ est nul. (Il faut que les $x_i$ observés aient la même moyenne : c'est le pur hasard, pour un grand échantillon.)
+:::
+
+La corrélation, elle, est multipliée par $\sqrt r$. On croit avoir complété les données. On a ajouté des gens **tous pareils**, qui ne varient avec rien.
+
+*À la main.* Les sept réponses ont pour variance $5{,}67$. Avec trois trous remplis par $4{,}43$, elle tombe à $0{,}7\times5{,}67=3{,}97$.
+
+**Faire mieux.** On peut mettre la **prévision** d'une régression sur $X$ : la moyenne est corrigée. Mais tous les points remplis sont exactement sur la droite. Le nuage est trop beau. On ajoute donc un **hasard** de la bonne taille à chaque prévision : le nuage retrouve son épaisseur.
+
+## Remplir plusieurs fois {#sec-plusieurs}
+
+Il reste un mensonge. Une fois la case remplie, le logiciel croit que le nombre est vrai. Il calcule une précision trop belle. L'idée de Rubin : remplir $m$ fois, avec $m$ hasards différents. On obtient $m$ tableaux complets, et $m$ réponses. Si elles se ressemblent, l'absence compte peu. Si elles se dispersent, elle compte beaucoup.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#prp-rubin}
+## Les règles de Rubin *(admis)*
+
+Les $m$ tableaux donnent les estimations $e_1,\dots,e_m$, et leurs variances $w_1,\dots,w_m$. On garde la moyenne $\bar e$. Sa variance est
+$$T=\bar w+\Big(1+\frac1m\Big)B,\qquad B=\frac1{m-1}\sum_j(e_j-\bar e)^2.$$
+:::
+
+$\bar w$ est l'incertitude ordinaire, celle d'un échantillon. $B$ est l'incertitude due aux **trous**. Il faut aussi tirer au hasard la droite de prévision elle-même, car on ne la connaît pas exactement.
+
+*À la main.* Trois tableaux donnent 10, 12 et 11, chacun avec la variance 4. Alors $\bar e=11$, $B=1$, $T=4+\frac43\times1=5{,}33$, et l'écart type est $2{,}31$ au lieu de 2. Un quart de l'incertitude vient des trous.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+Les outils sont dans `manque.R`.
+
+```r
+# Valeurs manquantes (volume Exploration des donnees)
+# y : une variable a trous ; X : tableau complet qui sert a la prevoir
+prevoir <- function(y, X, tirage = TRUE) {        # une imputation
+  M <- model.matrix(~ ., data.frame(X)); v <- !is.na(y)
+  S <- crossprod(M[v, ]); b <- solve(S, crossprod(M[v, ], y[v]))
+  if (tirage) {                                   # on tire aussi la droite
+    ddl <- sum(v) - ncol(M); s2 <- sum((y[v] - M[v, ] %*% b)^2) / rchisq(1, ddl)
+    b <- b + sqrt(s2) * backsolve(chol(S), rnorm(ncol(M)))
+    b0 <- rnorm(sum(!v), 0, sqrt(s2)) } else b0 <- 0
+  y[!v] <- M[!v, , drop = FALSE] %*% b + b0; y }
+# regles de Rubin : e, une estimation par table completee ; w, sa variance
+rubin <- function(e, w) {
+  m <- length(e); B <- var(e); T <- mean(w) + (1 + 1 / m) * B
+  c(estimation = mean(e), ecart_type = sqrt(T), part_absence = (1 + 1 / m) * B / T) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+```r
+source("manque.R")
+d <- data.frame(groupe = rep(c("jeune", "ancien"), each = 5),
+                revenu = c(2, 3, 4, 3, 3, 7, 9, NA, NA, NA))
+v <- !is.na(d$revenu); cat("sans les absents :", round(mean(d$revenu[v]), 2), "\n")
+g <- ave(d$revenu, d$groupe, FUN = function(x) mean(x, na.rm = TRUE))
+cat("moyenne du groupe dans chaque trou :", mean(ifelse(v, d$revenu, g)), "\n")
+p <- ave(as.numeric(v), d$groupe)                 # part de reponses par groupe
+cat("poids 1 / p :", sum(d$revenu[v] / p[v]) / 10, "\n")
+m <- ifelse(v, d$revenu, mean(d$revenu[v]))       # la meme moyenne partout
+cat("variances : reponses", round(mean((d$revenu[v] - mean(m))^2), 2),
+    "  trous remplis par la moyenne", round(mean((m - mean(m))^2), 2), "\n")
+print(round(rubin(c(10, 12, 11), c(4, 4, 4)), 3))
+#> sans les absents : 4.43
+#> moyenne du groupe dans chaque trou : 5.5
+#> poids 1 / p : 5.5
+#> variances : reponses 5.67   trous remplis par la moyenne 3.97
+#>   estimation   ecart_type part_absence
+#>       11.000        2.309        0.250
+```
+
+## L'épreuve de vérité {#sec-epreuve}
+
+Pour juger ces méthodes, il faut connaître la vérité. On prend donc un fichier **complet** : les 534 salariés de 1985 [@cps1985]. On efface nous-mêmes un salaire sur trois environ, de trois façons. On remplit, et l'on compare. On recommence 500 fois.
+
+```{=latex}
+\Needspace{52\baselineskip}
+```
+
+```r
+source("manque.R"); d <- read.csv("donnees/salaries.csv")
+y <- d$salaire; n <- length(y)
+e <- factor(d$ecole, c("avant", "bac", "bac13", "bac4")); r <- c(.1, .2, .4, .6)
+refus <- list(hasard = rep(.3, n), ecole = r[e],
+              salaire = r[cut(rank(y), 4, labels = FALSE)])
+resume <- function(x) c(mean(x, na.rm = TRUE), sd(x, na.rm = TRUE),
+                        diff(tapply(x, e, mean, na.rm = TRUE)[c(1, 4)]))
+cat("la verite : moyenne", round(mean(y), 2), " ecart type", round(sd(y), 2),
+    " bac+4 moins sans bac", round(resume(y)[3], 2), "\n"); set.seed(1976)
+for (k in names(refus)) {
+  t <- replicate(500, { z <- ifelse(runif(n) < refus[[k]], NA, y)
+    m <- ifelse(is.na(z), mean(z, na.rm = TRUE), z)
+    c(resume(z), resume(m), resume(prevoir(z, e, FALSE)), resume(prevoir(z, e))) })
+  cat("\nle refus depend de :", k, "\n")
+  t <- matrix(rowMeans(t), 4, byrow = TRUE, dimnames = list(
+    c("effacer la ligne", "mettre la moyenne", "mettre la prevision",
+      "prevision + hasard"),
+    c("moyenne", "ecart_type", "bac4-avant"))); print(round(t, 2)) }
+#> la verite : moyenne 9.02  ecart type 5.14  bac+4 moins sans bac 5.36
+#>
+#> le refus depend de : hasard
+#>                     moyenne ecart_type bac4-avant
+#> effacer la ligne       9.03       5.13       5.38
+#> mettre la moyenne      9.03       4.29       3.74
+#> mettre la prevision    9.03       4.42       5.38
+#> prevision + hasard     9.03       5.15       5.39
+#>
+#> le refus depend de : ecole
+#>                     moyenne ecart_type bac4-avant
+#> effacer la ligne       8.51       4.76       5.40
+#> mettre la moyenne      8.51       3.93       3.08
+#> mettre la prevision    9.03       4.16       5.40
+#> prevision + hasard     9.03       4.86       5.39
+#>
+#> le refus depend de : salaire
+#>                     moyenne ecart_type bac4-avant
+#> effacer la ligne       7.77       4.44       4.33
+#> mettre la moyenne      7.77       3.65       2.81
+#> mettre la prevision    7.93       3.78       4.33
+#> prevision + hasard     7.93       4.48       4.35
+```
+
+**Pur hasard.** Tout le monde trouve la bonne moyenne. Mais mettre la moyenne dans les trous écrase l'écart type ($4{,}29$ au lieu de $5{,}14$) et l'écart entre les diplômes ($3{,}74$ au lieu de $5{,}36$). Seule la dernière ligne garde tout.
+
+**Le refus dépend des études.** Les plus diplômés se taisent. Effacer donne $8{,}51$ : trop bas. La prévision répare la moyenne. Notez aussi la troisième colonne : l'écart entre les diplômes est juste, même en effaçant. C'est la [proposition @prp-regression].
+
+**Le refus dépend du salaire lui-même.** Plus **rien** ne marche. La meilleure méthode trouve $7{,}93$ au lieu de $9{,}02$. Et dans la vraie vie, on ne le saurait pas.
+
+**Et la précision ?** Une bonne méthode donne un intervalle qui contient la vérité 95 fois sur 100. On essaie avec 100 individus, et la moitié de trous environ.
+
+```{=latex}
+\Needspace{46\baselineskip}
+```
+
+```python
+import numpy as np
+rng = np.random.default_rng(1987); n, m, essais = 100, 20, 4000
+ok = np.zeros(4); large = np.zeros(4)
+for _ in range(essais):
+    x = rng.normal(size=n); y = x + rng.normal(size=n)          # vraie moyenne : 0
+    v = rng.random(n) < 1 / (1 + np.exp(1.5 * x))          # les grands x se taisent
+    M = np.c_[np.ones(n), x]; S = np.linalg.inv(M[v].T @ M[v])
+    b = S @ M[v].T @ y[v]; ddl = v.sum() - 2; s2 = ((y[v] - M[v] @ b) ** 2).sum()
+    r = [(y[v].mean(), y[v].var(ddof=1) / v.sum())]             # effacer
+    z = np.where(v, y, M @ b); r.append((z.mean(), z.var(ddof=1) / n))   # prevision
+    e, w = [], []
+    for _ in range(m):                                          # imputation multiple
+        s = np.sqrt(s2 / rng.chisquare(ddl))
+        c = rng.multivariate_normal(b, s * s * S)
+        z = np.where(v, y, M @ c + s * rng.normal(size=n))
+        e.append(z.mean()); w.append(z.var(ddof=1) / n)
+    r.append((e[0], w[0]))
+    r.append((np.mean(e), np.mean(w) + (1 + 1 / m) * np.var(e, ddof=1)))
+    for k, (a, u) in enumerate(r):
+        ok[k] += abs(a) < 1.98 * np.sqrt(u); large[k] += 2 * 1.98 * np.sqrt(u)
+print("methode                 contient la verite   largeur")
+noms = ["effacer les lignes", "une prevision", "un tirage", "20 tirages"]
+for k, nom in enumerate(noms):
+    print(f"{nom:<24}{100 * ok[k] / essais:12.0f} % {large[k] / essais:14.2f}")
+#> methode                 contient la verite   largeur
+#> effacer les lignes                19 %           0.73
+#> une prevision                     78 %           0.48
+#> un tirage                         76 %           0.56
+#> 20 tirages                        95 %           0.79
+```
+
+Effacer les lignes : l'intervalle contient la vérité dans 19 % des cas. Remplir une fois, avec ou sans hasard : 76 à 78 %, alors que l'on annonce 95. Remplir vingt fois, avec les règles de Rubin : **95 %**. L'intervalle est plus large. C'est le prix de l'honnêteté.
+
+## L'ozone de juin {#sec-juin}
+
+On sait maintenant quoi faire. L'ozone dépend de la chaleur, du vent et du mois, que l'on connaît tous les jours. On l'impute 50 fois. On travaille avec le logarithme de l'ozone, pour ne jamais inventer un ozone négatif (chapitre 4).
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("manque.R"); a <- airquality; v <- !is.na(a$Ozone); a$mois <- factor(a$Month)
+print(rbind(jours = table(a$Month), vides = tapply(!v, a$Month, sum),
+            ozone = round(tapply(a$Ozone, a$Month, mean, na.rm = TRUE))))
+cat("\ncorrelations avec l'ozone : temperature", round(cor(a$Ozone[v], a$Temp[v]), 2),
+    "  vent", round(cor(a$Ozone[v], a$Wind[v]), 2), "\n"); set.seed(1973)
+juin <- a$Month == 6; X <- a[c("Temp", "Wind", "mois")]
+t <- replicate(50, { z <- exp(prevoir(log(a$Ozone), X))      # en logarithme
+  c(mean(z), var(z) / 153, mean(z[juin]), var(z[juin]) / 30) })
+s <- function(x) c(mean(x), sd(x) / sqrt(length(x)))
+cat("\nmoyenne de l'ete et ecart type\n"); print(round(rbind(
+  effacer = c(s(a$Ozone[v]), NA), imputer = rubin(t[1, ], t[2, ]),
+  juin_effacer = c(s(a$Ozone[v & juin]), NA),
+  juin_imputer = rubin(t[3, ], t[4, ])), 2))
+#>        5  6  7  8  9
+#> jours 31 30 31 31 30
+#> vides  5 21  5  5  1
+#> ozone 24 29 59 60 31
+#>
+#> correlations avec l'ozone : temperature 0.7   vent -0.6
+#>
+#> moyenne de l'ete et ecart type
+#>              estimation ecart_type part_absence
+#> effacer           42.13       3.06           NA
+#> imputer           42.03       3.13         0.23
+#> juin_effacer      29.44       6.07           NA
+#> juin_imputer      39.17       9.37         0.61
+```
+
+**Pour l'été entier**, l'imputation ne change presque rien : 42,0 au lieu de 42,1. On a eu de la chance : les jours vides étaient à peu près aussi chauds que les autres. On ne pouvait pas le savoir avant.
+
+**Pour juin**, c'est autre chose. Neuf mesures donnaient 29. Mais les jours mesurés étaient plus ventés que les jours vides (12,2 contre 9,4), et le vent chasse l'ozone. Avec l'imputation, on trouve 39. Et l'écart type monte de 6 à 9. Plus de la moitié de l'incertitude vient des trous. L'imputation ne crée pas d'information : elle dit mieux ce que l'on ignore.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Ce que les données ne diront jamais {#sec-jamais}
+
+Comment savoir si l'absence est au hasard sachant $X$, ou informative ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-invisible}
+## L'hypothèse ne se teste pas
+
+Quelles que soient les données observées, elles sont compatibles avec une absence au hasard sachant $X$, et aussi avec des absences informatives.
+:::
+
+::: {.proof}
+On observe trois choses : la loi de $X$, la chance $P(R=1\mid X)$, et la loi de $Y$ sachant $X$ et $R=1$. On n'observe jamais la loi de $Y$ sachant $X$ et $R=0$. On peut donc la choisir comme on veut, sans rien changer à ce que l'on voit. Si on la prend égale à celle de $R=1$, l'absence est au hasard sachant $X$. Si on la prend différente, elle est informative.
+:::
+
+On peut montrer que l'absence dépend de $X$ : il suffit de comparer ceux qui répondent et les autres. On ne peut pas montrer qu'elle ne dépend **pas** de $Y$. Il reste trois choses à faire : ajouter au tableau des variables qui expliquent l'absence ; dire l'hypothèse à voix haute ; et regarder combien la réponse change si elle est fausse.
+
+Manski va au bout de cette idée. Pour une **proportion**, on peut toujours encadrer.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#prp-bornes}
+## Des bornes sans hypothèse
+
+Une part $r$ des gens répond, et parmi eux une part $q$ dit oui. La part de oui dans toute la population est entre $rq$ et $rq+(1-r)$.
+:::
+
+::: {.proof}
+Ceux qui se taisent disent tous non, au pire, ou tous oui.
+:::
+
+La largeur est $1-r$ : la part de silence. Un sondage où la moitié des gens refusent de répondre ne dit, sans hypothèse, presque rien.
+
+::: {.attention titre="avant de remplir une case"}
+**1.** Comptez les trous, par colonne et par ligne, et faites un dessin. **2.** Un 0, un 99 ou un « sans objet » n'est pas une valeur manquante, et l'inverse est vrai aussi. **3.** Ne remplissez jamais par la moyenne. **4.** Dites combien de lignes un modèle a vraiment utilisées. **5.** Mettez dans l'imputation toutes les variables de l'analyse, la réponse comprise. **6.** Une imputation unique cache l'incertitude. **7.** Écrivez l'hypothèse. Elle ne se teste pas.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {.application titre="le silence des données"}
+**En intelligence artificielle.** Un grand modèle de langue apprend en devinant des mots que l'on a cachés. C'est une imputation, faite des milliards de fois. Ici, les trous sont au pur hasard, car c'est nous qui les faisons. Dans la vie, ce n'est pas le cas : un site ne connaît que les notes des films que les gens ont **choisi** de voir. Les films que l'on déteste n'ont souvent pas de note.
+
+**En économétrie.** Dans un panel d'entreprises, celles qui font faillite disparaissent. Étudier « les entreprises présentes toutes les années », c'est étudier les survivantes. Leur croissance moyenne est trop belle. C'est une absence informative, et la correction de Heckman en est une réponse. Elle est étudiée dans *Théorie asymptotique*.
+
+**En Algérie.** Dans une enquête sur le revenu, les personnes qui travaillent sans être déclarées hésitent à répondre. L'absence dit donc quelque chose sur l'emploi. On peut ajouter des questions plus faciles : la surface du logement, le nombre de téléphones, les dépenses. Elles ne remplacent pas le revenu. Mais elles rendent l'hypothèse « au hasard sachant $X$ » plus raisonnable.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes2}
+
+| Méthode | Juste si | Attention |
+|:--|:--|:--|
+| effacer les lignes | pur hasard | on perd beaucoup |
+| peser les réponses | au hasard sachant $X$ | poids très grands si $\pi$ est petit |
+| mettre la moyenne | jamais | détruit variance et liens |
+| mettre la prévision | la moyenne seule | nuage trop beau |
+| prévision et hasard | au hasard sachant $X$ | précision trop belle |
+| imputation multiple | au hasard sachant $X$ | l'hypothèse ne se teste pas |
+| bornes | toujours | souvent larges |
+
+: {tbl-colwidths="[30,32,38]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="une case vide a une raison"}
+**1.** Il y a trois mécanismes : pur hasard, au hasard sachant $X$, informatif. **2.** Effacer des lignes est une hypothèse, la plus forte. **3.** Le biais vaut $\frac{\operatorname{cov}(Y,R)}{P(R=1)}$, et ne diminue pas avec la taille. **4.** On répare par groupe, ou par des poids. **5.** Remplir par la moyenne écrase la variance et les liens. **6.** Remplir plusieurs fois donne une précision honnête. **7.** Personne ne peut vérifier que l'absence n'est pas informative.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices2}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-lignes2}
+## Que reste-t-il ?
+
+Chaque variable a des trous au pur hasard, sans lien entre elles.
+
+1. Dix variables, 2 % de trous. Quelle part de lignes est complète ?
+2. Vingt variables, 5 % de trous.
+3. On n'utilise que 3 de ces 20 variables. Quelle part de lignes garde-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}98^{10}=82$ %.
+2. $0{,}95^{20}=36$ %.
+3. $0{,}95^3=86$ %.
+
+N'effacez que les lignes incomplètes pour les variables que vous utilisez.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ville2}
+## Ville et campagne
+
+La ville a 60 % des gens et une dépense moyenne de 50. La campagne en a 40 %, avec une moyenne de 30. On obtient 90 % de réponses en ville et 50 % à la campagne. L'absence est au hasard sachant le lieu.
+
+1. Quelle est la vraie moyenne ?
+2. Quelle est la moyenne des réponses ?
+3. Quels poids donner ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}6\times50+0{,}4\times30=42$.
+2. $\frac{0{,}54\times50+0{,}20\times30}{0{,}74}=\frac{33}{0{,}74}=44{,}6$.
+3. $\frac1{0{,}9}=1{,}11$ en ville, $\frac1{0{,}5}=2$ à la campagne. On retrouve 42 : $0{,}54\times1{,}11\times50+0{,}20\times2\times30=42$.
+
+Un habitant de la campagne qui répond parle pour deux.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ecrase2}
+## Une variance écrasée
+
+Un quart des valeurs de $Y$ manquent, au pur hasard. La variance des réponses est 16, et la corrélation avec $X$ est $0{,}8$. On remplit par la moyenne.
+
+1. Que devient l'écart type ?
+2. Que devient la corrélation ?
+3. Que devient l'écart type de la moyenne, calculé par le logiciel, pour 400 lignes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sqrt{0{,}75\times16}=3{,}46$ au lieu de 4.
+2. $0{,}8\times\sqrt{0{,}75}=0{,}69$.
+3. $\frac{3{,}46}{20}=0{,}173$, au lieu de $\frac4{\sqrt{300}}=0{,}231$.
+
+Le logiciel croit savoir plus, alors que l'on en sait moins.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regles2}
+## Les règles de Rubin
+
+Quatre tableaux complétés donnent 5, 7, 6 et 6. Chaque variance est 2.
+
+1. Calculer $\bar e$ et $B$.
+2. Calculer $T$ et l'écart type.
+3. Quelle part de l'incertitude vient des trous ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\bar e=6$ ; $B=\frac{1+1}3=0{,}67$.
+2. $T=2+1{,}25\times0{,}67=2{,}83$ ; écart type $1{,}68$.
+3. $\frac{0{,}83}{2{,}83}=29$ %.
+
+Si les quatre réponses étaient égales, les trous ne coûteraient rien.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sondage2}
+## Un sondage sans hypothèse
+
+On interroge 1 000 personnes. 700 répondent, et 420 disent oui.
+
+1. Quelle est la part de oui chez ceux qui répondent ?
+2. Donner les bornes sans hypothèse pour les 1 000.
+3. Peut-on affirmer que la majorité dit oui ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 60 %.
+2. De $0{,}42$ à $0{,}42+0{,}30=0{,}72$.
+3. Pas sans hypothèse sur ceux qui se taisent.
+
+Le journal écrira « 60 % ». Il aura fait une hypothèse sans le dire.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-zero2}
+## Zéro ou vide ?
+
+Dans un fichier de magasins, la vente de certains jours vaut 0. Dans d'autres lignes, elle est vide.
+
+1. Que peut vouloir dire un 0 ?
+2. Et une case vide ?
+3. Un collègue remplace les vides par 0. Que risque-t-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le magasin était ouvert, et n'a rien vendu.
+2. Le magasin était fermé, ou la caisse n'a rien envoyé.
+3. La moyenne baisse, et la dispersion monte. On punit un magasin pour une panne.
+
+Zéro est une information. Le vide en est une autre.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-plus2}
+## Plus de réponses
+
+Une enquête reçoit 2 000 réponses sur 10 000 envois. Le directeur propose d'envoyer 100 000 questionnaires, pour avoir 20 000 réponses.
+
+1. Que gagne-t-on ?
+2. Que ne gagne-t-on pas ?
+3. Que feriez-vous avec le même argent ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. De la précision : l'écart type est divisé par $\sqrt{10}$.
+2. Le biais ne bouge pas : la part de réponses est la même, 20 %.
+3. Rappeler les 8 000 personnes qui se taisent. Même une centaine de réponses obtenues parmi elles dirait si elles sont différentes.
+
+Mieux vaut peu de réponses de tous que beaucoup de réponses des mêmes.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sante2}
+## Le patient parti
+
+Dans un essai, 30 % des patients arrêtent de venir. On remplace leurs mesures par la dernière connue.
+
+1. Quelle hypothèse fait-on ?
+2. Si la maladie s'aggrave avec le temps, dans quel sens se trompe-t-on ?
+3. Que faudrait-il demander à ces patients ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Que leur état n'a plus bougé après leur départ.
+2. On les croit en meilleur état qu'ils ne le sont.
+3. Pourquoi ils sont partis : guéris, trop malades, ou déménagés ? Ce ne sont pas les mêmes absents.
+
+La raison du départ est la donnée la plus précieuse.
+:::
+
+## Exercices complémentaires {#sec-complementaires2}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-delta2] | Sensibilité | Et si l'hypothèse était fausse ? |
+| [-@exr-poids2] | Variance | Le danger des grands poids |
+| [-@exr-indic2] | Contre-exemple | La colonne « absent » ne suffit pas |
+| [-@exr-pente2] | Cas limite | Quand la pente aussi est fausse |
+| [-@exr-droite2] | Calcul | Un nuage trop beau |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-delta2}
+## Déplacer les absents
+
+Une part $1-r$ de $Y$ est imputée. On soupçonne que les absents valent en fait $\delta$ de plus que prévu.
+
+1. De combien change la moyenne ?
+2. Avec $r=0{,}7$ et une moyenne de 50, quel $\delta$ ferait passer la moyenne à 56 ?
+3. À quoi sert ce calcul ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. De $(1-r)\delta$.
+2. $\delta=\frac6{0{,}3}=20$.
+3. On demande à un expert : « les absents peuvent-ils valoir 20 de plus ? » Si c'est absurde, la conclusion tient.
+
+On ne teste pas l'hypothèse. On mesure combien elle compte.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids2}
+## Un poids de cinquante
+
+Dans un groupe de 100 personnes, deux seulement ont répondu.
+
+1. Quel est leur poids ?
+2. Que se passe-t-il si l'une des deux est très particulière ?
+3. Que peut-on faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{100}2=50$.
+2. Elle parle pour 50 personnes : toute la moyenne en dépend.
+3. Réunir ce groupe avec un groupe voisin, ou limiter les poids. On accepte un peu de biais pour perdre beaucoup de variance.
+
+C'est pour cela que le théorème demande $\pi(x)>0$, et que l'on voudrait plus.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-indic2}
+## Une colonne de plus
+
+On remplit les trous d'une variable $X$ par 0, et l'on ajoute à la régression une colonne « $X$ est absent ».
+
+1. Que calcule le coefficient de cette colonne ?
+2. $Y=X+Z$, et $Z$ est lié à $X$. Dans les lignes où $X$ est absent, que mesure le coefficient de $Z$ ?
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'écart moyen des lignes sans $X$.
+2. Il prend aussi l'effet de $X$, puisque $X$ n'y est plus. Le coefficient de $Z$, commun à toutes les lignes, est donc un mélange faux.
+3. La méthode peut fausser les autres coefficients, même si l'absence est au pur hasard.
+
+Elle est utile pour prévoir. Pas pour mesurer un effet.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pente2}
+## La pente coupée
+
+$Y=X+U$, avec $X$ et $U$ indépendants, de variance 1. On n'observe que les lignes où $Y>0$.
+
+1. Quand $X=2$, observe-t-on presque tout le monde ?
+2. Quand $X=-2$, qui observe-t-on ?
+3. Que devient la pente ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Oui : il suffit que $U>-2$.
+2. Seulement ceux qui ont $U>2$ : des gens exceptionnels, pour qui $Y$ est positif.
+3. À gauche, les points sont relevés. La pente est trop faible. Dans l'essai des salariés, l'écart entre les diplômes tombe de $5{,}36$ à $4{,}33$.
+
+Choisir les lignes d'après $Y$ change la relation entre $X$ et $Y$.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-droite2}
+## Trop beau
+
+On remplit les trous de $Y$ par la prévision d'une régression sur $X$, sans hasard. Une part $1-r$ manque, au pur hasard. La vraie corrélation est $\rho$, et $Y$ a la variance 1.
+
+1. Quelle est la variance des valeurs prévues ?
+2. Quelle est la variance de la colonne remplie ?
+3. Avec $\rho=0{,}5$ et $r=0{,}5$, calculer la nouvelle corrélation.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\rho^2$.
+2. $r+(1-r)\rho^2$, car les deux parties ont la même moyenne.
+3. La covariance ne change pas, la variance est $0{,}5+0{,}5\times0{,}25=0{,}625$ ; la corrélation devient $\frac{0{,}5}{\sqrt{0{,}625}}=0{,}63$.
+
+La moyenne fait trop peu de lien ; la prévision en fait trop. Le hasard rétablit l'équilibre.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque2}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. « Au hasard sachant $X$ » veut dire que l'absence n'a pas de raison.
+2. Avec le pur hasard, effacer les lignes ne crée pas de biais.
+3. Avec un très grand échantillon, le biais d'absence disparaît.
+4. Remplir par la moyenne ne change pas la moyenne des réponses.
+5. Remplir par la moyenne ne change pas les corrélations.
+6. On peut tester si l'absence est informative.
+7. Une seule imputation donne une précision trop belle.
+8. Une régression peut être juste, même si la moyenne des réponses est fausse.
+
+**Corrigé.** 1. Faux : la raison est dans $X$. 2. Vrai. 3. Faux : [proposition @prp-biais]. 4. Vrai. 5. Faux : elles baissent. 6. Faux : [théorème @thm-invisible]. 7. Vrai. 8. Vrai : [proposition @prp-regression].
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. On envoie un questionnaire à 500 hommes et 500 femmes. 400 hommes répondent, avec une moyenne de 40. 200 femmes répondent, avec une moyenne de 30. Calculer la moyenne des réponses, puis la moyenne corrigée. (7 points)
+2. Démontrer la formule du biais de ceux qui répondent. (6 points)
+3. Expliquer à un collègue pourquoi il ne faut pas remplir par la moyenne. (7 points)
+
+**Corrigé.** 1. $\frac{16\,000+6\,000}{600}=36{,}7$ ; corrigée : $\frac{40+30}2=35$. 2. [Proposition @prp-biais]. 3. On ajoute des gens tous pareils : la variance et les corrélations baissent, et la précision affichée est trop belle.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Énoncer et démontrer les deux façons de corriger une moyenne, quand l'absence est au hasard sachant $X$.
+
+**Exercice 2 (7 points).** Un fichier a 200 lignes. $Y$ manque dans 50 d'entre elles. Trois imputations donnent les moyennes 20, 23 et 23, chacune avec la variance 1.
+
+1. Appliquer les règles de Rubin. (3 points)
+2. Donner un intervalle, avec deux écarts types. (2 points)
+3. Quelle part de l'incertitude vient des trous ? Que faire de plus ? (2 points)
+
+**Exercice 3 (6 points).** Dans une enquête sur les étudiants, un sur trois ne donne pas sa note moyenne. Donner un exemple de chaque mécanisme, et dire dans quel sens la moyenne serait fausse.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-mar].
+
+*Exercice 2.* 1. $\bar e=22$ ; $B=\frac{4+1+1}2=3$ ; $T=1+\frac43\times3=5$ ; écart type $2{,}24$. 2. De $17{,}5$ à $26{,}5$. 3. $\frac45=80$ % : énorme. Trois imputations sont trop peu ; il faut aussi de meilleures variables pour prévoir $Y$.
+
+*Exercice 3.* Pur hasard : une page a été perdue ; pas de biais. Sachant $X$ : les premières années ne connaissent pas encore leur moyenne ; le biais vient de l'année d'étude, et se corrige. Informative : ceux qui ont de mauvaises notes ne les disent pas ; la moyenne est trop haute.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : le salaire que l'on ne voit pas {.unnumbered}
+
+En 1975, on interroge 753 femmes mariées aux États-Unis [@mroz]. On ne connaît le salaire horaire que de celles qui travaillent. On veut savoir quelle part de **toutes** ces femmes pourrait gagner au moins 3 dollars de l'heure.
+
+1. Combien de salaires manquent ? Que représente une case vide ?
+2. Les deux groupes de femmes se ressemblent-ils ? L'absence est-elle au pur hasard ?
+3. Dans quel sens la moyenne des salaires connus se trompe-t-elle, à votre avis ?
+4. On impute avec les études, l'âge et l'expérience. Quelle part trouve-t-on ?
+5. Quelle hypothèse a-t-on faite ? Donner une raison d'en douter.
+6. Donner les bornes sans hypothèse. Sont-elles utiles ?
+7. Que diriez-vous à un ministre, en trois phrases ?
+
+**Corrigé.**
+
+1. 325 sur 753. Ces femmes ne travaillent pas contre un salaire. Le salaire n'est pas perdu : il n'**existe** pas. On parle du salaire qu'elles auraient.
+2. Non. Celles qui travaillent ont un peu plus d'études ($12{,}7$ ans contre $11{,}8$), beaucoup plus d'expérience (13 ans contre $7{,}5$), et moins de petits enfants. Ce n'est pas le pur hasard.
+3. Elle est sans doute trop haute : études et expérience augmentent le salaire.
+4. 52 % pour toutes, contre 58 % chez celles qui travaillent. Pour les autres, 43 %.
+5. À études, âge et expérience égaux, celles qui ne travaillent pas auraient le même salaire. On peut en douter : une femme à qui l'on propose un bon salaire accepte plus souvent. C'est l'argument de Heckman.
+6. De 33 % à 76 %. C'est large, mais utile : on sait au moins qu'une femme sur trois est au-dessus.
+7. « Environ la moitié de ces femmes pourraient gagner 3 dollars de l'heure ou plus. Ce chiffre suppose que celles qui ne travaillent pas ressemblent, à études et expérience égales, à celles qui travaillent. Sans cette hypothèse, on peut seulement dire : entre un tiers et trois quarts. »
+
+```{=latex}
+\Needspace{46\baselineskip}
+```
+
+```r
+source("manque.R"); d <- read.csv("donnees/femmes.csv"); v <- !is.na(d$salaire)
+cat("femmes", length(v), "  salaires connus", sum(v), "  moyenne",
+    round(mean(d$salaire[v]), 2), "\n")
+print(round(sapply(d[2:6], tapply, ifelse(v, "salaire connu", "inconnu"), mean), 1))
+X <- d[c("etudes", "age", "experience")]; X$carre <- X$experience^2; set.seed(1975)
+t <- replicate(50, { z <- exp(prevoir(log(d$salaire), X)); u <- z >= 3
+  c(mean(u), mean(u) * (1 - mean(u)) / 753, mean(u[!v])) })
+cat("\npart des salaires d'au moins 3 dollars\n  chez celles qui travaillent :",
+    round(mean(d$salaire[v] >= 3), 2), "\n  imputee, pour toutes :",
+    round(rubin(t[1, ], t[2, ])[1:2], 3), "\n  imputee, pour les autres :",
+    round(mean(t[3, ]), 2), "\n")
+b <- mean(v) * mean(d$salaire[v] >= 3)
+cat("  bornes sans hypothese : de", round(b, 2), "a", round(b + mean(!v), 2), "\n")
+#> femmes 753   salaires connus 428   moyenne 4.18
+#>               etudes  age experience petits revenu_mari
+#> inconnu         11.8 43.3        7.5    0.4        21.7
+#> salaire connu   12.7 42.0       13.0    0.1        18.9
+#>
+#> part des salaires d'au moins 3 dollars
+#>   chez celles qui travaillent : 0.58
+#>   imputee, pour toutes : 0.518 0.024
+#>   imputee, pour les autres : 0.43
+#>   bornes sans hypothese : de 0.33 a 0.76
+```
