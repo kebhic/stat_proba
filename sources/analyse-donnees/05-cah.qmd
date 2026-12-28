@@ -1,0 +1,988 @@
+# Classification ascendante hiérarchique {#sec-cah}
+
+D'où viennent les protéines que l'on mange ? De la viande, du lait, du poisson, des céréales ? On a neuf nombres pour chacun de 25 pays d'Europe, au début des années 1970 [@proteines]. L'ordinateur ne sait **rien** d'autre. Il ne connaît ni la carte, ni l'histoire.
+
+On lui demande une chose : réunir les deux pays qui se ressemblent le plus. Puis les deux groupes suivants. Et ainsi de suite, jusqu'à un seul groupe.
+
+::: {#fig-europe}
+```{=latex}
+\begin{tikzpicture}
+\draw[orange2,line width=.9pt](0.000,7.920)--(0.725,7.920)--(0.725,7.560)--(0.000,7.560);
+\draw[bleu,line width=.9pt](0.000,5.760)--(0.826,5.760)--(0.826,5.400)--(0.000,5.400);
+\draw[gray,line width=.9pt](0.000,2.880)--(1.016,2.880)--(1.016,2.520)--(0.000,2.520);
+\draw[bleu,line width=.9pt](0.000,4.680)--(1.043,4.680)--(1.043,4.320)--(0.000,4.320);
+\draw[bleu,line width=.9pt](1.043,4.500)--(1.343,4.500)--(1.343,3.960)--(0.000,3.960);
+\draw[gray,line width=.9pt](1.016,2.700)--(1.380,2.700)--(1.380,2.160)--(0.000,2.160);
+\draw[orangef,line width=.9pt](0.000,1.440)--(1.382,1.440)--(1.382,1.080)--(0.000,1.080);
+\draw[encre,line width=.9pt](0.000,7.200)--(1.581,7.200)--(1.581,6.840)--(0.000,6.840);
+\draw[orange2,line width=.9pt](0.000,8.280)--(1.595,8.280)--(1.595,7.740)--(0.725,7.740);
+\draw[bleu,line width=.9pt](0.826,5.580)--(1.680,5.580)--(1.680,5.040)--(0.000,5.040);
+\draw[gray,line width=.9pt](1.380,2.430)--(1.856,2.430)--(1.856,1.800)--(0.000,1.800);
+\draw[bleu,line width=.9pt](0.000,3.600)--(1.890,3.600)--(1.890,3.240)--(0.000,3.240);
+\draw[orangef,line width=.9pt](1.382,1.260)--(1.898,1.260)--(1.898,0.720)--(0.000,0.720);
+\draw[encre,line width=.9pt](0.000,6.480)--(2.156,6.480)--(2.156,6.120)--(0.000,6.120);
+\draw[bleu,line width=.9pt](1.680,5.310)--(2.297,5.310)--(2.297,4.230)--(1.343,4.230);
+\draw[orange2,line width=.9pt](0.000,8.640)--(2.365,8.640)--(2.365,8.010)--(1.595,8.010);
+\draw[orangef,line width=.9pt](1.898,0.990)--(2.464,0.990)--(2.464,0.360)--(0.000,0.360);
+\draw[orangef,line width=.9pt](2.464,0.675)--(2.605,0.675)--(2.605,0.000)--(0.000,0.000);
+\draw[bleu,line width=.9pt](2.297,4.770)--(2.942,4.770)--(2.942,3.420)--(1.890,3.420);
+\draw[encre,line width=.9pt](1.581,7.020)--(3.649,7.020)--(3.649,6.300)--(2.156,6.300);
+\draw[encre,line width=.9pt](2.942,4.095)--(4.387,4.095)--(4.387,2.115)--(1.856,2.115);
+\draw[encre,line width=.9pt](4.387,3.105)--(4.820,3.105)--(4.820,0.338)--(2.605,0.338);
+\draw[encre,line width=.9pt](2.365,8.325)--(5.680,8.325)--(5.680,6.660)--(3.649,6.660);
+\draw[encre,line width=.9pt](5.680,7.492)--(9.000,7.492)--(9.000,1.721)--(4.820,1.721);
+\node[anchor=east,font=\sffamily\footnotesize,orange2]at(-.08,8.640){Albanie};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,5.760){Autriche};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,4.680){Belgique};
+\node[anchor=east,font=\sffamily\footnotesize,orange2]at(-.08,8.280){Bulgarie};
+\node[anchor=east,font=\sffamily\footnotesize,orangef]at(-.08,1.440){Tchécoslovaquie};
+\node[anchor=east,font=\sffamily\footnotesize,gray]at(-.08,2.880){Danemark};
+\node[anchor=east,font=\sffamily\footnotesize,orangef]at(-.08,1.080){RDA};
+\node[anchor=east,font=\sffamily\footnotesize,gray]at(-.08,1.800){Finlande};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,3.600){France};
+\node[anchor=east,font=\sffamily\footnotesize,encre]at(-.08,7.200){Grèce};
+\node[anchor=east,font=\sffamily\footnotesize,orangef]at(-.08,0.000){Hongrie};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,3.960){Irlande};
+\node[anchor=east,font=\sffamily\footnotesize,encre]at(-.08,6.840){Italie};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,5.400){Pays-Bas};
+\node[anchor=east,font=\sffamily\footnotesize,gray]at(-.08,2.160){Norvège};
+\node[anchor=east,font=\sffamily\footnotesize,orangef]at(-.08,0.720){Pologne};
+\node[anchor=east,font=\sffamily\footnotesize,encre]at(-.08,6.480){Portugal};
+\node[anchor=east,font=\sffamily\footnotesize,orange2]at(-.08,7.920){Roumanie};
+\node[anchor=east,font=\sffamily\footnotesize,encre]at(-.08,6.120){Espagne};
+\node[anchor=east,font=\sffamily\footnotesize,gray]at(-.08,2.520){Suède};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,5.040){Suisse};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,3.240){Royaume-Uni};
+\node[anchor=east,font=\sffamily\footnotesize,orangef]at(-.08,0.360){URSS};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,4.320){RFA};
+\node[anchor=east,font=\sffamily\footnotesize,orange2]at(-.08,7.560){Yougoslavie};
+\draw[dashed,gray](4.018,-.3)--(4.018,8.940);
+\end{tikzpicture}
+```
+
+L'arbre de 25 pays, d'après leurs protéines seulement. Plus deux branches se rejoignent à droite, plus les groupes sont différents. La ligne pointillée coupe l'arbre en cinq groupes.
+:::
+
+Cinq groupes apparaissent : le Nord, l'Ouest, le Sud, les Balkans et le reste de l'Est. Aucun ne mélange les pays du bloc de l'Est et les autres. **La carte de l'Europe était dans l'assiette.**
+
+C'est beau, et c'est dangereux. Car cette méthode donne toujours un arbre. Même quand il n'y a aucun groupe à trouver.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Réunir}\\pas à pas};
+\node[b](s) at (0,0){\textbf{Quelle distance ?}\\entre deux groupes};
+\node[b](r) at (5,0){\textbf{Ward}\\perdre peu d'inertie};
+\node[b](m) at (5,-2.2){\textbf{Lire l'arbre}\\des hauteurs};
+\node[b](p) at (0,-2.2){\textbf{Couper}\\combien de groupes ?};
+\node[b](t) at (-5,-2.2){\textbf{Les wilayas}\\quatre groupes};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Des points à l'arbre, et de l'arbre aux groupes.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.reperes titre="faire des groupes avec des nombres"}
+**1951.** À Wrocław, Hugo Steinhaus et quatre collègues relient des points de proche en proche [@florek1951].
+
+**1958.** Robert Sokal et Charles Michener classent des abeilles par le calcul, avec le lien moyen [@sokalmichener1958].
+
+**1962.** Sokal et James Rohlf mesurent si un arbre respecte les distances de départ [@sokalrohlf1962].
+
+**1963.** Joe Ward propose de réunir les deux groupes qui font perdre le moins d'information [@ward1963].
+
+**1967.** Lance et Williams écrivent une seule formule pour presque toutes les méthodes [@lance1967].
+
+**2001.** Tibshirani, Walther et Hastie comparent les groupes trouvés à ceux que donnerait le hasard [@tibshirani2001].
+
+**2014.** Murtagh et Legendre montrent que des logiciels appellent « Ward » des calculs différents [@murtagh2014].
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{classer sans juger}{RS}{\textbf{Robert Sokal}\\1926--2012\\[3pt]Vienne, Shanghai, Kansas}\tcblower
+```
+
+Il naît à Vienne, dans une famille juive. L'Allemagne nazie annexe l'Autriche. La famille s'enfuit, très loin : en **Chine**. Robert fait ses études à Shanghai. Il y rencontre Julie, qui devient sa femme.
+
+Il part ensuite à Chicago. Il y travaille aussi comme bibliothécaire. Son directeur de thèse est un spécialiste des termites.
+
+À l'université du Kansas, il pose une question gênante. Un expert range les espèces à l'œil, avec son expérience. Un autre expert les range autrement. Qui a raison ? Sokal propose de tout mesurer, puis de laisser le calcul faire les groupes. Avec Peter Sneath, il en fait un livre et une discipline, la taxinomie numérique [@sokalvie].
+
+**Dans ce chapitre.** Son idée : une classification doit pouvoir être refaite par quelqu'un d'autre. Mais le choix de la mesure, lui, reste humain.
+
+```{=latex}
+\end{portrait}
+```
+
+## Réunir, pas à pas {#sec-reunir}
+
+On a $n$ individus et une distance (chapitre 1). L'algorithme tient en trois lignes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-cah}
+## Classification ascendante hiérarchique
+
+1. Au départ, chaque individu est un groupe.
+2. On réunit les deux groupes les plus proches.
+3. On recommence, jusqu'à n'avoir qu'un seul groupe.
+
+Il y a $n-1$ réunions. Leur dessin s'appelle un **dendrogramme**, ou un arbre. La **hauteur** d'une réunion est l'écart entre les deux groupes réunis.
+:::
+
+Les groupes obtenus sont **emboîtés** : deux individus réunis ne se séparent plus jamais. C'est commode pour lire. C'est aussi une faiblesse : une erreur du début n'est jamais corrigée.
+
+Il manque une chose. On connaît la distance entre deux points. Mais entre deux **groupes** ?
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#def-liens}
+## Trois façons de mesurer l'écart entre deux groupes
+
+- **Lien simple** : la distance entre les deux points les plus **proches**.
+- **Lien complet** : la distance entre les deux points les plus **éloignés**.
+- **Lien moyen** : la moyenne de toutes les distances entre un point de $A$ et un point de $B$.
+:::
+
+*À la main.* Cinq points sur une ligne : $a=0$, $b=1$, $c=4$, $d=6$, $e=14$. On réunit d'abord $a$ et $b$ (distance 1), puis $c$ et $d$ (distance 2). Ensuite, quel est l'écart entre $\{a,b\}$ et $\{c,d\}$ ?
+
+- lien simple : de 1 à 4, soit **3** ;
+- lien complet : de 0 à 6, soit **6** ;
+- lien moyen : $\frac{4+6+3+5}4=$ **4,5**.
+
+Enfin, $e$ rejoint les autres, à 8, 14 ou 11,25. Ici, les trois arbres ont la même forme. Ce n'est pas toujours vrai.
+
+## Ward : perdre le moins d'inertie {#sec-ward}
+
+Au chapitre 1, l'inertie se coupait en deux : **entre** les groupes et **dans** les groupes [proposition @prp-groupes]. Au départ, chaque individu est seul : tout est entre. À la fin, il n'y a qu'un groupe : tout est dedans. Chaque réunion fait donc **perdre** un peu d'inertie entre les groupes. Ward demande : laquelle fait perdre le moins ?
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-ward}
+## Ce que coûte une réunion
+
+On réunit deux groupes $A$ et $B$, de poids $p_A$, $p_B$ et de centres $g_A$, $g_B$. L'inertie entre les groupes baisse de
+$$\Delta(A,B)=\frac{p_A\,p_B}{p_A+p_B}\;d^2(g_A,g_B).$$
+:::
+
+::: {.proof}
+Les autres groupes ne changent pas. La perte est donc l'inertie des deux centres $g_A$ et $g_B$ autour du centre commun $g_{AB}=\frac{p_Ag_A+p_Bg_B}{p_A+p_B}$. Or $g_A-g_{AB}=\frac{p_B}{p_A+p_B}(g_A-g_B)$ et $g_B-g_{AB}=-\frac{p_A}{p_A+p_B}(g_A-g_B)$. D'où
+$$p_A\frac{p_B^2}{(p_A+p_B)^2}d^2+p_B\frac{p_A^2}{(p_A+p_B)^2}d^2=\frac{p_Ap_B(p_A+p_B)}{(p_A+p_B)^2}\,d^2=\frac{p_Ap_B}{p_A+p_B}\,d^2.\qquad$$
+:::
+
+La formule dit deux choses. On réunit d'abord les groupes **proches**. Et, à distance égale, on réunit d'abord les **petits**. C'est pourquoi Ward aime les groupes de tailles voisines.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
+
+::: {#prp-pertes}
+## Le compte est bon
+
+La somme des $n-1$ pertes est l'inertie totale. L'inertie entre $k$ groupes est la somme des $k-1$ **dernières** pertes.
+:::
+
+::: {.proof}
+Au départ, l'inertie entre les groupes est l'inertie totale ; à la fin, elle est nulle. Quand il reste $k$ groupes, il reste $k-1$ réunions à faire : elles feront perdre tout ce qui est encore entre les groupes.
+:::
+
+*À la main.* Les cinq points ont chacun le poids $\frac15$. Leur centre est 5 et leur inertie $\frac{25+16+1+1+81}5=24{,}8$.
+
+- $a$ et $b$ : $\frac{0{,}2\times0{,}2}{0{,}4}\times1^2=0{,}1$ ;
+- $c$ et $d$ : $0{,}1\times2^2=0{,}4$ ;
+- $\{a,b\}$, de centre $0{,}5$, et $\{c,d\}$, de centre 5 : $\frac{0{,}4\times0{,}4}{0{,}8}\times4{,}5^2=4{,}05$ ;
+- les quatre, de centre $2{,}75$, et $e$ : $\frac{0{,}8\times0{,}2}{1}\times11{,}25^2=20{,}25$.
+
+La somme est $24{,}8$ : le compte est bon. Deux groupes gardent $\frac{20{,}25}{24{,}8}=82$ % de l'inertie. Trois groupes en gardent $\frac{20{,}25+4{,}05}{24{,}8}=98$ %.
+
+::: {#fig-petitarbre}
+```{=latex}
+\begin{tikzpicture}
+\draw[bleu,line width=.9pt](0.000,2.200)--(0.562,2.200)--(0.562,1.650)--(0.000,1.650);
+\draw[bleu,line width=.9pt](0.000,1.100)--(1.124,1.100)--(1.124,0.550)--(0.000,0.550);
+\draw[bleu,line width=.9pt](0.562,1.925)--(3.578,1.925)--(3.578,0.825)--(1.124,0.825);
+\draw[bleu,line width=.9pt](3.578,1.375)--(8.000,1.375)--(8.000,0.000)--(0.000,0.000);
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,2.200){$a=0$};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,1.650){$b=1$};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,1.100){$c=4$};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,0.550){$d=6$};
+\node[anchor=east,font=\sffamily\footnotesize,bleu]at(-.08,0.000){$e=14$};
+\node[font=\footnotesize,anchor=south west]at(0.562,1.925){0{,}1};
+\node[font=\footnotesize,anchor=south west]at(1.124,0.825){0{,}4};
+\node[font=\footnotesize,anchor=south west]at(3.578,1.375){4{,}05};
+\node[font=\footnotesize,anchor=south west]at(8.000,0.688){20{,}25};
+\end{tikzpicture}
+```
+
+L'arbre des cinq points, avec les pertes. Les longueurs sont dessinées en racine carrée, pour que les petites pertes se voient.
+:::
+
+## Sans recalculer les centres {#sec-miseajour}
+
+Après chaque réunion, il faut l'écart entre le nouveau groupe et tous les autres. Une formule l'obtient avec les écarts déjà connus.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#thm-maj}
+## La mise à jour de Lance et Williams, pour Ward
+
+Pour tout autre groupe $C$,
+$$\Delta(A\cup B,C)=\frac{(p_A+p_C)\,\Delta(A,C)+(p_B+p_C)\,\Delta(B,C)-p_C\,\Delta(A,B)}{p_A+p_B+p_C}.$$
+De plus, les hauteurs de l'arbre ne **descendent** jamais.
+:::
+
+::: {.proof}
+Posons $P=p_A+p_B$. La formule de Huygens, appliquée aux deux points $g_A$ et $g_B$, donne la distance de $g_C$ à leur centre commun : $P\,d^2(g_{AB},g_C)=p_A\,d^2(g_A,g_C)+p_B\,d^2(g_B,g_C)-\Delta(A,B)$. On multiplie par $\frac{p_C}{P+p_C}$. À gauche, on a $\Delta(A\cup B,C)$. À droite, $p_Ap_C\,d^2(g_A,g_C)=(p_A+p_C)\Delta(A,C)$, et de même pour $B$.
+
+Pour les hauteurs : $A$ et $B$ étaient les plus proches, donc $\Delta(A,C)$ et $\Delta(B,C)$ valent au moins $\delta=\Delta(A,B)$. Alors $\Delta(A\cup B,C)\ge\frac{(p_A+p_C)+(p_B+p_C)-p_C}{p_A+p_B+p_C}\,\delta=\delta$.
+:::
+
+On n'a donc besoin que du tableau des distances. Les coordonnées ne servent plus.
+
+*À la main.* On vérifie l'écart entre $\{a,b\}$ et $c$. Au départ, $\Delta(a,c)=0{,}1\times16=1{,}6$ et $\Delta(b,c)=0{,}1\times9=0{,}9$. La formule donne $\frac{0{,}4\times1{,}6+0{,}4\times0{,}9-0{,}2\times0{,}1}{0{,}6}=1{,}633$. Avec les centres : $\frac{0{,}4\times0{,}2}{0{,}6}\times3{,}5^2=1{,}633$.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+L'outil est dans `cah.R`. Il suit exactement ces formules.
+
+```r
+# Classification ascendante hierarchique, critere de Ward (il faut nuage.R)
+# D2 : carres des distances ; p : poids, de somme 1
+cah <- function(D2, p = rep(1 / nrow(D2), nrow(D2))) {
+  n <- nrow(D2); qui <- -(1:n); fusion <- matrix(0, n - 1, 2); perte <- numeric(n - 1)
+  E <- D2 * outer(p, p) / outer(p, p, "+"); diag(E) <- Inf    # perte de chaque paire
+  for (t in 1:(n - 1)) {
+    ij <- sort(arrayInd(which.min(E), dim(E))); i <- ij[1]; j <- ij[2]
+    perte[t] <- E[i, j]; fusion[t, ] <- qui[ij]; qui[i] <- t    # le groupe numero t
+    e <- ((p[i] + p) * E[i, ] + (p[j] + p) * E[j, ] - p * E[i, j]) / (p[i] + p[j] + p)
+    e[c(i, j)] <- Inf; E[i, ] <- E[, i] <- e; E[j, ] <- E[, j] <- Inf
+    p[i] <- p[i] + p[j]; p[j] <- 0 }
+  structure(list(merge = fusion, height = perte, labels = rownames(D2)),
+            class = "hclust") }
+# part de l'inertie gardee par k groupes
+gardee <- function(a, k) sapply(k, function(k) sum(rev(a$height)[seq_len(k - 1)])) /
+  sum(a$height)
+# reference sans groupes : on melange chaque colonne separement
+hasard <- function(Y, k, B = 200) rowMeans(replicate(B, {
+  Z <- apply(Y, 2, sample); gardee(cah(as.matrix(dist(Z))^2), k) }))
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+```r
+source("cah.R"); x <- c(a = 0, b = 1, c = 4, d = 6, e = 14)
+a <- cah(as.matrix(dist(x))^2)
+print(cbind(a$merge, perte = round(a$height, 2)))
+cat("somme des pertes", sum(a$height), "  inertie", mean((x - mean(x))^2),
+    "\ngardee par 2, 3, 4 groupes", round(gardee(a, 2:4), 3), "\n")
+print(cutree(a, 3))
+h <- hclust(dist(x), "ward.D2")                  # l'outil de R
+cat("hclust :", round(h$height^2 / (2 * 5), 2), "\n")
+for (m in c("single", "complete", "average"))
+  cat(sprintf("%-9s", m), round(hclust(dist(x), m)$height, 2), "\n")
+#>            perte
+#> [1,] -1 -2  0.10
+#> [2,] -3 -4  0.40
+#> [3,]  1  2  4.05
+#> [4,]  3 -5 20.25
+#> somme des pertes 24.8   inertie 24.8
+#> gardee par 2, 3, 4 groupes 0.817 0.98 0.996
+#> a b c d e
+#> 1 1 2 2 3
+#> hclust : 0.1 0.4 4.05 20.25
+#> single    1 2 3 8
+#> complete  1 2 6 14
+#> average   1 2 4.5 11.25
+```
+
+Les pertes sont celles du calcul à la main. Dans la première colonne, un nombre négatif est un individu, un nombre positif est un groupe déjà formé. La fonction `hclust` de R donne le même arbre, avec `"ward.D2"` et une autre échelle : sa hauteur est $\sqrt{2n\Delta}$. L'option `"ward.D"`, sur les mêmes distances, ne suit **pas** le critère de Ward [@murtagh2014].
+
+## Lire un arbre {#sec-lirearbre}
+
+Un arbre définit une nouvelle distance. Notons $u(i,j)$ la hauteur à laquelle $i$ et $j$ se rejoignent.
+
+```{=latex}
+\Needspace{18\baselineskip}
+```
+
+::: {#prp-ultra}
+## La distance de l'arbre
+
+Pour trois individus, $u(i,k)\le\max\big(u(i,j),\,u(j,k)\big)$. Les deux plus grandes de ces trois hauteurs sont donc égales.
+:::
+
+::: {.proof}
+À la hauteur $\max(u(i,j),u(j,k))$, les individus $i$ et $j$ sont ensemble, et $j$ et $k$ aussi. Les groupes sont emboîtés : tous les trois sont donc dans le même groupe. Si une hauteur était plus grande que les deux autres, l'inégalité serait fausse pour elle.
+:::
+
+C'est plus fort que l'inégalité du triangle. De vraies distances ne le vérifient presque jamais. Un arbre **déforme** donc toujours un peu. La corrélation entre les distances de départ et les $u(i,j)$ mesure cette déformation.
+
+**Deux règles de lecture.** Seules les **hauteurs** comptent. L'ordre des feuilles ne veut rien dire : on peut faire tourner chaque branche, comme un mobile. Deux voisins sur le papier peuvent être très différents.
+
+*À la main.* Dans l'arbre des cinq points, $d$ et $e$ sont dessinés côte à côte. Mais ils ne se rejoignent qu'à $20{,}25$, tout à la fin.
+
+## Quelle méthode, combien de groupes ? {#sec-couper}
+
+On coupe l'arbre là où les pertes font un **saut** : avant, on réunit des gens qui se ressemblent ; après, on force. Mais que vaut ce saut ? Faisons deux essais.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```python
+import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+rng = np.random.default_rng(1963)
+def accord(X, vrai, methode):                # deux groupes : part de bien classes
+    g = fcluster(linkage(X, methode), 2, "maxclust") == 1
+    return max(np.mean(g == vrai), np.mean(g != vrai))
+n = 200; vrai = np.arange(n) < n // 2
+bandes = np.c_[rng.uniform(0, 12, n), np.where(vrai, 0, 2) + rng.normal(0, .2, n)]
+boules = np.c_[np.where(vrai, 0, 5), np.zeros(n)] + rng.normal(size=(n, 2))
+print("part de bien classes        single  complete  average  ward")
+for nom, X in [("deux bandes longues", bandes), ("deux boules", boules)]:
+    print(f"{nom:<26}", *[f"{accord(X, vrai, m):8.2f}"
+                          for m in ("single", "complete", "average", "ward")])
+def gardee(X, k):                            # part d'inertie gardee par k groupes
+    p = linkage(X, "ward")[:, 2] ** 2
+    return p[::-1][:k - 1].sum() / p.sum()
+vide = rng.uniform(size=(300, 2))            # aucun groupe
+print("\naucun groupe, part gardee par 2 a 5 groupes :",
+      *[f"{gardee(vide, k):.2f}" for k in range(2, 6)])
+#> part de bien classes        single  complete  average  ward
+#> deux bandes longues            1.00     0.52     0.57     0.54
+#> deux boules                    0.51     0.95     0.97     0.94
+#>
+#> aucun groupe, part gardee par 2 a 5 groupes : 0.37 0.56 0.71 0.77
+```
+
+**Chaque méthode a sa forme préférée.** Le lien simple suit parfaitement les deux bandes longues ; Ward les coupe n'importe comment (54 % de bien classés, presque pile ou face). Avec deux boules qui se touchent un peu, c'est l'inverse : Ward en retrouve 94 %, et le lien simple échoue, à cause de quelques points au milieu.
+
+**Et sans aucun groupe ?** Trois cents points jetés au hasard dans un carré. Quatre « groupes » gardent pourtant 71 % de l'inertie. Un beau pourcentage ne prouve donc **rien**.
+
+On compare donc toujours à un monde sans groupes. Un moyen simple : mélanger chaque colonne du tableau, séparément. Les valeurs restent, les liens disparaissent. C'est l'idée de Tibshirani, Walther et Hastie, sous une forme légère. La fonction `hasard` le fait 200 fois.
+
+## Les wilayas en quatre groupes {#sec-wilayasgroupes}
+
+Reprenons les 48 wilayas du chapitre 1 : population, part de citadins, analphabétisme, en 2008 [@ons2008]. On réduit les variables, puis on applique Ward.
+
+```{=latex}
+\Needspace{50\baselineskip}
+```
+
+```r
+source("nuage.R"); source("cah.R"); w <- read.csv("donnees/wilayas_2008.csv")
+X <- w[4:6]; rownames(X) <- w$wilaya; n <- nuage(X); Y <- sweep(n$Y, 2, n$s, "/")
+a <- cah(distances2(Y, diag(3))); k <- setNames(2:7, 2:7); set.seed(5)
+print(round(rbind(perte = rev(a$height)[k - 1], gardee = gardee(a, k),
+                  hasard = hasard(Y, k)), 2))
+g <- cutree(a, 4)
+cat("\n"); for (i in 1:4)
+  cat(strwrap(paste(i, ":", toString(w$wilaya[g == i])), 76, exdent = 4), sep = "\n")
+cat("\n"); print(round(cbind(nombre = c(table(g)), rowsum(X, g) / c(table(g))), 1))
+cat("\npart entre les groupes\n"); print(round(colSums(c(table(g)) / 48 *
+  (rowsum(Y, g) / c(table(g)))^2), 2))
+L <- X; L$population <- log(X$population)             # la population en logarithme
+b <- cutree(cah(as.matrix(dist(scale(L)))^2), 4)
+cat("\navec le logarithme, avec Alger :\n ", toString(w$wilaya[b == b["Alger"]]),
+    "\n  nouveau petit groupe :", toString(w$wilaya[b == 4]), "\n")
+print(table(avant = g, apres = b))
+#>           2    3    4    5    6    7
+#> perte  1.11 0.49 0.35 0.21 0.11 0.11
+#> gardee 0.37 0.53 0.65 0.72 0.76 0.79
+#> hasard 0.24 0.42 0.56 0.65 0.71 0.76
+#>
+#> 1 : Adrar, Chlef, Batna, Bejaia, Bouira, Tlemcen, Tizi Ouzou, Jijel, Setif,
+#>     Skikda, Sidi Bel Abbes, Guelma, Médea, Mostaganem, Illizi, Bordj Bou
+#>     Arreridj, Boumerdes, El Tarf, El Oued, Souk Ahras, Tipaza, Mila, Ain
+#>     Defla, Ain Temouchent
+#> 2 : Laghouat, Oum El Bouaghi, Biskra, Tamanrasset, Tebessa, Tiaret, Djelfa,
+#>     Saida, M’sila, Mascara, El Bayadh, Tissemsilt, Khenchela, Naâma,
+#>     Relizane
+#> 3 : Bechar, Blida, Annaba, Constantine, Ouargla, Oran, Tindouf, Ghardaia
+#> 4 : Alger
+#>
+#>   nombre population urbanisation analphabetisme
+#> 1     24   722852.2         55.5           22.8
+#> 2     15   566471.7         66.2           28.6
+#> 3      8   655794.4         86.6           15.8
+#> 4      1  2988145.0         94.3           11.6
+#>
+#> part entre les groupes
+#>     population   urbanisation analphabetisme
+#>           0.54           0.71           0.69
+#>
+#> avec le logarithme, avec Alger :
+#>   Bechar, Blida, Alger, Annaba, Constantine, Ouargla, Oran, Ghardaia
+#>   nouveau petit groupe : Illizi, Tindouf
+#>      apres
+#> avant  1  2  3  4
+#>     1 23  0  0  1
+#>     2  1 14  0  0
+#>     3  0  0  7  1
+#>     4  0  0  1  0
+```
+
+::: {#fig-groupeswilayas}
+```{=latex}
+\begin{tikzpicture}\begin{axis}[sobre,width=.88\linewidth,height=70mm,xmin=32,xmax=100,ymin=8,ymax=38,xtick={40,60,80,100},ytick={10,20,30},xlabel={part de citadins, en \%},ylabel={analphabétisme, en \%}]
+\addplot[only marks,mark=*,mark size=1.8pt,bleu]coordinates{(36.49,23.1)(49.75,27.3)(61.17,23.3)(50.71,24.2)(41.04,22.4)(61.67,23.4)(45.15,22)(61.13,21.1)(52.91,22.2)(57.49,21.4)(69.07,20.5)(62.33,22.4)(51.42,27)(38.11,30.9)(55.29,18.8)(61.94,22.7)(58.04,18.5)(58.93,20.5)(68.76,17.8)(58.65,25.2)(57.82,20.6)(58.28,23.2)(48.07,28.2)(67,20.5)};
+\addplot[only marks,mark=square*,mark size=1.8pt,orange2]coordinates{(68.97,26.3)(73.15,23.7)(67.84,24.3)(68.63,24.6)(75.01,27.4)(68.63,30.1)(69.67,35.5)(67.24,28.5)(62.42,27.1)(56.61,27.7)(63.27,30.6)(56.82,32.8)(68.08,30.9)(72.44,28.3)(54.12,31.4)};
+\addplot[only marks,mark=triangle*,mark size=2.6pt,encre]coordinates{(78.55,14.4)(76.94,15.5)(84.07,14.5)(89.18,14.7)(82.42,15.4)(92.42,15.4)(92.8,23.3)(96.2,13.2)};
+\addplot[only marks,mark=diamond*,mark size=3.4pt,orangef]coordinates{(94.3,11.6)};
+\node[font=\sffamily\footnotesize,anchor=north,orangef]at(axis cs:94.5,11){Alger};
+\node[font=\sffamily\footnotesize,anchor=south,encre]at(axis cs:84,16){groupe 3};
+\node[font=\sffamily\footnotesize,anchor=west,orange2]at(axis cs:71,35.5){groupe 2};
+\node[font=\sffamily\footnotesize,anchor=north,bleu]at(axis cs:46,20.5){groupe 1};
+\end{axis}\end{tikzpicture}
+```
+
+Les quatre groupes de wilayas, avec deux des trois variables. Entre les groupes 1 et 2, la frontière passe au milieu des points.
+:::
+
+**Quatre groupes**, qui gardent 65 % de l'inertie :
+
+- **groupe 1**, 24 wilayas, dont Béjaïa : une personne sur deux en ville, un analphabétisme moyen, de 23 % ;
+- **groupe 2**, 15 wilayas, souvent de l'intérieur : plus de citadins, mais aussi plus d'analphabètes, 29 % ;
+- **groupe 3**, huit wilayas très urbaines, comme Oran, Constantine ou Ghardaïa : 16 % d'analphabètes ;
+- **Alger**, seule.
+
+Le saut n'est pas net. On pourrait aussi couper à cinq groupes. On garde ici quatre groupes, car on sait les expliquer.
+
+**Sont-ils réels ?** Un tableau mélangé garde 56 % avec quatre groupes. Le nôtre en garde 65 % : à peine mieux. Les wilayas ne forment donc pas des familles bien séparées. Elles changent peu à peu, et la figure le montre. L'arbre pose des frontières dans un dégradé. Elles sont utiles ; elles ne sont pas naturelles.
+
+**Et si l'on compte la population en logarithme ?** Alger n'est plus seule : elle rejoint les villes du groupe 3. Illizi et Tindouf, très peu peuplées, forment un nouveau petit groupe. Le reste ne bouge presque pas : une seule wilaya passe du groupe 2 au groupe 1. Voilà ce qui est solide, et voilà ce qui dépend de nous.
+
+::: {.attention titre="un arbre pousse toujours"}
+**1.** La méthode donne des groupes même s'il n'y en a pas. Comparez à un tableau mélangé. **2.** Le choix des variables et de leur unité décide de presque tout (chapitre 1). **3.** Le lien simple fait des chaînes, Ward fait des boules. Essayez deux méthodes. **4.** Ne testez pas l'écart des moyennes entre les groupes avec les variables qui les ont faits : le test sera toujours « significatif ». **5.** Un individu très différent forme un groupe à lui seul. Regardez-le d'abord. **6.** Un nom de groupe est une interprétation. Il ne sort pas du calcul. **7.** Avec beaucoup d'individus, le tableau des distances devient énorme : 100 000 individus font cinq milliards de paires.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {.application titre="des groupes sans professeur"}
+**En intelligence artificielle.** Un modèle transforme chaque texte en une liste de nombres. On calcule les distances, puis un arbre. Des milliers de questions de clients se rangent en thèmes, sans que personne ait donné d'étiquettes. On appelle cela l'apprentissage **non supervisé**. Il n'y a pas de bonne réponse à laquelle comparer : c'est à l'humain de dire si les groupes servent.
+
+**En économétrie.** On regroupe des pays selon leur croissance, leur inflation et leur ouverture. Puis on estime un modèle par groupe. Attention : ne formez pas les groupes avec la variable que vous voulez expliquer. Vous choisiriez les échantillons d'après la réponse, et les coefficients seraient faussés.
+
+**En Algérie.** Une politique publique ne peut pas être écrite 48 fois, ni une seule fois pour tous. Quelques groupes de wilayas aident à décider. Mais une wilaya cache de grands écarts entre ses communes. Des groupes de communes diraient peut-être autre chose que des groupes de wilayas.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| On veut | Outil | Attention |
+|:--|:--|:--|
+| des groupes compacts | Ward | tailles voisines favorisées |
+| des formes allongées | lien simple | se casse avec un peu de bruit |
+| un compromis | lien moyen | peu de théorie |
+| la qualité d'une coupe | part d'inertie gardée | monte toujours avec $k$ |
+| le nombre de groupes | saut des pertes, et tableau mélangé | souvent plusieurs réponses |
+| décrire un groupe | ses moyennes, comparées au total | pas de test sur ces variables |
+
+: {tbl-colwidths="[28,38,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="réunir ce qui coûte le moins"}
+**1.** On part de $n$ groupes et l'on réunit, $n-1$ fois, les deux plus proches. **2.** Il faut choisir une distance entre groupes : c'est elle qui fait la forme des groupes. **3.** Ward réunit les groupes dont la réunion fait perdre le moins d'inertie : $\frac{p_Ap_B}{p_A+p_B}d^2$. **4.** Les pertes ont pour somme l'inertie totale. **5.** Dans un arbre, on lit les hauteurs, pas l'ordre des feuilles. **6.** On coupe au saut, mais on compare au hasard. **7.** Les groupes sont un outil pour penser. Ils n'existent pas toujours dans la nature.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deux5}
+## Deux liens
+
+Quatre points sur une ligne : 0, 2, 5, 9.
+
+1. Donner les trois hauteurs avec le lien simple.
+2. Faire de même avec le lien complet.
+3. Couper chaque arbre en deux groupes.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. On obtient 2, puis 3, puis 4 : les points s'ajoutent un par un.
+2. D'abord 2. Ensuite, 5 est à 4 de 9, et à 5 du groupe $\{0,2\}$ : hauteur 4. Enfin 9.
+3. Lien simple : $\{0,2,5\}$ et $\{9\}$. Lien complet : $\{0,2\}$ et $\{5,9\}$.
+
+Mêmes points, groupes différents. Il faut dire quelle méthode on a prise.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-perte5}
+## Le prix d'une réunion
+
+Dans un nuage de 100 individus d'inertie 8, le groupe $A$ a 10 individus et le centre $(1,2)$. Le groupe $B$ a 40 individus et le centre $(4,6)$.
+
+1. Calculer le carré de la distance des centres.
+2. Calculer la perte si on les réunit.
+3. Quelle part de l'inertie totale est-ce ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $9+16=25$.
+2. $\frac{0{,}1\times0{,}4}{0{,}5}\times25=2$.
+3. $\frac28=25$ %.
+
+Une seule réunion ferait perdre un quart de l'information. On ne la fait pas.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-coupe5}
+## Où couper ?
+
+Un arbre de Ward a pour pertes $0{,}1$ ; $0{,}1$ ; $0{,}2$ ; $0{,}3$ ; $0{,}8$ ; $1{,}5$.
+
+1. Combien y a-t-il d'individus ? Quelle est l'inertie totale ?
+2. Quelle part gardent 2, 3 et 4 groupes ?
+3. Où couper ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Sept individus ; inertie 3.
+2. $\frac{1{,}5}3=50$ % ; $\frac{2{,}3}3=77$ % ; $\frac{2{,}6}3=87$ %.
+3. Le saut est entre $0{,}3$ et $0{,}8$ : on s'arrête avant la perte de $0{,}8$, avec trois groupes.
+
+Passer de trois à deux groupes coûte presque trois fois plus que l'étape d'avant.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-maj5}
+## La mise à jour
+
+Trois individus de poids $\frac13$ sont en 0, 2 et 5.
+
+1. Calculer les trois pertes possibles.
+2. On réunit 0 et 2. Calculer la perte suivante avec la formule de Lance et Williams.
+3. Vérifier avec le centre.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac16\times4=0{,}667$ ; $\frac16\times9=1{,}5$ ; $\frac16\times25=4{,}167$.
+2. $\frac23\times4{,}167+\frac23\times1{,}5-\frac13\times0{,}667=3{,}556$.
+3. Centre 1, poids $\frac23$ : $\frac29\times4^2=3{,}556$.
+
+La formule évite de recalculer les centres.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-hauteur5}
+## Se rejoindre
+
+On reprend les cinq points du cours et l'arbre de Ward.
+
+1. Donner $u(a,c)$, $u(a,e)$ et $u(c,e)$.
+2. Vérifier l'inégalité de l'arbre.
+3. Comparer avec les vraies distances 4, 14 et 10.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $4{,}05$ ; $20{,}25$ ; $20{,}25$.
+2. Les deux plus grandes sont égales.
+3. Les vraies distances de $e$ à $a$ et à $c$ sont différentes. L'arbre les confond.
+
+Un arbre simplifie. C'est son intérêt, et son défaut.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-test5}
+## Un test trop facile
+
+Une étude forme trois groupes de clients d'après leur âge et leur dépense. Puis elle teste si l'âge moyen diffère entre les groupes. La probabilité critique est de $10^{-40}$. « Nos groupes sont réels », conclut-elle.
+
+1. Où est l'erreur ?
+2. Que donnerait le même calcul sur des clients tirés au hasard ?
+3. Que faire à la place ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les groupes ont été faits **pour** que l'âge diffère.
+2. La même chose : une probabilité minuscule.
+3. Comparer à un tableau mélangé. Ou tester une variable qui n'a pas servi, comme la fidélité un an après.
+
+On ne peut pas juger des groupes avec ce qui les a fabriqués.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-seul5}
+## Tout seul
+
+Avec quatre groupes, Alger est seule dans le sien.
+
+1. Pourquoi ?
+2. Avec le logarithme de la population, Alger rejoint les grandes villes. Laquelle des deux réponses est la bonne ?
+3. Que dire à un décideur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Sa population est de trois millions. C'est très loin des autres.
+2. Aucune n'est fausse. La première compte les habitants en plus ; la seconde compte en proportion : dix fois plus d'habitants est toujours le même écart.
+3. Donner les deux, et dire ce que chaque mesure suppose.
+
+Le groupe change parce que la question a changé.
+:::
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-cote5}
+## Côte à côte
+
+Sur un arbre imprimé, la Finlande est à côté de la Tchécoslovaquie. Un lecteur en conclut que ces pays mangent de la même façon.
+
+1. Que faut-il regarder ?
+2. Peut-on redessiner l'arbre en les séparant ?
+3. Comment vérifier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. La hauteur où ils se rejoignent.
+2. Oui : on fait tourner une branche. L'arbre reste le même.
+3. Avec leur distance, ou avec leurs neuf nombres.
+
+Un arbre est un mobile, pas une ligne.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-glouton5] | Contre-exemple | Ward ne trouve pas toujours le mieux |
+| [-@exr-saut5] | Graphe | Le lien simple et le plus petit grand saut |
+| [-@exr-egal5] | Cas limite | Quand il y a égalité |
+| [-@exr-centre5] | Géométrie | Un arbre qui descend |
+| [-@exr-poids5] | Poids | Des individus en double |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-glouton5}
+## Un chemin sans retour
+
+Quatre points de même poids : 0, 3, 5, 8. On compte ici les sommes de carrés, sans diviser par 4.
+
+1. Quelle est la première réunion de Ward ?
+2. Quels sont ses deux groupes à la fin ? Calculer la somme des carrés dans les groupes.
+3. Comparer avec $\{0,3\}$ et $\{5,8\}$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 3 et 5 : perte 2. Les autres paires voisines coûtent $4{,}5$.
+2. $\{0,3,5\}$ et $\{8\}$, ou l'inverse, car il y a égalité : $12{,}67$.
+3. $4{,}5+4{,}5=9$ : c'est mieux. Mais 3 et 5 sont déjà ensemble, et Ward ne revient pas en arrière.
+
+Le chapitre 6 corrigera cela : on pourra changer de groupe.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-saut5}
+## Traverser une rivière
+
+On va de $i$ à $j$ en sautant de point en point, comme sur des pierres. Chaque chemin a un plus grand saut.
+
+1. Montrer que deux points sont ensemble à la hauteur $h$ du lien simple si et seulement s'il existe un chemin dont tous les sauts sont au plus $h$.
+2. En déduire $u(i,j)$.
+3. Expliquer pourquoi ce lien fait des chaînes.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. À la hauteur $h$, on a réuni tous les groupes qui ont deux points à distance au plus $h$. Un chemin de petits sauts reste donc dans un seul groupe. Inversement, un groupe est fait de réunions par de tels sauts.
+2. C'est le plus petit, parmi tous les chemins, des plus grands sauts.
+3. Une ligne de points serrés relie ses deux bouts, même très éloignés.
+
+Quelques points entre deux groupes suffisent à les réunir.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-egal5}
+## Égalité
+
+Trois points : 0, 1, 2.
+
+1. Quelles sont les réunions possibles à la première étape ?
+2. Dessiner les deux arbres.
+3. Que fait un logiciel ? Que faut-il vérifier ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. 0 et 1, ou 1 et 2 : même distance.
+2. $\{0,1\}$ puis 2 ; ou $\{1,2\}$ puis 0.
+3. Il prend souvent la première paire du fichier. On mélange les lignes, et l'on regarde si l'arbre change.
+
+L'ordre du fichier ne devrait rien changer. Parfois, il change tout.
+:::
+
+```{=latex}
+\Needspace{36\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-centre5}
+## Un arbre qui descend
+
+Trois points forment un triangle dont les côtés valent 1. On prend comme écart entre groupes la distance des centres, sans les poids.
+
+1. Quelle est la hauteur de la première réunion ?
+2. Et de la seconde ?
+3. Avec Ward et des poids $\frac13$, que se passe-t-il ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elle vaut 1.
+2. La hauteur du triangle : $\frac{\sqrt3}2=0{,}87$. L'arbre descend.
+3. $\frac16\times1=\frac16$, puis $\frac29\times\frac34=\frac16$ : égalité. Les pertes ne descendent pas.
+
+Le théorème garantit que Ward ne fait jamais cela.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids5}
+## En double
+
+Dans un fichier, chaque individu apparaît deux fois.
+
+1. Quelles sont les $n$ premières pertes de Ward ?
+2. Que devient la suite de l'arbre ?
+3. Que faire avec un fichier de 10 000 lignes et seulement 300 lignes différentes ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Elles sont nulles : la distance entre deux copies est 0.
+2. C'est l'arbre des individus sans copies, car les poids sont les mêmes.
+3. Garder les 300 lignes, avec pour poids le nombre de copies. Le résultat est le même, et le calcul mille fois plus léger.
+
+Les poids servent aussi à aller vite.
+:::
+
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Avec $n$ individus, il y a $n-1$ réunions.
+2. Une fois réunis, deux individus peuvent se séparer.
+3. Le lien simple regarde les deux points les plus proches.
+4. Avec Ward, la somme des pertes est l'inertie totale.
+5. Si la méthode donne trois groupes, il y a trois groupes dans la réalité.
+6. Deux feuilles voisines sur le dessin sont forcément semblables.
+7. La part d'inertie gardée augmente avec le nombre de groupes.
+8. Changer l'unité d'une variable peut changer les groupes.
+
+**Corrigé.** 1. Vrai. 2. Faux : les groupes sont emboîtés. 3. Vrai. 4. Vrai : [proposition @prp-pertes]. 5. Faux : elle en donne toujours. 6. Faux : on lit la hauteur. 7. Vrai. 8. Vrai, si l'on ne réduit pas (chapitre 1).
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Quatre points de même poids : 0, 1, 3, 7. Calculer les trois pertes de Ward. Vérifier leur somme. (8 points)
+2. Énoncer et démontrer l'inégalité de l'arbre. (5 points)
+3. Un consultant montre cinq groupes de clients et dit : « les données parlent d'elles-mêmes ». Donner trois questions à lui poser. (7 points)
+
+**Corrigé.** 1. $\frac18\times1=0{,}125$ ; $\{0,1\}$ et 3 : $\frac{0{,}5\times0{,}25}{0{,}75}\times2{,}5^2=1{,}042$ ; $\{0,1,3\}$ et 7 : $0{,}1875\times5{,}667^2=6{,}021$. Somme : $7{,}19$, l'inertie du nuage. 2. [Proposition @prp-ultra]. 3. Quelles variables, et dans quelle unité ? Que donne une autre méthode ? Que donne un tableau mélangé ?
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Démontrer la formule de la perte de Ward. Expliquer pourquoi cette méthode réunit d'abord les petits groupes.
+
+**Exercice 2 (8 points).** Cinq points de même poids : 1, 2, 6, 8, 15.
+
+1. Calculer l'inertie totale. (2 points)
+2. Faire la classification de Ward. Donner les quatre pertes. (4 points)
+3. Quelle part gardent 2 et 3 groupes ? Où couper ? (2 points)
+
+**Exercice 3 (5 points).** Une banque a 200 000 clients. Elle veut des groupes. Expliquer pourquoi on ne peut pas faire l'arbre directement, et proposer une solution.
+
+**Corrigé.**
+
+*Exercice 1.* [Théorème @thm-ward]. À distance égale, $\frac{p_Ap_B}{p_A+p_B}$ est petit dès que l'un des deux poids est petit.
+
+*Exercice 2.* 1. Le centre est $6{,}4$ et l'inertie $25{,}04$. 2. 1 et 2 : $0{,}1$ ; 6 et 8 : $0{,}4$ ; ces deux groupes, de centres $1{,}5$ et 7 : $0{,}2\times5{,}5^2=6{,}05$ ; puis 15, avec le centre $4{,}25$ : $0{,}16\times10{,}75^2=18{,}49$. 3. 74 % et 98 %. On coupe à trois groupes.
+
+*Exercice 3.* Il faudrait vingt milliards de distances. On peut tirer un échantillon, ou former d'abord 500 petits groupes par une méthode rapide (chapitre 6), puis faire l'arbre de ces 500 centres, avec leurs poids.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : la carte dans l'assiette {.unnumbered}
+
+On reprend les 25 pays du début du chapitre [@proteines]. Les neuf variables sont des grammes de protéines par personne et par jour. Le bloc politique, Est ou Ouest, n'a pas servi au calcul.
+
+1. Pourquoi faut-il réduire les variables ?
+2. Quelle part de l'inertie gardent cinq groupes ? Et avec un tableau mélangé ? Conclure.
+3. Où l'arbre peut-il être coupé ?
+4. Décrire chaque groupe avec ses moyennes.
+5. Comparer les groupes avec les deux blocs.
+6. Peut-on dire que la politique décide de ce que l'on mange ?
+7. Avec le lien moyen, les groupes changent. Faut-il s'inquiéter ?
+
+**Corrigé.**
+
+1. Les céréales vont de 19 à 57 grammes, les œufs de 0,5 à 4,7. Sans réduire, les céréales décideraient seules, ou presque.
+2. 67 %, contre 46 % pour le tableau mélangé. L'écart est grand, bien plus que pour les wilayas. Ici, il y a de vrais groupes.
+3. Les pertes baissent doucement : $3{,}12$ ; $1{,}24$ ; $0{,}90$ ; $0{,}74$ ; $0{,}51$. Seul le premier saut est très net : deux groupes. Cinq est un choix, car ces groupes se comprennent bien.
+4. Les Balkans : beaucoup de céréales et de noix, peu du reste. L'Ouest : viande et œufs. Le reste de l'Est : féculents, viande blanche. Le Nord : lait et poisson. Le Sud : fruits, légumes, noix et poisson, peu de lait.
+5. Aucun mélange : les groupes 1 et 3 sont à l'Est, les groupes 2, 4 et 5 à l'Ouest.
+6. Non. Le climat, la mer, le revenu et les habitudes suivent aussi la carte. Le bloc de l'Est se coupe d'ailleurs en deux. On voit un lien, pas une cause.
+7. C'est normal, chaque méthode a ses préférences. Le lien moyen isole des pays particuliers. On garde surtout les réunions que les deux méthodes font ensemble.
+
+```{=latex}
+\Needspace{50\baselineskip}
+```
+
+```r
+source("nuage.R"); source("cah.R"); d <- read.csv("donnees/proteines.csv")
+X <- d[3:11]; rownames(X) <- d$pays; n <- nuage(X); Y <- sweep(n$Y, 2, n$s, "/")
+a <- cah(distances2(Y, diag(9))); k <- setNames(2:7, 2:7); set.seed(5)
+print(round(rbind(perte = rev(a$height)[k - 1], gardee = gardee(a, k),
+                  hasard = hasard(Y, k)), 2))
+g <- cutree(a, 5); for (i in 1:5) cat(i, ":", toString(d$pays[g == i]), "\n")
+m <- t(rowsum(Y, g) / c(table(g))); cat("\nmoyennes, en ecarts types\n")
+print(round(m, 1)); cat("\n"); print(table(bloc = d$bloc, groupe = g))
+h <- hclust(dist(Y), "average"); cat("\nlien moyen, 5 groupes : tailles",
+    table(cutree(h, 5)), "\n")
+#>           2    3    4    5    6    7
+#> perte  3.12 1.24 0.90 0.74 0.51 0.33
+#> gardee 0.35 0.49 0.58 0.67 0.72 0.76
+#> hasard 0.16 0.28 0.38 0.46 0.53 0.58
+#> 1 : Albanie, Bulgarie, Roumanie, Yougoslavie
+#> 2 : Autriche, Belgique, France, Irlande, Pays-Bas, Suisse, Royaume-Uni, RFA
+#> 3 : Tchecoslovaquie, RDA, Hongrie, Pologne, URSS
+#> 4 : Danemark, Finlande, Norvege, Suede
+#> 5 : Grece, Italie, Portugal, Espagne
+#>
+#> moyennes, en ecarts types
+#>                   1    2    3    4    5
+#> viande_rouge   -0.8  1.0 -0.6  0.0 -0.5
+#> viande_blanche -0.9  0.8  0.6 -0.2 -1.1
+#> oeufs          -1.6  1.0 -0.1  0.2 -0.4
+#> lait           -1.1  0.6 -0.5  1.4 -0.8
+#> poisson        -1.1 -0.3 -0.5  1.2  1.0
+#> cereales        1.8 -0.7  0.3 -0.9  0.1
+#> feculents      -1.5  0.2  0.8  0.2 -0.2
+#> noix            1.0 -0.5 -0.3 -1.0  1.3
+#> fruits_legumes -0.7  0.0  0.1 -1.1  1.7
+#>
+#>        groupe
+#> bloc    1 2 3 4 5
+#>   Est   4 0 5 0 0
+#>   Ouest 0 8 0 4 4
+#>
+#> lien moyen, 5 groupes : tailles 5 15 2 2 1
+```
