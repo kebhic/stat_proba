@@ -1,0 +1,956 @@
+# Redressement et calage {#sec-redressement}
+
+Novembre 2016, New Hampshire, États-Unis. Une université interroge 707 électeurs. Son sondage est sérieux. Il corrige déjà l'âge, le sexe et la région. Il donne 11 points d'avance à Hillary Clinton. Le jour du vote, elle gagne de $0{,}4$ point.
+
+Après l'élection, des statisticiens reprennent les mêmes 707 réponses. Ils n'ajoutent personne. Ils changent seulement les **poids**, pour que la part des diplômés soit la bonne. L'avance tombe à zéro [@aapor2017].
+
+::: {#fig-sondage}
+```{=latex}
+\begin{tikzpicture}[x=9mm,y=1cm,font=\sffamily\small]
+\draw[encre,line width=.7pt](0,-.5)--(0,2.5);
+\fill[orange2](0,1.7)rectangle(11,2.2);\node[right]at(11.05,1.95){11};
+\fill[bleu](0,.8)rectangle(.05,1.3);\node[right]at(.15,1.05){0};
+\fill[encre](0,-.1)rectangle(.4,.4);\node[right]at(.5,.15){0,4};
+\node[left]at(-.1,1.95){sondage publié};
+\node[left]at(-.1,1.05){avec le diplôme};
+\node[left]at(-.1,.15){le vote};
+\end{tikzpicture}
+```
+
+L'avance, en points. Les mêmes réponses, avec d'autres poids.
+:::
+
+Les diplômés répondent plus souvent aux sondages. Cette année-là, ils votaient aussi autrement. Il y en avait trop dans l'échantillon, et personne ne l'a corrigé.
+
+Dans ce chapitre, l'enquête est terminée. Nous savons quelque chose d'autre, par un recensement ou un registre. Comment s'en servir ?
+
+::: {#fig-carte6}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Des groupes}\\corriger chaque part};
+\node[b](s) at (0,0){\textbf{Deux marges}\\l'une après l'autre};
+\node[b](r) at (5,0){\textbf{Un total connu}\\le quotient};
+\node[b](m) at (5,-2.2){\textbf{Une droite}\\la régression};
+\node[b](p) at (0,-2.2){\textbf{Le calage}\\une seule méthode};
+\node[b](t) at (-5,-2.2){\textbf{Les dangers}\\trop corriger};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Quatre corrections, puis une seule.
+:::
+
+```{=latex}
+\Needspace{32\baselineskip}
+```
+
+::: {.reperes titre="corriger après coup"}
+**1802.** Laplace estime la population de la France à partir des naissances : c'est l'estimateur par quotient [@cochran1978].
+
+**1940.** Deming et Stephan ajustent le premier échantillon du recensement américain à des marges connues [@deming1940].
+
+**1942.** Stephan précise ce que leur méthode fait, et ce qu'elle ne fait pas [@stephan1942].
+
+**1990.** L'INSEE, en France, cale ses enquêtes avec un programme, CALMAR [@sautory].
+
+**1992.** Deville et Särndal réunissent toutes ces corrections en une seule théorie [@deville1992].
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{le physicien du recensement}{WD}{\textbf{W. Edwards Deming}\\1900--1993\\[3pt]Powell, Washington,\\Tokyo}\tcblower
+```
+
+Il grandit dans une ferme de l'Iowa, puis à Powell, un village tout neuf du Wyoming. Il devient physicien, et travaille au ministère de l'Agriculture. Les statistiques l'attirent. En 1936, il va les apprendre à Londres, auprès de Fisher. Il y découvre aussi Neyman. L'année suivante, Neyman vient parler à Washington, et Deming fait un livre de ses leçons.
+
+En 1939, le bureau du recensement l'appelle. Certains anciens y détestent l'idée d'un échantillon. Avec Frederick Stephan, il trouve comment accorder l'échantillon et le comptage complet.
+
+Après la guerre, il enseigne la qualité aux ingénieurs japonais. Un prix y porte son nom dès 1950. Son propre pays le découvre vraiment trente ans plus tard, par un film de télévision [@mann2016; @demingnwe].
+
+**Dans ce chapitre.** Sa méthode de 1940. Elle sert encore chaque jour.
+
+```{=latex}
+\end{portrait}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Corriger des groupes {#sec-groupes6}
+
+On a tiré un échantillon simple. On connaît, pour toute la population, l'effectif $N_h$ de chaque groupe : diplômés et non-diplômés, par exemple. On n'a pas pu s'en servir **avant** le tirage. On s'en sert **après**.
+
+::: {#def-post}
+## Post-stratification
+
+L'échantillon contient $n_h$ personnes du groupe $h$, de moyenne $\hat y_h$. On estime le total par
+$$\hat T_{post}=\sum_hN_h\,\hat y_h.$$
+Chaque personne du groupe $h$ reçoit le poids $\frac{N_h}{n_h}$.
+:::
+
+*À la main.* On interroge 100 personnes : 70 diplômés et 30 non-diplômés. Chez les diplômés, 50 % sont favorables à un projet. Chez les autres, 30 %. Le résultat brut est $0{,}7\times50+0{,}3\times30=44$ %. Mais la population a 40 % de diplômés. Le résultat corrigé est $0{,}4\times50+0{,}6\times30=38$ %. Un diplômé compte maintenant pour $\frac{40}{70}=0{,}57$, et un non-diplômé pour $\frac{60}{30}=2$.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-post}
+## Une stratification après coup
+
+On suppose que tout le monde répond, et que chaque $n_h$ est au moins 1. Pour des $n_h$ donnés, $\hat T_{post}$ est sans biais, et
+$$V(\hat T_{post})=\sum_hN_h^2\Big(1-\frac{n_h}{N_h}\Big)\frac{S_h^2}{n_h}.$$
+:::
+
+::: {.proof}
+Une fois $n_h$ connu, tous les échantillons de $n_h$ personnes du groupe $h$ ont la même chance. C'est un sondage simple dans chaque groupe. On applique le [théorème @thm-strates] du chapitre 3.
+:::
+
+Comme $n_h$ est proche de $n\frac{N_h}N$, on obtient presque la précision d'une stratification proportionnelle. Le gain vient de la même source : il est grand si les groupes sont **différents** entre eux. Sinon, il est nul.
+
+## Deux marges à la fois {#sec-marges6}
+
+On connaît souvent la répartition par âge, et la répartition par diplôme. Mais on ne connaît pas le **tableau croisé**. Alors on corrige une marge, puis l'autre, et l'on recommence. C'est la méthode de Deming et Stephan. En anglais, on l'appelle *raking*, « passer le râteau ».
+
+*À la main.* Un questionnaire en ligne a reçu 100 réponses. Il y a 60 jeunes et 60 diplômés. Dans la population, il y a 40 % de jeunes et 40 % de diplômés.
+
+| | diplômé | non-diplômé | total | voulu |
+|:--|--:|--:|--:|--:|
+| jeune | 40 | 20 | 60 | **40** |
+| âgé | 20 | 20 | 40 | **60** |
+| total | 60 | 40 | 100 | |
+| voulu | **40** | **60** | | |
+
+: {tbl-colwidths="[24,20,24,16,16]"}
+
+On corrige les lignes. Les jeunes sont multipliés par $\frac{40}{60}$ : $26{,}7$ et $13{,}3$. Les âgés par $\frac{60}{40}$ : 30 et 30. Les colonnes valent maintenant $56{,}7$ et $43{,}3$. On les corrige : $18{,}8$ ; $21{,}2$ ; $18{,}5$ ; $41{,}5$. Les lignes ne sont plus tout à fait justes. On recommence. Après trois tours, rien ne bouge plus : **20, 20, 20, 40**. Un jeune diplômé pèse $0{,}5$. Un âgé sans diplôme pèse 2.
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+::: {#thm-ratissage}
+## Ce que fait le râteau
+
+On suppose que la méthode s'arrête, et que tous les poids sont positifs. Alors :
+
+1. le poids final est $w_k=d_k\,a_i\,b_j$, où $i$ est la ligne de $k$ et $j$ sa colonne ;
+2. les rapports croisés $\frac{n_{11}n_{22}}{n_{12}n_{21}}$ ne changent pas ;
+3. parmi tous les poids qui respectent les marges, ce sont les plus proches des $d_k$, pour la distance $K(w,d)=\sum_k\big(w_k\log\frac{w_k}{d_k}-w_k+d_k\big)$.
+:::
+
+::: {.proof}
+1. Chaque étape multiplie une ligne ou une colonne entière.
+2. Les facteurs $a_i$ et $b_j$ apparaissent en haut et en bas : ils s'en vont.
+3. Soit $v$ d'autres poids, avec les mêmes marges. Alors $\sum_k(v_k-w_k)\log\frac{w_k}{d_k}=\sum_k(v_k-w_k)(\log a_i+\log b_j)=0$. On en déduit $K(v,d)=K(w,d)+K(v,w)$. Et $K(v,w)\ge0$, car $t\log t-t+1\ge0$.
+:::
+
+Le point 2 est important. Dans notre exemple, le rapport croisé est $\frac{40\times20}{20\times20}=2$, avant et après : $\frac{20\times40}{20\times20}=2$. Le **lien** entre l'âge et le diplôme vient de l'échantillon. Les **marges** viennent de la population.
+
+Deming et Stephan croyaient faire des moindres carrés. Ils faisaient autre chose, et c'était très bien. Stephan l'a vu deux ans plus tard [@demingvie].
+
+## Un total connu : le quotient {#sec-quotient6}
+
+Laplace veut la population de la France. Aucun comptage récent. Mais chaque commune note ses naissances. On choisit des communes dans 30 départements. On y compte les habitants, et les naissances de trois années.
+
+*À la main.* Ces communes ont $2\,037\,615$ habitants, et $215\,599$ naissances en trois ans, soit $71\,866$ par an. Il y a donc $\frac{2\,037\,615}{71\,866}=28{,}35$ habitants pour une naissance. La France a environ un million de naissances par an. Elle a donc environ **28,35 millions** d'habitants.
+
+::: {#def-quotient}
+## Estimateur par quotient
+
+On connaît le total $X$ d'une variable $x$ positive. On estime le total de $y$ par
+$$\hat T_Q=X\,\frac{\hat T_y}{\hat T_x}=X\hat R,\qquad \hat R=\frac{\sum_{k\in s}d_ky_k}{\sum_{k\in s}d_kx_k}.$$
+:::
+
+Le poids de chacun est multiplié par $\frac X{\hat T_x}$. Si l'échantillon contient trop de grandes communes, $\hat T_x$ est trop grand, et le facteur est plus petit que 1.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-quotient}
+## La variance passe aux résidus
+
+Sondage simple, $n$ grand. Soit $R=\frac{\sum y_k}{\sum x_k}$ et $e_k=y_k-Rx_k$. Alors
+$$V(\hat T_Q)\approx N^2\Big(1-\frac nN\Big)\frac{S_e^2}n.$$
+:::
+
+::: {.proof}
+$\hat T_Q-RX=\frac X{\hat T_x}(\hat T_y-R\hat T_x)=\frac X{\hat T_x}\,\hat T_e$. Quand $n$ est grand, $\frac X{\hat T_x}$ est proche de 1. Et $\hat T_e$ est l'estimateur ordinaire du total des $e_k$, qui est nul. On applique le chapitre 2 à $e$.
+:::
+
+On ne paie plus pour la dispersion de $y$. On paie pour ce que $x$ n'explique pas. Il y a un petit biais, comme pour Hájek au chapitre 5. D'ailleurs, Hájek est un quotient : on prend $x_k=1$.
+
+## Une droite : la régression {#sec-droite6}
+
+Le quotient suppose que $y$ est proportionnel à $x$. Parfois, la droite ne passe pas par zéro. On connaît la moyenne $\bar x$ de la population. L'échantillon donne $\hat x$, $\hat y$, et une pente $\hat B$.
+
+::: {#def-droite}
+## Estimateur par la régression
+
+On estime la moyenne par $\hat y_D=\hat y+\hat B\,(\bar x-\hat x)$.
+:::
+
+*À la main.* Des écoles ont en moyenne $\hat y=650$ cette année, et $\hat x=620$ l'an dernier. On sait que la vraie moyenne de l'an dernier était 632. L'échantillon a donc pris des écoles un peu faibles, de 12 points. La pente est $0{,}9$. On corrige : $650+0{,}9\times12=660{,}8$.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-droite}
+## Le gain est la corrélation
+
+Sondage simple, $n$ grand. Soit $\rho$ la corrélation entre $x$ et $y$. Alors
+$$V(\hat y_D)\approx\Big(1-\frac nN\Big)\frac{S_y^2}n\,(1-\rho^2).$$
+:::
+
+::: {.proof}
+La pente $\hat B$ est proche de la vraie pente $B=\rho\frac{S_y}{S_x}$. Alors $\hat y_D$ est, à une constante près, la moyenne de $y_k-Bx_k$ dans l'échantillon. La variance de cette variable est $S_y^2-2BS_{xy}+B^2S_x^2=S_y^2(1-\rho^2)$.
+:::
+
+Avec $\rho=0{,}5$, on gagne un quart de la variance : peu. Avec $\rho=0{,}975$, on divise l'erreur par $4{,}5$. Une vieille information, très liée à la question, vaut mieux que des milliers de visites.
+
+## Le calage : une seule méthode {#sec-calage}
+
+Quatre corrections, quatre formules. En 1992, Deville et Särndal posent une seule question. On part des poids $d_k=\frac1{\pi_k}$. On cherche de nouveaux poids $w_k$.
+
+- Ils doivent **retrouver** les totaux connus : $\sum_{k\in s}w_kx_k=X$.
+- Ils doivent rester **proches** des anciens, car les anciens sont sans biais.
+
+Ici, $x_k$ peut être une liste de plusieurs variables : une colonne.
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {#thm-calage}
+## Calage
+
+Soit $q_k>0$. Parmi les poids qui vérifient $\sum_{k\in s}w_kx_k=X$, ceux qui rendent $\sum_{k\in s}\frac{(w_k-d_k)^2}{d_kq_k}$ le plus petit sont
+$$w_k=d_k\big(1+q_k\,x_k^\top\lambda\big),\qquad\lambda=\Big(\sum_{k\in s}d_kq_kx_kx_k^\top\Big)^{-1}(X-\hat T_x),$$
+si cette matrice est inversible. L'estimateur est alors $\sum_{k\in s}w_ky_k=\hat T_y+(X-\hat T_x)^\top\hat B$, où $\hat B$ est la pente des moindres carrés pesés par $d_kq_k$.
+:::
+
+::: {.proof}
+On dérive $\frac12\sum\frac{(w_k-d_k)^2}{d_kq_k}-\lambda^\top(\sum w_kx_k-X)$ par rapport à $w_k$ : $\frac{w_k-d_k}{d_kq_k}=x_k^\top\lambda$. On met ce $w_k$ dans la contrainte : $\hat T_x+\sum d_kq_kx_kx_k^\top\lambda=X$. C'est un minimum, car la fonction est convexe et la contrainte est linéaire. Enfin, $\sum w_ky_k=\hat T_y+\lambda^\top\sum d_kq_kx_ky_k$, et $\hat B=\big(\sum d_kq_kx_kx_k^\top\big)^{-1}\sum d_kq_kx_ky_k$.
+:::
+
+*À la main.* Trois ménages ont chacun le poids 10. Ils ont 1, 2 et 3 personnes. On croit donc voir 30 ménages et $10+20+30=60$ personnes. Le registre dit : 30 ménages, mais **66** personnes. On cale sur les deux. Les poids sont $10(1+a+bx)$. La première condition donne $3a+6b=0$. La seconde donne $10(6a+14b)=6$. Donc $b=0{,}3$ et $a=-0{,}6$. Les poids deviennent **7, 10 et 13**. Vérifions : $7+10+13=30$, et $7+20+39=66$.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-cas}
+## Tout est calage
+
+| On cale sur | On retrouve |
+|:--|:--|
+| le nombre $N$ seul | Hájek (chapitre 5) |
+| l'effectif de chaque groupe | la post-stratification |
+| le total de $x$, avec $q_k=\frac1{x_k}$ | le quotient |
+| $N$ et le total de $x$ | la régression |
+| deux marges, avec la distance $K$ | le râteau |
+
+: {tbl-colwidths="[52,48]"}
+:::
+
+::: {.proof}
+Pour les groupes, $x_k$ est une liste de 0 avec un seul 1 : $w_k=d_k(1+\lambda_h)$, le même facteur dans tout le groupe, et la contrainte fixe ce facteur. Pour le quotient, $w_k=d_k(1+\lambda)$ : un seul facteur, donc $\frac X{\hat T_x}$. Le premier cas est celui d'un seul groupe. Pour la régression, c'est la formule de $\hat B$, avec une constante. Le dernier cas est le [théorème @thm-ratissage].
+:::
+
+La distance $K$ donne des poids toujours positifs : $w_k=d_k\exp(x_k^\top\lambda)$. La distance au carré peut donner des poids **négatifs**. Reprenons nos trois ménages. Si le registre dit 82 personnes, on trouve $b=1{,}1$, et les poids sont $-1$, 10 et 21. Un ménage qui compte pour moins un ! Avec la distance $K$, on trouve $1{,}28$ ; $5{,}45$ ; $23{,}28$. Mais le vrai message est ailleurs : notre échantillon ressemble trop peu à la population.
+
+## Quand la correction devient dangereuse {#sec-dangers6}
+
+**Corriger n'est pas guérir.** Dans le groupe des non-diplômés, avons-nous les bons non-diplômés ?
+
+::: {#prp-reste}
+## Ce que la correction ne voit pas
+
+Dans le groupe $h$, de part $W_h$, les personnes qui participent ont la moyenne $m_h$, et le groupe entier a la moyenne $\bar y_h$. La post-stratification estime $\sum_hW_hm_h$. Son biais est $\sum_hW_h(m_h-\bar y_h)$.
+:::
+
+::: {.proof}
+$\hat y_h$ estime $m_h$, et non $\bar y_h$. On fait la différence.
+:::
+
+La correction enlève l'erreur **entre** les groupes. Elle ne touche pas l'erreur **dans** les groupes. En 2016, un autre sondage, dans le Michigan, donnait 17 points d'avance à Clinton. Avec le diplôme, on passe à 10. Elle y a perdu de $0{,}2$ point [@aapor2017].
+
+**Trop de variables.** Chaque variable de calage apporte une information, et un peu de bruit. Si elle est inutile, il ne reste que le bruit.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {#thm-trop}
+## Le prix des variables inutiles
+
+Sondage simple dans une grande population. On cale sur $N$ et sur $p$ variables gaussiennes, sans aucun lien avec $y$, et $p<n-2$. La variance de la moyenne est multipliée par $\frac{n-2}{n-p-2}$.
+:::
+
+::: {.proof}
+Les $x$ étant fixés, la variance de $\hat y+\hat B^\top(\bar x-\hat x)$ est $S_y^2\big(\frac1n+\delta^\top M^{-1}\delta\big)$, où $\delta=\bar x-\hat x$ et $M=\sum(x_k-\hat x)(x_k-\hat x)^\top$. Or $\delta$ et $M$ sont indépendants, la variance de $\delta$ est $\frac1n\Sigma$, et $E[M^{-1}]=\frac1{n-p-2}\Sigma^{-1}$ *(admis)*. La moyenne de $\delta^\top M^{-1}\delta$ est donc $\frac1n\,\frac p{n-p-2}$.
+:::
+
+*À la main.* Avec $n=200$ et $p=20$ : $\frac{198}{178}=1{,}11$. L'erreur augmente de 5 %. Avec $p=100$ : $\frac{198}{98}=2{,}02$. L'erreur augmente de 42 %.
+
+::: {#fig-trop}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.86\linewidth,height=52mm,xmin=-3,xmax=160,ymin=0,ymax=21,xlabel={variables inutiles ajoutées},ylabel={écart type (points)},ytick={0,5,10,15,20}]
+\addplot[bleu,line width=1.2pt,domain=0:155,samples=100]{8.93*sqrt(198/(198-x))};
+\addplot[only marks,mark=*,mark size=2.6pt,encre]coordinates{(0,8.93)(20,9.45)(50,10.45)(100,12.87)(150,18.25)};
+\addplot[orange2,dashed,line width=1pt]coordinates{(-3,1.97)(160,1.97)};
+\node[anchor=south east,font=\sffamily\small,text=orange2]at(axis cs:158,2.1){une seule variable utile : 1,97};
+\node[anchor=south east,font=\sffamily\small,text=bleu]at(axis cs:118,13.6){le théorème};
+\end{axis}\end{tikzpicture}
+```
+
+200 écoles tirées parmi 6 157. Points : 4 000 tirages. Courbe : la formule. Une bonne variable vaut mieux que cent mauvaises.
+:::
+
+**De mauvaises marges.** Si le total connu est faux, ou ancien, le calage recopie l'erreur avec soin. **Des poids très dispersés.** Le chapitre 3 donne le prix : $1+\operatorname{cv}^2(w)$.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+Les outils sont dans `calage.R`.
+
+```r
+# Corriger les poids avec ce que l'on sait (volume Theorie des sondages)
+# d : poids de depart ; X : ce que l'on connait de chacun ; tx : les vrais totaux
+caler <- function(d, X, tx, loi = "droite") {
+  X <- as.matrix(X)
+  if (loi == "droite")                       # une etape ; poids negatifs possibles
+  return(d * drop(1 + X %*% solve(crossprod(X, d * X), tx - colSums(d * X))))
+  l <- rep(0, ncol(X))                       # loi exponentielle : Newton
+  for (i in 1:100) { w <- d * exp(drop(X %*% l)); ecart <- tx - colSums(w * X)
+    if (max(abs(ecart)) < 1e-9 * max(abs(tx))) return(w)
+    l <- l + solve(crossprod(X, w * X), ecart) }
+  stop("pas de solution : marges impossibles ?") }
+# une marge apres l'autre, sur un tableau
+ratisser <- function(t, lignes, colonnes, tours = 50) {
+  stopifnot(abs(sum(lignes) - sum(colonnes)) < 1e-9)
+  for (i in 1:tours) { t <- t * (lignes / rowSums(t))
+    t <- sweep(t, 2, colonnes / colSums(t), "*") }; t }
+quotient <- function(y, x, X) X * sum(y) / sum(x)
+# erreur type d'un total, sondage simple : on remplace y par son residu e
+erreur_residu <- function(e, N, p = 1) { n <- length(e)
+  N * sqrt((1 - n / N) * sum(e^2) / (n - p) / n) }
+effet_poids <- function(w) length(w) * sum(w^2) / sum(w)^2      # Kish, chapitre 3
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+```r
+source("calage.R")
+cat("brut", .7 * 50 + .3 * 30, " corrige", .4 * 50 + .6 * 30, "\n")
+t <- matrix(c(40, 20, 20, 20), 2, byrow = TRUE)
+for (k in c(1, 3, 20))
+  cat("tour", k, ":", round(t(ratisser(t, c(40, 60), c(40, 60), k)), 2), "\n")
+cat("Laplace", 2037615 / (215599 / 3), "\n"); x <- cbind(1, 1:3); d <- rep(10, 3)
+cat("calage :", caler(d, x, c(30, 66)), " puis", caler(d, x, c(30, 82)), "\n")
+cat("exponentielle :", round(caler(d, x, c(30, 82), "exp"), 2), "\n")
+#> brut 44  corrige 38
+#> tour 1 : 18.82 18.46 21.18 41.54
+#> tour 3 : 20 20 20 40
+#> tour 20 : 20 20 20 40
+#> Laplace 28.35284
+#> calage : 7 10 13  puis -1 10 21
+#> exponentielle : 1.28 5.45 23.28
+```
+
+Tous les calculs à la main sont retrouvés.
+
+```{=latex}
+\Needspace{46\baselineskip}
+```
+
+**Que faut-il savoir des écoles ?** On tire 200 écoles de Californie parmi 6 157 [@lumley2004]. On veut la note moyenne de 2000. On connaît, pour toutes, le type, le nombre d'élèves et la note de 1999. On cale de plusieurs façons, 4 000 fois.
+
+```python
+import csv, numpy as np
+rng = np.random.default_rng(1940); n, tours = 200, 4000
+L = list(csv.DictReader(open("donnees/ecoles.csv"))); N = len(L)
+lire = lambda k: np.array([float(l[k]) for l in L])
+y, x, e = lire("note00"), lire("note99"), lire("eleves")
+t = np.array([[l["type"] == c for c in "EHM"] for l in L], float)
+def moyenne_calee(s, X):                     # poids lineaires, puis moyenne
+    A = X[s]; w = 1 + A @ np.linalg.solve(A.T @ A, X.sum(0) * n / N - A.sum(0))
+    return w @ y[s] / n, w.min()
+un = np.ones((N, 1)); bruit = rng.normal(size=(N, 150))
+plans = {"rien": un, "type": t, "note de 1999": np.c_[un, x], "les deux": np.c_[t, x],
+         "type, note, eleves": np.c_[t, x, e]}
+for p in (20, 50, 100, 150): plans[f"{p} inutiles"] = np.c_[un, bruit[:, :p]]
+S = [rng.choice(N, n, replace=False) for _ in range(tours)]
+print(f"vraie moyenne {y.mean():.1f}")
+for nom, X in plans.items():
+    r = np.array([moyenne_calee(s, X) for s in S])
+    print(f"{nom:20s} centre {r[:,0].mean():6.1f}  ecart type {r[:,0].std():5.2f}"
+          f"  poids negatif {100 * (r[:,1] < 0).mean():4.0f} %")
+#> vraie moyenne 664.8
+#> rien                 centre  664.8  ecart type  8.93  poids negatif    0 %
+#> type                 centre  664.8  ecart type  8.93  poids negatif    0 %
+#> note de 1999         centre  664.8  ecart type  1.97  poids negatif    0 %
+#> les deux             centre  664.8  ecart type  1.84  poids negatif    0 %
+#> type, note, eleves   centre  664.8  ecart type  1.83  poids negatif    1 %
+#> 20 inutiles          centre  664.7  ecart type  9.45  poids negatif   28 %
+#> 50 inutiles          centre  664.6  ecart type 10.45  poids negatif   99 %
+#> 100 inutiles         centre  664.6  ecart type 12.87  poids negatif  100 %
+#> 150 inutiles         centre  664.9  ecart type 18.25  poids negatif  100 %
+```
+
+**Le type ne sert à rien.** Les écoles primaires ont de meilleures notes que les lycées, mais dans chaque type, les notes sont très dispersées. Les groupes se ressemblent trop. L'erreur reste $8{,}93$.
+
+**La note de 1999 change tout.** L'erreur passe à $1{,}97$. C'est comme si l'on avait visité 2 500 écoles au lieu de 200. La formule l'annonçait : $\rho=0{,}975$.
+
+**Le reste ajoute peu.** Avec la note de 1999, le type aide un tout petit peu. Et cent variables inutiles font perdre autant que si l'on avait jeté la moitié de l'échantillon. Elles donnent aussi, chaque fois, des poids négatifs.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+::: {.attention titre="avant de caler"}
+**1.** La variable doit être liée à la réponse **et** à la participation. **2.** La marge doit être vraie, récente, et avoir la même définition que dans l'enquête. **3.** Un groupe sans personne ne se corrige pas : on le réunit à un voisin. **4.** Peu de variables, bien choisies. **5.** Regardez les poids : le plus petit, le plus grand, et $1+\operatorname{cv}^2$. **6.** Annoncez toujours la correction, et le résultat brut. **7.** Un gros échantillon mal choisi, même bien calé, reste mal choisi.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {.application titre="savoir déjà quelque chose"}
+**En intelligence artificielle.** Un modèle prédit une réponse pour un million de textes. Un humain en vérifie 500. On fait la moyenne des prédictions, puis on ajoute l'erreur moyenne vue sur les 500. Le modèle peut être mauvais : le résultat reste juste, il est seulement moins précis. C'est l'estimateur par la différence, un cousin de la régression. Il est revenu en 2023 sous le nom d'inférence aidée par la prédiction [@angelopoulos2023].
+
+**En économétrie.** On veut comparer des chômeurs formés à d'autres chômeurs. On cale les seconds sur l'âge moyen, le diplôme moyen et le salaire moyen des premiers, avec la distance $K$. C'est l'« équilibrage par l'entropie » [@hainmueller2012]. La théorie est celle du râteau. L'hypothèse est celle de la [proposition @prp-reste] : à l'intérieur des groupes, plus de différence cachée.
+
+**En Algérie.** Une enquête par téléphone touche trop de jeunes des grandes villes. On peut la caler sur les effectifs du recensement, par âge, sexe et wilaya. Trois questions d'abord : de quelle année sont ces effectifs ? Chaque case a-t-elle assez de réponses ? Un jeune qui répond pense-t-il comme un jeune qui ne répond pas ?
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes6}
+
+| On connaît | Méthode | Formule ou idée |
+|:--|:--|:--|
+| l'effectif des groupes | post-stratification | $\sum_hN_h\hat y_h$ |
+| deux marges, sans le croisement | râteau | une marge après l'autre |
+| un total $X$, $y$ proportionnel à $x$ | quotient | $X\,\hat T_y/\hat T_x$ |
+| une moyenne $\bar x$ | régression | $\hat y+\hat B(\bar x-\hat x)$ |
+| plusieurs totaux | calage | $w_k=d_k(1+q_kx_k^\top\lambda)$ |
+| on veut des poids positifs | distance $K$ | $w_k=d_k\exp(x_k^\top\lambda)$ |
+| la marge d'erreur | résidus | dispersion de $e_k$, et non de $y_k$ |
+
+: {tbl-colwidths="[36,26,38]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="l'échantillon doit retrouver ce que l'on sait"}
+**1.** On change les poids, jamais les réponses. **2.** Les nouveaux poids retrouvent les totaux connus, et restent proches des anciens. **3.** Groupes, râteau, quotient, droite : ce sont des cas particuliers du calage. **4.** La variance ne dépend plus que des résidus. **5.** Une variable très liée à la question vaut des milliers de visites. **6.** Des variables inutiles ajoutent du bruit. **7.** La correction ne voit pas les différences à l'intérieur des groupes.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices6}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pharmacies6}
+## Grandes et petites
+
+Une ville a 200 grandes pharmacies et 800 petites. On en tire 50 au hasard : 20 grandes, qui vendent 30 en moyenne, et 30 petites, qui vendent 10.
+
+1. Calculer la moyenne brute.
+2. Calculer la moyenne corrigée et le total.
+3. Donner les poids, avant et après.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{20\times30+30\times10}{50}=18$.
+2. $0{,}2\times30+0{,}8\times10=14$. Le total est $14\,000$.
+3. Avant : 20 pour toutes. Après : 10 pour une grande, $26{,}7$ pour une petite.
+
+Le hasard avait donné deux fois trop de grandes pharmacies.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-bles6}
+## Le blé
+
+Une région a 1 000 fermes et 10 000 hectares. Quatre fermes tirées au hasard ont ensemble 50 hectares, et récoltent 120 tonnes.
+
+1. Estimer la récolte sans utiliser la surface.
+2. L'estimer par le quotient.
+3. Expliquer la différence.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1\,000\times\frac{120}4=30\,000$ tonnes.
+2. $10\,000\times\frac{120}{50}=24\,000$ tonnes.
+3. Les fermes tirées ont $12{,}5$ hectares en moyenne, et la région 10. On a tiré des fermes trop grandes.
+
+Ici, on divise par l'hectare, et non par la ferme.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-rateau6}
+## Un tour de râteau
+
+Un tableau d'enquête a les lignes $(10;\,30)$ et $(30;\,30)$. Les quatre marges voulues valent 50.
+
+1. Corriger les lignes, puis les colonnes.
+2. Calculer le rapport croisé, avant et après.
+3. Trouver la limite sans faire d'autres tours.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Lignes : $12{,}5$ et $37{,}5$ ; 25 et 25. Colonnes : $16{,}7$ et 30 ; $33{,}3$ et 20.
+2. $\frac{10\times30}{30\times30}=\frac13$. Après : $\frac{16{,}7\times20}{30\times33{,}3}=\frac13$.
+3. La limite est $x$, $50-x$, $50-x$, $x$, avec $\frac{x^2}{(50-x)^2}=\frac13$. Donc $x=\frac{50}{1+\sqrt3}=18{,}3$.
+
+Les marges et le rapport croisé suffisent à fixer un tableau deux sur deux.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-enfants6}
+## Caler quatre ménages
+
+Quatre ménages de poids 25 ont 0, 1, 1 et 2 enfants. On sait qu'il y a 100 ménages et 110 enfants.
+
+1. Combien d'enfants l'échantillon annonce-t-il ?
+2. Calculer les poids calés, de la forme $25\,(1+b(x-1))$.
+3. À partir de quel total d'enfants le premier poids devient-il négatif ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $25\times4=100$.
+2. La somme est toujours 100. Les enfants : $100+50b=110$, donc $b=0{,}2$. Les poids sont 20, 25, 25 et 30.
+3. Quand $b>1$, c'est-à-dire au-delà de 150 enfants.
+
+Un petit écart change peu les poids. Un grand écart les casse.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-correlation6}
+## Ce que vaut une corrélation
+
+Une enquête simple de 100 personnes, dans une très grande population, a $S_y=10$. On connaît la moyenne d'une variable $x$, avec $\rho=0{,}9$.
+
+1. Calculer l'erreur type, sans puis avec la régression.
+2. Quelle taille d'échantillon donnerait la même précision sans $x$ ?
+3. Refaire la question 2 avec $\rho=0{,}3$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1$, puis $\sqrt{1-0{,}81}=0{,}44$.
+2. $\frac{100}{0{,}19}=526$.
+3. $\frac{100}{0{,}91}=110$.
+
+Une corrélation faible ne sert presque à rien.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-michigan6}
+## Le Michigan
+
+Un sondage donne 17 points d'avance à une candidate. Avec le diplôme, 10 points. Elle perd de $0{,}2$ point. Les réponses ont été recueillies du 1^er^ septembre au 30 octobre, pour un vote en novembre.
+
+1. Quelle part de l'erreur la correction a-t-elle enlevée ?
+2. Citer deux raisons possibles pour le reste.
+3. Peut-on conclure que la correction est inutile ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. L'erreur était $17{,}2$. Elle a baissé de 7 : environ 40 %.
+2. Dans chaque groupe, ceux qui répondent peuvent différer des autres. Et des électeurs ont pu changer d'avis après l'entretien. Il y a aussi le hasard du tirage.
+3. Non. Elle a réduit l'erreur. Mais elle ne promet pas de l'annuler.
+
+C'est la [proposition @prp-reste], dans la vraie vie.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-ancien6}
+## Un vieux recensement
+
+Un institut cale son enquête sur un recensement vieux de quinze ans. La population a grandi de 25 % depuis, et elle a vieilli.
+
+1. Que deviennent les **totaux** estimés ?
+2. Que deviennent les **moyennes** ?
+3. Que proposez-vous ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Ils sont trop petits : on retrouve l'ancienne population, soit $\frac1{1{,}25}=80$ % de la vraie.
+2. La taille ne compte pas pour une moyenne. Mais la structure par âge est fausse : les jeunes pèsent trop.
+3. Utiliser des projections de population, et donner le résultat avec les deux marges.
+
+Le calage ne vérifie rien. Il obéit.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poids6}
+## Des poids de 0,1 à 40
+
+Une enquête en ligne a 1 000 réponses. Après calage, les poids vont de $0{,}1$ à 40. Leur coefficient de variation est $1{,}2$. Le rapport annonce une marge de 3 points, « car $n=1\,000$ ».
+
+1. Calculer l'effet des poids, et le nombre de réponses qui comptent vraiment.
+2. La marge annoncée est-elle bonne ?
+3. Faut-il renoncer à corriger ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $1+1{,}44=2{,}44$ ; $\frac{1\,000}{2{,}44}=410$.
+2. Non. Pour une question peu liée aux variables de calage, il faut la multiplier par $\sqrt{2{,}44}=1{,}56$ : presque 5 points. Et cela ne compte pas le biais.
+3. Non, mais on peut réunir des cases, ou borner les poids, et le dire.
+
+On échange un biais contre de la variance. Il faut montrer les deux.
+:::
+
+## Exercices complémentaires {#sec-complementaires6}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-gagne6] | Développement | Quand le quotient gagne |
+| [-@exr-biais6] | Covariance | Le biais exact du quotient |
+| [-@exr-indicatrices6] | Calage | Retrouver les groupes |
+| [-@exr-deuxmarges6] | Comptage | Trop de marges, pas de solution |
+| [-@exr-modele6] | Différence | S'aider d'un modèle faux |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-gagne6}
+## Quand le quotient gagne
+
+On compare, pour un sondage simple, le quotient et l'estimateur ordinaire.
+
+1. Développer $S_e^2$, où $e=y-Rx$.
+2. Montrer que le quotient gagne quand $\rho>\frac12\,\frac{\operatorname{cv}(x)}{\operatorname{cv}(y)}$.
+3. Que se passe-t-il si $x$ est bien plus dispersé que $y$ ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $S_y^2-2R\rho S_xS_y+R^2S_x^2$.
+2. Il faut $R^2S_x^2<2R\rho S_xS_y$, donc $\rho>\frac{RS_x}{2S_y}$. Et $R=\frac{\bar y}{\bar x}$.
+3. Le quotient peut perdre, même avec une corrélation positive. La régression, elle, ne perd pas quand $n$ est grand.
+
+Diviser par une variable agitée agite le résultat.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-biais6}
+## Le biais exact du quotient
+
+Sondage simple, $x_k>0$. On note $\hat R=\frac{\hat y}{\hat x}$.
+
+1. Calculer $E[\hat R\,\hat x]$.
+2. En déduire $E[\hat R]-R=-\frac{\operatorname{cov}(\hat R,\hat x)}{\bar x}$.
+3. Montrer que ce biais, divisé par l'écart type de $\hat R$, ne dépasse pas $\operatorname{cv}(\hat x)$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. C'est $E[\hat y]=\bar y=R\bar x$.
+2. $\operatorname{cov}(\hat R,\hat x)=R\bar x-E[\hat R]\,\bar x$.
+3. Une corrélation est au plus 1 en valeur absolue.
+
+Le coefficient de variation de $\hat x$ diminue comme $\frac1{\sqrt n}$. Pour une grande enquête, on oublie ce biais.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-indicatrices6}
+## Retrouver les groupes
+
+On cale sur les effectifs $N_1$ et $N_2$ de deux groupes, avec $q_k=1$ et $d_k=\frac Nn$.
+
+1. Écrire $x_k$ dans chaque groupe, et la matrice du [théorème @thm-calage].
+2. Calculer $\lambda$.
+3. Calculer $w_k$.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $(1,0)$ ou $(0,1)$. La matrice est diagonale, avec $\frac Nnn_1$ et $\frac Nnn_2$.
+2. $\lambda_h=\frac{nN_h}{Nn_h}-1$.
+3. $w_k=\frac Nn(1+\lambda_h)=\frac{N_h}{n_h}$.
+
+Le cas général redonne le calcul le plus simple.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-deuxmarges6}
+## Une case vide
+
+Un échantillon croise l'âge (2 classes) et le diplôme (2 classes). La case « âgé diplômé » est vide. Les lignes sont $(30;\,30)$ pour les jeunes, et $(0;\,40)$ pour les âgés.
+
+1. On veut 20 % de jeunes et 40 % de diplômés. Est-ce possible ?
+2. Que fera le râteau ?
+3. Que faire ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Tous nos diplômés sont jeunes. Ils seront au plus 20 %.
+2. Il ira et viendra entre les deux marges, sans s'arrêter.
+3. Ne caler que sur une marge, réunir des classes, ou interroger des âgés diplômés.
+
+Un poids multiplie. Il ne crée personne.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-modele6}
+## S'aider d'un modèle faux
+
+Un modèle donne une prédiction $f_k$ pour **chaque** personne de la population. On observe $y_k$ sur un échantillon de poids $d_k=\frac1{\pi_k}$. On pose $\hat T=\sum_{k=1}^Nf_k+\sum_{k\in s}d_k(y_k-f_k)$.
+
+1. Montrer que $\hat T$ est sans biais, même si le modèle est faux. On suppose que $f$ ne dépend pas de l'échantillon.
+2. De quoi dépend sa variance ?
+3. Que se passe-t-il si l'on a appris $f$ sur le même échantillon ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Le second terme estime sans biais $\sum_k(y_k-f_k)$, par Horvitz-Thompson. La somme donne $\sum_ky_k$.
+2. Des erreurs $y_k-f_k$ du modèle.
+3. Les erreurs vues sont trop petites. Il faut apprendre sur une autre partie des données.
+
+Un bon modèle réduit la marge. Un mauvais modèle ne crée pas de biais.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque6}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Corriger un échantillon, c'est changer certaines réponses.
+2. La post-stratification demande de connaître le groupe de chacun avant le tirage.
+3. Le râteau demande le tableau croisé de la population.
+4. Le râteau ne change pas les rapports croisés.
+5. Le quotient est un cas particulier du calage.
+6. Un poids calé est toujours positif.
+7. Plus on ajoute de variables de calage, plus on est précis.
+8. Après correction, il n'y a plus de biais.
+
+**Corrigé.** 1. Faux : les poids. 2. Faux : après suffit. 3. Faux : les marges seulement. 4. Vrai : [théorème @thm-ratissage]. 5. Vrai : [proposition @prp-cas]. 6. Faux avec la distance au carré. 7. Faux : [théorème @thm-trop]. 8. Faux : [proposition @prp-reste].
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Des communes tirées au hasard ont 90 000 habitants et 3 000 naissances. Le pays a 900 000 naissances. Estimer sa population. (5 points)
+2. Démontrer la formule des poids calés, pour la distance au carré. (8 points)
+3. Un site publie : « 50 000 réponses, redressées par âge et sexe. Marge d'erreur : $0{,}4$ point. » Critiquer en cinq lignes. (7 points)
+
+**Corrigé.** 1. $\frac{90\,000}{3\,000}\times900\,000=27$ millions. 2. [Théorème @thm-calage]. 3. La marge ne compte que le hasard. Or personne n'a été tiré : les lecteurs du site ont choisi de répondre. L'âge et le sexe ne disent pas pourquoi ils sont là. Le biais dans les groupes reste entier, et il ne baisse pas avec $n$. Les poids dispersés augmentent aussi la variance.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (6 points).** Définir l'estimateur par quotient. Établir sa variance approchée. Dire quand il est meilleur que l'estimateur ordinaire.
+
+**Exercice 2 (7 points).** Une wilaya a 10 000 ménages : 7 000 en ville, 3 000 à la campagne. On en tire 200 au hasard. On trouve 120 ménages urbains, de 5 personnes en moyenne, et 80 ruraux, de 7 personnes.
+
+1. Calculer la moyenne brute et la moyenne corrigée. (3 points)
+2. Estimer la population, et donner les poids. (2 points)
+3. L'écart type est 2 dans chaque groupe. Donner l'erreur type de la moyenne corrigée. (2 points)
+
+**Exercice 3 (7 points).** Trois entreprises de poids 100 ont 2, 4 et 6 salariés. Elles produisent 10, 20 et 60. On sait qu'il y a 300 entreprises et 1 280 salariés.
+
+1. Calculer les poids calés sur ces deux totaux. (4 points)
+2. Estimer la production, avant et après. (2 points)
+3. Expliquer le sens du changement. (1 point)
+
+**Corrigé.**
+
+*Exercice 1.* [Définition @def-quotient] et [théorème @thm-quotient]. Il gagne quand $y$ est presque proportionnel à $x$ ; la condition exacte est dans l'@exr-gagne6.
+
+*Exercice 2.* 1. $\frac{600+560}{200}=5{,}8$ ; $0{,}7\times5+0{,}3\times7=5{,}6$. 2. 56 000 personnes. Un ménage urbain pèse $\frac{7\,000}{120}=58{,}3$ ; un rural, $\frac{3\,000}{80}=37{,}5$. 3. $4\Big[\frac{0{,}49}{120}\big(1-\frac{120}{7\,000}\big)+\frac{0{,}09}{80}\big(1-\frac{80}{3\,000}\big)\Big]=0{,}0204$, donc $0{,}14$ personne.
+
+*Exercice 3.* 1. L'échantillon annonce 1 200 salariés. Poids : $100(1+b(x-4))$, et $1\,200+800b=1\,280$, donc $b=0{,}1$ : 80, 100, 120. 2. $9\,000$, puis $800+2\,000+7\,200=10\,000$. 3. L'échantillon avait des entreprises trop petites. On donne plus de poids à la grande, et elle produit beaucoup.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : dix wilayas, et un recensement {.unnumbered}
+
+On reprend la question du chapitre 5 : le nombre de **citadins** en Algérie en 2008. Cette fois, les dix wilayas sont tirées au hasard simple. La population totale, 34 080 milliers, est connue. On s'en sert **après** le tirage. La vérité est 22 471 milliers [@ons2008].
+
+1. Sans correction, l'écart type est de $5{,}6$ millions. Pourquoi est-il si grand ?
+2. Avec le quotient, que devient-il ? Comparer au chapitre 5, où l'on tirait selon la population.
+3. La corrélation entre la population et les citadins est $0{,}942$. Quel gain la formule de la régression annonce-t-elle ? Est-ce bien ce que l'on observe ?
+4. La régression a un centre plus bas que la vérité. Pourquoi ?
+5. Un intervalle « à 95 % » n'est juste que 8 fois sur 10 environ. Expliquer.
+6. Dans le tirage de la sortie, donner les deux intervalles. Contiennent-ils la vérité ?
+7. On cale ce tirage sur 48 wilayas et 34 080 milliers d'habitants. Quel poids est le plus grand ? Que trouve-t-on si l'on compte les wilayas ?
+
+**Corrigé.**
+
+1. Les wilayas sont très inégales. Tout dépend d'Alger : si elle est tirée, le total est bien trop grand ; sinon, il est trop petit.
+2. Il tombe à $2{,}1$ millions. Le tirage selon la population donnait $1{,}7$. Savoir **avant** vaut un peu mieux que savoir après, mais les deux font presque le même travail.
+3. $\sqrt{1-0{,}942^2}=0{,}336$, donc $5{,}6\times0{,}336=1{,}88$ million. On observe $1{,}89$.
+4. Avec dix wilayas, la pente est mal connue, et elle dépend de qui est tiré. La formule est vraie pour $n$ grand. Ici, le biais est de $-0{,}7$ million. Celui du quotient est bien plus petit : $-0{,}2$.
+5. L'erreur type est estimée sur l'échantillon. Sans Alger, l'échantillon paraît calme, et l'on se croit trop précis. Dix unités très inégales ne suffisent pas pour la loi normale.
+6. Simple : $22{,}1\pm3{,}1$, soit de $19{,}0$ à $25{,}2$ millions. Quotient : $21{,}4\pm1{,}3$, soit de $20{,}1$ à $22{,}7$. Oui, les deux. Mais Alger n'est pas là : l'erreur type affichée, $1{,}6$, est très loin de la vraie, $5{,}6$.
+7. Béchar, la moins peuplée des dix : $6{,}16$. L'échantillon annonçait trop d'habitants ; on donne donc plus de poids aux petites. La somme des poids est exactement 48, et les habitants sont exactement 34 080. Au chapitre 5, la même question recevait une réponse fausse de 12 wilayas. Le calage a guéri le cirque.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+```r
+source("calage.R"); d <- read.csv("donnees/wilayas.csv"); N <- 48; n <- 10
+x <- d$population / 1000; y <- x * d$urbanisation / 100; X <- sum(x)
+juger <- function(s) { u <- x[s]; v <- y[s]; R <- sum(v) / sum(u)
+  w <- caler(rep(N / n, n), cbind(1, u), c(N, X))
+  T <- c(simple = N * mean(v), quotient = R * X, droite = sum(w * v))
+  m <- 1.96 * c(erreur_residu(v - mean(v), N), erreur_residu(v - R * u, N))
+  c(T, juste = abs(T[1:2] - sum(y)) < m, negatif = min(w) < 0) }
+set.seed(1940); r <- replicate(20000, juger(sample(N, n)))
+cat("vrai total", round(sum(y)), " correlation", round(cor(x, y), 3), "\n")
+print(round(rbind(centre = rowMeans(r), ecart = apply(r, 1, sd))[, 1:3]))
+print(round(100 * rowMeans(r[4:6, ])))
+s <- sample(N, n); print(d$wilaya[s]); R <- sum(y[s]) / sum(x[s])
+cat("population estimee", round(N * mean(x[s])), " vraie", round(X),
+    " part", round(R, 3), "\n")
+cat("simple", round(N * mean(y[s])), "+-", round(erreur_residu(y[s] - mean(y[s]), N)),
+    "  quotient", round(R * X), "+-", round(erreur_residu(y[s] - R * x[s], N)), "\n")
+w <- caler(rep(N / n, n), cbind(1, x[s]), c(N, X)); print(round(w, 2))
+cat("wilayas", sum(w), " habitants", round(sum(w * x[s])), "\n")
+#> vrai total 22471  correlation 0.942
+#>        simple quotient droite
+#> centre  22416    22279  21729
+#> ecart    5613     2058   1892
+#>   juste.simple juste.quotient        negatif
+#>             81             79             12
+#>  [1] "Tlemcen"        "Médea"          "El Oued"        "Oum El Bouaghi"
+#>  [5] "Mila"           "Mascara"        "Tiaret"         "Bechar"
+#>  [9] "Jijel"          "M’sila"
+#> population estimee 35201  vraie 34080  part 0.627
+#> simple 22074 +- 1585   quotient 21371 +- 672
+#>  [1] 4.16 4.54 5.05 5.13 4.70 4.65 4.47 6.16 5.08 4.04
+#> wilayas 48  habitants 34080
+```
