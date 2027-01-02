@@ -1,0 +1,876 @@
+# Estimateur de Horvitz-Thompson {#sec-ht}
+
+Un directeur de cirque veut transporter ses 50 éléphants. Il lui faut leur poids total. Peser un éléphant est difficile : il n'en pèsera qu'**un**. Il choisit Sambo, qui avait un poids moyen il y a trois ans. Il multipliera par 50.
+
+Le statisticien du cirque proteste : « Ce n'est pas un tirage ! » On trouve un compromis. Sambo aura 99 chances sur 100 d'être choisi. Les 49 autres se partagent le reste : une chance sur 4 900 chacun. On tire. C'est Sambo. Le directeur, content, multiplie son poids par 50.
+
+« Non ! dit le statisticien. Il faut diviser par sa chance : le total est son poids, multiplié par $\frac{100}{99}$. » Le directeur s'étonne. Et si l'on avait tiré Jumbo, le plus gros ? « Son poids, multiplié par **4 900**. » Le statisticien perd sa place. On dit qu'il est devenu professeur [@basu1971].
+
+::: {#fig-cirque}
+```{=latex}
+\begin{tikzpicture}
+\begin{axis}[sobre,width=.94\linewidth,height=46mm,xmode=log,xmin=2,xmax=60000,ymin=-.9,ymax=1.5,ytick=\empty,axis y line=none,xtick={10,100,1000,10000},xticklabels={10,100,1 000,10 000},xlabel={poids total estimé, en tonnes (échelle logarithmique)}]
+\addplot[encre,dashed,line width=.8pt]coordinates{(200,-.9)(200,1.2)};
+\addplot[only marks,mark=*,mark size=13pt,bleu]coordinates{(4.04,0)};
+\addplot[only marks,mark=*,mark size=2pt,orange2]coordinates{(19600,0)};
+\node[font=\sffamily\small,anchor=west,text=bleu]at(axis cs:7.2,.45){Sambo : 99 fois sur 100};
+\node[font=\sffamily\small,anchor=south,text=orange2]at(axis cs:14000,.15){un autre : 1 fois sur 100};
+\node[font=\sffamily\small,anchor=south]at(axis cs:200,1.15){vérité : 200};
+\end{axis}\end{tikzpicture}
+```
+
+Supposons que chaque éléphant pèse 4 tonnes. La règle du statisticien répond 4 tonnes, ou 19 600. En moyenne, elle est parfaite.
+:::
+
+Cette règle absurde est pourtant la formule la plus importante des sondages. Les trois derniers chapitres en étaient des cas particuliers. Comment une même formule peut-elle être si bonne et si mauvaise ? Ce chapitre répond : tout dépend de l'accord entre la **chance** et la **valeur**.
+
+::: {#fig-carte5}
+```{=latex}
+\begin{tikzpicture}[b/.style={draw=encre,line width=.7pt,fill=white,align=center,text width=39mm,minimum height=13mm,font=\small},>={Stealth}]
+\node[b,fill=peche](n) at (-5,0){\textbf{Diviser}\\par sa chance};
+\node[b](s) at (0,0){\textbf{La variance}\\une somme sur les paires};
+\node[b](r) at (5,0){\textbf{Choisir les chances}\\selon la taille};
+\node[b](m) at (5,-2.2){\textbf{Tirer}\\avec des chances inégales};
+\node[b](p) at (0,-2.2){\textbf{Les éléphants}\\quand tout va mal};
+\node[b](t) at (-5,-2.2){\textbf{Hájek}\\diviser par les poids};
+\draw[->](n)--(s);\draw[->](s)--(r);\draw[->](r)--(m);\draw[->](m)--(p);\draw[->](p)--(t);
+\end{tikzpicture}
+```
+
+Carte du chapitre. Une formule, sa force, et son remède.
+:::
+
+```{=latex}
+\Needspace{30\baselineskip}
+```
+
+::: {.reperes titre="une formule pour tous les plans"}
+**1949.** William Madow montre comment tirer avec des chances inégales, d'un seul coup [@madow1949].
+
+**1952.** Daniel Horvitz et Donovan Thompson publient l'estimateur général et sa variance [@horvitz1952].
+
+**1953.** Yates et Grundy récrivent cette variance avec des différences, et elle devient lisible [@yates1953].
+
+**1964.** Jaroslav Hájek étudie ces tirages quand la population est grande [@hajek1964].
+
+**1971.** Debabrata Basu raconte l'histoire du cirque. Dans la discussion, Hájek propose un remède [@basu1971].
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+```{=latex}
+\begin{portrait}{l'homme aux éléphants}{DB}{\textbf{Debabrata Basu}\\1924--2001\\[3pt]Dacca, Calcutta,\\Tallahassee}\tcblower
+```
+
+Son père est un spécialiste des nombres. Lui veut être un pur mathématicien. Après le partage de l'Inde, il part pour Calcutta et travaille dans une compagnie d'assurances. En 1950, il entre à l'Institut indien de statistique.
+
+À Berkeley, il discute longuement avec Neyman. Puis, l'hiver 1954, il rencontre Fisher, l'adversaire de Neyman. Il voit que les deux grandes écoles ne répondent pas à toutes ses questions. En 1968, il prépare un cours pour un congrès. En l'écrivant, il change d'avis : il sera bayésien.
+
+Alors il écrit des textes drôles et provocants. Il n'attaque pas avec des théorèmes, mais avec de petites histoires. Celle du cirque a fait rire les statisticiens. Elle les a aussi obligés à réfléchir [@basuvie].
+
+**Dans ce chapitre.** Son cirque, pris au sérieux. Et la réponse de ceux qu'il a piqués.
+
+```{=latex}
+\end{portrait}
+```
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Diviser par sa chance {#sec-diviser}
+
+Le chapitre 1 a défini la probabilité d'inclusion $\pi_k$ : la chance de l'unité $k$ d'être dans l'échantillon. Une personne qui a une chance sur 50 en représente 50.
+
+::: {#def-ht}
+## Estimateur de Horvitz-Thompson
+
+Si toutes les chances $\pi_k$ sont positives, on estime le total $T=\sum_ky_k$ par
+$$\hat T=\sum_{k\in s}\frac{y_k}{\pi_k}.$$
+Le nombre $w_k=\frac1{\pi_k}$ est le **poids** de l'unité $k$.
+:::
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#thm-ht}
+## Toujours sans biais
+
+$E[\hat T]=T$, quel que soit le plan, et quelles que soient les valeurs.
+:::
+
+::: {.proof}
+Soit $I_k=1$ si l'unité $k$ est tirée, et 0 sinon. Alors $\hat T=\sum_{k=1}^NI_k\frac{y_k}{\pi_k}$, et $E[I_k]=\pi_k$.
+:::
+
+Tous les estimateurs déjà vus sont celui-là.
+
+| Plan | Chance $\pi_k$ | Ce que devient $\hat T$ |
+|:--|:--|:--|
+| simple (chapitre 2) | $n/N$ | $N\hat y$ |
+| stratifié (chapitre 3) | $n_h/N_h$ | $\sum_hN_h\hat y_h$ |
+| grappes entières (chapitre 4) | $m/M$ | $(M/m)\sum_iT_i$ |
+| deux degrés, selon la taille, sans remise | $mb/N$ | $N\bar z$ |
+
+: {tbl-colwidths="[40,25,35]"}
+
+*À la main.* Trois magasins, de ventes 10, 18 et 36. Le total est 64. On en visite deux. Le plan tire $\{1,2\}$ avec la probabilité $0{,}1$, $\{1,3\}$ avec $0{,}4$, $\{2,3\}$ avec $0{,}5$. Les chances sont $\pi_1=0{,}5$ ; $\pi_2=0{,}6$ ; $\pi_3=0{,}9$. Les valeurs divisées sont $\frac{10}{0{,}5}=20$, $\frac{18}{0{,}6}=30$, $\frac{36}{0{,}9}=40$. Les trois estimations possibles sont donc 50, 60 et 70. Leur moyenne est $5+24+35=$ **64**.
+
+## La variance, par paires {#sec-paires}
+
+Soit $\pi_{kl}$ la probabilité que $k$ et $l$ soient tirées **ensemble**.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+::: {#thm-syg}
+## Variance de l'estimateur
+
+1. Pour tout plan, avec $\pi_{kk}=\pi_k$ :
+$$V(\hat T)=\sum_{k=1}^N\sum_{l=1}^N(\pi_{kl}-\pi_k\pi_l)\,\frac{y_k}{\pi_k}\,\frac{y_l}{\pi_l}.$$
+2. Si la taille de l'échantillon est **fixe**, on a aussi, en comptant chaque paire une fois :
+$$V(\hat T)=\sum_{k<l}(\pi_k\pi_l-\pi_{kl})\Big(\frac{y_k}{\pi_k}-\frac{y_l}{\pi_l}\Big)^2.$$
+:::
+
+::: {.proof}
+1. $\hat T=\sum_kI_k\frac{y_k}{\pi_k}$, et la covariance de $I_k$ et $I_l$ est $\pi_{kl}-\pi_k\pi_l$.
+2. Posons $c_{kl}=\pi_{kl}-\pi_k\pi_l$ et $z_k=\frac{y_k}{\pi_k}$. Comme $\sum_lI_l=n$ est constant, $\sum_lc_{kl}=\operatorname{cov}(I_k,n)=0$. Or $z_kz_l=\frac12\big[z_k^2+z_l^2-(z_k-z_l)^2\big]$. Dans la somme, les termes $z_k^2$ et $z_l^2$ donnent 0. Il reste $-\frac12\sum_k\sum_lc_{kl}(z_k-z_l)^2$. Chaque paire y est deux fois.
+:::
+
+La seconde forme dit tout. L'erreur vient des **différences entre les $\frac{y_k}{\pi_k}$**. Si ces rapports étaient tous égaux, la variance serait nulle.
+
+*À la main.* Pour les magasins, les paires donnent : $(0{,}30-0{,}1)\times10^2=20$ ; $(0{,}45-0{,}4)\times20^2=20$ ; $(0{,}54-0{,}5)\times10^2=4$. La somme est **44**. Directement : $0{,}1\times14^2+0{,}4\times4^2+0{,}5\times6^2=19{,}6+6{,}4+18=44$.
+
+Il est difficile de calculer tous les $\pi_{kl}$. En pratique, on compare les $\frac{y_k}{\pi_k}$ de l'échantillon entre eux, comme Hansen et Hurwitz au chapitre 4 :
+$$\hat V=\frac n{n-1}\sum_{k\in s}\Big(\frac{y_k}{\pi_k}-\frac{\hat T}n\Big)^2.$$
+Cette formule est exacte pour un tirage **avec** remise. Sans remise, elle est en général un peu trop grande : c'est une erreur prudente.
+
+## Choisir les chances {#sec-choisir}
+
+Nous sommes libres de choisir les $\pi_k$. La formule montre comment.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {#prp-parfait}
+## Le plan parfait, et ce qu'on en fait
+
+Si la taille est fixe et si $\pi_k$ est proportionnel à $y_k$, alors $V(\hat T)=0$.
+:::
+
+::: {.proof}
+Tous les rapports $\frac{y_k}{\pi_k}$ sont égaux.
+:::
+
+Bien sûr, on ne connaît pas $y_k$. Mais on connaît souvent une **taille** $x_k$ qui lui ressemble : le nombre d'employés pour les ventes, la surface pour la récolte, l'ancien recensement pour la population. On prend
+$$\pi_k=n\,\frac{x_k}{\sum_jx_j}.$$
+
+*À la main.* Cinq entreprises ont 10, 20, 30, 40 et 200 employés. On en visite trois. La somme est 300. La dernière aurait $\pi=3\times\frac{200}{300}=2$. Impossible : une chance ne dépasse pas 1. On la prend donc **à coup sûr**. Il reste deux visites pour les autres, dont la somme est 100 : $0{,}2$ ; $0{,}4$ ; $0{,}6$ ; $0{,}8$. Total des chances : 3.
+
+On retrouve Alger. Le géant n'est pas un problème. Il demande seulement une chance de 1.
+
+## Tirer avec des chances inégales {#sec-inegales}
+
+Comment respecter exactement des chances données ? L'idée de Madow est simple. On met les chances **bout à bout** sur une règle. On choisit un départ au hasard, $u$, entre 0 et 1. Puis on avance par pas de 1.
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+::: {#thm-cumul}
+## Le tirage par chances cumulées
+
+Les chances $\pi_k\le1$ ont pour somme un entier $n$. L'unité $k$ occupe un segment de longueur $\pi_k$. On tire les unités dont le segment contient $u$, $u+1$, …, $u+n-1$. Alors l'échantillon a exactement $n$ unités, et l'unité $k$ est tirée avec la probabilité $\pi_k$.
+:::
+
+::: {.proof}
+Les $n$ points sont dans $[0,n]$, et cet intervalle est couvert par les segments. Un segment de longueur au plus 1 contient au plus un point, car les points sont à distance 1. Il y a donc $n$ unités différentes. Un segment contient un point quand la partie décimale de ce point est $u$. Ces valeurs de $u$ forment une partie de $[0,1]$ de longueur $\pi_k$.
+:::
+
+::: {#fig-regle}
+```{=latex}
+\begin{tikzpicture}[x=6cm,y=1cm,font=\sffamily\small]
+\foreach \a/\b/\c/\t in {0/.2/peche/1,.2/.7/bleu!30/2,.7/1.4/bleu!30/3,1.4/2/peche/4}{\draw[fill=\c,line width=.6pt](\a,0)rectangle(\b,.6);\node at({(\a+\b)/2},.3){\t};}
+\foreach \x/\l in {0/0,.2/{0,2},.7/{0,7},1.4/{1,4},2/2}\node[below,font=\sffamily\scriptsize]at(\x,0){\l};
+\foreach \x/\l in {.35/{u = 0,35},1.35/{1,35}}{\draw[->,orange2,line width=1.2pt](\x,1.25)--(\x,.64);\node[above,text=orange2]at(\x,1.25){\l};}
+\end{tikzpicture}
+```
+
+Quatre unités de chances 0,2 ; 0,5 ; 0,7 ; 0,6. Départ 0,35 : on tire la 2 et la 3.
+:::
+
+Ce tirage est rapide, et il a un avantage caché. Si la liste est **rangée** selon quelque chose d'utile, le pas régulier oblige à prendre un peu de tout. C'est une stratification gratuite. Il a aussi un défaut : certaines paires ne sortent jamais. Alors $\pi_{kl}=0$, et l'on ne peut pas estimer la variance sans biais. On utilise $\hat V$.
+
+## Retour au cirque {#sec-cirque}
+
+Que s'est-il passé avec les éléphants ? Les chances étaient $0{,}99$ et $\frac1{4\,900}$. Les poids des bêtes étaient presque égaux. Les rapports $\frac{y_k}{\pi_k}$ étaient donc follement différents : 4 et 19 600. La formule n'est pas fausse. Le **plan** était absurde pour la question.
+
+*À la main.* Si tous pèsent 4 tonnes : $0{,}99\times4{,}04+0{,}01\times19\,600=4+196=200$. Sans biais ! Mais l'écart type est de 1 950 tonnes.
+
+« Sans biais » est une promesse sur la moyenne de milliers d'enquêtes. Elle ne dit rien de la vôtre. Le remède de Hájek tient en une ligne : au lieu de diviser par $N$, on divise par la **somme des poids**.
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {#def-hajek}
+## Estimateur de Hájek
+
+On estime la **moyenne** par
+$$\hat y_H=\frac{\sum_{k\in s}w_ky_k}{\sum_{k\in s}w_k},\qquad w_k=\frac1{\pi_k},$$
+et le total par $N\hat y_H$.
+:::
+
+::: {#prp-hajek}
+## Ce que Hájek respecte
+
+1. Si tous les $y_k$ valent $c$, alors $\hat y_H=c$, pour tout échantillon.
+2. Si l'on ajoute $c$ à toutes les valeurs, $\hat y_H$ augmente de $c$ exactement. Avec Horvitz-Thompson, $\frac{\hat T}N$ augmente de $c\,\frac{\hat N}N$, où $\hat N=\sum_{k\in s}w_k$.
+:::
+
+::: {.proof}
+1. Le numérateur est $c\sum w_k$.
+2. $\sum w_k(y_k+c)=\sum w_ky_k+c\,\hat N$. On divise par $\hat N$, ou par $N$.
+:::
+
+*À la main.* Sambo est tiré : $\hat y_H=\frac{4/0{,}99}{1/0{,}99}=4$, et le total est $50\times4=200$. C'est le calcul du directeur. Avec Jumbo, on obtient 50 fois le poids de Jumbo : trop, mais raisonnable.
+
+Hájek n'est pas exactement sans biais, car c'est un quotient de deux nombres aléatoires. Quand $n$ est grand, ce biais est négligeable. La règle pratique est simple.
+
+- On cherche un **total** qui grandit avec la taille, et $\pi_k$ suit la taille : Horvitz-Thompson.
+- On cherche une **moyenne** ou une proportion : Hájek. C'est ce que font presque tous les logiciels.
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+Les outils sont dans `poids.R`.
+
+```r
+# Diviser chacun par sa chance (volume Theorie des sondages)
+# chances proportionnelles a x, de somme n ; un geant est pris a coup sur
+chances <- function(x, n) { p <- n * x / sum(x)
+  while (any(p > 1 + 1e-9)) { g <- p >= 1 - 1e-9; p[g] <- 1
+    p[!g] <- (n - sum(g)) * x[!g] / sum(x[!g]) }
+  p }
+ht <- function(y, p) sum(y / p)                       # total : Horvitz et Thompson
+hajek <- function(y, p) sum(y / p) / sum(1 / p)       # moyenne : Hajek
+# tirage par chances cumulees : un depart u, puis un pas de 1
+tirer_cumul <- function(p, u = runif(1)) {
+  a <- ceiling(c(0, cumsum(p)) - u - 1e-9); which(diff(a) > 0) }
+# tous les echantillons possibles de ce tirage, avec leurs probabilites
+tous <- function(p) { f <- sort(unique(round(c(0, cumsum(p) %% 1, 1), 9)))
+  u <- (head(f, -1) + f[-1]) / 2
+  list(s = lapply(u, function(v) tirer_cumul(p, v)), q = diff(f)) }
+# erreur type quand on compare les y / p entre eux (Hansen et Hurwitz)
+erreur_ht <- function(y, p) { n <- length(y); sqrt(n * var(y / p)) }
+```
+
+```{=latex}
+\medskip
+```
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+```r
+source("poids.R"); y <- c(10, 18, 36); s <- list(c(1, 2), c(1, 3), c(2, 3))
+q <- c(.1, .4, .5); p <- c(.5, .6, .9); t <- sapply(s, function(k) ht(y[k], p[k]))
+cat("estimations", t, " centre", sum(q * t), " variance", sum(q * (t - 64)^2), "\n")
+v <- sapply(s, function(k) prod(p[k])) - q
+e <- sapply(s, function(k) diff(y[k] / p[k]))
+cat("par les paires :", v * e^2, " somme", sum(v * e^2), "\n")
+p <- chances(c(10, 20, 30, 40, 200), 3); cat("chances", round(p, 2), "\n")
+cat("depart 0.35 : on tire", tirer_cumul(c(.2, .5, .7, .6), .35), "\n")
+y <- rep(4, 50); p <- c(.99, rep(1 / 4900, 49))
+cat("Sambo :", round(ht(4, .99), 2), " un autre :", ht(4, 1 / 4900), " centre :",
+    .99 * ht(4, .99) + .01 * ht(4, 1 / 4900), " Hajek :", 50 * hajek(4, .99), "\n")
+#> estimations 50 60 70  centre 64  variance 44
+#> par les paires : 20 20 4  somme 44
+#> chances 0.2 0.4 0.6 0.8 1
+#> depart 0.35 : on tire 2 3
+#> Sambo : 4.04  un autre : 19600  centre : 200  Hajek : 200
+```
+
+Tous les calculs à la main sont retrouvés.
+
+```{=latex}
+\Needspace{44\baselineskip}
+```
+
+**Deux questions, un seul plan.** On tire 200 écoles parmi les 6 157 de Californie [@lumley2004], avec une chance proportionnelle au nombre d'élèves. Deux questions : combien d'élèves pauvres (ceux qui ont droit à un repas à prix réduit) ? Et quelle est la note moyenne des écoles ?
+
+```python
+import csv, numpy as np
+rng = np.random.default_rng(1971); n, tours = 200, 10000
+L = list(csv.DictReader(open("donnees/ecoles.csv"))); N = len(L)
+lire = lambda k: np.array([float(l[k]) for l in L])
+eleves, repas, note = lire("eleves"), lire("repas"), lire("note00")
+pauvres = eleves * repas / 100; p = n * eleves / eleves.sum()
+print("plus grande chance", round(p.max(), 2))
+def cumul(p):                                     # ordre melange, puis pas de 1
+    o = rng.permutation(N); a = np.cumsum(p[o])
+    return o[np.searchsorted(a, rng.random() + np.arange(n))]
+R = []
+for _ in range(tours):
+    s, k = rng.choice(N, n, replace=False), cumul(p); w = 1 / p[k]; z = pauvres[k] * w
+    R.append((N * pauvres[s].mean() / 1000, z.sum() / 1000, note[s].mean(),
+              (note[k] * w).sum() / N, (note[k] * w).sum() / w.sum(),
+              abs(z.sum() - pauvres.sum()) <= 1.96 * np.sqrt(n * z.var(ddof=1))))
+R = np.array(R, float); m, e = R.mean(0), R.std(0)
+print(f"eleves pauvres (milliers), vrai {pauvres.sum() / 1000:.0f}")
+print(f"  au hasard         {m[0]:.0f} +- {e[0]:.0f}")
+print(f"  selon la taille   {m[1]:.0f} +- {e[1]:.0f}",
+      f"  intervalle juste {100 * m[5]:.0f} %")
+print(f"note moyenne, vraie {note.mean():.0f}")
+for i, nom in ((2, "au hasard"), (3, "Horvitz-Thompson"), (4, "Hajek")):
+    print(f"  {nom:17s} {m[i]:.0f} +- {e[i]:.1f}")
+#> plus grande chance 0.22
+#> eleves pauvres (milliers), vrai 1781
+#>   au hasard         1781 +- 131
+#>   selon la taille   1781 +- 80   intervalle juste 96 %
+#> note moyenne, vraie 665
+#>   au hasard         665 +- 8.9
+#>   Horvitz-Thompson  665 +- 34.9
+#>   Hajek             665 +- 10.6
+```
+
+**Les élèves pauvres.** Une grande école a en général plus d'élèves pauvres qu'une petite. Les chances suivent à peu près la valeur. L'erreur passe de 131 à 80 milliers. C'est comme si l'on avait visité deux fois et demie plus d'écoles. L'intervalle est juste 96 fois sur 100 : un peu prudent, comme prévu.
+
+**La note moyenne.** Les grandes écoles n'ont pas de meilleures notes. Les chances n'ont plus de rapport avec la valeur. Horvitz-Thompson se trompe de $34{,}9$ points, quatre fois plus que le simple hasard. Hájek ramène l'erreur à $10{,}6$. C'est mieux, mais cela reste un peu moins bon que le tirage simple, $8{,}9$. Un plan fait pour les totaux coûte un peu sur les moyennes.
+
+```{=latex}
+\Needspace{20\baselineskip}
+```
+
+::: {.attention titre="avant de diviser"}
+**1.** Une chance nulle n'a pas de poids : on ne parle pas de cette personne. **2.** Regardez le plus grand poids. S'il est énorme, une seule réponse décide de tout. **3.** Les chances doivent suivre la valeur cherchée. **4.** Pour une moyenne, divisez par la somme des poids. **5.** La somme des poids doit être proche de $N$ : c'est un bon contrôle. **6.** Sans biais ne veut pas dire précis. **7.** Si vous ne connaissez pas la chance des gens, ne l'inventez pas.
+:::
+
+```{=latex}
+\Needspace{28\baselineskip}
+```
+
+::: {.application titre="l'inverse d'une chance"}
+**En intelligence artificielle.** Un modèle apprend en tirant des exemples. Si l'on tire plus souvent les cas difficiles, il faut diviser leur effet par leur chance, sinon le modèle croit que le monde est difficile. C'est l'échantillonnage d'importance. Un système de recommandation ne voit que les clics sur ce qu'il a **montré** : on divise chaque clic par la chance d'affichage. Et l'on retrouve Jumbo : un film montré une fois sur 4 900, et cliqué, compte pour 4 900 clics. On coupe alors les poids trop grands.
+
+**En économétrie.** Pour mesurer l'effet d'une formation, on pèse chaque personne par l'inverse de sa chance d'avoir été formée. C'est exactement la formule de 1952. La différence est grande : dans un sondage, on **connaît** cette chance, car on l'a choisie. Ici, on l'estime, et il faut y croire. Voir le volume *Inférence causale*.
+
+**En Algérie.** Une enquête sur la production agricole peut tirer les exploitations selon leur surface déclarée au dernier recensement agricole. Pour la récolte totale, c'est un très bon plan. Pour la question « combien d'agriculteurs ont moins de 40 ans ? », les petites fermes, rares dans l'échantillon, auront de très grands poids. Avant l'enquête, on fait la liste des questions.
+:::
+
+```{=latex}
+\Needspace{26\baselineskip}
+```
+
+## Tableau récapitulatif des méthodes {#sec-methodes5}
+
+| On veut | Formule | Attention |
+|:--|:--|:--|
+| un total | $\sum_{k\in s}\frac{y_k}{\pi_k}$ | $\pi_k$ proche de la taille |
+| une moyenne | $\frac{\sum w_ky_k}{\sum w_k}$ | petit biais, négligeable |
+| un effectif | $\sum_{k\in s}w_k$ | contrôle : proche de $N$ |
+| la variance exacte | somme sur les paires | taille fixe, $\pi_{kl}$ connus |
+| la marge en pratique | dispersion des $\frac{y_k}{\pi_k}$ | un peu prudente |
+| des chances inégales | $\pi_k=\frac{nx_k}{\sum x_j}$ | un géant reçoit 1 |
+| le tirage | chances cumulées, pas de 1 | ranger la liste d'abord |
+
+: {tbl-colwidths="[27,39,34]"}
+
+```{=latex}
+\Needspace{14\baselineskip}
+```
+
+::: {.retenir titre="chacun vaut l'inverse de sa chance"}
+**1.** On divise chaque valeur par sa chance : c'est sans biais pour tous les plans. **2.** Les chapitres 2, 3 et 4 sont des cas particuliers. **3.** L'erreur vient des différences entre les rapports $\frac{y_k}{\pi_k}$. **4.** Des chances proportionnelles à la taille sont excellentes pour un total. **5.** Un tirage par chances cumulées les respecte exactement. **6.** Des chances sans lien avec la question donnent des résultats absurdes. **7.** Pour une moyenne, on divise par la somme des poids.
+:::
+
+```{=latex}
+\Needspace{24\baselineskip}
+```
+
+## Exercices corrigés {#sec-exercices5}
+
+### Calculer {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-reponses5}
+## Trois réponses
+
+Trois entreprises ont été tirées avec les chances $0{,}1$, $0{,}25$ et $0{,}9$. Elles ont 12, 20 et 45 employés.
+
+1. Estimer le nombre total d'employés.
+2. Estimer le nombre d'entreprises.
+3. Estimer le nombre moyen d'employés par entreprise.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $120+80+50=250$.
+2. $10+4+1{,}1=15{,}1$.
+3. $\frac{250}{15{,}1}=16{,}5$.
+
+La moyenne simple, 26, compte trop les grandes entreprises.
+:::
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-geants5}
+## Deux géants
+
+Cinq fermes ont 5, 5, 10, 20 et 160 hectares. On en tire trois, selon la surface.
+
+1. Calculer les chances, sans précaution. Que remarque-t-on ?
+2. Corriger pour la plus grande.
+3. Vérifier la somme.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $3\times\frac{160}{200}=2{,}4$ : impossible.
+2. Elle est prise à coup sûr. Il reste 2 tirages pour une somme de 40 : $0{,}25$ ; $0{,}25$ ; $0{,}5$ ; 1.
+3. $0{,}25+0{,}25+0{,}5+1+1=3$.
+
+La ferme de 20 hectares devient, elle aussi, certaine.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-regle5}
+## Sur la règle
+
+Quatre unités ont les chances $0{,}3$ ; $0{,}4$ ; $0{,}8$ ; $0{,}5$.
+
+1. Écrire les chances cumulées.
+2. Qui est tiré si $u=0{,}6$ ? Et si $u=0{,}1$ ?
+3. Quelles paires ne sortent jamais ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}3$ ; $0{,}7$ ; $1{,}5$ ; 2.
+2. $0{,}6$ et $1{,}6$ : les unités 2 et 4. $0{,}1$ et $1{,}1$ : 1 et 3.
+3. $\{1,2\}$ et $\{1,4\}$. Les échantillons possibles sont $\{1,3\}$, $\{2,3\}$, $\{2,4\}$ et $\{3,4\}$.
+
+Deux voisines trop petites ne peuvent pas sortir ensemble.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-paires5}
+## Retrouver le chapitre 2
+
+Une population a les valeurs 2, 5 et 11. On en tire deux, par un sondage simple.
+
+1. Donner $\pi_k$ et $\pi_{kl}$.
+2. Calculer la variance du total par les paires.
+3. Vérifier avec la formule du chapitre 2.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac23$ et $\frac13$.
+2. $\big(\frac49-\frac13\big)\times\frac94\times(9+81+36)=\frac14\times126=31{,}5$.
+3. $S^2=21$ ; $9\times\frac13\times\frac{21}2=31{,}5$.
+
+Une formule générale doit redonner les cas simples.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-poisson5}
+## Une pièce pour chacun
+
+Pour chaque personne, on lance une pièce truquée : elle est tirée avec la probabilité $\pi_k$, sans regarder les autres.
+
+1. Montrer que $V(\hat T)=\sum_k\frac{1-\pi_k}{\pi_k}y_k^2$.
+2. Le calculer pour trois valeurs égales à 10, avec $\pi_k=\frac12$.
+3. Pourquoi cette variance n'est-elle pas nulle, alors que tout le monde vaut 10 ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les $I_k$ sont indépendants, de variance $\pi_k(1-\pi_k)$. On divise par $\pi_k^2$.
+2. $3\times100=300$.
+3. La **taille** de l'échantillon change : de 0 à 3 personnes.
+
+C'est le tirage de Poisson. Hájek corrige ce défaut : il donnerait 10 à chaque fois, sauf si personne n'est tiré.
+:::
+
+```{=latex}
+\Needspace{34\baselineskip}
+```
+
+### Interpréter {.unnumbered}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-enorme5}
+## Un poids énorme
+
+Dans une enquête sur les revenus, une personne a le poids 4 900. Elle déclare un revenu dix fois plus grand que la moyenne. Les autres poids sont proches de 50.
+
+1. Combien de personnes ordinaires pèse-t-elle ?
+2. Quel est le risque ?
+3. Un collègue ramène ce poids à 250. Que gagne-t-on ? Que perd-on ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Environ 98. Et pour le total des revenus, 980.
+2. L'estimation dépend d'une seule réponse : un autre tirage donnerait un tout autre résultat.
+3. On gagne beaucoup de variance. On perd l'absence de biais. Il faut le dire dans le rapport.
+
+Couper les poids est un choix. Il n'est honnête que s'il est écrit.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-pharmacie5}
+## La bonne taille
+
+On tire des pharmacies avec une chance proportionnelle à leurs ventes de l'an dernier. On veut ensuite savoir quelle part des **pharmacies** ouvre le vendredi.
+
+1. Les ventes sont-elles un bon choix pour cette question ?
+2. Quel estimateur utiliser ?
+3. Quel plan aurait été meilleur ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Non. Ouvrir ou non vaut 0 ou 1. Les petites pharmacies auront de grands poids.
+2. Hájek.
+3. Un sondage simple, ou des strates par taille, si l'on veut aussi les ventes.
+
+Le même échantillon sert à plusieurs questions, mais pas aussi bien.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-internet5}
+## Un questionnaire en ligne
+
+Un site publie un questionnaire ouvert à tous. 5 000 personnes répondent. Un analyste propose d'« appliquer Horvitz-Thompson ».
+
+1. Que lui manque-t-il ?
+2. Il dit : « Je prends $\pi_k=\frac{5\,000}{N}$ pour tous. » Que suppose-t-il ?
+3. Que peut-il faire de mieux ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. Les $\pi_k$. Personne ne les a choisis.
+2. Que tout le monde avait la même chance de répondre. C'est faux.
+3. Estimer la chance de participer avec d'autres informations, en le disant ; ou comparer avec une vraie enquête.
+
+La formule est un théorème quand les chances sont connues. Sinon, c'est un modèle.
+:::
+
+## Exercices complémentaires {#sec-complementaires5}
+
+| Exercice | Méthode | Idée |
+|:--|:--|:--|
+| [-@exr-sambo5] | Calcul exact | L'écart type du cirque |
+| [-@exr-meilleur5] | Cauchy-Schwarz | Les meilleures chances |
+| [-@exr-strates5] | Cas particulier | Retrouver la stratification |
+| [-@exr-unique5] | Identification | Pourquoi $\frac1{\pi_k}$, et rien d'autre |
+| [-@exr-importance5] | Transposition | L'échantillonnage d'importance |
+
+: {tbl-colwidths="[14,26,60]"}
+
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-sambo5}
+## L'écart type du cirque
+
+Les 50 éléphants pèsent 4 tonnes. Sambo a la chance $0{,}99$, les autres $\frac1{4\,900}$.
+
+1. Calculer $E[\hat T^2]$.
+2. En déduire l'écart type.
+3. Quelles chances donneraient une variance nulle ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $0{,}99\times\big(\frac4{0{,}99}\big)^2+0{,}01\times19\,600^2=16+3\,841\,600$.
+2. $\sqrt{3\,841\,616-40\,000}=1\,950$ tonnes.
+3. $\frac1{50}$ pour chacun : chances proportionnelles aux poids, qui sont égaux.
+
+Le statisticien du cirque aurait dû proposer un tirage simple.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-meilleur5}
+## Les meilleures chances
+
+On utilise le tirage de Poisson de l'@exr-poisson5. On veut rendre petite la variance, avec $\sum_k\pi_k=n$, et des $y_k$ positifs.
+
+1. Montrer qu'il faut rendre petit $\sum_k\frac{y_k^2}{\pi_k}$.
+2. Utiliser l'inégalité de Cauchy-Schwarz.
+3. Conclure.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{1-\pi_k}{\pi_k}y_k^2=\frac{y_k^2}{\pi_k}-y_k^2$, et le second terme est fixé.
+2. $\big(\sum\frac{y_k^2}{\pi_k}\big)\big(\sum\pi_k\big)\ge\big(\sum y_k\big)^2$.
+3. L'égalité a lieu quand $\pi_k$ est proportionnel à $y_k$.
+
+La même inégalité que Tchouprov, au chapitre 3.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-strates5}
+## Retrouver la stratification
+
+On tire $n_h$ unités parmi $N_h$ dans chaque strate.
+
+1. Donner $\pi_k$ dans la strate $h$.
+2. Montrer que $\hat T=\sum_hN_h\hat y_h$.
+3. Montrer que $\hat N=N$ pour tout échantillon. Que devient Hájek ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\frac{n_h}{N_h}$.
+2. Dans la strate, $\sum\frac{y_k}{\pi_k}=\frac{N_h}{n_h}\,n_h\hat y_h$.
+3. $\hat N=\sum_hn_h\frac{N_h}{n_h}=N$. Les deux estimateurs sont égaux.
+
+Quand la somme des poids est toujours juste, il n'y a rien à corriger.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-unique5}
+## Pourquoi l'inverse, et rien d'autre
+
+On cherche un estimateur de la forme $\sum_{k\in s}a_ky_k$, où $a_k$ ne dépend que de $k$.
+
+1. Calculer son espérance.
+2. On veut qu'elle soit égale à $T$ pour **toutes** les populations. En déduire $a_k$.
+3. Hájek est-il de cette forme ?
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_k\pi_ka_ky_k$.
+2. On prend une population où seul $y_j$ n'est pas nul : $\pi_ja_j=1$.
+3. Non : son coefficient dépend de tout l'échantillon.
+
+Parmi les poids fixes, Horvitz-Thompson est le seul sans biais.
+:::
+
+```{=latex}
+\Needspace{27\baselineskip}
+```
+```{=latex}
+\Needspace{12\baselineskip}
+```
+
+::: {#exr-importance5}
+## L'échantillonnage d'importance
+
+On veut $\theta=\sum_xf(x)p(x)$, mais on tire $x$ selon une autre loi $q$, positive partout.
+
+1. Montrer que $E_q\Big[f(X)\frac{p(X)}{q(X)}\Big]=\theta$.
+2. Un événement a la probabilité $p=0{,}001$. On le tire avec $q=0{,}5$. Que vaut chaque apparition ?
+3. Comparer la variance d'un tirage dans les deux cas.
+:::
+
+::: {.proof}
+**Corrigé.**
+
+1. $\sum_xq(x)f(x)\frac{p(x)}{q(x)}=\theta$.
+2. $0{,}002$.
+3. Selon $p$ : $0{,}001\times0{,}999\approx10^{-3}$. Selon $q$ : $0{,}5\times0{,}002^2-10^{-6}=10^{-6}$. Mille fois moins.
+
+On regarde souvent ce qui est rare, puis on divise. C'est la même idée, loin des sondages.
+:::
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+## Banque d'exercices et de sujets {#sec-banque5}
+
+### Interrogation 1 (20 minutes) {.unnumbered}
+
+Vrai ou faux ? Justifier en une phrase. (2,5 points par question)
+
+1. Horvitz-Thompson suppose des chances égales.
+2. La somme des poids de l'échantillon estime la taille de la population.
+3. Un estimateur sans biais donne toujours une réponse raisonnable.
+4. Si $\pi_k$ est proportionnel à $y_k$ et la taille fixe, l'erreur est nulle.
+5. Une chance peut être plus grande que 1 pour une très grande entreprise.
+6. Avec le tirage cumulé, toutes les paires peuvent sortir.
+7. Si tout le monde a la même valeur, Hájek la retrouve exactement.
+8. Hájek est exactement sans biais.
+
+**Corrigé.** 1. Faux. 2. Vrai : on prend $y_k=1$. 3. Faux : le cirque. 4. Vrai : [proposition @prp-parfait]. 5. Faux : on la ramène à 1. 6. Faux. 7. Vrai : [proposition @prp-hajek]. 8. Faux : c'est un quotient.
+
+```{=latex}
+\Needspace{22\baselineskip}
+```
+
+### Interrogation 2 (30 minutes) {.unnumbered}
+
+1. Trois hôpitaux ont les chances $0{,}2$ ; $0{,}5$ ; $0{,}8$, et 6, 15 et 40 lits. Estimer le nombre total de lits, le nombre d'hôpitaux et la moyenne de Hájek. (6 points)
+2. Démontrer la formule de la variance par les paires, pour une taille fixe. (7 points)
+3. Un ami dit : « J'ai tiré mes communes selon leur population, puis j'ai fait la moyenne simple de leur taux de chômage. » Que mesure-t-il ? (7 points)
+
+**Corrigé.** 1. $30+30+50=110$ lits ; $5+2+1{,}25=8{,}25$ hôpitaux ; $13{,}3$ lits. 2. [Théorème @thm-syg]. 3. Le taux moyen pesé par la population, c'est-à-dire, si le taux est par habitant, celui du **pays**. C'est souvent ce que l'on veut. Ce n'est pas le taux moyen des **communes** : pour celui-là, il faut diviser par les chances.
+
+```{=latex}
+\clearpage
+```
+
+### Examen (1 h 30) {.unnumbered}
+
+**Exercice 1 (7 points).** Définir l'estimateur de Horvitz-Thompson. Démontrer qu'il est sans biais. Montrer qu'il redonne $N\hat y$ pour un sondage simple.
+
+**Exercice 2 (7 points).** Quatre unités ont les tailles 1, 2, 3, 4 et les valeurs 3, 5, 9, 14. On en tire deux, selon la taille, par chances cumulées.
+
+1. Calculer les chances, et la règle cumulée. (2 points)
+2. Donner tous les échantillons, leurs probabilités et leurs estimations. (3 points)
+3. Vérifier l'absence de biais, et calculer la variance. (2 points)
+
+**Exercice 3 (6 points).** Raconter l'histoire du cirque en cinq lignes. Dire ce qu'elle prouve, et ce qu'elle ne prouve pas.
+
+**Corrigé.**
+
+*Exercice 1.* [Définition @def-ht] et [théorème @thm-ht]. Avec $\pi_k=\frac nN$ : $\frac Nn\sum_{k\in s}y_k=N\hat y$.
+
+*Exercice 2.* 1. $0{,}2$ ; $0{,}4$ ; $0{,}6$ ; $0{,}8$. Cumul : $0{,}2$ ; $0{,}6$ ; $1{,}2$ ; 2. 2. $u<0{,}2$ : $\{1,3\}$, $15+15=30$. $0{,}2<u<0{,}6$ : $\{2,4\}$, $12{,}5+17{,}5=30$. $u>0{,}6$ : $\{3,4\}$, $15+17{,}5=32{,}5$. Probabilités : $0{,}2$ ; $0{,}4$ ; $0{,}4$. 3. $0{,}6\times30+0{,}4\times32{,}5=31=T$. Variance : $0{,}6\times1+0{,}4\times2{,}25=1{,}5$.
+
+*Exercice 3.* Elle prouve qu'un estimateur sans biais peut être inutile, si les chances n'ont pas de lien avec les valeurs. Elle ne prouve pas que la formule est mauvaise : avec de bonnes chances, elle est excellente.
+
+```{=latex}
+\clearpage
+```
+
+### Problème : dix wilayas, selon leur taille {.unnumbered}
+
+On veut le nombre de **citadins** en Algérie en 2008. On visite dix wilayas sur 48. On connaît leur population totale, mais pas la part urbaine. On connaît la vérité : $22{,}5$ millions [@ons2008].
+
+1. On tire les wilayas selon leur population. Calculer la chance d'Alger, qui a $2\,988$ milliers d'habitants sur $34\,080$. Faut-il la prendre à coup sûr ?
+2. Pourquoi la population est-elle un bon choix ici ?
+3. Le tirage cumulé, dans un ordre donné, n'a que 48 échantillons possibles. On peut les essayer tous. Comparer l'écart type à celui d'un sondage simple de dix wilayas.
+4. On range d'abord les wilayas selon leur part urbaine, connue par une ancienne enquête. Que gagne-t-on ?
+5. Un seul tirage a donné les dix wilayas de la sortie ci-dessous. Donner l'intervalle. Contient-il la vérité ?
+6. Avec le même plan, on estime le **nombre de wilayas**. Commenter le résultat.
+7. Relier la question 6 à l'histoire du cirque.
+
+**Corrigé.**
+
+1. $10\times\frac{2\,988}{34\,080}=0{,}877$. Elle est plus petite que 1 : rien à corriger. Alger sera tirée presque neuf fois sur dix. Béjaïa a 27 chances sur 100, et Illizi une et demie.
+2. Le nombre de citadins est la population, multipliée par la part urbaine. Cette part varie de wilaya à wilaya, mais bien moins que la population. Le rapport $\frac{y_k}{\pi_k}$ est proportionnel à la part urbaine.
+3. L'écart type est de $1{,}7$ million, contre $5{,}6$ au hasard : plus de trois fois moins.
+4. Il tombe à $0{,}6$ million. Le pas régulier prend des wilayas rurales, moyennes et urbaines dans chaque échantillon. C'est une stratification sans strates. Une réserve : on suppose ici que l'ancienne enquête donne le même ordre que 2008. En réalité, le gain serait un peu plus petit.
+5. $20{,}9\pm1{,}96\times1{,}87$, soit de $17{,}3$ à $24{,}6$ millions. Oui.
+6. En moyenne, on trouve 48. Mais l'écart type est de 12. On se trompe de 12 wilayas, en moyenne quadratique, sur une question dont on **connaît** la réponse !
+7. Chaque wilaya vaut 1, alors que les chances vont de $0{,}015$ à $0{,}877$. C'est le cirque : des valeurs égales, des chances très inégales. Si Illizi est tirée, elle compte pour 65 wilayas. Le même échantillon est excellent pour compter les citadins, et ridicule pour compter les wilayas.
+
+```{=latex}
+\Needspace{40\baselineskip}
+```
+
+```r
+source("poids.R"); d <- read.csv("donnees/wilayas.csv"); N <- 48; n <- 10
+x <- d$population / 1000; y <- x * d$urbanisation / 100; p <- chances(x, n)
+cat("citadins :", round(sum(y)), "milliers ; chances :\n"); names(p) <- d$wilaya
+print(round(p[c("Alger", "Bejaia", "Illizi")], 3)); p <- unname(p)
+juger <- function(o) {
+  a <- tous(p[o]); t <- sapply(a$s, function(k) ht(y[o][k], p[o][k]))
+  c(echantillons = length(t), centre = sum(a$q * t),
+    ecart = sqrt(sum(a$q * (t - sum(y))^2))) }
+print(round(rbind("ordre du fichier" = juger(1:N), "ordre de la part urbaine" =
+  juger(order(d$urbanisation)))))
+cat("au hasard :", round(N * sqrt((1 - n / N) * var(y) / n)), "\n")
+set.seed(1952); k <- tirer_cumul(p); print(d$wilaya[k])
+cat("estimation", round(ht(y[k], p[k])), " erreur type",
+    round(erreur_ht(y[k], p[k])), "\n")
+z <- rep(1, N); t <- replicate(20000, { k <- tirer_cumul(p); ht(z[k], p[k]) })
+cat("compter les wilayas : centre", round(mean(t), 1), " ecart type",
+    round(sd(t), 1), "\n")
+#> citadins : 22471 milliers ; chances :
+#>  Alger Bejaia Illizi
+#>  0.877  0.268  0.015
+#>                          echantillons centre ecart
+#> ordre du fichier                   48  22471  1685
+#> ordre de la part urbaine           48  22471   587
+#> au hasard : 5643
+#>  [1] "Batna"              "Bouira"             "Tizi Ouzou"
+#>  [4] "Alger"              "Setif"              "Constantine"
+#>  [7] "Mascara"            "Bordj Bou Arreridj" "Tipaza"
+#> [10] "Relizane"
+#> estimation 20933  erreur type 1865
+#> compter les wilayas : centre 48.1  ecart type 11.7
+```
